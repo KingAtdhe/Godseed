@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 import troop_anim as TA
+import horse_gait as HG
 
 A = '/home/claude/godseed/art/outrider'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -107,42 +108,61 @@ def merge(*ds):
         for k, v in d.items():
             if k.endswith('@loc') or k == 'aim':
                 o[k] = v
+            elif isinstance(v, dict):
+                o.setdefault(k, {}); o[k] = dict(o[k]); o[k].update(v)
             else:
                 a = o.get(k, (0, 0, 0)); o[k] = tuple(a[i] + v[i] for i in range(3))
     return o
 
-TA.make_clip(rig, 'Idle', [
-    (0, {}),
-    (30, {'neck_01': (4, 0, 0), 'neck_02': (3, 0, 2), 'head': (-4, 0, 3), 'tail_02': (0, 0, 8), 'tail_03': (0, 0, 10), 'hips@loc': (0, 0, -0.008)}),
-    (60, {'neck_01': (-2, 0, 0), 'head': (2, 0, -2), 'tail_02': (0, 0, -6), 'tail_03': (0, 0, -8)}),
-    (90, {}),
-], loop=True)
+# ---- STANCE blueprint (docs/blueprints/outrider.md): alert war-pony, square on four hooves, weight slightly forward,
+# neck raised, ears/head forward, tail relaxed. All standing clips keep the hooves planted with IK.
+def hooves(**o):
+    spec = {'chains': {}, 'flat': {}}
+    for k in HG.LEGS:
+        rot, ch, fl = HG.leg_spec(rig, k, o.get(k + '_dy', 0.0), o.get(k + '_dz', 0.0), o.get(k + '_p', 0.0))
+        spec.update(rot); spec['chains'].update(ch); spec['flat'].update(fl)
+    return spec
+STANCE = merge(hooves(), {'hips@loc': (0, -0.01, -0.015), 'neck_01': (-4, 0, 0), 'neck_02': (-2, 0, 0), 'head': (4, 0, 0)})
 
-# trot: diagonal pairs (LF+RB, RF+LB), 24 f loop. reach = lower end forward (-X rotation), push = back (+X)
-reach_F = lambda s: leg(s, 'F', -24, 0, -10, 10); push_F = lambda s: leg(s, 'F', 16, 0, 4, -10)
-lift_F = lambda s: leg(s, 'F', -8, 0, 70, 30)
-reach_B = lambda s: leg(s, 'B', -20, 10, -12, 8); push_B = lambda s: leg(s, 'B', 18, -8, 6, -8)
-lift_B = lambda s: leg(s, 'B', -6, 24, -48, 30)
-body_up = {'hips@loc': (0, 0, 0.05), 'neck_01': (-3, 0, 0), 'head': (3, 0, 0), 'tail_01': (-6, 0, 0)}
-body_dn = {'hips@loc': (0, 0, -0.03), 'neck_01': (4, 0, 0), 'head': (-2, 0, 0), 'tail_01': (4, 0, 0)}
-k0 = merge(reach_F('L'), reach_B('R'), push_F('R'), push_B('L'), body_dn)
-k6 = merge(push_F('L'), push_B('R'), lift_F('R'), lift_B('L'), body_up)
-k12 = merge(reach_F('R'), reach_B('L'), push_F('L'), push_B('R'), body_dn)
-k18 = merge(push_F('R'), push_B('L'), lift_F('L'), lift_B('R'), body_up)
-TA.make_clip(rig, 'Move', [(0, k0), (6, k6), (12, k12), (18, k18), (24, k0)], loop=True)
+# H_Idle (90 f loop): breathing (barrel), slow head look, tail swish, one hind hoof rests/shifts; hooves planted
+idle = []
+for f in range(0, 91, 5):
+    p = f / 90; br = math.sin(2 * math.pi * 3 * p)
+    sp = merge(hooves(), {'hips@loc': (0, -0.01, -0.015 + 0.004 * br), 'spine_01': (0.6 * br, 0, 0),
+                          'neck_01': (-4 + 3 * math.sin(2 * math.pi * p), 0, 4 * math.sin(2 * math.pi * p)),
+                          'neck_02': (-2, 0, 3 * math.sin(2 * math.pi * p - 0.6)), 'head': (4 - 3 * math.sin(2 * math.pi * p), 0, 4 * math.sin(2 * math.pi * p - 1.0)),
+                          'tail_01': (0, 0, 6 * math.sin(2 * math.pi * 2 * p)), 'tail_02': (0, 0, 9 * math.sin(2 * math.pi * 2 * p - 0.7)),
+                          'tail_03': (0, 0, 12 * math.sin(2 * math.pi * 2 * p - 1.4))})
+    idle.append((f, sp))
+TA.make_clip_baked(rig, 'H_Idle', idle, loop=True)
 
-charge = merge(leg('L', 'F', -30, 0, 60, 20), leg('R', 'F', -10, 0, 30, 10), leg('L', 'B', 14, -6, 0, 0), leg('R', 'B', 6, 0, 0, 0),
-               {'hips': (-8, 0, 0), 'hips@loc': (0, -0.10, 0.10), 'neck_01': (-10, 0, 0), 'head': (8, 0, 0), 'tail_01': (-15, 0, 0)})
-lunge = merge(leg('L', 'F', -16, 0, -6, 0), leg('R', 'F', -8, 0, 4, 0), leg('L', 'B', 12, -4, 4, -4), leg('R', 'B', 8, -2, 2, -4),
-              {'hips': (3, 0, 0), 'hips@loc': (0, -0.15, 0.01), 'neck_01': (14, 0, 0), 'neck_02': (6, 0, 0), 'head': (-6, 0, 0), 'tail_01': (8, 0, 0)})
-TA.make_clip(rig, 'Attack', [(0, {}), (11, charge), (17, lunge), (25, lunge), (40, {})])
+# H_Move: in-place trot, 24 f, diagonal pairs, planted hooves, two bounces per cycle
+tk, tinfo = HG.trot_keys(rig, frames=24, stride=0.70, lift=0.16, bob=0.035)
+TA.make_clip(rig, 'H_Move', tk, loop=True, interp='LINEAR')
 
+# H_Attack (charge strike): gather onto the hind legs (front hooves lift), drive forward and plant the forelegs
+gather = merge(hooves(LF_dy=-0.10, LF_dz=0.30, LF_p=-40, RF_dy=-0.04, RF_dz=0.22, RF_p=-35),
+               {'hips': (-9, 0, 0), 'hips@loc': (0, 0.06, -0.05), 'neck_01': (-12, 0, 0), 'head': (10, 0, 0), 'tail_01': (-12, 0, 0)})
+drive = merge(hooves(LF_dy=-0.30, LF_dz=0.06, RF_dy=-0.26, RF_dz=0.10, LB_p=-18, RB_p=-15),
+              {'hips': (4, 0, 0), 'hips@loc': (0, -0.16, 0.02), 'neck_01': (12, 0, 0), 'neck_02': (6, 0, 0), 'head': (-6, 0, 0), 'tail_01': (8, 0, 0)})
+plant = merge(hooves(LF_dy=-0.30, RF_dy=-0.26), {'hips': (3, 0, 0), 'hips@loc': (0, -0.15, -0.02), 'neck_01': (10, 0, 0), 'head': (-4, 0, 0)})
+lf_back = merge(hooves(LF_dy=-0.15, LF_dz=0.10, RF_dy=-0.26), {'hips@loc': (0, -0.09, -0.01)})
+lf_down = merge(hooves(LF_dy=0.0, RF_dy=-0.26), {'hips@loc': (0, -0.06, -0.01)})
+rf_back = merge(hooves(RF_dy=-0.12, RF_dz=0.10), {'hips@loc': (0, -0.03, -0.01)})
+TA.make_clip_baked(rig, 'H_Attack', [(0, STANCE), (10, gather), (14, gather), (17, drive), (20, plant), (26, plant),
+                                     (30, lf_back), (33, lf_down), (36, rf_back), (40, STANCE)])
+
+# H_Death: hit (head throws up), forelegs buckle to the knees, the horse rolls onto its +X flank; grounded keys
+hit = merge(hooves(LB_dy=0.06), {'hips@loc': (0, 0.04, -0.03), 'neck_01': (-16, 0, 6), 'head': (12, 0, 0), 'tail_01': (-10, 0, 0)})
 kneel = merge(leg('L', 'F', 30, 0, -120, 0), leg('R', 'F', 24, 0, -100, 0), leg('L', 'B', 6, 0, 0, 0), leg('R', 'B', 6, 0, 0, 0),
               {'hips@loc': (0, 0, -0.07), 'hips': (10, 0, 0), 'neck_01': (20, 0, 0), 'head': (10, 0, 0)})
 down = merge(leg('L', 'F', -10, 0, -20, 0), leg('R', 'F', -20, 0, -10, 0), leg('L', 'B', -20, 10, 0, 0), leg('R', 'B', -30, 20, 0, 0),
              {'hips': (0, 80, 0), 'hips@loc': (0.30, 0, -0.66), 'neck_01': (10, 10, 0), 'neck_02': (5, 5, 0), 'head': (-10, 0, 0), 'tail_01': (0, 0, 20)})
 tip = merge(kneel, {'hips': (0, 30, 0), 'hips@loc': (0.12, 0, -0.02)}, leg('L', 'B', -30, 40, 0, 0), leg('R', 'B', -30, 40, 0, 0))
-TA.make_clip(rig, 'Death', [(0, {}), (14, kneel), (24, tip), (34, down), (46, down)])
+kneel = TA.grounded(rig, horse, kneel, None, 0.0); tip = TA.grounded(rig, horse, tip, None, 0.0); down = TA.grounded(rig, horse, down, None, 0.005)
+k2t = TA.grounded(rig, horse, TA.blend_specs(kneel, tip, 0.5), None, 0.0); t2d = TA.grounded(rig, horse, TA.blend_specs(tip, down, 0.5), None, 0.0)
+TA.make_clip_baked(rig, 'H_Death', [(0, STANCE), (6, hit), (16, kneel), (21, k2t), (26, tip), (31, t2d), (36, down), (46, down)])
+print('TROT', json.dumps(tinfo))
 
 TA.apply_pose(rig, {})
 os.makedirs(f'{A}/blend', exist_ok=True)

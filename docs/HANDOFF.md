@@ -58,57 +58,48 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
   - The sword sits a few cm off the back (a chest strap could fix it).
 - **TODO:** the fire crown effect in Godot (GPUParticles3D + emissive flame material, attached to `FX_FireCrown`). This waits for Saba's Godot project on GitHub.
 
-### Phase 1 troops and Ember assets: DONE (8 Dec 2026)
-Built from Saba's 2nd batch of meshes.
-- **Sources:** Tripo GLBs, about 2M triangles each with 4K textures. They are in the draft GitHub release "Godseed models" (`Godseed.models.zip`), not in git.
-- **Process:** each mesh was inspected, then baked to the budget with BC/ORM/N (+E for lava) maps by `bake_asset.py`.
-- **Previews:** `<asset>/renders/*.mp4`.
+### Phase 1 troops and Ember assets: v2, redone by Saba's rules (8 Dec 2026, late)
+- **Rules followed:**
+  - the blender-skills pipeline;
+  - the "Advanced Blender modelling requirement";
+  - the pose/animation brief (`/topics/pose-quality-prompt` in memory): blueprint first, biomech check from front/side/3/4 renders, IK-planted feet, anticipation/action/recovery, and QC on every clip.
+- **Per-unit docs:** `docs/blueprints/` holds each unit's reference analysis, stance blueprint and QA verdict (militia.md, slinger.md, outrider.md, ram_sapling_seed.md).
+- **Sources:** Tripo GLBs in the draft GitHub releases ("Godseed models" and the 3rd-batch release), not in git.
 
-| Asset | Folder | Game file | Tris | Rig | Clips |
-|---|---|---|---|---|---|
-| Militia | `art/militia` | `Militia_anim.glb` | body 9,000 + spear 1,500 + shield 1,500 | 25 bones (Flameborn layout + `weapon` on R_hand + `shield` on L_forearm) | Idle, Walk, Attack, Death |
-| Outrider | `art/outrider` | `Outrider_anim.glb` | horse 9,000 + rider 7,000 + lance 1,500 | horse 27 bones (spine, neck, head, tail, 4 legs, `saddle`); rider 24 bones parented to `saddle`, lance on `weapon` | Idle, Move (trot), Attack (lance charge), Death (horse rolls, rider falls off) |
-| Ram | `art/ram` | `Ram_anim.glb` | 8,000 | root > body > 4 wheels + `ram` (log/head, pivots on the chains) | Idle, Move (1 wheel rev / 64 f), Attack, Death |
-| Ember Sapling | `art/ember_sapling` | `Ember_Sapling_anim.glb` | 9,000 | trunk_01-03, crown, L/R branch_01-02, L/R/F/B roots | Idle, Walk, Attack, Cast, Death |
-| Ember altar | `art/ember_seed` | `SM_Ember_Altar.glb` | 4,000 | static | none |
-| Slinger | `art/slinger` | `Slinger_anim.glb` | body 9,000 + sling 1,500 | 24 bones (Flameborn layout; `weapon` = the sling, on R_hand) | Idle, Walk, Attack (2 whirls overhead + release), Death |
-| Ember Seed | `art/ember_seed` | `Ember_Seed_anim.glb` | 5,000 | root > seed (rigid) | Idle (bob/sway, 180 f), Hit, Death |
+| Asset | Game file | Mesh | Clips (AN_ naming) |
+|---|---|---|---|
+| Militia | `art/militia/Militia_anim.glb` | body 8,790 tris (100 % quads), spear 3,098, shield 2,242 | AN_Militia_Idle/Walk (0.94 m/s)/Attack/Death |
+| Slinger | `art/slinger/Slinger_anim.glb` | body 8,367 (quads), sling 2,000 | AN_Slinger_Idle/Walk (1.13 m/s)/Attack/Death |
+| Outrider | `art/outrider/Outrider_anim.glb` | horse 10,058 (quads), rider 7,926 (quads), lance 3,198 | AN_Outrider_Idle/Move (trot 1.75 m/s)/Attack/Death |
+| Ram | `art/ram/Ram_anim.glb` | 8,000 (rigid hard-surface, split parts) | AN_Ram_Idle/Move (1.2 m/s)/Attack/Death |
+| Ember Sapling | `art/ember_sapling/Ember_Sapling_anim.glb` | 8,382 (quads) | AN_Ember_Sapling_Idle/Walk/Attack/Cast/Death |
+| Ember Seed | `art/ember_seed/Ember_Seed_anim.glb` | 5,000 (rigid) | AN_Ember_Seed_Idle/Hit/Death |
+| Ember altar | `art/ember_seed/SM_Ember_Altar.glb` | 4,000 | static |
 
-- **Conventions:** 30 fps, +Y up GLB, characters face glTF +Z.
-- **Clip lengths:**
-  - Militia: Idle 60, Walk 32, Attack 44, Death 60.
-  - Outrider: Idle 90, Move 24, Attack 40, Death 46.
-  - Sapling: Idle 90, Walk 32, Attack 36, Cast 48, Death 60.
-- **Scale:**
-  - Militia: 1.75 m tall, 1.9 m spear.
-  - Horse: 2.4 m long.
-  - Ram: 3.6 m long.
-  - Sapling: 1.6 m.
-  - Altar: 1.4 m across.
-- **Seed on the altar:** put the seed origin 12 cm below the altar top (altar top = 0.648 m, so the seed sits at z = 0.528); the claws then grip the cup rim.
-- **Model-glitch QC (8 Dec, second pass):**
-  - `qc_deform.py` measures stretch/squash per edge per frame.
-  - Seam cracks were found and fixed: glTF splits vertices at UV seams, and weight smoothing used to drift the two sides apart (gaps up to 21 cm). `humanoid_rig.unify_seam_weights()` now runs on every skinned mesh; every clip measures 0 cm.
-  - Ram: wheels and the ram head are cut out as rigid parts (split edges); the wheel centres were measured again (the back wheels had been wrong).
-  - Humanoids: clavicle bleed removed, and the crotch/tunic follows the pelvis.
-  - Horse: masks keep the chest midline on the spine.
-  - Sapling: smoother weights.
-  - Slinger: the cape stays on the spine.
-  - Props:
-    - spear shaft rounded (`round_shaft`) and 3,200 tris;
-    - lance 3,200 tris;
-    - spear/shield bones moved to the real fist centres; fist behind the shield;
-    - rider hands by IK (reins + lance at the side).
-- **Known nits:**
-  - Militia Death: toes dip about 10 cm into the floor for a few frames while the knees buckle.
-  - The sling is rigid (a stiff cord when whirled), and there is no separate stone; the release reads through the arm and the sling direction.
-  - Lance: a small leftover nub where the bundled second lance was cut off.
-  - Sapling: Tripo modelled flames on the buds despite "no flames"; they are kept and glow via the E map.
-  - Horse mane: not ember-glowing.
-  - The rider has a closed helm (the prompt asked for an open one).
-  - Weights:
-    - Horse and Sapling use distance-to-bone weights with region masks, because bone heat failed on the horse's straps.
-    - Militia and the rider use bone heat on a voxel proxy.
+- **Conventions:** 30 fps, GLB +Y up, characters face glTF +Z.
+- **Root motion:** none; every clip is in place and the engine moves the unit at the speed listed.
+- **Seed on the altar:** seed origin at z = 0.528 (12 cm below the altar top).
+- **New tools:**
+  - `bake_asset.py`:
+    - `method: quadriflow` = voxel shell → QuadriFlow → shrinkwrap → bake;
+    - `clean_shaft` / `clean_wraps` repaint generator "double strand" shafts;
+    - margin 16 px, extended.
+  - `locomotion.py`:
+    - leg IK targets and rolled feet (heel/ball pivots);
+    - `walk_keys` (contact/down/passing/up, stance foot at ground speed).
+  - `horse_gait.py`: hoof IK and the in-place trot.
+  - `troop_anim.py`:
+    - `make_clip_baked` (interpolates the spec per frame and solves IK per frame);
+    - `legs`/`chains`/`flat`/`align` specs;
+    - `grounded()` and `blend_specs()` for falls;
+    - a robust IK pole calibration.
+  - `humanoid_rig.py`:
+    - ankle depth taken from the shin;
+    - sole verts belong to the foot;
+    - `unify_seam_weights`.
+  - QC tools:
+    - `qc_anim.py`: feet height and sliding, prop clipping, stretch;
+    - `qc_deform.py`.
 
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).

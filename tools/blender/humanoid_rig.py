@@ -67,7 +67,8 @@ def landmarks(co):
         hip[2] = 0.53 * H
         lm[tag + '_hip'] = np.array([hip[0] * 0.85, hip[1], 0.525 * H])
         lm[tag + '_knee'] = np.array([knee[0], knee[1] - 0.012 * H, knee[2]])
-        lm[tag + '_ankle'] = np.array([ank[0], ank[1] + 0.01 * H, 0.06 * H])
+        shin = slice_centers(co, 0.10 * H, 0.008 * H, side)          # ankle depth from the shin above it (the foot slice pulls it forward)
+        lm[tag + '_ankle'] = np.array([ank[0], shin[1], 0.06 * H])
         lm[tag + '_ball'] = np.array([ank[0], toe_y + 0.06 * H, 0.02 * H])
         lm[tag + '_toe'] = np.array([ank[0], toe_y, 0.015 * H])
     torso = co[(np.abs(co[:, 0]) < 0.05 * H) & (co[:, 2] > 0.5 * H) & (co[:, 2] < 0.75 * H)]
@@ -225,6 +226,10 @@ def fix_humanoid_weights(mesh, lm):
             for t in ('L_thigh', 'R_thigh'):
                 if t in w:
                     w['pelvis'] = w.get('pelvis', 0) + w[t] * f; w[t] *= (1 - f)
+        for s_ in 'LR':                                      # the sole belongs to the foot only (no calf pull on the sole edge)
+            c = f'{s_}_calf'
+            if c in w and z < lm[f'{s_}_ankle'][2] - 0.01 and (x - sx) * (1 if s_ == 'L' else -1) > 0:
+                w[f'{s_}_foot'] = w.get(f'{s_}_foot', 0) + w[c]; w[c] = 0.0
         tot = sum(w.values()) or 1
         for n_, val in w.items():
             if n_ in gi: gi[n_].add([v.index], val / tot, 'REPLACE')

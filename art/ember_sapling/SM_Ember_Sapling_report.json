@@ -5,16 +5,17 @@
   1.302,
   1.6
  ],
- "method": "decimate",
- "emissive_pixel_pct": 8.57,
- "low_tris": 9000,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "emissive_pixel_pct": 17.0,
+ "low_tris": 8382,
  "low_non_manifold_edges": 0,
  "reimport": {
-  "tris": 9000,
+  "tris": 8382,
   "dims": [
-   1.46,
-   1.307,
-   1.603
+   1.403,
+   1.281,
+   1.588
   ],
   "material": "MAT_Ember_Sapling",
   "textures": [
@@ -24,6 +25,6 @@
    "T_Ember_Sapling_ORM",
    "T_Ember_Sapling_ORM"
   ],
-  "glb_mb": 13.29
+  "glb_mb": 15.55
  }
 }

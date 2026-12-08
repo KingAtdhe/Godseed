@@ -5,14 +5,15 @@
   0.514,
   1.7
  ],
- "method": "decimate",
- "low_tris": 9000,
- "low_non_manifold_edges": 0,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "low_tris": 8367,
+ "low_non_manifold_edges": 3,
  "reimport": {
-  "tris": 9000,
+  "tris": 8367,
   "dims": [
-   1.225,
-   0.514,
+   1.22,
+   0.51,
    1.7
   ],
   "material": "MAT_Slinger",
@@ -22,6 +23,6 @@
    "T_Slinger_ORM",
    "T_Slinger_ORM"
   ],
-  "glb_mb": 12.81
+  "glb_mb": 12.93
  }
 }

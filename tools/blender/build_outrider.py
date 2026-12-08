@@ -16,7 +16,6 @@ sc = bpy.context.scene; sc.render.fps = 30
 hrig = bpy.data.objects['ARM_Outrider_Horse']
 horse = [o for o in sc.objects if o.type == 'MESH'][0]
 horse_acts = {a.name: a for a in bpy.data.actions}
-for a in horse_acts.values(): a.name = 'H_' + a.name
 def imp(p):
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p)
     return [o for o in bpy.data.objects if o not in before and o.type == 'MESH'][0]
@@ -71,18 +70,23 @@ rrig.matrix_world = mw
 # ---- rider clips (same names/lengths as the horse) ----
 def ws(spec, aim):
     s = dict(spec); s['aim'] = aim; return s
-TA.make_clip(rrig, 'R_Idle', [(0, ws({}, UP)), (45, ws({'spine_02': (3, 0, 0), 'head': (-3, 0, 4), 'pelvis_loc': (0, 0, -0.006)}, UP)), (90, ws({}, UP))], base=BASE, loop=True)
+TA.make_clip_baked(rrig, 'R_Idle', [(0, ws({}, UP)), (45, ws({'spine_02': (3, 0, 0), 'head': (-3, 0, 4), 'pelvis_loc': (0, 0, -0.006)}, UP)), (90, ws({}, UP))], base=BASE, loop=True)
 bounce = lambda z, lean: {'pelvis_loc': (0, 0, z), 'spine_01': (lean, 0, 0), 'head': (-lean, 0, 0)}
-TA.make_clip(rrig, 'R_Move', [(0, ws(bounce(-0.01, 6), UP)), (6, ws(bounce(0.03, 3), {'weapon': ((0, 0.05, 1), (0, -1, 0))})),
-                              (12, ws(bounce(-0.01, 6), UP)), (18, ws(bounce(0.03, 3), {'weapon': ((0, 0.05, 1), (0, -1, 0))})),
-                              (24, ws(bounce(-0.01, 6), UP))], base=BASE, loop=True)
-couch = {'ik': {'L': REIN, 'R': RH((-0.36, -0.12, 0.87))}, 'spine_01': (14, 0, 0), 'spine_02': (8, 0, -6), 'head': (-14, 0, 0)}
-strike = {'ik': {'L': REIN, 'R': RH((-0.33, -0.40, 0.88))}, 'spine_01': (24, 0, 6), 'spine_02': (12, 0, 14), 'head': (-22, 0, -8), 'pelvis_loc': (0, -0.06, 0.02)}
+# rider posts with the trot: seat rises a beat after each diagonal push (horse peaks at p = 0.37 / 0.87), upper body
+# leans a little forward, lance sways; baked per frame
+rmove = []
+for f in range(0, 25):
+    p = f / 24; up = 0.5 - 0.5 * math.cos(4 * math.pi * (p - 0.20))
+    rmove.append((f, ws({'pelvis_loc': (0, -0.01, -0.012 + 0.03 * up), 'spine_01': (8 - 3 * up, 0, 0), 'head': (-6 + 3 * up, 0, 0)},
+                        {'weapon': ((0, -0.05 + 0.08 * up, 1), (0, -1, 0))})))
+TA.make_clip_baked(rrig, 'R_Move', rmove, base=BASE, loop=True)
+couch = {'ik': {'L': REIN, 'R': RH((-0.38, -0.12, 0.84))}, 'spine_01': (8, 0, 0), 'spine_02': (4, 0, -6), 'head': (-8, 0, 0)}
+strike = {'ik': {'L': REIN, 'R': RH((-0.36, -0.40, 0.84))}, 'spine_01': (12, 0, 6), 'spine_02': (6, 0, 12), 'head': (-12, 0, -8), 'pelvis_loc': (0, -0.06, 0.02)}
 FWD = lambda tilt: {'weapon': ((0.18, -1, tilt + 0.06), (0, 0, 1))}   # tip slightly inward so the butt runs outside the body
 draw = {'ik': {'L': REIN, 'R': RH((-0.38, 0.08, 0.87))}, 'spine_01': (-6, 0, -14), 'spine_02': (-4, 0, -20), 'head': (0, 0, 16),
         'pelvis_loc': (0, 0.04, 0.0)}
-over_ = dict(strike, **{'spine_01': (26, 0, 4), 'spine_02': (12, 0, 16), 'pelvis_loc': (0, -0.08, 0.01), 'ik': {'L': REIN, 'R': RH((-0.32, -0.46, 0.87))}})
-TA.make_clip(rrig, 'R_Attack', [(0, ws({}, UP)), (8, ws(couch, FWD(0.15))), (13, ws(draw, FWD(0.10))), (17, ws(strike, FWD(-0.02))),
+over_ = dict(strike, **{'spine_01': (14, 0, 4), 'spine_02': (8, 0, 14), 'pelvis_loc': (0, -0.08, 0.01), 'ik': {'L': REIN, 'R': RH((-0.35, -0.46, 0.83))}})
+TA.make_clip_baked(rrig, 'R_Attack', [(0, ws({}, UP)), (8, ws(couch, FWD(0.15))), (13, ws(draw, FWD(0.10))), (17, ws(strike, FWD(-0.02))),
                                 (20, ws(over_, FWD(-0.05))), (25, ws(strike, FWD(0.0))), (32, ws(couch, FWD(0.3))), (40, ws({}, UP))], base=BASE)
 hit = {'spine_01': (-25, 0, 0), 'spine_02': (-15, 0, 0), 'head': (-20, 0, 0), 'L_upperarm': (0, -40, 0), 'R_upperarm': (0, 40, 0)}
 limp = {'spine_01': (-10, 0, 0), 'head': (-30, 0, 10), 'L_upperarm': (0, -60, -20), 'R_upperarm': (0, 60, -30), 'L_forearm': (0, 0, 30),
@@ -98,6 +102,7 @@ d_lance = Mr.inverted() @ Vector((0.35, 1, 0)); up_l = Mr.inverted() @ Vector((0
 def death_final(loc):
     return ws(dict(limp, **{'root': tuple(eul), 'root@loc': tuple(loc)}), {'weapon': (tuple(d_lance), tuple(up_l))})
 def rider_bounds(spec):
+    rrig.animation_data.action = None
     TA.apply_pose(rrig, spec, BASE); bpy.context.view_layer.update()
     pts = []
     for o in (rider, lance):
@@ -115,15 +120,15 @@ rb, lb = rider_bounds(death_final(loc))
 death_info = {'rider_min_z': round(float(rb[:, 2].min()), 3), 'rider_x': [round(float(rb[:, 0].min()), 2), round(float(rb[:, 0].max()), 2)],
               'lance_z': [round(float(lb[:, 2].min()), 2), round(float(lb[:, 2].max()), 2)]}
 # mid-fall key (f22): tipping off the +X side, low, so the interpolation never throws him into the air
-hrig.animation_data.action = bpy.data.actions['H_Death']; sc.frame_set(22); bpy.context.view_layer.update()
+hrig.animation_data.action = bpy.data.actions['H_Death']; sc.frame_set(24); bpy.context.view_layer.update()
 M22 = rrig.matrix_world.to_3x3().normalized()
 R22 = M22.inverted() @ (Matrix.Rotation(math.radians(55), 3, 'Y') @ Matrix.Rotation(math.radians(-35), 3, 'X'))
 e22 = [math.degrees(x) for x in R22.to_euler('XYZ')]
 mid = ws(dict(hit, **{'root': tuple(e22), 'root@loc': tuple(M22.inverted() @ Vector((0.35, 0.1, -0.35)))}),
          {'weapon': (tuple(M22.inverted() @ Vector((0.6, 0.6, 0.5))), tuple(M22.inverted() @ Vector((0, 0, 1))))})
 hrig.animation_data.action = None; sc.frame_set(0); TA.apply_pose(rrig, {})
-TA.make_clip(rrig, 'R_Death', [(0, ws({}, UP)), (10, ws(hit, {'weapon': ((0.4, 0.3, 1), (0, -1, 0))})),
-                               (22, mid), (34, death_final(loc)), (46, death_final(loc))], base=BASE)
+TA.make_clip_baked(rrig, 'R_Death', [(0, ws({}, UP)), (8, ws(hit, {'weapon': ((0.4, 0.3, 1), (0, -1, 0))})),
+                               (24, mid), (36, death_final(loc)), (46, death_final(loc))], base=BASE)
 
 # ---- NLA: one track per clip name on both rigs -> merged glTF animations ----
 for rig_, prefix in ((hrig, 'H_'), (rrig, 'R_')):
@@ -131,8 +136,8 @@ for rig_, prefix in ((hrig, 'H_'), (rrig, 'R_')):
     for tr in list(rig_.animation_data.nla_tracks): rig_.animation_data.nla_tracks.remove(tr)
     for clip in ('Idle', 'Move', 'Attack', 'Death'):
         act = bpy.data.actions[prefix + clip]
-        tr = rig_.animation_data.nla_tracks.new(); tr.name = clip
-        st = tr.strips.new(clip, int(act.frame_range[0]), act); st.name = clip
+        tr = rig_.animation_data.nla_tracks.new(); tr.name = 'AN_Outrider_' + clip
+        st = tr.strips.new('AN_Outrider_' + clip, int(act.frame_range[0]), act); st.name = 'AN_Outrider_' + clip
     rig_.animation_data.action = None
 TA.apply_pose(rrig, {}); TA.apply_pose(hrig, {})
 

@@ -23,7 +23,7 @@ def apply_pose(rig, spec, base=None):
     full = {}
     for d in (base or {}), spec:
         for k, v in d.items():
-            if k in ('pelvis_loc', 'aim', 'ik', 'align'):
+            if k in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat'):
                 full[k] = v; continue
             a = full.get(k, (0, 0, 0)); full[k] = tuple(a[i] + v[i] for i in range(3))
     for pb in rig.pose.bones:
@@ -38,6 +38,26 @@ def apply_pose(rig, spec, base=None):
             b = k[:-4]; B = rig.data.bones[b].matrix_local.to_3x3()
             rig.pose.bones[b].location = B.inverted() @ Vector(v)
     bpy.context.view_layer.update()
+    for side, (tg, pole, pitch, yaw) in (full.get('legs') or {}).items():
+        ik_chain(rig, f'{side}_thigh', f'{side}_calf', tg, pole)
+        import locomotion as LOC
+        # foot = its rest orientation turned by pitch (about the foot's lateral axis) and yaw (about world Z):
+        # keeps the sole level side-to-side (no roll), unlike a minimal 'aim' rotation
+        rf = LOC.rest_feet(rig)[side]
+        flat = Vector((rf['dir'].x, rf['dir'].y, 0)).normalized(); lateral = flat.cross(Vector((0, 0, 1))).normalized()
+        sgn = 1 if side == 'L' else -1
+        Rw = Matrix.Rotation(math.radians(sgn * yaw), 3, 'Z') @ Matrix.Rotation(math.radians(pitch), 3, lateral)
+        for bn, use in ((f'{side}_foot', True), (f'{side}_toe', True)):
+            pb = rig.pose.bones[bn]; Rrest = rig.data.bones[bn].matrix_local.to_3x3()
+            Rd = (Rw if bn.endswith('_foot') or pitch >= 0 else Matrix.Rotation(math.radians(sgn * yaw), 3, 'Z')) @ Rrest
+            M2 = Rd.to_4x4(); M2.translation = pb.matrix.translation; pb.matrix = M2
+            bpy.context.view_layer.update()
+    for nm, (upper, lower, tg, pole) in (full.get('chains') or {}).items():      # generic 2-bone IK chains (quadruped legs)
+        ik_chain(rig, upper, lower, tg, pole)
+    for bn, pitch in (full.get('flat') or {}).items():                           # hooves: rest orientation pitched about X
+        pb = rig.pose.bones[bn]; Rrest = rig.data.bones[bn].matrix_local.to_3x3()
+        M2 = (Matrix.Rotation(math.radians(pitch), 3, 'X') @ Rrest).to_4x4(); M2.translation = pb.matrix.translation
+        pb.matrix = M2; bpy.context.view_layer.update()
     for side, (tg, pole) in (full.get('ik') or {}).items():
         ik_arm(rig, side, tg, pole)
     for bname, (d, up) in (full.get('aim') or {}).items():
@@ -116,23 +136,114 @@ def mirror(spec):
 
 
 def ik_arm(rig, side, target, pole):
-    """2-bone IK for <side>_upperarm/_forearm: put the wrist at `target` (armature space) with the elbow toward `pole`.
+    ik_chain(rig, f'{side}_upperarm', f'{side}_forearm', target, pole)
+
+
+_POLE = {}
+
+
+def ik_chain(rig, upper, lower, target, pole):
+    """2-bone IK (upper, lower): put the end of `lower` at `target` (armature space) with the middle joint toward `pole`.
     Solved with a temporary Blender IK constraint, then written back as plain FK rotations (no constraint is kept)."""
-    up = rig.pose.bones[f'{side}_upperarm']; fa = rig.pose.bones[f'{side}_forearm']
+    up = rig.pose.bones[upper]; fa = rig.pose.bones[lower]
     t = bpy.data.objects.new('_ikT', None); p = bpy.data.objects.new('_ikP', None)
     bpy.context.scene.collection.objects.link(t); bpy.context.scene.collection.objects.link(p)
     t.location = rig.matrix_world @ Vector(target); p.location = rig.matrix_world @ Vector(pole)
     c = fa.constraints.new('IK'); c.target = t; c.pole_target = p; c.chain_count = 2; c.pole_angle = math.radians(-90)
     bpy.context.view_layer.update()
-    best = None
-    for pa in (-90, 90, 0, 180):          # pick the pole angle that actually bends the elbow toward the pole
-        c.pole_angle = math.radians(pa); bpy.context.view_layer.update()
-        err = (fa.matrix.translation - Vector(pole)).length
-        if best is None or err < best[0]: best = (err, pa)
-    c.pole_angle = math.radians(best[1]); bpy.context.view_layer.update()
+    key = (rig.name, upper)
+    if key not in _POLE:
+        # calibrate once per chain: with the target pulled 25 % toward the chain root (forces a clear bend), find the pole
+        # angle whose middle joint lands closest to the pole side; a straight chain would make every angle look equal
+        root = up.matrix.translation.copy(); tgt = Vector(target)
+        t.location = rig.matrix_world @ (root + (tgt - root) * 0.75)
+        best = None
+        for pa in range(-180, 180, 10):
+            c.pole_angle = math.radians(pa); bpy.context.view_layer.update()
+            mid = fa.matrix.translation; line = (tgt - root).normalized()
+            off = (mid - root) - line * (mid - root).dot(line)                  # bend direction of the middle joint
+            want = (Vector(pole) - root) - line * (Vector(pole) - root).dot(line)
+            score = off.normalized().dot(want.normalized()) if off.length > 1e-4 and want.length > 1e-4 else -1
+            if best is None or score > best[0]: best = (score, pa)
+        _POLE[key] = best[1]
+        t.location = rig.matrix_world @ Vector(target)
+    c.pole_angle = math.radians(_POLE[key]); bpy.context.view_layer.update()
     mu, mf = up.matrix.copy(), fa.matrix.copy()
     fa.constraints.remove(c)
     bpy.data.objects.remove(t); bpy.data.objects.remove(p)
     bpy.context.view_layer.update()
     up.matrix = mu; bpy.context.view_layer.update()
     fa.matrix = mf; bpy.context.view_layer.update()
+
+
+# ---------------- baked clips: interpolate the *spec* every frame and solve IK per frame ----------------
+def _lerp(a, b, t):
+    """interpolate two spec values of the same shape (numbers, tuples, Vectors, dicts of those)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = {}
+        for k in set(a) | set(b):
+            if k in a and k in b: out[k] = _lerp(a[k], b[k], t)
+            else: out[k] = a.get(k, b.get(k)) if t < 0.5 else b.get(k, a.get(k))
+        return out
+    if isinstance(a, (tuple, list, Vector)) and isinstance(b, (tuple, list, Vector)) and len(a) == len(b):
+        return tuple(_lerp(x, y, t) for x, y in zip(a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a + (b - a) * t
+    return a if t < 0.5 else b
+
+
+def _norm(spec):
+    """rotation keys missing on one side interpolate from/to 0; structural keys (legs/ik/aim/align) are kept as given."""
+    return spec
+
+
+def make_clip_baked(rig, name, keys, base=None, loop=False, ease='smooth'):
+    """Like make_clip, but every frame is posed from an eased interpolation of the neighbouring key *specs*, so IK feet
+    stay exactly planted and hands follow their targets between keys. Keys are written per frame (linear)."""
+    act = bpy.data.actions.new(name); rig.animation_data_create(); rig.animation_data.action = act
+    for k in [k for k in _LASTQ if k[0] == rig.name]: del _LASTQ[k]
+    rotkeys = set()
+    for _, sp in keys:
+        rotkeys |= {k for k, v in sp.items() if k not in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
+    def filled(sp):
+        s = dict(sp)
+        for k in rotkeys: s.setdefault(k, (0, 0, 0))
+        return s
+    for i in range(len(keys) - 1):
+        (fa, sa), (fb, sb) = keys[i], keys[i + 1]
+        A, B = filled(sa), filled(sb)
+        last = (i == len(keys) - 2)
+        for f in range(fa, fb + (1 if last else 0)):
+            t = (f - fa) / (fb - fa)
+            if ease == 'smooth': t = t * t * (3 - 2 * t)
+            apply_pose(rig, _lerp(A, B, t), base); key_all(rig, f)
+    for fc in _fcurves(act):
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    act.use_fake_user = True
+    act.frame_range = (keys[0][0], keys[-1][0]); act.use_frame_range = True
+    if loop: act.use_cyclic = True
+    return act
+
+
+def grounded(rig, mesh, spec, base=None, floor=0.0):
+    """return `spec` with pelvis_loc z shifted so the posed mesh's lowest point sits on `floor` (for lying/kneeling keys)."""
+    import numpy as np
+    keep = rig.animation_data.action if rig.animation_data else None
+    if keep: rig.animation_data.action = None              # an assigned action would override the pose on update
+    apply_pose(rig, spec, base)
+    ev = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
+    c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c); ev.to_mesh_clear()
+    M = np.array(mesh.matrix_world); z = (c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])[:, 2].min()
+    lk = 'pelvis_loc' if 'pelvis' in rig.pose.bones else next(k for k in ('hips@loc', 'body@loc', 'trunk_01@loc', 'seed@loc') if k[:-4] in rig.pose.bones)
+    s = dict(spec); x, y, zz = s.get(lk, (0, 0, 0)); s[lk] = (x, y, float(zz + (floor - z)))
+    apply_pose(rig, {})
+    if keep: rig.animation_data.action = keep
+    return s
+
+
+def blend_specs(a, b, t):
+    """halfway (or t) pose between two specs; rotation keys missing on one side count as (0, 0, 0)."""
+    keys = {k for k in set(a) | set(b) if k not in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
+    A = dict(a); B = dict(b)
+    for k in keys: A.setdefault(k, (0, 0, 0)); B.setdefault(k, (0, 0, 0))
+    return _lerp(A, B, t)

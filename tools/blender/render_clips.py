@@ -84,7 +84,7 @@ for act in acts:
             for k in range(20):
                 sc.render.filepath = os.path.join(fdir, f'{n:04d}.png'); bpy.ops.render.render(write_still=True); n += 1
         name = os.path.splitext(os.path.basename(blend))[0].split('_')[0].capitalize()
-        mp4 = os.path.join(out, f'{name}_{act.name}.mp4')
+        mp4 = os.path.join(out, (act.name[3:] if act.name.startswith('AN_') else f'{name}_{act.name}') + '.mp4')
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(fdir, '%04d.png'),
                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], check=True)
     print('CLIP', act.name, 'done')

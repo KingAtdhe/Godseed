@@ -5,15 +5,16 @@
   2.4,
   1.77
  ],
- "method": "decimate",
- "low_tris": 9000,
- "low_non_manifold_edges": 3,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "low_tris": 10058,
+ "low_non_manifold_edges": 0,
  "reimport": {
-  "tris": 9000,
+  "tris": 10058,
   "dims": [
-   0.726,
-   2.402,
-   1.772
+   0.715,
+   2.39,
+   1.756
   ],
   "material": "MAT_Outrider_Horse",
   "textures": [
@@ -22,6 +23,6 @@
    "T_Outrider_Horse_ORM",
    "T_Outrider_Horse_ORM"
   ],
-  "glb_mb": 11.53
+  "glb_mb": 12.07
  }
 }

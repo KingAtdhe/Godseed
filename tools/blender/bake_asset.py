@@ -139,10 +139,42 @@ bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.v
 lo.data.calc_loop_triangles(); cur = len(lo.data.loop_triangles)
 method = C.get('method', 'decimate')
 if method == 'quadriflow':
+    # retopology (blender-skills "Quad Remesh + cleanup" for troop/background assets):
+    # 1) pre-reduce a copy to ~150k tris so QuadriFlow can solve it, 2) quad remesh to the budget (quads = tris/2),
+    # 3) shrinkwrap the new quads back onto the original high-poly surface, 4) cleanup (tris->quads, degenerate, normals)
     try:
-        bpy.ops.object.quadriflow_remesh(target_faces=int(C['tris'] / 2), use_preserve_sharp=False, use_preserve_boundary=True, use_mesh_symmetry=False, seed=1)
+        # watertight voxel shell -> light decimate -> merge/normals (QuadriFlow refuses raw voxel output) -> drop specks
+        vs = C.get('voxel', float(max(dims * s)) / 300.0)
+        r = lo.modifiers.new('vox', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vs; bpy.ops.object.modifier_apply(modifier='vox')
+        m = lo.modifiers.new('pre', 'DECIMATE'); m.ratio = 0.5; bpy.ops.object.modifier_apply(modifier='pre')
+        bm = bmesh.new(); bm.from_mesh(lo.data); bm.faces.ensure_lookup_table(); seen = set(); small = []
+        for f in bm.faces:
+            if f.index in seen: continue
+            st = [f]; seen.add(f.index); comp = [f]
+            while st:
+                g = st.pop()
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if h.index not in seen: seen.add(h.index); st.append(h); comp.append(h)
+            if len(comp) < 200: small += comp
+        bmesh.ops.delete(bm, geom=small, context='FACES'); bm.to_mesh(lo.data); bm.free()
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.remove_doubles(threshold=vs * 0.05); bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        n_before = len(lo.data.polygons)
+        res = bpy.ops.object.quadriflow_remesh(target_faces=int(C['tris'] / 2), use_preserve_sharp=False, use_preserve_boundary=False,
+                                               use_mesh_symmetry=bool(C.get('symmetry', False)), seed=1)
+        if 'FINISHED' not in res or len(lo.data.polygons) == n_before: raise RuntimeError('quadriflow cancelled')
+        sw = lo.modifiers.new('sw', 'SHRINKWRAP'); sw.target = hi; sw.wrap_method = 'NEAREST_SURFACEPOINT'
+        bpy.ops.object.modifier_apply(modifier='sw')
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.tris_convert_to_quads(); bpy.ops.object.mode_set(mode='OBJECT')
+        q = sum(1 for p_ in lo.data.polygons if len(p_.vertices) == 4); log['quad_ratio'] = round(q / len(lo.data.polygons), 3)
     except Exception as e:
         log['quadriflow_failed'] = str(e); method = 'decimate'
+        old = lo.data; lo.data = hi.data.copy(); lo.data.name = 'SM_' + NAME; bpy.data.meshes.remove(old)   # start the fallback from the clean high
+        lo.data.materials.clear()
+        while lo.data.uv_layers: lo.data.uv_layers.remove(lo.data.uv_layers[0])
 if method == 'decimate':
     # two-stage collapse keeps the silhouette better than one giant step
     for ratio in (min(1.0, C['tris'] * 8 / cur), None):
@@ -177,7 +209,7 @@ sc.render.bake.use_selected_to_active = True
 size = float(max(dims * s))
 sc.render.bake.cage_extrusion = 0.012 * size
 sc.render.bake.max_ray_distance = 0.04 * size
-sc.render.bake.margin = 8
+sc.render.bake.margin = 16; sc.render.bake.margin_type = 'EXTEND'
 
 def new_img(n, noncolor):
     im = bpy.data.images.new(n, RES, RES, alpha=False, float_buffer=False)
@@ -222,6 +254,39 @@ sc.cycles.samples = 8
 I_N = new_img(f'T_{NAME}_N', True); bake(I_N, 'NORMAL')
 sc.cycles.samples = 32
 I_AO = new_img(f'T_{NAME}_AO_tmp', True); bake(I_AO, 'AO')
+
+# optional: clean wood on the shaft. Generator shafts are often painted/normal-mapped as two strands with a groove
+# ("double shaft"). Bake each texel's position on the LOW mesh, then repaint shaft texels between the fittings with a
+# straight-grain wood made from the shaft's own average colour, and flatten the normal map there.
+if C.get('clean_shaft'):
+    lo_f, hi_f = C['clean_shaft']
+    sc.render.bake.use_selected_to_active = False
+    pn = LN.new('ShaderNodeNewGeometry'); em = LN.new('ShaderNodeEmission'); lout = LN.new('ShaderNodeOutputMaterial')
+    LL.new(pn.outputs['Position'], em.inputs['Color']); LL.new(em.outputs[0], lout.inputs['Surface']); lout.is_active_output = True
+    I_P = bpy.data.images.new('pos_tmp', RES, RES, alpha=False, float_buffer=True); I_P.colorspace_settings.name = 'Non-Color'
+    bake_node.image = I_P
+    for n_ in LN: n_.select = False
+    bake_node.select = True; LN.active = bake_node
+    bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.view_layer.objects.active = lo
+    sc.cycles.samples = 1; bpy.ops.object.bake(type='EMIT')
+    sc.render.bake.use_selected_to_active = True
+    P = px(I_P)[..., :3]
+    bc = px(I_BC); nn = px(I_N); valid = (np.abs(P[..., 1]) + np.abs(P[..., 2]) > 1e-6)
+    ranges = [(lo_f, hi_f, 'wood')] + [tuple(r) for r in C.get('clean_wraps', [])]
+    log['clean_texels'] = {}
+    for a_, b_, kind in ranges:
+        x0, x1 = -size / 2 + a_ * size, -size / 2 + b_ * size
+        m = valid & (P[..., 0] > x0) & (P[..., 0] < x1)
+        col = np.median(bc[m][:, :3], axis=0)
+        if kind == 'wood':
+            pat = 0.88 + 0.12 * np.sin(P[..., 0] * 90 + 6 * np.sin(P[..., 0] * 7 + P[..., 2] * 40)) * np.cos(P[..., 1] * 25)
+        else:   # leather wrap: diagonal spiral bands
+            ang = np.arctan2(P[..., 2], P[..., 1])
+            pat = 0.80 + 0.22 * (0.5 + 0.5 * np.sin(P[..., 0] * 160 + ang * 2))
+        bc[m, :3] = np.clip(col[None] * pat[m][:, None], 0, 1)
+        nn[m, 0] = 0.5; nn[m, 1] = 0.5; nn[m, 2] = 1.0
+        log['clean_texels'][kind + str(a_)] = int(m.sum())
+    I_BC.pixels.foreach_set(bc.ravel()); I_N.pixels.foreach_set(nn.ravel())
 
 # ORM pack: R = AO, G = roughness, B = metallic
 ao = px(I_AO); rm = px(I_RM) if rm_node else np.zeros((RES, RES, 4), np.float32)

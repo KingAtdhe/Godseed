@@ -1,4 +1,5 @@
-"""Militia: rig the baked body, attach spear (R hand) + shield (L forearm), make Idle/Walk/Attack/Death, export GLB.
+"""Militia (v2, blender-skills pipeline + pose/animation brief): quad-retopo body, rig, spear (R hand) + shield (L hand),
+STANCE blueprint validated first, then AN_Militia_Idle / _Walk / _Attack / _Death built from it with IK-planted feet.
 python3 build_militia.py
 """
 import sys, os, math, json
@@ -8,6 +9,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 import humanoid_rig as HR
 import troop_anim as TA
+import locomotion as LOC
 
 A = '/home/claude/godseed/art/militia'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -68,90 +70,101 @@ TA.apply_pose(rig, {})  # back to rest
 HR.attach_rigid(spear, rig, 'weapon', Ms_rest)
 HR.attach_rigid(shield, rig, 'shield', Mh_rest)
 
-# ---------------- clips ----------------
-def with_spear(spec, aim):
-    s = dict(spec); s['aim'] = aim; return s
+# ---------------- STANCE blueprint (docs/blueprints/militia.md) ----------------
+# Peasant levy, defensive: shield side (left) leads, spear side (right) back; weight ~55 % on the front foot.
+RF = LOC.rest_feet(rig)
+def ank(side, dx=0, dy=0, dz=0):
+    a = RF[side]['ankle']; return (a.x + dx, a.y + dy, a.z + dz)
+STANCE_LEGS = lambda **o: {'L': LOC.leg(rig, 'L', tuple(LOC.rolled(rig, 'L', 0.03, -0.14 + o.get('ly', 0), o.get('lz', 0), o.get('lp', 0))), o.get('lp', 0), 8),
+                           'R': LOC.leg(rig, 'R', tuple(LOC.rolled(rig, 'R', -0.03, 0.12 + o.get('ry', 0), o.get('rz', 0), o.get('rp', 0))), o.get('rp', 0), 22)}
+STANCE = {'legs': STANCE_LEGS(), 'pelvis_loc': (0.008, -0.01, -0.035), 'pelvis': (0, 0, -8), 'spine_01': (4, 0, 4),
+          'spine_02': (2, 0, 3), 'head': (-2, 0, 1)}
+def ws(spec, aim):
+    s_ = dict(spec); s_['aim'] = aim; return s_
+def st(**kw):
+    s_ = dict(STANCE); s_.update(kw); return s_
 
-idle = TA.make_clip(rig, 'Idle', [
-    (0, with_spear({}, SPEAR_UP['weapon'] and {'weapon': SPEAR_UP['weapon']})),
-    (30, with_spear({'spine_02': (2, 0, 0), 'spine_03': (1.5, 0, 0), 'head': (-2.5, 0, 1), 'pelvis_loc': (0, 0, -0.008),
-                     'L_upperarm': (0, -2, 0), 'R_upperarm': (0, 2, 0)}, {'weapon': ((0, -0.1, 1), (0, -1, 0))})),
-    (60, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
-], base=BASE, loop=True)
+# AN_Militia_Idle: breathing (2 breaths), small weight shift over the front foot, head glance; feet stay planted (IK)
+idle_keys = []
+for f in range(0, 91, 6):
+    p = f / 90
+    br = math.sin(2 * math.pi * 2 * p)
+    idle_keys.append((f, ws(st(pelvis_loc=(0.008 + 0.010 * math.sin(2 * math.pi * p), -0.01 - 0.008 * math.sin(2 * math.pi * p), -0.035 - 0.004 * br),
+                               spine_03=(1.2 * br, 0, 0), head=(-2, 0, 1 + 5 * math.sin(2 * math.pi * p + 1.0))),
+                            {'weapon': ((0.02 * math.sin(2 * math.pi * p), -0.08, 1), (0, -1, 0))})))
+idle = TA.make_clip_baked(rig, 'AN_Militia_Idle', idle_keys, base=BASE, loop=True)
 
-contact = {'L_thigh': (-26, 0, 0), 'L_calf': (6, 0, 0), 'L_foot': (14, 0, 0),
-           'R_thigh': (20, 0, 0), 'R_calf': (14, 0, 0), 'R_foot': (-12, 0, 0),
-           'pelvis_loc': (0, 0, -0.025), 'spine_01': (4, 0, 2), 'pelvis': (0, 0, -4),
-           'L_upperarm': (6, 0, 0), 'R_upperarm': (-6, 0, 0)}
-passing = {'L_thigh': (-2, 0, 0), 'L_calf': (4, 0, 0), 'L_foot': (0, 0, 0),
-           'R_thigh': (-14, 0, 0), 'R_calf': (52, 0, 0), 'R_foot': (-6, 0, 0),
-           'pelvis_loc': (0, 0, 0.012), 'spine_01': (4, 0, 0)}
-walk = TA.make_clip(rig, 'Walk', [
-    (0, with_spear(contact, {'weapon': ((0, -0.15, 1), (0, -1, 0))})),
-    (8, with_spear(passing, {'weapon': ((0, -0.12, 1), (0, -1, 0))})),
-    (16, with_spear(TA.mirror(contact), {'weapon': ((0, -0.15, 1), (0, -1, 0))})),
-    (24, with_spear(TA.mirror(passing), {'weapon': ((0, -0.12, 1), (0, -1, 0))})),
-    (32, with_spear(contact, {'weapon': ((0, -0.15, 1), (0, -1, 0))})),
-], base=BASE, loop=True)
+# AN_Militia_Walk: in place, 32 f, 0.5 m steps (engine moves the unit at the reported speed); gear arms swing little
+wk, winfo = LOC.walk_keys(rig, frames=32, stride=0.50, lift=0.09, arm_swing=6, toe_out=8,
+                          extra=lambda p: {'aim': {'weapon': ((0.0, -0.10 - 0.05 * math.cos(2 * math.pi * p), 1), (0, -1, 0))},
+                                           'spine_01': (5, 0, 0)})
+walk = TA.make_clip(rig, 'AN_Militia_Walk', wk, base=BASE, loop=True, interp='LINEAR')   # baked every frame: linear keeps the ground speed exact
 
-# Attack: guard -> wind-up (weight back, torso coiled) -> 4-frame lunge thrust (front foot steps, back leg drives,
-# torso uncoils, spear arm extends via IK) -> overshoot -> recover. Hand positions are IK targets (armature space).
+# AN_Militia_Attack: guard -> wind-up (weight back) -> 4-frame lunge thrust (front foot steps 22 cm, back leg drives,
+# torso uncoils, arm extends) -> overshoot -> hold -> step back -> stance. Hands by IK, feet by IK.
 POLE = lambda h: (h[0] - 0.35, h[1] + 0.30, h[2] - 0.45)
 def hand(h): return {'R': (h, POLE(h))}
-guard = {'spine_02': (4, 0, -6), 'L_thigh': (-14, 0, 0), 'L_calf': (16, 0, 0), 'R_thigh': (8, 0, 0), 'R_calf': (12, 0, 0),
-         'pelvis_loc': (0, 0, -0.035), 'L_upperarm': (0, 0, -8), 'ik': hand((-0.28, -0.20, 0.98))}
-windup = {'spine_01': (-4, 0, -12), 'spine_02': (-4, 0, -22), 'spine_03': (0, 0, -6), 'head': (0, 0, 18),
-          'L_thigh': (-20, 0, 0), 'L_calf': (22, 0, 0), 'R_thigh': (2, 0, 0), 'R_calf': (24, 0, 0),
-          'pelvis_loc': (0, 0.08, -0.07), 'L_upperarm': (0, 0, -14), 'ik': hand((-0.33, 0.12, 0.98))}
-strike = {'spine_01': (10, 0, 10), 'spine_02': (10, 0, 20), 'spine_03': (4, 0, 6), 'head': (-8, 0, -24),
-          'L_thigh': (-46, 0, 0), 'L_calf': (40, 0, 0), 'L_foot': (12, 0, 0), 'R_thigh': (30, 0, 0), 'R_calf': (6, 0, 0), 'R_foot': (-18, 0, 0),
-          'pelvis_loc': (0, -0.26, -0.11), 'L_upperarm': (0, 6, -4), 'ik': hand((-0.21, -0.56, 1.02))}
-over = dict(strike, **{'spine_02': (12, 0, 24), 'pelvis_loc': (0, -0.29, -0.12), 'ik': hand((-0.20, -0.62, 1.00))})
-attack = TA.make_clip(rig, 'Attack', [
-    (0, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
-    (6, with_spear(guard, {'weapon': ((0, -1, 0.18), (0, 0, 1))})),
-    (13, with_spear(windup, {'weapon': ((0.04, -1, 0.10), (0, 0, 1))})),
-    (17, with_spear(strike, {'weapon': ((0.03, -1, 0.10), (0, 0, 1))})),
-    (20, with_spear(over, {'weapon': ((0.03, -1, 0.08), (0, 0, 1))})),
-    (26, with_spear(strike, {'weapon': ((0.03, -1, 0.12), (0, 0, 1))})),
-    (34, with_spear(guard, {'weapon': ((0, -1, 0.18), (0, 0, 1))})),
-    (42, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
+guard = st(legs=STANCE_LEGS(), pelvis_loc=(0.01, 0.0, -0.06), spine_02=(4, 0, -6), L_upperarm=(0, 0, -8), ik=hand((-0.28, -0.20, 0.98)))
+windup = st(legs=STANCE_LEGS(), pelvis_loc=(0.0, 0.07, -0.08), pelvis=(0, 0, -14), spine_01=(-4, 0, -12), spine_02=(-4, 0, -22),
+            spine_03=(0, 0, -6), head=(0, 0, 20), L_upperarm=(0, 0, -14), ik=hand((-0.33, 0.12, 0.98)))
+step_mid = st(legs=STANCE_LEGS(ly=-0.11, lz=0.06, lp=8), pelvis_loc=(0.0, -0.10, -0.08), pelvis=(0, 0, -4), spine_01=(4, 0, 0),
+              spine_02=(4, 0, 4), ik=hand((-0.27, -0.25, 1.0)))
+strike = st(legs=STANCE_LEGS(ly=-0.22, rp=-22), pelvis_loc=(0.0, -0.24, -0.11), pelvis=(0, 0, 6), spine_01=(10, 0, 10),
+            spine_02=(10, 0, 20), spine_03=(4, 0, 6), head=(-8, 0, -24), L_upperarm=(0, 6, -4), ik=hand((-0.26, -0.56, 1.02)))
+over = dict(strike, spine_02=(12, 0, 24), pelvis_loc=(0.0, -0.27, -0.12), ik=hand((-0.25, -0.62, 1.0)))
+back_mid = st(legs=STANCE_LEGS(ly=-0.10, lz=0.05), pelvis_loc=(0.0, -0.08, -0.07), ik=hand((-0.27, -0.25, 1.0)))
+attack = TA.make_clip_baked(rig, 'AN_Militia_Attack', [
+    (0, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
+    (6, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (13, ws(windup, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
+    (15, ws(step_mid, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
+    (17, ws(strike, {'weapon': ((0.16, -1, 0.08), (0, 0, 1))})),
+    (20, ws(over, {'weapon': ((0.16, -1, 0.06), (0, 0, 1))})),
+    (26, ws(strike, {'weapon': ((0.16, -1, 0.10), (0, 0, 1))})),
+    (28, ws(dict(strike, legs=STANCE_LEGS(ly=-0.22, lz=0.04, rp=-10)), {'weapon': ((0.16, -1, 0.12), (0, 0, 1))})),   # lift first
+    (31, ws(back_mid, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (33, ws(dict(guard, legs=STANCE_LEGS(lz=0.03)), {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),                       # then set down
+    (35, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (44, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
 ], base=BASE)
 
-hit = {'spine_02': (-14, 0, 6), 'spine_03': (-8, 0, 0), 'head': (-14, 0, 8), 'pelvis_loc': (0, 0.06, -0.03),
-       'L_upperarm': (0, -20, 0), 'R_upperarm': (0, 24, 0), 'L_thigh': (6, 0, 0), 'R_thigh': (-10, 0, 0), 'R_calf': (16, 0, 0)}
-kneel = {'spine_02': (12, 0, 4), 'spine_01': (10, 0, 0), 'head': (12, 0, 0), 'pelvis_loc': (0, 0.10, -0.31),
+# AN_Militia_Death: hit (stagger, back foot steps back) -> knees buckle -> falls onto his back; spear and shield clear
+hit = st(legs=STANCE_LEGS(ry=0.10), pelvis_loc=(0, 0.08, -0.05), spine_02=(-14, 0, 6), spine_03=(-8, 0, 0), head=(-14, 0, 8),
+         L_upperarm=(0, -20, 0), R_upperarm=(0, 24, 0))
+hit_mid = st(legs=STANCE_LEGS(ry=0.05, rz=0.05), pelvis_loc=(0, 0.05, -0.04), spine_02=(-8, 0, 4))
+kneel = {'spine_02': (12, 0, 4), 'spine_01': (10, 0, 0), 'head': (12, 0, 0), 'pelvis_loc': (0, 0.10, -0.25),
          'L_thigh': (-70, 0, 0), 'L_calf': (110, 0, 0), 'L_foot': (-30, 0, 0), 'R_thigh': (-40, 0, 0), 'R_calf': (120, 0, 0), 'R_foot': (-40, 0, 0),
          'L_upperarm': (0, 6, 0), 'R_upperarm': (0, 10, 0)}
 lying = {'pelvis': (-84, 0, 0), 'pelvis_loc': (0, 0.10, -0.66), 'spine_02': (-4, 0, 0), 'head': (-10, 0, 14),
          'L_thigh': (-8, 0, 6), 'L_calf': (22, 0, 0), 'R_thigh': (-14, 0, -8), 'R_calf': (10, 0, 0),
          'L_upperarm': (0, -50, 20), 'L_forearm': (0, 0, 55), 'R_upperarm': (0, 40, -25), 'R_forearm': (0, 0, -40)}
-death = TA.make_clip(rig, 'Death', [
-    (0, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
-    (8, with_spear(hit, {'weapon': ((-0.25, 0.15, 1), (0, -1, 0))})),
-    (26, with_spear(kneel, {'weapon': ((-0.75, -0.25, 0.6), (0, 0, 1))})),
-    (36, with_spear(dict(lying, pelvis=(-55, 0, 0), pelvis_loc=(0, 0.14, -0.26)), {'weapon': ((-1, 0.2, 0.3), (0, 0, 1))})),
-    (44, with_spear(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
-    (60, with_spear(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
+kneel = TA.grounded(rig, body, kneel, BASE, 0.0)
+lying = TA.grounded(rig, body, lying, BASE, 0.004)
+lying_mid = TA.grounded(rig, body, dict(lying, pelvis=(-55, 0, 0)), BASE, 0.0)
+fall_mid = TA.grounded(rig, body, TA.blend_specs(kneel, lying_mid, 0.5), BASE, 0.0)
+death = TA.make_clip_baked(rig, 'AN_Militia_Death', [
+    (0, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
+    (4, ws(hit_mid, {'weapon': ((-0.15, 0.1, 1), (0, -1, 0))})),
+    (8, ws(hit, {'weapon': ((-0.25, 0.15, 1), (0, -1, 0))})),
+    (26, ws(kneel, {'weapon': ((-0.75, -0.25, 0.6), (0, 0, 1))})),
+    (31, ws(fall_mid, {'weapon': ((-0.9, 0.0, 0.45), (0, 0, 1))})),
+    (36, ws(lying_mid, {'weapon': ((-1, 0.2, 0.3), (0, 0, 1))})),
+    (44, ws(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
+    (60, ws(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
 ], base=BASE)
+info['walk'] = winfo; info['root_motion'] = 'none (in place); engine moves the unit'
 
 # ---------------- QC: floor contact per clip ----------------
 deps = bpy.context.evaluated_depsgraph_get
 def min_z(frame, act):
     rig.animation_data.action = act; sc.frame_set(frame)
-    mz = 9
-    for o in (body, spear, shield):
-        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
-        co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-        M = np.array(o.matrix_world); co = co @ M[:3, :3].T + M[:3, 3]
-        mz = min(mz, float(co[:, 2].min())) if o is body else mz
-        ev.to_mesh_clear()
-    return mz
+    ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); ev.to_mesh_clear()
+    return float(co.reshape(-1, 3)[:, 2].min())
 qc = {}
 for act in (idle, walk, attack, death):
     fr = range(int(act.frame_range[0]), int(act.frame_range[1]) + 1, 4)
-    zs = [min_z(f, act) for f in fr]
-    qc[act.name] = {'body_min_z_cm': [round(z * 100, 1) for z in zs]}
+    qc[act.name] = {'body_min_z_cm': [round(min_z(f, act) * 100, 1) for f in fr]}
 info['qc'] = qc
 
 # ---------------- export ----------------

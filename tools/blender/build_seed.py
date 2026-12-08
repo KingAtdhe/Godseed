@@ -20,11 +20,11 @@ bpy.ops.object.mode_set(mode='OBJECT'); arm.bones['root'].use_deform = False
 g = seed.vertex_groups.new(name='seed'); g.add(range(len(seed.data.vertices)), 1.0, 'REPLACE')
 seed.parent = rig; am = seed.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 
-TA.make_clip(rig, 'Idle', [(0, {}), (45, {'seed@loc': (0, 0, 0.04), 'seed': (2, 0, 6)}),
+TA.make_clip(rig, 'AN_Ember_Seed_Idle', [(0, {}), (45, {'seed@loc': (0, 0, 0.04), 'seed': (2, 0, 6)}),
                            (90, {'seed@loc': (0, 0, 0.0), 'seed': (0, 2, 0)}), (135, {'seed@loc': (0, 0, 0.04), 'seed': (-2, 0, -6)}),
                            (180, {})], loop=True)   # bob + slow sway (a spin would pop when the loop wraps)
-TA.make_clip(rig, 'Hit', [(0, {}), (3, {'seed': (8, 0, 0), 'seed@loc': (0, 0.03, -0.01)}), (7, {'seed': (-5, 0, 0)}), (12, {'seed': (2, 0, 0)}), (18, {})])
-TA.make_clip(rig, 'Death', [(0, {}), (6, {'seed': (6, 4, 0), 'seed@loc': (0, 0, 0.03)}), (12, {'seed': (-6, -4, 0)}),
+TA.make_clip(rig, 'AN_Ember_Seed_Hit', [(0, {}), (3, {'seed': (8, 0, 0), 'seed@loc': (0, 0.03, -0.01)}), (7, {'seed': (-5, 0, 0)}), (12, {'seed': (2, 0, 0)}), (18, {})])
+TA.make_clip(rig, 'AN_Ember_Seed_Death', [(0, {}), (6, {'seed': (6, 4, 0), 'seed@loc': (0, 0, 0.03)}), (12, {'seed': (-6, -4, 0)}),
                             (30, {'seed': (14, 8, 20), 'seed@loc': (0, 0, -0.18)}), (45, {'seed': (24, 12, 25), 'seed@loc': (0, 0.02, -0.30)}),
                             (60, {'seed': (24, 12, 25), 'seed@loc': (0, 0.02, -0.30)})])
 TA.apply_pose(rig, {})

@@ -5,15 +5,16 @@
   0.474,
   1.45
  ],
- "method": "decimate",
- "low_tris": 7000,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "low_tris": 7926,
  "low_non_manifold_edges": 0,
  "reimport": {
-  "tris": 7000,
+  "tris": 7926,
   "dims": [
    1.18,
-   0.475,
-   1.449
+   0.456,
+   1.446
   ],
   "material": "MAT_Outrider_Rider",
   "textures": [
@@ -22,6 +23,6 @@
    "T_Outrider_Rider_ORM",
    "T_Outrider_Rider_ORM"
   ],
-  "glb_mb": 12.05
+  "glb_mb": 14.32
  }
 }

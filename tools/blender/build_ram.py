@@ -69,7 +69,7 @@ am = body.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 def wheels_rot(deg):
     return {n: (deg, 0, 0) for n in wheels}
 Z = lambda **kw: kw
-TA.make_clip(rig, 'Idle', [
+TA.make_clip(rig, 'AN_Ram_Idle', [
     (0, {}), (30, {'ram': (2.5, 0, 0), 'body@loc': (0, 0, -0.008)}), (60, {}),
 ], loop=True)
 keys = []
@@ -78,8 +78,8 @@ for f in range(0, 65, 8):
     bob = 0.012 * math.sin(f / 64 * 2 * math.pi * 4)
     s = wheels_rot(a); s['body@loc'] = (0, 0, abs(bob)); s['ram'] = (3 * math.sin(f / 64 * 2 * math.pi * 2), 0, 0)
     keys.append((f, s))
-mv = TA.make_clip(rig, 'Move', keys, loop=True, interp='LINEAR')
-TA.make_clip(rig, 'Attack', [
+mv = TA.make_clip(rig, 'AN_Ram_Move', keys, loop=True, interp='LINEAR')
+TA.make_clip(rig, 'AN_Ram_Attack', [
     (0, {}),
     (12, {'ram': (24, 0, 0), 'body@loc': (0, 0.03, 0), 'body': (-1.5, 0, 0)}),     # crew hauls the log back (head toward the wagon)
     (16, {'ram': (27, 0, 0), 'body@loc': (0, 0.04, 0), 'body': (-2, 0, 0)}),
@@ -88,7 +88,7 @@ TA.make_clip(rig, 'Attack', [
     (23, {'ram': (-17, 0, 0), 'body@loc': (0, -0.04, 0)}),
     (34, {'ram': (5, 0, 0)}), (40, {'ram': (-2, 0, 0)}), (48, {}),
 ])
-TA.make_clip(rig, 'Death', [
+TA.make_clip(rig, 'AN_Ram_Death', [
     (0, {}),
     (10, {'body': (0, 6, 0), 'body@loc': (0, 0, -0.06), 'wheel_FL': (0, 0, 0)}),
     (24, {'body': (4, 22, 0), 'body@loc': (0.10, 0, -0.30), 'ram': (20, 0, 0), 'wheel_FR@loc': (-0.15, 0, -0.1)}),
@@ -96,7 +96,7 @@ TA.make_clip(rig, 'Death', [
     (60, {'body': (6, 18, 0), 'body@loc': (0.10, 0, -0.34), 'ram': (28, 0, 0), 'wheel_FR@loc': (-0.15, 0, -0.1)}),
 ])
 for a in bpy.data.actions:
-    if a.name == 'Move': a.use_cyclic = True
+    if a.name == 'AN_Ram_Move': a.use_cyclic = True
 
 # ---- export ----
 TA.apply_pose(rig, {})

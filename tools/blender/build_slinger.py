@@ -1,5 +1,6 @@
-"""Slinger: humanoid rig (A-pose landmarks measured from the mesh) + sling on the right hand.
-Clips: Idle, Walk, Attack (two whirls overhead, then an overarm release), Death. Export GLB + QC report.
+"""Slinger (v2, blender-skills pipeline + pose/animation brief): quad-retopo body, humanoid rig (A-pose landmarks measured
+from the mesh), sling on the right hand. STANCE blueprint first (side-on skirmisher), then AN_Slinger_Idle / _Walk /
+_Attack (2 whirls + stepping overarm release) / _Death with IK-planted feet. Export GLB + QC.
 """
 import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,6 +9,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 import humanoid_rig as HR
 import troop_anim as TA
+import locomotion as LOC
 
 A = '/home/claude/godseed/art/slinger'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -32,7 +34,7 @@ for s, sg in (('L', 1), ('R', -1)):
     LM[f'{s}_clav'] = J(sg * 0.05, 1.24); LM[f'{s}_shoulder'] = J(sg * 0.255, 1.21)
     LM[f'{s}_elbow'] = J(sg * 0.425, 1.02); LM[f'{s}_wrist'] = J(sg * 0.53, 0.855); LM[f'{s}_handtip'] = J(sg * 0.585, 0.755)
     LM[f'{s}_hip'] = J(sg * 0.11, 0.62, 0.06); LM[f'{s}_knee'] = J(sg * 0.15, 0.32, 0.06)
-    a = J(sg * 0.15, 0.085, 0.05); LM[f'{s}_ankle'] = a
+    a = J(sg * 0.16, 0.17, 0.03); a[2] = 0.09; LM[f'{s}_ankle'] = a      # ankle y from the shin above it (the foot slice would pull it forward)
     ty = toe_y(sg); LM[f'{s}_ball'] = np.array([a[0], ty + 0.06, 0.025]); LM[f'{s}_toe'] = np.array([a[0], ty, 0.012])
 rig, lm, unweighted = HR.build(body, 'Slinger', props={'weapon': 1}, lm=LM)
 
@@ -77,50 +79,79 @@ TA.apply_pose(rig, {})
 HR.attach_rigid(sling, rig, 'weapon', Ms_rest)
 
 def ws(spec, aim):
-    s = dict(spec); s['aim'] = aim; return s
-TA.make_clip(rig, 'Idle', [(0, ws({}, HANG)),
-                           (30, ws({'spine_02': (2, 0, 0), 'head': (-2, 0, 2), 'pelvis_loc': (0, 0, -0.006), 'L_upperarm': (0, -2, 0)},
-                                   {'weapon': ((0.08, -0.12, -1), (0, -1, 0))})),
-                           (60, ws({}, HANG))], base=BASE, loop=True)
-contact = {'L_thigh': (-26, 0, 0), 'L_calf': (6, 0, 0), 'L_foot': (14, 0, 0), 'R_thigh': (20, 0, 0), 'R_calf': (14, 0, 0), 'R_foot': (-12, 0, 0),
-           'pelvis_loc': (0, 0, 0.012), 'spine_01': (4, 0, 2), 'pelvis': (0, 0, -4), 'L_upperarm': (16, 0, 0), 'R_upperarm': (-16, 0, 0)}
-passing = {'L_thigh': (-2, 0, 0), 'L_calf': (4, 0, 0), 'R_thigh': (-14, 0, 0), 'R_calf': (52, 0, 0), 'R_foot': (-6, 0, 0),
-           'pelvis_loc': (0, 0, 0.035), 'spine_01': (4, 0, 0)}
-SW = lambda a: {'weapon': ((0.05, a, -1), (0, -1, 0))}
-TA.make_clip(rig, 'Walk', [(0, ws(contact, SW(0.25))), (8, ws(passing, SW(0.05))), (16, ws(TA.mirror(contact), SW(-0.2))),
-                           (24, ws(TA.mirror(passing), SW(0.05))), (32, ws(contact, SW(0.25)))], base=BASE, loop=True)
+    s_ = dict(spec); s_['aim'] = aim; return s_
 
-# Attack: hand goes above the head and the sling whirls (2 turns, speeding up), then an overarm release forward
+# ---------------- STANCE blueprint (docs/blueprints/slinger.md) ----------------
+# Light skirmisher: side-on (left shoulder to the target), knees bent and springy, sling arm loose, left hand up to aim.
+def SL(ly=0.0, lz=0.0, lp=0.0, ry=0.0, rz=0.0, rp=0.0):
+    return {'L': LOC.leg(rig, 'L', tuple(LOC.rolled(rig, 'L', 0.02, -0.17 + ly, lz, lp)), lp, 18),
+            'R': LOC.leg(rig, 'R', tuple(LOC.rolled(rig, 'R', -0.04, 0.13 + ry, rz, rp)), rp, 40)}
+AIM_L = lambda h: {'L': (h, (h[0] + 0.30, h[1] + 0.20, h[2] - 0.35))}
+STANCE = {'legs': SL(), 'pelvis_loc': (0.01, 0.0, -0.025), 'pelvis': (0, 0, -22), 'spine_01': (3, 0, -6), 'spine_02': (2, 0, -6),
+          'spine_03': (0, 0, 4), 'neck': (0, 0, 12), 'head': (-3, 0, 14), 'ik': AIM_L((0.12, -0.28, 1.05))}
+def st(**kw):
+    s_ = dict(STANCE); s_.update(kw); return s_
+
+# AN_Slinger_Idle (60 f loop): springy on the balls of the feet (2 small bounces), sling sways, eyes scan
+idle_keys = []
+for f in range(0, 61, 5):
+    p = f / 60
+    b = math.sin(2 * math.pi * 2 * p)
+    idle_keys.append((f, ws(st(pelvis_loc=(0.01 + 0.006 * math.sin(2 * math.pi * p), 0.0, -0.025 - 0.008 * (0.5 + 0.5 * b)),
+                               head=(-3, 0, 14 + 6 * math.sin(2 * math.pi * p)), spine_03=(1.0 * b, 0, 4)),
+                            {'weapon': ((0.10 * math.sin(2 * math.pi * p), -0.10, -1), (0, -1, 0))})))
+TA.make_clip_baked(rig, 'AN_Slinger_Idle', idle_keys, base=BASE, loop=True)
+
+# AN_Slinger_Walk: brisk 24 f, 0.45 m steps (1.13 m/s), free arms swing, sling trails the hand
+wk, winfo = LOC.walk_keys(rig, frames=24, stride=0.45, lift=0.08, bob=0.02, sway=0.015, arm_swing=18, toe_out=8,
+                          extra=lambda p: {'aim': {'weapon': ((0.05, 0.20 * math.cos(2 * math.pi * p), -1), (0, -1, 0))},
+                                           'spine_01': (6, 0, 0)})
+TA.make_clip(rig, 'AN_Slinger_Walk', wk, base=BASE, loop=True, interp='LINEAR')
+
+# AN_Slinger_Attack: whirl overhead (2 turns, knees pumping with the rhythm) -> front foot steps in, hips open,
+# overarm release (3-frame action) -> follow-through across the body -> recover and step back
 def rh(h): return {'R': (h, (h[0] - 0.35, h[1] + 0.25, h[2] - 0.30))}
-stance = {'L_thigh': (-16, 0, 0), 'L_calf': (14, 0, 0), 'R_thigh': (10, 0, 0), 'R_calf': (10, 0, 0), 'pelvis_loc': (0, 0.02, 0.03),
-          'spine_02': (-6, 0, -16), 'spine_03': (-4, 0, -6), 'head': (4, 0, 14), 'L_upperarm': (0, -10, -30), 'L_forearm': (0, 0, -30)}
-keys = [(0, ws({}, HANG))]
-over = (-0.22, 0.02, 1.72)
-whirl = list(range(6, 31, 3))
+keys = [(0, ws(STANCE, HANG))]
+over = (-0.27, 0.04, 1.64)
+whirl = list(range(4, 27, 2))
 for i, f in enumerate(whirl):
-    ang = math.radians(-90 + i * (720 / (len(whirl) - 1)))       # two full turns
-    d = (math.cos(ang), math.sin(ang), 0.15)
-    hand = (over[0] + 0.06 * math.cos(ang), over[1] + 0.06 * math.sin(ang), over[2])
-    keys.append((f, ws(dict(stance, ik=rh(hand)), {'weapon': (d, (0, 0, 1))})))
-release = {'L_thigh': (-36, 0, 0), 'L_calf': (30, 0, 0), 'R_thigh': (26, 0, 0), 'R_calf': (6, 0, 0), 'R_foot': (-14, 0, 0),
-           'pelvis_loc': (0, -0.14, -0.015), 'spine_01': (8, 0, 10), 'spine_02': (12, 0, 22), 'head': (-10, 0, -20),
-           'L_upperarm': (0, 30, 20), 'ik': rh((-0.12, -0.50, 1.38))}
-keys += [(34, ws(release, {'weapon': ((0.05, -1, 0.35), (0, 0, 1))})),
-         (38, ws(dict(release, ik=rh((-0.08, -0.52, 1.10))), {'weapon': ((0.0, -0.6, -1), (0, -1, 0))})),
-         (50, ws({}, HANG))]
-TA.make_clip(rig, 'Attack', keys, base=BASE)
+    ang = math.radians(-90 + i * (720 / (len(whirl) - 1)))
+    d = (math.cos(ang), math.sin(ang), 0.55 + 0.6 * max(0.0, math.cos(ang)))   # cone tilts up, steeper over the head
+    hand = (over[0] + 0.07 * math.cos(ang), over[1] + 0.07 * math.sin(ang), over[2])
+    pump = 0.012 * math.cos(ang)
+    keys.append((f, ws(st(pelvis_loc=(0.01, 0.02, -0.06 + pump), spine_02=(-4, 0, -8), spine_03=(-3, 0, -5), head=(2, 0, 16),
+                         ik={**AIM_L((0.16, -0.32, 1.12)), **rh(hand)}), {'weapon': (d, (0, 0, 1))})))
+step = st(legs=SL(ly=-0.12, lz=0.06), pelvis_loc=(0.0, -0.06, -0.06), spine_02=(-4, 0, -10), head=(2, 0, 16),
+          ik={**AIM_L((0.18, -0.34, 1.12)), **rh((-0.26, 0.12, 1.66))})
+release = st(legs=SL(ly=-0.24, rp=-24), pelvis_loc=(0.0, -0.17, -0.08), pelvis=(0, 0, 14), spine_01=(8, 0, 6), spine_02=(10, 0, 8), spine_03=(4, 0, 6),
+             head=(-10, 0, -6), ik={**AIM_L((0.26, 0.0, 0.95)), **rh((-0.20, -0.46, 1.50))})
+follow = st(legs=SL(ly=-0.24, rp=-20), pelvis_loc=(0.0, -0.18, -0.09), pelvis=(0, 0, 20), spine_01=(12, 0, 8), spine_02=(12, 0, 10), spine_03=(4, 0, 6),
+            head=(-8, 0, -12), ik={**AIM_L((0.28, 0.05, 0.92)), **rh((0.10, -0.34, 0.92))})
+keys += [(28, ws(step, {'weapon': ((-0.5, 0.5, 0.75), (0, 0, 1))})),
+         (31, ws(release, {'weapon': ((0.05, -1, 0.30), (0, 0, 1))})),
+         (36, ws(follow, {'weapon': ((0.3, -0.2, -1), (0, -1, 0))})),
+         (40, ws(st(legs=SL(ly=-0.24), pelvis_loc=(0.0, -0.14, -0.07)), {'weapon': ((0.1, -0.1, -1), (0, -1, 0))})),
+         (43, ws(st(legs=SL(ly=-0.12, lz=0.05), pelvis_loc=(0.0, -0.06, -0.06)), HANG)),
+         (46, ws(STANCE, HANG)), (52, ws(STANCE, HANG))]
+TA.make_clip_baked(rig, 'AN_Slinger_Attack', keys, base=BASE)
 
-hit = {'spine_02': (-14, 0, 6), 'spine_03': (-8, 0, 0), 'head': (-14, 0, 8), 'pelvis_loc': (0, 0.05, -0.02),
-       'L_upperarm': (0, -24, 0), 'R_upperarm': (0, 28, 0), 'L_thigh': (6, 0, 0), 'R_thigh': (-10, 0, 0), 'R_calf': (16, 0, 0)}
-kneel = {'spine_02': (12, 0, 4), 'spine_01': (10, 0, 0), 'head': (12, 0, 0), 'pelvis_loc': (0, 0.07, -0.08),
-         'L_thigh': (-70, 0, 0), 'L_calf': (110, 0, 0), 'L_foot': (-30, 0, 0), 'R_thigh': (-40, 0, 0), 'R_calf': (120, 0, 0), 'R_foot': (-40, 0, 0)}
-lying = {'pelvis': (-84, 0, 0), 'pelvis_loc': (0, 0.08, -0.41), 'spine_02': (-4, 0, 0), 'head': (-10, 0, 14),
-         'L_thigh': (-8, 0, 6), 'L_calf': (22, 0, 0), 'R_thigh': (-14, 0, -8), 'R_calf': (10, 0, 0),
-         'L_upperarm': (0, -30, 20), 'L_forearm': (0, 0, 40), 'R_upperarm': (0, 30, -25), 'R_forearm': (0, 0, -40)}
-TA.make_clip(rig, 'Death', [(0, ws({}, HANG)), (8, ws(hit, {'weapon': ((-0.3, 0.3, -1), (0, -1, 0))})),
-                            (26, ws(kneel, {'weapon': ((-0.4, 0.2, -1), (0, -1, 0))})),
-                            (36, ws(dict(lying, pelvis=(-55, 0, 0), pelvis_loc=(0, 0.1, -0.06)), {'weapon': ((-1, 0.3, -0.3), (0, 0, 1))})),
-                            (44, ws(lying, {'weapon': ((-1, 0.4, 0.0), (0, 0, 1))})), (60, ws(lying, {'weapon': ((-1, 0.4, 0.0), (0, 0, 1))}))], base=BASE)
+# AN_Slinger_Death: the hit spins him (hips turn), legs fold, he drops onto his left side
+hit = st(legs=SL(ry=0.08), pelvis_loc=(0.02, 0.06, -0.05), pelvis=(0, 0, 10), spine_02=(-16, 0, 18), head=(-14, 0, 20),
+         ik={'L': ((0.34, 0.05, 1.20), (0.6, 0.2, 0.9)), 'R': ((-0.40, 0.05, 1.10), (-0.7, 0.2, 0.9))})
+fold = {'spine_02': (14, 0, 10), 'spine_01': (10, 0, 6), 'head': (14, 0, 10), 'pelvis_loc': (0.04, 0.08, -0.12), 'pelvis': (0, -10, 25),
+        'L_thigh': (-60, 0, 0), 'L_calf': (100, 0, 0), 'L_foot': (-30, 0, 0), 'R_thigh': (-35, 0, 0), 'R_calf': (110, 0, 0), 'R_foot': (-40, 0, 0)}
+side = {'pelvis': (0, 80, 30), 'pelvis_loc': (0.18, 0.06, -0.42), 'spine_02': (6, 0, 0), 'head': (0, 14, 8),
+        'L_thigh': (-35, 0, 0), 'L_calf': (50, 0, 0), 'R_thigh': (-20, 0, 0), 'R_calf': (30, 0, 0),
+        'L_upperarm': (0, -50, 30), 'L_forearm': (0, 0, -40), 'R_upperarm': (0, 10, 40), 'R_forearm': (0, 0, 30)}
+side = TA.grounded(rig, body, side, BASE, 0.005)
+fold = TA.grounded(rig, body, fold, BASE, 0.0)
+side_mid = TA.grounded(rig, body, dict(side, pelvis=(0, 45, 28)), BASE, 0.0)
+fall_mid = TA.grounded(rig, body, TA.blend_specs(fold, side_mid, 0.5), BASE, 0.0)
+TA.make_clip_baked(rig, 'AN_Slinger_Death', [(0, ws(STANCE, HANG)), (7, ws(hit, {'weapon': ((-0.5, 0.3, -1), (0, -1, 0))})),
+                            (24, ws(fold, {'weapon': ((-0.6, 0.3, -1), (0, -1, 0))})),
+                            (29, ws(fall_mid, {'weapon': ((-0.8, 0.3, -0.7), (0, -1, 0))})),
+                            (34, ws(side_mid, {'weapon': ((-1, 0.3, -0.4), (0, 0, 1))})),
+                            (42, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))})), (60, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))}))], base=BASE)
 
 # QC: floor contact
 qc = {}
@@ -141,4 +172,4 @@ for o in (rig, body, sling): o.select_set(True)
 glb = f'{A}/Slinger_anim.glb'
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
                           export_animation_mode='NLA_TRACKS', export_force_sampling=True)
-print('SLINGER', json.dumps({'unweighted': unweighted, 'floor_cm': qc, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))
+print('SLINGER', json.dumps({'unweighted': unweighted, 'floor_cm': qc, 'walk': winfo, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))

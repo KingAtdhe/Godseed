@@ -3,22 +3,27 @@
  "align_deg": 0.1,
  "round_shaft": [
   0.22,
-  0.74
+  0.89
  ],
  "dims_m": [
   2.2,
   0.427,
   0.192
  ],
- "method": "decimate",
- "low_tris": 3200,
- "low_non_manifold_edges": 2,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "clean_texels": {
+  "wood0.235": 251341,
+  "wrap0.755": 107357
+ },
+ "low_tris": 3098,
+ "low_non_manifold_edges": 6,
  "reimport": {
-  "tris": 3200,
+  "tris": 3098,
   "dims": [
-   2.202,
-   0.429,
-   0.193
+   2.184,
+   0.398,
+   0.135
   ],
   "material": "MAT_Militia_Spear",
   "textures": [
@@ -27,6 +32,6 @@
    "T_Militia_Spear_ORM",
    "T_Militia_Spear_ORM"
   ],
-  "glb_mb": 4.33
+  "glb_mb": 2.86
  }
 }

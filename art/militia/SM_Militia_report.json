@@ -5,14 +5,15 @@
   0.365,
   1.75
  ],
- "method": "decimate",
- "low_tris": 9000,
- "low_non_manifold_edges": 4,
+ "quad_ratio": 1.0,
+ "method": "quadriflow",
+ "low_tris": 8790,
+ "low_non_manifold_edges": 0,
  "reimport": {
-  "tris": 9000,
+  "tris": 8790,
   "dims": [
-   1.607,
-   0.366,
+   1.598,
+   0.36,
    1.748
   ],
   "material": "MAT_Militia",
@@ -22,6 +23,6 @@
    "T_Militia_ORM",
    "T_Militia_ORM"
   ],
-  "glb_mb": 12.03
+  "glb_mb": 13.47
  }
 }
