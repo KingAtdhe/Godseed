@@ -23,7 +23,7 @@ def apply_pose(rig, spec, base=None):
     full = {}
     for d in (base or {}), spec:
         for k, v in d.items():
-            if k in ('pelvis_loc', 'aim'):
+            if k in ('pelvis_loc', 'aim', 'ik'):
                 full[k] = v; continue
             a = full.get(k, (0, 0, 0)); full[k] = tuple(a[i] + v[i] for i in range(3))
     for pb in rig.pose.bones:
@@ -38,6 +38,8 @@ def apply_pose(rig, spec, base=None):
             b = k[:-4]; B = rig.data.bones[b].matrix_local.to_3x3()
             rig.pose.bones[b].location = B.inverted() @ Vector(v)
     bpy.context.view_layer.update()
+    for side, (tg, pole) in (full.get('ik') or {}).items():
+        ik_arm(rig, side, tg, pole)
     for bname, (d, up) in (full.get('aim') or {}).items():
         aim_world(rig, bname, Vector(d), Vector(up))
     return full
@@ -52,8 +54,16 @@ def aim_world(rig, bname, direction, up):
     bpy.context.view_layer.update()
 
 
+_LASTQ = {}
+
+
 def key_all(rig, frame):
     for pb in rig.pose.bones:
+        # keep consecutive keys in the same quaternion hemisphere, otherwise the curve interpolates through a flip
+        k = (rig.name, pb.name); q = pb.rotation_quaternion.copy()
+        if k in _LASTQ and _LASTQ[k].dot(q) < 0:
+            q.negate(); pb.rotation_quaternion = q
+        _LASTQ[k] = q.copy()
         pb.keyframe_insert('rotation_quaternion', frame=frame)
         pb.keyframe_insert('location', frame=frame)
 
@@ -61,6 +71,7 @@ def key_all(rig, frame):
 def make_clip(rig, name, keys, base=None, loop=False, interp='BEZIER'):
     """keys: list of (frame, spec). For loops the first key is repeated at the end automatically if absent."""
     act = bpy.data.actions.new(name); rig.animation_data_create(); rig.animation_data.action = act
+    for k in [k for k in _LASTQ if k[0] == rig.name]: del _LASTQ[k]
     if loop and keys[-1][1] is not keys[0][1]:
         pass
     for f, spec in keys:
@@ -96,3 +107,26 @@ def mirror(spec):
     if 'pelvis_loc' in spec:
         x, y, z = spec['pelvis_loc']; out['pelvis_loc'] = (-x, y, z)
     return out
+
+
+def ik_arm(rig, side, target, pole):
+    """2-bone IK for <side>_upperarm/_forearm: put the wrist at `target` (armature space) with the elbow toward `pole`.
+    Solved with a temporary Blender IK constraint, then written back as plain FK rotations (no constraint is kept)."""
+    up = rig.pose.bones[f'{side}_upperarm']; fa = rig.pose.bones[f'{side}_forearm']
+    t = bpy.data.objects.new('_ikT', None); p = bpy.data.objects.new('_ikP', None)
+    bpy.context.scene.collection.objects.link(t); bpy.context.scene.collection.objects.link(p)
+    t.location = rig.matrix_world @ Vector(target); p.location = rig.matrix_world @ Vector(pole)
+    c = fa.constraints.new('IK'); c.target = t; c.pole_target = p; c.chain_count = 2; c.pole_angle = math.radians(-90)
+    bpy.context.view_layer.update()
+    best = None
+    for pa in (-90, 90, 0, 180):          # pick the pole angle that actually bends the elbow toward the pole
+        c.pole_angle = math.radians(pa); bpy.context.view_layer.update()
+        err = (fa.matrix.translation - Vector(pole)).length
+        if best is None or err < best[0]: best = (err, pa)
+    c.pole_angle = math.radians(best[1]); bpy.context.view_layer.update()
+    mu, mf = up.matrix.copy(), fa.matrix.copy()
+    fa.constraints.remove(c)
+    bpy.data.objects.remove(t); bpy.data.objects.remove(p)
+    bpy.context.view_layer.update()
+    up.matrix = mu; bpy.context.view_layer.update()
+    fa.matrix = mf; bpy.context.view_layer.update()

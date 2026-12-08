@@ -74,11 +74,12 @@ for f in range(0, 65, 8):
 mv = TA.make_clip(rig, 'Move', keys, loop=True, interp='LINEAR')
 TA.make_clip(rig, 'Attack', [
     (0, {}),
-    (14, {'ram': (20, 0, 0), 'body@loc': (0, 0.03, 0)}),            # swing back (head toward the wagon) (log rises toward the rear)
-    (18, {'ram': (22, 0, 0), 'body@loc': (0, 0.03, 0)}),
-    (23, {'ram': (-14, 0, 0), 'body@loc': (0, -0.05, -0.01)}),        # slam forward
-    (26, {'ram': (-11, 0, 0), 'body@loc': (0, -0.03, 0)}),
-    (40, {'ram': (3, 0, 0)}), (48, {}),
+    (12, {'ram': (24, 0, 0), 'body@loc': (0, 0.03, 0), 'body': (-1.5, 0, 0)}),     # crew hauls the log back (head toward the wagon)
+    (16, {'ram': (27, 0, 0), 'body@loc': (0, 0.04, 0), 'body': (-2, 0, 0)}),
+    (19, {'ram': (-20, 0, 0), 'body@loc': (0, -0.06, -0.01), 'body': (2.5, 0, 0)}),  # fast swing: slam forward
+    (21, {'ram': (-15, 0, 0), 'body@loc': (0, -0.03, 0), 'body': (1, 0, 0)}),       # recoil from the impact
+    (23, {'ram': (-17, 0, 0), 'body@loc': (0, -0.04, 0)}),
+    (34, {'ram': (5, 0, 0)}), (40, {'ram': (-2, 0, 0)}), (48, {}),
 ])
 TA.make_clip(rig, 'Death', [
     (0, {}),

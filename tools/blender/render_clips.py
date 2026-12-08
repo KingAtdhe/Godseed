@@ -12,11 +12,25 @@ step = int(sys.argv[5]) if len(sys.argv) > 5 else 4
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=blend)
 sc = bpy.context.scene
-rig = [o for o in sc.objects if o.type == 'ARMATURE'][0]
+rigs = [o for o in sc.objects if o.type == 'ARMATURE']
 meshes = [o for o in sc.objects if o.type == 'MESH']
-ad = rig.animation_data
-for tr in list(ad.nla_tracks): ad.nla_tracks.remove(tr)
-acts = [a for a in bpy.data.actions if (only is None or a.name in only)]
+class Clip:
+    def __init__(s, name, pairs):
+        s.name = name; s.pairs = pairs
+        s.frame_range = (min(a.frame_range[0] for _, a in pairs), max(a.frame_range[1] for _, a in pairs))
+        s.use_cyclic = any(a.use_cyclic for _, a in pairs)
+    def apply(s):
+        for r in rigs: r.animation_data.action = None
+        for r, a in s.pairs: r.animation_data.action = a
+clips = {}
+for r in rigs:
+    r.animation_data_create()
+    tracks = [(t.name, t.strips[0].action) for t in r.animation_data.nla_tracks if t.strips]
+    if not tracks:
+        tracks = [(a.name, a) for a in bpy.data.actions]
+    for n, a in tracks: clips.setdefault(n, []).append((r, a))
+    for t in list(r.animation_data.nla_tracks): r.animation_data.nla_tracks.remove(t)
+acts = [Clip(n, p) for n, p in clips.items() if (only is None or n in only)]
 
 # scene: floor, lights, camera
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 12; sc.cycles.use_denoising = True
@@ -40,7 +54,7 @@ cam.location = tgt + Vector((math.sin(a) * 2.6 * H, -math.cos(a) * 2.6 * H, 0.45
 cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
 for act in acts:
-    ad.action = act
+    act.apply()
     f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
     if mode == 'sheet':
         sc.render.resolution_x = 360; sc.render.resolution_y = 420; sc.cycles.samples = 8
@@ -59,8 +73,9 @@ for act in acts:
         for p in paths: os.remove(p)
     else:
         sc.render.resolution_x = 540; sc.render.resolution_y = 540; sc.cycles.samples = 6
-        fdir = os.path.join(out, f'_frames_{act.name}'); os.makedirs(fdir, exist_ok=True)
-        reps = 2 if act.use_cyclic else 1
+        fdir = os.path.join(out, f'_frames_{act.name}')
+        import shutil; shutil.rmtree(fdir, ignore_errors=True); os.makedirs(fdir)   # no stale frames from older, longer renders
+        reps = 2 if (act.use_cyclic and f1 - f0 <= 40) else 1
         n = 0
         for r in range(reps):
             for f in range(f0, f1 + (0 if act.use_cyclic else 1)):

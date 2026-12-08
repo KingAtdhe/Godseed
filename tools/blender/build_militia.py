@@ -78,22 +78,28 @@ walk = TA.make_clip(rig, 'Walk', [
     (32, with_spear(contact, {'weapon': ((0, -0.15, 1), (0, -1, 0))})),
 ], base=BASE, loop=True)
 
-guard = {'R_upperarm': (0, -55, 40), 'R_forearm': (0, 0, 60), 'spine_02': (0, 0, -8), 'L_thigh': (-12, 0, 0), 'L_calf': (14, 0, 0),
-         'R_thigh': (10, 0, 0), 'R_calf': (10, 0, 0), 'pelvis_loc': (0, 0, -0.012)}
-windup = {'R_upperarm': (0, -50, 5), 'R_forearm': (0, 0, 95), 'spine_02': (0, 0, -22), 'spine_01': (0, 0, -8),
-          'L_thigh': (-22, 0, 0), 'L_calf': (24, 0, 0), 'R_thigh': (14, 0, 0), 'R_calf': (18, 0, 0), 'pelvis_loc': (0, 0.04, -0.025)}
-thrust = {'R_upperarm': (0, -12, 84), 'R_forearm': (0, 0, 6), 'spine_02': (10, 0, 18), 'spine_01': (6, 0, 8), 'head': (-8, 0, -10),
-          'L_upperarm': (0, 6, 0), 'L_thigh': (-34, 0, 0), 'L_calf': (30, 0, 0), 'R_thigh': (24, 0, 0), 'R_calf': (8, 0, 0),
-          'pelvis_loc': (0, -0.12, -0.045)}
+# Attack: guard -> wind-up (weight back, torso coiled) -> 4-frame lunge thrust (front foot steps, back leg drives,
+# torso uncoils, spear arm extends via IK) -> overshoot -> recover. Hand positions are IK targets (armature space).
+POLE = lambda h: (h[0] - 0.35, h[1] + 0.30, h[2] - 0.45)
+def hand(h): return {'R': (h, POLE(h))}
+guard = {'spine_02': (4, 0, -6), 'L_thigh': (-14, 0, 0), 'L_calf': (16, 0, 0), 'R_thigh': (8, 0, 0), 'R_calf': (12, 0, 0),
+         'pelvis_loc': (0, 0, -0.035), 'L_upperarm': (0, 0, -8), 'ik': hand((-0.28, -0.20, 0.98))}
+windup = {'spine_01': (-4, 0, -12), 'spine_02': (-4, 0, -22), 'spine_03': (0, 0, -6), 'head': (0, 0, 18),
+          'L_thigh': (-20, 0, 0), 'L_calf': (22, 0, 0), 'R_thigh': (2, 0, 0), 'R_calf': (24, 0, 0),
+          'pelvis_loc': (0, 0.08, -0.07), 'L_upperarm': (0, 0, -14), 'ik': hand((-0.33, 0.12, 0.98))}
+strike = {'spine_01': (10, 0, 10), 'spine_02': (10, 0, 20), 'spine_03': (4, 0, 6), 'head': (-8, 0, -24),
+          'L_thigh': (-46, 0, 0), 'L_calf': (40, 0, 0), 'L_foot': (12, 0, 0), 'R_thigh': (30, 0, 0), 'R_calf': (6, 0, 0), 'R_foot': (-18, 0, 0),
+          'pelvis_loc': (0, -0.26, -0.11), 'L_upperarm': (0, 6, -4), 'ik': hand((-0.21, -0.56, 1.02))}
+over = dict(strike, **{'spine_02': (12, 0, 24), 'pelvis_loc': (0, -0.29, -0.12), 'ik': hand((-0.20, -0.62, 1.00))})
 attack = TA.make_clip(rig, 'Attack', [
     (0, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
-    (8, with_spear(guard, {'weapon': ((0, -1, 0.25), (0, 0, 1))})),
-    (16, with_spear(windup, {'weapon': ((0, -1, 0.08), (0, 0, 1))})),
-    (21, with_spear(thrust, {'weapon': ((0.05, -1, 0.10), (0, 0, 1))})),
-    (26, with_spear(thrust, {'weapon': ((0.05, -1, 0.10), (0, 0, 1))})),
-    (34, with_spear(guard, {'weapon': ((0, -1, 0.25), (0, 0, 1))})),
-    (39, with_spear({'R_upperarm': (0, 0, 12)}, {'weapon': ((0.15, -0.6, 1), (0, -1, 0))})),
-    (44, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
+    (6, with_spear(guard, {'weapon': ((0, -1, 0.18), (0, 0, 1))})),
+    (13, with_spear(windup, {'weapon': ((0.04, -1, 0.10), (0, 0, 1))})),
+    (17, with_spear(strike, {'weapon': ((0.03, -1, 0.10), (0, 0, 1))})),
+    (20, with_spear(over, {'weapon': ((0.03, -1, 0.08), (0, 0, 1))})),
+    (26, with_spear(strike, {'weapon': ((0.03, -1, 0.12), (0, 0, 1))})),
+    (34, with_spear(guard, {'weapon': ((0, -1, 0.18), (0, 0, 1))})),
+    (42, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
 ], base=BASE)
 
 hit = {'spine_02': (-14, 0, 6), 'spine_03': (-8, 0, 0), 'head': (-14, 0, 8), 'pelvis_loc': (0, 0.06, -0.03),

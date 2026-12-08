@@ -76,11 +76,11 @@ def landmarks(co):
     return lm
 
 
-def build(mesh, name, props=None, voxel=0.012):
+def build(mesh, name, props=None, voxel=0.012, lm=None):
     props = props or {}
     sc = bpy.context.scene
     co = verts_np(mesh)
-    lm = landmarks(co); H = lm['H']; y = lm['spine_y']
+    lm = lm or landmarks(co); H = lm['H']; y = lm['spine_y']; sx = lm.get('spine_x', 0.0)
     arm = bpy.data.armatures.new('ARM_' + name); rig = bpy.data.objects.new('ARM_' + name, arm)
     sc.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig
     bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True)
@@ -92,14 +92,15 @@ def build(mesh, name, props=None, voxel=0.012):
         if parent: b.parent = E[parent]; b.use_connect = connect
         return b
     V = lambda *a: Vector(a)
-    z_pel = 0.53 * H; z_neck = lm['arm_z'] + 0.035 * H
+    z_pel = lm.get('pelvis_z', 0.53 * H); z_neck = lm.get('neck_z', lm['arm_z'] + 0.035 * H)
+    zs = [z_pel + (z_neck - z_pel) * f for f in (0, 0.22, 0.5, 0.78, 1.0)]
     bone('root', (0, 0, 0), (0, 0.17 * H, 0))
-    bone('pelvis', (0, y, z_pel), (0, y, 0.6 * H), 'root')
-    bone('spine_01', (0, y, 0.6 * H), (0, y, 0.68 * H), 'pelvis', True)
-    bone('spine_02', (0, y, 0.68 * H), (0, y, 0.76 * H), 'spine_01', True)
-    bone('spine_03', (0, y, 0.76 * H), (0, y, z_neck), 'spine_02', True)
-    bone('neck', (0, y, z_neck), (0, y, z_neck + 0.05 * H), 'spine_03', True)
-    bone('head', (0, y, z_neck + 0.05 * H), (0, y, H * 1.0), 'neck', True)
+    bone('pelvis', (sx, y, zs[0]), (sx, y, zs[1]), 'root')
+    bone('spine_01', (sx, y, zs[1]), (sx, y, zs[2]), 'pelvis', True)
+    bone('spine_02', (sx, y, zs[2]), (sx, y, zs[3]), 'spine_01', True)
+    bone('spine_03', (sx, y, zs[3]), (sx, y, zs[4]), 'spine_02', True)
+    bone('neck', (sx, y, z_neck), (sx, y, z_neck + 0.05 * H), 'spine_03', True)
+    bone('head', (sx, y, z_neck + 0.05 * H), (sx, y, H * 1.0), 'neck', True)
     for s, sg in [('L', 1), ('R', -1)]:
         bone(f'{s}_clavicle', lm[f'{s}_clav'], lm[f'{s}_shoulder'], 'spine_03')
         bone(f'{s}_upperarm', lm[f'{s}_shoulder'], lm[f'{s}_elbow'], f'{s}_clavicle', True)

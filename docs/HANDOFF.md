@@ -1,4 +1,4 @@
-# GODSEED — Handoff (state as of 8 Dec 2026)
+# GODSEED — Handoff (state as of 8 Dec 2026, evening)
 
 Everything a new chat needs to continue GODSEED. Assets live on branch `claude/godseed-assets` of `KingAtdhe/Godseed`.
 The `main` branch is reserved for Saba's own Godot project (she is pushing it there). Do not push to `main` before her project lands. Then merge or copy these assets into it on a branch.
@@ -58,40 +58,96 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
   - The sword sits a few cm off the back (a chest strap could fix it).
 - **TODO:** the fire crown effect in Godot (GPUParticles3D + emissive flame material, attached to `FX_FireCrown`). This waits for Saba's Godot project on GitHub.
 
-### Waiting on Saba (meshes + images)
-Ember Seed, Ember Sapling, Militia (body + separate spear), Outrider, Slinger, Ram.
+### Phase 1 troops and Ember assets: DONE (8 Dec 2026)
+Built from Saba's 2nd batch of meshes.
+- **Sources:** Tripo GLBs, about 2M triangles each with 4K textures. They are in the draft GitHub release "Godseed models" (`Godseed.models.zip`), not in git.
+- **Process:** each mesh was inspected, then baked to the budget with BC/ORM/N (+E for lava) maps by `bake_asset.py`.
+- **Previews:** `<asset>/renders/*.mp4`.
+
+| Asset | Folder | Game file | Tris | Rig | Clips |
+|---|---|---|---|---|---|
+| Militia | `art/militia` | `Militia_anim.glb` | body 9,000 + spear 1,500 + shield 1,500 | 25 bones (Flameborn layout + `weapon` on R_hand + `shield` on L_forearm) | Idle, Walk, Attack, Death |
+| Outrider | `art/outrider` | `Outrider_anim.glb` | horse 9,000 + rider 7,000 + lance 1,500 | horse 27 bones (spine, neck, head, tail, 4 legs, `saddle`); rider 24 bones parented to `saddle`, lance on `weapon` | Idle, Move (trot), Attack (lance charge), Death (horse rolls, rider falls off) |
+| Ram | `art/ram` | `Ram_anim.glb` | 8,000 | root > body > 4 wheels + `ram` (log/head, pivots on the chains) | Idle, Move (1 wheel rev / 64 f), Attack, Death |
+| Ember Sapling | `art/ember_sapling` | `Ember_Sapling_anim.glb` | 9,000 | trunk_01-03, crown, L/R branch_01-02, L/R/F/B roots | Idle, Walk, Attack, Cast, Death |
+| Ember altar | `art/ember_seed` | `SM_Ember_Altar.glb` | 4,000 | static | none |
+
+- **Conventions:** 30 fps, +Y up GLB, characters face glTF +Z.
+- **Clip lengths:**
+  - Militia: Idle 60, Walk 32, Attack 44, Death 60.
+  - Outrider: Idle 90, Move 24, Attack 40, Death 46.
+  - Sapling: Idle 90, Walk 32, Attack 36, Cast 48, Death 60.
+- **Scale:**
+  - Militia: 1.75 m tall, 1.9 m spear.
+  - Horse: 2.4 m long.
+  - Ram: 3.6 m long.
+  - Sapling: 1.6 m.
+  - Altar: 1.4 m across.
+- **Known nits:**
+  - Militia Death: toes dip about 10 cm into the floor for a few frames while the knees buckle.
+  - Lance: a small leftover nub where the bundled second lance was cut off.
+  - Sapling: Tripo modelled flames on the buds despite "no flames"; they are kept and glow via the E map.
+  - Horse mane: not ember-glowing.
+  - The rider has a closed helm (the prompt asked for an open one).
+  - Weights:
+    - Horse and Sapling use distance-to-bone weights with region masks, because bone heat failed on the horse's straps.
+    - Militia and the rider use bone heat on a voxel proxy.
+
+### Waiting on Saba
+- **Slinger (redo):** the first mesh had three figures and a lantern instead of a sling.
+- **Ember Seed (redo):** the first came out as a beetle on its side.
+- The redo prompts were given in chat; they are the short ones under 200 characters with "One ... only".
+- **Source images** for the 2nd batch were not uploaded.
+- **Upload method:** zip the files and attach them to a GitHub release (https://github.com/KingAtdhe/Godseed/releases/new; use desktop view on the phone). Claude downloads release assets with `gh api -H "Accept: application/octet-stream" repos/KingAtdhe/Godseed/releases/assets/<id>`.
 
 ### Earlier attempts (superseded, kept only as history)
 Claude's own scripted/box-modelled versions of Flameborn, Seed/Sapling and the T1 troops. Don't reuse them.
 
-## 4. Image prompts for the remaining models
-1. **Ember Seed**
-   > A single magical fire seed resting on a small stone altar, shown on its own, three-quarter front view from slightly above, centred, plain pure white background, no shadow, soft even studio lighting. Teardrop-shaped seed of black volcanic obsidian with bright glowing orange-yellow lava cracks, held up by four short curled root claws gripping its base. It sits on a low round stepped stone dais with soft rounded edges, dark grey stone with a few faint ember cracks. Stylized 3D game asset, chunky simple readable shapes, mobile strategy game style, high detail, no text, no watermark, no other objects.
-2. **Ember Sapling**
-   > A single young fire-tree creature, full body, front view, standing upright, centred, plain pure white background, no shadow, soft even studio lighting. Short thick trunk of dark charred bark with glowing orange lava cracks running through it, splayed root toes at the base like feet, two branches curving up and outward like raised arms, a small bright flame burning on the tip of each branch and on top of its head. Two hollow glowing orange eye sockets in the trunk. Cute but mythic, stylized 3D game art, chunky readable shapes, mobile strategy game style, high detail, no text, no watermark, no other objects.
-3. **Militia, without spear**
-   > A single medieval peasant militia soldier, full body, front view, symmetrical neutral A-pose with arms slightly away from the body, feet shoulder-width apart, centred, plain pure white background, no shadow, soft even studio lighting. Padded deep-red gambeson tunic down to mid-thigh with a brown leather belt, off-white linen sleeves and trousers, brown leather boots, steel kettle hat with a wide round brim. The right hand is empty and closed in a loose fist as if holding a pole, held slightly away from the body. A round wooden shield with a brass rim and square brass boss strapped to the left forearm. No weapons in the hands. Stylized 3D game art, slightly oversized head and hands for readability, mobile strategy game unit, high detail, no text, no watermark.
-4. **Militia spear**
-   > A single wooden spear shown on its own, lying flat and fully straight, side view showing the full length, centred, plain pure white background, no shadow, soft even studio lighting. Long straight ash-wood shaft, light brown with visible grain, a brown leather grip wrap in the middle, an iron leaf-shaped spearhead with a short socket bound by two iron rings, a small iron butt cap at the bottom end. Simple, sturdy peasant weapon, slightly worn. Stylized 3D game asset, clean readable shapes, high detail, no text, no watermark.
-5. **Outrider**
-   > A light cavalry scout riding a horse, full body of both, three-quarter front view, horse standing square on all four legs, centred, plain pure white background, no shadow, soft even studio lighting. Dark brown horse with black hooves and a mane and tail of smouldering embers with glowing orange cracks, a red saddle blanket and brown leather saddle. The rider sits upright with arms slightly away from the body, wearing a brown leather jerkin over linen, riding boots and an open iron helmet with cheek guards and a small spike on top. A long wooden lance with an iron tip held upright in the right hand, a small ember-red pennant near the tip. Stylized 3D game art, chunky readable shapes, mobile strategy game unit, high detail, no text, no watermark.
-   - Tip: if the rider and horse merge, also make the rider alone in a seated A-pose and the lance separately.
-6. **Slinger**
-   > A single light skirmisher slinger, full body, front view, symmetrical neutral A-pose with arms slightly away from the body, feet shoulder-width apart, centred, plain pure white background, no shadow, soft even studio lighting. Short ochre-orange tunic with a leather belt, dark ember-red hood with a short cowl over the shoulders, a short ember-red cape on the back, off-white linen sleeves, cloth-wrapped shins and soft leather shoes. A leather sling with a stone pouch hanging from the right hand, a small leather satchel of stones on the left hip. Lean and quick, stylized 3D game art, slightly oversized head and hands for readability, mobile strategy game unit, high detail, no text, no watermark.
-7. **Ram**
-   > A single wooden siege battering ram wagon, three-quarter front view from slightly above, centred, plain pure white background, no shadow, soft even studio lighting. Rectangular timber frame on four chunky wooden wheels with iron hubs, corner posts holding a peaked roof covered in stretched ember-red hide that sags between wooden ribs. Inside, a thick log ram hangs from iron chains under the ridge beam, its front capped with a black iron ram's head with glowing orange lava cracks and big curled horns, sticking out of the front of the wagon. Stylized 3D game asset, chunky readable shapes, slightly cartoon proportions, mobile strategy game style, high detail, no text, no watermark.
+## 4. Image prompts
+The rules for these prompts:
+- Saba's generator accepts **300 characters at most**, so keep prompts under 200.
+- Anything that moves on its own is a **separate model** (weapons, shields, rider vs horse).
+- **No fire in the meshes:** flames are done as FX in Godot.
+
+Still needed:
+- **Slinger (redo)**
+  > One slinger only, full body, front, A-pose, white background. Ochre tunic, red hood and short cape, linen sleeves, wrapped shins. Leather sling cord hanging from right hand, no lantern. Stylized 3D mobile game unit.
+- **Ember Seed (redo)**
+  > One fire seed only, standing upright, 3/4 view, white background. Black obsidian teardrop, pointed tip up, glowing orange lava cracks, four short root claws at base. Not an insect. Stylized 3D game asset.
+
+Tips for the generator:
+- Choose HD rather than Smart/low-poly, so the bake has detail to capture.
+- Use an A-pose or T-pose.
+- No auto-rig, because Claude rigs.
+- Export as GLB with PBR textures.
 
 ## 5. Tools (`tools/blender/`)
-- **Running them:** headless Blender as the Python module `bpy` (5.x).
-  - Install with `pip install bpy --break-system-packages` if missing.
-  - Run with `python3 -c "import bpy; exec(open('script.py').read())"`.
-  - Paths in the scripts point at `/home/claude/godseed/...`; adjust them to the new checkout.
-- **Texturing:** `projtex.py` (concept image → mesh projection and bake helpers), `helm_tex.py`, `sword_tex.py`.
-- **Animation:** `fb_anim_rig.py` (IK control rig + world-space pose helper), `fb_anims.py` (the five clips), `fb_anim_qc.py` (floor and foot-slide checks, contact sheets, previews), `fb_anim_export.py` (bake → GLB).
-- **One-off steps:** `step_*.py`, used on Flameborn: orientation and scale fix, normal bake, rig and weights, prop fitting, budget.
-- **Look-dev:** `fb3_mat.py` (studio lights matching the concept sheet; materials).
+- **Running them:** headless Blender as the Python module `bpy` 5.3 (`pip install bpy --break-system-packages`). Run them as `python3 tools/blender/<script>.py`. Paths point at `/home/claude/godseed`.
+- **Pipeline for a new generator mesh:**
+  - `inspect_preview.py <glb> <outdir>`:
+    - geometry report: non-manifold edges, duplicates, islands, normals, transforms;
+    - front, 3/4 and back preview renders.
+  - `bake_asset.py '<json>'`, high → game-ready low. Steps:
+    - merge the seam splits;
+    - optionally cut one part out (`island`, `island_side`, `cut_boxes`);
+    - align (`align_long`, `rot_z`), scale and set the origin;
+    - decimate;
+    - UV;
+    - bake BC/ORM/N (+E);
+    - export the GLB and re-import it to validate.
+  - `compare_sheet.py`: high vs low comparison sheet.
+- **Rigging and animation:**
+  - `humanoid_rig.py`: Flameborn-layout humanoid rig. Landmarks are measured from the T-pose mesh, or passed in for other poses (see the rider). Weights come from bone heat on a voxel proxy and are then transferred.
+  - `troop_anim.py`: pose and keyframe helpers. Rotations are written about the armature axes (X = left, -Y = forward, Z = up); `<bone>@loc` translations; `aim` for prop bones; `make_clip`; `mirror`.
+  - `build_militia.py`, `build_horse.py` → `build_outrider.py`, `build_ram.py`, `build_sapling.py`: one script per asset (rig + clips + export).
+  - `render_clips.py <blend> <out> sheet|video [clips] [step]`: QC pose sheets and MP4 previews, with multi-rig support.
+- **Flameborn-era scripts:** `fb3_mat.py` only. The other scripts from the Flameborn work were never committed.
 
 ## 6. Next steps
-1. Once Saba's Godot project is on `main`: add Flameborn plus the fire crown effect and a test scene on a branch. Use her existing project structure.
-2. Process each new mesh she sends, in the order she sends them, following section 2.
-3. Optionally fix the Flameborn nits (Death floor dip, sword strap).
+1. Once Saba's Godot project is on `main`:
+   - Add Flameborn plus the fire crown effect, and the Phase 1 troops, on a branch.
+   - Make a test scene.
+   - Use her existing project structure.
+   - Add flame FX for the Sapling buds as well.
+2. Process the Slinger and Ember Seed redos when they arrive, following section 2 and the scripts above. The Slinger can reuse `humanoid_rig.py` + `troop_anim.py` like the Militia.
+3. Optionally: fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
