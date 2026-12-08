@@ -117,6 +117,18 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
 
   Details: `docs/blueprints/outrider.md`.
 
+### v4 Slinger legs (8 Dec 2026, night)
+The posed legs were twisted, not the mesh. The rest knee sat behind the hip-ankle line, so the IK rolled each leg
+50–100° and the ankles pinched. The knee landmark is fixed, the crotch zone narrowed, and knee bends are limited by
+solving the pelvis height. Idle legs are now exactly the modelled legs. Details and numbers: `docs/blueprints/slinger.md`.
+
+**Shared tools:**
+- `troop_anim.clean()`: no scale on pose bones.
+- `locomotion.POLE_MODE`: 'classic' by default, so the Militia is unchanged; the Slinger uses 'forward'.
+- `humanoid_rig`: `sharpen_knees`, and `crotch_w` in the landmarks.
+
+**Twist check on the other units:** Militia ankles ≤ 27°, Outrider rider elbow ≤ 29°. Both are moderate and were left as they are.
+
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).
 - All Phase 1 models are now done.

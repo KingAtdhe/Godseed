@@ -32,7 +32,28 @@
     knee reads as a knee instead of a soft rubber-hose curve;
   - seams unified (0 cm gaps).
 
-## STANCE blueprint
+## v4 leg fix (Saba: "legs are still deformed, the model legs look okay")
+Root causes, found by rendering the source mesh next to the posed rig and measuring:
+1. **Twisted legs (the main one).** The knee landmark was measured as the centre of the leg slice, and the thick calf
+   wrapping pulled it ~2 cm behind the hip-ankle line, so the rig's rest knee pointed backward. Every forward knee bend
+   then made the IK roll the whole leg about its own axis, twisting the ankle 50–100° against the foot. The result was
+   ankles pinched to ~45 % width and shins that looked bulbous and bowed. Fix: the knee sits on the hip-ankle line,
+   1.2 cm forward. Leg twist QC is now ≤ 7° in every clip (`leg_twist_max_deg` in the build output).
+2. **Thinned thighs.** The crotch blend (inner thigh → pelvis, so the tunic doesn't tear) covered half of each thigh on
+   these short legs, so the shorts lost 12–18 % width when posed. Fix: zone narrowed (`LM['crotch_w'] = 0.6`); thigh
+   width posed/rest is now 0.99–1.00.
+3. **Too much crouch.** These legs are almost straight in the mesh (~5–10°), so 1–2 cm of pelvis drop already bent the
+   knees 30°+. Fix: the pelvis height is solved per key/frame from knee-angle limits. Idle = the legs exactly as
+   modelled (no leg IK). Walk: the weight-bearing knee is kept ~20°, and no knee is ever straighter than its rest bend.
+4. **Bone scale drift** (found on the way, never shipped): IK write-backs could leave non-uniform scale on leg bones.
+   `troop_anim.clean()` now strips scale/shear from every pose matrix, and QC asserts 0.
+
+QC after v4:
+- stretched edges (> 2×): Walk 67 → 12, Idle 66 → 11;
+- foot slide in the Walk: ≤ 0.32 cm/f;
+- feet on the floor (Idle 0.0, Walk −0.5…0).
+
+## STANCE blueprint (v2/v3, superseded for the legs by v4 above)
 Identity: a light skirmisher. Side-on to the target, springy, the sling arm loose, the off hand up to aim.
 
 | Item | Value |

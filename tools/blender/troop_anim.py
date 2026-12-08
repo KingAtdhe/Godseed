@@ -12,6 +12,13 @@ import bpy
 from mathutils import Vector, Matrix, Euler, Quaternion
 
 
+def clean(M):
+    """pose matrices written back from IK/aim can carry a little scale/shear (unreachable targets, accumulated float
+    error). Bone scale is not keyed, so it would silently persist into every clip and the export (seen on the Slinger:
+    shin 0.66 x 1.23). Keep rotation + translation only."""
+    return Matrix.LocRotScale(M.translation, M.to_quaternion().normalized(), (1.0, 1.0, 1.0))
+
+
 def q_local(rig, bname, rot_deg):
     B = rig.data.bones[bname].matrix_local.to_3x3()
     R = Euler([math.radians(a) for a in rot_deg], 'XYZ').to_matrix()
@@ -29,7 +36,7 @@ def apply_pose(rig, spec, base=None):
     for pb in rig.pose.bones:
         pb.rotation_mode = 'QUATERNION'
         pb.rotation_quaternion = q_local(rig, pb.name, full[pb.name]) if pb.name in full else Quaternion()
-        pb.location = Vector()
+        pb.location = Vector(); pb.scale = Vector((1.0, 1.0, 1.0))
     if 'pelvis_loc' in full:
         pel = rig.pose.bones['pelvis']; B = rig.data.bones['pelvis'].matrix_local.to_3x3()
         pel.location = B.inverted() @ Vector(full['pelvis_loc'])
@@ -50,14 +57,14 @@ def apply_pose(rig, spec, base=None):
         for bn, use in ((f'{side}_foot', True), (f'{side}_toe', True)):
             pb = rig.pose.bones[bn]; Rrest = rig.data.bones[bn].matrix_local.to_3x3()
             Rd = (Rw if bn.endswith('_foot') or pitch >= 0 else Matrix.Rotation(math.radians(sgn * yaw), 3, 'Z')) @ Rrest
-            M2 = Rd.to_4x4(); M2.translation = pb.matrix.translation; pb.matrix = M2
+            M2 = Rd.to_4x4(); M2.translation = pb.matrix.translation; pb.matrix = clean(M2)
             bpy.context.view_layer.update()
     for nm, (upper, lower, tg, pole) in (full.get('chains') or {}).items():      # generic 2-bone IK chains (quadruped legs)
         ik_chain(rig, upper, lower, tg, pole)
     for bn, pitch in (full.get('flat') or {}).items():                           # hooves: rest orientation pitched about X
         pb = rig.pose.bones[bn]; Rrest = rig.data.bones[bn].matrix_local.to_3x3()
         M2 = (Matrix.Rotation(math.radians(pitch), 3, 'X') @ Rrest).to_4x4(); M2.translation = pb.matrix.translation
-        pb.matrix = M2; bpy.context.view_layer.update()
+        pb.matrix = clean(M2); bpy.context.view_layer.update()
     for side, (tg, pole) in (full.get('ik') or {}).items():
         ik_arm(rig, side, tg, pole)
     for bname, (d, up) in (full.get('aim') or {}).items():
@@ -66,7 +73,7 @@ def apply_pose(rig, spec, base=None):
         # minimal extra rotation so that the bone-local vector `vloc` points along `target` (armature space)
         pb = rig.pose.bones[bname]; M = pb.matrix.copy(); R = M.to_3x3()
         cur = (R @ Vector(vloc)).normalized(); q = cur.rotation_difference(Vector(target).normalized())
-        M2 = (q.to_matrix() @ R).to_4x4(); M2.translation = M.translation; pb.matrix = M2
+        M2 = (q.to_matrix() @ R).to_4x4(); M2.translation = M.translation; pb.matrix = clean(M2)
         bpy.context.view_layer.update()
     return full
 
@@ -76,7 +83,7 @@ def aim_world(rig, bname, direction, up):
     pb = rig.pose.bones[bname]
     y = direction.normalized(); x = y.cross(up).normalized(); z = x.cross(y)
     M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = pb.matrix.translation
-    pb.matrix = M
+    pb.matrix = clean(M)
     bpy.context.view_layer.update()
 
 
@@ -172,8 +179,8 @@ def ik_chain(rig, upper, lower, target, pole):
     fa.constraints.remove(c)
     bpy.data.objects.remove(t); bpy.data.objects.remove(p)
     bpy.context.view_layer.update()
-    up.matrix = mu; bpy.context.view_layer.update()
-    fa.matrix = mf; bpy.context.view_layer.update()
+    up.matrix = clean(mu); bpy.context.view_layer.update()
+    fa.matrix = clean(mf); bpy.context.view_layer.update()
 
 
 # ---------------- baked clips: interpolate the *spec* every frame and solve IK per frame ----------------

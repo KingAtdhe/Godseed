@@ -12,6 +12,9 @@ import math
 from mathutils import Vector, Matrix
 
 
+POLE_MODE = 'classic'
+
+
 def rest_feet(rig):
     out = {}
     for s in 'LR':
@@ -53,17 +56,23 @@ def leg(rig, side, ankle, pitch=0.0, yaw=0.0, pole=None):
     a = Vector(ankle)
     if pole is None:
         mid = (rf['hip'] + a) / 2
-        fd = foot_dir(rf['dir'], 0.0, yaw, side); fd = Vector((fd.x, fd.y, 0)).normalized()
-        pole = tuple(mid + fd * 0.6)
+        if POLE_MODE == 'foot':                       # knee over the toes (feet modelled pointing forward)
+            fd = foot_dir(rf['dir'], 0.0, yaw, side); fd = Vector((fd.x, fd.y, 0)).normalized()
+            pole = tuple(mid + fd * 0.6)
+        elif POLE_MODE == 'forward':                  # knee straight ahead (shoes modelled toed-out: no bow legs)
+            pole = (mid.x, mid.y - 0.6, mid.z)
+        else:                                         # classic (Militia v2): ahead, 6 cm outward
+            out = 0.06 if side == 'L' else -0.06
+            pole = (mid.x + out, mid.y - 0.6, mid.z)
     return (tuple(a), tuple(pole), pitch, yaw)
 
 
 def walk_keys(rig, frames=32, stride=0.55, lift=0.10, bob=0.022, sway=0.018, step=1, arm_swing=14, toe_out=6,
-              extra=None):
+              extra=None, soft=0.012):
     """In-place walk. `stride` = one step length (m); speed = 2*stride per cycle. Returns [(frame, spec), ...]."""
     rf = rest_feet(rig)
     L = (rf['L']['hip'] - rf['L']['ankle']).length
-    drop = L - math.sqrt(max(L * L - (stride / 2) ** 2, 1e-4)) + 0.012     # pelvis lowering needed to reach the step
+    drop = L - math.sqrt(max(L * L - (stride / 2) ** 2, 1e-4)) + soft      # pelvis lowering needed to reach the step (+ soft knee)
     keys = []
     for f in range(0, frames + 1, step):
         p = (f % frames) / frames

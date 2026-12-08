@@ -252,8 +252,9 @@ def fix_humanoid_weights(mesh, lm):
             if c in w and z < lm[f'{s_}_shoulder'][2] - 0.02 * H:
                 k = min(1.0, (lm[f'{s_}_shoulder'][2] - 0.02 * H - z) / (0.04 * H))
                 w['spine_03'] = w.get('spine_03', 0) + w[c] * k; w[c] *= (1 - k)
-        if knee_z + 0.02 * H < z < pel_z + 0.02 * H and abs(x - sx) < hip_dx * 1.1:
-            f = 0.85 * min(1.0, 1.4 * (1 - abs(x - sx) / (hip_dx * 1.1)))
+        cw = lm.get('crotch_w', 1.1)                         # half-width of the crotch zone, in hip half-widths
+        if knee_z + 0.02 * H < z < pel_z + 0.02 * H and abs(x - sx) < hip_dx * cw:
+            f = 0.85 * min(1.0, 1.4 * (1 - abs(x - sx) / (hip_dx * cw)))
             for t in ('L_thigh', 'R_thigh'):
                 if t in w:
                     w['pelvis'] = w.get('pelvis', 0) + w[t] * f; w[t] *= (1 - f)
