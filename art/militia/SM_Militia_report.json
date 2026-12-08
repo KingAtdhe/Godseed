@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 30961,
+ "dims_m": [
+  1.606,
+  0.365,
+  1.75
+ ],
+ "method": "decimate",
+ "low_tris": 9000,
+ "low_non_manifold_edges": 4,
+ "reimport": {
+  "tris": 9000,
+  "dims": [
+   1.607,
+   0.366,
+   1.748
+  ],
+  "material": "MAT_Militia",
+  "textures": [
+   "T_Militia_BC",
+   "T_Militia_N",
+   "T_Militia_ORM",
+   "T_Militia_ORM"
+  ],
+  "glb_mb": 12.03
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 34573,
+ "dims_m": [
+  1.398,
+  1.4,
+  0.648
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.26,
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   1.398,
+   1.398,
+   0.646
+  ],
+  "material": "MAT_Ember_Altar",
+  "textures": [
+   "T_Ember_Altar_BC",
+   "T_Ember_Altar_E",
+   "T_Ember_Altar_N",
+   "T_Ember_Altar_ORM",
+   "T_Ember_Altar_ORM"
+  ],
+  "glb_mb": 12.53
+ }
+}

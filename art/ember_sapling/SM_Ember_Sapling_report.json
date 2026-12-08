@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 39619,
+ "dims_m": [
+  1.46,
+  1.302,
+  1.6
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 8.57,
+ "low_tris": 9000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 9000,
+  "dims": [
+   1.46,
+   1.307,
+   1.603
+  ],
+  "material": "MAT_Ember_Sapling",
+  "textures": [
+   "T_Ember_Sapling_BC",
+   "T_Ember_Sapling_E",
+   "T_Ember_Sapling_N",
+   "T_Ember_Sapling_ORM",
+   "T_Ember_Sapling_ORM"
+  ],
+  "glb_mb": 13.29
+ }
+}

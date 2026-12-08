@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 33877,
+ "dims_m": [
+  1.181,
+  0.474,
+  1.45
+ ],
+ "method": "decimate",
+ "low_tris": 7000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 7000,
+  "dims": [
+   1.18,
+   0.475,
+   1.449
+  ],
+  "material": "MAT_Outrider_Rider",
+  "textures": [
+   "T_Outrider_Rider_BC",
+   "T_Outrider_Rider_N",
+   "T_Outrider_Rider_ORM",
+   "T_Outrider_Rider_ORM"
+  ],
+  "glb_mb": 12.05
+ }
+}

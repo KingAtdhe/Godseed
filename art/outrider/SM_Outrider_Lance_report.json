@@ -1,0 +1,30 @@
+{
+ "high_merged_verts": 22737,
+ "parts_found": 2,
+ "cut_faces": 160162,
+ "align_deg": 4.1,
+ "dims_m": [
+  3.0,
+  0.324,
+  0.636
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 138,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   3.001,
+   0.325,
+   0.637
+  ],
+  "material": "MAT_Outrider_Lance",
+  "textures": [
+   "T_Outrider_Lance_BC",
+   "T_Outrider_Lance_N",
+   "T_Outrider_Lance_ORM",
+   "T_Outrider_Lance_ORM"
+  ],
+  "glb_mb": 4.14
+ }
+}
