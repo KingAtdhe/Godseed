@@ -102,6 +102,21 @@ if C.get('align_long'):
     co = (co - c0) @ R.T + c0
     # second axis: put the widest cross direction (pennant / blade flat) onto Z for weapons lying along X
     log['align_deg'] = round(math.degrees(math.acos(min(1, abs(float(vt[0] @ tgt))))), 1)
+if C.get('round_shaft'):
+    # generator shafts of long props come out flattened (elliptic); make the cross-section round between the fittings
+    lo_f, hi_f = C['round_shaft']; x0, x1 = co[:, 0].min(), co[:, 0].max(); L = x1 - x0
+    edges = np.linspace(x0 + lo_f * L, x0 + hi_f * L, int((hi_f - lo_f) * L / 0.004) + 1)
+    for a_, b_ in zip(edges[:-1], edges[1:]):
+        m = (co[:, 0] >= a_) & (co[:, 0] < b_)
+        if m.sum() < 8: continue
+        s = co[m]; yc = (s[:, 1].min() + s[:, 1].max()) / 2; zc = (s[:, 2].min() + s[:, 2].max()) / 2
+        ry = np.ptp(s[:, 1]) / 2; rz = np.ptp(s[:, 2]) / 2
+        # shrink the wide axis to the narrow one (keeps a slim shaft; widening would turn it into a club)
+        if rz < ry * 0.9:
+            co[m, 1] = yc + (co[m, 1] - yc) * (rz / max(ry, 1e-5))
+        elif ry < rz * 0.9:
+            co[m, 2] = zc + (co[m, 2] - zc) * (ry / max(rz, 1e-5))
+    log['round_shaft'] = [lo_f, hi_f]
 mn, mx = co.min(0), co.max(0); dims = mx - mn
 ax = C.get('size_axis', 'z')
 ref = dims.max() if ax == 'max' else dims['xyz'.index(ax)]

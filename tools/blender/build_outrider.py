@@ -42,6 +42,11 @@ BASE = {'L_thigh': (-10, -14, 0), 'R_thigh': (-10, 14, 0), 'L_calf': (14, 0, 0),
         'L_upperarm': (0, 40, 30), 'L_forearm': (0, 0, -20),          # rein hand in front of the saddle horn
         'R_upperarm': (0, -10, 10), 'R_forearm': (0, 0, 40)}
 UP = {'weapon': ((0, -0.05, 1), (0, -1, 0))}
+# hands by IK (rider space): left hand on the reins in front of the saddle horn, right hand holds the lance at the side
+REIN = ((0.03, -0.30, 0.97), (0.40, 0.05, 0.85))
+RPOLE = lambda h: (h[0] - 0.25, h[1] + 0.30, h[2] - 0.15)
+RH = lambda h: (h, RPOLE(h))
+BASE['ik'] = {'L': REIN, 'R': RH((-0.43, -0.06, 0.90))}
 
 # lance placement (idle pose -> rest), tip is -X in the lance mesh
 TA.apply_pose(rrig, {'aim': UP}, BASE)
@@ -71,12 +76,12 @@ bounce = lambda z, lean: {'pelvis_loc': (0, 0, z), 'spine_01': (lean, 0, 0), 'he
 TA.make_clip(rrig, 'R_Move', [(0, ws(bounce(-0.01, 6), UP)), (6, ws(bounce(0.03, 3), {'weapon': ((0, 0.05, 1), (0, -1, 0))})),
                               (12, ws(bounce(-0.01, 6), UP)), (18, ws(bounce(0.03, 3), {'weapon': ((0, 0.05, 1), (0, -1, 0))})),
                               (24, ws(bounce(-0.01, 6), UP))], base=BASE, loop=True)
-couch = {'R_upperarm': (0, -20, 60), 'R_forearm': (0, 0, 20), 'spine_01': (14, 0, 0), 'spine_02': (8, 0, -6), 'head': (-14, 0, 0)}
-strike = {'R_upperarm': (0, -6, 85), 'R_forearm': (0, 0, 0), 'spine_01': (22, 0, 0), 'spine_02': (10, 0, 10), 'head': (-20, 0, -6), 'pelvis_loc': (0, -0.05, 0.02)}
-FWD = lambda tilt: {'weapon': ((0.06, -1, tilt), (0, 0, 1))}
-draw = {'R_upperarm': (0, -30, 20), 'R_forearm': (0, 0, 70), 'spine_01': (-6, 0, -14), 'spine_02': (-4, 0, -20), 'head': (0, 0, 16),
+couch = {'ik': {'L': REIN, 'R': RH((-0.36, -0.12, 0.87))}, 'spine_01': (14, 0, 0), 'spine_02': (8, 0, -6), 'head': (-14, 0, 0)}
+strike = {'ik': {'L': REIN, 'R': RH((-0.33, -0.40, 0.88))}, 'spine_01': (24, 0, 6), 'spine_02': (12, 0, 14), 'head': (-22, 0, -8), 'pelvis_loc': (0, -0.06, 0.02)}
+FWD = lambda tilt: {'weapon': ((0.18, -1, tilt + 0.06), (0, 0, 1))}   # tip slightly inward so the butt runs outside the body
+draw = {'ik': {'L': REIN, 'R': RH((-0.38, 0.08, 0.87))}, 'spine_01': (-6, 0, -14), 'spine_02': (-4, 0, -20), 'head': (0, 0, 16),
         'pelvis_loc': (0, 0.04, 0.0)}
-over_ = dict(strike, **{'spine_01': (26, 0, 4), 'spine_02': (12, 0, 16), 'pelvis_loc': (0, -0.08, 0.01)})
+over_ = dict(strike, **{'spine_01': (26, 0, 4), 'spine_02': (12, 0, 16), 'pelvis_loc': (0, -0.08, 0.01), 'ik': {'L': REIN, 'R': RH((-0.32, -0.46, 0.87))}})
 TA.make_clip(rrig, 'R_Attack', [(0, ws({}, UP)), (8, ws(couch, FWD(0.15))), (13, ws(draw, FWD(0.10))), (17, ws(strike, FWD(-0.02))),
                                 (20, ws(over_, FWD(-0.05))), (25, ws(strike, FWD(0.0))), (32, ws(couch, FWD(0.3))), (40, ws({}, UP))], base=BASE)
 hit = {'spine_01': (-25, 0, 0), 'spine_02': (-15, 0, 0), 'head': (-20, 0, 0), 'L_upperarm': (0, -40, 0), 'R_upperarm': (0, 40, 0)}

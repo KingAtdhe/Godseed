@@ -16,17 +16,32 @@ body = [o for o in bpy.data.objects if o.type == 'MESH'][0]; body.parent = None
 co = np.empty(len(body.data.vertices) * 3); body.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
 mn, mx = co.min(0), co.max(0)
 
-# ---- regions ----
-wheel_mask = (np.abs(co[:, 0]) > 0.72) & (co[:, 2] < 0.88)
-ymid = float(np.median(co[wheel_mask, 1]))
-wheels = {}
-for nm, sx, front in [('wheel_FL', 1, True), ('wheel_FR', -1, True), ('wheel_BL', 1, False), ('wheel_BR', -1, False)]:
-    m = wheel_mask & (np.sign(co[:, 0]) == sx) & ((co[:, 1] < ymid) if front else (co[:, 1] >= ymid))
-    c = co[m]; ctr = np.array([np.mean(c[:, 0]), (c[:, 1].min() + c[:, 1].max()) / 2, (c[:, 2].min() + c[:, 2].max()) / 2])
-    wheels[nm] = (m, ctr, (c[:, 2].max() - c[:, 2].min()) / 2)
-# ram head + protruding log: everything in front of the frame's front posts, above the axle line
-front_post_y = -0.66
-ram_w = np.clip((front_post_y - co[:, 1]) / 0.10, 0, 1) * ((co[:, 2] > 0.80) & (co[:, 2] < 2.05))
+# ---- regions: every FACE belongs to exactly one rigid part; the mesh is split along part borders so a spinning
+# wheel or swinging log never drags stretched faces of the frame with it ----
+import bmesh
+WHEELS = {}   # centre (x, y, z) and radius, measured from the outer wheel verts (|x| > 0.8) per side and axle
+for nm, sx, (lo, hi) in [('wheel_FL', 1, (-1.0, 0.3)), ('wheel_FR', -1, (-1.0, 0.3)), ('wheel_BL', 1, (0.3, 1.9)), ('wheel_BR', -1, (0.3, 1.9))]:
+    c = co[(co[:, 0] * sx > 0.80) & (co[:, 2] < 0.98) & (co[:, 1] > lo) & (co[:, 1] < hi)]
+    ctr = np.array([sx * 1.0, (c[:, 1].min() + c[:, 1].max()) / 2, (c[:, 2].min() + c[:, 2].max()) / 2])
+    WHEELS[nm] = (ctr, (c[:, 1].max() - c[:, 1].min()) / 2)
+bm = bmesh.new(); bm.from_mesh(body.data); bm.faces.ensure_lookup_table()
+part = {}
+for f in bm.faces:
+    c = f.calc_center_median(); p_ = 'body'
+    for nm, (ctr, r) in WHEELS.items():
+        if c.x * np.sign(ctr[0]) > 0.88 and math.hypot(c.y - ctr[1], c.z - ctr[2]) < r * 1.06:
+            p_ = nm; break
+    if p_ == 'body' and c.y < -0.70 and c.z > 0.80 and not (c.y > -1.08 and c.z < 1.35):   # head + chains; the log stub stays on the wagon
+        p_ = 'ram'
+    part[f.index] = p_
+cut = [e for e in bm.edges if len(e.link_faces) == 2 and part[e.link_faces[0].index] != part[e.link_faces[1].index]]
+bmesh.ops.split_edges(bm, edges=cut)
+bm.faces.ensure_lookup_table()
+vpart = {}
+for f in bm.faces:
+    for v in f.verts: vpart[v.index] = part[f.index]
+bm.to_mesh(body.data); bm.free()
+wheels = {nm: (None, WHEELS[nm][0], WHEELS[nm][1]) for nm in WHEELS}
 ram_pivot = Vector((0, -0.60, 2.25))  # chains hang from the front roof beam
 
 arm = bpy.data.armatures.new('ARM_Ram'); rig = bpy.data.objects.new('ARM_Ram', arm); sc.collection.objects.link(rig)
@@ -45,16 +60,8 @@ bpy.ops.object.mode_set(mode='OBJECT')
 arm.bones['root'].use_deform = False
 
 vg = {n: body.vertex_groups.new(name=n) for n in ['body', 'ram'] + list(wheels)}
-idx = np.arange(len(co))
-for nm, (m, c, r) in wheels.items():
-    vg[nm].add(idx[m].tolist(), 1.0, 'REPLACE')
-wm = np.zeros(len(co), bool)
-for nm, (m, c, r) in wheels.items(): wm |= m
-rw = np.where(wm, 0, ram_w)
-for i in idx[rw > 0]:
-    vg['ram'].add([int(i)], float(rw[i]), 'REPLACE')
-for i in idx[(~wm) & (rw < 1)]:
-    vg['body'].add([int(i)], float(1 - rw[i]), 'REPLACE')
+for vi, p_ in vpart.items():
+    vg[p_].add([vi], 1.0, 'REPLACE')
 body.parent = rig
 am = body.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 
@@ -103,6 +110,6 @@ bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True,
 os.makedirs(f'{A}/blend', exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=f'{A}/blend/ram_anim.blend', compress=True)
 info = {'wheels': {k: [round(float(x), 3) for x in v[1]] + [round(float(v[2]), 3)] for k, v in wheels.items()},
-        'ram_verts': int((rw > 0).sum()), 'glb_mb': round(os.path.getsize(glb) / 1e6, 2),
+        'parts': {k: sum(1 for v in vpart.values() if v == k) for k in set(vpart.values())}, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2),
         'clips': {a.name: list(a.frame_range) for a in bpy.data.actions}}
 print('RAM', json.dumps(info))

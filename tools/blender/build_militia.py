@@ -19,6 +19,19 @@ body = imp(f'{A}/SM_Militia.glb'); spear = imp(f'{A}/SM_Militia_Spear.glb'); shi
 for o in (body, spear, shield):
     o.parent = None
 rig, lm, unweighted = HR.build(body, 'Militia', props={'weapon': 1, 'shield': 1})
+# move the prop bones onto the real fist centres (mean of the verts each hand bone owns), so the spear shaft runs
+# through the closed right fist and the shield grip sits in the left fist
+def fist(side):
+    gidx = body.vertex_groups[f'{side}_hand'].index
+    pts = [v.co for v in body.data.vertices if any(g.group == gidx and g.weight > 0.6 for g in v.groups)]
+    return sum(pts, Vector()) / len(pts)
+fR, fL = fist('R'), fist('L')
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
+eb = rig.data.edit_bones
+d = eb['weapon'].tail - eb['weapon'].head; eb['weapon'].head = fR; eb['weapon'].tail = fR + d
+d = eb['shield'].tail - eb['shield'].head; eb['shield'].head = fL; eb['shield'].tail = fL + d
+eb['shield'].parent = eb['L_hand']
+bpy.ops.object.mode_set(mode='OBJECT')
 info = {'unweighted_verts': unweighted, 'landmarks': {k: [round(float(x), 3) for x in v] if hasattr(v, '__len__') else round(float(v), 3) for k, v in lm.items()}}
 
 # ---------------- poses ----------------
@@ -41,13 +54,16 @@ g = pw.matrix.translation; ydir = pw.matrix.to_3x3().col[1].normalized()
 bx, by, bz = [pw.matrix.to_3x3().col[i].normalized() for i in range(3)]
 sx = -by; sz = bz; sy = sz.cross(sx)
 SPEAR_SCALE = 1.9 / 2.2   # 1.9 m spear reads better next to a 1.75 m soldier
-Ms = Matrix((sx, sy, sz)).transposed().to_4x4() @ Matrix.Scale(SPEAR_SCALE, 4); Ms.translation = g + by * 0.26
+Ms = Matrix((sx, sy, sz)).transposed().to_4x4() @ Matrix.Scale(SPEAR_SCALE, 4); Ms.translation = g + by * 0.50   # hand on the leather grip wrap
+SHIELD_OFF = 0.16   # board back plane ~6 cm in front of the fist centre, so the fist stays behind the board
 # shield: face (-Y in mesh) looks forward-left, centred just outside the forearm
-fa = rig.pose.bones['L_forearm']; mid = fa.head.lerp(fa.tail, 0.55)
-n = Vector((0.55, -0.83, 0)).normalized(); up = Vector((0, 0, 1))
+# shield: boss in front of the left fist (the fist holds the grip behind the boss), face looking forward-left
+grip = ps.matrix.translation
+n = Vector((0.45, -0.89, 0)).normalized(); up = Vector((0, 0, 1))
 yax = -n; xax = yax.cross(up).normalized(); zax = xax.cross(yax)
-Mh = Matrix((xax, yax, zax)).transposed().to_4x4(); Mh.translation = mid + n * 0.07 + Vector((0, 0, 0.02))
+Mh = Matrix((xax, yax, zax)).transposed().to_4x4(); Mh.translation = grip + n * SHIELD_OFF
 Ms_rest = to_rest(pw, Ms); Mh_rest = to_rest(ps, Mh)
+SHIELD_N_LOCAL = tuple(ps.matrix.to_3x3().inverted() @ n)   # shield face normal in the shield bone's frame
 TA.apply_pose(rig, {})  # back to rest
 HR.attach_rigid(spear, rig, 'weapon', Ms_rest)
 HR.attach_rigid(shield, rig, 'shield', Mh_rest)
@@ -112,11 +128,11 @@ lying = {'pelvis': (-84, 0, 0), 'pelvis_loc': (0, 0.10, -0.66), 'spine_02': (-4,
          'L_upperarm': (0, -50, 20), 'L_forearm': (0, 0, 55), 'R_upperarm': (0, 40, -25), 'R_forearm': (0, 0, -40)}
 death = TA.make_clip(rig, 'Death', [
     (0, with_spear({}, {'weapon': SPEAR_UP['weapon']})),
-    (8, with_spear(hit, {'weapon': ((0.2, 0.1, 1), (0, -1, 0))})),
-    (26, with_spear(kneel, {'weapon': ((0.6, -0.3, 0.6), (0, 0, 1))})),
-    (36, with_spear(dict(lying, pelvis=(-55, 0, 0), pelvis_loc=(0, 0.14, -0.26)), {'weapon': ((1, 0.2, 0.3), (0, 0, 1))})),
-    (44, with_spear(lying, {'weapon': ((1, 0.4, -0.06), (0, 0, 1))})),
-    (60, with_spear(lying, {'weapon': ((1, 0.4, -0.06), (0, 0, 1))})),
+    (8, with_spear(hit, {'weapon': ((-0.25, 0.15, 1), (0, -1, 0))})),
+    (26, with_spear(kneel, {'weapon': ((-0.75, -0.25, 0.6), (0, 0, 1))})),
+    (36, with_spear(dict(lying, pelvis=(-55, 0, 0), pelvis_loc=(0, 0.14, -0.26)), {'weapon': ((-1, 0.2, 0.3), (0, 0, 1))})),
+    (44, with_spear(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
+    (60, with_spear(dict(lying, align={'shield': (SHIELD_N_LOCAL, (0.15, 0, 1))}), {'weapon': ((-1, 0.35, -0.04), (0, 0, 1))})),
 ], base=BASE)
 
 # ---------------- QC: floor contact per clip ----------------

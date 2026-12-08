@@ -1,0 +1,28 @@
+{
+ "high_merged_verts": 23667,
+ "align_deg": 0.1,
+ "dims_m": [
+  0.9,
+  0.195,
+  0.113
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.9,
+   0.195,
+   0.109
+  ],
+  "material": "MAT_Slinger_Sling",
+  "textures": [
+   "T_Slinger_Sling_BC",
+   "T_Slinger_Sling_N",
+   "T_Slinger_Sling_ORM",
+   "T_Slinger_Sling_ORM"
+  ],
+  "glb_mb": 4.08
+ }
+}

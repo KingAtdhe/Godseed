@@ -51,24 +51,25 @@ for j, b in enumerate(defb):
     n = b.name
     if 'branch' in n:
         side = 1 if n.startswith('L') else -1
-        D[(co[:, 0] - tx) * side < 0.07, j] = 9; D[co[:, 2] < 0.55, j] = 9
+        D[(co[:, 0] - tx) * side < 0.12, j] = 9; D[co[:, 2] < 0.58, j] = 9
     if n.endswith('_root'):
         D[co[:, 2] > 0.34, j] = 9
         a0 = {'L_root': 0, 'F_root': -math.pi / 2, 'R_root': math.pi, 'B_root': math.pi / 2}[n]
         da = np.abs((ang - a0 + math.pi) % (2 * math.pi) - math.pi)
         D[da > 1.2, j] = 9
     if n == 'crown': D[co[:, 2] < 1.0, j] = 9
-W = 1.0 / D ** 5
+W = 1.0 / D ** 3
 idx = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, idx, 0, 1); W /= W.sum(1, keepdims=True)
 for j, b in enumerate(defb):
     g = tree.vertex_groups.new(name=b.name)
     for i in np.nonzero(W[:, j] > 0.01)[0]: g.add([int(i)], float(W[i, j]), 'REPLACE')
 bpy.ops.object.select_all(action='DESELECT'); tree.select_set(True); bpy.context.view_layer.objects.active = tree
 bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=2)
+bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=5)
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
+import humanoid_rig as HR; HR.unify_seam_weights(tree)
 tree.parent = rig; am = tree.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 
 # ---- clips (rotations about armature axes: X+ = lean back... see troop_anim) ----
@@ -92,11 +93,11 @@ raise_ = {'R_branch_01': (0, 55, 15), 'R_branch_02': (0, 35, 20), 'L_branch_01':
           'trunk_03': (-8, 0, -10), 'crown': (-10, 0, 0), 'trunk_01@loc': (0, 0.05, 0.04)}
 slam_over = dict(slam, **{'trunk_02': (24, 0, 18), 'R_branch_01': (0, -45, 65), 'trunk_01@loc': (0, -0.07, -0.05)})
 TA.make_clip(rig, 'Attack', [(0, {}), (11, raise_), (14, raise_), (17, slam_over), (20, slam), (26, slam), (38, {})])
-arms_up = {'L_branch_01': (0, -55, 0), 'L_branch_02': (0, -35, 0), 'R_branch_01': (0, 55, 0), 'R_branch_02': (0, 35, 0),
+arms_up = {'L_branch_01': (0, -32, 0), 'L_branch_02': (0, -40, 0), 'R_branch_01': (0, 32, 0), 'R_branch_02': (0, 40, 0),
            'trunk_02': (-8, 0, 0), 'trunk_03': (-6, 0, 0), 'crown': (-10, 0, 0), 'trunk_01@loc': (0, 0, 0.06)}
 TA.make_clip(rig, 'Cast', [(0, {}), (14, arms_up), (30, dict(arms_up, crown=(-14, 0, 6))), (48, {})])
 wilt = {'trunk_01': (14, 0, 4), 'trunk_02': (22, 0, 0), 'trunk_03': (25, 0, 0), 'crown': (30, 0, 0),
-        'L_branch_01': (0, 40, 0), 'L_branch_02': (0, 40, 0), 'R_branch_01': (0, -40, 0), 'R_branch_02': (0, -40, 0),
+        'L_branch_01': (0, 22, 0), 'L_branch_02': (0, 35, 0), 'R_branch_01': (0, -22, 0), 'R_branch_02': (0, -35, 0),
         'trunk_01@loc': (0, 0, -0.18)}
 TA.make_clip(rig, 'Death', [(0, {}), (10, {'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}), (36, wilt), (60, wilt)])
 

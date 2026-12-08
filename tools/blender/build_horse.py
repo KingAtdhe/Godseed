@@ -73,9 +73,13 @@ for j, b in enumerate(defb):
     if n.startswith('L_'): D[co[:, 0] < 0.02, j] = 9
     if n.startswith('R_'): D[co[:, 0] > -0.02, j] = 9
     if '_F_' in n or '_B_' in n:
-        D[co[:, 2] > b.head_local.z + 0.12, j] = 9          # legs never grab the barrel/saddle above their top joint
+        top = b.head_local.z - (0.04 if n.endswith(('_upper', '_thigh')) else -0.12)
+        D[co[:, 2] > top, j] = 9                             # legs never grab the barrel/saddle above their top joint
+        D[np.abs(co[:, 0]) < 0.07, j] = 9                    # the belly/chest midline stays with the spine
+    if n.startswith('neck'): D[co[:, 2] < 1.08, j] = 9       # the chest under the neck belongs to the spine
+    if n == 'head': D[co[:, 1] > -0.72, j] = 9
     if n.startswith('tail'): D[co[:, 1] < 0.80, j] = 9
-W = 1.0 / D ** 6
+W = 1.0 / D ** 4
 idx = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, idx, 0, 1)
 W /= W.sum(1, keepdims=True)
 for j, b in enumerate(defb):
@@ -84,10 +88,11 @@ for j, b in enumerate(defb):
     for i in nz: g.add([int(i)], float(W[i, j]), 'REPLACE')
 bpy.ops.object.select_all(action='DESELECT'); horse.select_set(True); bpy.context.view_layer.objects.active = horse
 bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=2)
+bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=4)
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
+import humanoid_rig as HR; HR.unify_seam_weights(horse)
 horse.parent = rig; am = horse.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 unweighted = sum(1 for v in horse.data.vertices if not any(g.weight > 1e-4 for g in v.groups))
 
@@ -128,8 +133,8 @@ TA.make_clip(rig, 'Move', [(0, k0), (6, k6), (12, k12), (18, k18), (24, k0)], lo
 
 charge = merge(leg('L', 'F', -30, 0, 60, 20), leg('R', 'F', -10, 0, 30, 10), leg('L', 'B', 14, -6, 0, 0), leg('R', 'B', 6, 0, 0, 0),
                {'hips': (-8, 0, 0), 'hips@loc': (0, -0.10, 0.10), 'neck_01': (-10, 0, 0), 'head': (8, 0, 0), 'tail_01': (-15, 0, 0)})
-lunge = merge(leg('L', 'F', -26, 0, -8, 0), leg('R', 'F', -18, 0, 0, 0), leg('L', 'B', 26, -10, 8, -6), leg('R', 'B', 20, -6, 6, -6),
-              {'hips': (5, 0, 0), 'hips@loc': (0, -0.25, 0.03), 'neck_01': (14, 0, 0), 'neck_02': (6, 0, 0), 'head': (-6, 0, 0), 'tail_01': (8, 0, 0)})
+lunge = merge(leg('L', 'F', -16, 0, -6, 0), leg('R', 'F', -8, 0, 4, 0), leg('L', 'B', 12, -4, 4, -4), leg('R', 'B', 8, -2, 2, -4),
+              {'hips': (3, 0, 0), 'hips@loc': (0, -0.15, 0.01), 'neck_01': (14, 0, 0), 'neck_02': (6, 0, 0), 'head': (-6, 0, 0), 'tail_01': (8, 0, 0)})
 TA.make_clip(rig, 'Attack', [(0, {}), (11, charge), (17, lunge), (25, lunge), (40, {})])
 
 kneel = merge(leg('L', 'F', 30, 0, -120, 0), leg('R', 'F', 24, 0, -100, 0), leg('L', 'B', 6, 0, 0, 0), leg('R', 'B', 6, 0, 0, 0),

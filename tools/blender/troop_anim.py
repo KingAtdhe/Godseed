@@ -23,7 +23,7 @@ def apply_pose(rig, spec, base=None):
     full = {}
     for d in (base or {}), spec:
         for k, v in d.items():
-            if k in ('pelvis_loc', 'aim', 'ik'):
+            if k in ('pelvis_loc', 'aim', 'ik', 'align'):
                 full[k] = v; continue
             a = full.get(k, (0, 0, 0)); full[k] = tuple(a[i] + v[i] for i in range(3))
     for pb in rig.pose.bones:
@@ -42,6 +42,12 @@ def apply_pose(rig, spec, base=None):
         ik_arm(rig, side, tg, pole)
     for bname, (d, up) in (full.get('aim') or {}).items():
         aim_world(rig, bname, Vector(d), Vector(up))
+    for bname, (vloc, target) in (full.get('align') or {}).items():
+        # minimal extra rotation so that the bone-local vector `vloc` points along `target` (armature space)
+        pb = rig.pose.bones[bname]; M = pb.matrix.copy(); R = M.to_3x3()
+        cur = (R @ Vector(vloc)).normalized(); q = cur.rotation_difference(Vector(target).normalized())
+        M2 = (q.to_matrix() @ R).to_4x4(); M2.translation = M.translation; pb.matrix = M2
+        bpy.context.view_layer.update()
     return full
 
 

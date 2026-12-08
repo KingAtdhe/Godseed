@@ -1,20 +1,24 @@
 {
  "high_merged_verts": 22478,
  "align_deg": 0.1,
+ "round_shaft": [
+  0.22,
+  0.74
+ ],
  "dims_m": [
   2.2,
   0.427,
   0.192
  ],
  "method": "decimate",
- "low_tris": 1500,
+ "low_tris": 3200,
  "low_non_manifold_edges": 2,
  "reimport": {
-  "tris": 1500,
+  "tris": 3200,
   "dims": [
-   2.203,
-   0.433,
-   0.192
+   2.202,
+   0.429,
+   0.193
   ],
   "material": "MAT_Militia_Spear",
   "textures": [
@@ -23,6 +27,6 @@
    "T_Militia_Spear_ORM",
    "T_Militia_Spear_ORM"
   ],
-  "glb_mb": 4.37
+  "glb_mb": 4.33
  }
 }

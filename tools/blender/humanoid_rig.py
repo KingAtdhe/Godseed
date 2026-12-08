@@ -147,14 +147,16 @@ def build(mesh, name, props=None, voxel=0.012, lm=None):
     dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}; dt.vert_mapping = 'POLYINTERP_NEAREST'
     dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
     bpy.ops.object.modifier_apply(modifier='dt')
+    fix_humanoid_weights(mesh, lm)
     bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=2)
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=4)
     bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
     bpy.ops.object.mode_set(mode='OBJECT')
     bpy.data.objects.remove(prox, do_unlink=True)
     for b in arm.bones:
         if b.name in ('weapon', 'shield'): b.use_deform = True
+    unify_seam_weights(mesh)
     mesh.parent = rig; mesh.matrix_parent_inverse = rig.matrix_world.inverted()
     am = mesh.modifiers.new('Armature', 'ARMATURE'); am.object = rig
     # unweighted verts check
@@ -170,3 +172,59 @@ def attach_rigid(prop, rig, bone_name, world_matrix):
     vg = prop.vertex_groups.new(name=bone_name); vg.add(range(len(prop.data.vertices)), 1.0, 'REPLACE')
     prop.parent = rig; prop.matrix_parent_inverse = rig.matrix_world.inverted()
     am = prop.modifiers.new('Armature', 'ARMATURE'); am.object = rig
+
+
+def unify_seam_weights(obj, eps=1e-5):
+    """glTF splits vertices along UV seams. Smoothing treats the two sides separately, so their weights drift apart and the
+    seam cracks open when the mesh deforms. Give every set of coincident vertices the same (averaged, top-4, normalised) weights."""
+    from mathutils import kdtree
+    me = obj.data; n = len(me.vertices)
+    kd = kdtree.KDTree(n)
+    for v in me.vertices: kd.insert(v.co, v.index)
+    kd.balance()
+    gi = {g.index: g for g in obj.vertex_groups}
+    seen = set(); fixed = 0
+    for v in me.vertices:
+        if v.index in seen: continue
+        cl = [j for (_, j, _) in kd.find_range(v.co, eps)]
+        seen.update(cl)
+        if len(cl) < 2: continue
+        acc = {}
+        for j in cl:
+            for g in me.vertices[j].groups:
+                acc[g.group] = acc.get(g.group, 0.0) + g.weight / len(cl)
+        top = sorted(acc.items(), key=lambda kv: -kv[1])[:4]; s = sum(w for _, w in top) or 1.0
+        for j in cl:
+            for g in list(me.vertices[j].groups):
+                gi[g.group].remove([j])
+            for gidx, w in top:
+                gi[gidx].add([j], w / s, 'REPLACE')
+        fixed += 1
+    return fixed
+
+
+def fix_humanoid_weights(mesh, lm):
+    """Clean up bone-heat bleed: (1) clavicles only drive the shoulder area, never the chest/waist below it;
+    (2) the crotch / tunic front-back between the legs follows the pelvis more than either thigh, so it does not tear
+    when the legs split (walk, lunge, kneel)."""
+    H = lm['H']; sx = lm.get('spine_x', 0.0)
+    gi = {g.name: g for g in mesh.vertex_groups}
+    hip_dx = abs(lm['L_hip'][0] - lm['R_hip'][0]) / 2
+    pel_z = lm.get('pelvis_z', 0.53 * H); knee_z = (lm['L_knee'][2] + lm['R_knee'][2]) / 2
+    for v in mesh.data.vertices:
+        w = {mesh.vertex_groups[g.group].name: g.weight for g in v.groups}
+        if not w: continue
+        x, y, z = v.co
+        for s_ in 'LR':
+            c = f'{s_}_clavicle'
+            if c in w and z < lm[f'{s_}_shoulder'][2] - 0.02 * H:
+                k = min(1.0, (lm[f'{s_}_shoulder'][2] - 0.02 * H - z) / (0.04 * H))
+                w['spine_03'] = w.get('spine_03', 0) + w[c] * k; w[c] *= (1 - k)
+        if knee_z + 0.02 * H < z < pel_z + 0.02 * H and abs(x - sx) < hip_dx * 1.1:
+            f = 0.85 * min(1.0, 1.4 * (1 - abs(x - sx) / (hip_dx * 1.1)))
+            for t in ('L_thigh', 'R_thigh'):
+                if t in w:
+                    w['pelvis'] = w.get('pelvis', 0) + w[t] * f; w[t] *= (1 - f)
+        tot = sum(w.values()) or 1
+        for n_, val in w.items():
+            if n_ in gi: gi[n_].add([v.index], val / tot, 'REPLACE')

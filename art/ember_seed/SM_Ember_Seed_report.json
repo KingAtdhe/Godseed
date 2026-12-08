@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 33740,
+ "dims_m": [
+  0.846,
+  0.856,
+  0.75
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 13.18,
+ "low_tris": 4999,
+ "low_non_manifold_edges": 3,
+ "reimport": {
+  "tris": 4999,
+  "dims": [
+   0.847,
+   0.857,
+   0.752
+  ],
+  "material": "MAT_Ember_Seed",
+  "textures": [
+   "T_Ember_Seed_BC",
+   "T_Ember_Seed_E",
+   "T_Ember_Seed_N",
+   "T_Ember_Seed_ORM",
+   "T_Ember_Seed_ORM"
+  ],
+  "glb_mb": 13.85
+ }
+}

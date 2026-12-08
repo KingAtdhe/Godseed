@@ -71,6 +71,8 @@ Built from Saba's 2nd batch of meshes.
 | Ram | `art/ram` | `Ram_anim.glb` | 8,000 | root > body > 4 wheels + `ram` (log/head, pivots on the chains) | Idle, Move (1 wheel rev / 64 f), Attack, Death |
 | Ember Sapling | `art/ember_sapling` | `Ember_Sapling_anim.glb` | 9,000 | trunk_01-03, crown, L/R branch_01-02, L/R/F/B roots | Idle, Walk, Attack, Cast, Death |
 | Ember altar | `art/ember_seed` | `SM_Ember_Altar.glb` | 4,000 | static | none |
+| Slinger | `art/slinger` | `Slinger_anim.glb` | body 9,000 + sling 1,500 | 24 bones (Flameborn layout; `weapon` = the sling, on R_hand) | Idle, Walk, Attack (2 whirls overhead + release), Death |
+| Ember Seed | `art/ember_seed` | `Ember_Seed_anim.glb` | 5,000 | root > seed (rigid) | Idle (bob/sway, 180 f), Hit, Death |
 
 - **Conventions:** 30 fps, +Y up GLB, characters face glTF +Z.
 - **Clip lengths:**
@@ -83,8 +85,23 @@ Built from Saba's 2nd batch of meshes.
   - Ram: 3.6 m long.
   - Sapling: 1.6 m.
   - Altar: 1.4 m across.
+- **Seed on the altar:** put the seed origin 12 cm below the altar top (altar top = 0.648 m, so the seed sits at z = 0.528); the claws then grip the cup rim.
+- **Model-glitch QC (8 Dec, second pass):**
+  - `qc_deform.py` measures stretch/squash per edge per frame.
+  - Seam cracks were found and fixed: glTF splits vertices at UV seams, and weight smoothing used to drift the two sides apart (gaps up to 21 cm). `humanoid_rig.unify_seam_weights()` now runs on every skinned mesh; every clip measures 0 cm.
+  - Ram: wheels and the ram head are cut out as rigid parts (split edges); the wheel centres were measured again (the back wheels had been wrong).
+  - Humanoids: clavicle bleed removed, and the crotch/tunic follows the pelvis.
+  - Horse: masks keep the chest midline on the spine.
+  - Sapling: smoother weights.
+  - Slinger: the cape stays on the spine.
+  - Props:
+    - spear shaft rounded (`round_shaft`) and 3,200 tris;
+    - lance 3,200 tris;
+    - spear/shield bones moved to the real fist centres; fist behind the shield;
+    - rider hands by IK (reins + lance at the side).
 - **Known nits:**
   - Militia Death: toes dip about 10 cm into the floor for a few frames while the knees buckle.
+  - The sling is rigid (a stiff cord when whirled), and there is no separate stone; the release reads through the arm and the sling direction.
   - Lance: a small leftover nub where the bundled second lance was cut off.
   - Sapling: Tripo modelled flames on the buds despite "no flames"; they are kept and glow via the E map.
   - Horse mane: not ember-glowing.
@@ -94,10 +111,8 @@ Built from Saba's 2nd batch of meshes.
     - Militia and the rider use bone heat on a voxel proxy.
 
 ### Waiting on Saba
-- **Slinger (redo):** the first mesh had three figures and a lantern instead of a sling.
-- **Ember Seed (redo):** the first came out as a beetle on its side.
-- The redo prompts were given in chat; they are the short ones under 200 characters with "One ... only".
-- **Source images** for the 2nd batch were not uploaded.
+- **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).
+- All Phase 1 models are now done.
 - **Upload method:** zip the files and attach them to a GitHub release (https://github.com/KingAtdhe/Godseed/releases/new; use desktop view on the phone). Claude downloads release assets with `gh api -H "Accept: application/octet-stream" repos/KingAtdhe/Godseed/releases/assets/<id>`.
 
 ### Earlier attempts (superseded, kept only as history)
@@ -109,9 +124,11 @@ The rules for these prompts:
 - Anything that moves on its own is a **separate model** (weapons, shields, rider vs horse).
 - **No fire in the meshes:** flames are done as FX in Godot.
 
-Still needed:
+Used for the last batch (done):
 - **Slinger (redo)**
   > One slinger only, full body, front, A-pose, white background. Ochre tunic, red hood and short cape, linen sleeves, wrapped shins. Leather sling cord hanging from right hand, no lantern. Stylized 3D mobile game unit.
+- **Sling**
+  > One leather sling only, lying flat and straight, top view, white background. Two long thin leather cords joined by a small leather stone pouch in the middle, a finger loop at one end. Stylized 3D game asset.
 - **Ember Seed (redo)**
   > One fire seed only, standing upright, 3/4 view, white background. Black obsidian teardrop, pointed tip up, glowing orange lava cracks, four short root claws at base. Not an insect. Stylized 3D game asset.
 
@@ -139,7 +156,8 @@ Tips for the generator:
 - **Rigging and animation:**
   - `humanoid_rig.py`: Flameborn-layout humanoid rig. Landmarks are measured from the T-pose mesh, or passed in for other poses (see the rider). Weights come from bone heat on a voxel proxy and are then transferred.
   - `troop_anim.py`: pose and keyframe helpers. Rotations are written about the armature axes (X = left, -Y = forward, Z = up); `<bone>@loc` translations; `aim` for prop bones; `make_clip`; `mirror`.
-  - `build_militia.py`, `build_horse.py` → `build_outrider.py`, `build_ram.py`, `build_sapling.py`: one script per asset (rig + clips + export).
+  - `build_militia.py`, `build_horse.py` → `build_outrider.py`, `build_ram.py`, `build_sapling.py`, `build_slinger.py`, `build_seed.py`: one script per asset (rig + clips + export).
+  - `qc_deform.py <blend>`: per-clip stretch report.
   - `render_clips.py <blend> <out> sheet|video [clips] [step]`: QC pose sheets and MP4 previews, with multi-rig support.
 - **Flameborn-era scripts:** `fb3_mat.py` only. The other scripts from the Flameborn work were never committed.
 
@@ -149,5 +167,5 @@ Tips for the generator:
    - Make a test scene.
    - Use her existing project structure.
    - Add flame FX for the Sapling buds as well.
-2. Process the Slinger and Ember Seed redos when they arrive, following section 2 and the scripts above. The Slinger can reuse `humanoid_rig.py` + `troop_anim.py` like the Militia.
+2. Phase 1 art is complete. New units: follow section 2 and the scripts above; always run the seam/stretch QC and four-side close-ups before sending videos.
 3. Optionally: fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
