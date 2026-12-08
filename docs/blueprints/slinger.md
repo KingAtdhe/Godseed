@@ -22,9 +22,14 @@
 - **Sling:** 2,000 tris. It stays triangulated, because QuadriFlow erased the 1 cm cords and a rigid prop does not deform.
 - **Rig:** 24 bones (Flameborn layout); `weapon` (the sling) sits on the measured right-fist centre.
 - **Landmarks:** measured from the A-pose mesh. Ankle depth comes from the shin, so the knees and shins line up with the mesh.
+  - **v3 (Saba: "legs look weird"):** knee joint raised to 0.35 m (the anatomical midpoint; it was 0.32, which bent the shin
+    in its middle). The foot/toe bones now lie along the real heel→toe axis of the shoes, which point ~12° outward in the
+    mesh; before, the clips added their toe-out on top of the mesh's own (duck feet, up to 52°).
 - **Weights:**
   - the cape stays on the spine, blending off toward the sleeves;
   - the soles belong to the feet only;
+  - **knees sharpened (v3):** the thigh/shin split is a 6 cm band around the knee joint (`HR.sharpen_knees`), so a bent
+    knee reads as a knee instead of a soft rubber-hose curve;
   - seams unified (0 cm gaps).
 
 ## STANCE blueprint
@@ -32,8 +37,9 @@ Identity: a light skirmisher. Side-on to the target, springy, the sling arm loos
 
 | Item | Value |
 |---|---|
-| Left foot | 17 cm forward, toes 18° out |
-| Right foot | 13 cm back, 4 cm out, toes 40° out (side-on base) |
+| Left foot | 15 cm forward, 2 cm in (under the hip), toes ~6° out (mesh 12° − 6°), pointing at the target |
+| Right foot | 12 cm back, under the hip, toes ~34° out (mesh 12° + 22°) (side-on base) |
+| Knee tracking | IK pole follows the foot direction, so each knee bends over its own toes (no knock-knee/bow-leg) |
 | Knees | soft ≈ 15°, pelvis 2.5 cm down |
 | Pelvis | turned 22° to the right (side-on), 1 cm over the front foot |
 | Spine / chest | upright, 3° forward, chest turned back 6° toward the target |
@@ -47,14 +53,17 @@ Identity: a light skirmisher. Side-on to the target, springy, the sling arm loos
 
 ## Clips (in place, 30 fps, feet planted by IK)
 - **AN_Slinger_Idle** (60 f loop): two small bounces on the balls of the feet, sling sway, eye scan. Slide 0.0.
-- **AN_Slinger_Walk** (24 f loop): 0.45 m steps, **1.13 m/s**, heel/ball roll, free arm swing, sling trailing. Slide ≤ 0.3 cm/f.
+- **AN_Slinger_Walk** (24 f loop): 0.45 m steps, **1.13 m/s**, heel/ball roll, free arm swing, sling trailing. Feet ~8° out
+  (mesh 12° − 4°), knees over the toes, feet tracking under the hips (no crossing).
 - **AN_Slinger_Attack** (52 f):
   - the hand goes overhead and the sling whirls 2 turns, the cone tilted up and steeper over the head so it clears the hood, knees pumping (4–26);
   - the front foot steps in (28);
   - overarm **release** (31, a 3-frame action) with the hips opening;
   - follow-through across the body (36);
   - recover and step back (40–46).
-- **AN_Slinger_Death** (60 f): the hit spins him, the legs fold, he drops to the ground. Every key is grounded on the floor.
+- **AN_Slinger_Death** (60 f): the hit spins him, the legs fold, he drops onto his left side. The top (right) leg falls
+  forward over the bottom one with the knee bent, as a body really settles. Every frame (not just the keys) is put on the
+  floor once he goes down: 0.0 cm, no float or sink between keys.
 
 ## QA verdict
 **SHIP WITH NOTES.**

@@ -70,7 +70,7 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
 |---|---|---|---|
 | Militia | `art/militia/Militia_anim.glb` | body 8,790 tris (100 % quads), spear 3,098, shield 2,242 | AN_Militia_Idle/Walk (0.94 m/s)/Attack/Death |
 | Slinger | `art/slinger/Slinger_anim.glb` | body 8,367 (quads), sling 2,000 | AN_Slinger_Idle/Walk (1.13 m/s)/Attack/Death |
-| Outrider | `art/outrider/Outrider_anim.glb` | horse 10,058 (quads), rider 7,926 (quads), lance 3,198 | AN_Outrider_Idle/Move (trot 1.75 m/s)/Attack/Death |
+| Outrider | `art/outrider/Outrider_anim.glb` | horse 10,058 (quads), rider 7,926 (quads), lance 3,198, reins (new) | AN_Outrider_Idle/Move (trot 1.75 m/s)/Attack/Death (60 f) |
 | Ram | `art/ram/Ram_anim.glb` | 8,000 (rigid hard-surface, split parts) | AN_Ram_Idle/Move (1.2 m/s)/Attack/Death |
 | Ember Sapling | `art/ember_sapling/Ember_Sapling_anim.glb` | 8,382 (quads) | AN_Ember_Sapling_Idle/Walk/Attack/Cast/Death |
 | Ember Seed | `art/ember_seed/Ember_Seed_anim.glb` | 5,000 (rigid) | AN_Ember_Seed_Idle/Hit/Death |
@@ -100,6 +100,22 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
   - QC tools:
     - `qc_anim.py`: feet height and sliding, prop clipping, stretch;
     - `qc_deform.py`.
+
+### v3 fixes from Saba's review (8 Dec 2026, night)
+- **Slinger legs:**
+  - the shoes already point 12° out in the mesh and the clips added more on top (duck feet);
+  - the knee joint was too low, with a soft rubber-hose bend;
+  - the knees did not track the toes.
+
+  Fixed with the foot bones along the real shoe axis, the knee at 0.35 m, `HR.sharpen_knees`, and the IK pole following the
+  foot direction (`locomotion.leg`, shared by every unit). The death's top leg now falls forward, and every frame is on the floor.
+- **Outrider:**
+  - reins modelled (horse-skinned, `rein_hand` bone baked onto the left fist);
+  - lance re-centred on its shaft and held in the fist (it was 21 cm off);
+  - couched-lance charge;
+  - new death: the horse kneels, folds and rolls; the rider is thrown forward over the neck, lands and rolls onto his back; the lance falls separately; the reins drop onto the withers.
+
+  Details: `docs/blueprints/outrider.md`.
 
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).

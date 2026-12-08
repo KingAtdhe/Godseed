@@ -204,6 +204,37 @@ def unify_seam_weights(obj, eps=1e-5):
     return fixed
 
 
+def sharpen_knees(mesh, lm, band=0.03):
+    """Bone heat spreads the thigh/calf blend over most of the leg, so a bent knee reads as a soft rubber-hose curve.
+    Re-split each vertex's leg share between thigh and calf(+foot) by height: a narrow smoothstep band around the knee
+    joint, everything above it on the thigh, everything below it on the shin. Pelvis/other shares are untouched."""
+    gi = {g.name: g for g in mesh.vertex_groups}
+    n = 0
+    for v in mesh.data.vertices:
+        w = {mesh.vertex_groups[g.group].name: g.weight for g in v.groups}
+        if not w: continue
+        z = v.co.z; changed = False
+        for s in 'LR':
+            kz = lm[f'{s}_knee'][2]
+            th = w.get(f'{s}_thigh', 0.0); low = {b: w.get(f'{s}_{b}', 0.0) for b in ('calf', 'foot', 'toe')}
+            lo = sum(low.values()); S = th + lo
+            if S < 0.05 or z > lm[f'{s}_hip'][2] - 0.06: continue
+            t = min(1.0, max(0.0, (kz + band - z) / (2 * band))); k = t * t * (3 - 2 * t)     # share that goes below the knee
+            w[f'{s}_thigh'] = S * (1 - k)
+            if lo > 1e-6:
+                for b, val in low.items(): w[f'{s}_{b}'] = S * k * val / lo
+            else:
+                w[f'{s}_calf'] = S * k
+            changed = True
+        if changed:
+            n += 1
+            for nm in list(w):
+                if nm in gi:
+                    if w[nm] > 1e-4: gi[nm].add([v.index], w[nm], 'REPLACE')
+                    else: gi[nm].remove([v.index])
+    return n
+
+
 def fix_humanoid_weights(mesh, lm):
     """Clean up bone-heat bleed: (1) clavicles only drive the shoulder area, never the chest/waist below it;
     (2) the crotch / tunic front-back between the legs follows the pelvis more than either thigh, so it does not tear

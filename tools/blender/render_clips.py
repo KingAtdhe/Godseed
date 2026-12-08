@@ -40,7 +40,10 @@ w.node_tree.nodes['Background'].inputs[0].default_value = (0.36, 0.37, 0.4, 1); 
 bpy.ops.mesh.primitive_plane_add(size=30); fl = bpy.context.object
 fm = bpy.data.materials.new('floor'); fm.use_nodes = True
 fm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.08, 0.075, 0.07, 1); fl.data.materials.append(fm)
-H = max(o.dimensions.z for o in meshes if 'Spear' not in o.name and 'Lance' not in o.name)
+# frame size from the first frame of the first clip (dimensions saved in the file can be from any pose, e.g. a death)
+if acts:
+    acts[0].apply(); sc.frame_set(int(acts[0].frame_range[0])); bpy.context.view_layer.update()
+H = max(o.dimensions.z for o in meshes if 'Spear' not in o.name and 'Lance' not in o.name and 'Reins' not in o.name)
 def light(n, loc, e, s):
     L = bpy.data.lights.new(n, 'AREA'); L.energy = e; L.size = s
     o = bpy.data.objects.new(n, L); sc.collection.objects.link(o); o.location = Vector(loc)
@@ -53,9 +56,48 @@ tgt = Vector((0, 0, H * 0.45)); a = math.radians(35)
 cam.location = tgt + Vector((math.sin(a) * 2.6 * H, -math.cos(a) * 2.6 * H, 0.45 * H))
 cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
+import numpy as np
+def frame_clip(act, f0, f1):
+    """keep the standard 3/4 camera, but if anything in the clip (a thrown rider, a dropped weapon) leaves the standard
+    view, re-aim at the clip's overall bounding box and back off until it all fits."""
+    pts = []
+    for f in range(f0, f1 + 1, 3):
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for o in meshes:
+            ev = o.evaluated_get(dg); me = ev.to_mesh(); c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c)
+            M = np.array(o.matrix_world); pts.append(c.reshape(-1, 3)[::7] @ M[:3, :3].T + M[:3, 3]); ev.to_mesh_clear()
+    P = np.vstack(pts)
+    ctr = Vector(((P.min(0) + P.max(0)) / 2).tolist())
+    fwd = (ctr - (ctr + Vector((math.sin(a), -math.cos(a), 0.17)))).normalized()
+    from bpy_extras.object_utils import world_to_camera_view
+    Q = [Vector(p.tolist()) for p in P[::4]]
+    def fits(dd):
+        cam.location = ctr - fwd * dd; cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        bpy.context.view_layer.update()
+        for q in Q:
+            v = world_to_camera_view(sc, cam, q)
+            if not (0.04 < v.x < 0.96 and 0.04 < v.y < 0.96): return False
+        return True
+    d0 = 2.6 * H * math.sqrt(1 + 0.17 ** 2)
+    cam.matrix_world = STD; bpy.context.view_layer.update()
+    if all(0.02 < world_to_camera_view(sc, cam, q).x < 0.98 and 0.02 < world_to_camera_view(sc, cam, q).y < 0.98 for q in Q):
+        return False
+    lo, hi = d0 * 0.6, d0 * 4
+    for _ in range(14):
+        mid = (lo + hi) / 2
+        if fits(mid): hi = mid
+        else: lo = mid
+    d = hi
+    cam.location = ctr - fwd * d
+    cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler(); return True
+
+STD = cam.matrix_world.copy()
 for act in acts:
     act.apply()
     f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    cam.matrix_world = STD
+    if mode != 'sheet': sc.render.resolution_x = 540; sc.render.resolution_y = 540
+    if frame_clip(act, f0, f1): print('CLIP', act.name, 'reframed to fit')
     if mode == 'sheet':
         sc.render.resolution_x = 360; sc.render.resolution_y = 420; sc.cycles.samples = 8
         frames = list(range(f0, f1 + 1, step))

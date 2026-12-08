@@ -33,10 +33,16 @@ LM['spine_y'] = float(J(0, 1.0, 0.08)[1])
 for s, sg in (('L', 1), ('R', -1)):
     LM[f'{s}_clav'] = J(sg * 0.05, 1.24); LM[f'{s}_shoulder'] = J(sg * 0.255, 1.21)
     LM[f'{s}_elbow'] = J(sg * 0.425, 1.02); LM[f'{s}_wrist'] = J(sg * 0.53, 0.855); LM[f'{s}_handtip'] = J(sg * 0.585, 0.755)
-    LM[f'{s}_hip'] = J(sg * 0.11, 0.62, 0.06); LM[f'{s}_knee'] = J(sg * 0.15, 0.32, 0.06)
+    LM[f'{s}_hip'] = J(sg * 0.11, 0.62, 0.06); LM[f'{s}_knee'] = J(sg * 0.15, 0.35, 0.06)
     a = J(sg * 0.16, 0.17, 0.03); a[2] = 0.09; LM[f'{s}_ankle'] = a      # ankle y from the shin above it (the foot slice would pull it forward)
-    ty = toe_y(sg); LM[f'{s}_ball'] = np.array([a[0], ty + 0.06, 0.025]); LM[f'{s}_toe'] = np.array([a[0], ty, 0.012])
+    # the shoes point ~12 deg outward in the source mesh: lay the foot/toe bones along the real heel->toe axis so foot yaw
+    # in the clips is measured from where the shoe actually points (otherwise the toe-out is added twice = duck feet)
+    f_ = co[(co[:, 2] < 0.06) & (co[:, 0] * sg > 0.02)]
+    toe = f_[f_[:, 1] < f_[:, 1].min() + 0.03].mean(0); heel = f_[f_[:, 1] > f_[:, 1].max() - 0.03].mean(0)
+    ax = (toe - heel) * np.array([1, 1, 0]); ax /= np.linalg.norm(ax)
+    LM[f'{s}_toe'] = np.array([toe[0], toe[1], 0.012]); LM[f'{s}_ball'] = LM[f'{s}_toe'] - ax * 0.07 + np.array([0, 0, 0.013])
 rig, lm, unweighted = HR.build(body, 'Slinger', props={'weapon': 1}, lm=LM)
+knees_fixed = HR.sharpen_knees(body, LM)
 
 # the short cape on the back hangs from the shoulders: keep it on the spine so a raised arm (whirl, throw) does not drag it up
 gi = {g.name: g for g in body.vertex_groups}
@@ -84,8 +90,10 @@ def ws(spec, aim):
 # ---------------- STANCE blueprint (docs/blueprints/slinger.md) ----------------
 # Light skirmisher: side-on (left shoulder to the target), knees bent and springy, sling arm loose, left hand up to aim.
 def SL(ly=0.0, lz=0.0, lp=0.0, ry=0.0, rz=0.0, rp=0.0):
-    return {'L': LOC.leg(rig, 'L', tuple(LOC.rolled(rig, 'L', 0.02, -0.17 + ly, lz, lp)), lp, 18),
-            'R': LOC.leg(rig, 'R', tuple(LOC.rolled(rig, 'R', -0.04, 0.13 + ry, rz, rp)), rp, 40)}
+    # feet about hip width (ankles under the hip line, not splayed), front foot pointing at the target, back foot turned
+    # out ~35 deg total (mesh 12 + yaw 22) so the back knee can bend over it; knees track the toes (pole from foot dir)
+    return {'L': LOC.leg(rig, 'L', tuple(LOC.rolled(rig, 'L', -0.02, -0.15 + ly, lz, lp)), lp, -6),
+            'R': LOC.leg(rig, 'R', tuple(LOC.rolled(rig, 'R', 0.0, 0.12 + ry, rz, rp)), rp, 22)}
 AIM_L = lambda h: {'L': (h, (h[0] + 0.30, h[1] + 0.20, h[2] - 0.35))}
 STANCE = {'legs': SL(), 'pelvis_loc': (0.01, 0.0, -0.025), 'pelvis': (0, 0, -22), 'spine_01': (3, 0, -6), 'spine_02': (2, 0, -6),
           'spine_03': (0, 0, 4), 'neck': (0, 0, 12), 'head': (-3, 0, 14), 'ik': AIM_L((0.12, -0.28, 1.05))}
@@ -103,7 +111,7 @@ for f in range(0, 61, 5):
 TA.make_clip_baked(rig, 'AN_Slinger_Idle', idle_keys, base=BASE, loop=True)
 
 # AN_Slinger_Walk: brisk 24 f, 0.45 m steps (1.13 m/s), free arms swing, sling trails the hand
-wk, winfo = LOC.walk_keys(rig, frames=24, stride=0.45, lift=0.08, bob=0.02, sway=0.015, arm_swing=18, toe_out=8,
+wk, winfo = LOC.walk_keys(rig, frames=24, stride=0.45, lift=0.08, bob=0.02, sway=0.015, arm_swing=18, toe_out=-4,
                           extra=lambda p: {'aim': {'weapon': ((0.05, 0.20 * math.cos(2 * math.pi * p), -1), (0, -1, 0))},
                                            'spine_01': (6, 0, 0)})
 TA.make_clip(rig, 'AN_Slinger_Walk', wk, base=BASE, loop=True, interp='LINEAR')
@@ -141,7 +149,7 @@ hit = st(legs=SL(ry=0.08), pelvis_loc=(0.02, 0.06, -0.05), pelvis=(0, 0, 10), sp
 fold = {'spine_02': (14, 0, 10), 'spine_01': (10, 0, 6), 'head': (14, 0, 10), 'pelvis_loc': (0.04, 0.08, -0.12), 'pelvis': (0, -10, 25),
         'L_thigh': (-60, 0, 0), 'L_calf': (100, 0, 0), 'L_foot': (-30, 0, 0), 'R_thigh': (-35, 0, 0), 'R_calf': (110, 0, 0), 'R_foot': (-40, 0, 0)}
 side = {'pelvis': (0, 80, 30), 'pelvis_loc': (0.18, 0.06, -0.42), 'spine_02': (6, 0, 0), 'head': (0, 14, 8),
-        'L_thigh': (-35, 0, 0), 'L_calf': (50, 0, 0), 'R_thigh': (-20, 0, 0), 'R_calf': (30, 0, 0),
+        'L_thigh': (-18, 0, 0), 'L_calf': (30, 0, 0), 'R_thigh': (-58, 0, 0), 'R_calf': (78, 0, 0), 'R_foot': (-20, 0, 0),
         'L_upperarm': (0, -50, 30), 'L_forearm': (0, 0, -40), 'R_upperarm': (0, 10, 40), 'R_forearm': (0, 0, 30)}
 side = TA.grounded(rig, body, side, BASE, 0.005)
 fold = TA.grounded(rig, body, fold, BASE, 0.0)
@@ -149,10 +157,21 @@ side_mid = TA.grounded(rig, body, dict(side, pelvis=(0, 45, 28)), BASE, 0.0)
 fall_mid = TA.grounded(rig, body, TA.blend_specs(fold, side_mid, 0.5), BASE, 0.0)
 TA.make_clip_baked(rig, 'AN_Slinger_Death', [(0, ws(STANCE, HANG)), (7, ws(hit, {'weapon': ((-0.5, 0.3, -1), (0, -1, 0))})),
                             (24, ws(fold, {'weapon': ((-0.6, 0.3, -1), (0, -1, 0))})),
-                            (29, ws(fall_mid, {'weapon': ((-0.8, 0.3, -0.7), (0, -1, 0))})),
+                            (28, ws(fall_mid, {'weapon': ((-0.8, 0.3, -0.7), (0, -1, 0))})),
+                            (31, ws(TA.grounded(rig, body, TA.blend_specs(fall_mid, side_mid, 0.5), BASE, 0.0), {'weapon': ((-0.9, 0.3, -0.55), (0, -1, 0))})),
                             (34, ws(side_mid, {'weapon': ((-1, 0.3, -0.4), (0, 0, 1))})),
+                            (38, ws(TA.grounded(rig, body, TA.blend_specs(side_mid, side, 0.5), BASE, 0.002), {'weapon': ((-1, 0.4, -0.2), (0, 0, 1))})),
                             (42, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))})), (60, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))}))], base=BASE)
 
+# death: exact floor contact every frame once he is going down (no float between keys, never below the floor)
+dact = bpy.data.actions['AN_Slinger_Death']; rig.animation_data.action = dact
+pel = rig.pose.bones['pelvis']; Bp = rig.data.bones['pelvis'].matrix_local.to_3x3().inverted()
+for f in range(0, int(dact.frame_range[1]) + 1):
+    sc.frame_set(f); ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
+    c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c); mz = float(c.reshape(-1, 3)[:, 2].min()); ev.to_mesh_clear()
+    if mz < -0.002 or (f >= 26 and mz > 0.002):
+        pel.location = pel.location + Bp @ Vector((0, 0, -mz)); pel.keyframe_insert('location', frame=f)
+rig.animation_data.action = None
 # QC: floor contact
 qc = {}
 for act in [a for a in bpy.data.actions]:
@@ -172,4 +191,4 @@ for o in (rig, body, sling): o.select_set(True)
 glb = f'{A}/Slinger_anim.glb'
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
                           export_animation_mode='NLA_TRACKS', export_force_sampling=True)
-print('SLINGER', json.dumps({'unweighted': unweighted, 'floor_cm': qc, 'walk': winfo, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))
+print('SLINGER', json.dumps({'unweighted': unweighted, 'knee_verts': knees_fixed, 'floor_cm': qc, 'walk': winfo, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))

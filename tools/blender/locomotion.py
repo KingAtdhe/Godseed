@@ -47,13 +47,14 @@ def rolled(rig, side, dx=0.0, dy=0.0, dz=0.0, pitch=0.0, heel=0.06):
 
 
 def leg(rig, side, ankle, pitch=0.0, yaw=0.0, pole=None):
-    """convenience: build a 'legs' entry for one side; pole defaults to 0.6 m in front of the knee line."""
+    """convenience: build a 'legs' entry for one side; pole defaults to 0.6 m in front of the knee line, along the
+    direction the (yawed) foot points, so the knee always tracks over the toes."""
     rf = rest_feet(rig)[side]
     a = Vector(ankle)
     if pole is None:
         mid = (rf['hip'] + a) / 2
-        out = 0.06 if side == 'L' else -0.06
-        pole = (mid.x + out, mid.y - 0.6, mid.z)
+        fd = foot_dir(rf['dir'], 0.0, yaw, side); fd = Vector((fd.x, fd.y, 0)).normalized()
+        pole = tuple(mid + fd * 0.6)
     return (tuple(a), tuple(pole), pitch, yaw)
 
 

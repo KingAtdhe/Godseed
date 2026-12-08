@@ -152,16 +152,37 @@ rf_back = merge(hooves(RF_dy=-0.12, RF_dz=0.10), {'hips@loc': (0, -0.03, -0.01)}
 TA.make_clip_baked(rig, 'H_Attack', [(0, STANCE), (10, gather), (14, gather), (17, drive), (20, plant), (26, plant),
                                      (30, lf_back), (33, lf_down), (36, rf_back), (40, STANCE)])
 
-# H_Death: hit (head throws up), forelegs buckle to the knees, the horse rolls onto its +X flank; grounded keys
-hit = merge(hooves(LB_dy=0.06), {'hips@loc': (0, 0.04, -0.03), 'neck_01': (-16, 0, 6), 'head': (12, 0, 0), 'tail_01': (-10, 0, 0)})
-kneel = merge(leg('L', 'F', 30, 0, -120, 0), leg('R', 'F', 24, 0, -100, 0), leg('L', 'B', 6, 0, 0, 0), leg('R', 'B', 6, 0, 0, 0),
+# H_Death (60 f, docs/blueprints/outrider.md): hit (head flung up, hind leg buckles) -> stagger forward, forelegs give
+# -> drops onto both front knees (carpus folded under, cannons tucked back) -> hindquarters fold (sternal) and the body
+# starts to roll -> rolls onto the +X flank -> impact + small rebound -> settles, head lowered to the ground, legs loose.
+# Every key from the stagger on is grounded, and a grounded halfway pose is inserted between neighbours so the
+# interpolation never pushes the body through the floor or lifts it into the air.
+def legx(s, fb, up, mid, low, hoof=0, side=0):
+    d = leg(s, fb, up, mid, low, hoof); k = f'{s}_F_upper' if fb == 'F' else f'{s}_B_thigh'; d[k] = (up, side, 0); return d
+hit = merge(hooves(LB_dy=0.06, RF_dz=0.05, RF_dy=-0.04), {'hips@loc': (0, 0.05, -0.03), 'neck_01': (-18, 0, 8), 'neck_02': (-6, 0, 4),
+            'head': (14, 0, 0), 'tail_01': (-14, 0, 0)})
+stagger = merge(legx('L', 'F', -12, 0, 60, 10), legx('R', 'F', -6, 0, 35, 5), legx('L', 'B', 4, 0, 0, 0), legx('R', 'B', 4, 0, 0, 0),
+                {'hips': (6, 0, 0), 'hips@loc': (0, -0.06, -0.02), 'neck_01': (10, 0, 0), 'head': (6, 0, 0)})
+kneel = merge(legx('L', 'F', -25, 0, 135, 30), legx('R', 'F', -18, 0, 120, 25), legx('L', 'B', 6, 0, 0, 0), legx('R', 'B', 6, 0, 0, 0),
               {'hips@loc': (0, 0, -0.07), 'hips': (10, 0, 0), 'neck_01': (20, 0, 0), 'head': (10, 0, 0)})
-down = merge(leg('L', 'F', -10, 0, -20, 0), leg('R', 'F', -20, 0, -10, 0), leg('L', 'B', -20, 10, 0, 0), leg('R', 'B', -30, 20, 0, 0),
-             {'hips': (0, 80, 0), 'hips@loc': (0.30, 0, -0.66), 'neck_01': (10, 10, 0), 'neck_02': (5, 5, 0), 'head': (-10, 0, 0), 'tail_01': (0, 0, 20)})
-tip = merge(kneel, {'hips': (0, 30, 0), 'hips@loc': (0.12, 0, -0.02)}, leg('L', 'B', -30, 40, 0, 0), leg('R', 'B', -30, 40, 0, 0))
-kneel = TA.grounded(rig, horse, kneel, None, 0.0); tip = TA.grounded(rig, horse, tip, None, 0.0); down = TA.grounded(rig, horse, down, None, 0.005)
-k2t = TA.grounded(rig, horse, TA.blend_specs(kneel, tip, 0.5), None, 0.0); t2d = TA.grounded(rig, horse, TA.blend_specs(tip, down, 0.5), None, 0.0)
-TA.make_clip_baked(rig, 'H_Death', [(0, STANCE), (6, hit), (16, kneel), (21, k2t), (26, tip), (31, t2d), (36, down), (46, down)])
+sink = merge(legx('L', 'F', -30, 0, 140, 30), legx('R', 'F', -22, 0, 130, 25), legx('L', 'B', -40, 70, -60, 0), legx('R', 'B', -35, 65, -60, 0),
+             {'hips': (0, 18, 0), 'neck_01': (8, 0, 4), 'head': (6, 0, 0), 'tail_01': (10, 0, 0)})
+relax = merge(legx('L', 'F', -12, 0, 25, 10, -8), legx('R', 'F', -22, 0, 40, 15, -26), legx('L', 'B', -18, 25, -15, -10, -8),
+              legx('R', 'B', -28, 35, -25, -10, -26))
+down = merge(relax, {'hips': (0, 90, 0), 'hips@loc': (0.30, 0, -0.66), 'neck_01': (0, 0, 14), 'neck_02': (0, 0, 10), 'head': (0, 0, 8),
+                     'tail_01': (0, 0, 20), 'tail_02': (0, 0, 10)})
+roll = TA.blend_specs(sink, down, 0.55)
+rebound = merge(down, {'neck_01': (0, 0, -10), 'neck_02': (0, 0, -6), 'head': (0, 0, -4), 'tail_01': (0, 0, -8)})
+last = merge(down, {'neck_01': (0, 0, 4), 'neck_02': (0, 0, 2), 'head': (0, 0, 2), 'spine_01': (0, 0, 0)})
+G = lambda sp, fl=0.0: TA.grounded(rig, horse, sp, None, fl)
+dkeys = [(0, STANCE), (5, hit), (10, G(stagger)), (16, G(kneel)), (23, G(sink)), (29, G(roll)), (35, G(down)), (38, G(rebound, 0.03)),
+         (43, G(down)), (50, G(last)), (60, G(last))]
+full = [dkeys[0], dkeys[1]]
+for (fa, sa), (fb, sb) in zip(dkeys[1:], dkeys[2:]):
+    if fb - fa >= 5 and fa >= 10:
+        full.append(((fa + fb) // 2, G(TA.blend_specs(sa, sb, 0.5))))
+    full.append((fb, sb))
+TA.make_clip_baked(rig, 'H_Death', full)
 print('TROT', json.dumps(tinfo))
 
 TA.apply_pose(rig, {})
