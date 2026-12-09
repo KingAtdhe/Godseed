@@ -136,6 +136,29 @@ the left thigh into a dark pocket, which the bake turned black and glossy. Re-ba
 - **New tools:** `fix_bake_holes.py` (repairs bake misses from the closest point on the source) and `fix_pockets.py`
   (experimental; it shards on folded geometry, so prefer re-baking).
 
+### Full audit (9 Dec 2026)
+Every unit was checked with new tools, then by eye on contact sheets.
+- **`audit_bake.py`:** finds bake-miss texels per mesh.
+- **`inpaint_bake.py`:** fills bake misses from their neighbours and flattens inward normals.
+- **`audit_anim.py`:** per clip, checks the floor, pops, loop seams, stretched edges, joint twist, hyperextension and bone-scale drift.
+- **`render_spots.py`:** close-up renders of suspect spots.
+
+**Fixed:**
+- **Bake misses on all 12 meshes:** black or glossy texels (0.2–3 % per mesh) and inward normals.
+- **Pops:**
+  - Militia: the spear swing at the start of the attack, and standing back up mid-fall in the death (new sit-back → roll fall).
+  - Outrider: the lance snapping at release, and a too-fast throw.
+  - Slinger: the whirl start.
+  - Sapling: the slam.
+  - `make_clip_baked` now blends poses joint by joint when two keys use different constraints.
+- **Sinking:** Ram death (64 cm), Sapling death (28 cm) and the Sapling attack and walk (3–5 cm). All are now grounded, and `TA.clamp_floor` keeps every frame of every clip at or above the floor.
+- **Horse:**
+  - the stirrups shredded when a foreleg moved, so they are now rigid on the body and leg weights are limited to the leg column;
+  - stretched edges dropped from 795 to about 300 (the rest is mane/tack overlap);
+  - the rider's feet now rest in the stirrups.
+
+**Intentional:** the Ember Seed sinks into the altar in its death.
+
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).
 - All Phase 1 models are now done.

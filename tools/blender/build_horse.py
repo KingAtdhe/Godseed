@@ -77,9 +77,18 @@ for j, b in enumerate(defb):
         top = b.head_local.z - (0.04 if n.endswith(('_upper', '_thigh')) else -0.12)
         D[co[:, 2] > top, j] = 9                             # legs never grab the barrel/saddle above their top joint
         D[np.abs(co[:, 0]) < 0.07, j] = 9                    # the belly/chest midline stays with the spine
+        ly = b.head_local.y                                  # legs only take verts close to their own column in Y, so the
+        D[np.abs(co[:, 1] - ly) > 0.13, j] = 9               # stirrups / girth / chest don't stretch when a leg moves
+        lx = abs(b.head_local.x)                             # ... nor the stirrups hanging outside the leg column
+        D[np.abs(co[:, 0]) > lx + 0.10, j] = 9
     if n.startswith('neck'): D[co[:, 2] < 1.08, j] = 9       # the chest under the neck belongs to the spine
     if n == 'head': D[co[:, 1] > -0.72, j] = 9
     if n.startswith('tail'): D[co[:, 1] < 0.80, j] = 9
+# stirrups + leathers + saddle flaps hang beside the barrel under the saddle: rigid with the body (spine_01), never the
+# legs (leg weight here tore the stirrup into a black shred whenever a foreleg moved)
+tack = (np.abs(co[:, 0]) > 0.265) & (co[:, 1] > -0.30) & (co[:, 1] < 0.10) & (co[:, 2] > 0.62) & (co[:, 2] < 1.18)
+for j, b in enumerate(defb):
+    if b.name != 'spine_01': D[tack, j] = 9
 W = 1.0 / D ** 4
 idx = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, idx, 0, 1)
 W /= W.sum(1, keepdims=True)
@@ -185,6 +194,9 @@ for (fa, sa), (fb, sb) in zip(dkeys[1:], dkeys[2:]):
 TA.make_clip_baked(rig, 'H_Death', full)
 print('TROT', json.dumps(tinfo))
 
+# no frame may push the unit through the floor
+_fl = {a.name: TA.clamp_floor(rig, [horse], a, 'hips') for a in list(bpy.data.actions)}
+print('FLOORFIX', _fl)
 TA.apply_pose(rig, {})
 os.makedirs(f'{A}/blend', exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=f'{A}/blend/horse_rig.blend', compress=True)

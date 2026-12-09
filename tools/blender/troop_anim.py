@@ -216,10 +216,28 @@ def make_clip_baked(rig, name, keys, base=None, loop=False, ease='smooth'):
         s = dict(sp)
         for k in rotkeys: s.setdefault(k, (0, 0, 0))
         return s
+    STRUCT = ('ik', 'legs', 'chains', 'flat', 'align', 'aim')
+    def sig(sp):
+        return tuple(sorted((k, tuple(sorted(sp[k].keys())) if isinstance(sp[k], dict) else ()) for k in STRUCT if k in sp))
+    def snapshot():
+        return {pb.name: (pb.rotation_quaternion.copy(), pb.location.copy()) for pb in rig.pose.bones}
     for i in range(len(keys) - 1):
         (fa, sa), (fb, sb) = keys[i], keys[i + 1]
         A, B = filled(sa), filled(sb)
         last = (i == len(keys) - 2)
+        if sig(A) != sig(B):
+            # the two keys use different constraint sets (e.g. IK hands -> free arms, aligned shield -> none): a spec
+            # lerp would switch them in ONE frame (a pop). Blend the two finished poses joint by joint instead.
+            apply_pose(rig, A, base); PA = snapshot(); apply_pose(rig, B, base); PB = snapshot()
+            for f in range(fa, fb + (1 if last else 0)):
+                t = (f - fa) / (fb - fa)
+                if ease == 'smooth': t = t * t * (3 - 2 * t)
+                for pb in rig.pose.bones:
+                    qa, la = PA[pb.name]; qb, lb = PB[pb.name]
+                    if qa.dot(qb) < 0: qb = -qb
+                    pb.rotation_quaternion = qa.slerp(qb, t); pb.location = la.lerp(lb, t)
+                bpy.context.view_layer.update(); key_all(rig, f)
+            continue
         for f in range(fa, fb + (1 if last else 0)):
             t = (f - fa) / (fb - fa)
             if ease == 'smooth': t = t * t * (3 - 2 * t)
@@ -254,3 +272,23 @@ def blend_specs(a, b, t):
     A = dict(a); B = dict(b)
     for k in keys: A.setdefault(k, (0, 0, 0)); B.setdefault(k, (0, 0, 0))
     return _lerp(A, B, t)
+
+
+def clamp_floor(rig, meshes, act, bone, tol=0.002, every=1):
+    """No frame may push the unit through the floor: wherever the lowest mesh point of `act` is below -tol, the given
+    root-ish bone is raised by exactly that much (location keyed on that frame). Returns the worst correction (m)."""
+    import numpy as np
+    sc = bpy.context.scene; keep = rig.animation_data.action; rig.animation_data.action = act
+    pb = rig.pose.bones[bone]; Bi = rig.data.bones[bone].matrix_local.to_3x3().inverted()
+    worst = 0.0; fixes = {}
+    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    for f in range(f0, f1 + 1, every):
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); mz = 1e9
+        for o in meshes:
+            e = o.evaluated_get(dg); me = e.to_mesh(); c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c)
+            M = np.array(o.matrix_world); mz = min(mz, float((c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])[:, 2].min())); e.to_mesh_clear()
+        if mz < -tol: fixes[f] = (pb.location.copy(), -mz); worst = max(worst, -mz)
+    for f, (loc, dz) in fixes.items():
+        pb.location = loc + Bi @ Vector((0, 0, dz)); pb.keyframe_insert('location', frame=f)
+    rig.animation_data.action = keep
+    return round(worst, 4)

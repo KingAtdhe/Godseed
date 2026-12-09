@@ -240,7 +240,7 @@ TA.make_clip(rig, 'AN_Slinger_Walk', wk, base=BASE, loop=True, interp='LINEAR')
 def rh(h): return {'R': (h, (h[0] - 0.35, h[1] + 0.25, h[2] - 0.30))}
 keys = [(0, ws(STANCE, HANG))]
 over = (-0.27, 0.04, 1.64)
-whirl = list(range(4, 27, 2))
+whirl = list(range(8, 31, 2))     # first whirl key at f8 (was f4: the sling flew from hanging to overhead in 4 frames)
 WZ = fit_knees(st(pelvis_loc=(0.01, 0.02, -0.035)), 26)['pelvis_loc'][2]       # whirl crouch: knees ~26 deg
 for i, f in enumerate(whirl):
     ang = math.radians(-90 + i * (720 / (len(whirl) - 1)))
@@ -257,12 +257,12 @@ release = fit_knees(release, 34)                 # front-knee lunge, kept within
 follow = st(legs=SL(ly=-0.18, rp=-20), pelvis_loc=(0.0, -0.14, -0.055), pelvis=(0, 0, 20), spine_01=(12, 0, 8), spine_02=(12, 0, 10), spine_03=(4, 0, 6),
             head=(-8, 0, -12), ik={**AIM_L((0.28, 0.05, 0.92)), **rh((0.10, -0.34, 0.92))})
 follow = fit_knees(follow, 34)
-keys += [(28, ws(step, {'weapon': ((-0.5, 0.5, 0.75), (0, 0, 1))})),
-         (31, ws(release, {'weapon': ((0.05, -1, 0.30), (0, 0, 1))})),
-         (36, ws(follow, {'weapon': ((0.3, -0.2, -1), (0, -1, 0))})),
-         (40, ws(fit_knees(st(legs=SL(ly=-0.18), pelvis_loc=(0.0, -0.11, -0.045)), 28), {'weapon': ((0.1, -0.1, -1), (0, -1, 0))})),
-         (43, ws(st(legs=SL(ly=-0.10, lz=0.04), pelvis_loc=(0.0, -0.05, -0.04)), HANG)),
-         (46, ws(STANCE, HANG)), (52, ws(STANCE, HANG))]
+keys += [(32, ws(step, {'weapon': ((-0.5, 0.5, 0.75), (0, 0, 1))})),
+         (35, ws(release, {'weapon': ((0.05, -1, 0.30), (0, 0, 1))})),
+         (40, ws(follow, {'weapon': ((0.3, -0.2, -1), (0, -1, 0))})),
+         (44, ws(fit_knees(st(legs=SL(ly=-0.18), pelvis_loc=(0.0, -0.11, -0.045)), 28), {'weapon': ((0.1, -0.1, -1), (0, -1, 0))})),
+         (47, ws(st(legs=SL(ly=-0.10, lz=0.04), pelvis_loc=(0.0, -0.05, -0.04)), HANG)),
+         (50, ws(STANCE, HANG)), (56, ws(STANCE, HANG))]
 TA.make_clip_baked(rig, 'AN_Slinger_Attack', keys, base=BASE)
 
 
@@ -296,6 +296,9 @@ for f in range(0, int(dact.frame_range[1]) + 1):
         pel.location = pel.location + Bp @ Vector((0, 0, -mz)); pel.keyframe_insert('location', frame=f)
 rig.animation_data.action = None
 
+# no frame may push the unit through the floor
+_fl = {a.name: TA.clamp_floor(rig, [body], a, 'pelvis') for a in list(bpy.data.actions)}
+print('FLOORFIX', _fl)
 # QC: floor contact
 qc = {}
 for act in [a for a in bpy.data.actions]:

@@ -92,15 +92,22 @@ slam = {'R_branch_01': (0, -35, 60), 'R_branch_02': (0, -15, 25), 'trunk_02': (1
 raise_ = {'R_branch_01': (0, 55, 15), 'R_branch_02': (0, 35, 20), 'L_branch_01': (0, 15, 0), 'trunk_01': (-6, 0, 0), 'trunk_02': (-14, 0, -18),
           'trunk_03': (-8, 0, -10), 'crown': (-10, 0, 0), 'trunk_01@loc': (0, 0.05, 0.04)}
 slam_over = dict(slam, **{'trunk_02': (24, 0, 18), 'R_branch_01': (0, -45, 65), 'trunk_01@loc': (0, -0.07, -0.05)})
-TA.make_clip(rig, 'AN_Ember_Sapling_Attack', [(0, {}), (11, raise_), (14, raise_), (17, slam_over), (20, slam), (26, slam), (38, {})])
+TA.make_clip(rig, 'AN_Ember_Sapling_Attack', [(0, {}), (11, raise_), (14, raise_), (19, slam_over), (22, slam), (28, slam), (40, {})])   # 5-frame slam (was 3: a 1 m/frame pop)
 arms_up = {'L_branch_01': (0, -32, 0), 'L_branch_02': (0, -40, 0), 'R_branch_01': (0, 32, 0), 'R_branch_02': (0, 40, 0),
            'trunk_02': (-8, 0, 0), 'trunk_03': (-6, 0, 0), 'crown': (-10, 0, 0), 'trunk_01@loc': (0, 0, 0.06)}
 TA.make_clip(rig, 'AN_Ember_Sapling_Cast', [(0, {}), (14, arms_up), (30, dict(arms_up, crown=(-14, 0, 6))), (48, {})])
 wilt = {'trunk_01': (14, 0, 4), 'trunk_02': (22, 0, 0), 'trunk_03': (25, 0, 0), 'crown': (30, 0, 0),
         'L_branch_01': (0, 22, 0), 'L_branch_02': (0, 35, 0), 'R_branch_01': (0, -22, 0), 'R_branch_02': (0, -35, 0),
-        'trunk_01@loc': (0, 0, -0.18)}
-TA.make_clip(rig, 'AN_Ember_Sapling_Death', [(0, {}), (10, {'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}), (36, wilt), (60, wilt)])
+        'trunk_01@loc': (0, 0, -0.02)}
+# no sinking through the floor: every death key is grounded (roots rest on the floor, the trunk wilts over)
+_d10 = TA.grounded(rig, tree, {'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}, None, 0.0)
+_dmid = TA.grounded(rig, tree, TA.blend_specs({'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}, wilt, 0.5), None, 0.0)
+wilt = TA.grounded(rig, tree, wilt, None, 0.0)
+TA.make_clip(rig, 'AN_Ember_Sapling_Death', [(0, {}), (10, _d10), (23, _dmid), (36, wilt), (60, wilt)])
 
+# no frame may push the unit through the floor
+_fl = {a.name: TA.clamp_floor(rig, [tree], a, 'trunk_01') for a in list(bpy.data.actions)}
+print('FLOORFIX', _fl)
 TA.apply_pose(rig, {})
 for act in list(bpy.data.actions):
     tr = rig.animation_data.nla_tracks.new(); tr.name = act.name; st = tr.strips.new(act.name, int(act.frame_range[0]), act); st.name = act.name

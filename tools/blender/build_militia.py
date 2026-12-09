@@ -115,17 +115,17 @@ over = dict(strike, spine_02=(12, 0, 24), pelvis_loc=(0.0, -0.27, -0.12), ik=han
 back_mid = st(legs=STANCE_LEGS(ly=-0.10, lz=0.05), pelvis_loc=(0.0, -0.08, -0.07), ik=hand((-0.27, -0.25, 1.0)))
 attack = TA.make_clip_baked(rig, 'AN_Militia_Attack', [
     (0, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
-    (6, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
-    (13, ws(windup, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
-    (15, ws(step_mid, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
-    (17, ws(strike, {'weapon': ((0.16, -1, 0.08), (0, 0, 1))})),
-    (20, ws(over, {'weapon': ((0.16, -1, 0.06), (0, 0, 1))})),
-    (26, ws(strike, {'weapon': ((0.16, -1, 0.10), (0, 0, 1))})),
-    (28, ws(dict(strike, legs=STANCE_LEGS(ly=-0.22, lz=0.04, rp=-10)), {'weapon': ((0.16, -1, 0.12), (0, 0, 1))})),   # lift first
-    (31, ws(back_mid, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
-    (33, ws(dict(guard, legs=STANCE_LEGS(lz=0.03)), {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),                       # then set down
-    (35, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
-    (44, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
+    (10, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (17, ws(windup, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
+    (19, ws(step_mid, {'weapon': ((0.18, -1, 0.10), (0, 0, 1))})),
+    (21, ws(strike, {'weapon': ((0.16, -1, 0.08), (0, 0, 1))})),
+    (24, ws(over, {'weapon': ((0.16, -1, 0.06), (0, 0, 1))})),
+    (30, ws(strike, {'weapon': ((0.16, -1, 0.10), (0, 0, 1))})),
+    (32, ws(dict(strike, legs=STANCE_LEGS(ly=-0.22, lz=0.04, rp=-10)), {'weapon': ((0.16, -1, 0.12), (0, 0, 1))})),   # lift first
+    (35, ws(back_mid, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (37, ws(dict(guard, legs=STANCE_LEGS(lz=0.03)), {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),                       # then set down
+    (39, ws(guard, {'weapon': ((0.16, -1, 0.2), (0, 0, 1))})),
+    (48, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
 ], base=BASE)
 
 # AN_Militia_Death: hit (stagger, back foot steps back) -> knees buckle -> falls onto his back; spear and shield clear
@@ -140,8 +140,13 @@ lying = {'pelvis': (-84, 0, 0), 'pelvis_loc': (0, 0.10, -0.66), 'spine_02': (-4,
          'L_upperarm': (0, -50, 20), 'L_forearm': (0, 0, 55), 'R_upperarm': (0, 40, -25), 'R_forearm': (0, 0, -40)}
 kneel = TA.grounded(rig, body, kneel, BASE, 0.0)
 lying = TA.grounded(rig, body, lying, BASE, 0.004)
-lying_mid = TA.grounded(rig, body, dict(lying, pelvis=(-55, 0, 0)), BASE, 0.0)
-fall_mid = TA.grounded(rig, body, TA.blend_specs(kneel, lying_mid, 0.5), BASE, 0.0)
+# from the kneel he sits back onto his heels (31), then rolls onto his back with the knees still bent (36) and the legs
+# slide out straight (44). (The old in-between averaged kneel + lying: legs straightened and he stood back up at f31.)
+fall_mid = TA.grounded(rig, body, dict(kneel, pelvis=(-28, 0, 0), spine_01=(-6, 0, 0), spine_02=(-4, 0, 4), head=(10, 0, 0),
+                                       L_thigh=(-95, 0, 0), L_calf=(125, 0, 0), R_thigh=(-75, 0, 0), R_calf=(130, 0, 0),
+                                       L_upperarm=(0, -20, 0), R_upperarm=(0, 26, 0)), BASE, 0.0)
+lying_mid = TA.grounded(rig, body, dict(lying, pelvis=(-62, 0, 0), L_thigh=(-75, 0, 4), L_calf=(95, 0, 0), R_thigh=(-60, 0, -6),
+                                        R_calf=(85, 0, 0), head=(-4, 0, 8)), BASE, 0.0)
 death = TA.make_clip_baked(rig, 'AN_Militia_Death', [
     (0, ws(STANCE, {'weapon': SPEAR_UP['weapon']})),
     (4, ws(hit_mid, {'weapon': ((-0.15, 0.1, 1), (0, -1, 0))})),
@@ -171,6 +176,10 @@ info['qc'] = qc
 for o in (body, spear, shield):
     o.data.name = o.name
 rig.animation_data.action = idle; sc.frame_set(0)
+# no frame may push the unit through the floor
+_fl = {a.name: TA.clamp_floor(rig, [body], a, 'pelvis') for a in list(bpy.data.actions)}
+print('FLOORFIX', _fl)
+
 TA.apply_pose(rig, {})
 for t in [rig.animation_data]:
     pass

@@ -88,16 +88,22 @@ TA.make_clip(rig, 'AN_Ram_Attack', [
     (23, {'ram': (-17, 0, 0), 'body@loc': (0, -0.04, 0)}),
     (34, {'ram': (5, 0, 0)}), (40, {'ram': (-2, 0, 0)}), (48, {}),
 ])
-TA.make_clip(rig, 'AN_Ram_Death', [
-    (0, {}),
-    (10, {'body': (0, 6, 0), 'body@loc': (0, 0, -0.06), 'wheel_FL': (0, 0, 0)}),
-    (24, {'body': (4, 22, 0), 'body@loc': (0.10, 0, -0.30), 'ram': (20, 0, 0), 'wheel_FR@loc': (-0.15, 0, -0.1)}),
-    (40, {'body': (6, 18, 0), 'body@loc': (0.10, 0, -0.34), 'ram': (28, 0, 0), 'wheel_FR@loc': (-0.15, 0, -0.1)}),
-    (60, {'body': (6, 18, 0), 'body@loc': (0.10, 0, -0.34), 'ram': (28, 0, 0), 'wheel_FR@loc': (-0.15, 0, -0.1)}),
-])
+# AN_Ram_Death: the front-right wheel breaks off, the wagon tips onto that corner and the log noses into the ground.
+# Every key is grounded (was: the body dropped 34 cm straight down and sank the wheels into the floor).
+_RM = [body]
+def _g(sp):
+    return TA.grounded(rig, _RM[0], sp, None, 0.0)
+_k10 = _g({'body': (0, 4, 0), 'wheel_FR': (0, 0, 0)})
+_k24 = _g({'body': (4, 14, 0), 'ram': (16, 0, 0), 'wheel_FR@loc': (-0.18, 0, -0.12), 'wheel_FR': (0, -60, 0)})
+_k32 = _g({'body': (6, 17, 0), 'ram': (24, 0, 0), 'wheel_FR@loc': (-0.22, 0, -0.16), 'wheel_FR': (0, -82, 0)})
+_k40 = _g({'body': (5, 16, 0), 'ram': (22, 0, 0), 'wheel_FR@loc': (-0.22, 0, -0.16), 'wheel_FR': (0, -82, 0)})
+TA.make_clip(rig, 'AN_Ram_Death', [(0, {}), (10, _k10), (24, _k24), (32, _k32), (40, _k40), (60, _k40)])
 for a in bpy.data.actions:
     if a.name == 'AN_Ram_Move': a.use_cyclic = True
 
+# no frame may push the unit through the floor
+_fl = {a.name: TA.clamp_floor(rig, [body], a, 'body') for a in list(bpy.data.actions)}
+print('FLOORFIX', _fl)
 # ---- export ----
 TA.apply_pose(rig, {})
 for act in [a for a in bpy.data.actions]:

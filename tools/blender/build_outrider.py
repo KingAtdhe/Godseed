@@ -99,6 +99,27 @@ UP = {'weapon': ((0.12, -0.05, 1), (1, 0, 0))}                   # pennant (-Z) 
 REIN = ((0.03, -0.30, 0.97), (0.40, 0.05, 0.85))              # left fist in front of the saddle horn
 RH = lambda h, pole=None: (h, pole or (h[0] - 0.25, h[1] + 0.30, h[2] - 0.15))
 IDLE_R = (-0.50, -0.06, 0.92)
+# ---- feet in the stirrups: solve the seated legs once so the ball of each foot rests on its stirrup tread (heels a
+# little down), then store the result as plain FK rotations in BASE (used by every clip, incl. the death's first frames)
+import locomotion as LOC
+TREAD = {'L': Vector((0.335, -0.14, 0.765)), 'R': Vector((-0.335, -0.14, 0.765))}   # horse rest (world), measured on the mesh
+bpy.context.view_layer.update()
+_Mi = rrig.matrix_world.inverted(); _rf = LOC.rest_feet(rrig); _legs = {}
+for s_ in 'LR':
+    tr_ = _Mi @ TREAD[s_]; a_ = tr_ + (_rf[s_]['ankle'] - _rf[s_]['ball']) + Vector((0, 0, 0.015))
+    kn = rrig.data.bones[f'{s_}_calf'].head_local
+    pole = (kn.x + (0.25 if s_ == 'L' else -0.25), kn.y - 0.45, kn.z)
+    _legs[s_] = (tuple(a_ - Vector((0, 0, 0.035))), pole, 12.0, 0.0)                       # +12 deg = heel down, toes up
+_b = {k: v for k, v in BASE.items() if k not in ('ik',)}
+for k in [k for k in _b if any(k.startswith(f'{s_}_{n}') for s_ in 'LR' for n in ('thigh', 'calf', 'foot'))]: _b.pop(k)
+TA.apply_pose(rrig, dict(_b, legs=_legs)); bpy.context.view_layer.update()
+for s_ in 'LR':
+    for n in ('thigh', 'calf', 'foot'):
+        bn = f'{s_}_{n}'; B3 = rrig.data.bones[bn].matrix_local.to_3x3(); q = rrig.pose.bones[bn].rotation_quaternion
+        R = B3 @ q.to_matrix() @ B3.inverted()
+        BASE[bn] = tuple(math.degrees(x) for x in R.to_euler('XYZ'))
+_ft = {s_: tuple(round(x, 3) for x in (rrig.matrix_world @ rrig.pose.bones[f'{s_}_foot'].tail)) for s_ in 'LR'}
+TA.apply_pose(rrig, {})
 BASE['ik'] = {'L': REIN, 'R': RH(IDLE_R)}
 def ws(spec, aim):
     s = dict(spec); s['aim'] = aim; return s
@@ -230,17 +251,17 @@ LIMB = [  # (frame, limb spec in rider space; rotations about the rider armature
     (0, dict(seated, ik={'L': REIN, 'R': RH(IDLE_R)})),
     (5, dict(seated, ik=armsT((0.20, -0.20, 1.12), (-0.45, -0.02, 1.05)), spine_01=(-14, 0, 0), spine_02=(-10, 0, 0), head=(-16, 0, 0))),
     (10, dict(seated, ik=armsT((0.16, -0.42, 0.95), (-0.34, -0.42, 0.95)), spine_01=(24, 0, 0), spine_02=(14, 0, 0), head=(-10, 0, 0))),
-    (14, {'ik': armsT((0.22, -0.55, 1.22), (-0.40, -0.55, 1.22)), 'spine_01': (8, 0, 0), 'spine_02': (4, 0, 0), 'head': (-20, 0, 0),
+    (15, {'ik': armsT((0.22, -0.55, 1.22), (-0.40, -0.55, 1.22)), 'spine_01': (8, 0, 0), 'spine_02': (4, 0, 0), 'head': (-20, 0, 0),
           'L_thigh': (8, 8, 0), 'R_thigh': (14, -8, 0), 'L_calf': (24, 0, 0), 'R_calf': (14, 0, 0)}),
-    (18, {'ik': armsT((0.25, -0.62, 0.98), (-0.42, -0.60, 0.98)), 'spine_01': (10, 0, 0), 'spine_02': (4, 0, 0), 'head': (-12, 0, 0),
+    (20, {'ik': armsT((0.25, -0.62, 0.98), (-0.42, -0.60, 0.98)), 'spine_01': (10, 0, 0), 'spine_02': (4, 0, 0), 'head': (-12, 0, 0),
           'L_thigh': (16, 10, 0), 'R_thigh': (12, -12, 0), 'L_calf': (6, 0, 0), 'R_calf': (8, 0, 0)}),
-    (21, {'ik': armsT((0.34, -0.44, 1.00), (-0.48, -0.40, 0.98)), 'spine_01': (-4, 0, 0), 'head': (-18, 0, 10),
+    (24, {'ik': armsT((0.34, -0.44, 1.00), (-0.48, -0.40, 0.98)), 'spine_01': (-4, 0, 0), 'head': (-18, 0, 10),
           'L_thigh': (-4, 22, 0), 'R_thigh': (2, -22, 0), 'L_calf': (14, 0, 0), 'R_calf': (24, 0, 0)}),
-    (26, {'ik': armsT((0.42, -0.20, 1.02), (-0.40, -0.30, 0.86)), 'spine_01': (4, 0, -6), 'head': (0, 0, 16),
+    (29, {'ik': armsT((0.42, -0.20, 1.02), (-0.40, -0.30, 0.86)), 'spine_01': (4, 0, -6), 'head': (0, 0, 16),
           'L_thigh': (10, 16, 0), 'R_thigh': (25, -14, 0), 'L_calf': (60, 0, 0), 'R_calf': (40, 0, 0)}),
-    (31, {'ik': armsT((0.55, -0.05, 1.00), (-0.55, -0.02, 1.02)), 'spine_01': (0, 0, 0), 'head': (-6, 0, 22),
+    (34, {'ik': armsT((0.55, -0.05, 1.00), (-0.55, -0.02, 1.02)), 'spine_01': (0, 0, 0), 'head': (-6, 0, 22),
           'L_thigh': (-35, 14, 0), 'R_thigh': (14, -14, 0), 'L_calf': (75, 0, 0), 'R_calf': (14, 0, 0), 'L_foot': (-10, 0, 0)}),
-    (38, {'ik': armsT((0.58, 0.02, 0.96), (-0.58, 0.04, 0.98)), 'spine_01': (0, 0, 0), 'head': (-4, 0, 30),
+    (40, {'ik': armsT((0.58, 0.02, 0.96), (-0.58, 0.04, 0.98)), 'spine_01': (0, 0, 0), 'head': (-4, 0, 30),
           'L_thigh': (-30, 12, 0), 'R_thigh': (16, -14, 0), 'L_calf': (70, 0, 0), 'R_calf': (10, 0, 0), 'L_foot': (-10, 0, 0)}),
     (60, {'ik': armsT((0.58, 0.02, 0.96), (-0.58, 0.04, 0.98)), 'spine_01': (0, 0, 0), 'head': (-4, 0, 32),
           'L_thigh': (-28, 12, 0), 'R_thigh': (16, -14, 0), 'L_calf': (68, 0, 0), 'R_calf': (10, 0, 0), 'L_foot': (-10, 0, 0)}),
@@ -250,15 +271,15 @@ def E(rx=0, ry=0, rz=0):
     return (Matrix.Rotation(math.radians(rz), 3, 'Z') @ Matrix.Rotation(math.radians(ry), 3, 'Y') @ Matrix.Rotation(math.radians(rx), 3, 'X')).to_quaternion()
 WKEYS = [  # (frame, world pelvis position (z None = grounded), world orientation)
     (10, None, None),                                   # = where the saddle has carried him (computed)
-    (13, (-0.05, -0.66, 1.70), E(40)),
-    (17, (-0.18, -1.52, 1.50), E(74, 0, 6)),
-    (21, (-0.24, -2.12, None), E(88, 0, 8)),
-    (26, (-0.34, -2.24, None), E(90, 90, 8)),
-    (31, (-0.50, -2.28, None), E(90, 180, 8)),
-    (36, (-0.52, -2.28, None), E(90, 180, 8)),
+    (14, (-0.05, -0.66, 1.70), E(40)),
+    (19, (-0.27, -1.52, 1.60), E(74, 0, 6)),
+    (24, (-0.32, -2.12, None), E(88, 0, 8)),
+    (29, (-0.34, -2.24, None), E(90, 90, 8)),
+    (34, (-0.50, -2.28, None), E(90, 180, 8)),
+    (39, (-0.52, -2.28, None), E(90, 180, 8)),
     (60, (-0.52, -2.28, None), E(90, 180, 8)),
 ]
-LAND = 21
+LAND = 24
 hd = bpy.data.actions['H_Death']
 def horse_at(f):
     hrig.animation_data.action = hd; sc.frame_set(f); hrig.animation_data.action = None
@@ -275,7 +296,7 @@ horse_at(10); pose_rider(limb_at(10)); bpy.context.view_layer.update()
 W10 = rrig.matrix_world @ FR.matrix @ REST_ROOT.inverted() @ Matrix.Translation(PEL)
 WKEYS[0] = (10, tuple(W10.translation), W10.to_quaternion())
 # lance: released at f6, falls outward (-X) and lands flat at f19, small bounce at f22
-LREL, LLAND = 6, 19
+LREL, LLAND = 6, 25
 LFINAL_DIR = Vector((-0.60, -1.0, 0.0)).normalized(); LGRIP = (-1.55, -0.55, 0.0)
 lance_final = None
 rrig.animation_data.action = None
@@ -286,7 +307,9 @@ for f in range(0, 61):
     horse_at(f)
     spec = limb_at(f)
     if f <= LREL:
-        spec = dict(spec, aim=(UP if f < 3 else {'weapon': ((-0.25, -0.15, 1), (1, 0, 0))}))
+        u_ = min(1.0, f / LREL); u_ = u_ * u_ * (3 - 2 * u_)            # the grip loosens: lance tips outward smoothly
+        d_ = Vector(UP['weapon'][0]).lerp(Vector((-0.25, -0.15, 1)), u_)
+        spec = dict(spec, aim={'weapon': (tuple(d_), (1, 0, 0))})
     if f < 10:
         pose_rider(spec)
     else:
@@ -447,7 +470,7 @@ for o in (hrig, horse, rrig, rider, lance, reins): o.select_set(True)
 glb = f'{A}/Outrider_anim.glb'
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
                           export_animation_mode='NLA_TRACKS', export_force_sampling=True)
-res = {'unweighted_rider': unweighted, 'lance_len': round(LANCE_LEN, 2), 'glb_mb': round(os.path.getsize(glb) / 1e6, 2), 'qc': qc}
+res = {'feet_on_treads': _ft, 'unweighted_rider': unweighted, 'lance_len': round(LANCE_LEN, 2), 'glb_mb': round(os.path.getsize(glb) / 1e6, 2), 'qc': qc}
 print('OUTRIDER', json.dumps(res))
 # --- diagnostic: which rider bones touch the horse during the fall
 if os.environ.get('DIAG'):
