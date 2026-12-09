@@ -69,7 +69,7 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
 | Asset | Game file | Mesh | Clips (AN_ naming) |
 |---|---|---|---|
 | Militia | `art/militia/Militia_anim.glb` | body 8,790 tris (100 % quads), spear 3,098, shield 2,242 | AN_Militia_Idle/Walk (0.94 m/s)/Attack/Death |
-| Slinger | `art/slinger/Slinger_anim.glb` | body 8,367 (quads), sling 2,000 | AN_Slinger_Idle/Walk (1.13 m/s)/Attack/Death |
+| Slinger | `art/slinger/Slinger_anim.glb` | body 9,000 (decimated, keeps the tunic slit), sling 2,000 | AN_Slinger_Idle/Walk (1.13 m/s)/Attack/Death |
 | Outrider | `art/outrider/Outrider_anim.glb` | horse 10,058 (quads), rider 7,926 (quads), lance 3,198, reins (new) | AN_Outrider_Idle/Move (trot 1.75 m/s)/Attack/Death (60 f) |
 | Ram | `art/ram/Ram_anim.glb` | 8,000 (rigid hard-surface, split parts) | AN_Ram_Idle/Move (1.2 m/s)/Attack/Death |
 | Ember Sapling | `art/ember_sapling/Ember_Sapling_anim.glb` | 8,382 (quads) | AN_Ember_Sapling_Idle/Walk/Attack/Cast/Death |
@@ -128,6 +128,13 @@ solving the pelvis height. Idle legs are now exactly the modelled legs. Details 
 - `humanoid_rig`: `sharpen_knees`, and `crotch_w` in the landmarks.
 
 **Twist check on the other units:** Militia ankles ≤ 27°, Outrider rider elbow ≤ 29°. Both are moderate and were left as they are.
+
+### v5 Slinger body mesh (9 Dec 2026)
+The "one deformed leg" came from the mesh, not the animation. The QuadriFlow retopology had closed the tunic slit over
+the left thigh into a dark pocket, which the bake turned black and glossy. Re-baked by decimating the source instead:
+9,000 tris, slit preserved. The rig was rebuilt on the new mesh.
+- **New tools:** `fix_bake_holes.py` (repairs bake misses from the closest point on the source) and `fix_pockets.py`
+  (experimental; it shards on folded geometry, so prefer re-baking).
 
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).

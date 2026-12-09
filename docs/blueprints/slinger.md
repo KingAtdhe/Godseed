@@ -18,7 +18,14 @@
 - **Prop:** a separate sling (two cords, a stone pouch, a finger loop), 0.9 m.
 
 ## Mesh and rig
-- **Body:** QuadriFlow retopology, 8,367 tris, 100 % quads. Maps BC/ORM/N at 2048.
+- **Body (v5):** 9,000 tris, made by decimating the source surface directly. Maps BC/ORM/N at 2048.
+  - **Why it changed:** the QuadriFlow version (8,367 tris, all quads) closed the tunic-hem slit over the left thigh into
+    a ~12 cm deep pocket. The bake found no source surface there and left roughness 0 and inward normals. In motion it
+    read as a black, broken left leg (Saba: "one of his legs is still deformed").
+  - **Trade-off:** triangles instead of quads, but every source detail (the slit and the shorts behind it) is kept, and
+    the deformation QC is clean.
+  - **Retopology attempts:** a finer QuadriFlow pass (voxel 2.4 mm) fails on this mesh, and patching the pocket by
+    projection left shards, so both were rejected.
 - **Sling:** 2,000 tris. It stays triangulated, because QuadriFlow erased the 1 cm cords and a rigid prop does not deform.
 - **Rig:** 24 bones (Flameborn layout); `weapon` (the sling) sits on the measured right-fist centre.
 - **Landmarks:** measured from the A-pose mesh. Ankle depth comes from the shin, so the knees and shins line up with the mesh.
