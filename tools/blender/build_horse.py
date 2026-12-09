@@ -16,6 +16,20 @@ sc = bpy.context.scene; sc.render.fps = 30
 bpy.ops.import_scene.gltf(filepath=f'{A}/SM_Outrider_Horse.glb')
 horse = [o for o in bpy.data.objects if o.type == 'MESH'][0]; horse.parent = None
 co = np.empty(len(horse.data.vertices) * 3); horse.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+# stirrups + leathers are separate pieces of tack: cut them free from the skin they touch, so a swinging foreleg slides
+# under them instead of stretching welded triangles between a rigid stirrup and moving skin
+import bmesh as _bm
+_b = _bm.new(); _b.from_mesh(horse.data); _b.faces.ensure_lookup_table()
+def _istack(c): return abs(c.x) > 0.265 and -0.22 < c.y < 0.10 and 0.66 < c.z < 1.18
+_ft = {f.index: _istack(f.calc_center_median()) for f in _b.faces}
+_cut = [e for e in _b.edges if len(e.link_faces) == 2 and _ft[e.link_faces[0].index] != _ft[e.link_faces[1].index]]
+_bm.ops.split_edges(_b, edges=_cut); _b.to_mesh(horse.data); _b.free(); horse.data.update()
+co = np.empty(len(horse.data.vertices) * 3); horse.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+_tackv = np.zeros(len(co), bool)
+for f in horse.data.polygons:
+    if _istack(f.center):
+        for vi in f.vertices: _tackv[vi] = True
+print('TACKCUT', len(_cut))
 
 def leg_col(z, front, side):
     m = (np.abs(co[:, 2] - z) < 0.03) & (co[:, 0] * side > 0.08) & ((co[:, 1] < 0) if front else ((co[:, 1] > 0.3) & (co[:, 1] < 0.92)))
@@ -86,10 +100,25 @@ for j, b in enumerate(defb):
     if n.startswith('tail'): D[co[:, 1] < 0.80, j] = 9
 # stirrups + leathers + saddle flaps hang beside the barrel under the saddle: rigid with the body (spine_01), never the
 # legs (leg weight here tore the stirrup into a black shred whenever a foreleg moved)
-tack = (np.abs(co[:, 0]) > 0.265) & (co[:, 1] > -0.30) & (co[:, 1] < 0.10) & (co[:, 2] > 0.62) & (co[:, 2] < 1.18)
+tack = _tackv                                       # faces cut free above
 for j, b in enumerate(defb):
     if b.name != 'spine_01': D[tack, j] = 9
 W = 1.0 / D ** 4
+# soft leg-to-body transition (v3): the hard masks above made a one-edge cut where each leg leaves the body, which tore
+# into shards at the shoulder / elbow / stifle. Recompute the leg columns WITHOUT the top / column / lateral cuts and
+# fade them in over 5-10 cm instead.
+def _ss(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+for j, b in enumerate(defb):
+    n = b.name
+    if not ('_F_' in n or '_B_' in n): continue
+    d0 = np.sqrt(((co - P[:, j]) ** 2).sum(1)) + 1e-3
+    side = (co[:, 0] > 0.02) if n.startswith('L_') else (co[:, 0] < -0.02)
+    top = b.head_local.z - (0.04 if n.endswith(('_upper', '_thigh')) else -0.12)
+    k = _ss((top + 0.08 - co[:, 2]) / 0.20)                                    # fades out over 20 cm above the joint
+    k *= _ss((np.abs(co[:, 0]) - 0.03) / 0.12)                                 # belly / girth underside eases onto the spine
+    k *= _ss((0.20 - np.abs(co[:, 1] - b.head_local.y)) / 0.12)                # only near its own column (front/back)
+    k *= _ss((abs(b.head_local.x) + 0.14 - np.abs(co[:, 0])) / 0.06)           # not the stirrups outside it
+    W[:, j] = np.where(side & ~tack, k / d0 ** 4, 0.0)
 idx = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, idx, 0, 1)
 W /= W.sum(1, keepdims=True)
 for j, b in enumerate(defb):
@@ -98,7 +127,7 @@ for j, b in enumerate(defb):
     for i in nz: g.add([int(i)], float(W[i, j]), 'REPLACE')
 bpy.ops.object.select_all(action='DESELECT'); horse.select_set(True); bpy.context.view_layer.objects.active = horse
 bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=4)
+bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=8)
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')

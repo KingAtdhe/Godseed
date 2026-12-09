@@ -23,7 +23,18 @@ def leg_spec(rig, k, dy=0.0, dz=0.0, pitch=0.0, upper_follow=0.45):
     f = r['fetlock'] + Vector((0, dy, dz))
     L = (r['top'] - r['fetlock']).length
     ang = math.degrees(math.atan2(dy, L)) * upper_follow          # + dy (hoof back) -> + X rotation swings the leg back
-    pole = (f.x, f.y + 0.6, (f.z + r['top'].z) / 2)                 # carpus and hock both fold backward (+Y)
+    # the middle joint points where it bends: the front KNEE (carpus) sits forward of the line when the leg flexes (the
+    # cannon folds back under it), the HOCK points backward. (v1 put both poles behind: the near-straight forelegs were
+    # then twisted 140-160 deg about their own axis to bend the wrong way - the 'deformed, glitched' front legs.)
+    fwd = -1.0 if k.endswith('F') else 1.0
+    # pole = the rest middle joint pushed further along its OWN rest bend direction (from the modelled leg), so a hoof at
+    # its rest spot gives exactly the rest pose (no twist), and the joint keeps bending in the modelled plane
+    hA = Vector(rig.data.bones[a].head_local); mid = Vector(rig.data.bones[a].tail_local)
+    line = (r['fetlock'] - hA).normalized(); off = (mid - hA) - line * (mid - hA).dot(line)
+    bend = off.normalized() if off.length > 1e-3 else Vector((0, fwd, 0))
+    if bend.y * fwd < 0: bend = Vector((0, fwd, 0))
+    p_ = mid + bend * 0.6 + Vector((0, dy, dz)) * 0.5
+    pole = tuple(p_)
     return {u: (ang, 0, 0)}, {k: (a, b, tuple(f), pole)}, {h: pitch}
 
 

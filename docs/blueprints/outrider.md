@@ -81,3 +81,15 @@ In place, at 30 fps.
 - **Minors:**
   - when couched, the lance butt tucks under the right upper arm, so a few vertices touch, as intended for a couched lance;
   - the reins and pennant are rigid (no cloth or rope simulation).
+
+
+## v4 horse legs + rider (Saba: "Outrider and his horse aren't fully fixed")
+- **Root cause of the "deformed, glitched" legs:** the foreleg IK pole was placed behind the leg, the same as for the
+  hind leg. A horse's front knee (carpus) points forward and only the hock points back. The near-straight forelegs were
+  twisted 140–160° about their own axis even while standing, and the forearm skin wrapped around the leg. The pole now
+  comes from each leg's modelled bend direction (`horse_gait.leg_spec`), so a hoof at its rest spot gives exactly the
+  modelled leg. Twist is ≤ 6° in every clip, and horse stretched edges dropped from about 360 to under 20 in Idle and Move.
+- **Leg-to-body weights:** soft 10–20 cm blends instead of hard masks; leg segments rigid with a 3 cm joint blend.
+- **Stirrups:** the stirrups and leathers are cut free from the skin (separate tack), so the swinging forelegs slide
+  under them.
+- **Rider:** sits upright, facing forward, with an assert in the build.
