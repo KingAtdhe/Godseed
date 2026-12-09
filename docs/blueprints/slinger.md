@@ -66,10 +66,19 @@ QC after v4:
 - **Now held the real way:** both ends are in the same fist, so the pouch hangs at the bottom of a V. The build folds
   the sling mesh once: the pouch is bent into a U cradle, both cords (~0.33 m) run from the U tips into the fist, and
   the finger loop and release knot are tapered and tucked inside the fist.
-- **v7 (Saba: "his fingers are deformed now"):** the v6 finger bones are removed. One shared bone curling four splayed
-  fingers pinched them and folded them through each other. The hand now stays exactly as modelled (relaxed, fingers
-  already curled toward the palm). The cords run through the hollow of that curl, midway between the palm surface and
-  the inside of the fingertips, where a slinger's loop sits on the middle finger.
+- **v8 fist (Saba: "fix the deformation, he still needs to hold the sling"):** a per-digit finger rig
+  (`tools/blender/hand_rig.py`).
+  - **Digits:** found as the separate mesh pieces beyond the knuckle line. The thumb is the piece that splits off first.
+    The decimated hand has 3 finger pieces (two fingers are fused in the mesh) plus the thumb.
+  - **Bones:** each digit gets its own measured axis and joints (fingers 3 bones at 0 / 45 / 75 % of their length,
+    thumb 2).
+  - **Weights:** each separated finger piece belongs only to its own finger. The fused web near the knuckles is shared by
+    distance, and the hand keeps the palm.
+  - **Fist:** each digit curls about its OWN hinge toward the palm (55° / 75° / 35°), and the splayed fingers are drawn
+    in toward the hand axis. The thumb wraps 25° / 35°.
+  - **Grip point:** the cords go through the hollow of the closed fist.
+  - **v6/v7 history:** v6 bent all four fingers with one bone and one axis, which pinched them and folded them through
+    each other. v7 left the hand open.
 
 ## STANCE blueprint (v2/v3, superseded for the legs by v4 above)
 Identity: a light skirmisher. Side-on to the target, springy, the sling arm loose, the off hand up to aim.
