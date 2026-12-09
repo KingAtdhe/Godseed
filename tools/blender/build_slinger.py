@@ -106,46 +106,27 @@ for v in body.data.vertices:
         w[tgt] = w.get(tgt, 0) + moved
         tot = sum(w.values()) or 1
         for n, val in w.items(): gi[n].add([v.index], val / tot, 'REPLACE')
-# ---- right-hand finger bone: the source hand is modelled open; a fist that closes round the sling cords reads as a grip
-bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
-eh = rig.data.edit_bones['R_hand']; hw, ht = eh.head.copy(), eh.tail.copy(); hax = (ht - hw).normalized(); hl = (ht - hw).length
-kn = hw + hax * hl * 0.45
-fb = rig.data.edit_bones.new('R_fingers'); fb.head = kn; fb.tail = hw + hax * hl * 1.25; fb.parent = eh; fb.use_connect = False
-fb.roll = eh.roll
-fb.tail = hw + hax * hl * 0.80
-fb2 = rig.data.edit_bones.new('R_fingers2'); fb2.head = fb.tail.copy(); fb2.tail = hw + hax * hl * 1.25; fb2.parent = fb
-fb2.use_connect = True; fb2.roll = eh.roll
-bpy.ops.object.mode_set(mode='OBJECT')
-gH = body.vertex_groups['R_hand']; gF = body.vertex_groups.new(name='R_fingers'); gF2 = body.vertex_groups.new(name='R_fingers2')
-palm_n = Vector((1, 0, 0))                                        # right palm faces the thigh (+X)
-side_ax = hax.cross(palm_n).normalized()                          # across the knuckles
-nF = 0
-for v in body.data.vertices:
-    wh = next((g.weight for g in v.groups if g.group == gH.index), 0.0)
-    if wh < 0.02: continue
-    d = v.co - hw; t = d.dot(hax) / hl
-    lat = d.dot(side_ax)
-    if lat < -0.028 and t < 0.75: continue                        # thumb (front side of the hand) stays on the hand
-    u = min(1.0, max(0.0, (t - 0.40) / 0.14)); u = u * u * (3 - 2 * u)
-    if u <= 0: continue
-    u2 = min(1.0, max(0.0, (t - 0.74) / 0.10)); u2 = u2 * u2 * (3 - 2 * u2)          # middle finger joint
-    gF.add([v.index], wh * u * (1 - u2), 'REPLACE'); gH.add([v.index], wh * (1 - u), 'REPLACE'); nF += 1
-    if u2 > 0: gF2.add([v.index], wh * u * u2, 'REPLACE')
-curl_axis = side_ax if hax.cross(side_ax).dot(palm_n) > 0 else -side_ax
-FIST = tuple(math.degrees(a_) for a_ in Matrix.Rotation(math.radians(55), 3, curl_axis).to_euler('XYZ'))
-FIST2 = tuple(math.degrees(a_) for a_ in Matrix.Rotation(math.radians(80), 3, curl_axis).to_euler('XYZ'))
-KNUCKLE = kn.copy(); PALM = palm_n.copy()
+# ---- sling grip (v7): the source hand is modelled relaxed with the fingers already curled toward the palm. A single
+# shared 'fingers' bone (v6) mangled the splayed fingers (pinched, folded through each other), so the hand is left exactly
+# as modelled and the cords run through the hollow of the curl instead: the point midway between the palm surface and
+# the inside of the curled fingertips, where a slinger's loop sits on the middle finger.
+eh = rig.data.bones['R_hand']; hw, ht = eh.head_local.copy(), eh.tail_local.copy(); hax = (ht - hw).normalized(); hl = (ht - hw).length
+gH = body.vertex_groups['R_hand'].index
+HV = np.array([list(v.co) for v in body.data.vertices if any(g.group == gH and g.weight > 0.5 for g in v.groups)])
+tt = (HV - np.array(hw)) @ np.array(hax) / hl
+palm_pts = HV[(tt > 0.25) & (tt < 0.5)]; palm_pt = palm_pts[palm_pts[:, 0] > np.percentile(palm_pts[:, 0], 80)].mean(0)   # palm side = +X
+tip_pts = HV[tt > 0.8]; tip_pt = tip_pts[tip_pts[:, 0] > np.percentile(tip_pts[:, 0], 70)].mean(0)
+GRIP = Vector(((palm_pt + tip_pt) / 2).tolist())
 HR.unify_seam_weights(body)
 
 # weapon bone onto the real right-fist centre
 gidx = body.vertex_groups['R_hand'].index
-# the cords sit INSIDE the closed fist: just in front of the knuckles on the palm side, where the curled fingers wrap
-fR = KNUCKLE + PALM * 0.026 + (KNUCKLE - rig.data.bones['R_hand'].head_local).normalized() * 0.008
+fR = GRIP
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
 eb = rig.data.edit_bones; d = eb['weapon'].tail - eb['weapon'].head; eb['weapon'].head = fR; eb['weapon'].tail = fR + d
 bpy.ops.object.mode_set(mode='OBJECT')
 
-BASE = {'L_upperarm': (0, 26, 4), 'R_upperarm': (0, -26, -4), 'L_forearm': (0, 0, -14), 'R_forearm': (0, 0, 16), 'R_fingers': FIST, 'R_fingers2': FIST2}
+BASE = {'L_upperarm': (0, 26, 4), 'R_upperarm': (0, -26, -4), 'L_forearm': (0, 0, -14), 'R_forearm': (0, 0, 16)}
 HANG = {'weapon': ((0.02, -0.08, -1), (0, -1, 0))}
 
 # sling placement: the finger loop (-X end of the sling mesh) in the fist, cords hanging along the weapon bone's Y axis
@@ -353,4 +334,4 @@ for o in (rig, body, sling): o.select_set(True)
 glb = f'{A}/Slinger_anim.glb'
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
                           export_animation_mode='NLA_TRACKS', export_force_sampling=True)
-print('SLINGER', json.dumps({'finger_verts': nF, 'unweighted': unweighted, 'knee_verts': knees_fixed, 'floor_cm': qc, 'walk': winfo, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))
+print('SLINGER', json.dumps({'grip': [round(x, 3) for x in GRIP], 'unweighted': unweighted, 'knee_verts': knees_fixed, 'floor_cm': qc, 'walk': winfo, 'glb_mb': round(os.path.getsize(glb) / 1e6, 2)}))

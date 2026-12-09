@@ -66,9 +66,10 @@ QC after v4:
 - **Now held the real way:** both ends are in the same fist, so the pouch hangs at the bottom of a V. The build folds
   the sling mesh once: the pouch is bent into a U cradle, both cords (~0.33 m) run from the U tips into the fist, and
   the finger loop and release knot are tapered and tucked inside the fist.
-- **New `R_fingers` + `R_fingers2` bones:** the source hand is modelled open. The fingers now curl 55° + 80° toward the
-  palm in every clip. The thumb stays free.
-- **Grip point:** the cords meet the hand inside the fist, 2.6 cm in front of the knuckles on the palm side.
+- **v7 (Saba: "his fingers are deformed now"):** the v6 finger bones are removed. One shared bone curling four splayed
+  fingers pinched them and folded them through each other. The hand now stays exactly as modelled (relaxed, fingers
+  already curled toward the palm). The cords run through the hollow of that curl, midway between the palm surface and
+  the inside of the fingertips, where a slinger's loop sits on the middle finger.
 
 ## STANCE blueprint (v2/v3, superseded for the legs by v4 above)
 Identity: a light skirmisher. Side-on to the target, springy, the sling arm loose, the off hand up to aim.
