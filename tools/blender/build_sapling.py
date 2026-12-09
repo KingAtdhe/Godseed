@@ -96,14 +96,20 @@ TA.make_clip(rig, 'AN_Ember_Sapling_Attack', [(0, {}), (11, raise_), (14, raise_
 arms_up = {'L_branch_01': (0, -32, 0), 'L_branch_02': (0, -40, 0), 'R_branch_01': (0, 32, 0), 'R_branch_02': (0, 40, 0),
            'trunk_02': (-8, 0, 0), 'trunk_03': (-6, 0, 0), 'crown': (-10, 0, 0), 'trunk_01@loc': (0, 0, 0.06)}
 TA.make_clip(rig, 'AN_Ember_Sapling_Cast', [(0, {}), (14, arms_up), (30, dict(arms_up, crown=(-14, 0, 6))), (48, {})])
-wilt = {'trunk_01': (14, 0, 4), 'trunk_02': (22, 0, 0), 'trunk_03': (25, 0, 0), 'crown': (30, 0, 0),
-        'L_branch_01': (0, 22, 0), 'L_branch_02': (0, 35, 0), 'R_branch_01': (0, -22, 0), 'R_branch_02': (0, -35, 0),
-        'trunk_01@loc': (0, 0, -0.02)}
-# no sinking through the floor: every death key is grounded (roots rest on the floor, the trunk wilts over)
-_d10 = TA.grounded(rig, tree, {'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}, None, 0.0)
-_dmid = TA.grounded(rig, tree, TA.blend_specs({'trunk_02': (-12, 0, 0), 'crown': (-14, 0, 0)}, wilt, 0.5), None, 0.0)
-wilt = TA.grounded(rig, tree, wilt, None, 0.0)
-TA.make_clip(rig, 'AN_Ember_Sapling_Death', [(0, {}), (10, _d10), (23, _dmid), (36, wilt), (60, wilt)])
+# AN_Ember_Sapling_Death (Saba: "needs to fall on the floor"): hit shudder -> it leans, the front roots tear up ->
+# the whole tree topples forward -> crashes flat on the ground, branches whip and settle. Root ball, trunk and crown
+# all rest on the floor (trunk base 0 cm, mid-trunk ~6 cm, crown ~2 cm); every key grounded.
+DOWN = {'trunk_01': (88, 0, 6), 'trunk_02': (-2, 0, 0), 'trunk_03': (-2, 0, 0), 'crown': (8, 0, 0),
+        'F_root': (90, 0, 0), 'B_root': (-70, 0, 0), 'L_root': (70, 0, 0), 'R_root': (70, 0, 0),
+        'L_branch_01': (0, 25, 10), 'R_branch_01': (0, -25, -10), 'L_branch_02': (0, 15, 0), 'R_branch_02': (0, -15, 0)}
+_g = lambda sp, fl=0.0: TA.grounded(rig, tree, sp, None, fl)
+_hit = _g({'trunk_02': (-12, 0, 0), 'trunk_03': (-6, 0, 0), 'crown': (-14, 0, 0), 'L_branch_01': (0, -10, 0), 'R_branch_01': (0, 10, 0)})
+_lean = _g({'trunk_01': (16, 0, 2), 'trunk_02': (6, 0, 0), 'crown': (6, 0, 0), 'F_root': (14, 0, 0), 'B_root': (-12, 0, 0)})
+_fall = _g(dict(TA.blend_specs(_lean, DOWN, 0.55), trunk_01=(55, 0, 4), crown=(-10, 0, 0), trunk_03=(-8, 0, 0)))
+_down = _g(DOWN)
+_bounce = _g(dict(DOWN, trunk_01=(84, 0, 6), crown=(-6, 0, 0), L_branch_01=(0, 10, 18), R_branch_01=(0, -10, -18)), 0.015)
+TA.make_clip_baked(rig, 'AN_Ember_Sapling_Death', [(0, {}), (8, _hit), (16, _lean), (23, _fall), (28, _down), (31, _bounce),
+                                                   (35, _down), (60, _down)])
 
 # no frame may push the unit through the floor
 _fl = {a.name: TA.clamp_floor(rig, [tree], a, 'trunk_01') for a in list(bpy.data.actions)}

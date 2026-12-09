@@ -88,15 +88,17 @@ rrig.location = seat - pelvis_rest + Vector((0, 0.04, 0.02))
 bpy.context.view_layer.update()
 mw = rrig.matrix_world.copy()
 rrig.parent = hrig; rrig.parent_type = 'BONE'; rrig.parent_bone = 'saddle'
-rrig.matrix_world = mw
+bpy.context.view_layer.update()                               # evaluate the new parent FIRST, or the next line keeps a
+rrig.matrix_world = mw                                        # stale parent matrix and the rider ends up tilted 23 deg
 bpy.context.view_layer.update()
+_up = rrig.matrix_world.to_3x3().col[2].normalized().z; assert _up > 0.999, ('rider not upright', _up)
 
 # ---------------- seated base + hand targets (rider armature space) ----------------
 BASE = {'L_thigh': (-10, -14, 0), 'R_thigh': (-10, 14, 0), 'L_calf': (14, 0, 0), 'R_calf': (14, 0, 0),
         'L_foot': (-10, 0, 0), 'R_foot': (-10, 0, 0),
         'L_upperarm': (0, 40, 30), 'L_forearm': (0, 0, -20), 'R_upperarm': (0, -10, 10), 'R_forearm': (0, 0, 40)}
 UP = {'weapon': ((0.12, -0.05, 1), (1, 0, 0))}                   # pennant (-Z) points outward, away from leg and flank
-REIN = ((0.03, -0.30, 0.97), (0.40, 0.05, 0.85))              # left fist in front of the saddle horn
+REIN = ((-0.07, -0.33, 1.03), (0.40, 0.05, 0.85))   # rein hand centred over the withers, above the mane              # left fist in front of the saddle horn
 RH = lambda h, pole=None: (h, pole or (h[0] - 0.25, h[1] + 0.30, h[2] - 0.15))
 IDLE_R = (-0.50, -0.06, 0.92)
 # ---- feet in the stirrups: solve the seated legs once so the ball of each foot rests on its stirrup tread (heels a
@@ -126,13 +128,18 @@ def ws(spec, aim):
 
 # ---------------- reins (horse mesh, rest pose) ----------------
 rrig.animation_data_create(); rrig.animation_data.action = None; hrig.animation_data.action = None
-TA.apply_pose(hrig, {}); TA.apply_pose(rrig, {'aim': UP}, BASE); bpy.context.view_layer.update()
+TA.apply_pose(hrig, {}); rrig.matrix_world = mw; bpy.context.view_layer.update()
+TA.apply_pose(rrig, {'aim': UP}, BASE); bpy.context.view_layer.update()
+assert rrig.matrix_world.to_3x3().col[2].normalized().z > 0.999
 pbL = rrig.pose.bones['L_hand']
 fistL_w = rrig.matrix_world @ (pbL.matrix @ rrig.data.bones['L_hand'].matrix_local.inverted() @ fL)
 hand_h = hrig.matrix_world.inverted() @ fistL_w
 bpy.context.view_layer.objects.active = hrig; bpy.ops.object.mode_set(mode='EDIT')
 rb = hrig.data.edit_bones.new('rein_hand'); rb.head = hand_h; rb.tail = hand_h + Vector((0, 0.08, 0)); rb.parent = hrig.data.edit_bones['saddle']
 bpy.ops.object.mode_set(mode='OBJECT'); hrig.data.bones['rein_hand'].use_deform = True
+# editing the horse armature re-evaluates the BONE parenting and tilted the rider ~23 deg sideways (head looking off to
+# the side): put him back upright on the saddle
+rrig.matrix_world = mw; bpy.context.view_layer.update()
 hco = wverts(horse, evaluated=False)
 BIT = {1: np.array([0.095, -1.075, 1.235]), -1: np.array([-0.095, -1.075, 1.235])}   # bit rings at the mouth corners
 def rein_path(sg, n=70):

@@ -159,6 +159,21 @@ Every unit was checked with new tools, then by eye on contact sheets.
 
 **Intentional:** the Ember Seed sinks into the altar in its death.
 
+### Fixes from review round 2 (9 Dec 2026)
+1. **Slinger:**
+   - he now slings a real stone (`SM_Slinger_Stone`, bone `stone` under `weapon`). It rides in the pouch, leaves at the release (f35), flies about 5 m and vanishes, then is reloaded when the sling hangs again at the end;
+   - his left hand rests on the stone bag in idle, walk and recovery (`ikrel`, a body-relative IK target in `troop_anim`) and comes off for balance during the throw.
+2. **Slinger death:** he drops to his knees, topples forward and lies flat on his front, arms out, head turned. The old end pose lay on its side propped on a stiff arm, so the body hung in the air.
+3. **Outrider:**
+   - the rider was rolled 23° sideways on the saddle since v3, because his rig parent was evaluated after `matrix_world` was set. He now sits upright facing forward, with an assert in the build;
+   - the rein hand is centred over the withers.
+4. **Horse legs:** each leg segment is rigid, with a 3 cm blend only at each joint. The old distance weights smeared over 10–20 cm and made the legs bend like rubber.
+5. **Ram:**
+   - the source mesh was tilted with the back wheels 10–12 cm in the air, so the build now levels it on its wheel bottoms;
+   - the wheels roll forward (the sign was reversed);
+   - the death falls apart: the wheels pop off and lie flat, the ram head drops, the wagon crashes onto its belly and the roof (a new `roof` part) slides off.
+6. **Ember Sapling death:** it leans, its roots tear up, and it topples and lies flat on the ground.
+
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).
 - All Phase 1 models are now done.

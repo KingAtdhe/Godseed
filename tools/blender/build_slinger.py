@@ -6,7 +6,7 @@ import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 import humanoid_rig as HR
 import troop_anim as TA
 import locomotion as LOC
@@ -143,6 +143,25 @@ Ms_rest = rig.data.bones['weapon'].matrix_local @ pw.matrix.inverted() @ Ms
 TA.apply_pose(rig, {})
 HR.attach_rigid(sling, rig, 'weapon', Ms_rest)
 
+# ---- the stone (Saba: "attack does not throw any rock"): a small rough river stone sits in the sling pouch, rides
+# along with the sling (child of `weapon`), flies off at the release and is reloaded at the end of the attack
+STONE_REST = Ms_rest @ (_Mi @ Vector((P0[0] + R_U - 0.045, 0.0, 0.0)))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.042, location=STONE_REST)
+stone = bpy.context.object; stone.name = 'SM_Slinger_Stone'
+import random; random.seed(7)
+for v in stone.data.vertices:
+    d = v.co.copy(); n = d.normalized()                      # primitive verts are local (around its own origin)
+    v.co = STONE_REST + Vector((n.x * 1.15, n.y * 0.95, n.z * 0.8)) * d.length * (0.92 + 0.12 * random.random())
+stone.location = Vector()
+smat = bpy.data.materials.new('M_Slinger_Stone'); smat.use_nodes = True
+_bs = smat.node_tree.nodes['Principled BSDF']; _bs.inputs['Base Color'].default_value = (0.30, 0.28, 0.25, 1); _bs.inputs['Roughness'].default_value = 0.9
+stone.data.materials.append(smat)
+for pl in stone.data.polygons: pl.use_smooth = True
+bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
+_sb = rig.data.edit_bones.new('stone'); _sb.head = STONE_REST; _sb.tail = STONE_REST + Vector((0, 0, 0.05)); _sb.parent = rig.data.edit_bones['weapon']
+bpy.ops.object.mode_set(mode='OBJECT')
+HR.attach_rigid(stone, rig, 'stone', Matrix.Identity(4))
+
 def ws(spec, aim):
     s_ = dict(spec); s_['aim'] = aim; return s_
 
@@ -154,8 +173,10 @@ def SL(ly=0.0, lz=0.0, lp=0.0, ry=0.0, rz=0.0, rp=0.0):
     return {'L': LOC.leg(rig, 'L', tuple(LOC.rolled(rig, 'L', 0.0, 0.0 + ly, lz, lp)), lp, 0),
             'R': LOC.leg(rig, 'R', tuple(LOC.rolled(rig, 'R', 0.0, 0.0 + ry, rz, rp)), rp, 0)}
 AIM_L = lambda h: {'L': (h, (h[0] + 0.30, h[1] + 0.20, h[2] - 0.35))}
+# left hand resting on the stone bag at his left hip (Saba: "his other hand is frozen"); target rides with the pelvis
+POUCH = {'L': ('pelvis', (0.235, -0.255, 0.925), (0.60, 0.10, 1.00))}
 STANCE = {'legs': SL(), 'pelvis_loc': (0.0, 0.0, -0.005), 'pelvis': (0, 0, -5), 'spine_01': (3, 0, -8), 'spine_02': (2, 0, -9),
-          'spine_03': (0, 0, 0), 'neck': (0, 0, 10), 'head': (-3, 0, 12), 'ik': AIM_L((0.12, -0.28, 1.05))}
+          'spine_03': (0, 0, 0), 'neck': (0, 0, 10), 'head': (-3, 0, 12), 'ikrel': POUCH}
 REST_BEND = {}
 for s_ in 'LR':
     b_ = rig.data.bones[s_ + '_thigh']; c_ = rig.data.bones[s_ + '_calf']
@@ -201,7 +222,7 @@ TA.make_clip_baked(rig, 'AN_Slinger_Idle', idle_keys, base=BASE, loop=True)
 # AN_Slinger_Walk: brisk 24 f, 0.45 m steps (1.13 m/s), free arms swing, sling trails the hand
 wk, winfo = LOC.walk_keys(rig, frames=18, stride=0.34, lift=0.05, bob=0.014, sway=0.012, arm_swing=18, toe_out=-4, soft=0.0,
                           extra=lambda p: {'aim': {'weapon': ((0.05, 0.20 * math.cos(2 * math.pi * p), -1), (0, -1, 0))},
-                                           'spine_01': (6, 0, 0)})
+                                           'spine_01': (6, 0, 0), 'ikrel': POUCH})
 # pelvis height per frame from the planted leg(s): highest pelvis at which every planted foot still reaches, capped so the
 # weight-bearing knee is ~20 deg (incl. the mesh's own ~10). Then a circular smooth. Only the swing leg folds more.
 rest_ank = {s_: LOC.rest_feet(rig)[s_]['ankle'].z for s_ in 'LR'}
@@ -248,13 +269,13 @@ for i, f in enumerate(whirl):
     hand = (over[0] + 0.07 * math.cos(ang), over[1] + 0.07 * math.sin(ang), over[2])
     pump = 0.008 * math.cos(ang)
     keys.append((f, ws(st(pelvis_loc=(0.01, 0.02, WZ + pump), spine_02=(-4, 0, -8), spine_03=(-3, 0, -5), head=(2, 0, 16),
-                         ik={**AIM_L((0.16, -0.32, 1.12)), **rh(hand)}), {'weapon': (d, (0, 0, 1))})))
-step = st(legs=SL(ly=-0.10, lz=0.05), pelvis_loc=(0.0, -0.05, -0.04), spine_02=(-4, 0, -10), head=(2, 0, 16),
+                         ikrel={}, ik={**AIM_L((0.16, -0.32, 1.12)), **rh(hand)}), {'weapon': (d, (0, 0, 1))})))
+step = st(ikrel={}, legs=SL(ly=-0.10, lz=0.05), pelvis_loc=(0.0, -0.05, -0.04), spine_02=(-4, 0, -10), head=(2, 0, 16),
           ik={**AIM_L((0.18, -0.34, 1.12)), **rh((-0.26, 0.12, 1.66))})
-release = st(legs=SL(ly=-0.18, rp=-24), pelvis_loc=(0.0, -0.13, -0.05), pelvis=(0, 0, 14), spine_01=(8, 0, 6), spine_02=(10, 0, 8), spine_03=(4, 0, 6),
+release = st(ikrel={}, legs=SL(ly=-0.18, rp=-24), pelvis_loc=(0.0, -0.13, -0.05), pelvis=(0, 0, 14), spine_01=(8, 0, 6), spine_02=(10, 0, 8), spine_03=(4, 0, 6),
              head=(-10, 0, -6), ik={**AIM_L((0.26, 0.0, 0.95)), **rh((-0.20, -0.46, 1.50))})
 release = fit_knees(release, 34)                 # front-knee lunge, kept within what the wrapped legs can show
-follow = st(legs=SL(ly=-0.18, rp=-20), pelvis_loc=(0.0, -0.14, -0.055), pelvis=(0, 0, 20), spine_01=(12, 0, 8), spine_02=(12, 0, 10), spine_03=(4, 0, 6),
+follow = st(ikrel={}, legs=SL(ly=-0.18, rp=-20), pelvis_loc=(0.0, -0.14, -0.055), pelvis=(0, 0, 20), spine_01=(12, 0, 8), spine_02=(12, 0, 10), spine_03=(4, 0, 6),
             head=(-8, 0, -12), ik={**AIM_L((0.28, 0.05, 0.92)), **rh((0.10, -0.34, 0.92))})
 follow = fit_knees(follow, 34)
 keys += [(32, ws(step, {'weapon': ((-0.5, 0.5, 0.75), (0, 0, 1))})),
@@ -265,26 +286,56 @@ keys += [(32, ws(step, {'weapon': ((-0.5, 0.5, 0.75), (0, 0, 1))})),
          (50, ws(STANCE, HANG)), (56, ws(STANCE, HANG))]
 TA.make_clip_baked(rig, 'AN_Slinger_Attack', keys, base=BASE)
 
+# stone flight: in the pouch until the release (f35), then it leaves along the throw (forward, slightly up, with a
+# little gravity), ~25 m/s, out of frame after 6 frames; hidden (scale 0) until the sling hangs again, then reloaded
+_act = bpy.data.actions['AN_Slinger_Attack']; rig.animation_data.action = _act
+pbS = rig.pose.bones['stone']; pbS.rotation_mode = 'QUATERNION'; R0 = rig.data.bones['stone'].matrix_local.to_3x3()
+REL = 35
+sc.frame_set(REL); p_rel = pbS.matrix.translation.copy()
+VEL = Vector((0.02, -0.55, 0.08))
+f_end = int(_act.frame_range[1])
+for f in range(0, f_end + 1):
+    sc.frame_set(f)
+    if f <= REL:
+        sc_ = 1.0
+    elif f <= REL + 9:
+        k = f - REL; pos = p_rel + VEL * k + Vector((0, 0, -0.004 * k * k))
+        spin = Matrix.Rotation(math.radians(40 * k), 3, 'X')
+        M = (spin @ R0).to_4x4(); M.translation = pos; pbS.matrix = M; bpy.context.view_layer.update()
+        pbS.keyframe_insert('location', frame=f); pbS.keyframe_insert('rotation_quaternion', frame=f)
+        sc_ = 1.0 if f < REL + 9 else 0.0                       # vanishes out there, never streaks back to the hand
+    else:
+        pbS.location = Vector(); pbS.rotation_quaternion = Quaternion()
+        pbS.keyframe_insert('location', frame=f); pbS.keyframe_insert('rotation_quaternion', frame=f)
+        sc_ = 0.0 if f < f_end - 5 else (f - (f_end - 5)) / 5.0            # reloaded into the hanging pouch at the end
+    pbS.scale = Vector((sc_, sc_, sc_)) if sc_ > 0 else Vector((1e-4, 1e-4, 1e-4)); pbS.keyframe_insert('scale', frame=f)
+for fc in TA._fcurves(_act):
+    if '"stone"' in fc.data_path:
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+rig.animation_data.action = None; pbS.scale = Vector((1, 1, 1))
+
 
 # AN_Slinger_Death: the hit spins him (hips turn), legs fold, he drops onto his left side
-hit = st(legs=SL(ry=0.08), pelvis_loc=(0.02, 0.06, -0.05), pelvis=(0, 0, 10), spine_02=(-16, 0, 18), head=(-14, 0, 20),
+hit = st(ikrel={}, legs=SL(ry=0.08), pelvis_loc=(0.02, 0.06, -0.05), pelvis=(0, 0, 10), spine_02=(-16, 0, 18), head=(-14, 0, 20),
          ik={'L': ((0.34, 0.05, 1.20), (0.6, 0.2, 0.9)), 'R': ((-0.40, 0.05, 1.10), (-0.7, 0.2, 0.9))})
-fold = {'spine_02': (14, 0, 10), 'spine_01': (10, 0, 6), 'head': (14, 0, 10), 'pelvis_loc': (0.04, 0.08, -0.12), 'pelvis': (0, -10, 25),
-        'L_thigh': (-60, 0, 0), 'L_calf': (100, 0, 0), 'L_foot': (-30, 0, 0), 'R_thigh': (-35, 0, 0), 'R_calf': (110, 0, 0), 'R_foot': (-40, 0, 0)}
-side = {'pelvis': (0, 80, 30), 'pelvis_loc': (0.18, 0.06, -0.42), 'spine_02': (6, 0, 0), 'head': (0, 14, 8),
-        'L_thigh': (-18, 0, 0), 'L_calf': (30, 0, 0), 'R_thigh': (-58, 0, 0), 'R_calf': (78, 0, 0), 'R_foot': (-20, 0, 0),
-        'L_upperarm': (0, -50, 30), 'L_forearm': (0, 0, -40), 'R_upperarm': (0, 10, 40), 'R_forearm': (0, 0, 30)}
-side = TA.grounded(rig, body, side, BASE, 0.005)
-fold = TA.grounded(rig, body, fold, BASE, 0.0)
-side_mid = TA.grounded(rig, body, dict(side, pelvis=(0, 45, 28)), BASE, 0.0)
-fall_mid = TA.grounded(rig, body, TA.blend_specs(fold, side_mid, 0.5), BASE, 0.0)
+# v9 (Saba: "stays in the air and gets stuck sideways"): the old end pose lay on his side propped up on a stiff arm
+# and leg, so the body hovered. Now: hit -> knees buckle, he drops to his knees -> topples forward and lands flat on his
+# front, arms out, head turned to the side, legs straight; chest, hips, hands and feet all within a few cm of the floor.
+kneel = {'pelvis_loc': (0, -0.05, -0.30), 'pelvis': (8, 0, 0), 'spine_01': (10, 0, 0), 'spine_02': (8, 0, 0), 'head': (10, 0, 0),
+         'L_thigh': (-15, 0, 0), 'L_calf': (105, 0, 0), 'L_foot': (-40, 0, 0), 'R_thigh': (-10, 0, 0), 'R_calf': (110, 0, 0), 'R_foot': (-40, 0, 0),
+         'L_upperarm': (0, 30, 10), 'R_upperarm': (0, -30, -10)}
+prone = {'pelvis': (86, 0, 0), 'pelvis_loc': (0, -0.6, -0.6), 'spine_01': (4, 0, 0), 'head': (0, 0, 55), 'neck': (0, 0, 20),
+         'L_thigh': (-9, 0, 4), 'R_thigh': (-12, 0, -8), 'L_calf': (4, 0, 0), 'R_calf': (8, 0, 0), 'L_foot': (40, 0, 0), 'R_foot': (40, 0, 0),
+         'L_upperarm': (-14, -64, 10), 'L_forearm': (0, 0, 20), 'R_upperarm': (-14, 64, -10), 'R_forearm': (0, 0, -20)}
+kneel = TA.grounded(rig, body, kneel, BASE, 0.0)
+prone = TA.grounded(rig, body, prone, BASE, 0.0)
+topple = TA.grounded(rig, body, dict(TA.blend_specs(kneel, prone, 0.45), pelvis=(45, 0, 0)), BASE, 0.0)
+bounce = TA.grounded(rig, body, dict(prone, head=(-8, 0, 45), spine_01=(-4, 0, 0)), BASE, 0.012)
+LYING = {'weapon': ((-1, 0.25, -0.02), (0, 0, 1))}
 TA.make_clip_baked(rig, 'AN_Slinger_Death', [(0, ws(STANCE, HANG)), (7, ws(hit, {'weapon': ((-0.5, 0.3, -1), (0, -1, 0))})),
-                            (24, ws(fold, {'weapon': ((-0.6, 0.3, -1), (0, -1, 0))})),
-                            (28, ws(fall_mid, {'weapon': ((-0.8, 0.3, -0.7), (0, -1, 0))})),
-                            (31, ws(TA.grounded(rig, body, TA.blend_specs(fall_mid, side_mid, 0.5), BASE, 0.0), {'weapon': ((-0.9, 0.3, -0.55), (0, -1, 0))})),
-                            (34, ws(side_mid, {'weapon': ((-1, 0.3, -0.4), (0, 0, 1))})),
-                            (38, ws(TA.grounded(rig, body, TA.blend_specs(side_mid, side, 0.5), BASE, 0.002), {'weapon': ((-1, 0.4, -0.2), (0, 0, 1))})),
-                            (42, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))})), (60, ws(side, {'weapon': ((-1, 0.5, 0.0), (0, 0, 1))}))], base=BASE)
+                            (18, ws(kneel, {'weapon': ((-0.4, 0.2, -1), (0, -1, 0))})),
+                            (24, ws(topple, {'weapon': ((-0.8, 0.1, -0.6), (0, -1, 0))})),
+                            (29, ws(prone, LYING)), (32, ws(bounce, LYING)), (36, ws(prone, LYING)), (60, ws(prone, LYING))], base=BASE)
 
 # death: exact floor contact every frame once he is going down (no float between keys, never below the floor)
 dact = bpy.data.actions['AN_Slinger_Death']; rig.animation_data.action = dact
@@ -292,7 +343,7 @@ pel = rig.pose.bones['pelvis']; Bp = rig.data.bones['pelvis'].matrix_local.to_3x
 for f in range(0, int(dact.frame_range[1]) + 1):
     sc.frame_set(f); ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = ev.to_mesh()
     c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c); mz = float(c.reshape(-1, 3)[:, 2].min()); ev.to_mesh_clear()
-    if mz < -0.002 or (f >= 26 and mz > 0.002):
+    if mz < -0.002 or (f >= 22 and mz > 0.002):
         pel.location = pel.location + Bp @ Vector((0, 0, -mz)); pel.keyframe_insert('location', frame=f)
 rig.animation_data.action = None
 
@@ -337,7 +388,7 @@ rig.animation_data.action = None
 os.makedirs(f'{A}/blend', exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=f'{A}/blend/slinger_anim.blend', compress=True)
 bpy.ops.object.select_all(action='DESELECT')
-for o in (rig, body, sling): o.select_set(True)
+for o in (rig, body, sling, stone): o.select_set(True)
 glb = f'{A}/Slinger_anim.glb'
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
                           export_animation_mode='NLA_TRACKS', export_force_sampling=True)

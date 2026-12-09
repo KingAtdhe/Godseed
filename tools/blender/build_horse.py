@@ -102,6 +102,41 @@ bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=4
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
+# ---- rigid leg segments (Saba: "legs deformed and glitched when walking"): the distance weights blend neighbouring
+# leg bones over 10-20 cm, so every bend reads as rubber. Re-split each vertex's leg share along its leg chain: full
+# weight to the segment it sits on, a 3 cm smoothstep blend only around each joint (knee, fetlock, hoof).
+gidx = {g.name: g.index for g in horse.vertex_groups}
+def _sm(x):
+    x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+nleg = 0
+for side in 'LR':
+    for fb, names in (('F', ('upper', 'fore', 'cannon', 'hoof')), ('B', ('thigh', 'shin', 'cannon', 'hoof'))):
+        chain = [f'{side}_{fb}_{n}' for n in names]
+        P = [np.array(arm.bones[chain[0]].head_local)] + [np.array(arm.bones[b].tail_local) for b in chain]
+        segL = [float(np.linalg.norm(P[k + 1] - P[k])) for k in range(4)]; cum = np.concatenate([[0], np.cumsum(segL)])
+        band = 0.03
+        for v in horse.data.vertices:
+            w = {horse.vertex_groups[g.group].name: g.weight for g in v.groups}
+            S = sum(w.get(b, 0.0) for b in chain)
+            if S < 0.05: continue
+            p = np.array(v.co); best = None
+            for k in range(4):
+                d = P[k + 1] - P[k]; t = min(1.0, max(0.0, float((p - P[k]) @ d / (d @ d))))
+                dist = float(np.linalg.norm(p - (P[k] + d * t)))
+                if best is None or dist < best[0]: best = (dist, cum[k] + t * segL[k])
+            sp = best[1]
+            new = []
+            for k in range(4):
+                lo = 1.0 if k == 0 else _sm((sp - cum[k] + band) / (2 * band))
+                hi = 0.0 if k == 3 else _sm((sp - cum[k + 1] + band) / (2 * band))
+                new.append(max(0.0, lo - hi))
+            tot = sum(new) or 1.0
+            for k, b in enumerate(chain):
+                val = S * new[k] / tot
+                if val > 1e-4: horse.vertex_groups[b].add([v.index], val, 'REPLACE')
+                elif b in w: horse.vertex_groups[b].remove([v.index])
+            nleg += 1
+print('LEGVERTS', nleg)
 import humanoid_rig as HR; HR.unify_seam_weights(horse)
 horse.parent = rig; am = horse.modifiers.new('Armature', 'ARMATURE'); am.object = rig
 unweighted = sum(1 for v in horse.data.vertices if not any(g.weight > 1e-4 for g in v.groups))

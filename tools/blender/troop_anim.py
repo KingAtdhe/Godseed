@@ -30,7 +30,7 @@ def apply_pose(rig, spec, base=None):
     full = {}
     for d in (base or {}), spec:
         for k, v in d.items():
-            if k in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat'):
+            if k in ('pelvis_loc', 'aim', 'ik', 'ikrel', 'align', 'legs', 'chains', 'flat'):
                 full[k] = v; continue
             a = full.get(k, (0, 0, 0)); full[k] = tuple(a[i] + v[i] for i in range(3))
     for pb in rig.pose.bones:
@@ -67,6 +67,9 @@ def apply_pose(rig, spec, base=None):
         pb.matrix = clean(M2); bpy.context.view_layer.update()
     for side, (tg, pole) in (full.get('ik') or {}).items():
         ik_arm(rig, side, tg, pole)
+    for side, (bn, tg, pole) in (full.get('ikrel') or {}).items():   # IK target given in the rest frame of a body bone:
+        M = rig.pose.bones[bn].matrix @ rig.data.bones[bn].matrix_local.inverted()   # it rides along with that bone
+        ik_arm(rig, side, tuple(M @ Vector(tg)), tuple(M @ Vector(pole)))
     for bname, (d, up) in (full.get('aim') or {}).items():
         aim_world(rig, bname, Vector(d), Vector(up))
     for bname, (vloc, target) in (full.get('align') or {}).items():
@@ -211,12 +214,12 @@ def make_clip_baked(rig, name, keys, base=None, loop=False, ease='smooth'):
     for k in [k for k in _LASTQ if k[0] == rig.name]: del _LASTQ[k]
     rotkeys = set()
     for _, sp in keys:
-        rotkeys |= {k for k, v in sp.items() if k not in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
+        rotkeys |= {k for k, v in sp.items() if k not in ('pelvis_loc', 'aim', 'ik', 'ikrel', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
     def filled(sp):
         s = dict(sp)
         for k in rotkeys: s.setdefault(k, (0, 0, 0))
         return s
-    STRUCT = ('ik', 'legs', 'chains', 'flat', 'align', 'aim')
+    STRUCT = ('ik', 'ikrel', 'legs', 'chains', 'flat', 'align', 'aim')
     def sig(sp):
         return tuple(sorted((k, tuple(sorted(sp[k].keys())) if isinstance(sp[k], dict) else ()) for k in STRUCT if k in sp))
     def snapshot():
@@ -268,7 +271,7 @@ def grounded(rig, mesh, spec, base=None, floor=0.0):
 
 def blend_specs(a, b, t):
     """halfway (or t) pose between two specs; rotation keys missing on one side count as (0, 0, 0)."""
-    keys = {k for k in set(a) | set(b) if k not in ('pelvis_loc', 'aim', 'ik', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
+    keys = {k for k in set(a) | set(b) if k not in ('pelvis_loc', 'aim', 'ik', 'ikrel', 'align', 'legs', 'chains', 'flat') and not k.endswith('@loc')}
     A = dict(a); B = dict(b)
     for k in keys: A.setdefault(k, (0, 0, 0)); B.setdefault(k, (0, 0, 0))
     return _lerp(A, B, t)
