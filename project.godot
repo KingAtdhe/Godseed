@@ -6,9 +6,13 @@ config_version=5
 [application]
 
 config/name="GODSEED"
-config/description="GODSEED - mobile RTS. Battle sandbox: res://scenes/game/Battlefield.tscn, unit showcase: res://scenes/test/UnitShowcase.tscn"
-run/main_scene="res://scenes/game/Battlefield.tscn"
+config/description="GODSEED - mobile 4X. World map (main): res://scenes/world/WorldMap.tscn, battle: res://scenes/game/Battlefield.tscn, unit showcase: res://scenes/test/UnitShowcase.tscn"
+run/main_scene="res://scenes/world/WorldMap.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
+
+[autoload]
+
+Game="*res://scripts/game/game_state.gd"
 
 [display]
 

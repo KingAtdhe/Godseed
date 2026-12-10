@@ -14,6 +14,8 @@ const TAP_PX := 18.0       # a touch that moves less than this (base 1080p pixel
 const TAP_TIME := 0.45
 const PICK_PX := 52.0      # how close a tap must be to a unit to pick it
 const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
+const WORLD := "res://scenes/world/WorldMap.tscn"
+const MAX_PER_TYPE := 10   # a camp battle shows at most this many of one troop type (casualties scale back up)
 
 ## Seconds before the red warband marches on the player's army.
 @export var enemy_attack_at: float = 35.0
@@ -37,12 +39,24 @@ var _sel_label: Label
 var _banner: Label
 var _cast_btn: Button
 var _buttons: Array[Button] = []
+## Camp battle from the world map (Game.pending_battle); empty = the sandbox.
+var camp := {}
+var _sent := {}       # troops of each type the march brought
+var _spawned := {}    # how many of them are on the field
+var _won := false
+var _return_btn: Button
 
 
 func _ready() -> void:
+	camp = Game.pending_battle.duplicate(true)
+	if not camp.is_empty():
+		enemy_attack_at = 4.0
 	_build_world()
 	_build_hud()
-	_spawn_armies()
+	if camp.is_empty():
+		_spawn_armies()
+	else:
+		_spawn_camp_battle()
 	cam.distance = 30.0
 	cam.zoom_by(30.0 / 22.0)
 	cam.look_at_point(Vector3(0, 0, 2.5))
@@ -86,8 +100,17 @@ func _build_world() -> void:
 	tex.seamless = true
 	tex.noise = noise
 	var g := Gradient.new()
-	g.set_color(0, Color(0.33, 0.31, 0.24))
-	g.set_color(1, Color(0.42, 0.42, 0.29))
+	var biome: String = camp.get("biome", "steppe")
+	var tints := {
+		"steppe": [Color(0.33, 0.31, 0.24), Color(0.42, 0.42, 0.29)],
+		"grass": [Color(0.3, 0.4, 0.2), Color(0.42, 0.5, 0.26)],
+		"snow": [Color(0.78, 0.8, 0.84), Color(0.92, 0.94, 0.97)],
+		"marsh": [Color(0.24, 0.3, 0.2), Color(0.33, 0.33, 0.24)],
+		"ember": [Color(0.14, 0.11, 0.1), Color(0.26, 0.19, 0.15)],
+	}
+	var tint: Array = tints.get(biome, tints["steppe"])
+	g.set_color(0, tint[0])
+	g.set_color(1, tint[1])
 	tex.color_ramp = g
 	gm.albedo_texture = tex
 	gm.uv1_scale = Vector3(8, 8, 1)
@@ -166,7 +189,67 @@ func _spawn(scene: String, team: int, pos: Vector3) -> Unit:
 	add_child(u)
 	u.setup_battle(team)
 	u.died.connect(_on_unit_died)
+	u.set_meta("type", scene)
 	return u
+
+
+## Camp battle: the march's troops (south) against the camp's warband (north), the camp itself behind them.
+func _spawn_camp_battle() -> void:
+	var decor := MapProps.camp(int(camp["level"]), 3)
+	decor.position = Vector3(0, 0, -21)
+	decor.rotation.y = PI
+	add_child(decor)
+	var mine: Dictionary = camp["player"]
+	for t in Game.TROOPS:
+		var n := int(mine.get(t, 0))
+		_sent[t] = n
+		_spawned[t] = mini(n, MAX_PER_TYPE)
+	if camp["hero"]:
+		hero = _spawn("Flameborn", 0, Vector3(0, 0, 6.5))
+	_row(0, "Militia", _spawned["Militia"], 5.0, 1.8)
+	_row(0, "EmberSapling", _spawned["EmberSapling"], 7.5, 2.2, 5.5)
+	_row(0, "Slinger", _spawned["Slinger"], 9.5, 1.9)
+	_flanks(0, "Outrider", _spawned["Outrider"], 7.5, 7.0)
+	_row(0, "Ram", _spawned["Ram"], 12.0, 3.5)
+	var foe: Dictionary = camp["enemy"]
+	_row(1, "Militia", int(foe.get("Militia", 0)), -9.0, 2.0)
+	_row(1, "Slinger", int(foe.get("Slinger", 0)), -12.5, 2.2)
+	_flanks(1, "Outrider", int(foe.get("Outrider", 0)), -10.5, 7.5)
+
+
+func _row(team: int, scene: String, n: int, z: float, gap: float, x0: float = 0.0) -> void:
+	for i in n:
+		var r := i / 8  # wrap long rows behind
+		var k := i % 8
+		var in_row := mini(8, n - r * 8)
+		var x := x0 + (k - (in_row - 1) * 0.5) * gap
+		_spawn(scene, team, Vector3(x, 0, z + r * gap * (1.0 if team == 0 else -1.0)))
+
+
+func _flanks(team: int, scene: String, n: int, z: float, x: float) -> void:
+	for i in n:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_spawn(scene, team, Vector3(side * (x + (i / 2) * 2.4), 0, z + (i / 2) * 1.5 * (1.0 if team == 0 else -1.0)))
+
+
+## Ends a camp battle and walks the survivors back onto the world map.
+func _return_to_map() -> void:
+	if camp.is_empty():
+		get_tree().change_scene_to_file(WORLD)
+		return
+	var alive := {}
+	for u in _units(0, true):
+		var t: String = u.get_meta("type", "")
+		alive[t] = int(alive.get(t, 0)) + 1
+	var survivors := {}
+	for t in Game.TROOPS:
+		var sp := int(_spawned.get(t, 0))
+		if sp > 0:
+			# a field that showed 10 of 25 militia: losses scale to the whole contingent
+			survivors[t] = int(round(float(_sent[t]) * int(alive.get(t, 0)) / sp))
+	var hero_alive := is_instance_valid(hero) and hero.alive
+	Game.finish_battle(_won, survivors, hero_alive)
+	get_tree().change_scene_to_file(WORLD)
 
 
 func _units(team: int, troops_only: bool = false) -> Array[Unit]:
@@ -199,6 +282,10 @@ func _check_end() -> void:
 
 func _end(won: bool) -> void:
 	over = true
+	_won = won
+	if _return_btn:
+		_return_btn.text = "Return to map"
+		_return_btn.custom_minimum_size = Vector2(320, 96)
 	_banner.text = "VICTORY" if won else "DEFEAT"
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
 	_banner.visible = true
@@ -208,9 +295,13 @@ func _end(won: bool) -> void:
 
 func _process(delta: float) -> void:
 	time += delta
-	_info.text = "Ember host %d   |   Rival warband %d   |   %s" % [
-		_units(0, true).size(), _units(1, true).size(),
-		"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
+	if camp.is_empty():
+		_info.text = "Ember host %d   |   Rival warband %d   |   %s" % [
+			_units(0, true).size(), _units(1, true).size(),
+			"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
+	else:
+		_info.text = "War camp Lv %d   |   Your march %d   |   Warband %d" % [int(camp["level"]),
+				_units(0, true).size(), _units(1, true).size()]
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")
 		_cast_btn.disabled = not hero.call("can_cast")
@@ -542,8 +633,11 @@ func _build_hud() -> void:
 	_add_button(bar, "Clear", _clear_selection)
 	_cast_btn = _add_button(bar, "Fire Burst", _cast)
 	_cast_btn.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
-	_add_button(bar, "Restart", func(): get_tree().reload_current_scene())
-	_add_button(bar, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+	if camp.is_empty():
+		_add_button(bar, "Restart", func(): get_tree().reload_current_scene())
+		_add_button(bar, "World map", func(): get_tree().change_scene_to_file(WORLD))
+	else:
+		_return_btn = _add_button(bar, "Retreat", _return_to_map)
 
 	_banner = Label.new()
 	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)

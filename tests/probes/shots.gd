@@ -5,13 +5,20 @@ var bf
 var f := 0
 var out := OS.get_environment("SHOT_DIR")
 var mode := OS.get_environment("SHOT_MODE")
+var _opened := false
+
+
 func _init() -> void:
-	change_scene_to_file("res://scenes/test/UnitShowcase.tscn" if mode == "showcase" else "res://scenes/game/Battlefield.tscn")
+	pass  # opened on the first frame: autoloads (Game) are registered after _init
 func _shot(n: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_png(out + "/" + n + ".png")
 	print("shot ", n, " ", img.get_size())
 func _physics_process(_d: float) -> bool:
+	if not _opened:
+		_opened = true
+		change_scene_to_file("res://scenes/test/UnitShowcase.tscn" if mode == "showcase" else "res://scenes/game/Battlefield.tscn")
+		return false
 	f += 1
 	if bf == null:
 		bf = current_scene

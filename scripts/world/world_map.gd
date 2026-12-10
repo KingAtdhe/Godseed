@@ -1,0 +1,858 @@
+extends Node3D
+## GODSEED world map (main scene). The island from WorldGen, the structures from MapProps, marches from Game.
+##
+## Phone:  tap your city = train troops       tap a field = send gatherers       tap a war camp = attack it
+##         tap a march = its details / recall  drag = pan                         pinch = zoom
+## Mouse:  click = tap, wheel = zoom.  Keys: H = home, Esc = close the panel.
+## A march that reaches a war camp opens the battle; its survivors walk home with the loot.
+
+const BATTLE := "res://scenes/game/Battlefield.tscn"
+const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
+const TAP_PX := 18.0
+const TAP_TIME := 0.45
+const RES_NAME := {"food": "Grain field", "wood": "Timber forest", "stone": "Stone quarry", "ember": "Ember crystals"}
+
+var gen: WorldGen
+var cam: RTSCamera
+var site_nodes := {}            # site id -> Node3D
+var march_views := {}           # march id -> MarchView
+var selected_march := -1
+var _panel_site := ""
+
+var _touches := {}
+var _tap_ok := false
+var _tap_start := Vector2.ZERO
+var _tap_time := 0.0
+var _pinch_d := 0.0
+
+var _res_labels := {}
+var _army_label: Label
+var _march_box: VBoxContainer
+var _panel: PanelContainer
+var _panel_box: VBoxContainer
+var _toast: Label
+var _blockers: Array[Control] = []
+var _send_counts := {}
+var _send_hero := false
+var _leaving := false
+
+
+func _ready() -> void:
+	var t0 := Time.get_ticks_msec()
+	gen = WorldGen.new()
+	var t1 := Time.get_ticks_msec()
+	_build_world()
+	var t2 := Time.get_ticks_msec()
+	_build_sites()
+	var t3 := Time.get_ticks_msec()
+	_build_nature()
+	var t4 := Time.get_ticks_msec()
+	_build_hud()
+	print("world map: generate %d ms, terrain+water %d ms, sites %d ms, nature %d ms, hud %d ms" % [
+			t1 - t0, t2 - t1, t3 - t2, t4 - t3, Time.get_ticks_msec() - t4])
+	Game.changed.connect(_on_game_changed)
+	Game.battle_ready.connect(_on_battle_ready)
+	Game.march_home.connect(_on_march_home)
+	cam.look_at_point(Vector3(28, 0, 58))
+	_refresh_hud()
+	# a march reached its camp while another scene was open
+	for m in Game.marches:
+		if m["phase"] == "battle":
+			_on_battle_ready(m)
+			break
+
+
+# ------------------------------------------------------------------------------------------------------ world
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.5, 0.68, 0.82)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.62, 0.66, 0.72)
+	e.ambient_light_energy = 0.6
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	e.glow_intensity = 0.45
+	e.glow_hdr_threshold = 1.2
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.62, 0.74, 0.86)
+	e.fog_density = 0.0007
+	env.environment = e
+	add_child(env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, 35, 0)
+	sun.light_energy = 1.25
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 140.0
+	add_child(sun)
+
+	var terrain := MeshInstance3D.new()
+	terrain.mesh = gen.build_mesh()
+	var tm := ShaderMaterial.new()
+	tm.shader = load("res://shaders/terrain.gdshader")
+	terrain.material_override = tm
+	add_child(terrain)
+
+	var sea := MeshInstance3D.new()
+	var sp := PlaneMesh.new()
+	sp.size = Vector2(900, 700)
+	sp.subdivide_width = 1
+	sp.subdivide_depth = 1
+	sea.mesh = sp
+	var wm := ShaderMaterial.new()
+	wm.shader = load("res://shaders/water.gdshader")
+	sea.material_override = wm
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sea)
+
+	var marsh := MeshInstance3D.new()
+	var mp := PlaneMesh.new()
+	mp.size = Vector2(110, 90)
+	marsh.mesh = mp
+	var mm := ShaderMaterial.new()
+	mm.shader = wm.shader
+	mm.set_shader_parameter("deep_color", Color(0.2, 0.36, 0.32, 0.78))
+	mm.set_shader_parameter("crest_color", Color(0.55, 0.7, 0.6, 1.0))
+	mm.set_shader_parameter("wave_scale", 0.15)
+	mm.set_shader_parameter("speed", 0.12)
+	marsh.material_override = mm
+	marsh.position = Vector3(-110, WorldGen.MARSH_Y, 55)
+	marsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(marsh)
+
+	var lava := MeshInstance3D.new()
+	var lp := CylinderMesh.new()
+	lp.top_radius = WorldGen.CORE_R + 3.0
+	lp.bottom_radius = WorldGen.CORE_R + 3.0
+	lp.height = 0.02
+	lp.radial_segments = 48
+	lava.mesh = lp
+	var lm := ShaderMaterial.new()
+	lm.shader = load("res://shaders/lava.gdshader")
+	lava.material_override = lm
+	lava.position = Vector3(WorldGen.CORE.x, WorldGen.LAVA_Y, WorldGen.CORE.y)
+	lava.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lava)
+	var heat := OmniLight3D.new()  # warm light over the Ember lands
+	heat.light_color = Color(1.0, 0.42, 0.12)
+	heat.light_energy = 1.0
+	heat.omni_range = 55.0
+	heat.position = Vector3(WorldGen.CORE.x, 18.0, WorldGen.CORE.y)
+	add_child(heat)
+
+	add_child(MapProps.clouds(22, 5))
+
+	cam = RTSCamera.new()
+	cam.pitch_deg = 50.0
+	cam.min_distance = 14.0
+	cam.max_distance = 170.0
+	cam.distance = 70.0
+	cam.bounds = Rect2(-130, -88, 260, 176)
+	add_child(cam)
+	cam.far = 700.0
+
+
+func _build_sites() -> void:
+	for s in WorldGen.SITES:
+		var p: Vector2 = s["pos"]
+		var y := gen.height_at(p.x, p.y)
+		var n: Node3D
+		var sd := hash(s["id"])
+		match s["kind"]:
+			"city":
+				n = MapProps.city(s["team"], sd)
+			"camp":
+				n = MapProps.camp(s["level"], sd)
+			"field":
+				n = MapProps.field(s["res"], sd)
+				Game.init_site(s["id"], s["size"])
+			"temple":
+				n = MapProps.temple(gen.height_at(p.x, p.y + WorldGen.PLATEAU_R + 6.0), WorldGen.PLATEAU_H,
+						WorldGen.PLATEAU_R)
+				y = WorldGen.PLATEAU_H
+			"ruin":
+				n = MapProps.ruin(sd)
+		n.position = Vector3(p.x, y, p.y)
+		add_child(n)
+		site_nodes[s["id"]] = n
+
+
+func _build_nature() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var xf: Array[Transform3D] = []
+	var cols := PackedColorArray()
+	var spires: Array[Transform3D] = []
+	for i in 2600:
+		var x := rng.randf_range(-138, 138)
+		var z := rng.randf_range(-92, 92)
+		var h := gen.height_at(x, z)
+		if h < 0.6 or gen.road_at(x, z) < 4.0 or _near_site(Vector2(x, z), 4.0):
+			continue
+		var core := gen.core_mask(x, z)
+		if core > 0.6:
+			if rng.randf() < 0.25 and h > WorldGen.LAVA_Y + 0.4:
+				var s := rng.randf_range(0.5, 1.4)
+				spires.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.6), s)), Vector3(x, h - 0.3, z)))
+			continue
+		var marsh := gen.marsh_mask(x, z)
+		if marsh > 0.5 and h < WorldGen.MARSH_Y + 0.1:
+			continue
+		# clumps: forests where the noise says so, sparse elsewhere; none on bare peaks
+		var dens := 0.35 + 0.65 * (gen._n_hill.get_noise_2d(x * 2.5, z * 2.5) * 0.5 + 0.5)
+		if h > 8.0 or rng.randf() > dens * 0.55:
+			continue
+		var s := rng.randf_range(0.8, 1.5)
+		xf.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.1, z)))
+		var green := Color(0.15, 0.34, 0.15).lerp(Color(0.24, 0.42, 0.18), rng.randf())
+		if gen.snow_mask(x, z) > 0.4:
+			green = green.lerp(Color(0.85, 0.9, 0.92), 0.55)
+		elif marsh > 0.3:
+			green = Color(0.2, 0.28, 0.18)
+		cols.append(green)
+	add_child(MapProps.forest(xf, cols))
+	add_child(MapProps.spires(spires))
+
+
+func _near_site(p: Vector2, pad: float) -> bool:
+	for s in WorldGen.SITES:
+		if p.distance_to(s["pos"]) < float(s["r"]) + pad:
+			return true
+	return false
+
+
+## Point above a site for its label.
+func site_top(s: Dictionary) -> Vector3:
+	var p: Vector2 = s["pos"]
+	var h := {"city": 7.5, "camp": 5.0, "field": 4.0, "temple": 18.0, "ruin": 6.0}
+	var y := WorldGen.PLATEAU_H if s["kind"] == "temple" else gen.height_at(p.x, p.y)
+	return Vector3(p.x, y + h[s["kind"]], p.y)
+
+
+# ------------------------------------------------------------------------------------------------------ loop
+
+func _process(_delta: float) -> void:
+	# march views follow Game.marches
+	for m in Game.marches:
+		if not march_views.has(m["id"]):
+			var v := MarchView.new()
+			add_child(v)
+			v.setup(m, gen)
+			march_views[m["id"]] = v
+	for id in march_views.keys():
+		if Game.march_by_id(id).is_empty():
+			if is_instance_valid(march_views[id]):
+				march_views[id].queue_free()
+			march_views.erase(id)
+			if selected_march == id:
+				_close_panel()
+	# cleared camps and empty fields fade out until they come back
+	for s in WorldGen.SITES:
+		if s["kind"] in ["camp", "field"]:
+			site_nodes[s["id"]].visible = Game.site_state(s["id"])["alive"]
+	_update_march_list()
+	if _panel.visible and _panel_site == "home":
+		_update_training_line()
+
+
+func _on_game_changed() -> void:
+	_refresh_hud()
+	if _panel.visible and _panel_site == "home":
+		_open_site(WorldGen.site("home"))  # army and affordability changed
+
+
+func _on_battle_ready(m: Dictionary) -> void:
+	if _leaving or not Game.pending_battle.is_empty():
+		return
+	_leaving = true
+	var s := WorldGen.site(m["target"])
+	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
+	_show_toast("Your army reached the war camp. To battle!")
+	get_tree().create_timer(1.2).timeout.connect(func():
+		Game.start_battle(m)
+		get_tree().change_scene_to_file(BATTLE))
+
+
+func _on_march_home(m: Dictionary) -> void:
+	var loot: Dictionary = m["loot"]
+	var parts := PackedStringArray()
+	for r in Game.RES:
+		if int(loot.get(r, 0)) > 0:
+			parts.append("+%d %s" % [loot[r], r])
+	_show_toast("March home. " + ("  ".join(parts) if not parts.is_empty() else "Nothing gained."))
+
+
+# ------------------------------------------------------------------------------------------------------ input
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam.zoom_by(0.88)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam.zoom_by(1.12)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_H:
+			cam.look_at_point(Vector3(28, 0, 62))
+		elif event.keycode == KEY_ESCAPE:
+			_close_panel()
+
+
+func _on_touch(e: InputEventScreenTouch) -> void:
+	if e.pressed:
+		if _over_ui(e.position):
+			return
+		_touches[e.index] = e.position
+		if _touches.size() == 1:
+			_tap_ok = true
+			_tap_start = e.position
+			_tap_time = Time.get_ticks_msec() / 1000.0
+		else:
+			_tap_ok = false
+			_pinch_d = _pinch_distance()
+	else:
+		if not _touches.has(e.index):
+			return
+		var single := _touches.size() == 1
+		_touches.erase(e.index)
+		var quick := Time.get_ticks_msec() / 1000.0 - _tap_time < TAP_TIME
+		if single and _tap_ok and quick and not e.canceled and e.position.distance_to(_tap_start) < TAP_PX:
+			_tap(e.position)
+		_pinch_d = _pinch_distance() if _touches.size() >= 2 else 0.0
+
+
+func _on_drag(e: InputEventScreenDrag) -> void:
+	if not _touches.has(e.index):
+		return
+	var prev: Vector2 = _touches[e.index]
+	_touches[e.index] = e.position
+	if _touches.size() == 1:
+		if _tap_ok:
+			if e.position.distance_to(_tap_start) < TAP_PX:
+				return
+			_tap_ok = false
+			prev = _tap_start
+		cam.pan_screen(prev, e.position)
+	else:
+		var d := _pinch_distance()
+		if _pinch_d > 0.0 and d > 0.0:
+			cam.zoom_by(_pinch_d / d)
+		_pinch_d = d
+
+
+func _pinch_distance() -> float:
+	var pts: Array = _touches.values()
+	if pts.size() < 2:
+		return 0.0
+	return (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+
+
+func _over_ui(p: Vector2) -> bool:
+	for c in _blockers:
+		if c.is_visible_in_tree() and c.get_global_rect().has_point(p):
+			return true
+	return false
+
+
+func _tap(p: Vector2) -> void:
+	# marches first (they sit on top of everything)
+	for id in march_views:
+		var v: MarchView = march_views[id]
+		if is_instance_valid(v) and not cam.is_position_behind(v.anchor()) \
+				and cam.unproject_position(v.anchor()).distance_to(p) < 40.0:
+			_open_march(id)
+			return
+	var best := {}
+	var best_d := INF
+	for s in WorldGen.SITES:
+		var sp: Vector2 = s["pos"]
+		var c3 := Vector3(sp.x, gen.height_at(sp.x, sp.y) + 1.5, sp.y)
+		if cam.is_position_behind(c3):
+			continue
+		var c2 := cam.unproject_position(c3)
+		var r_px := c2.distance_to(cam.unproject_position(c3 + cam.global_transform.basis.x * float(s["r"])))
+		var d := c2.distance_to(p)
+		if d < maxf(r_px, 44.0) and d < best_d:
+			best_d = d
+			best = s
+	if best.is_empty():
+		_close_panel()
+	else:
+		_open_site(best)
+
+
+# ------------------------------------------------------------------------------------------------------ panels
+
+func _open_site(s: Dictionary) -> void:
+	_clear_panel()
+	_panel_site = s["id"]
+	selected_march = -1
+	var st := Game.site_state(s["id"])
+	match s["kind"]:
+		"city":
+			if s["team"] == 0:
+				_city_panel()
+			else:
+				_title(s["name"])
+				_text("A rival lord's city. Attacking other cities arrives with multiplayer.")
+		"temple":
+			_title(s["name"])
+			_text("The heart of the Ember lands. In a season, alliances fight to hold it. (Season play comes later.)")
+		"ruin":
+			_title(s["name"])
+			_text("Old stones. Nothing stirs here yet.")
+		"camp":
+			_title("War camp  Lv %d" % s["level"])
+			if not st["alive"]:
+				_text("Cleared. Its warband regroups in %s." % WorldOverlay._clock(st["respawn"]))
+			else:
+				_text("Garrison: %s\nLoot: %s" % [_units_text(Game.CAMP_GARRISON[s["level"]]),
+						_loot_text(Game.CAMP_LOOT[s["level"]])])
+				_send_rows("attack", s)
+		"field":
+			_title(RES_NAME[s["res"]])
+			if not st["alive"]:
+				_text("Depleted. It grows back in %s." % WorldOverlay._clock(st["respawn"]))
+			else:
+				_text("%d %s left." % [st["amount"], s["res"]])
+				_send_rows("gather", s)
+	_panel.visible = true
+
+
+func _open_march(id: int) -> void:
+	var m := Game.march_by_id(id)
+	if m.is_empty():
+		return
+	_clear_panel()
+	_panel_site = ""
+	selected_march = id
+	var s := WorldGen.site(m["target"])
+	var where: String = RES_NAME.get(s.get("res", ""), "War camp") if s["kind"] != "camp" else "War camp Lv %d" % s["level"]
+	var what := {"out": "Marching to", "work": "Gathering at", "back": "Returning from", "battle": "Fighting at"}
+	_title("%s %s" % [what.get(m["phase"], ""), where])
+	var who := _units_text(m["units"])
+	if m["hero"]:
+		who = "Flameborn, " + who
+	_text(who)
+	if not m["loot"].is_empty():
+		_text("Carrying: " + _loot_text(m["loot"]))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	_panel_box.add_child(row)
+	if m["phase"] in ["out", "work"]:
+		_button(row, "Recall", func():
+			Game.recall(m)
+			_close_panel())
+	_button(row, "Follow", func(): cam.look_at_point(Vector3(Game.march_pos(m).x, 0, Game.march_pos(m).y)))
+	_button(row, "Close", _close_panel)
+	_panel.visible = true
+
+
+func _city_panel() -> void:
+	_title("Your city")
+	_text("Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
+			("\nFlameborn is home." if Game.hero_home else "\nFlameborn is away."))
+	var tl := Label.new()
+	tl.name = "TrainLine"
+	tl.add_theme_font_size_override("font_size", 24)
+	tl.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75))
+	_panel_box.add_child(tl)
+	_update_training_line()
+	for t in Game.TROOPS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = "%s   %s" % [Game.TROOP_NAME[t], _cost_text(Game.COST[t])]
+		l.custom_minimum_size = Vector2(560, 0)
+		l.add_theme_font_size_override("font_size", 24)
+		row.add_child(l)
+		for n in [1, 5]:
+			var b := _button(row, "Train %d" % n, func():
+				if Game.train(t, n) == 0:
+					_show_toast("Not enough resources."))
+			b.custom_minimum_size = Vector2(150, 64)
+			b.disabled = not Game.can_afford(Game.COST[t], n)
+	var close := HBoxContainer.new()
+	_panel_box.add_child(close)
+	_button(close, "Close", _close_panel)
+
+
+func _update_training_line() -> void:
+	var tl := _panel_box.get_node_or_null("TrainLine") as Label
+	if tl == null:
+		return
+	if Game.training.is_empty():
+		tl.text = "Training: idle"
+	else:
+		var q: Dictionary = Game.training[0]
+		tl.text = "Training: %s (%ds)%s" % [Game.TROOP_NAME[q["type"]], ceili(q["left"]),
+				"  +%d queued" % (Game.training.size() - 1) if Game.training.size() > 1 else ""]
+
+
+## Troop pickers + Send for a field (gather) or a camp (attack).
+func _send_rows(kind: String, s: Dictionary) -> void:
+	_send_counts.clear()
+	_send_hero = kind == "attack" and Game.hero_home
+	var need := int(Game.site_state(s["id"])["amount"])
+	var cap := 0
+	var budget := ceili(Game.army_size() * 0.5)  # gatherers: at most half the troops at home, the rest stay ready
+	for t in Game.TROOPS:
+		var have: int = Game.army[t]
+		var n := 0
+		if kind == "attack":
+			n = have
+		elif cap < need and budget > 0 and t != "Ram":
+			n = mini(mini(have, budget), ceili(float(need - cap) / Game.CARRY[t]))
+			cap += n * Game.CARRY[t]
+			budget -= n
+		_send_counts[t] = n
+	var info := Label.new()
+	info.add_theme_font_size_override("font_size", 24)
+	info.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	var refresh := func():
+		var total := 0
+		var c := 0
+		for t in Game.TROOPS:
+			total += int(_send_counts[t])
+			c += int(_send_counts[t]) * Game.CARRY[t]
+		if kind == "gather":
+			info.text = "Sending %d   carries %d of %d" % [total, mini(c, need), need]
+		else:
+			info.text = "Sending %d troops%s" % [total, " + Flameborn" if _send_hero else ""]
+	for t in Game.TROOPS:
+		if Game.army[t] == 0:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = Game.TROOP_NAME[t]
+		l.custom_minimum_size = Vector2(240, 0)
+		l.add_theme_font_size_override("font_size", 26)
+		row.add_child(l)
+		var count := Label.new()
+		count.custom_minimum_size = Vector2(110, 0)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.add_theme_font_size_override("font_size", 26)
+		count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
+		var minus := _button(row, "-", func():
+			_send_counts[t] = maxi(0, int(_send_counts[t]) - 1)
+			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
+			refresh.call())
+		minus.custom_minimum_size = Vector2(80, 60)
+		row.add_child(count)
+		var plus := _button(row, "+", func():
+			_send_counts[t] = mini(Game.army[t], int(_send_counts[t]) + 1)
+			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
+			refresh.call())
+		plus.custom_minimum_size = Vector2(80, 60)
+	if kind == "attack" and Game.hero_home:
+		var hrow := HBoxContainer.new()
+		_panel_box.add_child(hrow)
+		var hb := CheckButton.new()
+		hb.text = "Flameborn leads the attack"
+		hb.button_pressed = _send_hero
+		hb.add_theme_font_size_override("font_size", 26)
+		hb.focus_mode = Control.FOCUS_NONE
+		hb.toggled.connect(func(on: bool):
+			_send_hero = on
+			refresh.call())
+		hrow.add_child(hb)
+	_panel_box.add_child(info)
+	refresh.call()
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 16)
+	_panel_box.add_child(row2)
+	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
+		_text("No troops at home. Train some in your city.")
+	_button(row2, "Attack" if kind == "attack" else "Gather", func(): _send(kind, s))
+	_button(row2, "Cancel", _close_panel)
+
+
+func _send(kind: String, s: Dictionary) -> void:
+	if Game.marches.size() >= Game.MAX_MARCHES:
+		_show_toast("All %d march slots are busy." % Game.MAX_MARCHES)
+		return
+	var units := {}
+	for t in Game.TROOPS:
+		if int(_send_counts.get(t, 0)) > 0:
+			units[t] = int(_send_counts[t])
+	var path := _route_from_home(s["pos"])
+	if path.size() < 2:
+		_show_toast("No way through to there.")
+		return
+	var info := {"level": s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"])}
+	var m := Game.send_march(kind, s["id"], units, kind == "attack" and _send_hero, path, info)
+	if m.is_empty():
+		_show_toast("Choose some troops first.")
+		return
+	_close_panel()
+	_show_toast("March sent.")
+
+
+## Leaves the city by its north or south gate (whichever faces the way), never through the wall.
+func _route_from_home(to: Vector2) -> PackedVector2Array:
+	var home: Vector2 = WorldGen.site("home")["pos"]
+	var gate := home + Vector2(0, -11.5 if to.y < home.y + 5.0 else 11.5)
+	var path := gen.find_path(gate, to)
+	if path.size() < 2:
+		return path
+	var full := PackedVector2Array([home, home.lerp(gate, 0.5)])
+	full.append_array(path)
+	return full
+
+
+func _close_panel() -> void:
+	_panel.visible = false
+	_panel_site = ""
+	selected_march = -1
+
+
+func _clear_panel() -> void:
+	for c in _panel_box.get_children():
+		c.queue_free()
+		_panel_box.remove_child(c)
+
+
+func _title(t: String) -> void:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", 34)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
+	_panel_box.add_child(l)
+
+
+func _text(t: String) -> void:
+	var l := Label.new()
+	l.text = t
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(900, 0)
+	l.add_theme_font_size_override("font_size", 25)
+	_panel_box.add_child(l)
+
+
+func _button(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(200, 70)
+	b.add_theme_font_size_override("font_size", 28)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+static func _units_text(u: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for t in Game.TROOPS:
+		if int(u.get(t, 0)) > 0:
+			parts.append("%d %s" % [u[t], Game.TROOP_NAME[t]])
+	return ", ".join(parts) if not parts.is_empty() else "no troops"
+
+
+static func _loot_text(l: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for r in Game.RES:
+		if int(l.get(r, 0)) > 0:
+			parts.append("%d %s" % [l[r], r])
+	return ", ".join(parts)
+
+
+static func _cost_text(c: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for r in Game.RES:
+		if int(c.get(r, 0)) > 0:
+			parts.append("%d %s" % [c[r], r])
+	return ", ".join(parts) + "   %ds" % int(c["time"])
+
+
+# ------------------------------------------------------------------------------------------------------ HUD
+
+func _build_hud() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	var ov := WorldOverlay.new()
+	ov.world = self
+	ov.cam = cam
+	ui.add_child(ov)
+
+	# top bar: resources and army
+	var top := PanelContainer.new()
+	top.anchor_right = 1.0
+	top.offset_bottom = 64
+	top.add_theme_stylebox_override("panel", _style(Color(0.08, 0.07, 0.07, 0.78)))
+	ui.add_child(top)
+	_blockers.append(top)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 34)
+	top.add_child(hb)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(8, 0)
+	hb.add_child(pad)
+	for r in Game.RES:
+		var box := HBoxContainer.new()
+		box.add_theme_constant_override("separation", 8)
+		hb.add_child(box)
+		var sw := ColorRect.new()
+		sw.color = Game.RES_COL[r]
+		sw.custom_minimum_size = Vector2(22, 22)
+		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.add_child(sw)
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 28)
+		box.add_child(l)
+		_res_labels[r] = l
+	_army_label = Label.new()
+	_army_label.add_theme_font_size_override("font_size", 26)
+	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+	hb.add_child(_army_label)
+
+	# right column: navigation
+	var nav := VBoxContainer.new()
+	nav.anchor_left = 1.0
+	nav.anchor_right = 1.0
+	nav.offset_left = -236
+	nav.offset_right = -16
+	nav.offset_top = 80
+	nav.add_theme_constant_override("separation", 12)
+	ui.add_child(nav)
+	_blockers.append(nav)
+	_nav_button(nav, "My city", func(): cam.look_at_point(Vector3(28, 0, 62)))
+	_nav_button(nav, "Sanctum", func(): cam.look_at_point(Vector3(0, 0, -2)))
+	_nav_button(nav, "Battle test", func(): get_tree().change_scene_to_file(BATTLE))
+	_nav_button(nav, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+
+	# left column: marches
+	_march_box = VBoxContainer.new()
+	_march_box.position = Vector2(16, 80)
+	_march_box.add_theme_constant_override("separation", 8)
+	ui.add_child(_march_box)
+	_blockers.append(_march_box)
+
+	# bottom panel
+	_panel = PanelContainer.new()
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_top = -20
+	_panel.offset_bottom = -20
+	_panel.add_theme_stylebox_override("panel", _style(Color(0.1, 0.09, 0.09, 0.9), 18))
+	_panel.visible = false
+	ui.add_child(_panel)
+	_blockers.append(_panel)
+	_panel_box = VBoxContainer.new()
+	_panel_box.add_theme_constant_override("separation", 10)
+	_panel.add_child(_panel_box)
+
+	_toast = Label.new()
+	_toast.anchor_left = 0.5
+	_toast.anchor_right = 0.5
+	_toast.offset_top = 84
+	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_font_size_override("font_size", 30)
+	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
+	_toast.add_theme_constant_override("outline_size", 8)
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(_toast)
+
+
+func _nav_button(parent: Control, text: String, cb: Callable) -> void:
+	var b := _button(parent, text, cb)
+	b.custom_minimum_size = Vector2(220, 64)
+	b.add_theme_font_size_override("font_size", 25)
+
+
+static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(10)
+	s.content_margin_left = pad + 6
+	s.content_margin_right = pad + 6
+	s.content_margin_top = pad
+	s.content_margin_bottom = pad
+	return s
+
+
+func _refresh_hud() -> void:
+	for r in Game.RES:
+		_res_labels[r].text = "%s %d" % [r.capitalize(), Game.resources[r]]
+	var hero := "Flameborn: home"
+	if not Game.hero_home:
+		hero = "Flameborn: recovering %s" % WorldOverlay._clock(Game.hero_recover) if Game.hero_recover > 0.0 \
+				else "Flameborn: marching"
+	_army_label.text = "Troops home %d   |   %s   |   Marches %d/%d" % [Game.army_size(), hero, Game.marches.size(),
+			Game.MAX_MARCHES]
+	if _panel.visible and _panel_site == "home":
+		_update_training_line()
+
+
+var _march_list_t := 0.0
+var _march_buttons: Array[Button] = []
+var _march_ids: Array[int] = []
+
+
+func _update_march_list() -> void:
+	_march_list_t -= get_process_delta_time()
+	if _march_list_t > 0.0:
+		return
+	_march_list_t = 0.25
+	var ids: Array[int] = []
+	for m in Game.marches:
+		ids.append(int(m["id"]))
+	if ids != _march_ids:  # rebuild only when marches come or go (never under a finger mid-tap)
+		for c in _march_box.get_children():
+			c.queue_free()
+		_march_buttons.clear()
+		_march_ids = ids
+		for id in ids:
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(330, 56)
+			b.add_theme_font_size_override("font_size", 22)
+			b.focus_mode = Control.FOCUS_NONE
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.pressed.connect(func():
+				var mm := Game.march_by_id(id)
+				if not mm.is_empty():
+					var p := Game.march_pos(mm)
+					cam.look_at_point(Vector3(p.x, 0, p.y))
+					_open_march(id))
+			_march_box.add_child(b)
+			_march_buttons.append(b)
+	for i in Game.marches.size():
+		var m: Dictionary = Game.marches[i]
+		var s := WorldGen.site(m["target"])
+		var icon := "Attack" if m["kind"] == "attack" else "Gather"
+		var left := 0.0
+		match m["phase"]:
+			"out":
+				left = (m["length"] - m["dist"]) / Game.MARCH_SPEED
+			"work":
+				left = m["work"]
+			"back":
+				left = m["dist"] / Game.MARCH_SPEED
+		var what := {"out": "going", "work": "gathering", "back": "returning", "battle": "fighting"}
+		var label := "%s %s  %s %s" % [icon, (s.get("res", "camp") as String).capitalize(), what[m["phase"]],
+				WorldOverlay._clock(left) if m["phase"] != "battle" else ""]
+		if i < _march_buttons.size():
+			_march_buttons[i].text = label
+	_refresh_hud()
+
+
+func _show_toast(t: String) -> void:
+	_toast.text = t
+	_toast.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(2.5)
+	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)

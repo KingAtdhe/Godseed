@@ -1,8 +1,9 @@
 # GODSEED in Godot 4.3
 
 Open the repository root in Godot 4.3+ (Project Manager → Import → `project.godot`). Press F5 to run the
-**Battle sandbox** (`res://scenes/game/Battlefield.tscn`, the main scene). Its **Showcase** button (or Tab) opens the
-**Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`), and the showcase's **Battle** button goes back.
+**World map** (`res://scenes/world/WorldMap.tscn`, the main scene). From there, its **Battle test** button opens the
+**Battle sandbox** (`res://scenes/game/Battlefield.tscn`, whose **World map** button goes back) and **Showcase** opens
+the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 
 ## Layout
 | Path | What |
@@ -18,7 +19,15 @@ Open the repository root in Godot 4.3+ (Project Manager → Import → `project.
 | `scripts/game/battlefield.gd` | battle sandbox: armies, touch input, selection, orders, HUD, enemy AI, win/lose |
 | `scripts/game/rts_camera.gd` | `RTSCamera`: drag-to-pan (ground stays under the finger), pinch/wheel zoom, bounds |
 | `scripts/game/hp_overlay.gd` | `HPOverlay`: 2D health bars over every unit |
+| `scripts/game/game_state.gd` | autoload `Game`: resources, army at home, training, marches, camps/fields, battle hand-off |
+| `scripts/world/world_gen.gd` | `WorldGen`: the island (terrain mesh, regions, lava channels, roads, walk grid, sites) |
+| `scripts/world/map_props.gd` | `MapProps`: stand-in cities, camps, fields, Sanctum, ruins, forests, clouds (merged meshes) |
+| `scripts/world/world_map.gd` | world map scene: input, panels (train / gather / attack / march), HUD |
+| `scripts/world/march_view.gd` | `MarchView`: a march's squad, banner and dashed route |
+| `scripts/world/world_overlay.gd` | `WorldOverlay`: site labels, camp levels, field amounts, march markers |
+| `shaders/*.gdshader` | terrain (sRGB vertex colours + lava glow), water (sea, marsh), lava |
 | `scripts/test/unit_showcase.gd` | test bench (controls below) |
+| `tests/probes/*.gd` | headless gameplay probes and screenshot scripts (see Verification) |
 
 Excluded from import (`.gdignore`): `tools/`, `docs/`, and every `art/*/blend`, `renders`, `source` and `textures`
 folder. The textures are embedded in the GLBs. Blender and FBX import are off in the project settings.
@@ -47,6 +56,34 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 | Flameborn | Idle, Walk, Draw, CombatIdle, Attack, Sheathe, Cast, Death | 0.93 m/s |
 
 Flameborn flow: Idle/Walk (sword on back) → Draw → CombatIdle ↔ Attack → Sheathe → Idle. Death can play from any state.
+
+## World map
+Built from the reference `docs/reference/world_map_ref_v1.png`.
+- **Layout:** an island in the sea, generated the same way on every run.
+  - The Ember lands in the middle: black basalt, glowing lava channels, a ring of mountains with four winding passes.
+  - The Ember Sanctum on its plateau at the centre, with the giant Ember Seed.
+  - A snowy highland in the north-west, a marsh in the south-west, green land around, a ring road.
+- **Sites:** your city (blue banners) and four rival lords (red), seven war camps (Lv 1–4), twelve resource fields
+  (grain, timber, stone, ember crystals) and two ruins.
+
+| Phone | Does |
+|---|---|
+| tap your city | army at home, training (Train 1 / Train 5, costs and time per troop) |
+| tap a field | pick gatherers (+/-), Gather: the march walks there, works, carries the load home |
+| tap a war camp | its garrison and loot; pick troops, Flameborn leads (toggle), Attack |
+| tap a march (or its row on the left) | what it is doing; Recall, Follow |
+| drag / pinch | pan / zoom |
+
+- **Marches:**
+  - Up to 3 at once.
+  - They leave by the city gate and follow the roads, finding a path around mountains, lava and water.
+  - A gather march defaults to at most half the troops at home.
+- **Camp battles:** a march that reaches a war camp opens a battle against the camp's warband, with the camp behind them and ground that matches the region.
+  - **Return to map** (or **Retreat**) sends the survivors home.
+  - A win clears the camp (it regroups after 150 s) and the march carries the loot home.
+  - If Flameborn falls, he recovers for 60 s.
+- **Fields:** each holds a set amount, and a depleted field grows back after 120 s.
+- **Stand-in art:** the buildings, tents, crystals and trees are built from simple shapes in `MapProps`. Each builder returns one node, so Tripo models can replace them one at a time.
 
 ## Battle sandbox
 Ember host (blue rings, south) against a rival warband (red rings, north). Each side guards an Ember Seed on its
@@ -115,4 +152,11 @@ Claude checked the project with the official Godot 4.3 Linux build (SHA-512 matc
   - The Ember Seed sat inside its altar (`model_offset`).
   - Washed-out particle colours (`vertex_color_is_srgb`).
   - Units walked in place behind allies (local steering).
+- **`tests/probes/world_probe.gd`:** the world map loop.
+  - Every site is reachable.
+  - Tapping the city opens training.
+  - A gather march brings its load home.
+  - An attack march with Flameborn opens the camp battle, wins, returns and brings the loot home.
+  - The camp waits to respawn; the field shows what is left.
+- **`tests/probes/world_shots.gd`:** world map screenshots.
 - **Not checked:** a real phone (touch feel, frame rate). Software rendering says nothing about phone performance.

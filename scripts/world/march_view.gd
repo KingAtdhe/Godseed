@@ -1,0 +1,163 @@
+class_name MarchView
+extends Node3D
+## One march on the world map: a small squad of real unit models (the hero leads when he marches), a team banner
+## and the route drawn on the ground. Reads its state from the Game autoload every frame.
+
+const SCENES := {
+	"Flameborn": "res://scenes/units/Flameborn.tscn", "Militia": "res://scenes/units/Militia.tscn",
+	"Slinger": "res://scenes/units/Slinger.tscn", "Outrider": "res://scenes/units/Outrider.tscn",
+	"Ram": "res://scenes/units/Ram.tscn", "EmberSapling": "res://scenes/units/EmberSapling.tscn",
+}
+const SCALE := 1.35
+const MAX_SHOWN := 4
+
+var march_id := -1
+var gen: WorldGen
+var squad: Array[Unit] = []
+var _route: MeshInstance3D
+var _banner: Node3D
+var _phase := ""
+
+
+func setup(m: Dictionary, g: WorldGen) -> void:
+	march_id = m["id"]
+	gen = g
+	var kinds: Array[String] = []
+	if m["hero"]:
+		kinds.append("Flameborn")
+	for t in Game.TROOPS:  # strongest-looking first, then fill with the rest
+		if int(m["units"].get(t, 0)) > 0 and kinds.size() < MAX_SHOWN:
+			kinds.append(t)
+	var extra := 0
+	while kinds.size() < MAX_SHOWN and extra < 8:
+		extra += 1
+		for t in Game.TROOPS:
+			var have := 0
+			for k in kinds:
+				if k == t:
+					have += 1
+			if int(m["units"].get(t, 0)) > have and kinds.size() < MAX_SHOWN:
+				kinds.append(t)
+	for k in kinds:
+		var u := MapProps.scene(SCENES[k]).instantiate() as Unit
+		u.scale = Vector3.ONE * SCALE
+		add_child(u)
+		squad.append(u)
+	# banner carried over the squad
+	_banner = Node3D.new()
+	add_child(_banner)
+	var pole := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.05
+	c.bottom_radius = 0.05
+	c.height = 4.2
+	pole.mesh = c
+	pole.material_override = MapProps.mat(Color(0.3, 0.22, 0.15))
+	pole.position.y = 2.1
+	_banner.add_child(pole)
+	var flag := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.05, 1.2, 0.9)
+	flag.mesh = b
+	flag.material_override = MapProps.mat(MapProps.BLUE, 0.7)
+	flag.position = Vector3(0, 3.5, 0.48)
+	_banner.add_child(flag)
+	_build_route(m)
+
+
+func _build_route(m: Dictionary) -> void:
+	var p: PackedVector2Array = m["path"]
+	var col := Color(0.95, 0.35, 0.25, 0.75) if m["kind"] == "attack" else Color(0.45, 0.85, 1.0, 0.75)
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w := 0.35
+	# dashes: 1.6 m on, 1.0 m off
+	var acc := 0.0
+	for i in p.size() - 1:
+		var a := p[i]
+		var bb := p[i + 1]
+		var seg := a.distance_to(bb)
+		if seg < 0.001:
+			continue
+		var d := (bb - a) / seg
+		var n := d.orthogonal() * w
+		var s := 0.0
+		while s < seg:
+			var on := fmod(acc + s, 2.6) < 1.6
+			var e := minf(seg, s + 0.5)
+			if on:
+				var q0 := a + d * s
+				var q1 := a + d * e
+				var y0 := gen.height_at(q0.x, q0.y) + 0.12
+				var y1 := gen.height_at(q1.x, q1.y) + 0.12
+				var v := [Vector3(q0.x - n.x, y0, q0.y - n.y), Vector3(q0.x + n.x, y0, q0.y + n.y),
+						Vector3(q1.x - n.x, y1, q1.y - n.y), Vector3(q1.x + n.x, y1, q1.y + n.y)]
+				for vi in [0, 1, 2, 1, 3, 2]:
+					im.surface_set_color(col)
+					im.surface_add_vertex(v[vi])
+			s = e
+		acc += seg
+	im.surface_end()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_route = MeshInstance3D.new()
+	_route.mesh = im
+	_route.material_override = mat
+	_route.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the route is drawn in world space: keep it out of this node's transform
+	_route.top_level = true
+	add_child(_route)
+
+
+func _process(_delta: float) -> void:
+	var m := Game.march_by_id(march_id)
+	if m.is_empty():
+		queue_free()
+		return
+	var pos := Game.march_pos(m)
+	var dir := Game.march_dir(m)
+	var phase: String = m["phase"]
+	var moving := phase in ["out", "back"]
+	_route.visible = phase == "out"
+	var fwd3 := Vector3(dir.x, 0, dir.y)
+	var side := Vector3(-dir.y, 0, dir.x)
+	var yaw := atan2(-dir.x, -dir.y)
+	for i in squad.size():
+		var u := squad[i]
+		var off: Vector3
+		if phase == "work" or phase == "battle":
+			var a := TAU * i / maxf(1.0, squad.size()) + 0.6
+			off = Vector3(cos(a), 0, sin(a)) * 3.2
+		else:
+			# a short column: leader in front, the rest two abreast behind
+			var row := (i + 1) / 2
+			var col := 0.0 if i == 0 else (-1.0 if i % 2 == 1 else 1.0)
+			off = -fwd3 * row * 2.4 + side * col * 1.1
+		var p3 := Vector3(pos.x, 0, pos.y) + off
+		p3.y = gen.height_at(p3.x, p3.z)
+		u.global_position = p3
+		if moving:
+			u.rotation.y = yaw
+			u.loop("Walk" if u.has_state("Walk") else "Move")
+		elif phase == "work":
+			var to := Vector3(pos.x, 0, pos.y) - Vector3(p3.x, 0, p3.z)
+			u.rotation.y = atan2(-to.x, -to.z)
+			if not u.has_state("Attack"):
+				u.loop("Idle")
+			elif u.state != "Attack" or not u.anim.is_playing():
+				u.play("Attack")  # chopping, quarrying, harvesting
+		else:
+			u.loop("Idle")
+	if not squad.is_empty():
+		var lead := squad[0].global_position
+		_banner.global_position = lead - fwd3 * 1.0 + side * 0.9
+	_phase = phase
+
+
+## Screen anchor for the 2D marker.
+func anchor() -> Vector3:
+	return (squad[0].global_position if not squad.is_empty() else global_position) + Vector3.UP * 4.6

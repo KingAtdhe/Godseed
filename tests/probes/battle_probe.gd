@@ -15,8 +15,11 @@ var casts := 0
 var projectiles_seen := 0
 
 
+var _opened := false
+
+
 func _init() -> void:
-	change_scene_to_file("res://scenes/game/Battlefield.tscn")
+	pass  # opened on the first frame: autoloads (Game) are registered after _init
 
 
 ## Injected events are in window space; the headless window is tiny, so map viewport -> window.
@@ -58,6 +61,10 @@ func _screen(u: Node3D) -> Vector2:
 
 
 func _physics_process(_delta: float) -> bool:
+	if not _opened:
+		_opened = true
+		change_scene_to_file("res://scenes/game/Battlefield.tscn")
+		return false
 	frame += 1
 	if bf == null:
 		bf = current_scene

@@ -223,12 +223,14 @@ Tips for the generator:
 - **Flameborn-era scripts:** `fb3_mat.py` only. The other scripts from the Flameborn work were never committed.
 
 ## 6. Next steps
-1. **Done (10 Dec 2026):** battle sandbox in Godot. It has mobile camera, selection, orders, combat with clip-timed hits, sling stones, impact FX, Flameborn's Fire Burst, Sapling bud flames and a win/lose loop. See docs/GODOT.md. Like the rest of the Godot project, it has not been run in the editor yet. Saba's F5 run and the Output panel are the check.
+1. **Done (10 Dec 2026):** battle sandbox in Godot. It has mobile camera, selection, orders, combat with clip-timed hits, sling stones, impact FX, Flameborn's Fire Burst, Sapling bud flames and a win/lose loop. See docs/GODOT.md. Verified by Claude in Godot 4.3 (headless probes and Vulkan screenshots; see GODOT.md). Not yet tried on a phone.
 2. Phase 1 art is complete. New units: follow section 2 and the scripts above. Always run the seam/stretch QC and four-side close-ups before sending videos.
-3. **Next gameplay:**
+3. **Done (10 Dec 2026):** world map v1 (main scene). It has the island, the Sanctum, cities, camps, fields, marches (gather and attack), training, camp battles and loot. See docs/GODOT.md.
+4. **Next gameplay:**
    - unit production at the Ember Seed;
    - a resource node;
    - a minimap;
    - Fire Burst targeting (drag to aim);
    - balance pass on the stats table in GODOT.md.
-4. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+5. **World map art:** replace the MapProps stand-ins with Tripo models: city, war camp, the four fields and the Sanctum.
+6. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
