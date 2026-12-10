@@ -53,7 +53,7 @@ for f in files:
     if 'ORM' in arr:
         arr['ORM'][:, :, :3], left = fill(arr['ORM'][:, :, :3], ormm, isl); rep['orm_left'] = left
     if 'N' in arr:
-        nm_ = isl & (bcm | ormm | (arr['N'][:, :, 2] < 0.5)); rep['n_flat'] = int(nm_.sum())
+        nm_ = isl & (bcm | ormm | ((arr['N'][:, :, 2] < 0.5) if not os.environ.get('KEEP_N') else False)); rep['n_flat'] = int(nm_.sum())   # KEEP_N=1: deep sculpt detail, keep
         arr['N'][nm_, 0] = 0.5; arr['N'][nm_, 1] = 0.5; arr['N'][nm_, 2] = 1.0
     tdir = os.path.join(os.path.dirname(f), 'textures'); os.makedirs(tdir, exist_ok=True)
     for k, im in tex.items():

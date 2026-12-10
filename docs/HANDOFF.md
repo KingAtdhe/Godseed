@@ -39,24 +39,16 @@ The `main` branch is reserved for Saba's own Godot project (she is pushing it th
    - Claude's own scripted modelling fell far short of her concept, which is why meshes now come from her.
 
 ## 3. Status
-### Flameborn: DONE (model + rig + 5 animations)
-- `art/flameborn/Flameborn_anim.glb`: the game asset (13 MB).
-  - Body 23,599 tris + helm 4,200 + greatsword 2,200 = 29,999.
-  - 24 bones, including `weapon` (sword on its own bone).
-  - Empty `FX_FireCrown`, parented to the head bone on top of the helm, is where the fire-crown effect attaches.
-  - 5 clips at 30 fps: Idle (72 f, loop), Walk (32 f in-place loop, 0.5 m stride), Attack (66 f: draw from back → two-hand overhead chop → re-sheathe), Cast (48 f), Death (72 f, falls onto the back).
-- `art/flameborn/blend/flameborn_game_anim.blend`: rig + baked actions (textures in `../textures`).
-- `art/flameborn/textures/`: Flameborn body BC/ORM/N/E (2048); helm and greatsword BC/ORM/N/E.
-- `art/flameborn/source/`:
-  - Saba's original meshes: the body GLB, 1.4M tris, textured; helm and greatsword OBJs, untextured.
-  - The concept images.
-  - `helm_cam.json`: the fitted camera for the helm projection.
-- `art/flameborn/renders/`: checkpoint, turntable, helm/sword checks, animation previews.
-- **Known nits:**
-  - At the end of Death, an arm and armour dip about 6 cm into the floor.
-  - Hands are modelled as fists, so the Cast can't open the palm.
-  - The sword sits a few cm off the back (a chest strap could fix it).
-- **TODO:** the fire crown effect in Godot (GPUParticles3D + emissive flame material, attached to `FX_FireCrown`). This waits for Saba's Godot project on GitHub.
+### Flameborn: v2 (10 Dec 2026), redone by the pose/animation rules
+- **Game asset:** `art/flameborn/Flameborn_anim.glb`.
+  - **Meshes:** `SM_Flameborn` (23,599 tris), `SM_Flameborn_Helm` (4,200, rigid on the head), `SM_Flameborn_Greatsword` (2,200).
+  - **Nodes:** rig `ARM_Flameborn`, plus the `FX_FireCrown` empty on the head for the fire effect.
+- **Clips (8):** AN_Flameborn_Idle / Walk (0.93 m/s) / Draw / CombatIdle / Attack / Sheathe / Cast / Death.
+  - The sword rides on the back in Idle, Walk, Cast and Death, and is in both hands in CombatIdle and Attack.
+  - Draw and Sheathe switch between the two.
+- **Build:** `tools/blender/build_flameborn.py`, which writes `art/flameborn/blend/flameborn_anim.blend`. The v1 `flameborn_game_anim.blend` is kept only as the source of the skin weights.
+- **Docs:** stance blueprints, clip breakdown and QA numbers are in `docs/blueprints/flameborn.md`.
+- **Godot TODO:** the fire crown (GPUParticles3D and an emissive flame material on `FX_FireCrown`).
 
 ### Phase 1 troops and Ember assets: v2, redone by Saba's rules (8 Dec 2026, late)
 - **Rules followed:**

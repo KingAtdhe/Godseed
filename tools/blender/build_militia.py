@@ -143,7 +143,7 @@ lying = TA.grounded(rig, body, lying, BASE, 0.004)
 # from the kneel he sits back onto his heels (31), then rolls onto his back with the knees still bent (36) and the legs
 # slide out straight (44). (The old in-between averaged kneel + lying: legs straightened and he stood back up at f31.)
 fall_mid = TA.grounded(rig, body, dict(kneel, pelvis=(-28, 0, 0), spine_01=(-6, 0, 0), spine_02=(-4, 0, 4), head=(10, 0, 0),
-                                       L_thigh=(-95, 0, 0), L_calf=(125, 0, 0), R_thigh=(-75, 0, 0), R_calf=(130, 0, 0),
+                                       L_thigh=(-78, 0, 6), L_calf=(108, 0, 0), R_thigh=(-62, 0, -6), R_calf=(112, 0, 0),   # less extreme fold: no crotch tear
                                        L_upperarm=(0, -20, 0), R_upperarm=(0, 26, 0)), BASE, 0.0)
 lying_mid = TA.grounded(rig, body, dict(lying, pelvis=(-62, 0, 0), L_thigh=(-75, 0, 4), L_calf=(95, 0, 0), R_thigh=(-60, 0, -6),
                                         R_calf=(85, 0, 0), head=(-4, 0, 8)), BASE, 0.0)
@@ -177,7 +177,7 @@ for o in (body, spear, shield):
     o.data.name = o.name
 rig.animation_data.action = idle; sc.frame_set(0)
 # no frame may push the unit through the floor
-_fl = {a.name: TA.clamp_floor(rig, [body], a, 'pelvis') for a in list(bpy.data.actions)}
+_fl = {a.name: TA.clamp_floor(rig, [body, spear, shield], a, 'pelvis') for a in list(bpy.data.actions)}   # props too
 print('FLOORFIX', _fl)
 
 TA.apply_pose(rig, {})
