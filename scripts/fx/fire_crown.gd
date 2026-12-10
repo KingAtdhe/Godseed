@@ -1,0 +1,99 @@
+class_name FireCrown
+extends GPUParticles3D
+## Flameborn's crown of fire: additive, billboarded flame sprites rising from the top of the helm, plus a warm
+## flickering light. Attached by hero_flameborn.gd to the FX_FireCrown socket (follows the head bone).
+## Everything is built in code so there are no extra resource files to keep in sync.
+
+@export var flame_size: float = 0.24
+@export var light_energy: float = 1.6
+
+var _light: OmniLight3D
+var _t := 0.0
+
+
+func _ready() -> void:
+	amount = 56
+	lifetime = 0.75
+	local_coords = false  # flames trail behind when he moves
+	visibility_aabb = AABB(Vector3(-0.6, -0.3, -0.6), Vector3(1.2, 1.6, 1.2))
+
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.09
+	pm.direction = Vector3(0, 1, 0)
+	pm.spread = 14.0
+	pm.initial_velocity_min = 0.45
+	pm.initial_velocity_max = 0.9
+	pm.gravity = Vector3(0, 0.8, 0)  # hot air rises
+	pm.damping_min = 0.4
+	pm.damping_max = 0.8
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.0
+
+	var size_curve := Curve.new()
+	size_curve.add_point(Vector2(0.0, 0.55))
+	size_curve.add_point(Vector2(0.25, 1.0))
+	size_curve.add_point(Vector2(1.0, 0.0))
+	var size_tex := CurveTexture.new()
+	size_tex.curve = size_curve
+	pm.scale_curve = size_tex
+
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.92, 0.55, 1.0))  # white-yellow core
+	ramp.set_color(1, Color(0.7, 0.08, 0.0, 0.0))   # dark red, fading out
+	ramp.add_point(0.35, Color(1.0, 0.55, 0.08, 0.95))
+	ramp.add_point(0.7, Color(0.95, 0.25, 0.02, 0.6))
+	var ramp_tex := GradientTexture1D.new()
+	ramp_tex.gradient = ramp
+	pm.color_ramp = ramp_tex
+	process_material = pm
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _soft_dot()
+	mat.no_depth_test = false
+	var quad := QuadMesh.new()
+	quad.size = Vector2(flame_size, flame_size * 1.3)
+	quad.material = mat
+	draw_pass_1 = quad
+
+	_light = OmniLight3D.new()
+	_light.light_color = Color(1.0, 0.5, 0.15)
+	_light.light_energy = light_energy
+	_light.omni_range = 3.0
+	_light.position = Vector3(0, 0.25, 0)
+	add_child(_light)
+	emitting = true
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _light:
+		_light.light_energy = light_energy * (0.85 + 0.15 * sin(_t * 17.0) * sin(_t * 7.3))
+
+
+## Bigger, brighter flare (Cast). Call with 1.0 to return to normal.
+func flare(strength: float = 1.8) -> void:
+	speed_scale = strength
+	if _light:
+		light_energy = 1.6 * strength
+
+
+static func _soft_dot() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 64
+	t.height = 64
+	return t

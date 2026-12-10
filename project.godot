@@ -1,0 +1,29 @@
+; Engine configuration file.
+; GODSEED - Godot 4.3 project. Art lives in res://art (game GLBs), units in res://scenes/units.
+
+config_version=5
+
+[application]
+
+config/name="GODSEED"
+config/description="GODSEED - mobile RTS. Unit showcase: res://scenes/test/UnitShowcase.tscn"
+run/main_scene="res://scenes/test/UnitShowcase.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/handheld/orientation=4
+
+[filesystem]
+
+import/blender/enabled=false
+import/fbx2gltf/enabled=false
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1

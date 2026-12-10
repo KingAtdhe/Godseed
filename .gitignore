@@ -2,3 +2,6 @@ __pycache__/
 *.blend1
 art/**/renders/_frames_*/
 art/**/SM_*.blend
+
+# Godot cache (re-generated on open). Keep the *.import files: they hold the import settings.
+.godot/

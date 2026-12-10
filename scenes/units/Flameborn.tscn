@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/hero_flameborn.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://art/flameborn/Flameborn_anim.glb" id="2_model"]
+
+[node name="Flameborn" type="Node3D"]
+script = ExtResource("1_script")
+model_scene = ExtResource("2_model")
+clip_prefix = "AN_Flameborn_"
+move_speed = 0.93

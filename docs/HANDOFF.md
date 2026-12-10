@@ -166,6 +166,11 @@ Every unit was checked with new tools, then by eye on contact sheets.
    - the death falls apart: the wheels pop off and lie flat, the ram head drops, the wagon crashes onto its belly and the roof (a new `roof` part) slides off.
 6. **Ember Sapling death:** it leans, its roots tear up, and it topples and lies flat on the ground.
 
+### Godot project (10 Dec 2026)
+- **Project:** `project.godot` at the repository root (Godot 4.3, Mobile renderer). See `docs/GODOT.md`.
+- **Contents:** unit scenes for all seven characters, the `Unit` script, Flameborn's fire crown (GPU particles on `FX_FireCrown`), and the Unit Showcase test scene with a walk test.
+- **Status:** written without running Godot (running the downloaded binary was blocked here). It still needs a first open in the editor.
+
 ### Waiting on Saba
 - **Source images** for the 2nd and 3rd batches were not uploaded (the 3rd batch is the draft release with lava rock, villager and whip = Seed, Slinger, Sling).
 - All Phase 1 models are now done.
