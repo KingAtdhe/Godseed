@@ -1,0 +1,40 @@
+class_name HPOverlay
+extends Control
+## Health bars drawn in 2D over every living unit (blue team = player, red = enemy, white frame = selected).
+## Screen-space, so they stay crisp and readable at every zoom on a phone.
+
+var cam: Camera3D
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if cam == null:
+		return
+	for n in get_tree().get_nodes_in_group("units"):
+		var u := n as Unit
+		if u == null or not u.alive:
+			continue
+		var top := u.global_position + Vector3.UP * u.bar_height
+		if cam.is_position_behind(top):
+			continue
+		var p := cam.unproject_position(top)
+		var k := clampf(24.0 / maxf(1.0, cam.global_position.distance_to(top)), 0.55, 1.5)
+		var w := clampf(u.radius * 80.0, 46.0, 120.0) * k
+		var h := 8.0 * k
+		var r := Rect2(p - Vector2(w * 0.5, h * 0.5), Vector2(w, h))
+		draw_rect(r.grow(1.5), Color(0, 0, 0, 0.65))
+		var frac := clampf(u.hp / maxf(1.0, u.max_hp), 0.0, 1.0)
+		var col := Color(0.35, 0.85, 1.0) if u.team == 0 else Color(1.0, 0.3, 0.22)
+		if frac < 0.3:
+			col = col.lerp(Color(1.0, 0.85, 0.2), 0.5)
+		draw_rect(Rect2(r.position, Vector2(w * frac, h)), col)
+		if u.selected:
+			draw_rect(r.grow(3.0), Color(0.55, 1.0, 0.55), false, 2.0)

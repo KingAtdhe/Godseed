@@ -223,10 +223,12 @@ Tips for the generator:
 - **Flameborn-era scripts:** `fb3_mat.py` only. The other scripts from the Flameborn work were never committed.
 
 ## 6. Next steps
-1. Once Saba's Godot project is on `main`:
-   - Add Flameborn plus the fire crown effect, and the Phase 1 troops, on a branch.
-   - Make a test scene.
-   - Use her existing project structure.
-   - Add flame FX for the Sapling buds as well.
-2. Phase 1 art is complete. New units: follow section 2 and the scripts above; always run the seam/stretch QC and four-side close-ups before sending videos.
-3. Optionally: fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+1. **Done (10 Dec 2026):** battle sandbox in Godot. It has mobile camera, selection, orders, combat with clip-timed hits, sling stones, impact FX, Flameborn's Fire Burst, Sapling bud flames and a win/lose loop. See docs/GODOT.md. Like the rest of the Godot project, it has not been run in the editor yet. Saba's F5 run and the Output panel are the check.
+2. Phase 1 art is complete. New units: follow section 2 and the scripts above. Always run the seam/stretch QC and four-side close-ups before sending videos.
+3. **Next gameplay:**
+   - unit production at the Ember Seed;
+   - a resource node;
+   - a minimap;
+   - Fire Burst targeting (drag to aim);
+   - balance pass on the stats table in GODOT.md.
+4. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

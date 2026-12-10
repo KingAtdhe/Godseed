@@ -6,24 +6,31 @@ extends GPUParticles3D
 
 @export var flame_size: float = 0.24
 @export var light_energy: float = 1.6
+@export var flame_count: int = 56
+@export var emit_radius: float = 0.09
+@export var rise_speed: float = 1.0
+## Off for small flames (the Ember Sapling's buds) to keep the light count low on phones.
+@export var with_light: bool = true
 
 var _light: OmniLight3D
+var _base_energy := 1.6
 var _t := 0.0
 
 
 func _ready() -> void:
-	amount = 56
+	_base_energy = light_energy
+	amount = flame_count
 	lifetime = 0.75
 	local_coords = false  # flames trail behind when he moves
 	visibility_aabb = AABB(Vector3(-0.6, -0.3, -0.6), Vector3(1.2, 1.6, 1.2))
 
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.09
+	pm.emission_sphere_radius = emit_radius
 	pm.direction = Vector3(0, 1, 0)
 	pm.spread = 14.0
-	pm.initial_velocity_min = 0.45
-	pm.initial_velocity_max = 0.9
+	pm.initial_velocity_min = 0.45 * rise_speed
+	pm.initial_velocity_max = 0.9 * rise_speed
 	pm.gravity = Vector3(0, 0.8, 0)  # hot air rises
 	pm.damping_min = 0.4
 	pm.damping_max = 0.8
@@ -63,12 +70,13 @@ func _ready() -> void:
 	quad.material = mat
 	draw_pass_1 = quad
 
-	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.5, 0.15)
-	_light.light_energy = light_energy
-	_light.omni_range = 3.0
-	_light.position = Vector3(0, 0.25, 0)
-	add_child(_light)
+	if with_light:
+		_light = OmniLight3D.new()
+		_light.light_color = Color(1.0, 0.5, 0.15)
+		_light.light_energy = light_energy
+		_light.omni_range = 3.0
+		_light.position = Vector3(0, 0.25, 0)
+		add_child(_light)
 	emitting = true
 
 
@@ -82,7 +90,14 @@ func _process(delta: float) -> void:
 func flare(strength: float = 1.8) -> void:
 	speed_scale = strength
 	if _light:
-		light_energy = 1.6 * strength
+		light_energy = _base_energy * strength
+
+
+## Burns out (death): stops emitting and fades the light.
+func extinguish() -> void:
+	emitting = false
+	if _light:
+		create_tween().tween_property(self, "light_energy", 0.0, 0.8)
 
 
 static func _soft_dot() -> Texture2D:

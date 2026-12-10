@@ -1,0 +1,567 @@
+extends Node3D
+## GODSEED battle sandbox (the main scene). The Ember host (blue) holds the south, a rival warband (red) the north;
+## each side guards its own Ember Seed on an altar. Destroy the enemy Seed, or every enemy troop, to win.
+##
+## Touch (phone):  tap your unit = select it (tap it again = select every unit of that type)
+##                 tap ground = move the selection there in formation     tap an enemy = attack it
+##                 one-finger drag = pan                                   pinch = zoom
+## Mouse/keys:     left click = tap, right click = command without changing the selection, wheel = zoom,
+##                 Shift+click = add to the selection, A = select all, Esc = clear, F = Fire Burst, R = restart,
+##                 Tab = unit showcase.
+## The red warband holds its ground (engaging anything that comes close) and marches on you after `enemy_attack_at`.
+
+const TAP_PX := 18.0       # a touch that moves less than this (base 1080p pixels) is a tap
+const TAP_TIME := 0.45
+const PICK_PX := 52.0      # how close a tap must be to a unit to pick it
+const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
+
+## Seconds before the red warband marches on the player's army.
+@export var enemy_attack_at: float = 35.0
+
+var cam: RTSCamera
+var selection: Array[Unit] = []
+var hero: Unit
+var player_seed: Unit
+var enemy_seed: Unit
+var over := false
+var time := 0.0
+
+var _touches := {}           # finger index -> screen position
+var _tap_ok := false
+var _tap_start := Vector2.ZERO
+var _tap_time := 0.0
+var _pinch_d := 0.0
+
+var _info: Label
+var _sel_label: Label
+var _banner: Label
+var _cast_btn: Button
+var _buttons: Array[Button] = []
+
+
+func _ready() -> void:
+	_build_world()
+	_build_hud()
+	_spawn_armies()
+	cam.look_at_point(Vector3(0, 0, 4))
+
+
+# ------------------------------------------------------------------------------------------------------ the world
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.42, 0.5, 0.56)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.6, 0.6, 0.65)
+	e.ambient_light_energy = 0.55
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true  # lava cracks, fire crown, fire burst
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.5, 0.56, 0.6)
+	e.fog_density = 0.006
+	env.environment = e
+	add_child(env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, 30, 0)
+	sun.light_energy = 1.3
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	add_child(sun)
+
+	# ground: dry steppe, two-tone noise so movement reads against it
+	var ground := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(160, 160)
+	var gm := StandardMaterial3D.new()
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	var tex := NoiseTexture2D.new()
+	tex.width = 512
+	tex.height = 512
+	tex.seamless = true
+	tex.noise = noise
+	var g := Gradient.new()
+	g.set_color(0, Color(0.33, 0.31, 0.24))
+	g.set_color(1, Color(0.42, 0.42, 0.29))
+	tex.color_ramp = g
+	gm.albedo_texture = tex
+	gm.uv1_scale = Vector3(8, 8, 1)
+	gm.roughness = 0.95
+	pm.material = gm
+	ground.mesh = pm
+	add_child(ground)
+
+	# scattered rocks for scale and a sense of motion while panning
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var rock_mat := StandardMaterial3D.new()
+	rock_mat.albedo_color = Color(0.4, 0.38, 0.35)
+	rock_mat.roughness = 1.0
+	for i in 70:
+		var p := Vector3(rng.randf_range(-45, 45), 0, rng.randf_range(-45, 45))
+		if absf(p.x) < 12.0 and absf(p.z) < 24.0:
+			continue  # keep the battle lane clear
+		var r := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		var size := rng.randf_range(0.3, 1.4)
+		s.radius = size
+		s.height = size * 1.2
+		s.radial_segments = 7
+		s.rings = 4
+		s.material = rock_mat
+		r.mesh = s
+		r.position = p
+		r.scale = Vector3(1.0, rng.randf_range(0.35, 0.7), rng.randf_range(0.7, 1.3))
+		r.rotation.y = rng.randf() * TAU
+		add_child(r)
+
+	cam = RTSCamera.new()
+	cam.bounds = Rect2(-25, -28, 50, 52)
+	add_child(cam)
+
+
+# ------------------------------------------------------------------------------------------------------ the armies
+
+func _spawn_armies() -> void:
+	# Ember host (team 0, faces -Z toward the enemy)
+	player_seed = _spawn("EmberSeed", 0, Vector3(0, 0, 17))
+	hero = _spawn("Flameborn", 0, Vector3(0, 0, 6.5))
+	for x in [-3.6, -1.8, 1.8, 3.6]:
+		_spawn("Militia", 0, Vector3(x, 0, 5.5))
+	for x in [-2.0, 0.0, 2.0]:
+		_spawn("Slinger", 0, Vector3(x, 0, 9.5))
+	_spawn("Outrider", 0, Vector3(-7.5, 0, 7.5))
+	_spawn("EmberSapling", 0, Vector3(4.0, 0, 9.0))
+	_spawn("Ram", 0, Vector3(7.5, 0, 10.5))
+
+	# rival warband (team 1, faces +Z)
+	enemy_seed = _spawn("EmberSeed", 1, Vector3(0, 0, -21))
+	for x in [-4.0, -2.0, 0.0, 2.0, 4.0]:
+		_spawn("Militia", 1, Vector3(x, 0, -9.0))
+	for x in [-3.0, 0.0, 3.0]:
+		_spawn("Slinger", 1, Vector3(x, 0, -12.5))
+	for x in [-7.5, 7.5]:
+		_spawn("Outrider", 1, Vector3(x, 0, -10.5))
+	_spawn("Militia", 1, Vector3(-1.5, 0, -18.0))  # seed guards
+	_spawn("Militia", 1, Vector3(1.5, 0, -18.0))
+
+
+func _spawn(scene: String, team: int, pos: Vector3) -> Unit:
+	var ps: PackedScene = load("res://scenes/units/%s.tscn" % scene)
+	if ps == null:
+		push_error("missing unit scene " + scene)
+		return null
+	var u := ps.instantiate() as Unit
+	if u == null:
+		push_error(scene + ".tscn root is not a Unit")
+		return null
+	u.position = pos
+	if team == 1:
+		u.rotation.y = PI
+	add_child(u)
+	u.setup_battle(team)
+	u.died.connect(_on_unit_died)
+	return u
+
+
+func _units(team: int, troops_only: bool = false) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for n in get_tree().get_nodes_in_group("units"):
+		var u := n as Unit
+		if u and u.alive and u.team == team and not (troops_only and u.is_structure):
+			out.append(u)
+	return out
+
+
+func _on_unit_died(u: Unit) -> void:
+	selection.erase(u)
+	if u.is_structure or u.display_name == "Ram":
+		ImpactFX.spawn(self, u.global_position + Vector3.UP * 0.3, "dust", 2.2)
+	_update_sel_label()
+	_check_end()
+
+
+func _check_end() -> void:
+	if over:
+		return
+	var enemy_seed_lost := enemy_seed != null and not enemy_seed.alive
+	var my_seed_lost := player_seed != null and not player_seed.alive
+	if enemy_seed_lost or _units(1, true).is_empty():
+		_end(true)
+	elif my_seed_lost or _units(0, true).is_empty():
+		_end(false)
+
+
+func _end(won: bool) -> void:
+	over = true
+	_banner.text = "VICTORY" if won else "DEFEAT"
+	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
+	_banner.visible = true
+
+
+# ------------------------------------------------------------------------------------------------------ game loop
+
+func _process(delta: float) -> void:
+	time += delta
+	_info.text = "Ember host %d   |   Rival warband %d   |   %s" % [
+		_units(0, true).size(), _units(1, true).size(),
+		"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
+	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
+		var left: float = hero.get("cast_ready_in")
+		_cast_btn.disabled = not hero.call("can_cast")
+		_cast_btn.text = "Fire Burst" if left <= 0.0 else "Fire Burst %ds" % ceili(left)
+	else:
+		_cast_btn.disabled = true
+		_cast_btn.text = "Fire Burst"
+
+
+var _ai_tick := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	# the rival warband marches: idle troops go for the nearest of ours
+	if over or time < enemy_attack_at:
+		return
+	_ai_tick -= delta
+	if _ai_tick > 0.0:
+		return
+	_ai_tick = 2.0
+	var mine := _units(0)
+	if mine.is_empty():
+		return
+	for u in _units(1, true):
+		if u.order != Unit.Order.NONE or u.busy():
+			continue
+		var best: Unit = null
+		var best_d := INF
+		for m in mine:
+			var d := u.edge_distance(m) + (30.0 if m.is_structure else 0.0)
+			if d < best_d:
+				best_d = d
+				best = m
+		u.order_attack(best)
+
+
+# ------------------------------------------------------------------------------------------------------ input
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+	elif event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				cam.zoom_by(0.9)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				cam.zoom_by(1.1)
+			MOUSE_BUTTON_RIGHT:
+				_command(event.position)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_A:
+				_select_all()
+			KEY_ESCAPE:
+				_clear_selection()
+			KEY_F:
+				_cast()
+			KEY_R:
+				get_tree().reload_current_scene()
+			KEY_TAB:
+				get_tree().change_scene_to_file(SHOWCASE)
+
+
+func _on_touch(e: InputEventScreenTouch) -> void:
+	if e.pressed:
+		if _over_hud(e.position):
+			return  # buttons handle it
+		_touches[e.index] = e.position
+		if _touches.size() == 1:
+			_tap_ok = true
+			_tap_start = e.position
+			_tap_time = Time.get_ticks_msec() / 1000.0
+		else:
+			_tap_ok = false
+			_pinch_d = _pinch_distance()
+	else:
+		if not _touches.has(e.index):
+			return
+		var was_single := _touches.size() == 1
+		_touches.erase(e.index)
+		var quick := Time.get_ticks_msec() / 1000.0 - _tap_time < TAP_TIME
+		if was_single and _tap_ok and quick and not e.canceled and e.position.distance_to(_tap_start) < TAP_PX:
+			_tap(e.position, Input.is_key_pressed(KEY_SHIFT))
+		_pinch_d = _pinch_distance() if _touches.size() >= 2 else 0.0
+
+
+func _on_drag(e: InputEventScreenDrag) -> void:
+	if not _touches.has(e.index):
+		return
+	var prev: Vector2 = _touches[e.index]
+	_touches[e.index] = e.position
+	if _touches.size() == 1:
+		if _tap_ok:
+			if e.position.distance_to(_tap_start) < TAP_PX:
+				return  # finger jitter during a tap
+			_tap_ok = false
+			prev = _tap_start  # catch up the dead zone so the ground stays under the finger
+		cam.pan_screen(prev, e.position)
+	else:
+		var d := _pinch_distance()
+		if _pinch_d > 0.0 and d > 0.0:
+			cam.zoom_by(_pinch_d / d)
+		_pinch_d = d
+
+
+func _pinch_distance() -> float:
+	var pts: Array = _touches.values()
+	if pts.size() < 2:
+		return 0.0
+	return (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+
+
+func _over_hud(p: Vector2) -> bool:
+	for b in _buttons:
+		if b.visible and b.get_global_rect().grow(6.0).has_point(p):
+			return true
+	return false
+
+
+func _tap(p: Vector2, additive: bool) -> void:
+	var u := _pick_unit(p)
+	if u != null and u.team == 0:
+		if additive:
+			_set_selected(u, not u.selected)
+		elif selection.size() == 1 and selection[0] == u:
+			_select_type(u)  # second tap on the same unit: all of its kind
+		else:
+			_clear_selection()
+			_set_selected(u, true)
+		_update_sel_label()
+		return
+	_command(p)
+
+
+## Orders the selection: attack the enemy under p, or move to the ground under p.
+func _command(p: Vector2) -> void:
+	if over or selection.is_empty():
+		return
+	var u := _pick_unit(p)
+	if u != null and u.team != 0:
+		for s in selection:
+			s.order_attack(u)
+		_marker(u.global_position, Color(1.0, 0.3, 0.2), u.radius + 0.4)
+		return
+	var hit: Variant = cam.ground_at(p)
+	if hit == null:
+		return
+	_formation_move(hit as Vector3)
+	_marker(hit as Vector3, Color(0.45, 1.0, 0.45), 1.0)
+
+
+func _pick_unit(p: Vector2) -> Unit:
+	var best: Unit = null
+	var best_d := PICK_PX
+	for n in get_tree().get_nodes_in_group("units"):
+		var u := n as Unit
+		if u == null or not u.alive:
+			continue
+		var foot := u.global_position
+		var head := foot + Vector3.UP * u.bar_height * 0.85
+		if cam.is_position_behind(foot):
+			continue
+		var d := _dist_to_segment(p, cam.unproject_position(foot), cam.unproject_position(head))
+		if d < best_d:
+			best_d = d
+			best = u
+	return best
+
+
+static func _dist_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := 0.0
+	if ab.length_squared() > 0.0001:
+		t = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+func _formation_move(point: Vector3) -> void:
+	var movers: Array[Unit] = []
+	for s in selection:
+		if s.can_move():
+			movers.append(s)
+	if movers.is_empty():
+		return
+	var centre := Vector3.ZERO
+	var spacing := 0.0
+	for s in movers:
+		centre += s.global_position
+		spacing = maxf(spacing, s.radius * 2.0 + 0.6)
+	centre /= movers.size()
+	var dir := point - centre
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.5 else Vector3(0, 0, -1)
+	var right := dir.cross(Vector3.UP).normalized()
+	# melee and big units in front, slingers behind
+	movers.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if a.ranged != b.ranged:
+			return b.ranged
+		return a.radius > b.radius)
+	var cols := ceili(sqrt(float(movers.size())))
+	for i in movers.size():
+		@warning_ignore("integer_division")
+		var row := i / cols
+		var col := i % cols
+		var in_row := mini(cols, movers.size() - row * cols)
+		var off := right * (col - (in_row - 1) * 0.5) * spacing - dir * row * spacing
+		movers[i].order_move(point + off)
+
+
+func _marker(p: Vector3, c: Color, r: float) -> void:
+	var m := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = r * 0.85
+	t.outer_radius = r
+	t.rings = 24
+	t.ring_segments = 4
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = c
+	t.material = mat
+	m.mesh = t
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+	m.global_position = Vector3(p.x, 0.05, p.z)
+	m.scale = Vector3(1.4, 0.05, 1.4)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(m, "scale", Vector3(0.4, 0.05, 0.4), 0.45)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.chain().tween_callback(m.queue_free)
+
+
+# ------------------------------------------------------------------------------------------------------ selection
+
+func _set_selected(u: Unit, on: bool) -> void:
+	if not u.can_move() and not u.can_attack():
+		return  # the Seed cannot take orders
+	u.selected = on
+	if on and not selection.has(u):
+		selection.append(u)
+	elif not on:
+		selection.erase(u)
+
+
+func _clear_selection() -> void:
+	for s in selection:
+		if is_instance_valid(s):
+			s.selected = false
+	selection.clear()
+	_update_sel_label()
+
+
+func _select_all() -> void:
+	_clear_selection()
+	for u in _units(0, true):
+		_set_selected(u, true)
+	_update_sel_label()
+
+
+func _select_type(u: Unit) -> void:
+	_clear_selection()
+	for o in _units(0, true):
+		if o.display_name == u.display_name:
+			_set_selected(o, true)
+
+
+func _cast() -> void:
+	if is_instance_valid(hero) and hero.has_method("cast_fire"):
+		hero.call("cast_fire")
+
+
+func _update_sel_label() -> void:
+	if _sel_label == null:
+		return
+	if selection.is_empty():
+		_sel_label.text = "Tap a unit to select it"
+		return
+	var counts := {}
+	for s in selection:
+		counts[s.display_name] = counts.get(s.display_name, 0) + 1
+	var parts := PackedStringArray()
+	for k in counts:
+		parts.append("%d %s" % [counts[k], k])
+	_sel_label.text = "Selected: " + ", ".join(parts)
+
+
+# ------------------------------------------------------------------------------------------------------ HUD
+
+func _build_hud() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+
+	var bars := HPOverlay.new()
+	bars.cam = cam
+	ui.add_child(bars)
+
+	_info = Label.new()
+	_info.position = Vector2(24, 16)
+	_info.add_theme_font_size_override("font_size", 28)
+	_info.add_theme_color_override("font_outline_color", Color.BLACK)
+	_info.add_theme_constant_override("outline_size", 6)
+	ui.add_child(_info)
+
+	_sel_label = Label.new()
+	_sel_label.position = Vector2(24, 58)
+	_sel_label.add_theme_font_size_override("font_size", 26)
+	_sel_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+	_sel_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_sel_label.add_theme_constant_override("outline_size", 6)
+	ui.add_child(_sel_label)
+	_update_sel_label()
+
+	var bar := HBoxContainer.new()
+	bar.anchor_left = 0.0
+	bar.anchor_right = 1.0
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = 24
+	bar.offset_right = -24
+	bar.offset_top = -124
+	bar.offset_bottom = -24
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 18)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(bar)
+	_add_button(bar, "Select all", _select_all)
+	_add_button(bar, "Clear", _clear_selection)
+	_cast_btn = _add_button(bar, "Fire Burst", _cast)
+	_cast_btn.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
+	_add_button(bar, "Restart", func(): get_tree().reload_current_scene())
+	_add_button(bar, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+
+	_banner = Label.new()
+	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_banner.add_theme_font_size_override("font_size", 120)
+	_banner.add_theme_color_override("font_outline_color", Color.BLACK)
+	_banner.add_theme_constant_override("outline_size", 14)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.visible = false
+	ui.add_child(_banner)
+
+
+func _add_button(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(200, 96)  # thumb-sized
+	b.add_theme_font_size_override("font_size", 30)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	_buttons.append(b)
+	return b

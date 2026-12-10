@@ -1,7 +1,8 @@
 # GODSEED in Godot 4.3
 
 Open the repository root in Godot 4.3+ (Project Manager → Import → `project.godot`). Press F5 to run the
-**Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
+**Battle sandbox** (`res://scenes/game/Battlefield.tscn`, the main scene). Its **Showcase** button (or Tab) opens the
+**Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`), and the showcase's **Battle** button goes back.
 
 ## Layout
 | Path | What |
@@ -11,6 +12,12 @@ Open the repository root in Godot 4.3+ (Project Manager → Import → `project.
 | `scripts/units/unit.gd` | `Unit`: instances the GLB, finds the AnimationPlayer, `play("Walk")` etc. |
 | `scripts/units/hero_flameborn.gd` | Flameborn: fire crown on the head and flare during Cast; `sword_drawn()` |
 | `scripts/fx/fire_crown.gd` | `FireCrown`: GPU particles + flickering light, built in code |
+| `scripts/units/ember_sapling.gd` | Ember Sapling: live flames on its three buds (BoneAttachment3D on crown / branch tips), flare on Cast, burn out on Death |
+| `scripts/fx/impact_fx.gd` | `ImpactFX.spawn(parent, pos, kind, size)`: one-shot bursts "hit" (sparks), "dust", "stone", "fire" (Fire Burst ring) |
+| `scripts/fx/projectile.gd` | `Projectile`: the sling stone (arc, follows the target, damage on arrival) |
+| `scripts/game/battlefield.gd` | battle sandbox: armies, touch input, selection, orders, HUD, enemy AI, win/lose |
+| `scripts/game/rts_camera.gd` | `RTSCamera`: drag-to-pan (ground stays under the finger), pinch/wheel zoom, bounds |
+| `scripts/game/hp_overlay.gd` | `HPOverlay`: 2D health bars over every unit |
 | `scripts/test/unit_showcase.gd` | test bench (controls below) |
 
 Excluded from import (`.gdignore`): `tools/`, `docs/`, and every `art/*/blend`, `renders`, `source` and `textures`
@@ -41,6 +48,49 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 
 Flameborn flow: Idle/Walk (sword on back) → Draw → CombatIdle ↔ Attack → Sheathe → Idle. Death can play from any state.
 
+## Battle sandbox
+Ember host (blue rings, south) against a rival warband (red rings, north). Each side guards an Ember Seed on its
+altar. Destroy the enemy Seed or all enemy troops to win; lose your Seed or your whole army and it is a defeat.
+The warband holds its ground (it engages anything that comes within aggro range) and marches on you after 35 s.
+
+| Phone | Mouse / keys | Does |
+|---|---|---|
+| tap your unit | left click | select it; tap it again = every unit of that type |
+| tap ground | left or right click | move the selection there, in formation (melee and big units in front, slingers behind) |
+| tap an enemy | left or right click | the selection attacks it |
+| one-finger drag | left drag | pan |
+| pinch | wheel | zoom |
+| Select all / Clear buttons | A / Esc | selection; Shift+click adds or removes one unit |
+| Fire Burst button | F | Flameborn's ability: 70 damage to every enemy within 4.5 m, 12 s cooldown |
+| Restart / Showcase buttons | R / Tab | |
+
+### Unit behaviour (`Unit`, after `setup_battle(team)`)
+- **Orders:** `order_move(point)`, `order_attack(unit)`, `stop()`. A moving unit ignores enemies until it arrives;
+  an idle unit engages the nearest enemy within `aggro_range` and fights back when hit.
+- **Attacks:** the blow lands at `hit_time`, the frame of the strike in the Attack clip; the unit is locked for the
+  whole clip. Slingers release a real stone at the clip's own release frame (1.17 s).
+- **Units turn before they strike.** A melee unit stuck behind allies switches to a closer enemy.
+- **Death:** the Death clip plays, the body lies for ~4 s, then sinks away. Structures stay where they fell.
+- **Flameborn:** walks with the sword on his back, Draws before his first blow, keeps the sword out for short
+  steps after a target, Sheathes after 4 calm seconds. A Fire Burst asked for mid-swing is thrown as soon as he
+  has sheathed.
+- **Ram:** `siege_only`. It only goes for structures by itself (×8 damage against them), but it obeys an
+  attack order on troops.
+
+Stats live in each unit scene (`scenes/units/*.tscn`, Inspector → Gameplay):
+
+| Unit | HP | Damage | Reach (edge to edge) | Cooldown | Hit at |
+|---|---|---|---|---|---|
+| Militia | 120 | 14 | 1.3 m | 2.0 s | 0.70 s |
+| Slinger | 70 | 11 | 9 m (stone) | 2.6 s | 1.17 s |
+| Outrider | 200 | 26 | 1.8 m | 2.2 s | 0.60 s |
+| Ram | 320 | 10 (×8 on structures) | 0.4 m | 2.4 s | 0.63 s |
+| Ember Sapling | 170 | 18 | 1.4 m | 2.2 s | 0.70 s |
+| Flameborn | 650 | 48 | 1.6 m | 2.0 s | 0.80 s |
+| Ember Seed | 900 | none (structure) | | | |
+
+These numbers are first-pass placeholders for feel, not balance.
+
 ## Showcase controls
 - **← / →:** select a unit.
 - **↑ / ↓:** step through that unit's states.
@@ -49,6 +99,7 @@ Flameborn flow: Idle/Walk (sword on back) → Draw → CombatIdle ↔ Attack →
 - **W:** walk test. Every unit walks or moves forward at its authored speed, which is the in-game foot-sliding check.
 - **R:** reset positions.
 - **Mouse wheel:** zoom.
+- **Tab / Battle button:** back to the battle sandbox.
 
 ## Not yet verified in the editor
 These files were written without running Godot: the build machine was not allowed to run the downloaded Godot binary.

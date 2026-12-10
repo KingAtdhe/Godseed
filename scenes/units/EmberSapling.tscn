@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/units/unit.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/units/ember_sapling.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://art/ember_sapling/Ember_Sapling_anim.glb" id="2_model"]
 
 [node name="EmberSapling" type="Node3D"]
@@ -8,3 +8,11 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Ember_Sapling_"
 move_speed = 0.75
+display_name = "Ember Sapling"
+max_hp = 170.0
+damage = 18.0
+attack_range = 1.4
+attack_cooldown = 2.2
+hit_time = 0.7
+radius = 0.6
+bar_height = 1.9

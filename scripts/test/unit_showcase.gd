@@ -4,6 +4,7 @@ extends Node3D
 ##   1..8         : play state N on EVERY unit          Space     : replay the selected unit's current state
 ##   W            : walk test - every unit walks/moves forward at its authored speed (checks foot sliding in game)
 ##   R            : reset positions                     Mouse wheel : zoom
+##   Tab          : back to the battle sandbox (also the "Battle" button)
 ## Units come from res://scenes/units/*.tscn, so this also checks that every scene and clip imports correctly.
 
 const UNIT_SCENES := [
@@ -16,6 +17,7 @@ const UNIT_SCENES := [
 	"res://scenes/units/Flameborn.tscn",
 ]
 const SPACING := 4.0
+const BATTLE := "res://scenes/game/Battlefield.tscn"
 
 var units: Array[Unit] = []
 var labels: Array[Label3D] = []
@@ -92,6 +94,19 @@ func _build_world() -> void:
 	hud.position = Vector2(16, 12)
 	hud.add_theme_font_size_override("font_size", 22)
 	ui.add_child(hud)
+	var back := Button.new()
+	back.text = "Battle"
+	back.custom_minimum_size = Vector2(180, 80)
+	back.add_theme_font_size_override("font_size", 28)
+	back.focus_mode = Control.FOCUS_NONE
+	back.anchor_left = 1.0
+	back.anchor_right = 1.0
+	back.offset_left = -204
+	back.offset_right = -24
+	back.offset_top = 16
+	back.offset_bottom = 96
+	back.pressed.connect(func(): get_tree().change_scene_to_file(BATTLE))
+	ui.add_child(back)
 
 
 func _place_camera() -> void:
@@ -116,7 +131,7 @@ func _update_hud() -> void:
 		hud.text = "No units loaded"
 		return
 	var u := units[sel]
-	hud.text = "%s  |  state: %s  |  states: %s\n<- -> unit   up/down state   1-8 all units   W walk test   R reset" % [
+	hud.text = "%s  |  state: %s  |  states: %s\n<- -> unit   up/down state   1-8 all units   W walk test   R reset   Tab battle" % [
 		u.name, u.state, ", ".join(u.states())]
 
 
@@ -145,9 +160,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_RIGHT: _select(sel + 1)
 		KEY_UP: _cycle_state(-1)
 		KEY_DOWN: _cycle_state(1)
-		KEY_SPACE: units[sel].play(units[sel].state, 0.0)
+		KEY_SPACE:
+			units[sel].play(units[sel].state, 0.0)
+			units[sel].anim.seek(0.0, true)  # play() on the running clip does not restart it
 		KEY_W: _walk_test()
 		KEY_R: _reset()
+		KEY_TAB: get_tree().change_scene_to_file(BATTLE)
 		_:
 			var n: int = event.keycode - KEY_1
 			if n >= 0 and n < 9:

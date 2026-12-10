@@ -9,5 +9,13 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Ember_Seed_"
 move_speed = 0.0
+model_offset = Vector3(0, 0.528, 0)
+display_name = "Ember Seed"
+max_hp = 900.0
+damage = 0.0
+radius = 0.8
+bar_height = 1.9
+is_structure = true
+aggro_range = 0.0
 
 [node name="Altar" parent="." instance=ExtResource("3_altar")]

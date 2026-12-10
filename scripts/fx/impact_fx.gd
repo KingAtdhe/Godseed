@@ -1,0 +1,135 @@
+class_name ImpactFX
+extends GPUParticles3D
+## One-shot particle bursts, built in code and freed when done:
+##   "hit"   - weapon blow on a troop: hot sparks
+##   "dust"  - blow on a structure, Ram impact, a body or a part hitting the ground: brown dust puffs
+##   "stone" - sling stone landing: small dust puff with grit
+##   "fire"  - Flameborn's Fire Burst: a ring of flame racing outward along the ground (size = radius)
+## ImpactFX.spawn(parent, world_position, kind, size)
+
+var kind := "hit"
+var size := 1.0
+
+
+static func spawn(parent: Node, pos: Vector3, k: String, s: float = 1.0) -> ImpactFX:
+	if parent == null:
+		return null
+	var fx := ImpactFX.new()
+	fx.kind = k
+	fx.size = s
+	parent.add_child(fx)
+	fx.global_position = pos
+	return fx
+
+
+func _ready() -> void:
+	one_shot = true
+	explosiveness = 1.0
+	local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = FireCrown._soft_dot()
+	var quad := QuadMesh.new()
+	var ramp := Gradient.new()
+	var light_col := Color.BLACK
+
+	match kind:
+		"hit":
+			amount = 22
+			lifetime = 0.45
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+			pm.emission_sphere_radius = 0.08
+			pm.direction = Vector3(0, 1, 0)
+			pm.spread = 180.0
+			pm.initial_velocity_min = 2.0
+			pm.initial_velocity_max = 4.5
+			pm.gravity = Vector3(0, -9.0, 0)
+			pm.scale_min = 0.5
+			pm.scale_max = 1.0
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			quad.size = Vector2(0.06, 0.06)
+			ramp.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
+			ramp.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
+			light_col = Color(1.0, 0.6, 0.25)
+		"dust", "stone":
+			var small := kind == "stone"
+			amount = 10 if small else 18
+			lifetime = 0.9 if small else 1.4
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+			pm.emission_sphere_radius = (0.1 if small else 0.35) * size
+			pm.direction = Vector3(0, 1, 0)
+			pm.spread = 70.0
+			pm.initial_velocity_min = 0.4 * size
+			pm.initial_velocity_max = (1.0 if small else 1.6) * size
+			pm.gravity = Vector3(0, -0.6, 0)
+			pm.damping_min = 1.0
+			pm.damping_max = 2.0
+			pm.angle_min = -180.0
+			pm.angle_max = 180.0
+			pm.scale_min = 0.7
+			pm.scale_max = 1.3
+			_grow_curve(pm, 0.5, 1.6)
+			quad.size = Vector2(0.35, 0.35) * size * (0.6 if small else 1.0)
+			ramp.set_color(0, Color(0.55, 0.47, 0.36, 0.75))
+			ramp.set_color(1, Color(0.5, 0.44, 0.36, 0.0))
+		"fire":
+			amount = 90
+			lifetime = 0.8
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+			pm.emission_ring_axis = Vector3(0, 1, 0)
+			pm.emission_ring_radius = 0.4
+			pm.emission_ring_inner_radius = 0.2
+			pm.emission_ring_height = 0.1
+			pm.direction = Vector3(1, 0, 0)
+			pm.spread = 180.0
+			pm.flatness = 1.0  # stays on the ground plane
+			pm.initial_velocity_min = size * 1.0 / lifetime
+			pm.initial_velocity_max = size * 1.25 / lifetime
+			pm.gravity = Vector3(0, 1.5, 0)
+			pm.angle_min = -180.0
+			pm.angle_max = 180.0
+			pm.scale_min = 0.7
+			pm.scale_max = 1.2
+			_grow_curve(pm, 0.6, 1.4)
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			quad.size = Vector2(0.7, 0.9)
+			ramp.set_color(0, Color(1.0, 0.9, 0.5, 1.0))
+			ramp.set_color(1, Color(0.6, 0.05, 0.0, 0.0))
+			ramp.add_point(0.4, Color(1.0, 0.45, 0.05, 0.9))
+			light_col = Color(1.0, 0.45, 0.1)
+
+	var ramp_tex := GradientTexture1D.new()
+	ramp_tex.gradient = ramp
+	pm.color_ramp = ramp_tex
+	process_material = pm
+	quad.material = mat
+	draw_pass_1 = quad
+	var reach := maxf(size, 1.0) * 3.0
+	visibility_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, reach + 2.0, reach * 2.0))
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	if light_col != Color.BLACK:
+		var l := OmniLight3D.new()
+		l.light_color = light_col
+		l.light_energy = 3.0 if kind == "fire" else 1.2
+		l.omni_range = size * 1.6 if kind == "fire" else 2.0
+		l.position.y = 0.4
+		add_child(l)
+		create_tween().tween_property(l, "light_energy", 0.0, lifetime)
+
+	emitting = true
+	get_tree().create_timer(lifetime + 0.5).timeout.connect(queue_free)
+
+
+static func _grow_curve(pm: ParticleProcessMaterial, a: float, b: float) -> void:
+	var c := Curve.new()
+	c.max_value = maxf(a, b)
+	c.add_point(Vector2(0.0, a))
+	c.add_point(Vector2(1.0, b))
+	var t := CurveTexture.new()
+	t.curve = c
+	pm.scale_curve = t

@@ -1,12 +1,22 @@
 class_name Unit
 extends Node3D
 ## One GODSEED unit: instances the animated GLB from res://art and plays its clips by state name.
-## Clips are named AN_<Unit>_<State> (e.g. AN_Militia_Walk). All clips are in place: move the unit node itself at
-## `move_speed` while the Walk/Move clip plays and the feet stay planted on the ground.
+## Clips are named AN_<Unit>_<State> (e.g. AN_Militia_Walk). All clips are in place: the unit node itself moves at
+## `move_speed` while the Walk/Move clip plays, so the feet stay planted on the ground.
+##
+## Gameplay (off until `setup_battle()` is called, so the showcase only plays clips):
+##   order_move(point) / order_attack(unit) / stop(), take_damage(), auto-acquire of enemies within `aggro_range`,
+##   retaliation when hit, attack timing taken from the clip (`hit_time` = the frame the blow lands), death + cleanup.
 
 signal state_finished(state: String)
+signal died(unit: Unit)
+signal damaged(unit: Unit, amount: float)
+
+enum Order { NONE, MOVE, ATTACK }
 
 @export var model_scene: PackedScene
+## Offset of the model inside the unit (the Ember Seed sits 0.528 m up, in its altar cup).
+@export var model_offset: Vector3 = Vector3.ZERO
 ## Clip prefix, e.g. "AN_Militia_".
 @export var clip_prefix: String = ""
 ## Ground speed (m/s) the Walk/Move cycle was authored for.
@@ -17,17 +27,73 @@ signal state_finished(state: String)
 ## Cross-fade between states (s).
 @export var blend_time: float = 0.15
 
+@export_group("Gameplay")
+@export var display_name: String = ""
+@export var max_hp: float = 100.0
+## Damage per blow (0 = this unit never attacks, e.g. the Ember Seed).
+@export var damage: float = 10.0
+## Reach, measured edge to edge (distance between the two units minus both radii).
+@export var attack_range: float = 1.5
+## Minimum time between the starts of two attacks (s).
+@export var attack_cooldown: float = 2.0
+## Time into the Attack clip when the blow lands / the stone is released (s).
+@export var hit_time: float = 0.7
+## Idle units engage enemies that come this close.
+@export var aggro_range: float = 7.0
+## Footprint radius (separation and reach).
+@export var radius: float = 0.5
+## Health-bar height above the ground.
+@export var bar_height: float = 2.2
+## Buildings: never move, never attack, play Hit when damaged and stay on the field when destroyed.
+@export var is_structure: bool = false
+## Throws a projectile at the release instead of hitting directly.
+@export var ranged: bool = false
+## Damage multiplier against structures (the Ram).
+@export var structure_multiplier: float = 1.0
+## Auto-acquires only structures (the Ram ignores troops unless ordered).
+@export var siege_only: bool = false
+@export var turn_speed: float = 8.0
+
 var anim: AnimationPlayer
 var model: Node3D
 var state: String = ""
+
+var team: int = 0
+var hp: float = 100.0
+var alive: bool = true
+var ai_enabled: bool = false
+var selected: bool = false:
+	set(v):
+		selected = v
+		_update_ring()
+
+var order: Order = Order.NONE
+var move_point: Vector3
+var target: Unit
+
+var _cooldown := 0.0
+var _action := ""            # one-shot clip that locks the unit until it finishes (Attack, Draw, Cast...)
+var _action_t := 0.0
+var _action_len := 0.0
+var _events: Array = []      # [[time, Callable], ...] fired while the action plays
+var _ring: MeshInstance3D
+var _ring_mat: StandardMaterial3D
+var _stuck_t := 0.0
+var _last_dist := INF
+var _chase_t := 0.0
+var _chase_best := INF
 
 
 func _ready() -> void:
 	if model_scene:
 		model = model_scene.instantiate()
 		model.rotation.y = PI  # the assets face glTF +Z; Godot's forward is -Z
+		model.position = model_offset
 		add_child(model)
 	anim = _find_anim(self)
+	hp = max_hp
+	if display_name == "":
+		display_name = String(name)
 	if anim == null:
 		push_warning("%s: no AnimationPlayer found in the model" % name)
 		return
@@ -37,6 +103,8 @@ func _ready() -> void:
 	anim.animation_finished.connect(_on_finished)
 	play(start_state)
 
+
+# --------------------------------------------------------------------------------------------------------- clips
 
 ## Names of the states this unit has (e.g. ["Idle", "Walk", "Attack", "Death"]).
 func states() -> PackedStringArray:
@@ -61,8 +129,33 @@ func play(s: String, blend: float = -1.0) -> void:
 	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend)
 
 
+## Plays a looping state only if it is not already playing (no restart every frame).
+func loop(s: String) -> void:
+	if state != s and has_state(s):
+		play(s)
+
+
 func is_moving_state() -> bool:
 	return state == "Walk" or state == "Move"
+
+
+func clip_length(s: String) -> float:
+	return anim.get_animation(clip_prefix + s).length if has_state(s) else 0.0
+
+
+## Plays a one-shot clip that locks the unit (no moving, no new attack) until it ends.
+## `events` = [[time_s, Callable], ...], fired at those times into the clip.
+func play_action(s: String, events: Array = []) -> void:
+	_action = s
+	_action_t = 0.0
+	_action_len = clip_length(s)
+	_events = events.duplicate()
+	if has_state(s):
+		play(s)
+
+
+func busy() -> bool:
+	return _action != ""
 
 
 func _state_of(clip: String) -> String:
@@ -70,8 +163,364 @@ func _state_of(clip: String) -> String:
 
 
 func _on_finished(clip: StringName) -> void:
-	state_finished.emit(_state_of(String(clip)))
+	var s := _state_of(String(clip))
+	if s == _action:
+		_finish_action()
+	state_finished.emit(s)
 
+
+func _finish_action() -> void:
+	var s := _action
+	for e in _events:  # anything not fired yet (very short clip, lag spike) still happens
+		e[1].call()
+	_events.clear()
+	_action = ""
+	_on_action_done(s)
+
+
+# ------------------------------------------------------------------------------------- hooks for unit subclasses
+
+## Looping state while standing.
+func _idle_state() -> String:
+	return "Idle"
+
+
+## Looping state while moving.
+func _move_state() -> String:
+	return "Walk" if has_state("Walk") else "Move"
+
+
+## Return false (and start e.g. a Draw) when the unit must prepare before it can attack.
+func _ready_to_attack() -> bool:
+	return true
+
+
+## Return false (and start e.g. a Sheathe) when the unit must prepare before it can walk.
+func _ready_to_move() -> bool:
+	return true
+
+
+func _on_action_done(_s: String) -> void:
+	pass
+
+
+func _on_died() -> void:
+	pass
+
+
+# ------------------------------------------------------------------------------------------------------ gameplay
+
+## Turns on orders, combat and the team ring. team 0 = player, 1 = enemy.
+func setup_battle(t: int) -> void:
+	team = t
+	ai_enabled = true
+	hp = max_hp
+	alive = true
+	add_to_group("units")
+	_ring = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius * 0.92
+	tm.outer_radius = radius * 1.08
+	tm.rings = 24
+	tm.ring_segments = 4
+	_ring_mat = StandardMaterial3D.new()
+	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.material = _ring_mat
+	_ring.mesh = tm
+	_ring.scale = Vector3(1, 0.05, 1)  # flat on the ground
+	_ring.position.y = 0.03
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_ring)
+	_update_ring()
+
+
+func team_color() -> Color:
+	return Color(0.3, 0.75, 1.0) if team == 0 else Color(1.0, 0.25, 0.2)
+
+
+func _update_ring() -> void:
+	if _ring_mat == null:
+		return
+	var c := team_color()
+	if selected:
+		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0)
+		_ring.scale = Vector3(1.12, 0.05, 1.12)
+	else:
+		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.55)
+		_ring.scale = Vector3(1, 0.05, 1)
+	_ring.visible = alive
+
+
+func can_move() -> bool:
+	return alive and not is_structure and move_speed > 0.0
+
+
+func can_attack() -> bool:
+	return alive and not is_structure and damage > 0.0
+
+
+func order_move(p: Vector3) -> void:
+	if not can_move():
+		return
+	order = Order.MOVE
+	move_point = Vector3(p.x, 0, p.z)
+	target = null
+	_stuck_t = 0.0
+	_last_dist = INF
+
+
+func order_attack(u: Unit) -> void:
+	if not can_attack() or u == null or not u.alive or u.team == team:
+		return
+	if target != u:
+		_chase_t = 0.0
+		_chase_best = INF
+	order = Order.ATTACK
+	target = u
+
+
+func stop() -> void:
+	order = Order.NONE
+	target = null
+
+
+func take_damage(amount: float, attacker: Unit = null) -> void:
+	if not alive:
+		return
+	hp = maxf(0.0, hp - amount)
+	damaged.emit(self, amount)
+	if hp <= 0.0:
+		die()
+		return
+	if is_structure:
+		if has_state("Hit") and not busy():
+			play_action("Hit")
+		return
+	# retaliate when idle (never pulled off an order the player gave)
+	if ai_enabled and order == Order.NONE and attacker != null and is_instance_valid(attacker) and attacker.alive \
+			and can_attack() and not siege_only:
+		order_attack(attacker)
+
+
+func die() -> void:
+	if not alive:
+		return
+	alive = false
+	selected = false
+	order = Order.NONE
+	target = null
+	_events.clear()
+	_action = "Death"
+	remove_from_group("units")
+	if _ring:
+		_ring.visible = false
+	if has_state("Death"):
+		play("Death", 0.1)
+	_on_died()
+	died.emit(self)
+	if not is_structure:
+		# lie on the field a while, then sink into the ground and go
+		var tw := create_tween()
+		tw.tween_interval(maxf(clip_length("Death"), 1.0) + 4.0)
+		tw.tween_property(self, "position:y", -1.2, 2.5)
+		tw.tween_callback(queue_free)
+
+
+## Edge-to-edge ground distance to another unit.
+func edge_distance(u: Unit) -> float:
+	var d := global_position - u.global_position
+	d.y = 0.0
+	return d.length() - radius - u.radius
+
+
+func _physics_process(delta: float) -> void:
+	if not ai_enabled or not alive:
+		return
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if busy():
+		_tick_action(delta)
+		_face_target(delta)
+		return
+	if is_structure:
+		loop(_idle_state())
+		return
+	match order:
+		Order.MOVE:
+			_tick_move(delta)
+		Order.ATTACK:
+			_tick_attack(delta)
+		_:
+			loop(_idle_state())
+			var e := find_enemy(aggro_range)
+			if e:
+				order_attack(e)
+	_separate(delta)
+
+
+func _tick_action(delta: float) -> void:
+	_action_t += delta
+	while not _events.is_empty() and _action_t >= _events[0][0]:
+		var e: Array = _events.pop_front()
+		e[1].call()
+	if _action_t > _action_len + 0.3:  # safety: missing clip or a lost finished signal
+		_finish_action()
+
+
+func _tick_move(delta: float) -> void:
+	var to := move_point - global_position
+	to.y = 0.0
+	var dist := to.length()
+	if dist < 0.15:
+		stop()
+		return
+	# give up when pushed around near the spot (another unit stands on it)
+	if dist > _last_dist - 0.01 * delta:
+		_stuck_t += delta
+	else:
+		_stuck_t = 0.0
+	_last_dist = dist
+	if _stuck_t > 1.0 and dist < 2.0:
+		stop()
+		return
+	_step_towards(move_point, delta)
+
+
+func _tick_attack(delta: float) -> void:
+	if target == null or not is_instance_valid(target) or not target.alive:
+		stop()
+		return
+	var gap := edge_distance(target)
+	if gap <= attack_range:
+		_chase_t = 0.0
+		_chase_best = INF
+		_face(target.global_position, delta)
+		if _cooldown <= 0.0 and _facing(target.global_position) and _ready_to_attack():
+			_start_attack()
+		elif not busy():
+			loop(_idle_state())
+		return
+	# blocked (allies surround the target): after a while take a closer enemy instead of walking on the spot
+	if gap < _chase_best - 0.05:
+		_chase_best = gap
+		_chase_t = 0.0
+	else:
+		_chase_t += delta
+		if _chase_t > 1.5:
+			_chase_t = 0.0
+			_chase_best = INF
+			var e := find_enemy(aggro_range)
+			if e != null and e != target and edge_distance(e) < gap:
+				target = e
+	_step_towards(target.global_position, delta)
+
+
+## True when the unit faces p closely enough to strike (slow turners must finish turning first).
+func _facing(p: Vector3) -> bool:
+	var d := p - global_position
+	d.y = 0.0
+	if d.length() < 0.01:
+		return true
+	var fwd := -global_transform.basis.z
+	fwd.y = 0.0
+	return fwd.normalized().dot(d.normalized()) > 0.9
+
+
+func _start_attack() -> void:
+	_cooldown = attack_cooldown
+	var t := target
+	play_action("Attack", [[hit_time, _deliver_hit.bind(t)]])
+
+
+func _deliver_hit(t: Unit) -> void:
+	if t == null or not is_instance_valid(t) or not t.alive:
+		return
+	var dmg := damage * (structure_multiplier if t.is_structure else 1.0)
+	if ranged:
+		var from := global_position + Vector3.UP * 1.75 - global_transform.basis.z * 0.3
+		Projectile.launch(get_parent(), from, t, dmg, self)
+		return
+	if edge_distance(t) > attack_range + 0.8:  # it got away during the swing
+		return
+	t.take_damage(dmg, self)
+	var hit_at := t.global_position + Vector3.UP * minf(1.2, t.bar_height * 0.5)
+	var away := global_position - t.global_position
+	away.y = 0.0
+	if away.length() > 0.01:
+		hit_at += away.normalized() * t.radius * 0.6
+	ImpactFX.spawn(get_parent(), hit_at, "dust" if t.is_structure else "hit")
+
+
+func _step_towards(p: Vector3, delta: float) -> void:
+	if not _ready_to_move():
+		return
+	var to := p - global_position
+	to.y = 0.0
+	if to.length() < 0.01:
+		return
+	loop(_move_state())
+	var dir := to.normalized()
+	_face(p, delta)
+	# walk along the way he faces, so a sharp turn curves instead of sliding sideways
+	var fwd := -global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var along: float = maxf(0.0, fwd.dot(dir))
+	global_position += fwd.slerp(dir, 0.3).normalized() * move_speed * delta * (0.25 + 0.75 * along)
+
+
+func _face(p: Vector3, delta: float) -> void:
+	var d := p - global_position
+	if Vector2(d.x, d.z).length() < 0.01:
+		return
+	rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), minf(1.0, turn_speed * delta))
+
+
+func _face_target(delta: float) -> void:
+	if _action == "Attack" and target != null and is_instance_valid(target) and target.alive:
+		_face(target.global_position, delta)
+
+
+## Keeps units from standing inside each other. Structures never move.
+func _separate(delta: float) -> void:
+	for n in get_tree().get_nodes_in_group("units"):
+		var o := n as Unit
+		if o == null or o == self:
+			continue
+		var d := global_position - o.global_position
+		d.y = 0.0
+		var min_d := radius + o.radius
+		var l := d.length()
+		if l >= min_d:
+			continue
+		if l < 0.001:
+			d = Vector3(randf() - 0.5, 0, randf() - 0.5)
+			l = d.length()
+		var share := 1.0 if o.is_structure else 0.5
+		global_position += d / l * minf(min_d - l, 3.0 * delta) * share
+
+
+## Nearest living enemy within range (troops first, structures when no troop is near; the Ram: structures only).
+func find_enemy(within: float) -> Unit:
+	var best: Unit = null
+	var best_score := INF
+	for n in get_tree().get_nodes_in_group("units"):
+		var o := n as Unit
+		if o == null or o.team == team or not o.alive:
+			continue
+		if siege_only and not o.is_structure:
+			continue
+		var dist := edge_distance(o)
+		if dist > within:
+			continue
+		var score := dist + (0.0 if o.is_structure == siege_only else 100.0)
+		if score < best_score:
+			best_score = score
+			best = o
+	return best
+
+
+# --------------------------------------------------------------------------------------------------------- utils
 
 static func _find_anim(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
@@ -88,6 +537,16 @@ static func find_node_named(n: Node, node_name: String) -> Node:
 		return n
 	for c in n.get_children():
 		var r := find_node_named(c, node_name)
+		if r:
+			return r
+	return null
+
+
+static func find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var r := find_skeleton(c)
 		if r:
 			return r
 	return null
