@@ -5,3 +5,7 @@ art/**/SM_*.blend
 
 # Godot cache (re-generated on open). Keep the *.import files: they hold the import settings.
 .godot/
+
+# Godot import output (rebuilt on open)
+art/*/*.import
+art/*/*_T_*.png

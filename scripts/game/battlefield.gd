@@ -43,7 +43,9 @@ func _ready() -> void:
 	_build_world()
 	_build_hud()
 	_spawn_armies()
-	cam.look_at_point(Vector3(0, 0, 4))
+	cam.distance = 30.0
+	cam.zoom_by(30.0 / 22.0)
+	cam.look_at_point(Vector3(0, 0, 2.5))
 
 
 # ------------------------------------------------------------------------------------------------------ the world

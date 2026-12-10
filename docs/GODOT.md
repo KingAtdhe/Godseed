@@ -101,6 +101,18 @@ These numbers are first-pass placeholders for feel, not balance.
 - **Mouse wheel:** zoom.
 - **Tab / Battle button:** back to the battle sandbox.
 
-## Not yet verified in the editor
-These files were written without running Godot: the build machine was not allowed to run the downloaded Godot binary.
-The scripts pass the `gdtoolkit` parser. On first open, check the Output panel for warnings and tell Claude about any.
+## Verification (10 Dec 2026)
+Claude checked the project with the official Godot 4.3 Linux build (SHA-512 matches the release):
+- **Headless import:** clean, apart from one harmless LOD-generation warning.
+- **`tests/probes/battle_probe.gd`:** plays the battle headless with injected touch events.
+  - Tap select, second-tap select by type, drag pan, formation move and attack orders all work.
+  - Charging the enemy Seed through their army ends in a Defeat at 46 s.
+  - Holding the line and using Fire Burst ends in a Victory at 80 s.
+  - No script errors and no units stuck walking in place.
+- **`tests/probes/shots.gd`:** screenshots of the battle and FX close-ups, rendered with the Forward Mobile renderer on Mesa lavapipe (software Vulkan).
+- **Fixes this found:**
+  - The FX_FireCrown socket is dropped by the glTF importer, so the crown was at the unit root. It is now rebuilt on the head bone.
+  - The Ember Seed sat inside its altar (`model_offset`).
+  - Washed-out particle colours (`vertex_color_is_srgb`).
+  - Units walked in place behind allies (local steering).
+- **Not checked:** a real phone (touch feel, frame rate). Software rendering says nothing about phone performance.

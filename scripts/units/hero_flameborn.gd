@@ -14,6 +14,9 @@ extends Unit
 ## Sheathe after this long with no enemy within aggro range.
 @export var calm_time: float = 4.0
 
+## FX_FireCrown's translation under the head joint in Flameborn_anim.glb (bone space).
+const CROWN_OFFSET := Vector3(0.0, 0.2303, -0.01)
+
 var crown: FireCrown
 var drawn := false
 var cast_ready_in := 0.0
@@ -23,17 +26,30 @@ var _calm := 0.0
 
 func _ready() -> void:
 	super._ready()
-	var socket := Unit.find_node_named(self, "FX_FireCrown")
+	# Godot 4.3's glTF import drops the FX_FireCrown empty (a non-joint child of the head joint), so the socket is
+	# rebuilt here: a BoneAttachment3D on `head` plus the empty's offset from the GLB (23 cm up, 1 cm forward).
+	var socket: Node = Unit.find_node_named(self, "FX_FireCrown")
 	if socket == null:
-		push_warning("Flameborn: FX_FireCrown socket not found, fire crown attached to the unit root")
-		socket = self
-	elif socket is BoneAttachment3D:
-		# the importer wraps the socket empty in a BoneAttachment3D of the same name: use the inner node,
-		# which carries the 23 cm offset above the head bone
-		for c in socket.get_children():
-			if c.name == "FX_FireCrown":
-				socket = c
+		var skel := Unit.find_skeleton(self)
+		if skel != null and skel.find_bone("head") >= 0:
+			var att := BoneAttachment3D.new()
+			att.bone_name = "head"
+			skel.add_child(att)
+			var s := Node3D.new()
+			s.name = "FX_FireCrown"
+			s.position = CROWN_OFFSET
+			att.add_child(s)
+			socket = s
+		else:
+			push_warning("Flameborn: no head bone, fire crown attached to the unit root")
+			socket = self
 	crown = FireCrown.new()
+	crown.ring_radius = 0.12   # flames rise all round the top of the helm: a crown, not a torch
+	crown.flame_size = 0.17
+	crown.flame_count = 48
+	crown.flame_life = 0.55
+	crown.rise_speed = 0.75
+	crown.intensity = 0.7
 	socket.add_child(crown)
 
 

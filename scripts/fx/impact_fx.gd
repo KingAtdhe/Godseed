@@ -32,6 +32,7 @@ func _ready() -> void:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true  # ramp colours are authored in sRGB; without this they render washed out
 	mat.albedo_texture = FireCrown._soft_dot()
 	var quad := QuadMesh.new()
 	var ramp := Gradient.new()
@@ -74,10 +75,10 @@ func _ready() -> void:
 			pm.scale_max = 1.3
 			_grow_curve(pm, 0.5, 1.6)
 			quad.size = Vector2(0.35, 0.35) * size * (0.6 if small else 1.0)
-			ramp.set_color(0, Color(0.55, 0.47, 0.36, 0.75))
-			ramp.set_color(1, Color(0.5, 0.44, 0.36, 0.0))
+			ramp.set_color(0, Color(0.4, 0.33, 0.24, 0.8))
+			ramp.set_color(1, Color(0.36, 0.31, 0.24, 0.0))
 		"fire":
-			amount = 90
+			amount = 70
 			lifetime = 0.8
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 			pm.emission_ring_axis = Vector3(0, 1, 0)
@@ -95,11 +96,13 @@ func _ready() -> void:
 			pm.scale_min = 0.7
 			pm.scale_max = 1.2
 			_grow_curve(pm, 0.6, 1.4)
-			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			quad.size = Vector2(0.7, 0.9)
-			ramp.set_color(0, Color(1.0, 0.9, 0.5, 1.0))
-			ramp.set_color(1, Color(0.6, 0.05, 0.0, 0.0))
-			ramp.add_point(0.4, Color(1.0, 0.45, 0.05, 0.9))
+			# normal blending: additive flames wash out to cream on the light steppe ground
+			quad.size = Vector2(0.6, 0.8)
+			ramp.set_color(0, Color(1.0, 0.85, 0.35, 0.95))
+			ramp.set_color(1, Color(0.18, 0.16, 0.15, 0.0))   # ends as thin smoke
+			ramp.add_point(0.25, Color(1.0, 0.5, 0.06, 0.9))
+			ramp.add_point(0.55, Color(0.85, 0.18, 0.02, 0.7))
+			ramp.add_point(0.8, Color(0.3, 0.12, 0.06, 0.35))
 			light_col = Color(1.0, 0.45, 0.1)
 
 	var ramp_tex := GradientTexture1D.new()

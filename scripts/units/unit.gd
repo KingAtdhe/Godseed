@@ -460,13 +460,43 @@ func _step_towards(p: Vector3, delta: float) -> void:
 		return
 	loop(_move_state())
 	var dir := to.normalized()
-	_face(p, delta)
+	# steer around units standing in the way (allies crowding a target, a line to walk through)
+	var steer := (dir + _avoidance(dir, to.length())).normalized()
+	_face(global_position + steer, delta)
 	# walk along the way he faces, so a sharp turn curves instead of sliding sideways
 	var fwd := -global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
-	var along: float = maxf(0.0, fwd.dot(dir))
-	global_position += fwd.slerp(dir, 0.3).normalized() * move_speed * delta * (0.25 + 0.75 * along)
+	var along: float = maxf(0.0, fwd.dot(steer))
+	global_position += fwd.slerp(steer, 0.3).normalized() * move_speed * delta * (0.25 + 0.75 * along)
+
+
+## Sideways push away from units ahead on the path (not the target itself).
+func _avoidance(dir: Vector3, goal_dist: float) -> Vector3:
+	var acc := Vector3.ZERO
+	var right := dir.cross(Vector3.UP)
+	for n in get_tree().get_nodes_in_group("units"):
+		var o := n as Unit
+		if o == null or o == self or o == target:
+			continue
+		var rel := o.global_position - global_position
+		rel.y = 0.0
+		var dist := rel.length()
+		var clear := radius + o.radius + 0.5
+		var look := clear + 1.5
+		if dist > look or dist < 0.001:
+			continue
+		var ahead := rel.dot(dir)
+		if ahead <= 0.0 or ahead > goal_dist:
+			continue
+		var lateral := rel - dir * ahead
+		var lat_d := lateral.length()
+		if lat_d > clear:
+			continue
+		# pass on the side it is not on; dead ahead: always keep right so two units don't mirror each other
+		var side := -lateral / lat_d if lat_d > 0.05 else right
+		acc += side * (1.0 - dist / look) * 2.0
+	return acc
 
 
 func _face(p: Vector3, delta: float) -> void:
