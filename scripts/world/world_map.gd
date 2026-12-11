@@ -1,16 +1,17 @@
 extends Node3D
-## GODSEED world map (main scene). The island from WorldGen, the structures from MapProps, marches from Game.
+## GODSEED world map (main scene). The ringed world from WorldGen, the structures from MapProps, marches from Game.
 ##
-## Phone:  tap your city = train troops       tap a field = send gatherers       tap a war camp = attack it
+## Phone:  tap your city = train troops       tap a node = send gatherers        tap a Hollow lair = attack it
+##         tap a Pass = capture it (opens the way into the next ring)          tap a shrine = take it (Faith)
 ##         tap a march = its details / recall  drag = pan                         pinch = zoom
 ## Mouse:  click = tap, wheel = zoom.  Keys: H = home, Esc = close the panel.
-## A march that reaches a war camp opens the battle; its survivors walk home with the loot.
+## A march that reaches a lair, Pass or shrine opens the battle; its survivors walk home with the loot.
 
 const BATTLE := "res://scenes/game/Battlefield.tscn"
 const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
 const TAP_PX := 18.0
 const TAP_TIME := 0.45
-const RES_NAME := {"food": "Grain field", "wood": "Timber forest", "stone": "Stone quarry", "ember": "Ember crystals"}
+const RES_NAME := {"grain": "Grain field", "timber": "Timber forest", "stone": "Stone quarry", "ore": "Ore mine"}
 
 var gen: WorldGen
 var cam: RTSCamera
@@ -53,7 +54,7 @@ func _ready() -> void:
 	Game.changed.connect(_on_game_changed)
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
-	cam.look_at_point(Vector3(28, 0, 58))
+	_go_home()
 	_refresh_hud()
 	# a march reached its camp while another scene was open
 	for m in Game.marches:
@@ -78,7 +79,7 @@ func _build_world() -> void:
 	e.glow_hdr_threshold = 1.2
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.62, 0.74, 0.86)
-	e.fog_density = 0.0007
+	e.fog_density = 0.0005
 	env.environment = e
 	add_child(env)
 
@@ -99,7 +100,7 @@ func _build_world() -> void:
 
 	var sea := MeshInstance3D.new()
 	var sp := PlaneMesh.new()
-	sp.size = Vector2(900, 700)
+	sp.size = Vector2(6000, 6000)
 	sp.subdivide_width = 1
 	sp.subdivide_depth = 1
 	sea.mesh = sp
@@ -110,8 +111,11 @@ func _build_world() -> void:
 	add_child(sea)
 
 	var marsh := MeshInstance3D.new()
-	var mp := PlaneMesh.new()
-	mp.size = Vector2(110, 90)
+	var mp := CylinderMesh.new()  # a disc over the marsh sector, kept inside the coast
+	mp.top_radius = 42.0
+	mp.bottom_radius = 42.0
+	mp.height = 0.02
+	mp.radial_segments = 40
 	marsh.mesh = mp
 	var mm := ShaderMaterial.new()
 	mm.shader = wm.shader
@@ -120,28 +124,29 @@ func _build_world() -> void:
 	mm.set_shader_parameter("wave_scale", 0.15)
 	mm.set_shader_parameter("speed", 0.12)
 	marsh.material_override = mm
-	marsh.position = Vector3(-110, WorldGen.MARSH_Y, 55)
+	var mc := WorldGen.polar(150.0, 120.0)
+	marsh.position = Vector3(mc.x, WorldGen.MARSH_Y, mc.y)
 	marsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(marsh)
 
 	var lava := MeshInstance3D.new()
 	var lp := CylinderMesh.new()
-	lp.top_radius = WorldGen.CORE_R + 3.0
-	lp.bottom_radius = WorldGen.CORE_R + 3.0
+	lp.top_radius = WorldGen.GODWELL_R + 3.0
+	lp.bottom_radius = WorldGen.GODWELL_R + 3.0
 	lp.height = 0.02
 	lp.radial_segments = 48
 	lava.mesh = lp
 	var lm := ShaderMaterial.new()
 	lm.shader = load("res://shaders/lava.gdshader")
 	lava.material_override = lm
-	lava.position = Vector3(WorldGen.CORE.x, WorldGen.LAVA_Y, WorldGen.CORE.y)
+	lava.position = Vector3(0, WorldGen.LAVA_Y, 0)
 	lava.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lava)
 	var heat := OmniLight3D.new()  # warm light over the Ember lands
 	heat.light_color = Color(1.0, 0.42, 0.12)
 	heat.light_energy = 1.0
-	heat.omni_range = 55.0
-	heat.position = Vector3(WorldGen.CORE.x, 18.0, WorldGen.CORE.y)
+	heat.omni_range = 45.0
+	heat.position = Vector3(0, 18.0, 0)
 	add_child(heat)
 
 	add_child(MapProps.clouds(22, 5))
@@ -149,36 +154,67 @@ func _build_world() -> void:
 	cam = RTSCamera.new()
 	cam.pitch_deg = 50.0
 	cam.min_distance = 14.0
-	cam.max_distance = 170.0
-	cam.distance = 70.0
-	cam.bounds = Rect2(-130, -88, 260, 176)
+	cam.max_distance = 330.0
+	cam.distance = 75.0
+	cam.bounds = Rect2(-170, -170, 340, 340)
 	add_child(cam)
-	cam.far = 700.0
+	cam.far = 1600.0
 
 
 func _build_sites() -> void:
-	for s in WorldGen.SITES:
+	for s in gen.sites:
 		var p: Vector2 = s["pos"]
 		var y := gen.height_at(p.x, p.y)
 		var n: Node3D
 		var sd := hash(s["id"])
+		var outward := PI * 0.5 - deg_to_rad(float(s.get("ang", 0.0)))  # local +Z toward the rim
 		match s["kind"]:
 			"city":
 				n = MapProps.city(s["team"], sd)
-			"camp":
-				n = MapProps.camp(s["level"], sd)
-			"field":
+			"heart":
+				n = MapProps.temple(gen.height_at(0.0, WorldGen.HEART_R + 6.0), WorldGen.HEART_H, WorldGen.HEART_R)
+				y = WorldGen.HEART_H
+			"gate":
+				n = MapProps.gate()
+				n.rotation.y = outward
+				n.scale = Vector3.ONE * 0.72
+			"pass":
+				n = MapProps.pass_fortress(s["tier"])
+				n.rotation.y = outward
+				if Game.held(s["id"]):
+					gen.set_pass_open(s["id"], true)
+			"shrine":
+				n = MapProps.shrine()
+			"lair":
+				n = MapProps.lair(s["level"], sd)
+			"node":
 				n = MapProps.field(s["res"], sd)
 				Game.init_site(s["id"], s["size"])
-			"temple":
-				n = MapProps.temple(gen.height_at(p.x, p.y + WorldGen.PLATEAU_R + 6.0), WorldGen.PLATEAU_H,
-						WorldGen.PLATEAU_R)
-				y = WorldGen.PLATEAU_H
 			"ruin":
 				n = MapProps.ruin(sd)
 		n.position = Vector3(p.x, y, p.y)
 		add_child(n)
 		site_nodes[s["id"]] = n
+
+
+## Short name of a site for panels and lists.
+func site_label(s: Dictionary) -> String:
+	match s["kind"]:
+		"node":
+			return "%s Lv %d" % [RES_NAME[s["res"]], s["level"]]
+		"lair":
+			return "Hollow lair Lv %d" % s["level"]
+		"pass":
+			return "%s (Guardian Lv %d)" % [s["name"], s["level"]]
+		"shrine":
+			return "Shrine"
+	return s.get("name", String(s["kind"]).capitalize())
+
+
+## Centres the camera on the player's city.
+func _go_home() -> void:
+	var h: Vector2 = gen.site("home")["pos"]
+	cam.look_at_point(Vector3(h.x, 0, h.y - 8.0))
 
 
 func _build_nature() -> void:
@@ -187,9 +223,11 @@ func _build_nature() -> void:
 	var xf: Array[Transform3D] = []
 	var cols := PackedColorArray()
 	var spires: Array[Transform3D] = []
-	for i in 2600:
-		var x := rng.randf_range(-138, 138)
-		var z := rng.randf_range(-92, 92)
+	for i in 6500:
+		var x := rng.randf_range(-168, 168)
+		var z := rng.randf_range(-168, 168)
+		if Vector2(x, z).length() > WorldGen.ISLAND_R - 3.0:
+			continue
 		var h := gen.height_at(x, z)
 		if h < 0.6 or gen.road_at(x, z) < 4.0 or _near_site(Vector2(x, z), 4.0):
 			continue
@@ -204,7 +242,8 @@ func _build_nature() -> void:
 			continue
 		# clumps: forests where the noise says so, sparse elsewhere; none on bare peaks
 		var dens := 0.35 + 0.65 * (gen._n_hill.get_noise_2d(x * 2.5, z * 2.5) * 0.5 + 0.5)
-		if h > 8.0 or rng.randf() > dens * 0.55:
+		dens *= 1.0 + gen.biome_w(x, z, "forest") * 0.9 - gen.biome_w(x, z, "steppe") * 0.75
+		if h > 8.0 or rng.randf() > dens * 0.45:
 			continue
 		var s := rng.randf_range(0.8, 1.5)
 		xf.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.1, z)))
@@ -219,7 +258,7 @@ func _build_nature() -> void:
 
 
 func _near_site(p: Vector2, pad: float) -> bool:
-	for s in WorldGen.SITES:
+	for s in gen.sites:
 		if p.distance_to(s["pos"]) < float(s["r"]) + pad:
 			return true
 	return false
@@ -228,8 +267,9 @@ func _near_site(p: Vector2, pad: float) -> bool:
 ## Point above a site for its label.
 func site_top(s: Dictionary) -> Vector3:
 	var p: Vector2 = s["pos"]
-	var h := {"city": 7.5, "camp": 5.0, "field": 4.0, "temple": 18.0, "ruin": 6.0}
-	var y := WorldGen.PLATEAU_H if s["kind"] == "temple" else gen.height_at(p.x, p.y)
+	var h := {"city": 7.5, "heart": 18.0, "gate": 15.0, "pass": 11.5, "shrine": 7.5, "lair": 4.5, "node": 4.0,
+			"ruin": 6.0}
+	var y := WorldGen.HEART_H if s["kind"] == "heart" else gen.height_at(p.x, p.y)
 	return Vector3(p.x, y + h[s["kind"]], p.y)
 
 
@@ -250,10 +290,12 @@ func _process(_delta: float) -> void:
 			march_views.erase(id)
 			if selected_march == id:
 				_close_panel()
-	# cleared camps and empty fields fade out until they come back
-	for s in WorldGen.SITES:
-		if s["kind"] in ["camp", "field"]:
+	# cleared lairs and empty nodes vanish until they come back; a captured Pass loses its Hollow crystals
+	for s in gen.sites:
+		if s["kind"] in ["lair", "node"]:
 			site_nodes[s["id"]].visible = Game.site_state(s["id"])["alive"]
+		elif s["kind"] == "pass":
+			site_nodes[s["id"]].get_node("hollow").visible = not Game.held(s["id"])
 	_update_march_list()
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
@@ -262,16 +304,16 @@ func _process(_delta: float) -> void:
 func _on_game_changed() -> void:
 	_refresh_hud()
 	if _panel.visible and _panel_site == "home":
-		_open_site(WorldGen.site("home"))  # army and affordability changed
+		_open_site(gen.site("home"))  # army and affordability changed
 
 
 func _on_battle_ready(m: Dictionary) -> void:
 	if _leaving or not Game.pending_battle.is_empty():
 		return
 	_leaving = true
-	var s := WorldGen.site(m["target"])
+	var s := gen.site(m["target"])
 	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
-	_show_toast("Your army reached the war camp. To battle!")
+	_show_toast("Your army reached the %s. To battle!" % site_label(s))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		Game.start_battle(m)
 		get_tree().change_scene_to_file(BATTLE))
@@ -300,7 +342,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam.zoom_by(1.12)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_H:
-			cam.look_at_point(Vector3(28, 0, 62))
+			_go_home()
 		elif event.keycode == KEY_ESCAPE:
 			_close_panel()
 
@@ -371,7 +413,7 @@ func _tap(p: Vector2) -> void:
 			return
 	var best := {}
 	var best_d := INF
-	for s in WorldGen.SITES:
+	for s in gen.sites:
 		var sp: Vector2 = s["pos"]
 		var c3 := Vector3(sp.x, gen.height_at(sp.x, sp.y) + 1.5, sp.y)
 		if cam.is_position_behind(c3):
@@ -402,22 +444,42 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_title(s["name"])
 				_text("A rival lord's city. Attacking other cities arrives with multiplayer.")
-		"temple":
-			_title(s["name"])
-			_text("The heart of the Ember lands. In a season, alliances fight to hold it. (Season play comes later.)")
+		"heart":
+			_title("The Heart of the Godwell")
+			_text("Opens in Ascension (days 43\u201354). An alliance that holds 2 Gates can hold the Heart: 6 Dominion " +
+					"a minute. The alliance with the most Dominion at the end wins the season.")
+		"gate":
+			_title("Gate of the Godwell")
+			_text("Opens in Ascension (days 43\u201354). Each Gate earns its holder 1 Dominion a minute.")
 		"ruin":
-			_title(s["name"])
-			_text("Old stones. Nothing stirs here yet.")
-		"camp":
-			_title("War camp  Lv %d" % s["level"])
-			if not st["alive"]:
-				_text("Cleared. Its warband regroups in %s." % WorldOverlay._clock(st["respawn"]))
+			_title("Ruins")
+			_text("Champion teams will clear ruins for Sigils and Relics (arrives with champions).")
+		"pass":
+			var into := "Heartlands" if s["tier"] == 1 else "Shrine ring"
+			_title(site_label(s))
+			if Game.held(s["id"]):
+				_text("Your alliance holds this Pass. Your marches can go through into the %s." % into)
 			else:
-				_text("Garrison: %s\nLoot: %s" % [_units_text(Game.CAMP_GARRISON[s["level"]]),
-						_loot_text(Game.CAMP_LOOT[s["level"]])])
+				_text("A Hollow Guardian holds the way into the %s. Capture the Pass to open it for your marches." % into)
+				_text("Guardians: %s" % _units_text(Game.garrison(s["level"])))
 				_send_rows("attack", s)
-		"field":
-			_title(RES_NAME[s["res"]])
+		"shrine":
+			_title("Shrine")
+			if Game.held(s["id"]):
+				_text("Your alliance holds this shrine: +%d Faith every %ds." % [Game.SHRINE_FAITH, int(Game.FAITH_TICK)])
+			else:
+				_text("The Hollow guard it. Take it and it pays your alliance Faith for the rest of the season.")
+				_text("Guardians: %s" % _units_text(Game.garrison(s["level"])))
+				_send_rows("attack", s)
+		"lair":
+			_title(site_label(s))
+			if not st["alive"]:
+				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
+			else:
+				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"])), _loot_text(Game.loot(s["level"]))])
+				_send_rows("attack", s)
+		"node":
+			_title(site_label(s))
 			if not st["alive"]:
 				_text("Depleted. It grows back in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
@@ -433,8 +495,8 @@ func _open_march(id: int) -> void:
 	_clear_panel()
 	_panel_site = ""
 	selected_march = id
-	var s := WorldGen.site(m["target"])
-	var where: String = RES_NAME.get(s.get("res", ""), "War camp") if s["kind"] != "camp" else "War camp Lv %d" % s["level"]
+	var s := gen.site(m["target"])
+	var where := site_label(s)
 	var what := {"out": "Marching to", "work": "Gathering at", "back": "Returning from", "battle": "Fighting at"}
 	_title("%s %s" % [what.get(m["phase"], ""), where])
 	var who := _units_text(m["units"])
@@ -585,11 +647,13 @@ func _send(kind: String, s: Dictionary) -> void:
 	for t in Game.TROOPS:
 		if int(_send_counts.get(t, 0)) > 0:
 			units[t] = int(_send_counts[t])
-	var path := _route_from_home(s["pos"])
+	var path := _route_from_home(gen.approach(s))
 	if path.size() < 2:
-		_show_toast("No way through to there.")
+		_show_toast("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
+				else "No way through to there.")
 		return
-	var info := {"level": s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"])}
+	var info := {"level": s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
+			"site_kind": s["kind"], "name": site_label(s), "tier": s.get("tier", 0)}
 	var m := Game.send_march(kind, s["id"], units, kind == "attack" and _send_hero, path, info)
 	if m.is_empty():
 		_show_toast("Choose some troops first.")
@@ -600,7 +664,7 @@ func _send(kind: String, s: Dictionary) -> void:
 
 ## Leaves the city by its north or south gate (whichever faces the way), never through the wall.
 func _route_from_home(to: Vector2) -> PackedVector2Array:
-	var home: Vector2 = WorldGen.site("home")["pos"]
+	var home: Vector2 = gen.site("home")["pos"]
 	var gate := home + Vector2(0, -11.5 if to.y < home.y + 5.0 else 11.5)
 	var path := gen.find_path(gate, to)
 	if path.size() < 2:
@@ -725,8 +789,11 @@ func _build_hud() -> void:
 	nav.add_theme_constant_override("separation", 12)
 	ui.add_child(nav)
 	_blockers.append(nav)
-	_nav_button(nav, "My city", func(): cam.look_at_point(Vector3(28, 0, 62)))
-	_nav_button(nav, "Sanctum", func(): cam.look_at_point(Vector3(0, 0, -2)))
+	_nav_button(nav, "My city", _go_home)
+	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
+	_nav_button(nav, "Whole map", func():
+		cam.look_at_point(Vector3(0, 0, 10))
+		cam.zoom_by(330.0 / maxf(cam.distance, 1.0)))
 	_nav_button(nav, "Battle test", func(): get_tree().change_scene_to_file(BATTLE))
 	_nav_button(nav, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
 
@@ -832,7 +899,7 @@ func _update_march_list() -> void:
 			_march_buttons.append(b)
 	for i in Game.marches.size():
 		var m: Dictionary = Game.marches[i]
-		var s := WorldGen.site(m["target"])
+		var s := gen.site(m["target"])
 		var icon := "Attack" if m["kind"] == "attack" else "Gather"
 		var left := 0.0
 		match m["phase"]:
@@ -843,7 +910,7 @@ func _update_march_list() -> void:
 			"back":
 				left = m["dist"] / Game.MARCH_SPEED
 		var what := {"out": "going", "work": "gathering", "back": "returning", "battle": "fighting"}
-		var label := "%s %s  %s %s" % [icon, (s.get("res", "camp") as String).capitalize(), what[m["phase"]],
+		var label := "%s %s  %s %s" % [icon, site_label(s), what[m["phase"]],
 				WorldOverlay._clock(left) if m["phase"] != "battle" else ""]
 		if i < _march_buttons.size():
 			_march_buttons[i].text = label

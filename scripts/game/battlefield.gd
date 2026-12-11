@@ -195,9 +195,17 @@ func _spawn(scene: String, team: int, pos: Vector3) -> Unit:
 
 ## Camp battle: the march's troops (south) against the camp's warband (north), the camp itself behind them.
 func _spawn_camp_battle() -> void:
-	var decor := MapProps.camp(int(camp["level"]), 3)
-	decor.position = Vector3(0, 0, -21)
-	decor.rotation.y = PI
+	var decor: Node3D
+	match camp.get("site_kind", "lair"):
+		"pass":
+			decor = MapProps.pass_fortress(int(camp.get("tier", 1)))
+			decor.position = Vector3(0, 0, -24)
+		"shrine":
+			decor = MapProps.shrine()
+			decor.position = Vector3(0, 0, -21)
+		_:
+			decor = MapProps.lair(int(camp["level"]), 3)
+			decor.position = Vector3(0, 0, -21)
 	add_child(decor)
 	var mine: Dictionary = camp["player"]
 	for t in Game.TROOPS:
@@ -300,7 +308,7 @@ func _process(delta: float) -> void:
 			_units(0, true).size(), _units(1, true).size(),
 			"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
 	else:
-		_info.text = "War camp Lv %d   |   Your march %d   |   Warband %d" % [int(camp["level"]),
+		_info.text = "%s   |   Your march %d   |   Hollow %d" % [camp.get("name", "Hollow"),
 				_units(0, true).size(), _units(1, true).size()]
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")

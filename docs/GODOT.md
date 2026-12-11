@@ -58,32 +58,38 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 Flameborn flow: Idle/Walk (sword on back) → Draw → CombatIdle ↔ Attack → Sheathe → Idle. Death can play from any state.
 
 ## World map
-Built from the reference `docs/reference/world_map_ref_v1.png`.
-- **Layout:** an island in the sea, generated the same way on every run.
-  - The Ember lands in the middle: black basalt, glowing lava channels, a ring of mountains with four winding passes.
-  - The Ember Sanctum on its plateau at the centre, with the giant Ember Seed.
-  - A snowy highland in the north-west, a marsh in the south-west, green land around, a ring road.
-- **Sites:** your city (blue banners) and four rival lords (red), seven war camps (Lv 1–4), twelve resource fields
-  (grain, timber, stone, ember crystals) and two ruins.
+Laid out as the design document's world (Design tab, "World map"), at prototype scale. The look comes from the
+reference `docs/reference/world_map_ref_v1.png`.
+
+**Rings, from the rim in:**
+
+| Ring | Radius | What is there |
+|---|---|---|
+| Outer Wilds | 108–172 m | your city and 7 rival lords, 22 nodes Lv 1–3, 11 Hollow lairs Lv 1–4 |
+| Heartlands | 58–108 m | 3 rival lords, 14 nodes Lv 3–5 (Ore appears here), 7 lairs Lv 5–8, 4 ruins |
+| Shrine ring | 26–58 m | the 6 shrines, 6 nodes Lv 5–6, 3 lairs Lv 9–12 |
+| The Godwell | 0–26 m | the Heart on its plateau and the 6 Gates, in a basin of basalt and lava |
+
+- **Walls and Passes:** mountain walls separate the outer three rings. Each wall has 6 Passes, held by Hollow Guardians: Lv 6 on the outer wall, Lv 10 on the inner. Marches cannot cross a wall until you capture one of its Passes. Capturing it opens the way for your marches from then on.
+- **Sectors:** six, each with its own land: grass in the south and south-east, marsh in the south-west, snow peaks in the north-west, golden steppe in the north, forest in the north-east.
+- **Resources:** Grain, Timber, Stone, Ore (from the Heartlands inward) and Faith. Faith comes from shrines (+6 every 10 s each) and from Hollow loot, never from gathering.
+- **Not built yet:**
+  - the Gates and the Heart open in Ascension (days 43–54) and need the season clock and alliances;
+  - ruins need champions.
+- **Scale:** the real world is a 256-tile hex map for about 1,000 players and needs the server. This prototype keeps its structure at about 1/50 of the size, with 6 shrines rather than 36.
+- **Generation:** everything is generated from fixed seeds, so the same world and the same site ids come back every run. The terrain and walk grid are saved on the device (`user://world_terrain.bin`) after the first launch. Bump `WorldGen.VERSION` whenever the terrain code changes.
 
 | Phone | Does |
 |---|---|
-| tap your city | army at home, training (Train 1 / Train 5, costs and time per troop) |
-| tap a field | pick gatherers (+/-), Gather: the march walks there, works, carries the load home |
-| tap a war camp | its garrison and loot; pick troops, Flameborn leads (toggle), Attack |
+| tap your city | army at home, training |
+| tap a node | pick gatherers, Gather |
+| tap a Hollow lair, a Pass or a shrine | its guardians and reward; pick troops, Flameborn leads (toggle), Attack |
 | tap a march (or its row on the left) | what it is doing; Recall, Follow |
-| drag / pinch | pan / zoom |
+| drag / pinch | pan / zoom (labels thin out when zoomed far out) |
+| My city / Godwell / Whole map | jump the camera |
 
-- **Marches:**
-  - Up to 3 at once.
-  - They leave by the city gate and follow the roads, finding a path around mountains, lava and water.
-  - A gather march defaults to at most half the troops at home.
-- **Camp battles:** a march that reaches a war camp opens a battle against the camp's warband, with the camp behind them and ground that matches the region.
-  - **Return to map** (or **Retreat**) sends the survivors home.
-  - A win clears the camp (it regroups after 150 s) and the march carries the loot home.
-  - If Flameborn falls, he recovers for 60 s.
-- **Fields:** each holds a set amount, and a depleted field grows back after 120 s.
-- **Stand-in art:** the buildings, tents, crystals and trees are built from simple shapes in `MapProps`. Each builder returns one node, so Tripo models can replace them one at a time.
+- **Battles:** the guardians are still the human troop models in red, since there are no Hollow models yet. The lair, Pass fortress or shrine stands behind them.
+- **Stand-in art:** the buildings are built from simple shapes in `MapProps`. Each builder returns one node, so Saba's models can replace them one at a time.
 
 ## Battle sandbox
 Ember host (blue rings, south) against a rival warband (red rings, north). Each side guards an Ember Seed on its
@@ -157,6 +163,7 @@ Claude checked the project with the official Godot 4.3 Linux build (SHA-512 matc
   - Tapping the city opens training.
   - A gather march brings its load home.
   - An attack march with Flameborn opens the camp battle, wins, returns and brings the loot home.
-  - The camp waits to respawn; the field shows what is left.
+  - Capturing the nearest Outer Pass opens the Heartlands but not the Shrine ring.
+  - An Inner Pass then opens the shrines, and a captured shrine pays Faith.
 - **`tests/probes/world_shots.gd`:** world map screenshots.
 - **Not checked:** a real phone (touch feel, frame rate). Software rendering says nothing about phone performance.

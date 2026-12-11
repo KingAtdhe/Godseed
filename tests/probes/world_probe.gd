@@ -1,13 +1,17 @@
 extends SceneTree
-## World map probe (not shipped): reachability of every site, then a full loop through the real UI code paths:
-## tap the city and train, tap a field and gather, tap a camp and attack (with the hero), fight the camp battle,
-## return to the map, walk home with the loot.
+## World map probe (not shipped): the ringed world from the design document.
+##  1. Layout: site counts per kind and ring; every Outer Wilds site reachable from home; inner rings shut.
+##  2. Through the real UI code: tap the city and train, gather from a node, attack a lair.
+##  3. Capture the nearest Outer Pass (its battle is fought), then check the Heartlands opened (and only them).
+##  4. Take a shrine after the inner Pass: Faith starts to flow.
 ## godot --headless --path . --fixed-fps 60 -s tests/probes/world_probe.gd
 
 var f := 0
 var stage := 0
 var log_t := 0.0
 var game: Node  # the Game autoload (autoload names are not visible to -s scripts at compile time)
+var w: Node
+var wins := 0
 
 
 func _init() -> void:
@@ -26,10 +30,27 @@ func _tap(p: Vector2) -> void:
 		Input.parse_input_event(e)
 
 
-func _site_screen(w: Node, id: String) -> Vector2:
-	var s := WorldGen.site(id)
+func _screen(id: String) -> Vector2:
+	var s: Dictionary = w.gen.site(id)
 	var p: Vector2 = s["pos"]
 	return w.cam.unproject_position(Vector3(p.x, w.gen.height_at(p.x, p.y) + 1.5, p.y))
+
+
+func _nearest(kind: String, ring: String, extra: Callable = func(_s): return true) -> Dictionary:
+	var home: Vector2 = w.gen.site("home")["pos"]
+	var best := {}
+	var bd := INF
+	for s in w.gen.sites:
+		if s["kind"] == kind and WorldGen.ring_of(s["pos"]) == ring and extra.call(s):
+			var d: float = home.distance_to(s["pos"])
+			if d < bd:
+				bd = d
+				best = s
+	return best
+
+
+func _reach(s: Dictionary) -> bool:
+	return w._route_from_home(w.gen.approach(s)).size() >= 2
 
 
 func _physics_process(_d: float) -> bool:
@@ -41,67 +62,116 @@ func _physics_process(_d: float) -> bool:
 	var sc := current_scene
 	if sc == null:
 		return false
-	var t := f / 60.0
-	if sc.name == "WorldMap":
-		var w := sc
-		if stage == 0 and f > 5:
-			stage = 1
-			var home: Vector2 = WorldGen.site("home")["pos"]
-			var bad := []
-			var longest := 0.0
-			for s in WorldGen.SITES:
-				if s["id"] == "home":
-					continue
-				var path: PackedVector2Array = w.gen.find_path(home, s["pos"])
-				if path.size() < 2:
-					bad.append(s["id"])
-				else:
-					var L := 0.0
-					for i in path.size() - 1:
-						L += path[i].distance_to(path[i + 1])
-					longest = maxf(longest, L)
-			print("reachability: %d sites, unreachable %s, longest route %.0f m" % [WorldGen.SITES.size() - 1, bad, longest])
-			# tap the home city through the touch path
-			w.cam.look_at_point(Vector3(28, 0, 66))
-		elif stage == 1 and f == 10:
-			_tap(_site_screen(w, "home"))
-		elif stage == 1 and f == 14:
-			print("panel after tapping the city: visible=%s site=%s" % [w._panel.visible, w._panel_site])
-			print("train 2 militia: ", game.train("Militia", 2), "  resources ", game.resources)
-			w.cam.look_at_point(Vector3(-30, 0, 44))
-		elif stage == 1 and f == 18:
-			_tap(_site_screen(w, "wood1"))
-		elif stage == 1 and f == 22:
-			print("panel after tapping wood1: visible=%s site=%s counts=%s" % [w._panel.visible, w._panel_site, w._send_counts])
-			w._send("gather", WorldGen.site("wood1"))
-			w.cam.look_at_point(Vector3(50, 0, 62))
-		elif stage == 1 and f == 26:
-			_tap(_site_screen(w, "camp1"))
-		elif stage == 1 and f == 30:
-			print("panel after tapping camp1: visible=%s counts=%s hero=%s" % [w._panel.visible, w._send_counts, w._send_hero])
-			w._send("attack", WorldGen.site("camp1"))
-			print("marches: ", game.marches.map(func(m): return "%s->%s %.0fm" % [m["kind"], m["target"], m["length"]]))
-			Engine.time_scale = 4.0
-			stage = 2
-		elif stage >= 2:
-			log_t += _d
-			if log_t > 2.0:
-				log_t = 0.0
-				print("t=%.0f  marches %s  res %s  army %d  hero_home %s" % [t * Engine.time_scale, game.marches.map(
-						func(m): return "%s:%s" % [m["target"], m["phase"]]), game.resources, game.army_size(), game.hero_home])
-			if stage == 3 and game.marches.is_empty():
-				print("ALL HOME. resources ", game.resources, " army ", game.army, " camp1 alive ", game.site_state("camp1")["alive"],
-						" wood1 left ", game.site_state("wood1")["amount"], " hero_home ", game.hero_home)
-				return true
-	elif sc.name == "Battlefield":
-		if stage == 2:
-			stage = 3
-			print("BATTLE opened: ", game.pending_battle)
-			Engine.time_scale = 1.0
+	if sc.name == "Battlefield":
 		var bf := sc
+		Engine.time_scale = 2.0
 		if bf.over and not bf.has_meta("returned"):
 			bf.set_meta("returned", true)
-			print("battle over at %.1fs: won=%s, blue left %d" % [bf.time, bf._won, bf._units(0, true).size()])
+			wins += 1 if bf._won else 0
+			print("  battle: %s -> won=%s at %.1fs, ours left %d" % [bf.camp.get("name", "?"), bf._won, bf.time,
+					bf._units(0, true).size()])
 			bf._return_to_map()
-			Engine.time_scale = 4.0
-	return f > 60 * 400
+		return f > 60 * 900
+	w = sc
+	if sc.name != "WorldMap":
+		return false
+	match stage:
+		0:
+			stage = 1
+			var count := {}
+			for s in w.gen.sites:
+				var k := "%s/%s" % [s["kind"], WorldGen.ring_of(s["pos"])]
+				count[k] = count.get(k, 0) + 1
+			print("sites: ", count)
+			var bad := []
+			var shut := 0
+			var inner := 0
+			for s in w.gen.sites:
+				var ring := WorldGen.ring_of(s["pos"])
+				if s["id"] == "home" or s["kind"] in ["heart", "gate"]:
+					continue
+				var outer_side: bool = ring == "outer" or (s["kind"] == "pass" and s["tier"] == 1)
+				if outer_side and not _reach(s):
+					bad.append(s["id"])
+				elif not outer_side:
+					inner += 1
+					shut += 0 if _reach(s) else 1
+			print("outer side unreachable: %s | inner sites shut while the Passes are Hollow-held: %d/%d" % [bad, shut, inner])
+			w._go_home()
+		1:
+			if f == 12:
+				_tap(_screen("home"))
+			elif f == 16:
+				print("tap city -> panel %s (%s); train 3 militia: %d" % [w._panel.visible, w._panel_site,
+						game.train("Militia", 3)])
+				var node := _nearest("node", "outer")
+				w._open_site(node)
+				w._send("gather", node)
+				var lair := _nearest("lair", "outer", func(s): return s["level"] <= 2)
+				w._open_site(lair)
+				w._send("attack", lair)
+				print("marches: ", game.marches.map(func(m): return "%s %s %.0fm" % [m["kind"], m["target"], m["length"]]))
+				Engine.time_scale = 6.0
+				stage = 2
+		2:
+			if game.marches.is_empty():
+				print("gather+lair done: resources %s, army %d" % [game.resources, game.army_size()])
+				# stage 3: the nearest Outer Pass, with everything we have
+				game.army["Militia"] += 12
+				game.army["Slinger"] += 6
+				game.army["Outrider"] += 4
+				var p1 := _nearest("pass", "heart", func(s): return s["tier"] == 1)
+				if p1.is_empty():
+					p1 = _nearest("pass", "outer", func(s): return s["tier"] == 1)
+				set_meta("p1", p1["id"])
+				w._open_site(p1)
+				w._send("attack", p1)
+				print("attack %s (%s): marches %d" % [p1["id"], p1["name"], game.marches.size()])
+				stage = 3
+		3:
+			if game.marches.is_empty():
+				var pid: String = get_meta("p1")
+				print("%s held: %s" % [pid, game.held(pid)])
+				var heart_node := _nearest("node", "heart")
+				var shrine := _nearest("shrine", "shrine")
+				print("  Heartlands node %s reachable now: %s | shrine %s reachable: %s (inner Pass still shut)" % [
+						heart_node["id"], _reach(heart_node), shrine["id"], _reach(shrine)])
+				game.army["Militia"] += 10
+				game.army["Slinger"] += 6
+				game.army["Outrider"] += 4
+				var p2 := _nearest("pass", "heart", func(s): return s["tier"] == 2)
+				if p2.is_empty():
+					p2 = _nearest("pass", "shrine", func(s): return s["tier"] == 2)
+				set_meta("p2", p2["id"])
+				w._open_site(p2)
+				w._send("attack", p2)
+				print("attack %s: marches %d" % [p2["id"], game.marches.size()])
+				stage = 4
+		4:
+			if game.marches.is_empty():
+				var shrine := _nearest("shrine", "shrine")
+				print("%s held: %s; shrine reachable now: %s" % [get_meta("p2"), game.held(get_meta("p2")), _reach(shrine)])
+				game.army["Militia"] += 10
+				game.army["Slinger"] += 6
+				w._open_site(shrine)
+				w._send("attack", shrine)
+				set_meta("shrine", shrine["id"])
+				stage = 5
+		5:
+			if game.marches.is_empty():
+				set_meta("faith0", game.resources["faith"])
+				set_meta("f0", f)
+				print("shrine held: %s" % game.held(get_meta("shrine")))
+				stage = 6
+		6:
+			if f > int(get_meta("f0")) + 60 * 15:  # 15 s: at least one Faith payout (every 10 s)
+				print("faith %d -> %d with %d shrine(s) held" % [get_meta("faith0"), game.resources["faith"],
+						game.shrines_held()])
+				print("battles won: %d" % wins)
+				return true
+	if stage >= 2:
+		log_t += _d
+		if log_t > 3.0:
+			log_t = 0.0
+			print("  t=%d stage %d marches %s" % [f / 60, stage, game.marches.map(func(m): return "%s:%s" % [m["target"], m["phase"]])])
+	return f > 60 * 900

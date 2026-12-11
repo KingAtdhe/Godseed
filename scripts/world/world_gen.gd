@@ -1,55 +1,45 @@
 class_name WorldGen
 extends RefCounted
-## The GODSEED world map, generated deterministically (same island every run) from Saba's reference
-## (docs/reference/world_map_ref_v1.png): an island in the sea, the Ember lands in the middle (black basalt cut by
-## glowing lava channels) ringed by mountains with four passes, the Ember Sanctum on a plateau at the centre,
-## a snowy highland in the north-west, a misty marsh in the south-west, green land around.
-##
-## Produces: the terrain mesh (vertex colours, alpha = lava glow), the road network, a walk grid (AStarGrid2D,
-## roads are cheap) and the list of sites. Coordinates: Vector2(x, z) on the ground, -Z is north (up on screen).
+## The GODSEED world, laid out as in the design document (Design tab, "World map"), at prototype scale:
+## a round world in the sea, in four rings from the rim inward:
+##   Outer Wilds   (WALL1_R .. ISLAND_R)  safe starts, level 1-3 nodes, Hollow lairs Lv 1-4
+##   Heartlands    (WALL2_R .. WALL1_R)   level 3-5 nodes (Ore appears), ruins, lairs Lv 5-8
+##   Shrine ring   (GODWELL_R .. WALL2_R) the six shrines, level 5-6 nodes, lairs Lv 9-12
+##   The Godwell   (0 .. GODWELL_R)       six Gates around the Heart: the season's win condition
+## Mountain walls separate the outer three rings; each wall has six Passes, fortresses held by Hollow Guardians.
+## A Pass is closed to marches until it is captured. Six sectors around the centre each have their own land:
+## grass, marsh, snow, golden steppe, forest. The Godwell basin keeps the reference's black basalt and lava.
+## Everything is generated from fixed seeds, so the same world (and the same site ids) comes back every run.
+## Coordinates: Vector2(x, z) on the ground, -Z is north (up on screen).
 
-const HALF := Vector2(150, 100)        # map spans x -150..150, z -100..100
-const STEP := 1.5                      # terrain vertex spacing (m)
-const ISLAND := Vector2(135, 88)       # coast ellipse radii
-const CORE := Vector2(0, -8)           # Ember lands / Sanctum centre
-const CORE_R := 40.0
-const RING_R := 50.0                   # mountain ring around the Ember lands
-const PLATEAU_R := 13.0
-const PLATEAU_H := 5.5
+const HALF := Vector2(190, 190)        # map square half size
+const STEP := 1.6                      # terrain vertex spacing (m)
+const ISLAND_R := 172.0                # coast radius
+const WALL1_R := 108.0                 # mountain wall: Outer Wilds | Heartlands
+const WALL2_R := 58.0                  # mountain wall: Heartlands | Shrine ring
+const GODWELL_R := 26.0                # the Godwell basin
+const HEART_R := 9.0                   # the Heart's plateau
+const HEART_H := 5.5
+const GATE_R := 21.0                   # ring of the six Gates
 const LAVA_Y := 0.9
 const MARSH_Y := 0.28
-const CELL := 3.0                      # walk grid cell (m)
-
-## kind: city / camp / field / temple / ruin. team: 0 = player, 1 = rival lord. r = footprint radius.
-const SITES := [
-	{"id": "home", "kind": "city", "team": 0, "pos": Vector2(28, 70), "r": 11.0, "name": "Your city"},
-	{"id": "hrafn", "kind": "city", "team": 1, "pos": Vector2(-95, -48), "r": 11.0, "name": "Lord Hrafn"},
-	{"id": "vesna", "kind": "city", "team": 1, "pos": Vector2(88, -55), "r": 11.0, "name": "Lady Vesna"},
-	{"id": "oren", "kind": "city", "team": 1, "pos": Vector2(108, 22), "r": 11.0, "name": "Lord Oren"},
-	{"id": "mirel", "kind": "city", "team": 1, "pos": Vector2(-45, 66), "r": 11.0, "name": "Lady Mirel"},
-	{"id": "sanctum", "kind": "temple", "pos": Vector2(0, -8), "r": 13.0, "name": "The Ember Sanctum"},
-	{"id": "camp1", "kind": "camp", "level": 1, "pos": Vector2(50, 62), "r": 7.0},
-	{"id": "camp2", "kind": "camp", "level": 1, "pos": Vector2(-8, 74), "r": 7.0},
-	{"id": "camp3", "kind": "camp", "level": 2, "pos": Vector2(-82, 18), "r": 7.0},
-	{"id": "camp4", "kind": "camp", "level": 2, "pos": Vector2(118, -8), "r": 7.0},
-	{"id": "camp5", "kind": "camp", "level": 3, "pos": Vector2(42, -76), "r": 7.0},
-	{"id": "camp6", "kind": "camp", "level": 3, "pos": Vector2(-50, -68), "r": 7.0},
-	{"id": "camp7", "kind": "camp", "level": 4, "pos": Vector2(24, -22), "r": 7.0},
-	{"id": "farm1", "kind": "field", "res": "food", "pos": Vector2(60, 34), "r": 6.5, "size": 1200},
-	{"id": "farm2", "kind": "field", "res": "food", "pos": Vector2(-24, 58), "r": 6.5, "size": 1200},
-	{"id": "farm3", "kind": "field", "res": "food", "pos": Vector2(92, 40), "r": 6.5, "size": 1600},
-	{"id": "wood1", "kind": "field", "res": "wood", "pos": Vector2(-30, 40), "r": 6.5, "size": 1200},
-	{"id": "wood2", "kind": "field", "res": "wood", "pos": Vector2(100, -32), "r": 6.5, "size": 1600},
-	{"id": "wood3", "kind": "field", "res": "wood", "pos": Vector2(-112, -8), "r": 6.5, "size": 1600},
-	{"id": "stone1", "kind": "field", "res": "stone", "pos": Vector2(52, -66), "r": 6.5, "size": 900},
-	{"id": "stone2", "kind": "field", "res": "stone", "pos": Vector2(-80, -28), "r": 6.5, "size": 900},
-	{"id": "stone3", "kind": "field", "res": "stone", "pos": Vector2(78, 56), "r": 6.5, "size": 900},
-	{"id": "ember1", "kind": "field", "res": "ember", "pos": Vector2(-20, 4), "r": 6.0, "size": 500},
-	{"id": "ember2", "kind": "field", "res": "ember", "pos": Vector2(20, 8), "r": 6.0, "size": 500},
-	{"id": "ember3", "kind": "field", "res": "ember", "pos": Vector2(-8, -32), "r": 6.0, "size": 500},
-	{"id": "shrine", "kind": "ruin", "pos": Vector2(-95, 52), "r": 5.0, "name": "Drowned Shrine"},
-	{"id": "ruins", "kind": "ruin", "pos": Vector2(66, -66), "r": 5.0, "name": "Old Watch Ruins"},
+const CELL := 3.2                      # walk grid cell (m)
+const PASS1_ANG := 30.0                # Outer wall passes at 30 + 60k degrees
+const PASS2_ANG := 0.0                 # inner wall passes at 60k degrees (routes zig-zag inward)
+const ROAD_OUTER := 140.0
+const ROAD_HEART := 83.0
+const ROAD_SHRINE := 42.0
+## Sector landscapes by angle (atan2(z, x), degrees; +90 = south, bottom of the screen).
+const SECTORS := [
+	{"ang": 90.0, "biome": "grass"},
+	{"ang": 150.0, "biome": "marsh"},
+	{"ang": 210.0, "biome": "snow"},
+	{"ang": 270.0, "biome": "steppe"},
+	{"ang": 330.0, "biome": "forest"},
+	{"ang": 30.0, "biome": "grass"},
 ]
+const RIVAL_NAMES := ["Lord Hrafn", "Lady Vesna", "Lord Oren", "Lady Mirel", "Lord Tavik", "Lady Ilse", "Lord Bram",
+		"Lady Sefa", "Lord Corvin", "Lady Wren"]
 
 var nx := 0
 var nz := 0
@@ -57,15 +47,26 @@ var heights := PackedFloat32Array()
 var glow := PackedFloat32Array()       # lava glow per vertex (0..1)
 var road_d := PackedFloat32Array()     # distance to the nearest road per vertex
 var roads: Array[PackedVector2Array] = []
+var sites: Array[Dictionary] = []
 var grid := AStarGrid2D.new()
 var gw := 0
 var gh := 0
+var pass_cells := {}                   # pass id -> Array[Vector2i] closed until the Pass is captured
+var bw := []                           # per vertex sector weights: [snow, marsh, steppe, forest] (PackedFloat32Array each)
+var from_cache := false
+var _walk_solid := PackedByteArray()   # cached walk grid (1 = blocked)
+var _walk_w := PackedFloat32Array()
+
+## Bump when anything that shapes the terrain changes: the saved terrain on devices is then rebuilt once.
+const VERSION := 2
+const CACHE := "user://world_terrain.bin"
 
 var _n_hill := FastNoiseLite.new()
 var _n_coast := FastNoiseLite.new()
 var _n_ridge := FastNoiseLite.new()
 var _n_lava := FastNoiseLite.new()
 var _n_col := FastNoiseLite.new()
+var _by_id := {}
 
 
 func _init() -> void:
@@ -78,21 +79,51 @@ func _init() -> void:
 	_n_ridge.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	_n_ridge.fractal_octaves = 4
 	_n_lava.seed = 14
-	_n_lava.frequency = 0.022
+	_n_lava.frequency = 0.03
 	_n_col.seed = 15
 	_n_col.frequency = 0.05
 	nx = int(HALF.x * 2.0 / STEP) + 1
 	nz = int(HALF.y * 2.0 / STEP) + 1
-	_build_roads()
-	_build_heights()
+	_build_main_roads()
+	_build_sites()
+	_build_spurs()
+	var cached := _load_cache()
+	if not cached:
+		_build_heights()
 	_build_grid()
+	if not cached:
+		_save_cache()
 
 
-static func site(id: String) -> Dictionary:
-	for s in SITES:
-		if s["id"] == id:
-			return s
-	return {}
+func site(id: String) -> Dictionary:
+	return _by_id.get(id, {})
+
+
+## Where a march stops for a site. A Pass is attacked from the near side of its wall (the outer side).
+func approach(s: Dictionary) -> Vector2:
+	if s["kind"] == "pass":
+		var wr: float = WALL1_R if s["tier"] == 1 else WALL2_R
+		return polar(s["ang"], wr + 11.0)
+	return s["pos"]
+
+
+static func polar(ang_deg: float, r: float) -> Vector2:
+	var a := deg_to_rad(ang_deg)
+	return Vector2(cos(a), sin(a)) * r
+
+
+static func ring_of(p: Vector2) -> String:
+	var r := p.length()
+	if r < GODWELL_R:
+		return "godwell"
+	if r < WALL2_R:
+		return "shrine"
+	if r < WALL1_R:
+		return "heart"
+	return "outer"
+
+
+const RING_NAME := {"outer": "Outer Wilds", "heart": "Heartlands", "shrine": "Shrine ring", "godwell": "The Godwell"}
 
 
 # ------------------------------------------------------------------------------------------------------ shape
@@ -102,122 +133,297 @@ static func _ss(a: float, b: float, v: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
 
+static func _ang_dist(a: float, b: float) -> float:
+	return absf(wrapf(a - b, -180.0, 180.0))
+
+
 func _island(x: float, z: float) -> float:
-	var e := sqrt(pow(x / ISLAND.x, 2.0) + pow(z / ISLAND.y, 2.0))
-	return 1.0 - e + _n_coast.get_noise_2d(x, z) * 0.11
+	return 1.0 - Vector2(x, z).length() / ISLAND_R + _n_coast.get_noise_2d(x, z) * 0.07
 
 
-func snow_mask(x: float, z: float) -> float:
-	return _ss(-46.0, -68.0, x) * _ss(-20.0, -40.0, z)
-
-
-func marsh_mask(x: float, z: float) -> float:
-	return _ss(-50.0, -68.0, x) * _ss(14.0, 30.0, z)
+## Weight of a sector landscape at a point (0..1), only outside the Shrine ring.
+func biome_w(x: float, z: float, biome: String) -> float:
+	var r := Vector2(x, z).length()
+	var outside := _ss(WALL2_R - 4.0, WALL2_R + 10.0, r)
+	if outside <= 0.0:
+		return 0.0
+	var ang := rad_to_deg(atan2(z, x)) + _n_coast.get_noise_2d(x * 0.5, z * 0.5) * 18.0
+	var w := 0.0
+	for s in SECTORS:
+		if s["biome"] == biome:
+			w = maxf(w, 1.0 - _ss(18.0, 34.0, _ang_dist(ang, s["ang"])))
+	return w * outside
 
 
 func core_mask(x: float, z: float) -> float:
-	return 1.0 - _ss(CORE_R - 6.0, CORE_R + 2.0, Vector2(x, z).distance_to(CORE))
+	return 1.0 - _ss(GODWELL_R - 4.0, GODWELL_R + 3.0, Vector2(x, z).length())
+
+
+func snow_mask(x: float, z: float) -> float:
+	return biome_w(x, z, "snow")
+
+
+func marsh_mask(x: float, z: float) -> float:
+	return biome_w(x, z, "marsh")
 
 
 func biome_at(p: Vector2) -> String:
 	if core_mask(p.x, p.y) > 0.5:
 		return "ember"
-	if snow_mask(p.x, p.y) > 0.5:
-		return "snow"
-	if marsh_mask(p.x, p.y) > 0.5:
-		return "marsh"
+	for b in ["snow", "marsh", "steppe", "forest"]:
+		if biome_w(p.x, p.y, b) > 0.5:
+			return b
 	return "grass"
 
 
-## Raw height. ground = true leaves out mountains and lava channels (the level roads and sites sit at).
-func _raw(x: float, z: float, ground: bool) -> Array:
+## How much of a mountain wall stands at a point (0 = clear, 1 = full wall); passes cut it.
+func _wall(x: float, z: float, wall_r: float, pass_ang: float) -> float:
+	var r := Vector2(x, z).length()
+	var ang := rad_to_deg(atan2(z, x))
+	var rr := wall_r + sin(deg_to_rad(ang) * 4.0 + wall_r) * 2.5 + _n_coast.get_noise_1d(ang * 3.0 + wall_r) * 3.0
+	var w := exp(-pow((r - rr) / 6.0, 2.0))
+	# the six passes: a notch about 14 m wide
+	var gap := 1e9
+	for k in 6:
+		gap = minf(gap, _ang_dist(ang, pass_ang + k * 60.0))
+	var gap_m := deg_to_rad(gap) * r
+	return w * _ss(5.0, 11.0, gap_m)
+
+
+## Sector weights at a point in one go: [snow, marsh, steppe, forest].
+func _sectors(x: float, z: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+	var r := Vector2(x, z).length()
+	var outside := _ss(WALL2_R - 4.0, WALL2_R + 10.0, r)
+	if outside <= 0.0:
+		return out
+	var ang := rad_to_deg(atan2(z, x)) + _n_coast.get_noise_2d(x * 0.5, z * 0.5) * 18.0
+	var names := ["snow", "marsh", "steppe", "forest"]
+	for sct in SECTORS:
+		var i := names.find(sct["biome"])
+		if i >= 0:
+			out[i] = maxf(out[i], (1.0 - _ss(18.0, 34.0, _ang_dist(ang, sct["ang"]))) * outside)
+	return out
+
+
+## Height with and without the mountains and lava channels (roads and sites sit on the second), plus lava glow.
+## Returns [h, h_ground, glow, snow, marsh, steppe, forest].
+func _raw(x: float, z: float) -> Array:
 	var land := _island(x, z)
-	var g := 0.0
 	if land <= 0.0:
-		return [lerpf(-0.6, -7.0, clampf(-land * 5.0, 0.0, 1.0)), 0.0]
-	var h := 2.0 * _ss(0.0, 0.045, land) - 0.6 * (1.0 - _ss(0.0, 0.02, land))
-	h += _n_hill.get_noise_2d(x, z) * 1.1 * _ss(0.04, 0.2, land)
-	var r := Vector2(x, z).distance_to(CORE)
-	if not ground:
-		# mountain ring around the Ember lands: irregular, wider and narrower
-		var ang := atan2(z - CORE.y, x - CORE.x)
-		var rr := RING_R + sin(ang * 3.0 + 0.7) * 3.0 + _n_coast.get_noise_1d(ang * 40.0) * 4.0
-		var ring := exp(-pow((r - rr) / (6.0 + 2.0 * sin(ang * 5.0)), 2.0))
-		h += ring * (8.0 + 8.0 * absf(_n_ridge.get_noise_2d(x, z)))
-		# north-east coastal range
-		var ne := _seg_dist(Vector2(x, z), Vector2(60, -84), Vector2(124, -34))
-		h += exp(-pow(ne / 7.0, 2.0)) * (6.0 + 6.0 * absf(_n_ridge.get_noise_2d(x + 40.0, z)))
-	# snowy highland: raised, with peaks
-	var sn := snow_mask(x, z)
-	h += sn * 2.5
-	if not ground:
-		h += sn * maxf(0.0, _n_ridge.get_noise_2d(x * 0.8, z * 0.8) + 0.2) * 14.0 * _ss(0.0, 0.08, land)
-	# marsh: low, with pools under the marsh water
-	var ma := marsh_mask(x, z)
-	h = lerpf(h, 0.42 + _n_hill.get_noise_2d(x * 2.0, z * 2.0) * 0.45, ma * _ss(0.03, 0.1, land))
-	# Ember lands: black basalt plain cut by lava channels
+		var sea := lerpf(-0.6, -7.0, clampf(-land * 5.0, 0.0, 1.0))
+		return [sea, sea, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var w := _sectors(x, z)
+	var sn := w[0]
+	var ma := w[1]
+	var h := 2.0 * _ss(0.0, 0.035, land) - 0.6 * (1.0 - _ss(0.0, 0.015, land))
+	var hills := _n_hill.get_noise_2d(x, z) * _ss(0.03, 0.15, land)
+	h += hills * (0.5 if w[2] > 0.5 else 1.1)
+	h += sn * 2.0
+	var r := Vector2(x, z).length()
+	var extra := 0.0  # what only the full height has
+	var near1 := absf(r - WALL1_R) < 24.0
+	var near2 := absf(r - WALL2_R) < 24.0
+	if near1 or near2:
+		var ridge := absf(_n_ridge.get_noise_2d(x, z))
+		if near1:
+			extra += _wall(x, z, WALL1_R, PASS1_ANG) * (9.0 + 8.0 * ridge)
+		if near2:
+			extra += _wall(x, z, WALL2_R, PASS2_ANG) * (9.0 + 8.0 * ridge)
+	if sn > 0.0:
+		extra += sn * maxf(0.0, _n_ridge.get_noise_2d(x * 0.8, z * 0.8) + 0.15) * 11.0 * _ss(0.0, 0.06, land)
+	var hg := h
+	h += extra
+	if ma > 0.0:
+		var low := 0.42 + _n_hill.get_noise_2d(x * 2.0, z * 2.0) * 0.45
+		var mw := ma * _ss(0.03, 0.1, land) * 0.9
+		h = lerpf(h, low, mw)
+		hg = lerpf(hg, low, mw)
+	var g := 0.0
 	var co := core_mask(x, z)
 	if co > 0.0:
-		var inner := 1.75 + _n_hill.get_noise_2d(x * 1.5, z * 1.5) * 0.35
+		var inner := 1.75 + _n_hill.get_noise_2d(x * 1.5, z * 1.5) * 0.3
 		var c := absf(_n_lava.get_noise_2d(x, z))
-		var ch := 1.0 - _ss(0.035, 0.085, c)
 		g = (1.0 - _ss(0.05, 0.16, c)) * co
-		if not ground:
-			inner -= ch * 1.45
-		h = lerpf(h, inner, co)
-	# Sanctum plateau
-	var pt := 1.0 - _ss(PLATEAU_R - 2.0, PLATEAU_R + 2.0, r)
-	h = lerpf(h, PLATEAU_H, pt)
+		hg = lerpf(hg, inner, co)
+		h = lerpf(h, inner - (1.0 - _ss(0.04, 0.09, c)) * 1.45, co)
+	var pt := 1.0 - _ss(HEART_R - 2.0, HEART_R + 2.0, r)
+	h = lerpf(h, HEART_H, pt)
+	hg = lerpf(hg, HEART_H, pt)
 	g *= 1.0 - pt
-	return [h, g]
+	return [h, hg, g, w[0], w[1], w[2], w[3]]
 
 
 static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab := b - a
-	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
 
 
 # ------------------------------------------------------------------------------------------------------ roads
 
-func _build_roads() -> void:
-	# ring road around the mountain ring
-	var ring := PackedVector2Array()
-	for i in 49:
-		var a := TAU * i / 48.0
-		ring.append(CORE + Vector2(cos(a) * 72.0, sin(a) * 62.0))
-	roads.append(ring)
-	# four passes into the Ember lands, winding up to the Sanctum stairs
-	for k in 4:
-		var a := k * PI * 0.5
-		var out := Vector2(cos(a), sin(a))
-		var side := out.orthogonal()
-		var start := CORE + Vector2(out.x * 72.0, out.y * 62.0) + side * (10.0 if k % 2 == 0 else -9.0)
-		var bend1 := CORE + out * 46.0 + side * (7.0 if k % 2 == 0 else -6.0)
-		var bend2 := CORE + out * 27.0 - side * (5.0 if k % 2 == 0 else -4.0)
-		var stairs := CORE + out * (PLATEAU_R + 1.0)
-		var pts := PackedVector2Array([start])
-		for seg in [[start, bend1], [bend1, bend2], [bend2, stairs]]:
-			for i in range(1, 7):
-				pts.append((seg[0] as Vector2).lerp(seg[1], i / 6.0))
-		roads.append(pts)
-	# a spur from every site to the nearest road
-	for s in SITES:
-		if s["kind"] == "temple":
+func _circle(r: float, n: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		pts.append(polar(360.0 * i / n, r + sin(i * 1.7) * 2.0))
+	return pts
+
+
+func _radial(ang: float, r0: float, r1: float, bend: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 9:
+		var t := i / 8.0
+		var a := ang + sin(t * PI) * bend
+		pts.append(polar(a, lerpf(r0, r1, t)))
+	return pts
+
+
+func _build_main_roads() -> void:
+	roads.append(_circle(ROAD_OUTER, 72))
+	roads.append(_circle(ROAD_HEART, 48))
+	roads.append(_circle(ROAD_SHRINE, 28))
+	for k in 6:
+		roads.append(_radial(PASS1_ANG + k * 60.0, ROAD_OUTER, ROAD_HEART, 4.0 if k % 2 else -4.0))
+		roads.append(_radial(PASS2_ANG + k * 60.0, ROAD_HEART, ROAD_SHRINE, -5.0 if k % 2 else 5.0))
+		roads.append(_radial(PASS1_ANG + k * 60.0, ROAD_SHRINE, GATE_R + 3.0, 0.0))  # up to each Gate
+
+
+func _near_roads(p: Vector2) -> float:
+	var best := INF
+	for r in roads:
+		for i in r.size() - 1:
+			best = minf(best, _seg_dist(p, r[i], r[i + 1]))
+	return best
+
+
+func _build_spurs() -> void:
+	var main := roads.size()
+	for s in sites:
+		if s["kind"] in ["heart", "gate", "pass"]:
 			continue
 		var p: Vector2 = s["pos"]
 		var best := Vector2.ZERO
 		var best_d := INF
-		for r in roads:
+		for ri in main:
+			var r := roads[ri]
 			for i in r.size() - 1:
 				var q := Geometry2D.get_closest_point_to_segment(p, r[i], r[i + 1])
+				# never connect across a mountain wall
+				if ring_of(q) != ring_of(p):
+					continue
 				var d := p.distance_to(q)
 				if d < best_d:
 					best_d = d
 					best = q
-		if best_d > 2.0:
-			var mid := (p + best) * 0.5 + (best - p).orthogonal().normalized() * best_d * 0.12  # a gentle bend
+		if best_d > 2.0 and best_d < 60.0:
+			var mid := (p + best) * 0.5 + (best - p).orthogonal().normalized() * best_d * 0.12
 			roads.append(PackedVector2Array([p, mid, best]))
+
+
+# ------------------------------------------------------------------------------------------------------ sites
+
+func _add(s: Dictionary) -> void:
+	sites.append(s)
+	_by_id[s["id"]] = s
+
+
+func _build_sites() -> void:
+	_add({"id": "heart", "kind": "heart", "pos": Vector2.ZERO, "r": HEART_R, "name": "The Heart"})
+	for k in 6:
+		var a := PASS1_ANG + k * 60.0
+		_add({"id": "gate%d" % k, "kind": "gate", "pos": polar(a, GATE_R), "r": 3.5, "ang": a,
+				"name": "Gate of the Godwell"})
+	for k in 6:
+		var a1 := PASS1_ANG + k * 60.0
+		_add({"id": "pass1_%d" % k, "kind": "pass", "tier": 1, "level": 6, "pos": polar(a1, WALL1_R), "r": 7.0,
+				"ang": a1, "name": "Outer Pass"})
+		var a2 := PASS2_ANG + k * 60.0
+		_add({"id": "pass2_%d" % k, "kind": "pass", "tier": 2, "level": 10, "pos": polar(a2, WALL2_R), "r": 7.0,
+				"ang": a2, "name": "Inner Pass"})
+	for k in 6:
+		var a := 15.0 + k * 60.0
+		_add({"id": "shrine%d" % k, "kind": "shrine", "level": 8, "pos": polar(a, 46.0), "r": 5.0,
+				"name": "Shrine"})
+	_add({"id": "home", "kind": "city", "team": 0, "pos": polar(90.0, 152.0), "r": 11.0, "name": "Your city"})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	# rival lords: seven in the Outer Wilds, three who already broke into the Heartlands
+	var ni := 0
+	for a in [128.0, 168.0, 205.0, 242.0, 290.0, 335.0, 18.0]:
+		_add({"id": "lord%d" % ni, "kind": "city", "team": 1, "pos": polar(a, rng.randf_range(146.0, 156.0)),
+				"r": 11.0, "name": RIVAL_NAMES[ni]})
+		ni += 1
+	for a in [120.0, 240.0, 0.0]:  # between the Passes, never right behind one
+		_add({"id": "lord%d" % ni, "kind": "city", "team": 1, "pos": polar(a, 92.0), "r": 11.0,
+				"name": RIVAL_NAMES[ni]})
+		ni += 1
+	# resource nodes, Hollow lairs and ruins, scattered by ring
+	_scatter(rng, "outer", WALL1_R + 10.0, ISLAND_R - 14.0, 22, 11, 0)
+	_scatter(rng, "heart", WALL2_R + 9.0, WALL1_R - 9.0, 14, 7, 4)
+	_scatter(rng, "shrine", GODWELL_R + 8.0, WALL2_R - 8.0, 6, 3, 0)
+
+
+const NODE_LEVELS := {"outer": [1, 3], "heart": [3, 5], "shrine": [5, 6]}
+const LAIR_LEVELS := {"outer": [1, 4], "heart": [5, 8], "shrine": [9, 12]}
+
+
+func _scatter(rng: RandomNumberGenerator, ring: String, r0: float, r1: float, nodes: int, lairs: int,
+		ruins: int) -> void:
+	var made := {"node": 0, "lair": 0, "ruin": 0}
+	var want := {"node": nodes, "lair": lairs, "ruin": ruins}
+	var tries := 0
+	while tries < 4000 and (made["node"] < nodes or made["lair"] < lairs or made["ruin"] < ruins):
+		tries += 1
+		var kind := "node"
+		if made["lair"] < lairs and (made["node"] >= nodes or rng.randf() < 0.35):
+			kind = "lair"
+		if made["ruin"] < ruins and rng.randf() < 0.15:
+			kind = "ruin"
+		if made[kind] >= want[kind]:
+			continue
+		var p := polar(rng.randf() * 360.0, sqrt(rng.randf_range(r0 * r0, r1 * r1)))
+		var rad := 6.5 if kind == "node" else (7.0 if kind == "lair" else 5.0)
+		if _island(p.x, p.y) < 0.09 or _near_roads(p) < rad + 4.0:
+			continue
+		if absf(p.length() - WALL1_R) < 12.0 or absf(p.length() - WALL2_R) < 12.0:
+			continue
+		var clash := false
+		for s in sites:
+			if p.distance_to(s["pos"]) < rad + float(s["r"]) + 6.0:
+				clash = true
+				break
+		if clash:
+			continue
+		var b := biome_at(p)
+		var id := "%s_%s%d" % [ring, kind, made[kind]]
+		match kind:
+			"node":
+				var lv := rng.randi_range(NODE_LEVELS[ring][0], NODE_LEVELS[ring][1])
+				var res := _node_res(rng, b, ring)
+				_add({"id": id, "kind": "node", "res": res, "level": lv, "pos": p, "r": rad,
+						"size": 500 + lv * 350})
+			"lair":
+				var lv2 := rng.randi_range(LAIR_LEVELS[ring][0], LAIR_LEVELS[ring][1])
+				_add({"id": id, "kind": "lair", "level": lv2, "pos": p, "r": rad})
+			"ruin":
+				_add({"id": id, "kind": "ruin", "pos": p, "r": rad, "name": "Ruins"})
+		made[kind] += 1
+
+
+static func _node_res(rng: RandomNumberGenerator, biome: String, ring: String) -> String:
+	var pool := ["grain", "grain", "timber", "timber", "stone"]
+	match biome:
+		"snow":
+			pool = ["stone", "stone", "timber"]
+		"forest":
+			pool = ["timber", "timber", "timber", "grain"]
+		"marsh":
+			pool = ["timber", "grain", "stone"]
+		"steppe":
+			pool = ["grain", "grain", "grain", "stone"]
+	if ring != "outer":  # Ore is found from the Heartlands inward (the Mine opens at Awakened)
+		pool.append_array(["ore", "ore"])
+	return pool[rng.randi() % pool.size()]
 
 
 # ------------------------------------------------------------------------------------------------------ heights
@@ -230,20 +436,31 @@ func _build_heights() -> void:
 	road_d.fill(1e9)
 	var ground := PackedFloat32Array()
 	ground.resize(n)
+	var w0 := PackedFloat32Array()
+	var w1 := PackedFloat32Array()
+	var w2 := PackedFloat32Array()
+	var w3 := PackedFloat32Array()
+	w0.resize(n)  # one by one: a packed array inside a for-loop is a copy
+	w1.resize(n)
+	w2.resize(n)
+	w3.resize(n)
 	for j in nz:
 		var z := -HALF.y + j * STEP
 		for i in nx:
 			var x := -HALF.x + i * STEP
 			var k := j * nx + i
-			var a := _raw(x, z, false)
+			var a := _raw(x, z)
 			heights[k] = a[0]
-			glow[k] = a[1]
-			ground[k] = _raw(x, z, true)[0]
-	# distance to roads, stamped segment by segment
+			ground[k] = a[1]
+			glow[k] = a[2]
+			w0[k] = a[3]
+			w1[k] = a[4]
+			w2[k] = a[5]
+			w3[k] = a[6]
+	bw = [w0, w1, w2, w3]
 	for r in roads:
 		for s in r.size() - 1:
 			_stamp_segment(r[s], r[s + 1], 9.0)
-	# roads cut through: passes through the mountains, causeways over the lava
 	for k in n:
 		var d := road_d[k]
 		if d > 9.0:
@@ -251,19 +468,20 @@ func _build_heights() -> void:
 		var w := 1.0 - _ss(2.6, 7.5, d)
 		var rh := ground[k]
 		var x := -HALF.x + (k % nx) * STEP
+		@warning_ignore("integer_division")
 		var z := -HALF.y + (k / nx) * STEP
-		if Vector2(x, z).distance_to(CORE) > PLATEAU_R + 3.0:
+		if Vector2(x, z).length() > HEART_R + 3.0:
 			rh = clampf(rh, 1.35, 3.4)
 		heights[k] = lerpf(heights[k], rh, w)
 		glow[k] *= 1.0 - w
-	# level ground for every site
-	for s in SITES:
-		if s["kind"] == "temple":
+	for s in sites:
+		if s["kind"] == "heart":
 			continue
 		var p: Vector2 = s["pos"]
 		var rad: float = s["r"]
-		var sh := clampf(_raw(p.x, p.y, true)[0], 1.35, 4.0)
-		_flatten(p, rad, rad + 6.0, sh)
+		var sh := clampf(_raw(p.x, p.y)[1], 1.35, 4.0)
+		var outer := rad + (10.0 if s["kind"] == "pass" else 6.0)
+		_flatten(p, rad, outer, sh)
 
 
 func _stamp_segment(a: Vector2, b: Vector2, reach: float) -> void:
@@ -296,6 +514,33 @@ func _flatten(p: Vector2, inner: float, outer: float, h: float) -> void:
 			glow[k] *= 1.0 - w
 
 
+func _load_cache() -> bool:
+	if not FileAccess.file_exists(CACHE):
+		return false
+	var f := FileAccess.open(CACHE, FileAccess.READ)
+	if f == null:
+		return false
+	var d = f.get_var()
+	if typeof(d) != TYPE_DICTIONARY or d.get("version", -1) != VERSION or d.get("n", 0) != nx * nz:
+		return false
+	heights = d["heights"]
+	glow = d["glow"]
+	road_d = d["road_d"]
+	bw = d["bw"]
+	_walk_solid = d.get("walk_solid", PackedByteArray())
+	_walk_w = d.get("walk_w", PackedFloat32Array())
+	from_cache = true
+	return true
+
+
+func _save_cache() -> void:
+	var f := FileAccess.open(CACHE, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_var({"version": VERSION, "n": nx * nz, "heights": heights, "glow": glow, "road_d": road_d, "bw": bw,
+			"walk_solid": _walk_solid, "walk_w": _walk_w})
+
+
 ## Terrain height at any ground point (bilinear).
 func height_at(x: float, z: float) -> float:
 	var fx := clampf((x + HALF.x) / STEP, 0.0, nx - 1.001)
@@ -326,7 +571,7 @@ func _normal(i: int, j: int) -> Vector3:
 
 # ------------------------------------------------------------------------------------------------------ mesh
 
-## The terrain as one ArrayMesh. COLOR.rgb = ground colour, COLOR.a = lava glow (the terrain shader emits it).
+## The terrain as one ArrayMesh. COLOR.rgb = ground colour (sRGB), COLOR.a = lava glow.
 func build_mesh() -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -374,44 +619,47 @@ func build_mesh() -> ArrayMesh:
 func _colour(x: float, z: float, h: float, up: float, k: int) -> Color:
 	var n := _n_col.get_noise_2d(x, z) * 0.5 + 0.5
 	var grass := Color(0.31, 0.46, 0.19).lerp(Color(0.47, 0.56, 0.24), n)
-	var sand := Color(0.80, 0.72, 0.52)
-	var rock := Color(0.47, 0.44, 0.41).lerp(Color(0.38, 0.36, 0.34), n)
 	var c := grass
-	var land := _island(x, z)
-	if h < 0.55 and land < 0.08:
-		c = sand  # beach and shallows
-		if h < -1.0:
-			c = sand.lerp(Color(0.2, 0.32, 0.36), clampf((-h - 1.0) / 4.0, 0.0, 1.0))
-	# marsh greens and mud
-	var ma := marsh_mask(x, z)
+	# sector landscapes
+	var st: float = bw[2][k]
+	if st > 0.0:
+		c = c.lerp(Color(0.62, 0.56, 0.3).lerp(Color(0.7, 0.62, 0.36), n), st)
+	var fo: float = bw[3][k]
+	if fo > 0.0:
+		c = c.lerp(Color(0.2, 0.36, 0.16).lerp(Color(0.28, 0.42, 0.18), n), fo)
+	var ma: float = bw[1][k]
 	if ma > 0.0:
 		c = c.lerp(Color(0.26, 0.35, 0.22).lerp(Color(0.32, 0.28, 0.2), n), ma)
-	# snow
-	var sn := snow_mask(x, z)
+	var sn: float = bw[0][k]
 	if sn > 0.0:
-		var snow := Color(0.93, 0.95, 0.98)
 		var cover := sn * clampf(0.55 + (h - 3.0) * 0.15 + (n - 0.5) * 0.4, 0.0, 1.0)
-		c = c.lerp(snow, cover)
-	# Ember lands: black basalt, glowing red-brown near the lava
+		c = c.lerp(Color(0.93, 0.95, 0.98), cover)
+	# beach and shallows
+	var land := _island(x, z)
+	var sand := Color(0.8, 0.72, 0.52)
+	if h < 0.55 and land < 0.07:
+		c = sand
+		if h < -1.0:
+			c = sand.lerp(Color(0.2, 0.32, 0.36), clampf((-h - 1.0) / 4.0, 0.0, 1.0))
+	# the Godwell: black basalt, glowing near the lava
 	var co := core_mask(x, z)
 	if co > 0.0:
 		var basalt := Color(0.16, 0.13, 0.12).lerp(Color(0.24, 0.19, 0.16), n)
 		basalt = basalt.lerp(Color(0.42, 0.14, 0.05), glow[k])
 		c = c.lerp(basalt, co)
-	# steep ground and mountains are rock (dark rock in the Ember ring)
+	# mountain walls and steep ground are rock
+	var r := Vector2(x, z).length()
 	var steep := clampf((0.86 - up) * 5.0, 0.0, 1.0)
-	var high := clampf((h - 5.5) * 0.35, 0.0, 1.0)
-	var r := Vector2(x, z).distance_to(CORE)
-	var mtn := maxf(steep, high if r > PLATEAU_R + 3.0 else steep)
+	var high := clampf((h - 5.5) * 0.35, 0.0, 1.0) if r > HEART_R + 3.0 else 0.0
+	var mtn := maxf(steep, high)
 	if mtn > 0.0:
-		var rk := rock.lerp(Color(0.25, 0.21, 0.19), _ss(70.0, 48.0, r))
+		var rock := Color(0.47, 0.44, 0.41).lerp(Color(0.38, 0.36, 0.34), n)
 		if sn > 0.3 and h > 7.0:
-			rk = rk.lerp(Color(0.93, 0.95, 0.98), clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn)
-		c = c.lerp(rk, mtn)
-	# Sanctum plateau paving
-	if r < PLATEAU_R + 1.0:
-		c = c.lerp(Color(0.52, 0.49, 0.45).lerp(Color(0.44, 0.41, 0.38), n), 1.0 - _ss(PLATEAU_R - 1.0, PLATEAU_R + 1.0, r))
-	# roads
+			rock = rock.lerp(Color(0.93, 0.95, 0.98), clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn)
+		c = c.lerp(rock, mtn)
+	# the Heart's paving
+	if r < HEART_R + 1.0:
+		c = c.lerp(Color(0.52, 0.49, 0.45).lerp(Color(0.44, 0.41, 0.38), n), 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
 	var rd := road_d[k]
 	if rd < 4.0:
 		c = c.lerp(Color(0.58, 0.47, 0.32).lerp(Color(0.5, 0.41, 0.29), n), 1.0 - _ss(2.0, 3.6, rd))
@@ -430,29 +678,66 @@ func _build_grid() -> void:
 	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
+	var cached := _walk_solid.size() == gw * gh and _walk_w.size() == gw * gh
+	if not cached:
+		_walk_solid.resize(gw * gh)
+		_walk_w.resize(gw * gh)
 	for j in gh:
 		for i in gw:
+			var ci := j * gw + i
+			if cached:
+				grid.set_point_solid(Vector2i(i, j), _walk_solid[ci] == 1)
+				if _walk_solid[ci] == 0:
+					grid.set_point_weight_scale(Vector2i(i, j), _walk_w[ci])
+				continue
 			var p := cell_pos(Vector2i(i, j))
 			var h := height_at(p.x, p.y)
 			var rd := road_at(p.x, p.y)
-			var slope := absf(height_at(p.x + 1.5, p.y) - height_at(p.x - 1.5, p.y)) \
-					+ absf(height_at(p.x, p.y + 1.5) - height_at(p.x, p.y - 1.5))
+			var slope := absf(height_at(p.x + 1.6, p.y) - height_at(p.x - 1.6, p.y)) \
+					+ absf(height_at(p.x, p.y + 1.6) - height_at(p.x, p.y - 1.6))
 			var lava := core_mask(p.x, p.y) > 0.3 and h < LAVA_Y + 0.25
 			var water := h < 0.35 or (marsh_mask(p.x, p.y) > 0.5 and h < MARSH_Y + 0.05)
-			var solid := rd > 2.5 and (lava or water or h > 6.5 or slope > 2.4)
+			# the walls block everywhere except their passes, even where a road crosses
+			var in_wall := maxf(_wall(p.x, p.y, WALL1_R, PASS1_ANG), _wall(p.x, p.y, WALL2_R, PASS2_ANG)) > 0.35
+			var solid := in_wall or (rd > 2.5 and (lava or water or h > 6.5 or slope > 2.4))
 			grid.set_point_solid(Vector2i(i, j), solid)
+			_walk_solid[ci] = 1 if solid else 0
 			if not solid:
 				var w := 1.0 if rd < 3.0 else 3.0
-				if snow_mask(p.x, p.y) > 0.5 or marsh_mask(p.x, p.y) > 0.5:
-					w = 4.5 if rd >= 3.0 else 1.0
+				if rd >= 3.0 and (snow_mask(p.x, p.y) > 0.5 or marsh_mask(p.x, p.y) > 0.5):
+					w = 4.5
 				grid.set_point_weight_scale(Vector2i(i, j), w)
-	for s in SITES:  # every site is reachable
+				_walk_w[ci] = w
+	for s in sites:  # every site can be walked up to
 		var c := cell_of(s["pos"])
 		for dj in range(-2, 3):
 			for di in range(-2, 3):
 				var q := c + Vector2i(di, dj)
 				if grid.is_in_boundsv(q):
 					grid.set_point_solid(q, false)
+	# each pass is a door in its wall: closed until captured
+	for s in sites:
+		if s["kind"] != "pass":
+			continue
+		var cells: Array[Vector2i] = []
+		var c := cell_of(s["pos"])
+		for dj in range(-5, 6):
+			for di in range(-5, 6):
+				var q := c + Vector2i(di, dj)
+				if not grid.is_in_boundsv(q):
+					continue
+				var p := cell_pos(q)
+				# the band across the wall line, within the notch
+				if absf(p.length() - (WALL1_R if s["tier"] == 1 else WALL2_R)) < 7.5 and p.distance_to(s["pos"]) < 13.0:
+					cells.append(q)
+		pass_cells[s["id"]] = cells
+		set_pass_open(s["id"], false)
+
+
+## Opens or closes a Pass for marches.
+func set_pass_open(id: String, open: bool) -> void:
+	for q in pass_cells.get(id, []):
+		grid.set_point_solid(q, not open)
 
 
 func cell_of(p: Vector2) -> Vector2i:
@@ -470,13 +755,12 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	if a.x < 0 or b.x < 0:
 		return PackedVector2Array()
 	var cells := grid.get_id_path(a, b)
-	if cells.is_empty():
+	if cells.is_empty() or cells[cells.size() - 1] != b:
 		return PackedVector2Array()
 	var pts := PackedVector2Array([from])
 	for i in range(1, cells.size() - 1):
 		pts.append(cell_pos(cells[i]))
 	pts.append(to)
-	# corner cutting twice: smooth curves that stay along the roads
 	for _it in 2:
 		var sm := PackedVector2Array([pts[0]])
 		for i in pts.size() - 1:

@@ -245,7 +245,7 @@ static func field(res: String, rng_seed: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	match res:
-		"food":
+		"grain":
 			var wheat := mat(Color(0.86, 0.68, 0.22), 0.95)
 			var soil := mat(Color(0.42, 0.32, 0.2))
 			for i in 4:
@@ -255,7 +255,7 @@ static func field(res: String, rng_seed: int) -> Node3D:
 					_box(root, Vector3(4.2, 0.55, 0.5), wheat, p + Vector3(0, 0.35, -1.6 + row * 0.8))
 			_box(root, Vector3(2.2, 1.6, 1.8), mat(Color(0.55, 0.36, 0.22)), Vector3(5.8, 0.8, 2.5))
 			_roof(root, Vector3(2.5, 1.0, 2.1), mat(Color(0.62, 0.22, 0.14)), Vector3(5.8, 2.1, 2.5), 0.0)
-		"wood":
+		"timber":
 			for i in 22:
 				var a := rng.randf() * TAU
 				var r := sqrt(rng.randf()) * 6.0
@@ -277,6 +277,22 @@ static func field(res: String, rng_seed: int) -> Node3D:
 			var wood := mat(Color(0.42, 0.29, 0.17))
 			_box(root, Vector3(0.25, 3.5, 0.25), wood, Vector3(-4.5, 1.75, -3.5))
 			_box(root, Vector3(3.2, 0.2, 0.2), wood, Vector3(-3.2, 3.4, -3.5), 0.0, Vector2(0, -0.2))
+		"ore":
+			var rock := mat(Color(0.36, 0.34, 0.33))
+			var ore := mat(Color(0.62, 0.38, 0.2), 0.5)
+			var wood := mat(Color(0.42, 0.29, 0.17))
+			_rock(root, rock, Vector3(0, 0.6, -1.0), 0.3, Vector3(5.5, 2.6, 4.2), Vector2.ZERO)
+			_box(root, Vector3(2.2, 2.4, 1.0), mat(Color(0.08, 0.07, 0.07)), Vector3(0, 1.2, 2.9))  # tunnel mouth
+			_box(root, Vector3(0.35, 2.8, 0.35), wood, Vector3(-1.3, 1.4, 3.3))
+			_box(root, Vector3(0.35, 2.8, 0.35), wood, Vector3(1.3, 1.4, 3.3))
+			_box(root, Vector3(3.2, 0.35, 0.45), wood, Vector3(0, 2.8, 3.3))
+			for i in 6:
+				_box(root, Vector3(1.6, 0.08, 0.2), wood, Vector3(0, 0.05, 4.0 + i * 0.6))  # rail sleepers
+			_box(root, Vector3(1.3, 0.8, 1.6), mat(Color(0.3, 0.3, 0.32)), Vector3(0, 0.55, 6.2))  # cart
+			for i in 7:
+				var a := rng.randf() * TAU
+				_rock(root, ore if i % 2 == 0 else rock, Vector3(3.0 + cos(a) * 1.2, 0.3, 4.0 + sin(a) * 1.2),
+						rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.4, 0.8), Vector2.ZERO)
 		"ember":
 			var crystal := mat(Color(1.0, 0.45, 0.08), 0.3, 1.3)
 			var base := mat(Color(0.18, 0.14, 0.13))
@@ -447,7 +463,8 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 	m.albedo_color = Color(1, 1, 1, 0.85)
 	for i in count:
 		var a := rng.randf() * TAU
-		var p := Vector3(cos(a) * rng.randf_range(150, 185), rng.randf_range(10, 22), sin(a) * rng.randf_range(100, 125))
+		var rr := rng.randf_range(188.0, 228.0)
+		var p := Vector3(cos(a) * rr, rng.randf_range(12, 26), sin(a) * rr)
 		for k in 4:
 			var q := QuadMesh.new()
 			var s := rng.randf_range(14.0, 26.0)
@@ -458,4 +475,112 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 			mi.position = p + Vector3(rng.randf_range(-9, 9), rng.randf_range(-2, 3), rng.randf_range(-5, 5))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mi)
+	return root
+
+
+# -------------------------------------------------------------------------------------------- design-doc map pieces
+
+## A Pass fortress: a wall across the mountain notch with a gatehouse. Local +X runs along the wall,
+## local +Z faces outward (toward the rim). The Hollow crystals ("hollow" child) show while the Hollow hold it.
+static func pass_fortress(tier: int) -> Node3D:
+	var root := Node3D.new()
+	_begin()
+	var stone := mat(Color(0.5, 0.48, 0.45) if tier == 1 else Color(0.4, 0.38, 0.37))
+	var dark := mat(Color(0.3, 0.3, 0.32))
+	var slate := mat(Color(0.24, 0.25, 0.3))
+	for side in [-1.0, 1.0]:
+		_box(root, Vector3(9.0, 5.0, 2.6), stone, Vector3(side * 8.0, 2.5, 0))
+		_box(root, Vector3(9.4, 0.6, 3.0), dark, Vector3(side * 8.0, 5.2, 0))
+		_cyl(root, 1.7, 1.9, 8.0, stone, Vector3(side * 3.4, 4.0, 0), 10)
+		_cyl(root, 0.0, 2.1, 2.6, slate, Vector3(side * 3.4, 9.3, 0), 10)
+		_cyl(root, 1.5, 1.7, 6.5, stone, Vector3(side * 12.8, 3.25, 0), 10)
+		_cyl(root, 0.0, 1.9, 2.2, slate, Vector3(side * 12.8, 7.6, 0), 10)
+	_box(root, Vector3(5.0, 1.6, 2.8), dark, Vector3(0, 6.6, 0))           # over the gate
+	_box(root, Vector3(4.6, 4.0, 0.4), mat(Color(0.35, 0.24, 0.15)), Vector3(0, 2.0, 0.2))  # the gate doors
+	_finish(root)
+	var hollow := Node3D.new()
+	hollow.name = "hollow"
+	root.add_child(hollow)
+	_begin()
+	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
+	for i in 5:
+		var h := 1.5 + (i % 3) * 0.8
+		_cyl(hollow, 0.0, h * 0.25, h, cyan, Vector3(-4.0 + i * 2.0, h * 0.4, 3.2), 6,
+				Vector2(0.25 * sin(i * 2.1), 0.3 * cos(i * 1.7)), i * 1.3)
+	_finish(hollow)
+	return root
+
+
+## A shrine of the Shrine ring: a stepped round platform, a ring of slim pillars and an offering bowl with a
+## sacred flame (gold: Faith).
+static func shrine() -> Node3D:
+	var root := Node3D.new()
+	_begin()
+	var stone := mat(Color(0.74, 0.72, 0.68))
+	var gold := mat(Color(0.85, 0.66, 0.25), 0.4)
+	_cyl(root, 4.8, 5.0, 0.4, stone, Vector3(0, 0.2, 0), 20)
+	_cyl(root, 4.0, 4.2, 0.4, stone, Vector3(0, 0.6, 0), 20)
+	_cyl(root, 3.4, 3.6, 0.4, stone, Vector3(0, 1.0, 0), 20)
+	for i in 6:
+		var a := TAU * i / 6.0
+		var p := Vector3(cos(a), 0, sin(a)) * 2.9
+		_cyl(root, 0.28, 0.32, 4.2, stone, p + Vector3(0, 3.3, 0), 8)
+		_box(root, Vector3(0.8, 0.3, 0.8), gold, p + Vector3(0, 5.5, 0))
+	for i in 12:  # the open ring on top
+		var a := TAU * (i + 0.5) / 12.0
+		_box(root, Vector3(1.6, 0.35, 0.5), stone, Vector3(cos(a), 0, sin(a)) * 2.9 + Vector3(0, 5.75, 0), -a + PI * 0.5)
+	_cyl(root, 0.5, 0.6, 1.3, stone, Vector3(0, 1.85, 0), 10)
+	_cyl(root, 0.9, 0.5, 0.35, gold, Vector3(0, 2.6, 0), 12)
+	_finish(root)
+	var f := FireCrown.new()
+	f.flame_size = 0.3
+	f.flame_count = 22
+	f.emit_radius = 0.2
+	f.with_light = false
+	f.position = Vector3(0, 2.8, 0)
+	root.add_child(f)
+	return root
+
+
+## A Gate of the Godwell: a colossal arch with sealed stone doors and glowing runes. Local +Z faces outward.
+static func gate() -> Node3D:
+	var root := Node3D.new()
+	_begin()
+	var stone := mat(Color(0.34, 0.32, 0.31))
+	var rune := mat(Color(1.0, 0.5, 0.12), 0.4, 1.8)
+	_box(root, Vector3(10.0, 0.6, 5.0), stone, Vector3(0, 0.3, 0))
+	_box(root, Vector3(8.6, 0.6, 4.2), stone, Vector3(0, 0.9, 0))
+	for side in [-1.0, 1.0]:
+		_box(root, Vector3(1.8, 11.0, 2.2), stone, Vector3(side * 3.4, 6.7, 0))
+		_box(root, Vector3(0.25, 8.0, 0.1), rune, Vector3(side * 3.4, 6.2, 1.12))
+	_box(root, Vector3(9.0, 1.8, 2.6), stone, Vector3(0, 12.9, 0))
+	_box(root, Vector3(5.0, 10.0, 0.6), mat(Color(0.26, 0.24, 0.23)), Vector3(0, 6.2, 0))  # sealed doors
+	_cyl(root, 1.2, 1.2, 0.15, rune, Vector3(0, 7.0, 0.35), 16, Vector2(PI * 0.5, 0))   # the seed mark
+	_finish(root)
+	return root
+
+
+## A Hollow lair (stand-in until the Hollow models exist): cracked ash ground, jagged grey shards and a cluster
+## of cold pale-cyan crystals. Higher levels grow more shards.
+static func lair(level: int, rng_seed: int) -> Node3D:
+	var root := Node3D.new()
+	_begin()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	var ash := mat(Color(0.3, 0.3, 0.31))
+	var shard := mat(Color(0.42, 0.42, 0.44))
+	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
+	_cyl(root, 6.0, 6.3, 0.12, ash, Vector3(0, 0.05, 0), 20)
+	var n := 8 + level
+	for i in n:
+		var a := TAU * i / n + rng.randf() * 0.3
+		var h := rng.randf_range(1.5, 3.2 + level * 0.15)
+		_cyl(root, 0.0, h * 0.28, h, shard, Vector3(cos(a), 0, sin(a)) * rng.randf_range(4.2, 5.6) + Vector3(0, h * 0.42, 0),
+				5, Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)), rng.randf() * TAU)
+	for i in 5 + level / 2:
+		var a := rng.randf() * TAU
+		var h := rng.randf_range(1.0, 2.6)
+		_cyl(root, 0.0, h * 0.3, h, cyan, Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.0, 1.8) + Vector3(0, h * 0.42, 0),
+				6, Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), rng.randf() * TAU)
+	_finish(root)
 	return root

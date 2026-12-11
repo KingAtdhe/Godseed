@@ -22,7 +22,12 @@ func _draw() -> void:
 	if cam == null or world == null:
 		return
 	var zoom_k := clampf(70.0 / maxf(10.0, cam.global_position.distance_to(cam.get("focus"))), 0.6, 1.4)
-	for s in WorldGen.SITES:
+	var far: bool = cam.global_position.distance_to(cam.get("focus")) > 140.0
+	for s in world.gen.sites:
+		var kind: String = s["kind"]
+		# zoomed far out, only the landmarks keep their labels
+		if far and not (kind in ["heart", "pass", "shrine"] or (kind == "city" and s["team"] == 0)):
+			continue
 		var top: Vector3 = world.site_top(s)
 		if cam.is_position_behind(top):
 			continue
@@ -33,27 +38,39 @@ func _draw() -> void:
 		var text := ""
 		var col := Color.WHITE
 		var bg := Color(0, 0, 0, 0.55)
-		match s["kind"]:
+		match kind:
 			"city":
 				text = s["name"]
 				bg = Color(0.1, 0.25, 0.6, 0.8) if s["team"] == 0 else Color(0.45, 0.08, 0.06, 0.75)
-			"temple":
-				text = s["name"]
+			"heart":
+				text = "The Heart"
 				col = Color(1.0, 0.8, 0.4)
+			"gate":
+				text = "Gate"
+				col = Color(1.0, 0.75, 0.45)
 			"ruin":
-				text = s["name"]
+				text = "Ruins"
 				col = Color(0.85, 0.85, 0.8)
-			"camp":
-				if st["alive"]:
-					text = "War camp  Lv %d" % s["level"]
-					bg = Color(0.5, 0.08, 0.05, 0.8)
+			"pass":
+				if Game.held(s["id"]):
+					text = "%s  (yours)" % s["name"]
+					bg = Color(0.1, 0.25, 0.6, 0.8)
 				else:
-					text = "Camp cleared  %s" % _clock(st["respawn"])
-					col = Color(0.8, 0.8, 0.8)
-			"field":
+					text = "%s  Guardian Lv %d" % [s["name"], s["level"]]
+					bg = Color(0.08, 0.3, 0.36, 0.8)
+			"shrine":
+				text = "Shrine  (yours)" if Game.held(s["id"]) else "Shrine"
+				bg = Color(0.1, 0.25, 0.6, 0.8) if Game.held(s["id"]) else Color(0.4, 0.32, 0.08, 0.8)
+			"lair":
 				if st["alive"]:
-					text = "%s  %d" % [String(s["res"]).capitalize(), int(st["amount"])]
-					bg = Color(0, 0, 0, 0.55)
+					text = "Hollow  Lv %d" % s["level"]
+					bg = Color(0.08, 0.3, 0.36, 0.8)
+				else:
+					text = "Cleared  %s" % _clock(st["respawn"])
+					col = Color(0.8, 0.8, 0.8)
+			"node":
+				if st["alive"]:
+					text = "%s Lv%d  %d" % [String(s["res"]).capitalize(), s["level"], int(st["amount"])]
 					col = Game.RES_COL[s["res"]].lightened(0.35)
 				else:
 					text = "Depleted  %s" % _clock(st["respawn"])

@@ -1,55 +1,59 @@
 extends Node
 ## Autoload "Game": everything that outlives a scene. Resources, the army at home, training, marches on the world
 ## map (they keep walking while a battle is open), camps and fields, and the hand-off to and from battles.
-## Pure data + timers: the world map only draws it.
+## Pure data + timers: the world map only draws it. Resources follow the design document: Grain, Timber, Stone,
+## Ore and Faith (Faith comes from shrines and Hollow hunts, never from gathering).
 
 signal changed                       # resources / army / training changed (HUD refresh)
 signal march_arrived(march: Dictionary)
 signal march_home(march: Dictionary)
 signal battle_ready(march: Dictionary)
 
-const RES := ["food", "wood", "stone", "ember"]
-const RES_COL := {"food": Color(0.95, 0.78, 0.25), "wood": Color(0.55, 0.38, 0.2),
-		"stone": Color(0.7, 0.7, 0.72), "ember": Color(1.0, 0.45, 0.1)}
+const RES := ["grain", "timber", "stone", "ore", "faith"]
+const RES_COL := {"grain": Color(0.95, 0.78, 0.25), "timber": Color(0.55, 0.38, 0.2),
+		"stone": Color(0.7, 0.7, 0.72), "ore": Color(0.5, 0.55, 0.62), "faith": Color(1.0, 0.86, 0.45)}
 const TROOPS := ["Militia", "Slinger", "Outrider", "Ram", "EmberSapling"]
 const TROOP_NAME := {"Militia": "Militia", "Slinger": "Slinger", "Outrider": "Outrider", "Ram": "Ram",
 		"EmberSapling": "Ember Sapling"}
 ## Training cost and time (s) per unit.
 const COST := {
-	"Militia": {"food": 60, "wood": 30, "time": 4.0},
-	"Slinger": {"food": 50, "wood": 60, "time": 5.0},
-	"Outrider": {"food": 140, "stone": 40, "ember": 10, "time": 8.0},
-	"Ram": {"wood": 220, "stone": 120, "time": 12.0},
-	"EmberSapling": {"food": 40, "ember": 70, "time": 9.0},
+	"Militia": {"grain": 60, "timber": 30, "time": 4.0},
+	"Slinger": {"grain": 50, "timber": 60, "time": 5.0},
+	"Outrider": {"grain": 140, "stone": 40, "ore": 10, "time": 8.0},
+	"Ram": {"timber": 220, "stone": 120, "time": 12.0},
+	"EmberSapling": {"grain": 40, "faith": 30, "time": 9.0},
 }
-## Load each unit carries home from a field.
+## Load each unit carries home from a node.
 const CARRY := {"Militia": 120, "Slinger": 90, "Outrider": 180, "Ram": 320, "EmberSapling": 140, "Flameborn": 0}
-## Camp garrisons and loot by level.
-const CAMP_GARRISON := {
-	1: {"Militia": 3, "Slinger": 1},
-	2: {"Militia": 4, "Slinger": 2, "Outrider": 1},
-	3: {"Militia": 5, "Slinger": 3, "Outrider": 2},
-	4: {"Militia": 7, "Slinger": 4, "Outrider": 3},
-}
-const CAMP_LOOT := {
-	1: {"food": 300, "wood": 200},
-	2: {"food": 500, "wood": 400, "stone": 150},
-	3: {"food": 700, "wood": 600, "stone": 300, "ember": 80},
-	4: {"food": 1000, "wood": 900, "stone": 500, "ember": 200},
-}
+const LAIR_RESPAWN := 150.0     # s
+const NODE_RESPAWN := 120.0
+const SHRINE_FAITH := 6         # Faith every FAITH_TICK seconds for each shrine you hold
+const FAITH_TICK := 10.0
+
+
+## The Hollow (or Guardians) defending a lair, Pass or shrine of this level. Placeholder units until the Hollow
+## models exist; at most 10 of a kind appear in a battle.
+static func garrison(level: int) -> Dictionary:
+	return {"Militia": mini(10, 2 + level), "Slinger": mini(10, 1 + level / 2), "Outrider": mini(10, level / 3)}
+
+
+static func loot(level: int) -> Dictionary:
+	return {"grain": 200 + 120 * level, "timber": 150 + 100 * level, "stone": 50 * level,
+			"ore": 20 * maxi(0, level - 3), "faith": 15 + 10 * level}
+
+
 const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
-const CAMP_RESPAWN := 150.0     # s
-const FIELD_RESPAWN := 120.0
 const HERO_RECOVERY := 60.0
 const MAX_MARCHES := 3
 
-var resources := {"food": 1500, "wood": 1500, "stone": 600, "ember": 150}
+var resources := {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
 var army := {"Militia": 6, "Slinger": 4, "Outrider": 1, "Ram": 1, "EmberSapling": 1}
 var hero_home := true
 var hero_recover := 0.0
 var training: Array = []         # [{type, left}], first one is in progress
 var marches: Array = []          # see send_march()
-var sites := {}                  # id -> {alive, respawn, amount} for camps and fields
+var sites := {}                  # id -> {alive, respawn, amount, held} for lairs, nodes, Passes and shrines
+var _faith_t := 0.0
 var pending_battle := {}         # set while a camp battle is open
 var _next_id := 1
 
@@ -58,6 +62,7 @@ func _process(delta: float) -> void:
 	_tick_training(delta)
 	_tick_marches(delta)
 	_tick_sites(delta)
+	_tick_faith(delta)
 	if not hero_home and hero_recover > 0.0:
 		hero_recover -= delta
 		if hero_recover <= 0.0:
@@ -123,8 +128,31 @@ func army_size() -> int:
 
 func site_state(id: String) -> Dictionary:
 	if not sites.has(id):
-		sites[id] = {"alive": true, "respawn": 0.0, "amount": 0}
+		sites[id] = {"alive": true, "respawn": 0.0, "amount": 0, "held": false}
 	return sites[id]
+
+
+func held(id: String) -> bool:
+	return sites.has(id) and sites[id]["held"]
+
+
+func shrines_held() -> int:
+	var n := 0
+	for id in sites:
+		if String(id).begins_with("shrine") and sites[id]["held"]:
+			n += 1
+	return n
+
+
+func _tick_faith(delta: float) -> void:
+	_faith_t += delta
+	if _faith_t < FAITH_TICK:
+		return
+	_faith_t = 0.0
+	var n := shrines_held()
+	if n > 0:
+		resources["faith"] += n * SHRINE_FAITH
+		changed.emit()
 
 
 ## Fills a field to its size when it is new or has just respawned.
@@ -246,7 +274,7 @@ func _arrive(m: Dictionary) -> void:
 		for t in m["units"]:
 			cap += CARRY.get(t, 0) * int(m["units"][t])
 		var take: int = mini(cap, int(s["amount"]))
-		var res: String = m["info"].get("res", "food")
+		var res: String = m["info"].get("res", "grain")
 		m["loot"] = {res: take}
 		s["amount"] -= take
 		m["work_total"] = 8.0 + take / 60.0
@@ -254,7 +282,7 @@ func _arrive(m: Dictionary) -> void:
 		m["phase"] = "work"
 		if s["amount"] <= 0:
 			s["alive"] = false
-			s["respawn"] = FIELD_RESPAWN
+			s["respawn"] = NODE_RESPAWN
 	else:
 		m["phase"] = "battle"
 		battle_ready.emit(m)
@@ -289,7 +317,9 @@ func start_battle(m: Dictionary) -> void:
 	var level: int = m["info"].get("level", 1)
 	pending_battle = {
 		"march_id": m["id"], "camp": m["target"], "level": level, "biome": m["info"].get("biome", "grass"),
-		"player": m["units"].duplicate(), "hero": m["hero"], "enemy": CAMP_GARRISON[level].duplicate(),
+		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
+		"tier": m["info"].get("tier", 1),
+		"player": m["units"].duplicate(), "hero": m["hero"], "enemy": garrison(level),
 	}
 
 
@@ -305,9 +335,14 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			m["hero_down"] = true
 		if victory:
 			var s := site_state(m["target"])
-			s["alive"] = false
-			s["respawn"] = CAMP_RESPAWN
-			m["loot"] = CAMP_LOOT[pending_battle["level"]].duplicate()
+			match pending_battle.get("site_kind", "lair"):
+				"pass", "shrine":
+					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
+					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"])}
+				_:
+					s["alive"] = false
+					s["respawn"] = LAIR_RESPAWN
+					m["loot"] = loot(pending_battle["level"])
 		m["phase"] = "back"
 	pending_battle = {}
 	changed.emit()
