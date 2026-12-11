@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 17512,
+ "dims_m": [
+  12.0,
+  5.682,
+  8.961
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.12,
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   11.988,
+   5.676,
+   8.95
+  ],
+  "material": "MAT_BehemothRotroot",
+  "textures": [
+   "T_BehemothRotroot_BC",
+   "T_BehemothRotroot_E",
+   "T_BehemothRotroot_N",
+   "T_BehemothRotroot_ORM",
+   "T_BehemothRotroot_ORM"
+  ],
+  "glb_mb": 15.13
+ }
+}

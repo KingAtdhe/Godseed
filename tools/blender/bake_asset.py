@@ -13,7 +13,8 @@ config keys:
   origin      "floor" (bottom centre) or "center"
   island      optional: keep only the n-th largest connected part (0 = largest)  -> for cutting one copy out
   island_side optional: keep the connected part whose centre has the largest ("+y") or smallest ("-y") value on that axis
-  emissive    true -> derive an emission map from the bright orange lava cracks in the colour map
+  emissive    true -> derive an emission map from the bright orange lava cracks in the colour map;
+              "cyan" -> from the Hollow's pale-cyan glow instead
   method      "decimate" (default), "quadriflow" (quad topology for deforming characters) or
               "voxdec" (voxel-fuse then decimate: for props made of many tiny loose parts, e.g. wheat fields)
   voxel       optional voxel size in metres for quadriflow / voxdec (default: largest size / 300 or / 400)
@@ -312,7 +313,12 @@ if C.get('emissive'):
     bc = px(I_BC)[..., :3]
     mxc = bc.max(-1); mnc = bc.min(-1); sat = (mxc - mnc) / np.maximum(mxc, 1e-4)
     r, g, b = bc[..., 0], bc[..., 1], bc[..., 2]
-    orange = (r > 0.55) & (r > g * 1.25) & (g > b * 1.4) & (sat > 0.55)
+    if C.get('emissive') == 'cyan':
+        # the Hollow's cold pale-cyan glow (chest cavities, eyes, crystals)
+        orange = (g > 0.5) & (b > 0.5) & (r < g * 0.82) & (sat > 0.28)
+        mxc = np.maximum(mxc, 0.85) * (g > 0.5)
+    else:
+        orange = (r > 0.55) & (r > g * 1.25) & (g > b * 1.4) & (sat > 0.55)
     m = np.clip((mxc - 0.55) / 0.3, 0, 1) * orange
     e = np.zeros((RES, RES, 4), np.float32); e[..., :3] = bc * m[..., None]; e[..., 3] = 1
     log['emissive_pixel_pct'] = round(float(orange.mean() * 100), 2)

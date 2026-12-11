@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 16151,
+ "dims_m": [
+  10.571,
+  6.321,
+  10.0
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 1.02,
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   10.58,
+   6.289,
+   10.007
+  ],
+  "material": "MAT_BehemothGildedTyrant",
+  "textures": [
+   "T_BehemothGildedTyrant_BC",
+   "T_BehemothGildedTyrant_E",
+   "T_BehemothGildedTyrant_N",
+   "T_BehemothGildedTyrant_ORM",
+   "T_BehemothGildedTyrant_ORM"
+  ],
+  "glb_mb": 15.87
+ }
+}

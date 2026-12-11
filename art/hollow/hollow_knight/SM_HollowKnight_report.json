@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 13584,
+ "dims_m": [
+  1.625,
+  0.626,
+  2.3
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.83,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.618,
+   0.627,
+   2.301
+  ],
+  "material": "MAT_HollowKnight",
+  "textures": [
+   "T_HollowKnight_BC",
+   "T_HollowKnight_E",
+   "T_HollowKnight_N",
+   "T_HollowKnight_ORM",
+   "T_HollowKnight_ORM"
+  ],
+  "glb_mb": 4.91
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 11464,
+ "dims_m": [
+  4.0,
+  1.194,
+  2.32
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.05,
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   3.997,
+   1.198,
+   2.326
+  ],
+  "material": "MAT_HollowRotwing",
+  "textures": [
+   "T_HollowRotwing_BC",
+   "T_HollowRotwing_E",
+   "T_HollowRotwing_N",
+   "T_HollowRotwing_ORM",
+   "T_HollowRotwing_ORM"
+  ],
+  "glb_mb": 4.19
+ }
+}

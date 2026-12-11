@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 18357,
+ "dims_m": [
+  14.461,
+  16.0,
+  9.179
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.66,
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   14.438,
+   15.982,
+   9.178
+  ],
+  "material": "MAT_BehemothDrownedChoir",
+  "textures": [
+   "T_BehemothDrownedChoir_BC",
+   "T_BehemothDrownedChoir_E",
+   "T_BehemothDrownedChoir_N",
+   "T_BehemothDrownedChoir_ORM",
+   "T_BehemothDrownedChoir_ORM"
+  ],
+  "glb_mb": 15.84
+ }
+}

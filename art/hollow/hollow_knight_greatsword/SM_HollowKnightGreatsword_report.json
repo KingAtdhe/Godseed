@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 4987,
+ "dims_m": [
+  0.254,
+  1.6,
+  0.502
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 1.24,
+ "low_tris": 800,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 800,
+  "dims": [
+   0.255,
+   1.601,
+   0.502
+  ],
+  "material": "MAT_HollowKnightGreatsword",
+  "textures": [
+   "T_HollowKnightGreatsword_BC",
+   "T_HollowKnightGreatsword_E",
+   "T_HollowKnightGreatsword_N",
+   "T_HollowKnightGreatsword_ORM",
+   "T_HollowKnightGreatsword_ORM"
+  ],
+  "glb_mb": 4.79
+ }
+}

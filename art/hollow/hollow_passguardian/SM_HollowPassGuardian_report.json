@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 15062,
+ "dims_m": [
+  7.731,
+  2.936,
+  7.0
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.3,
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   7.715,
+   2.937,
+   6.995
+  ],
+  "material": "MAT_HollowPassGuardian",
+  "textures": [
+   "T_HollowPassGuardian_BC",
+   "T_HollowPassGuardian_E",
+   "T_HollowPassGuardian_N",
+   "T_HollowPassGuardian_ORM",
+   "T_HollowPassGuardian_ORM"
+  ],
+  "glb_mb": 15.05
+ }
+}

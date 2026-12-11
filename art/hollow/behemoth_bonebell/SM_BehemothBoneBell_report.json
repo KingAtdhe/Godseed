@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 27436,
+ "dims_m": [
+  7.614,
+  12.0,
+  8.223
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.04,
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   7.598,
+   11.999,
+   8.242
+  ],
+  "material": "MAT_BehemothBoneBell",
+  "textures": [
+   "T_BehemothBoneBell_BC",
+   "T_BehemothBoneBell_E",
+   "T_BehemothBoneBell_N",
+   "T_BehemothBoneBell_ORM",
+   "T_BehemothBoneBell_ORM"
+  ],
+  "glb_mb": 17.58
+ }
+}

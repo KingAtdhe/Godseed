@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 19099,
+ "dims_m": [
+  6.361,
+  3.541,
+  7.0
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.01,
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   6.373,
+   3.552,
+   6.992
+  ],
+  "material": "MAT_HollowTidelord",
+  "textures": [
+   "T_HollowTidelord_BC",
+   "T_HollowTidelord_E",
+   "T_HollowTidelord_N",
+   "T_HollowTidelord_ORM",
+   "T_HollowTidelord_ORM"
+  ],
+  "glb_mb": 14.83
+ }
+}

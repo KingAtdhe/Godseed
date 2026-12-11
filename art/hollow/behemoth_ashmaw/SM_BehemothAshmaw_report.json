@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 9515,
+ "dims_m": [
+  9.393,
+  14.0,
+  6.998
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.8,
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   9.386,
+   13.995,
+   7.01
+  ],
+  "material": "MAT_BehemothAshmaw",
+  "textures": [
+   "T_BehemothAshmaw_BC",
+   "T_BehemothAshmaw_E",
+   "T_BehemothAshmaw_N",
+   "T_BehemothAshmaw_ORM",
+   "T_BehemothAshmaw_ORM"
+  ],
+  "glb_mb": 14.51
+ }
+}

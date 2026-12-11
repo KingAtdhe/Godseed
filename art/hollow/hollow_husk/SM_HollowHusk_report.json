@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 9616,
+ "dims_m": [
+  1.154,
+  0.58,
+  1.9
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.35,
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   1.158,
+   0.584,
+   1.904
+  ],
+  "material": "MAT_HollowHusk",
+  "textures": [
+   "T_HollowHusk_BC",
+   "T_HollowHusk_E",
+   "T_HollowHusk_N",
+   "T_HollowHusk_ORM",
+   "T_HollowHusk_ORM"
+  ],
+  "glb_mb": 4.19
+ }
+}
