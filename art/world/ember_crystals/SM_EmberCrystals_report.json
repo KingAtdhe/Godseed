@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 4138,
+ "dims_m": [
+  3.998,
+  4.0,
+  3.506
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 31.28,
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   3.996,
+   4.016,
+   3.517
+  ],
+  "material": "MAT_EmberCrystals",
+  "textures": [
+   "T_EmberCrystals_BC",
+   "T_EmberCrystals_E",
+   "T_EmberCrystals_N",
+   "T_EmberCrystals_ORM",
+   "T_EmberCrystals_ORM"
+  ],
+  "glb_mb": 4.75
+ }
+}

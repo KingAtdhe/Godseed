@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7668,
+ "dims_m": [
+  10.847,
+  12.0,
+  4.795
+ ],
+ "method": "decimate",
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   10.846,
+   11.993,
+   4.789
+  ],
+  "material": "MAT_Sanctum",
+  "textures": [
+   "T_Sanctum_BC",
+   "T_Sanctum_N",
+   "T_Sanctum_ORM",
+   "T_Sanctum_ORM"
+  ],
+  "glb_mb": 13.62
+ }
+}

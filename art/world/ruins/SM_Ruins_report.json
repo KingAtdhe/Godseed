@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12532,
+ "dims_m": [
+  7.0,
+  6.988,
+  3.735
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   7.002,
+   6.993,
+   3.733
+  ],
+  "material": "MAT_Ruins",
+  "textures": [
+   "T_Ruins_BC",
+   "T_Ruins_N",
+   "T_Ruins_ORM",
+   "T_Ruins_ORM"
+  ],
+  "glb_mb": 4.72
+ }
+}

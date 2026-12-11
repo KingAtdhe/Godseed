@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6091,
+ "dims_m": [
+  2.285,
+  2.44,
+  3.2
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   2.275,
+   2.437,
+   3.199
+  ],
+  "material": "MAT_Townhouse",
+  "textures": [
+   "T_Townhouse_BC",
+   "T_Townhouse_N",
+   "T_Townhouse_ORM",
+   "T_Townhouse_ORM"
+  ],
+  "glb_mb": 4.16
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7657,
+ "dims_m": [
+  8.663,
+  9.0,
+  5.409
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   8.662,
+   8.999,
+   5.387
+  ],
+  "material": "MAT_StoneQuarry",
+  "textures": [
+   "T_StoneQuarry_BC",
+   "T_StoneQuarry_N",
+   "T_StoneQuarry_ORM",
+   "T_StoneQuarry_ORM"
+  ],
+  "glb_mb": 12.05
+ }
+}

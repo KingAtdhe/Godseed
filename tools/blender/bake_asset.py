@@ -14,7 +14,9 @@ config keys:
   island      optional: keep only the n-th largest connected part (0 = largest)  -> for cutting one copy out
   island_side optional: keep the connected part whose centre has the largest ("+y") or smallest ("-y") value on that axis
   emissive    true -> derive an emission map from the bright orange lava cracks in the colour map
-  method      "decimate" (default) or "quadriflow" (quad topology for deforming characters)
+  method      "decimate" (default), "quadriflow" (quad topology for deforming characters) or
+              "voxdec" (voxel-fuse then decimate: for props made of many tiny loose parts, e.g. wheat fields)
+  voxel       optional voxel size in metres for quadriflow / voxdec (default: largest size / 300 or / 400)
 Pipeline: import -> merge seam splits -> orient/scale/apply -> low = decimate/quadriflow -> smooth by angle -> UV (smart project + pack)
 -> bake BC (emission swap), RM (emission swap), N (tangent, selected->active incl. the high's normal map), AO -> ORM pack -> E map
 -> MAT_<name> -> export GLB (+Y up) -> reimport validation report.
@@ -175,6 +177,14 @@ if method == 'quadriflow':
         old = lo.data; lo.data = hi.data.copy(); lo.data.name = 'SM_' + NAME; bpy.data.meshes.remove(old)   # start the fallback from the clean high
         lo.data.materials.clear()
         while lo.data.uv_layers: lo.data.uv_layers.remove(lo.data.uv_layers[0])
+if method == 'voxdec':
+    # props made of hundreds of tiny parts (wheat bundles, fence rails) stall plain decimation, which can't merge separate
+    # pieces: fuse everything into one watertight voxel shell first, then decimate that (the texture is baked back anyway)
+    vs = C.get('voxel', float(max(dims * s)) / 400.0)
+    r = lo.modifiers.new('vox', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vs; r.use_smooth_shade = False
+    bpy.ops.object.modifier_apply(modifier='vox')
+    log['voxel_m'] = round(vs, 4)
+    method = 'decimate'
 if method == 'decimate':
     # two-stage collapse keeps the silhouette better than one giant step
     for ratio in (min(1.0, C['tris'] * 8 / cur), None):

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10369,
+ "dims_m": [
+  18.48,
+  19.6,
+  5.074
+ ],
+ "method": "decimate",
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   18.474,
+   19.593,
+   5.082
+  ],
+  "material": "MAT_CityWalls",
+  "textures": [
+   "T_CityWalls_BC",
+   "T_CityWalls_N",
+   "T_CityWalls_ORM",
+   "T_CityWalls_ORM"
+  ],
+  "glb_mb": 12.93
+ }
+}

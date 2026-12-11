@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4433,
+ "dims_m": [
+  5.0,
+  2.617,
+  3.073
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   4.995,
+   2.609,
+   3.073
+  ],
+  "material": "MAT_GreatHall",
+  "textures": [
+   "T_GreatHall_BC",
+   "T_GreatHall_N",
+   "T_GreatHall_ORM",
+   "T_GreatHall_ORM"
+  ],
+  "glb_mb": 4.37
+ }
+}

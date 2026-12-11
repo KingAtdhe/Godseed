@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8043,
+ "dims_m": [
+  8.98,
+  9.0,
+  2.472
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   8.977,
+   8.989,
+   2.464
+  ],
+  "material": "MAT_LumberCamp",
+  "textures": [
+   "T_LumberCamp_BC",
+   "T_LumberCamp_N",
+   "T_LumberCamp_ORM",
+   "T_LumberCamp_ORM"
+  ],
+  "glb_mb": 12.88
+ }
+}

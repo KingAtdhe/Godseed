@@ -1,0 +1,28 @@
+{
+ "high_merged_verts": 28623,
+ "dims_m": [
+  10.0,
+  9.99,
+  4.6
+ ],
+ "voxel_m": 0.025,
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4945,
+  "dims": [
+   9.993,
+   9.993,
+   4.411
+  ],
+  "material": "MAT_GrainFarm",
+  "textures": [
+   "T_GrainFarm_BC",
+   "T_GrainFarm_N",
+   "T_GrainFarm_ORM",
+   "T_GrainFarm_ORM"
+  ],
+  "glb_mb": 14.65
+ }
+}

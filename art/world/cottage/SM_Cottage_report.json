@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4105,
+ "dims_m": [
+  1.569,
+  2.4,
+  1.782
+ ],
+ "method": "decimate",
+ "low_tris": 2500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 2500,
+  "dims": [
+   1.565,
+   2.395,
+   1.78
+  ],
+  "material": "MAT_Cottage",
+  "textures": [
+   "T_Cottage_BC",
+   "T_Cottage_N",
+   "T_Cottage_ORM",
+   "T_Cottage_ORM"
+  ],
+  "glb_mb": 4.16
+ }
+}

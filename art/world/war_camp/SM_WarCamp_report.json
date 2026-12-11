@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 16772,
+ "dims_m": [
+  11.86,
+  12.4,
+  3.425
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   11.869,
+   12.408,
+   3.426
+  ],
+  "material": "MAT_WarCamp",
+  "textures": [
+   "T_WarCamp_BC",
+   "T_WarCamp_N",
+   "T_WarCamp_ORM",
+   "T_WarCamp_ORM"
+  ],
+  "glb_mb": 14.75
+ }
+}
