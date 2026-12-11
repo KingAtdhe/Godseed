@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7892,
+ "dims_m": [
+  9.96,
+  10.0,
+  6.058
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   9.957,
+   9.994,
+   6.056
+  ],
+  "material": "MAT_Shrine",
+  "textures": [
+   "T_Shrine_BC",
+   "T_Shrine_N",
+   "T_Shrine_ORM",
+   "T_Shrine_ORM"
+  ],
+  "glb_mb": 12.77
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10070,
+ "dims_m": [
+  14.908,
+  16.0,
+  8.063
+ ],
+ "method": "decimate",
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   14.897,
+   16.005,
+   8.074
+  ],
+  "material": "MAT_AllianceFortress",
+  "textures": [
+   "T_AllianceFortress_BC",
+   "T_AllianceFortress_N",
+   "T_AllianceFortress_ORM",
+   "T_AllianceFortress_ORM"
+  ],
+  "glb_mb": 14.13
+ }
+}

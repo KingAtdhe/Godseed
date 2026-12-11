@@ -10,5 +10,12 @@
   "lumber_camp":   {"image": "fed5d185", "task": "01a26621-23f6-7884-aef3-fb322cc727d6", "key": "godseed-map-lumbercamp-v1",     "model": "01a26622-47c8-7272-b10e-a59bac2d12ca", "export": "01a26625-3473-7440-960a-e34358b33a7e"},
   "stone_quarry":  {"image": "9f6025c1", "task": "01a26621-2837-79ca-a687-0e673caa4316", "key": "godseed-map-quarry-v1",         "model": "01a26622-7fdb-7b78-ba9d-da8865a2236c", "export": "01a26625-1755-7b9f-876e-be547364facf"},
   "ember_crystals":{"image": "3bc4fec8", "task": "01a26621-2cbb-742b-822d-82e08154b294", "key": "godseed-map-embercrystals-v1",  "model": "01a26622-d1a7-7352-b69a-6005d109e296", "export": "01a26625-29e0-76f6-a19a-c365c8c34ca7"},
-  "ruins":         {"image": "3cd02516", "task": "01a26623-cbf3-72f5-95f8-bf86b32392aa", "key": "godseed-map-ruins-v1",          "model": "01a26625-789e-73f1-9038-2cf33aa0e596", "export": "01a26626-fa1e-7214-bc61-ef39be303b89"}
+  "ruins":         {"image": "3cd02516", "task": "01a26623-cbf3-72f5-95f8-bf86b32392aa", "key": "godseed-map-ruins-v1",          "model": "01a26625-789e-73f1-9038-2cf33aa0e596", "export": "01a26626-fa1e-7214-bc61-ef39be303b89"},
+  "ore_mine":         {"task": "01a26666-db5a-7751-93ae-c1fe0cd1964e", "key": "godseed-map-ore_mine-v1",          "model": "01a26668-3947-7eed-ad60-f10b199c2d06", "export": "01a26668-f251-7da6-accd-5cb3e518b0db"},
+  "shrine":           {"task": "01a26666-dfd4-7697-86d2-8facde326df4", "key": "godseed-map-shrine-v1",            "model": "01a26668-4404-7a03-b86b-a2f25c39c5df", "export": "01a26668-ecaa-74b7-be45-40e6f32d26ab"},
+  "pass_fortress":    {"task": "01a26666-e582-7228-92ae-ae4530b1c661", "key": "godseed-map-pass_fortress-v1",     "model": "01a26668-13aa-7280-b8ba-2b5c7a62e92e", "export": "01a26668-f27e-7a7b-91ff-c3f431bde1f2"},
+  "godwell_gate":     {"task": "01a26666-ebf3-755b-a966-d4823b37e50b", "key": "godseed-map-godwell_gate-v1",      "model": "01a26668-6fd1-7c1e-9d9e-58e939fc3b16", "export": "01a26668-f856-7397-88f3-c44147677005"},
+  "hollow_lair":      {"task": "01a26666-f21a-7286-b739-7f74d59de92e", "key": "godseed-map-hollow_lair-v1",       "model": "01a26668-0412-7303-a548-d5e302af0d9d", "export": "01a26669-03ab-7172-8c7f-a96413e58928"},
+  "alliance_fortress":{"task": "01a26666-f81a-7b20-8c28-3e3d7038f848", "key": "godseed-map-alliance_fortress-v1", "model": "01a26668-7d97-7354-9f17-04c21fe579dd", "export": "01a26668-fd59-7430-b14c-0a5ff5bae116"},
+  "stone_bridge":     {"task": "01a26667-0259-7b0f-b8db-4ae6629d5083", "key": "godseed-map-stone_bridge-v1",      "model": "01a26668-212a-76dd-b2e0-7fabcb71b4d7", "export": "01a26669-010d-7c6b-825e-f8a2ca709a27"}
 }

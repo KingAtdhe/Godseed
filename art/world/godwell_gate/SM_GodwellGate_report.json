@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 7014,
+ "dims_m": [
+  11.407,
+  7.459,
+  14.0
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 12.41,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   11.401,
+   7.45,
+   14.02
+  ],
+  "material": "MAT_GodwellGate",
+  "textures": [
+   "T_GodwellGate_BC",
+   "T_GodwellGate_E",
+   "T_GodwellGate_N",
+   "T_GodwellGate_ORM",
+   "T_GodwellGate_ORM"
+  ],
+  "glb_mb": 13.23
+ }
+}

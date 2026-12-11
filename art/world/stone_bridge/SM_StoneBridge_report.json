@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8071,
+ "dims_m": [
+  3.56,
+  14.0,
+  2.341
+ ],
+ "method": "decimate",
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   3.554,
+   13.989,
+   2.346
+  ],
+  "material": "MAT_StoneBridge",
+  "textures": [
+   "T_StoneBridge_BC",
+   "T_StoneBridge_N",
+   "T_StoneBridge_ORM",
+   "T_StoneBridge_ORM"
+  ],
+  "glb_mb": 13.89
+ }
+}

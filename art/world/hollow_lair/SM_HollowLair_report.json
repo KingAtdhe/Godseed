@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8601,
+ "dims_m": [
+  11.706,
+  12.6,
+  4.083
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   11.685,
+   12.607,
+   4.083
+  ],
+  "material": "MAT_HollowLair",
+  "textures": [
+   "T_HollowLair_BC",
+   "T_HollowLair_N",
+   "T_HollowLair_ORM",
+   "T_HollowLair_ORM"
+  ],
+  "glb_mb": 12.1
+ }
+}

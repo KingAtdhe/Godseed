@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9460,
+ "dims_m": [
+  30.0,
+  19.852,
+  11.808
+ ],
+ "method": "decimate",
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   29.985,
+   19.84,
+   11.815
+  ],
+  "material": "MAT_PassFortress",
+  "textures": [
+   "T_PassFortress_BC",
+   "T_PassFortress_N",
+   "T_PassFortress_ORM",
+   "T_PassFortress_ORM"
+  ],
+  "glb_mb": 13.97
+ }
+}

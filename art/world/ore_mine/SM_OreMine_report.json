@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11051,
+ "dims_m": [
+  8.901,
+  9.0,
+  5.649
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   8.897,
+   9.0,
+   5.647
+  ],
+  "material": "MAT_OreMine",
+  "textures": [
+   "T_OreMine_BC",
+   "T_OreMine_N",
+   "T_OreMine_ORM",
+   "T_OreMine_ORM"
+  ],
+  "glb_mb": 11.66
+ }
+}
