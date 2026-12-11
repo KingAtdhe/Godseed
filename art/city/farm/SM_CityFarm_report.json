@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 21796,
+ "dims_m": [
+  10.329,
+  12.0,
+  8.346
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   10.134,
+   11.934,
+   8.247
+  ],
+  "material": "MAT_CityFarm",
+  "textures": [
+   "T_CityFarm_BC",
+   "T_CityFarm_N",
+   "T_CityFarm_ORM",
+   "T_CityFarm_ORM"
+  ],
+  "glb_mb": 4.92
+ }
+}

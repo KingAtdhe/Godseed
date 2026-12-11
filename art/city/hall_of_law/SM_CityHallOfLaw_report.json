@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13331,
+ "dims_m": [
+  10.988,
+  14.0,
+  9.135
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   10.976,
+   13.974,
+   9.141
+  ],
+  "material": "MAT_CityHallOfLaw",
+  "textures": [
+   "T_CityHallOfLaw_BC",
+   "T_CityHallOfLaw_N",
+   "T_CityHallOfLaw_ORM",
+   "T_CityHallOfLaw_ORM"
+  ],
+  "glb_mb": 4.73
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 17104,
+ "dims_m": [
+  12.522,
+  13.0,
+  7.351
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   12.509,
+   12.994,
+   7.315
+  ],
+  "material": "MAT_CityRallyHall",
+  "textures": [
+   "T_CityRallyHall_BC",
+   "T_CityRallyHall_N",
+   "T_CityRallyHall_ORM",
+   "T_CityRallyHall_ORM"
+  ],
+  "glb_mb": 4.77
+ }
+}

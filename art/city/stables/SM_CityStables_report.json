@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13991,
+ "dims_m": [
+  10.856,
+  13.0,
+  5.157
+ ],
+ "method": "decimate",
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   10.866,
+   12.975,
+   5.132
+  ],
+  "material": "MAT_CityStables",
+  "textures": [
+   "T_CityStables_BC",
+   "T_CityStables_N",
+   "T_CityStables_ORM",
+   "T_CityStables_ORM"
+  ],
+  "glb_mb": 4.53
+ }
+}

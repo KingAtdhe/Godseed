@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 12600,
+ "dims_m": [
+  10.729,
+  12.0,
+  7.24
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 2.11,
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   10.697,
+   11.996,
+   7.282
+  ],
+  "material": "MAT_CityMine",
+  "textures": [
+   "T_CityMine_BC",
+   "T_CityMine_E",
+   "T_CityMine_N",
+   "T_CityMine_ORM",
+   "T_CityMine_ORM"
+  ],
+  "glb_mb": 4.84
+ }
+}

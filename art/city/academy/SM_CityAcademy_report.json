@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11271,
+ "dims_m": [
+  5.946,
+  11.0,
+  8.944
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   5.926,
+   11.013,
+   8.954
+  ],
+  "material": "MAT_CityAcademy",
+  "textures": [
+   "T_CityAcademy_BC",
+   "T_CityAcademy_N",
+   "T_CityAcademy_ORM",
+   "T_CityAcademy_ORM"
+  ],
+  "glb_mb": 4.66
+ }
+}

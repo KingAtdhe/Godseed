@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 20666,
+ "dims_m": [
+  8.227,
+  12.0,
+  7.861
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   8.162,
+   12.012,
+   7.863
+  ],
+  "material": "MAT_CitySiegeWorkshop",
+  "textures": [
+   "T_CitySiegeWorkshop_BC",
+   "T_CitySiegeWorkshop_N",
+   "T_CitySiegeWorkshop_ORM",
+   "T_CitySiegeWorkshop_ORM"
+  ],
+  "glb_mb": 4.75
+ }
+}

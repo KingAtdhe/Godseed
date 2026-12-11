@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 18167,
+ "dims_m": [
+  11.103,
+  12.0,
+  4.787
+ ],
+ "method": "decimate",
+ "low_tris": 4998,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4998,
+  "dims": [
+   11.109,
+   11.951,
+   4.821
+  ],
+  "material": "MAT_CityMarket",
+  "textures": [
+   "T_CityMarket_BC",
+   "T_CityMarket_N",
+   "T_CityMarket_ORM",
+   "T_CityMarket_ORM"
+  ],
+  "glb_mb": 4.91
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13098,
+ "dims_m": [
+  13.0,
+  12.451,
+  5.698
+ ],
+ "method": "decimate",
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   12.941,
+   12.354,
+   5.652
+  ],
+  "material": "MAT_CityHospital",
+  "textures": [
+   "T_CityHospital_BC",
+   "T_CityHospital_N",
+   "T_CityHospital_ORM",
+   "T_CityHospital_ORM"
+  ],
+  "glb_mb": 4.49
+ }
+}

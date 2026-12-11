@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13337,
+ "dims_m": [
+  11.073,
+  13.0,
+  9.184
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   11.073,
+   12.971,
+   9.187
+  ],
+  "material": "MAT_CityEmbassy",
+  "textures": [
+   "T_CityEmbassy_BC",
+   "T_CityEmbassy_N",
+   "T_CityEmbassy_ORM",
+   "T_CityEmbassy_ORM"
+  ],
+  "glb_mb": 4.63
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 15218,
+ "dims_m": [
+  10.769,
+  14.0,
+  11.915
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   10.735,
+   13.965,
+   11.911
+  ],
+  "material": "MAT_CityStormHarbor",
+  "textures": [
+   "T_CityStormHarbor_BC",
+   "T_CityStormHarbor_N",
+   "T_CityStormHarbor_ORM",
+   "T_CityStormHarbor_ORM"
+  ],
+  "glb_mb": 4.8
+ }
+}

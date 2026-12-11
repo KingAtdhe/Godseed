@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9093,
+ "dims_m": [
+  8.611,
+  6.137,
+  9.0
+ ],
+ "method": "decimate",
+ "low_tris": 4000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 4000,
+  "dims": [
+   8.582,
+   6.114,
+   9.025
+  ],
+  "material": "MAT_CityTemple",
+  "textures": [
+   "T_CityTemple_BC",
+   "T_CityTemple_N",
+   "T_CityTemple_ORM",
+   "T_CityTemple_ORM"
+  ],
+  "glb_mb": 4.6
+ }
+}

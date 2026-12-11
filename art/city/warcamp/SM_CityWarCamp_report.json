@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 16890,
+ "dims_m": [
+  11.826,
+  13.0,
+  7.409
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   11.807,
+   12.97,
+   7.357
+  ],
+  "material": "MAT_CityWarCamp",
+  "textures": [
+   "T_CityWarCamp_BC",
+   "T_CityWarCamp_N",
+   "T_CityWarCamp_ORM",
+   "T_CityWarCamp_ORM"
+  ],
+  "glb_mb": 4.44
+ }
+}

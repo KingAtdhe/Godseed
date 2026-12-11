@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 14328,
+ "dims_m": [
+  10.974,
+  11.0,
+  5.447
+ ],
+ "method": "decimate",
+ "low_tris": 3998,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3998,
+  "dims": [
+   10.956,
+   10.956,
+   5.454
+  ],
+  "material": "MAT_CityQuarry",
+  "textures": [
+   "T_CityQuarry_BC",
+   "T_CityQuarry_N",
+   "T_CityQuarry_ORM",
+   "T_CityQuarry_ORM"
+  ],
+  "glb_mb": 4.23
+ }
+}

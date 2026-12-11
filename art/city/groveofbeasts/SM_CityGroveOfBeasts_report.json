@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 26282,
+ "dims_m": [
+  13.461,
+  14.0,
+  9.736
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5998,
+  "dims": [
+   13.287,
+   13.783,
+   9.739
+  ],
+  "material": "MAT_CityGroveOfBeasts",
+  "textures": [
+   "T_CityGroveOfBeasts_BC",
+   "T_CityGroveOfBeasts_N",
+   "T_CityGroveOfBeasts_ORM",
+   "T_CityGroveOfBeasts_ORM"
+  ],
+  "glb_mb": 4.94
+ }
+}
