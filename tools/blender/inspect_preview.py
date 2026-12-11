@@ -66,7 +66,9 @@ sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.device = 'CPU'
 sc.cycles.use_denoising = True
 sc.render.resolution_x = 640; sc.render.resolution_y = 640
-sc.view_settings.view_transform = 'AgX'
+# Standard view + -2 EV: AgX and the bright area lights washed the colours out (models looked pale while their
+# textures matched the source images). Reviewed against the reference images 2026-12-11.
+sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -2.0
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 w.node_tree.nodes['Background'].inputs[0].default_value = (0.42, 0.42, 0.44, 1)
 w.node_tree.nodes['Background'].inputs[1].default_value = 0.6
