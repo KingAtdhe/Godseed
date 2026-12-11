@@ -8,15 +8,30 @@ What the game adds in code, so the models leave it out:
 - Campfire flames, as particles.
 - Forest trees around the lumber camp, drawn as MultiMesh.
 
-**Priority:** city, war camp, Sanctum, then the four fields, then the ruins.
+**Priority:** city walls and houses, war camp, Sanctum, then the four fields, then the ruins.
 
 **Mobile budget:**
-- City and Sanctum: 8–12k tris each.
+- City walls and Sanctum: 8–12k tris each; each house 1.5–3k tris.
 - Camp: 5–8k tris.
 - Fields and ruins: 3–5k tris each.
 
-## 1. City
-A single walled medieval fantasy town for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). Round footprint: a thick grey stone curtain wall in a full circle with six round towers topped by red conical roofs, and two arched gatehouses on opposite sides (front and back). Inside the walls: about fifteen small houses with cream plaster walls, dark timber frames and steep red-brown tiled roofs, packed around a large EMPTY round paved plaza in the exact centre, nothing on the plaza. Cobbled street from gate to gate through the plaza. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouettes, soft even lighting. No flags, no banners, no people, no terrain around it, no text. Single object centered on a plain white background, no shadow, no ground plane.
+## 1. City walls
+The city is built from parts: the walls are one model and the houses are separate, so the town grows with its level and every city can mix its houses differently.
+
+**1a. Edit instruction (recommended):** apply it to Saba's all-in-one city image (`docs/reference/city_allinone_v1.jpg`) so the style stays identical:
+Remove all the houses and buildings inside the walls. Keep the round stone wall, all eight towers with red cone roofs, both gatehouses and the cobbled street from gate to gate exactly as they are. Inside the walls, show only flat empty packed-dirt ground and the round paved plaza in the centre. Same angle, same style, plain white background, no shadow.
+
+**1b. Standalone prompt (if the edit does not work):**
+A single round medieval fantasy city wall for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). A thick grey stone curtain wall with crenellations in a full circle, eight round stone towers evenly spaced along it with steep red conical tiled roofs, and two gatehouses on opposite sides (front and back), each with an arched wooden gate between two towers and a small red tiled roof above. A cobbled street runs from gate to gate through a round paved stone plaza in the exact centre. Everything else inside the walls is flat, empty packed-dirt ground: no houses, no buildings, nothing on the plaza. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouettes, soft even lighting. No flags, no banners, no people, no terrain outside the wall, no text. Single object centered on a plain white background, no shadow, no ground plane.
+
+## 1c. Cottage (city level 1 and up)
+A single small medieval fantasy cottage for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). One storey, cream plaster walls with dark brown timber framing, a stone base, a steep red-brown tiled roof with a small stone chimney, one wooden door and two small windows. Rectangular footprint, about twice as long as it is wide. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouette, soft even lighting. No people, no ground, no fence, no text. Single object centered on a plain white background, no shadow.
+
+## 1d. Townhouse (fills in as the city levels up)
+A single medieval fantasy two-storey townhouse for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). Stone ground floor, cream plaster upper floor with dark brown timber framing that overhangs slightly, a steep red-brown tiled roof with a dormer window and a stone chimney, a wooden door and small shuttered windows. Rectangular footprint. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouette, soft even lighting. No people, no ground, no text. Single object centered on a plain white background, no shadow.
+
+## 1e. Great hall (high city level)
+A single medieval fantasy great hall for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). A long stone building with tall buttressed walls, large arched windows, a big arched wooden double door at the front, a steep red-brown tiled roof with a small bell tower on top. Rectangular footprint, about three times as long as it is wide. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouette, soft even lighting. No people, no flags, no ground, no text. Single object centered on a plain white background, no shadow.
 
 ## 2. War camp
 A single enemy war camp for a mobile strategy game, seen from a high three-quarter angle (about 45 degrees from above). Round footprint: a palisade ring of sharpened wooden logs with one open entrance at the front. Inside: four tents in deep red and brown cloth (two round pointed tents, two long ridge tents), a ring of stones for a campfire in the centre with charred logs but NO flames, a weapon rack with spears, a few crates and barrels, trampled dirt ground inside the palisade. Rough, aggressive, warlike mood. Stylized hand-painted 3D game asset, chunky readable shapes, clean silhouettes, soft even lighting. No flags, no banners, no people, no fire, no terrain outside the palisade, no text. Single object centered on a plain white background, no shadow, no ground plane.
