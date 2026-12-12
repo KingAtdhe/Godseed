@@ -233,5 +233,5 @@ Tips for the generator:
    - Fire Burst targeting (drag to aim);
    - balance pass on the stats table in GODOT.md.
 5. **Asset image prompts for the whole launch:** the Claude Doc "GODSEED — Asset image prompts" (https://claude.ai/artifact/5NVQqpxYz547sLJS9fcBiF). It covers the world map, gods, troops T2–T5 and elites, champions, city buildings, the Hollow and icons. Saba is generating the images.
-5. **World map art:** replace the MapProps stand-ins with Tripo models: city, war camp, the four fields and the Sanctum.
+5. **Done (12 Dec 2026, branch claude/godseed-assets, not main):** world map art. Hand-painted terrain textures, and every site uses its Tripo model (see GODOT.md "World models"). Left: trees are still cone shapes; SM_AllianceFortress and SM_StoneBridge wait for alliances and rivers.
 6. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

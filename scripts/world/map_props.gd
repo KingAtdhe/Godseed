@@ -1,8 +1,8 @@
 class_name MapProps
 extends RefCounted
-## World map structures built from simple shapes, styled after the reference (stone walls, red roofs, banners,
-## red tents, crystal clusters...). They are stand-ins: each builder returns one Node3D, so a finished model from
-## Tripo can replace it later without touching the rest of the map.
+## World map structures. Each builder returns one Node3D: the finished Tripo model (art/world) plus the live
+## gameplay pieces that go with it (Ember Seeds, fires, lights, team banners, the Hollow crystals on Passes).
+## Forests, spires and clouds are still built from simple shapes (MultiMesh, cheap on phones).
 
 const BLUE := Color(0.16, 0.42, 0.9)
 const RED := Color(0.72, 0.1, 0.08)
@@ -129,238 +129,145 @@ static func _seed(parent: Node3D, scl: float, pos: Vector3) -> Node3D:
 	return u
 
 
+# -------------------------------------------------------------------------------------------------- models
+
+## The finished world models (Tripo, baked with colour / normal / ORM maps) live in art/world/<dir>/SM_<Name>.glb.
+## Their front faces local +Z and their origin is on the floor. sink lowers a model's base into the ground.
+static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3 = Vector3.ZERO, scl: float = 1.0,
+		rot_y: float = 0.0) -> Node3D:
+	var n: Node3D = scene("res://art/world/%s/SM_%s.glb" % [dir, model_name]).instantiate()
+	n.position = pos
+	n.rotation.y = rot_y
+	n.scale = Vector3.ONE * scl
+	parent.add_child(n)
+	return n
+
+
 # -------------------------------------------------------------------------------------------------- city
 
-## Walled stone town with red roofs and the Ember Seed on its altar in the square. team 0 = blue banners.
+## Walled town (SM_CityWalls, gate to the front) with cottages, townhouses and the great hall inside, and the
+## Ember Seed on its altar in the square. team 0 = blue banners.
 static func city(team: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
-	_begin()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	var stone := mat(Color(0.6, 0.57, 0.52))
-	var dark := mat(Color(0.45, 0.42, 0.39))
-	var roof := mat(Color(0.62, 0.22, 0.14))
-	var plaster := mat(Color(0.82, 0.76, 0.64))
-	var tc := BLUE if team == 0 else RED
-	_cyl(root, 9.6, 9.8, 0.3, mat(Color(0.52, 0.47, 0.4)), Vector3(0, 0.1, 0), 24)  # paved ground
-	# wall ring with a gate on the south and the north side
-	var segs := 20
-	var rad := 9.2
-	for i in segs:
-		var a := TAU * (i + 0.5) / segs
-		var gate := absf(wrapf(a - PI * 0.5, -PI, PI)) < 0.2 or absf(wrapf(a + PI * 0.5, -PI, PI)) < 0.2
-		if gate:
-			continue
-		var p := Vector3(cos(a), 0, sin(a)) * rad
-		var seg_len := TAU * rad / segs + 0.15
-		_box(root, Vector3(seg_len, 2.2, 0.9), stone, p + Vector3(0, 1.1, 0), -a + PI * 0.5)
-		_box(root, Vector3(seg_len, 0.35, 1.1), dark, p + Vector3(0, 2.3, 0), -a + PI * 0.5)
-	# towers, banners on four of them
-	for i in 6:
-		var a := TAU * i / 6.0 + 0.26
-		var p := Vector3(cos(a), 0, sin(a)) * rad
-		_cyl(root, 1.05, 1.2, 3.8, stone, p + Vector3(0, 1.9, 0), 10)
-		_cyl(root, 0.0, 1.35, 1.6, roof, p + Vector3(0, 4.6, 0), 10)
-		if i % 2 == 0:
-			_banner(root, p + Vector3(0, 3.8, 0), tc, 2.6)
-	# gatehouses
-	for side in [-1.0, 1.0]:
-		var g := Vector3(0, 0, side * rad)
-		_box(root, Vector3(0.9, 3.0, 1.3), stone, g + Vector3(-1.6, 1.5, 0))
-		_box(root, Vector3(0.9, 3.0, 1.3), stone, g + Vector3(1.6, 1.5, 0))
-		_box(root, Vector3(4.1, 0.8, 1.4), dark, g + Vector3(0, 3.2, 0))
-	# houses between the square and the wall, keeping the gate streets clear
+	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
+	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
+	# the great hall at the back of the square, facing the gate
+	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
+	# houses between the square and the wall, keeping the street from the gate clear and facing the square
+	var spots: Array[Vector3] = [Vector3(0, 0, -5.6)]
 	var placed := 0
 	var tries := 0
-	while placed < 16 and tries < 200:
+	while placed < 12 and tries < 400:
 		tries += 1
 		var a := rng.randf() * TAU
-		var r := rng.randf_range(4.0, 7.4)
+		var r := rng.randf_range(3.6, 6.6)
 		var p := Vector3(cos(a), 0, sin(a)) * r
-		if absf(p.x) < 1.8:
-			continue  # street from gate to gate
-		var w := rng.randf_range(1.6, 2.4)
-		var d := rng.randf_range(1.4, 2.0)
-		var h := rng.randf_range(1.3, 2.1)
-		var face := -a + PI * 0.5
-		_box(root, Vector3(w, h, d), plaster if rng.randf() < 0.6 else stone, p + Vector3(0, h * 0.5 + 0.2, 0), face)
-		_roof(root, Vector3(w + 0.3, 1.0, d + 0.3), roof, p + Vector3(0, h + 0.7, 0), face)
+		if absf(p.x) < 2.0 and p.z > 0.0:
+			continue  # street from the gate to the square
+		var ok := true
+		for q in spots:
+			if p.distance_to(q) < (3.6 if q == spots[0] else 2.7):
+				ok = false
+				break
+		if not ok:
+			continue
+		spots.append(p)
+		var face := atan2(-p.x, -p.z)
+		if rng.randf() < 0.5:
+			_model(root, "cottage", "Cottage", p + Vector3(0, floor_y, 0), rng.randf_range(1.0, 1.15), face)
+		else:
+			_model(root, "townhouse", "Townhouse", p + Vector3(0, floor_y, 0), rng.randf_range(0.95, 1.1), face)
 		placed += 1
+	# team banners by the gate and at the back
+	_begin()
+	var tc := BLUE if team == 0 else RED
+	for b in [Vector3(-2.4, floor_y, 7.6), Vector3(2.4, floor_y, 7.6), Vector3(-6.0, floor_y, -5.4), Vector3(6.0, floor_y, -5.4)]:
+		_banner(root, b, tc, 3.6)
 	_finish(root)
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
-	_seed(root, 1.6, Vector3(0, 0.25, 0))
+	_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0))
 	return root
 
 
 # -------------------------------------------------------------------------------------------------- camp
 
-## Enemy war camp: palisade, red tents, campfire, banners (more tents and banners with level).
+## Enemy war camp (SM_WarCamp: palisade and red tents) with a live campfire and banners (more with level).
 static func camp(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
+	_model(root, "war_camp", "WarCamp", Vector3(0, -0.15, 0))
 	_begin()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = rng_seed
-	var wood := mat(Color(0.42, 0.29, 0.17))
-	var cloth := mat(Color(0.66, 0.13, 0.1), 0.9)
-	var cloth2 := mat(Color(0.52, 0.42, 0.3), 0.9)
-	_cyl(root, 6.0, 6.2, 0.15, mat(Color(0.45, 0.36, 0.25)), Vector3(0, 0.05, 0), 20)
-	var posts := 34
-	for i in posts:
-		var a := TAU * i / posts
-		if absf(wrapf(a - PI * 0.5, -PI, PI)) < 0.22:
-			continue  # entrance facing south
-		var p := Vector3(cos(a), 0, sin(a)) * 5.8
-		var h := rng.randf_range(1.5, 1.9)
-		_cyl(root, 0.16, 0.19, h, wood, p + Vector3(0, h * 0.5, 0), 6)
-		_cyl(root, 0.0, 0.17, 0.35, wood, p + Vector3(0, h + 0.17, 0), 6)
-	var tents := 2 + level
-	for i in tents:
-		var a := TAU * i / tents + 0.4
-		var p := Vector3(cos(a), 0, sin(a)) * rng.randf_range(2.6, 3.6)
-		var s := rng.randf_range(1.6, 2.2)
-		if i % 2 == 0:
-			_cyl(root, 0.0, s * 0.8, s * 1.1, cloth, p + Vector3(0, s * 0.55, 0), 8)  # round tent
-		else:
-			_roof(root, Vector3(s * 1.3, s * 0.9, s * 1.6), cloth if i % 3 else cloth2, p + Vector3(0, s * 0.45, 0), a)
-	# campfire with live flames
-	_cyl(root, 0.5, 0.6, 0.2, mat(Color(0.3, 0.3, 0.3)), Vector3(0, 0.1, 0), 8)
 	for i in mini(level, 3):
-		_banner(root, Vector3(-1.2 + i * 1.2, 0, -4.6), RED, 3.2 + level * 0.3)
+		_banner(root, Vector3(-1.2 + i * 1.2, 0, -4.4), RED, 3.2 + level * 0.3)
 	_finish(root)
 	var f := FireCrown.new()
 	f.flame_size = 0.35
 	f.flame_count = 24
 	f.emit_radius = 0.25
 	f.with_light = false
-	f.position = Vector3(0, 0.3, 0)
+	f.position = Vector3(0, 0.6, 0)
 	root.add_child(f)
 	return root
 
 
 # -------------------------------------------------------------------------------------------------- fields
 
+const FIELD_MODELS := {
+	"grain": ["grain_farm", "GrainFarm", 1.0, -1.55],
+	"timber": ["lumber_camp", "LumberCamp", 1.15, -0.3],
+	"stone": ["stone_quarry", "StoneQuarry", 1.15, -0.35],
+	"ore": ["ore_mine", "OreMine", 1.1, -1.1],
+	"ember": ["ember_crystals", "EmberCrystals", 1.8, -0.4],
+}
+
+
+## A resource field: dir, model, scale, sink per resource. The ember field also casts a warm light.
 static func field(res: String, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
-	_begin()
+	var d: Array = FIELD_MODELS[res]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	match res:
-		"grain":
-			var wheat := mat(Color(0.86, 0.68, 0.22), 0.95)
-			var soil := mat(Color(0.42, 0.32, 0.2))
-			for i in 4:
-				var p := Vector3((i % 2) * 5.2 - 2.6, 0, (i / 2) * 4.6 - 2.3)
-				_box(root, Vector3(4.6, 0.2, 4.0), soil, p + Vector3(0, 0.08, 0))
-				for row in 5:
-					_box(root, Vector3(4.2, 0.55, 0.5), wheat, p + Vector3(0, 0.35, -1.6 + row * 0.8))
-			_box(root, Vector3(2.2, 1.6, 1.8), mat(Color(0.55, 0.36, 0.22)), Vector3(5.8, 0.8, 2.5))
-			_roof(root, Vector3(2.5, 1.0, 2.1), mat(Color(0.62, 0.22, 0.14)), Vector3(5.8, 2.1, 2.5), 0.0)
-		"timber":
-			for i in 22:
-				var a := rng.randf() * TAU
-				var r := sqrt(rng.randf()) * 6.0
-				_pine(root, Vector3(cos(a) * r, 0, sin(a) * r), rng.randf_range(0.8, 1.3), Color(0.16, 0.36, 0.16))
-			for i in 4:  # log pile
-				_cyl(root, 0.22, 0.22, 2.4, mat(Color(0.5, 0.34, 0.2)), Vector3(6.4, 0.25 + (i / 3) * 0.4, 1.5 + (i % 3) * 0.45),
-						8, Vector2(0, PI * 0.5))
-		"stone":
-			var rock := mat(Color(0.6, 0.6, 0.62))
-			var rock2 := mat(Color(0.5, 0.5, 0.53))
-			for i in 14:
-				var a := rng.randf() * TAU
-				var r := sqrt(rng.randf()) * 5.5
-				var s := rng.randf_range(0.7, 1.8)
-				_rock(root, rock if i % 2 else rock2, Vector3(cos(a) * r, s * 0.35, sin(a) * r), rng.randf() * TAU,
-						Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2)),
-						Vector2(rng.randf_range(-0.3, 0.3), 0))
-			# wooden crane over the pit
-			var wood := mat(Color(0.42, 0.29, 0.17))
-			_box(root, Vector3(0.25, 3.5, 0.25), wood, Vector3(-4.5, 1.75, -3.5))
-			_box(root, Vector3(3.2, 0.2, 0.2), wood, Vector3(-3.2, 3.4, -3.5), 0.0, Vector2(0, -0.2))
-		"ore":
-			var rock := mat(Color(0.36, 0.34, 0.33))
-			var ore := mat(Color(0.62, 0.38, 0.2), 0.5)
-			var wood := mat(Color(0.42, 0.29, 0.17))
-			_rock(root, rock, Vector3(0, 0.6, -1.0), 0.3, Vector3(5.5, 2.6, 4.2), Vector2.ZERO)
-			_box(root, Vector3(2.2, 2.4, 1.0), mat(Color(0.08, 0.07, 0.07)), Vector3(0, 1.2, 2.9))  # tunnel mouth
-			_box(root, Vector3(0.35, 2.8, 0.35), wood, Vector3(-1.3, 1.4, 3.3))
-			_box(root, Vector3(0.35, 2.8, 0.35), wood, Vector3(1.3, 1.4, 3.3))
-			_box(root, Vector3(3.2, 0.35, 0.45), wood, Vector3(0, 2.8, 3.3))
-			for i in 6:
-				_box(root, Vector3(1.6, 0.08, 0.2), wood, Vector3(0, 0.05, 4.0 + i * 0.6))  # rail sleepers
-			_box(root, Vector3(1.3, 0.8, 1.6), mat(Color(0.3, 0.3, 0.32)), Vector3(0, 0.55, 6.2))  # cart
-			for i in 7:
-				var a := rng.randf() * TAU
-				_rock(root, ore if i % 2 == 0 else rock, Vector3(3.0 + cos(a) * 1.2, 0.3, 4.0 + sin(a) * 1.2),
-						rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.4, 0.8), Vector2.ZERO)
-		"ember":
-			var crystal := mat(Color(1.0, 0.45, 0.08), 0.3, 1.3)
-			var base := mat(Color(0.18, 0.14, 0.13))
-			for i in 11:
-				var a := rng.randf() * TAU
-				var r := sqrt(rng.randf()) * 4.5
-				var h := rng.randf_range(1.2, 3.2)
-				_cyl(root, 0.0, h * 0.28, h, crystal, Vector3(cos(a) * r, h * 0.42, sin(a) * r), 6,
-						Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), rng.randf() * TAU)
-				_cyl(root, 0.6, 0.8, 0.4, base, Vector3(cos(a) * r, 0.15, sin(a) * r), 6)
-			var l := OmniLight3D.new()
-			l.light_color = Color(1.0, 0.45, 0.1)
-			l.light_energy = 2.5
-			l.omni_range = 9.0
-			l.position = Vector3(0, 2.0, 0)
-			root.add_child(l)
-	_finish(root)
+	_model(root, d[0], d[1], Vector3(0, d[3], 0), d[2], (rng.randi() % 3 - 1) * 0.35)
+	if res == "ember":
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.45, 0.1)
+		l.light_energy = 2.5
+		l.omni_range = 9.0
+		l.position = Vector3(0, 3.0, 0)
+		root.add_child(l)
 	return root
-
-
-static func _pine(parent: Node3D, p: Vector3, s: float, col: Color) -> void:
-	_cyl(parent, 0.12 * s, 0.18 * s, 1.0 * s, mat(Color(0.36, 0.25, 0.16)), p + Vector3(0, 0.5 * s, 0), 6)
-	_cyl(parent, 0.0, 1.0 * s, 1.9 * s, mat(col), p + Vector3(0, 1.75 * s, 0), 7)
-	_cyl(parent, 0.0, 0.75 * s, 1.5 * s, mat(col.lightened(0.08)), p + Vector3(0, 2.55 * s, 0), 7)
 
 
 # -------------------------------------------------------------------------------------------------- temple
 
-## The Ember Sanctum on its plateau: broken temple ring, four great arches, stairs on the four roads, and the
-## giant Ember Seed on its altar in the middle.
+## The Ember Sanctum (SM_Sanctum) on its plateau, stairs down to the four roads, and the giant Ember Seed on
+## the dais in the middle.
 static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3D:
 	var root := Node3D.new()
+	const S := 1.4
+	_model(root, "sanctum", "Sanctum", Vector3(0, -0.05, 0), S)
 	_begin()
-	var stone := mat(Color(0.5, 0.47, 0.43))
-	var dark := mat(Color(0.36, 0.33, 0.31))
-	# broken ring wall
-	var segs := 28
-	for i in segs:
-		var a := TAU * (i + 0.5) / segs
-		var near_road := false
-		for k in 4:
-			if absf(wrapf(a - k * PI * 0.5, -PI, PI)) < 0.22:
-				near_road = true
-		if near_road or i % 5 == 3:
-			continue
-		var p := Vector3(cos(a), 0, sin(a)) * (plateau_r - 1.0)
-		var h := 1.4 + 1.2 * absf(sin(i * 2.7))
-		_box(root, Vector3(2.9, h, 1.0), stone if i % 2 else dark, p + Vector3(0, h * 0.5, 0), -a + PI * 0.5)
-	# four great arches over the stairs
+	# solid stone flights down to the four roads (each step reaches the ground, no floating slabs)
+	var stone := mat(Color(0.56, 0.48, 0.43))
+	var edge := mat(Color(0.42, 0.36, 0.33))
+	var drop := plateau_h - ground_h
 	for k in 4:
 		var a := k * PI * 0.5
 		var out := Vector3(cos(a), 0, sin(a))
 		var side := Vector3(-out.z, 0, out.x)
-		var p := out * (plateau_r - 1.5)
-		for s in [-1.0, 1.0]:
-			_box(root, Vector3(1.3, 7.0, 1.3), stone, p + side * 3.0 * s + Vector3(0, 3.5, 0), -a)
-		_box(root, Vector3(1.5, 1.1, 8.2), dark, p + Vector3(0, 7.4, 0), -a)
-		# stairs down to the road
-		var drop := plateau_h - ground_h
-		var steps := 8
+		var steps := 10
 		for st in steps:
 			var t := (st + 1.0) / steps
-			_box(root, Vector3(1.4, 0.4, 5.0), stone, out * (plateau_r + t * 6.0 - 0.6) + Vector3(0, -drop * t + 0.1, 0), -a)
-	# dais and the giant seed
-	_cyl(root, 5.2, 5.8, 0.8, stone, Vector3(0, 0.4, 0), 16)
-	_cyl(root, 3.6, 4.2, 0.8, dark, Vector3(0, 1.2, 0), 16)
+			var top := -drop * t + 0.35
+			var bottom := -drop - 0.6
+			var p := out * (plateau_r + t * 6.0 - 0.9)
+			_box(root, Vector3(0.62, top - bottom, 4.6), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
+		for s in [-1.0, 1.0]:  # low side walls along the flight
+			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 2.55 * s
+					+ Vector3(0, -drop * 0.5 + 0.2, 0), -a, Vector2(0, -atan2(drop, 6.0)))
 	_finish(root)
-	_seed(root, 4.6, Vector3(0, 1.6, 0))
+	_seed(root, 4.6, Vector3(0, 2.41 * S - 0.05, 0))
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.48, 0.12)
 	l.light_energy = 5.0
@@ -372,17 +279,9 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 
 static func ruin(rng_seed: int) -> Node3D:
 	var root := Node3D.new()
-	_begin()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	var stone := mat(Color(0.52, 0.52, 0.48))
-	for i in 7:
-		var a := TAU * i / 7.0
-		var h := rng.randf_range(1.0, 4.5)
-		_cyl(root, 0.45, 0.55, h, stone, Vector3(cos(a), 0, sin(a)) * 3.6 + Vector3(0, h * 0.5, 0), 8)
-	_box(root, Vector3(3.0, 2.2, 2.2), stone, Vector3(0, 1.1, 0))
-	_roof(root, Vector3(3.4, 1.4, 2.6), mat(Color(0.4, 0.4, 0.38)), Vector3(0, 2.9, 0), 0.0)
-	_finish(root)
+	_model(root, "ruins", "Ruins", Vector3(0, -0.3, 0), 1.3, rng.randf() * TAU)
 	return root
 
 
@@ -480,107 +379,59 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 
 # -------------------------------------------------------------------------------------------- design-doc map pieces
 
-## A Pass fortress: a wall across the mountain notch with a gatehouse. Local +X runs along the wall,
-## local +Z faces outward (toward the rim). The Hollow crystals ("hollow" child) show while the Hollow hold it.
+## A Pass fortress (SM_PassFortress): a wall across the mountain notch with a gatehouse. Local +X runs along the
+## wall, local +Z faces outward (toward the rim). The Hollow crystals ("hollow" child) show while the Hollow hold it.
 static func pass_fortress(tier: int) -> Node3D:
 	var root := Node3D.new()
-	_begin()
-	var stone := mat(Color(0.5, 0.48, 0.45) if tier == 1 else Color(0.4, 0.38, 0.37))
-	var dark := mat(Color(0.3, 0.3, 0.32))
-	var slate := mat(Color(0.24, 0.25, 0.3))
-	for side in [-1.0, 1.0]:
-		_box(root, Vector3(9.0, 5.0, 2.6), stone, Vector3(side * 8.0, 2.5, 0))
-		_box(root, Vector3(9.4, 0.6, 3.0), dark, Vector3(side * 8.0, 5.2, 0))
-		_cyl(root, 1.7, 1.9, 8.0, stone, Vector3(side * 3.4, 4.0, 0), 10)
-		_cyl(root, 0.0, 2.1, 2.6, slate, Vector3(side * 3.4, 9.3, 0), 10)
-		_cyl(root, 1.5, 1.7, 6.5, stone, Vector3(side * 12.8, 3.25, 0), 10)
-		_cyl(root, 0.0, 1.9, 2.2, slate, Vector3(side * 12.8, 7.6, 0), 10)
-	_box(root, Vector3(5.0, 1.6, 2.8), dark, Vector3(0, 6.6, 0))           # over the gate
-	_box(root, Vector3(4.6, 4.0, 0.4), mat(Color(0.35, 0.24, 0.15)), Vector3(0, 2.0, 0.2))  # the gate doors
-	_finish(root)
+	_model(root, "pass_fortress", "PassFortress", Vector3(0, -0.4, 0))
 	var hollow := Node3D.new()
 	hollow.name = "hollow"
 	root.add_child(hollow)
 	_begin()
 	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
 	for i in 5:
-		var h := 1.5 + (i % 3) * 0.8
-		_cyl(hollow, 0.0, h * 0.25, h, cyan, Vector3(-4.0 + i * 2.0, h * 0.4, 3.2), 6,
+		var h := 1.5 + (i % 3) * 0.8 + tier * 0.2
+		_cyl(hollow, 0.0, h * 0.25, h, cyan, Vector3(-4.0 + i * 2.0, 1.2 + h * 0.4, 6.4), 6,
 				Vector2(0.25 * sin(i * 2.1), 0.3 * cos(i * 1.7)), i * 1.3)
 	_finish(hollow)
 	return root
 
 
-## A shrine of the Shrine ring: a stepped round platform, a ring of slim pillars and an offering bowl with a
-## sacred flame (gold: Faith).
+## A shrine of the Shrine ring (SM_Shrine: stepped platform, pillar ring, offering bowl) with its sacred flame.
 static func shrine() -> Node3D:
 	var root := Node3D.new()
-	_begin()
-	var stone := mat(Color(0.74, 0.72, 0.68))
-	var gold := mat(Color(0.85, 0.66, 0.25), 0.4)
-	_cyl(root, 4.8, 5.0, 0.4, stone, Vector3(0, 0.2, 0), 20)
-	_cyl(root, 4.0, 4.2, 0.4, stone, Vector3(0, 0.6, 0), 20)
-	_cyl(root, 3.4, 3.6, 0.4, stone, Vector3(0, 1.0, 0), 20)
-	for i in 6:
-		var a := TAU * i / 6.0
-		var p := Vector3(cos(a), 0, sin(a)) * 2.9
-		_cyl(root, 0.28, 0.32, 4.2, stone, p + Vector3(0, 3.3, 0), 8)
-		_box(root, Vector3(0.8, 0.3, 0.8), gold, p + Vector3(0, 5.5, 0))
-	for i in 12:  # the open ring on top
-		var a := TAU * (i + 0.5) / 12.0
-		_box(root, Vector3(1.6, 0.35, 0.5), stone, Vector3(cos(a), 0, sin(a)) * 2.9 + Vector3(0, 5.75, 0), -a + PI * 0.5)
-	_cyl(root, 0.5, 0.6, 1.3, stone, Vector3(0, 1.85, 0), 10)
-	_cyl(root, 0.9, 0.5, 0.35, gold, Vector3(0, 2.6, 0), 12)
-	_finish(root)
+	_model(root, "shrine", "Shrine")
 	var f := FireCrown.new()
 	f.flame_size = 0.3
 	f.flame_count = 22
 	f.emit_radius = 0.2
 	f.with_light = false
-	f.position = Vector3(0, 2.8, 0)
+	f.position = Vector3(0, 2.65, 0)
 	root.add_child(f)
 	return root
 
 
-## A Gate of the Godwell: a colossal arch with sealed stone doors and glowing runes. Local +Z faces outward.
+## A Gate of the Godwell (SM_GodwellGate): a colossal arch with sealed doors and glowing runes. Local +Z faces outward.
 static func gate() -> Node3D:
 	var root := Node3D.new()
-	_begin()
-	var stone := mat(Color(0.34, 0.32, 0.31))
-	var rune := mat(Color(1.0, 0.5, 0.12), 0.4, 1.8)
-	_box(root, Vector3(10.0, 0.6, 5.0), stone, Vector3(0, 0.3, 0))
-	_box(root, Vector3(8.6, 0.6, 4.2), stone, Vector3(0, 0.9, 0))
-	for side in [-1.0, 1.0]:
-		_box(root, Vector3(1.8, 11.0, 2.2), stone, Vector3(side * 3.4, 6.7, 0))
-		_box(root, Vector3(0.25, 8.0, 0.1), rune, Vector3(side * 3.4, 6.2, 1.12))
-	_box(root, Vector3(9.0, 1.8, 2.6), stone, Vector3(0, 12.9, 0))
-	_box(root, Vector3(5.0, 10.0, 0.6), mat(Color(0.26, 0.24, 0.23)), Vector3(0, 6.2, 0))  # sealed doors
-	_cyl(root, 1.2, 1.2, 0.15, rune, Vector3(0, 7.0, 0.35), 16, Vector2(PI * 0.5, 0))   # the seed mark
-	_finish(root)
+	_model(root, "godwell_gate", "GodwellGate")
 	return root
 
 
-## A Hollow lair (stand-in until the Hollow models exist): cracked ash ground, jagged grey shards and a cluster
-## of cold pale-cyan crystals. Higher levels grow more shards.
+## A Hollow lair (SM_HollowLair): a ring of jagged grey shards around cold pale-cyan crystals. Higher levels grow
+## a few extra cyan shards outside the ring.
 static func lair(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
-	_begin()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	var ash := mat(Color(0.3, 0.3, 0.31))
-	var shard := mat(Color(0.42, 0.42, 0.44))
-	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
-	_cyl(root, 6.0, 6.3, 0.12, ash, Vector3(0, 0.05, 0), 20)
-	var n := 8 + level
-	for i in n:
-		var a := TAU * i / n + rng.randf() * 0.3
-		var h := rng.randf_range(1.5, 3.2 + level * 0.15)
-		_cyl(root, 0.0, h * 0.28, h, shard, Vector3(cos(a), 0, sin(a)) * rng.randf_range(4.2, 5.6) + Vector3(0, h * 0.42, 0),
-				5, Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)), rng.randf() * TAU)
-	for i in 5 + level / 2:
-		var a := rng.randf() * TAU
-		var h := rng.randf_range(1.0, 2.6)
-		_cyl(root, 0.0, h * 0.3, h, cyan, Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.0, 1.8) + Vector3(0, h * 0.42, 0),
-				6, Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), rng.randf() * TAU)
-	_finish(root)
+	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.45, 0), 1.0, rng.randf() * TAU)
+	if level > 2:
+		_begin()
+		var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
+		for i in level - 2:
+			var a := rng.randf() * TAU
+			var h := rng.randf_range(1.0, 2.0)
+			_cyl(root, 0.0, h * 0.3, h, cyan, Vector3(cos(a), 0, sin(a)) * 7.0 + Vector3(0, h * 0.4, 0),
+					6, Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), rng.randf() * TAU)
+		_finish(root)
 	return root

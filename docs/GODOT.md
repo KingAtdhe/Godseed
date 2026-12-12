@@ -21,7 +21,9 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/game/hp_overlay.gd` | `HPOverlay`: 2D health bars over every unit |
 | `scripts/game/game_state.gd` | autoload `Game`: resources, army at home, training, marches, camps/fields, battle hand-off |
 | `scripts/world/world_gen.gd` | `WorldGen`: the island (terrain mesh, regions, lava channels, roads, walk grid, sites) |
-| `scripts/world/map_props.gd` | `MapProps`: stand-in cities, camps, fields, Sanctum, ruins, forests, clouds (merged meshes) |
+| `scripts/world/map_props.gd` | `MapProps`: cities, camps, fields, Sanctum, ruins, Passes, shrines, Gates, lairs (the `art/world` models plus Seeds, fires, lights, banners, Hollow crystals); forests, spires, clouds (MultiMesh shapes) |
+| `art/world/<name>/SM_<Name>.glb` | the 18 world-map models (front = +Z, origin on the floor). Godot extracts their textures next to them on import (gitignored) |
+| `tests/probes/world_props_shots.gd` | close-up screenshot of one site of each kind (`ONLY=heart,city` to pick) |
 | `scripts/world/world_map.gd` | world map scene: input, panels (train / gather / attack / march), HUD |
 | `scripts/world/march_view.gd` | `MarchView`: a march's squad, banner and dashed route |
 | `scripts/world/world_overlay.gd` | `WorldOverlay`: site labels, camp levels, field amounts, march markers |
@@ -80,6 +82,7 @@ reference `docs/reference/world_map_ref_v1.png`.
 - **Scale:** the real world is a 256-tile hex map for about 1,000 players and needs the server. This prototype keeps its structure at about 1/50 of the size, with 6 shrines rather than 36.
 - **Generation:** everything is generated from fixed seeds, so the same world and the same site ids come back every run. The terrain and walk grid are saved on the device (`user://world_terrain.bin`) after the first launch. Bump `WorldGen.VERSION` whenever the terrain code changes.
 - **Ground painting (12 Dec 2026):** `WorldGen.LAYERS` = grass, forest, marsh, steppe, snow, sand, rock, basalt, road, paving. `_weights()` paints them with the same rules the old flat colours used (sectors, beach, Godwell basalt, rock on steep/high ground, snow caps, Heart paving, roads) and `build_mesh()` stores them in CUSTOM0/CUSTOM1/COLOR. Textures: ElevenLabs images made seamless (sources in docs/reference/terrain). To change a layer, replace its 512 px slice in the strip and reimport.
+- **World models (12 Dec 2026):** every site uses its Tripo model. City = SM_CityWalls (sunk 0.35 m) + great hall at the back + 12 cottages/townhouses facing the square (street from the gate kept clear) + team banners + the Seed. Heart = SM_Sanctum ×1.4 with the Seed on its dais (y 3.32) and four solid stair flights to the roads. Fields: grain farm, lumber camp, stone quarry, ore mine, ember crystals ×1.8 (`FIELD_MODELS`: dir, model, scale, sink). Pass = SM_PassFortress with the "hollow" crystals in front (z 6.4). Shrine flame at y 2.65 in the bowl. Lairs: SM_HollowLair, a random turn, extra cyan shards above level 2. Not used yet: SM_AllianceFortress, SM_StoneBridge. Sheets: docs/godot_shots/world_models_sheet.jpg, world_models_closeups.jpg.
 
 | Phone | Does |
 |---|---|
