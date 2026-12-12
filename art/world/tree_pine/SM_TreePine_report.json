@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4211,
+ "dims_m": [
+  2.058,
+  2.548,
+  3.6
+ ],
+ "method": "decimate",
+ "low_tris": 500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 500,
+  "dims": [
+   2.067,
+   2.601,
+   3.621
+  ],
+  "material": "MAT_TreePine",
+  "textures": [
+   "T_TreePine_BC",
+   "T_TreePine_N",
+   "T_TreePine_ORM",
+   "T_TreePine_ORM"
+  ],
+  "glb_mb": 1.12
+ }
+}

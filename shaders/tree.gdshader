@@ -1,0 +1,33 @@
+shader_type spatial;
+// World-map trees (MultiMesh). Instance colour tints the leaves per biome, INSTANCE_CUSTOM.r adds snow on
+// up-facing surfaces, and the crowns sway a little in the wind.
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap;
+uniform float sway = 0.05;
+uniform float normal_depth = 0.5;   // the low tree meshes are far from the generator mesh: keep the baked normals soft
+
+varying float snow;
+
+void vertex() {
+	float h = max(VERTEX.y - 0.9, 0.0);
+	vec3 wp = MODEL_MATRIX[3].xyz;
+	float t = TIME * 1.2 + wp.x * 0.21 + wp.z * 0.17;
+	VERTEX.x += sin(t) * sway * h * h * 0.12;
+	VERTEX.z += cos(t * 0.8) * sway * h * h * 0.08;
+	snow = INSTANCE_CUSTOM.r;
+}
+
+void fragment() {
+	vec3 c = texture(albedo_tex, UV).rgb * COLOR.rgb;
+	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	float s = snow * smoothstep(0.15, 0.7, wn.y);
+	ALBEDO = mix(c, vec3(0.88, 0.92, 0.95), s);
+	vec3 orm = texture(orm_tex, UV).rgb;
+	AO = mix(1.0, orm.r, 0.6);
+	AO_LIGHT_AFFECT = 0.3;
+	ROUGHNESS = mix(orm.g, 0.75, s);
+	METALLIC = 0.0;
+	NORMAL_MAP = texture(normal_tex, UV).rgb;
+	NORMAL_MAP_DEPTH = normal_depth;
+}

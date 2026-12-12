@@ -1,21 +1,136 @@
 {
-  "_note": "Tripo Studio, image_to_model hd v3.1-20260211, textured PBR. Exports are GLB (may be Meshopt-compressed). Get a fresh download URL with tripo_get_model_export(export_id).",
-  "city_walls":    {"image": "617fb4d1", "task": "01a2661f-d57a-7692-9d7e-ec1e702346d7", "key": "godseed-map-city_walls-v1",     "model": "01a26621-3ce5-78c7-ba27-56a34c2677ea", "export": "01a26624-2a0c-7b0a-9b2e-d446008f22db"},
-  "cottage":       {"image": "ddb2715a", "task": "01a26620-bbae-7b08-9965-a83e0d5dd760", "key": "godseed-map-cottage-v1",        "model": "01a26622-35e3-754c-80ec-7fbca5705c2d", "export": "01a26624-23a9-7cbb-a77c-82735aa0a78d"},
-  "townhouse":     {"image": "0919cdfe", "task": "01a26620-c041-7aaf-8c9a-0d27815907e1", "key": "godseed-map-townhouse-v1",      "model": "01a26622-82d0-748d-a377-895f07cd87dc", "export": "01a26624-3c66-781f-8cb3-9d3eeacf4ecd"},
-  "great_hall":    {"image": "bb4916a2", "task": "01a26620-e5d1-76e3-94c4-2a607aa80f3b", "key": "godseed-map-greathall-v1",      "model": "01a26622-6bee-7584-8089-c59e1d86c325", "export": "01a26624-1f60-738c-a592-752835f4406d"},
-  "war_camp":      {"image": "c45d8ef3", "task": "01a26620-ec64-7626-8385-e8aae6033d6a", "key": "godseed-map-warcamp-v1",        "model": "01a26622-5d59-7e39-b856-f786df89a326", "export": "01a26624-3813-76b5-ac72-30656334b601"},
-  "sanctum":       {"image": "08b87b4b", "task": "01a26620-f123-76cd-ab65-839e99598d65", "key": "godseed-map-sanctum-v1",        "model": "01a26622-58b4-7123-b7ec-1bd3fbf440c3", "export": "01a26625-1861-79bc-9bff-20bde9d4a9f9"},
-  "grain_farm":    {"image": "728c6ca1", "task": "01a26621-1f19-7bc7-ab03-275cde748dba", "key": "godseed-map-farm-v1",           "model": "01a26622-f63d-76e1-a3ef-8b42a28af8bd", "export": "01a26625-207d-7a67-9326-d459c3baa7e1"},
-  "lumber_camp":   {"image": "fed5d185", "task": "01a26621-23f6-7884-aef3-fb322cc727d6", "key": "godseed-map-lumbercamp-v1",     "model": "01a26622-47c8-7272-b10e-a59bac2d12ca", "export": "01a26625-3473-7440-960a-e34358b33a7e"},
-  "stone_quarry":  {"image": "9f6025c1", "task": "01a26621-2837-79ca-a687-0e673caa4316", "key": "godseed-map-quarry-v1",         "model": "01a26622-7fdb-7b78-ba9d-da8865a2236c", "export": "01a26625-1755-7b9f-876e-be547364facf"},
-  "ember_crystals":{"image": "3bc4fec8", "task": "01a26621-2cbb-742b-822d-82e08154b294", "key": "godseed-map-embercrystals-v1",  "model": "01a26622-d1a7-7352-b69a-6005d109e296", "export": "01a26625-29e0-76f6-a19a-c365c8c34ca7"},
-  "ruins":         {"image": "3cd02516", "task": "01a26623-cbf3-72f5-95f8-bf86b32392aa", "key": "godseed-map-ruins-v1",          "model": "01a26625-789e-73f1-9038-2cf33aa0e596", "export": "01a26626-fa1e-7214-bc61-ef39be303b89"},
-  "ore_mine":         {"task": "01a26666-db5a-7751-93ae-c1fe0cd1964e", "key": "godseed-map-ore_mine-v1",          "model": "01a26668-3947-7eed-ad60-f10b199c2d06", "export": "01a26668-f251-7da6-accd-5cb3e518b0db"},
-  "shrine":           {"task": "01a26666-dfd4-7697-86d2-8facde326df4", "key": "godseed-map-shrine-v1",            "model": "01a26668-4404-7a03-b86b-a2f25c39c5df", "export": "01a26668-ecaa-74b7-be45-40e6f32d26ab"},
-  "pass_fortress":    {"task": "01a26666-e582-7228-92ae-ae4530b1c661", "key": "godseed-map-pass_fortress-v1",     "model": "01a26668-13aa-7280-b8ba-2b5c7a62e92e", "export": "01a26668-f27e-7a7b-91ff-c3f431bde1f2"},
-  "godwell_gate":     {"task": "01a26666-ebf3-755b-a966-d4823b37e50b", "key": "godseed-map-godwell_gate-v1",      "model": "01a26668-6fd1-7c1e-9d9e-58e939fc3b16", "export": "01a26668-f856-7397-88f3-c44147677005"},
-  "hollow_lair":      {"task": "01a26666-f21a-7286-b739-7f74d59de92e", "key": "godseed-map-hollow_lair-v1",       "model": "01a26668-0412-7303-a548-d5e302af0d9d", "export": "01a26669-03ab-7172-8c7f-a96413e58928"},
-  "alliance_fortress":{"task": "01a26666-f81a-7b20-8c28-3e3d7038f848", "key": "godseed-map-alliance_fortress-v1", "model": "01a26668-7d97-7354-9f17-04c21fe579dd", "export": "01a26668-fd59-7430-b14c-0a5ff5bae116"},
-  "stone_bridge":     {"task": "01a26667-0259-7b0f-b8db-4ae6629d5083", "key": "godseed-map-stone_bridge-v1",      "model": "01a26668-212a-76dd-b2e0-7fabcb71b4d7", "export": "01a26669-010d-7c6b-825e-f8a2ca709a27"}
+ "_note": "Tripo Studio, image_to_model hd v3.1-20260211, textured PBR. Exports are GLB (may be Meshopt-compressed). Get a fresh download URL with tripo_get_model_export(export_id).",
+ "city_walls": {
+  "image": "617fb4d1",
+  "task": "01a2661f-d57a-7692-9d7e-ec1e702346d7",
+  "key": "godseed-map-city_walls-v1",
+  "model": "01a26621-3ce5-78c7-ba27-56a34c2677ea",
+  "export": "01a26624-2a0c-7b0a-9b2e-d446008f22db"
+ },
+ "cottage": {
+  "image": "ddb2715a",
+  "task": "01a26620-bbae-7b08-9965-a83e0d5dd760",
+  "key": "godseed-map-cottage-v1",
+  "model": "01a26622-35e3-754c-80ec-7fbca5705c2d",
+  "export": "01a26624-23a9-7cbb-a77c-82735aa0a78d"
+ },
+ "townhouse": {
+  "image": "0919cdfe",
+  "task": "01a26620-c041-7aaf-8c9a-0d27815907e1",
+  "key": "godseed-map-townhouse-v1",
+  "model": "01a26622-82d0-748d-a377-895f07cd87dc",
+  "export": "01a26624-3c66-781f-8cb3-9d3eeacf4ecd"
+ },
+ "great_hall": {
+  "image": "bb4916a2",
+  "task": "01a26620-e5d1-76e3-94c4-2a607aa80f3b",
+  "key": "godseed-map-greathall-v1",
+  "model": "01a26622-6bee-7584-8089-c59e1d86c325",
+  "export": "01a26624-1f60-738c-a592-752835f4406d"
+ },
+ "war_camp": {
+  "image": "c45d8ef3",
+  "task": "01a26620-ec64-7626-8385-e8aae6033d6a",
+  "key": "godseed-map-warcamp-v1",
+  "model": "01a26622-5d59-7e39-b856-f786df89a326",
+  "export": "01a26624-3813-76b5-ac72-30656334b601"
+ },
+ "sanctum": {
+  "image": "08b87b4b",
+  "task": "01a26620-f123-76cd-ab65-839e99598d65",
+  "key": "godseed-map-sanctum-v1",
+  "model": "01a26622-58b4-7123-b7ec-1bd3fbf440c3",
+  "export": "01a26625-1861-79bc-9bff-20bde9d4a9f9"
+ },
+ "grain_farm": {
+  "image": "728c6ca1",
+  "task": "01a26621-1f19-7bc7-ab03-275cde748dba",
+  "key": "godseed-map-farm-v1",
+  "model": "01a26622-f63d-76e1-a3ef-8b42a28af8bd",
+  "export": "01a26625-207d-7a67-9326-d459c3baa7e1"
+ },
+ "lumber_camp": {
+  "image": "fed5d185",
+  "task": "01a26621-23f6-7884-aef3-fb322cc727d6",
+  "key": "godseed-map-lumbercamp-v1",
+  "model": "01a26622-47c8-7272-b10e-a59bac2d12ca",
+  "export": "01a26625-3473-7440-960a-e34358b33a7e"
+ },
+ "stone_quarry": {
+  "image": "9f6025c1",
+  "task": "01a26621-2837-79ca-a687-0e673caa4316",
+  "key": "godseed-map-quarry-v1",
+  "model": "01a26622-7fdb-7b78-ba9d-da8865a2236c",
+  "export": "01a26625-1755-7b9f-876e-be547364facf"
+ },
+ "ember_crystals": {
+  "image": "3bc4fec8",
+  "task": "01a26621-2cbb-742b-822d-82e08154b294",
+  "key": "godseed-map-embercrystals-v1",
+  "model": "01a26622-d1a7-7352-b69a-6005d109e296",
+  "export": "01a26625-29e0-76f6-a19a-c365c8c34ca7"
+ },
+ "ruins": {
+  "image": "3cd02516",
+  "task": "01a26623-cbf3-72f5-95f8-bf86b32392aa",
+  "key": "godseed-map-ruins-v1",
+  "model": "01a26625-789e-73f1-9038-2cf33aa0e596",
+  "export": "01a26626-fa1e-7214-bc61-ef39be303b89"
+ },
+ "ore_mine": {
+  "task": "01a26666-db5a-7751-93ae-c1fe0cd1964e",
+  "key": "godseed-map-ore_mine-v1",
+  "model": "01a26668-3947-7eed-ad60-f10b199c2d06",
+  "export": "01a26668-f251-7da6-accd-5cb3e518b0db"
+ },
+ "shrine": {
+  "task": "01a26666-dfd4-7697-86d2-8facde326df4",
+  "key": "godseed-map-shrine-v1",
+  "model": "01a26668-4404-7a03-b86b-a2f25c39c5df",
+  "export": "01a26668-ecaa-74b7-be45-40e6f32d26ab"
+ },
+ "pass_fortress": {
+  "task": "01a26666-e582-7228-92ae-ae4530b1c661",
+  "key": "godseed-map-pass_fortress-v1",
+  "model": "01a26668-13aa-7280-b8ba-2b5c7a62e92e",
+  "export": "01a26668-f27e-7a7b-91ff-c3f431bde1f2"
+ },
+ "godwell_gate": {
+  "task": "01a26666-ebf3-755b-a966-d4823b37e50b",
+  "key": "godseed-map-godwell_gate-v1",
+  "model": "01a26668-6fd1-7c1e-9d9e-58e939fc3b16",
+  "export": "01a26668-f856-7397-88f3-c44147677005"
+ },
+ "hollow_lair": {
+  "task": "01a26666-f21a-7286-b739-7f74d59de92e",
+  "key": "godseed-map-hollow_lair-v1",
+  "model": "01a26668-0412-7303-a548-d5e302af0d9d",
+  "export": "01a26669-03ab-7172-8c7f-a96413e58928"
+ },
+ "alliance_fortress": {
+  "task": "01a26666-f81a-7b20-8c28-3e3d7038f848",
+  "key": "godseed-map-alliance_fortress-v1",
+  "model": "01a26668-7d97-7354-9f17-04c21fe579dd",
+  "export": "01a26668-fd59-7430-b14c-0a5ff5bae116"
+ },
+ "stone_bridge": {
+  "task": "01a26667-0259-7b0f-b8db-4ae6629d5083",
+  "key": "godseed-map-stone_bridge-v1",
+  "model": "01a26668-212a-76dd-b2e0-7fabcb71b4d7",
+  "export": "01a26669-010d-7c6b-825e-f8a2ca709a27"
+ },
+ "tree_pine": {
+  "image": "docs/reference/world_props/tree_pine.png",
+  "task": "01a26c4b-b83f-76b3-bc76-b3aa4ab88ba5",
+  "key": "godseed-map-tree_pine-v1",
+  "model": "01a26c4d-c6c7-7cd3-a0db-aa94ebb612c0",
+  "export": "01a26c4f-dc19-71ca-9778-bb00bf219192"
+ },
+ "tree_oak": {
+  "image": "docs/reference/world_props/tree_oak.png",
+  "task": "01a26c4b-bd86-7af7-8ccb-b4a5ba04265e",
+  "key": "godseed-map-tree_oak-v1",
+  "model": "01a26c4d-6494-768f-b4d8-a45baf5e4dfe",
+  "export": "01a26c4f-e040-7815-9edb-de9cf95262f0"
+ }
 }

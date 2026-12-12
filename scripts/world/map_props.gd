@@ -287,40 +287,60 @@ static func ruin(rng_seed: int) -> Node3D:
 
 # -------------------------------------------------------------------------------------------------- nature
 
-## Scattered pines (MultiMesh: two draw calls for the whole map). xforms: transforms on the ground.
-static func forest(xforms: Array[Transform3D], cols: PackedColorArray) -> Node3D:
+## Trees (SM_TreePine, SM_TreeOak) as MultiMeshes, split into a grid of chunks so the ones off screen are
+## culled. kinds: 0 pine, 1 oak. cols tint the leaves, snow (0..1) whitens their tops.
+const TREE_CHUNK := 48.0
+
+
+static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: PackedByteArray,
+		snow: PackedFloat32Array) -> Node3D:
 	var root := Node3D.new()
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.12
-	trunk.bottom_radius = 0.18
-	trunk.height = 1.0
-	trunk.radial_segments = 5
-	trunk.rings = 1
-	var crown := CylinderMesh.new()
-	crown.top_radius = 0.0
-	crown.bottom_radius = 1.0
-	crown.height = 2.6
-	crown.radial_segments = 7
-	crown.rings = 1
-	var cmat := StandardMaterial3D.new()
-	cmat.vertex_color_use_as_albedo = true
-	cmat.vertex_color_is_srgb = true
-	cmat.roughness = 0.9
-	for part in 2:
+	root.name = "Forest"
+	var parts := []   # [mesh, material, node transform] per kind
+	for k in 2:
+		var dir: String = ["tree_pine", "tree_oak"][k]
+		var nm: String = ["TreePine", "TreeOak"][k]
+		var inst: Node = scene("res://art/world/%s/SM_%s.glb" % [dir, nm]).instantiate()
+		var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0]
+		var src: StandardMaterial3D = mi.mesh.surface_get_material(0)
+		if mi.get_surface_override_material(0) is StandardMaterial3D:
+			src = mi.get_surface_override_material(0)
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/tree.gdshader")
+		sm.set_shader_parameter("albedo_tex", src.albedo_texture)
+		sm.set_shader_parameter("normal_tex", src.normal_texture)
+		sm.set_shader_parameter("orm_tex", src.roughness_texture)
+		var xf: Transform3D = Transform3D.IDENTITY
+		var n: Node = mi
+		while n != inst and n is Node3D:
+			xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		parts.append([mi.mesh, sm, xf])
+		inst.free()
+	var chunks := {}
+	for i in xforms.size():
+		var o := xforms[i].origin
+		var key := Vector3i(floori(o.x / TREE_CHUNK), kinds[i], floori(o.z / TREE_CHUNK))
+		if not chunks.has(key):
+			chunks[key] = []
+		chunks[key].append(i)
+	for key in chunks:
+		var ids: Array = chunks[key]
+		var k: int = key.y
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = part == 1
-		mm.mesh = trunk if part == 0 else crown
-		mm.instance_count = xforms.size()
-		for i in xforms.size():
-			var t := xforms[i]
-			t.origin += t.basis.y * (0.5 if part == 0 else 1.9)
-			mm.set_instance_transform(i, t)
-			if part == 1:
-				mm.set_instance_color(i, cols[i])
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = parts[k][0]
+		mm.instance_count = ids.size()
+		for j in ids.size():
+			var i: int = ids[j]
+			mm.set_instance_transform(j, xforms[i] * parts[k][2])
+			mm.set_instance_color(j, cols[i])
+			mm.set_instance_custom_data(j, Color(snow[i], 0, 0, 0))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = mat(Color(0.36, 0.25, 0.16)) if part == 0 else cmat
+		mmi.material_override = parts[k][1]
 		root.add_child(mmi)
 	return root
 

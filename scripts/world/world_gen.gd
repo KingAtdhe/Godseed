@@ -58,7 +58,7 @@ var _walk_solid := PackedByteArray()   # cached walk grid (1 = blocked)
 var _walk_w := PackedFloat32Array()
 
 ## Bump when anything that shapes the terrain changes: the saved terrain on devices is then rebuilt once.
-const VERSION := 2
+const VERSION := 3
 const CACHE := "user://world_terrain.bin"
 
 var _n_hill := FastNoiseLite.new()
@@ -341,8 +341,8 @@ func _build_sites() -> void:
 		_add({"id": "pass2_%d" % k, "kind": "pass", "tier": 2, "level": 10, "pos": polar(a2, WALL2_R), "r": 7.0,
 				"ang": a2, "name": "Inner Pass"})
 	for k in 6:
-		var a := 15.0 + k * 60.0
-		_add({"id": "shrine%d" % k, "kind": "shrine", "level": 8, "pos": polar(a, 46.0), "r": 5.0,
+		var a := 18.0 + k * 60.0   # clear of the Inner Pass fortress's rock wings
+		_add({"id": "shrine%d" % k, "kind": "shrine", "level": 8, "pos": polar(a, 42.0), "r": 5.0,
 				"name": "Shrine"})
 	_add({"id": "home", "kind": "city", "team": 0, "pos": polar(90.0, 152.0), "r": 11.0, "name": "Your city"})
 	var rng := RandomNumberGenerator.new()

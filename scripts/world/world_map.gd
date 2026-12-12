@@ -233,6 +233,8 @@ func _build_nature() -> void:
 	rng.seed = 21
 	var xf: Array[Transform3D] = []
 	var cols := PackedColorArray()
+	var kinds := PackedByteArray()
+	var snow := PackedFloat32Array()
 	var spires: Array[Transform3D] = []
 	for i in 6500:
 		var x := rng.randf_range(-168, 168)
@@ -256,15 +258,25 @@ func _build_nature() -> void:
 		dens *= 1.0 + gen.biome_w(x, z, "forest") * 0.9 - gen.biome_w(x, z, "steppe") * 0.75
 		if h > 8.0 or rng.randf() > dens * 0.45:
 			continue
-		var s := rng.randf_range(0.8, 1.5)
-		xf.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.1, z)))
-		var green := Color(0.15, 0.34, 0.15).lerp(Color(0.24, 0.42, 0.18), rng.randf())
-		if gen.snow_mask(x, z) > 0.4:
-			green = green.lerp(Color(0.85, 0.9, 0.92), 0.55)
-		elif marsh > 0.3:
-			green = Color(0.2, 0.28, 0.18)
-		cols.append(green)
-	add_child(MapProps.forest(xf, cols))
+		# pines in the forest, snow and marsh sectors, mostly oaks on open grass and steppe
+		var sn := gen.snow_mask(x, z)
+		var pine_p := 0.35 + gen.biome_w(x, z, "forest") * 0.5 + sn + marsh * 0.4 - gen.biome_w(x, z, "steppe") * 0.2
+		var kind := 0 if rng.randf() < pine_p else 1
+		var s := rng.randf_range(0.8, 1.3) * (1.0 if kind == 0 else 0.9)
+		var tilt := Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.0, 0.06))
+		xf.append(Transform3D(tilt * Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.15, z)))
+		# leaf tint around white: a little darker and bluer in the marsh, warmer on the steppe
+		var tint := Color(1, 1, 1).lerp(Color(0.82, 0.9, 0.8), rng.randf())
+		if marsh > 0.3:
+			tint = Color(0.72, 0.8, 0.72)
+		elif gen.biome_w(x, z, "steppe") > 0.4:
+			tint = tint * Color(1.05, 1.0, 0.85)
+		if kind == 1:
+			tint = tint * Color(0.84, 0.9, 0.78)   # the oak's painted leaves are brighter than the pine's
+		cols.append(tint)
+		kinds.append(kind)
+		snow.append(clampf((sn - 0.25) * 1.6, 0.0, 0.85))
+	add_child(MapProps.forest(xf, cols, kinds, snow))
 	add_child(MapProps.spires(spires))
 
 

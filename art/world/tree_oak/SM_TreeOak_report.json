@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12328,
+ "dims_m": [
+  2.916,
+  4.147,
+  3.4
+ ],
+ "method": "decimate",
+ "low_tris": 1400,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1400,
+  "dims": [
+   2.752,
+   4.007,
+   3.34
+  ],
+  "material": "MAT_TreeOak",
+  "textures": [
+   "T_TreeOak_BC",
+   "T_TreeOak_N",
+   "T_TreeOak_ORM",
+   "T_TreeOak_ORM"
+  ],
+  "glb_mb": 1.28
+ }
+}
