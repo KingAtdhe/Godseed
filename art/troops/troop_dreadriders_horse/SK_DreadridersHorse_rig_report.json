@@ -1,0 +1,19 @@
+{
+ "fit_scale": 2.4958,
+ "bbox_err_m": [
+  0.009,
+  0.0,
+  0.0,
+  0.009,
+  0.0,
+  0.001
+ ],
+ "unweighted_verts": 0,
+ "low_verts": 8438,
+ "bones": 40,
+ "clips": [
+  "walk"
+ ],
+ "glb_mb": 5.08,
+ "preview_frames": 4
+}

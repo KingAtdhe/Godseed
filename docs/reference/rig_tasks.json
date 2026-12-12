@@ -1,0 +1,1281 @@
+{
+ "_note": "Tripo rig_model (biped=mixamo skeleton, quadruped=tripo) + preset retargets, transferred onto the baked SM_ meshes by tools/blender/rig_transfer.py. Clip names: idle walk run slash hurt death cheer (+shoot archers, +cast casters); quadrupeds: walk. god_tide_tempest left unrigged (waterspout body breaks the biped rig).",
+ "troop_spearmen": {
+  "rig_task": "01a269b5-d1f6-7877-b488-de1e8e3318bf",
+  "rig_model": "01a269b6-6eaf-72e9-8f92-0e48d10563df",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269b7-f802-773a-ab26-186d66288e29",
+   "walk": "01a269b7-faa8-7201-9b76-623538e97ed0",
+   "run": "01a269b7-fd45-776e-b433-facd7e7d2071",
+   "slash": "01a269b7-ffc5-70da-986d-564aacb83771",
+   "hurt": "01a269b8-0243-76f6-b91f-2aa1dc7fc161",
+   "death": "01a269b8-04c1-7c79-b153-a3e8fb636a57",
+   "cheer": "01a269b8-0762-7437-ac98-e2745236d6b8"
+  }
+ },
+ "troop_shieldwardens": {
+  "rig_task": "01a269c5-a282-70e0-a430-f6de720d8f2a",
+  "rig_model": "01a269c5-fa91-7a9f-bb5c-da627ea52952",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269c6-db7d-7af0-a891-ed3dd5167270",
+   "walk": "01a269c6-de6f-7b49-adb9-afd1309b1831",
+   "run": "01a269c6-e11b-72f6-9bf6-8376d118dbc5",
+   "slash": "01a269c6-e3b1-7d80-9d44-331cb2179768",
+   "hurt": "01a269c6-e624-718d-91fd-49c1b858a5ff",
+   "death": "01a269c6-e8c0-7376-a3fe-2458b2afb1af",
+   "cheer": "01a269c6-eb25-765a-bc36-0a154e01ed76"
+  }
+ },
+ "troop_templars": {
+  "rig_task": "01a269c5-a54c-7838-94df-a3fcb7e7da8a",
+  "rig_model": "01a269c5-feb8-78a7-bd43-b6a36adebdbb",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269c6-ef22-7ba4-ad4a-42be72d7ce91",
+   "walk": "01a269c6-f1e1-7e02-a789-24899f31ea3d",
+   "run": "01a269c6-f4ed-7d63-9d70-0ed573af490e",
+   "slash": "01a269c7-c08d-7dbb-85f3-49dc0f77f054",
+   "hurt": "01a269c7-c34a-7a56-9268-2757b9f6f3dd",
+   "death": "01a269c7-c5c1-72a9-b372-1633aea910e0",
+   "cheer": "01a269c7-c8a0-732e-aa75-9e62224ccb5a"
+  }
+ },
+ "troop_godguard": {
+  "rig_task": "01a269c5-a813-71aa-82b8-17f5fbf00494",
+  "rig_model": "01a269c6-031b-745d-bc48-d33a91444098",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269c7-cb50-7261-a4e1-30b4157d67e5",
+   "walk": "01a269c7-cdff-718e-8093-905af37903e6",
+   "run": "01a269c7-d095-7315-9c1d-3c41e51606d3",
+   "slash": "01a269c7-d2e9-7cad-ba1c-af4f7d4de907",
+   "hurt": "01a269c7-d583-7b63-9eed-26bcf5810dd8",
+   "death": "01a269c8-b925-733b-9660-0e9c39e99518",
+   "cheer": "01a269c8-bbb3-7874-a7c9-9da24b31a9eb"
+  }
+ },
+ "troop_lancers_rider": {
+  "rig_task": "01a269c5-aafb-7e6f-a299-80b4ec5e246b",
+  "rig_model": "01a269c5-f9ec-743b-b01e-5a62b19c869f",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269c8-be80-74c7-8c99-eab4d3ddfed4",
+   "walk": "01a269c8-c137-7893-9427-ad58f7158e4c",
+   "run": "01a269c8-c400-756f-adac-c30a9024dc95",
+   "slash": "01a269c8-c6a0-76d1-b0bf-65f26783d7b0",
+   "hurt": "01a269c8-c95b-78a4-9557-319dd058af96",
+   "death": "01a269c8-cbe3-74c9-8179-570f5bb2b0d8",
+   "cheer": "01a269c8-ce52-7d40-9ad8-ddb0adab1d75"
+  }
+ },
+ "troop_lancers_horse": {
+  "rig_task": "01a269b5-d478-7b12-90fc-ee9e1ceb5a05",
+  "rig_model": "01a269b6-754f-75a3-b6eb-f0923baccf0b",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269b8-09f8-722c-85d2-16486bd208f3"
+  }
+ },
+ "troop_knights_rider": {
+  "rig_task": "01a269c5-adbb-7776-bd48-8307268d28fe",
+  "rig_model": "01a269c6-01b4-7321-accd-e7fe52e994ad",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269c9-6930-7c4a-b16a-7395caab537a",
+   "walk": "01a269c9-6bd4-7dde-a05b-ee333f234141",
+   "run": "01a269c9-6e34-7a4c-b4d6-f8e17a696263",
+   "slash": "01a269c9-70a0-7d35-a261-25f1e4225b04",
+   "hurt": "01a269c9-7310-7243-b990-aef835a7db2e",
+   "death": "01a269c9-7588-7cef-943a-7d03460fe2cc",
+   "cheer": "01a269c9-783a-7dac-8eb7-5af164406eed"
+  }
+ },
+ "troop_knights_horse": {
+  "rig_task": "01a269c5-b070-7747-a321-03df1498d920",
+  "rig_model": "01a269c6-20ba-7072-84a0-190aafcd85ca",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269c9-7a93-7d0f-9008-3b79ba452226"
+  }
+ },
+ "troop_dreadriders_rider": {
+  "rig_task": "01a269c5-b2f9-7368-ae33-eb213a3a4e85",
+  "rig_model": "01a269c6-088a-7d35-a351-806a8b29bf24",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269ca-459f-786e-b705-6666504cf210",
+   "walk": "01a269ca-4872-72e6-b5a9-66557f4d5a05",
+   "run": "01a269ca-4b3f-7a87-85d3-a9400706525f",
+   "slash": "01a269ca-5147-768b-871d-c942ad666d2a",
+   "hurt": "01a269ca-5435-7c1a-bd72-294e62dffe88",
+   "death": "01a269ca-56b9-74e7-92f6-72a088bd3fa0",
+   "cheer": "01a269ca-596c-7c7e-922a-b9e12682698a"
+  }
+ },
+ "troop_dreadriders_horse": {
+  "rig_task": "01a269c5-b5d8-711a-84fa-caedb05075db",
+  "rig_model": "01a269c6-1e62-7862-a069-5eef199bec42",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269ca-5bff-7a60-a96a-2168b085bb73"
+  }
+ },
+ "troop_paragons_rider": {
+  "rig_task": "01a269c5-bf9d-7de5-a76d-8bfbed6d91f5",
+  "rig_model": "01a269c6-3b75-7528-b376-0ed8fb99a727",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269cb-09c5-7078-a0b4-b98347ddf58b",
+   "walk": "01a269cb-0c86-7e7c-9c15-7de1c0fbd1a5",
+   "run": "01a269cb-0f27-7728-9239-415fbd6735bd",
+   "slash": "01a269cb-11d2-7b8a-b54f-a4551ec49743",
+   "hurt": "01a269cb-14e9-7546-a23a-4f02b9d48393",
+   "death": "01a269cb-1785-7abd-9e85-9ea7e475d8f3",
+   "cheer": "01a269cb-1a6d-7e2d-84ea-da2e6ec32be2"
+  }
+ },
+ "troop_paragons_horse": {
+  "rig_task": "01a269c5-c23b-7d95-9a47-d6b488166da0",
+  "rig_model": "01a269c6-1a02-7c9f-b94e-d52fbba46275",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269cb-1cf8-7842-a99b-cca93fd39590"
+  }
+ },
+ "troop_bowmen": {
+  "rig_task": "01a269cb-8bb5-71d5-a92e-c79e70240880",
+  "rig_model": "01a269cb-eec9-7053-9022-f5423eb9bc23",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269cc-e314-7f34-ad52-bb792ad15852",
+   "walk": "01a269cc-e5c5-7375-8e95-edd4a49376eb",
+   "run": "01a269cc-e861-7682-8f26-a4b05c61bdef",
+   "slash": "01a269cc-ead2-7c09-9ad8-4918025e0f38",
+   "hurt": "01a269cc-ed66-7703-a843-ce0a8447619f",
+   "death": "01a269cc-f02a-714f-b002-63d22ad26812",
+   "cheer": "01a269cc-f2a6-711c-be57-37433cee1de2",
+   "shoot": "01a269cc-f578-7634-bc26-c58129eedb18"
+  }
+ },
+ "troop_longbows": {
+  "rig_task": "01a269cb-8e85-7575-8848-1d379796980b",
+  "rig_model": "01a269cb-f5b5-7f32-b7d7-619b0c546696",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269cd-6f28-753a-88d5-ca05a89e6f8c",
+   "walk": "01a269cd-7169-7b10-aeeb-bbf268dab834",
+   "run": "01a269cd-7408-70af-83d0-a2a0ff7f40a1",
+   "slash": "01a269cd-7679-7c0b-a35f-5ee2c2a028a8",
+   "hurt": "01a269cd-7905-72e0-a344-773dd9013881",
+   "death": "01a269cd-7bc9-7f1e-9f23-2f5baf93e4fd",
+   "cheer": "01a269cd-7e27-7713-856e-017c4f42dc63",
+   "shoot": "01a269cd-de9a-7b38-aff4-abf0a6e7f2ca"
+  }
+ },
+ "troop_arbalests": {
+  "rig_task": "01a269cb-9117-7cc8-8e2c-395a7ff8f674",
+  "rig_model": "01a269cc-1617-7757-a6fe-2b75b1b8a604",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269cd-e0fb-7a89-b1f0-ee4d5e64e260",
+   "walk": "01a269cd-e560-72b8-b192-ce645c71aebe",
+   "run": "01a269cd-e7e1-7405-9ca1-0df4fde63472",
+   "slash": "01a269cd-ea90-760b-bcf3-1a214341d726",
+   "hurt": "01a269cd-ed12-74d4-9d3e-3b033a3b6849",
+   "death": "01a269cd-ef5f-7d5d-9d6e-8a24765691b0",
+   "cheer": "01a269ce-651a-7711-8386-e7e65112b695",
+   "shoot": "01a269ce-67c2-7ad7-bb7f-1dd1b2a8fea1"
+  }
+ },
+ "troop_starshot": {
+  "rig_task": "01a269cb-93dd-7043-8251-54eb60fd6995",
+  "rig_model": "01a269cb-ed90-79be-b59c-d949f65f17bc",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269ce-6a50-794f-a47e-7aeacfd16fa1",
+   "walk": "01a269ce-6cdd-7451-9770-2e13423eeb25",
+   "run": "01a269ce-6f6e-7115-a1b2-1703ea3817f8",
+   "slash": "01a269ce-720f-7035-9096-6a926479f521",
+   "hurt": "01a269ce-7470-7cb8-8fdb-607b54d1f5d3",
+   "death": "01a269ce-76c0-7ac0-9738-4c2844f49e9d",
+   "cheer": "01a269ce-7966-729e-a102-0fdc73e0af8a",
+   "shoot": "01a269ce-ea5b-79d3-9833-d411f8a5ab85"
+  }
+ },
+ "elite_ashborn": {
+  "rig_task": "01a269cb-966a-74dd-8bf6-c73e1f9895bf",
+  "rig_model": "01a269cb-eb67-7592-be8d-72a17350e395",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269ce-ecd0-73c5-96e5-bdd1776b2de3",
+   "walk": "01a269ce-ef2b-7769-a324-bca8ce58c447",
+   "run": "01a269ce-f1bd-7be3-8f7f-ce8e77463753",
+   "slash": "01a269ce-f410-7243-8867-221afc6ea874",
+   "hurt": "01a269cf-5ece-7705-b4a8-4ada229de35e",
+   "death": "01a269cf-616c-71e3-95ec-b61520e4acec",
+   "cheer": "01a269cf-63b7-7ad0-85d4-ff0afc031e5c"
+  }
+ },
+ "elite_stormriders_rider": {
+  "rig_task": "01a269cb-9921-7d19-b278-40a34932ab90",
+  "rig_model": "01a269cc-2811-790d-ad4d-2b36e0d49018",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269cf-666c-71fe-bdec-54716fe3ad30",
+   "walk": "01a269cf-c30b-7b64-8c73-ab8191804de5",
+   "run": "01a269cf-c572-72f6-b29d-b21968c77323",
+   "slash": "01a269cf-c80b-74ad-bb35-4c4561078fe8",
+   "hurt": "01a269cf-cadd-77c7-ae88-8950bbe0dd3e",
+   "death": "01a269d0-22dc-78bb-bb3b-53097d83d6a2",
+   "cheer": "01a269d0-2582-7816-8ec5-baa23bff0587"
+  }
+ },
+ "elite_stormriders_mount": {
+  "rig_task": "01a269cb-9b9f-7018-b296-a13f8dc440f7",
+  "rig_model": "01a269cc-4bf9-7c52-8fac-953d3978ad28",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269d0-2821-7a38-8730-df37d4ec5849"
+  }
+ },
+ "elite_rootbreaker": {
+  "rig_task": "01a269cb-9e26-7b30-b7db-aff9802f3fd1",
+  "rig_model": "01a269cc-6a03-7ed3-89c0-2a27c1a81e01",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d0-2af1-73b2-aad4-efa5b8848236",
+   "walk": "01a269d0-2d89-7df8-8bc7-0db3690fb7f9",
+   "run": "01a269d0-9b6c-7074-9e09-164b1b5a7518",
+   "slash": "01a269d0-9e1b-73ef-96f3-bb2a0984020d",
+   "hurt": "01a269d0-a0a4-77cb-b11a-d0c593a83d48",
+   "death": "01a269d0-a346-7b53-b6c3-eaaef8a8ac1f",
+   "cheer": "01a269d1-0874-7729-8587-85f0186eed9c"
+  }
+ },
+ "elite_veil": {
+  "rig_task": "01a269cc-dd56-7926-acb1-31e84d146ef0",
+  "rig_model": "01a269cd-35e3-757f-addc-2328eadb0cf6",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d1-0b24-74fb-a93a-dab15263269a",
+   "walk": "01a269d1-0d7d-7675-a2f2-7c9cf8f4c969",
+   "run": "01a269d1-0fff-7610-9e61-cea86f44a630",
+   "slash": "01a269d1-12bd-7533-8d94-cb005224ee5d",
+   "hurt": "01a269d1-8044-7a0a-9fa1-2cc5fb680a62",
+   "death": "01a269d1-82d3-73e7-bc29-608867b02011",
+   "cheer": "01a269d1-8583-7cbf-b62d-c634b98c239f",
+   "shoot": "01a269d1-883d-70a0-916f-920446861045"
+  }
+ },
+ "elite_sunguard": {
+  "rig_task": "01a269cc-e039-7942-aae7-01af2da2f184",
+  "rig_model": "01a269cd-3122-756d-88a6-bb8dfb003e35",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d1-8adb-7808-91d1-9a653f51c6f8",
+   "walk": "01a269d1-8d74-74e8-9663-e97f712c997a",
+   "run": "01a269d1-ecca-77f5-800e-c875a3e048f3",
+   "slash": "01a269d1-ef86-790f-ba2a-84e11059c65c",
+   "hurt": "01a269d1-f245-7d67-af87-330c16f28472",
+   "death": "01a269d1-f498-7a65-b9b4-1b7bdc15ca23",
+   "cheer": "01a269d1-f72a-7a58-967f-d3cd90faf0ff"
+  }
+ },
+ "god_ember_kilnwalker": {
+  "rig_task": "01a269ce-f6c9-71e5-a775-3738956cd066",
+  "rig_model": "01a269cf-3b6a-7b43-a077-27324f26bb24",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d2-5857-754d-85ca-322b4f5154eb",
+   "walk": "01a269d2-5aed-77d6-a742-af8df20b6677",
+   "run": "01a269d2-5d24-753d-ab3a-4e7369df6d30",
+   "slash": "01a269d2-5fd1-7daa-a7a7-74d9903ba6fc",
+   "hurt": "01a269d2-dd0f-7134-87c9-f81f29706199",
+   "death": "01a269d2-dfc6-7b44-8821-c7c2b166eda3",
+   "cheer": "01a269d2-e246-74a7-8a11-f2877d332d99",
+   "cast": "01a269d2-e4d5-7afa-85e1-e4e261dd0401"
+  }
+ },
+ "god_tide_sapling": {
+  "rig_task": "01a269ce-f928-7a41-8839-bb04bdae82f8",
+  "rig_model": "01a269cf-922e-7557-8998-3c382a66c037",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d2-e77c-71b2-beeb-ade9e0f539d8",
+   "walk": "01a269d2-ea1d-75ec-9333-2451a5c77b66",
+   "run": "01a269d3-6266-7114-9535-01df6f10a6ed",
+   "slash": "01a269d3-64d4-7ec2-81d3-f4b0bb4586f9",
+   "hurt": "01a269d3-675b-77c5-b802-0d7b6489fef9",
+   "death": "01a269d3-6a0e-7130-9640-084b60f877c7",
+   "cheer": "01a269d3-6cbe-720d-89d9-16b5e12ce3c9",
+   "cast": "01a269d3-709c-7b9f-9091-74220e408da9"
+  }
+ },
+ "god_tide_tempest": {
+  "rig_task": "01a269ce-fbbd-7a3b-8c93-c07749f6d861",
+  "rig_model": "01a269cf-c116-71d3-ab71-f5612421d737",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d3-ce83-7853-8995-b30b53b86d34",
+   "walk": "01a269d3-d123-7552-87dc-f28f473a1555",
+   "run": "01a269d3-d94b-704d-b4e0-7225c25dcf64",
+   "slash": "01a269d3-dc1d-740b-9b9f-cb8300c5f5a4",
+   "hurt": "01a269d3-de44-722b-9114-7cce7aff5e40",
+   "death": "01a269d4-527a-7ef5-8eb1-9010169c0981",
+   "cheer": "01a269d4-54fe-7eeb-b509-c8c01887ed82",
+   "cast": "01a269d4-579f-76c9-a0c5-67f51b1d4a79"
+  }
+ },
+ "god_verdant_sapling": {
+  "rig_task": "01a269ce-ff98-7a51-8066-a23c86c7826a",
+  "rig_model": "01a269cf-6c40-702a-aee0-92f25069bee1",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d4-5a50-772a-9d48-b0de31c55f87",
+   "walk": "01a269d4-5c9e-7395-94eb-1bc07c420f40",
+   "run": "01a269d4-5ede-7978-8810-bc7bd5c14acc",
+   "slash": "01a269d4-bf38-7ee2-8409-e2328185707d",
+   "hurt": "01a269d4-c1bf-7143-8772-c7338cc66cc4",
+   "death": "01a269d4-c44d-7a02-bd09-023b09661757",
+   "cheer": "01a269d4-c693-7017-9c9a-da59383e1016",
+   "cast": "01a269d4-c91c-7657-bae5-b69ba831a749"
+  }
+ },
+ "god_verdant_elderwood": {
+  "rig_task": "01a269d0-300e-77d4-ac9b-3ce831006257",
+  "rig_model": "01a269d0-9230-73c2-aeed-01d4c67063d4",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d5-232a-7ea6-a6de-ca34f3275f9b",
+   "walk": "01a269d5-25ba-75c8-9317-8a22e377b07b",
+   "run": "01a269d5-2845-784f-b686-76b88f2c3f92",
+   "slash": "01a269d5-2ae2-7e6d-bf74-7cb09e6543c3",
+   "hurt": "01a269d5-2d13-79fc-9dcc-ab21d18496c1",
+   "death": "01a269d5-ceab-7899-87de-3d750a3f0354",
+   "cheer": "01a269d5-d101-7c38-b054-b3ef17c9285b",
+   "cast": "01a269d5-d3ea-75aa-bcc1-ccdb4bb4640a"
+  }
+ },
+ "god_verdant_huntmother": {
+  "rig_task": "01a269d0-32a9-78b4-9bc2-4e961327d68d",
+  "rig_model": "01a269d0-d47c-74e3-9381-12377f07d1ac",
+  "clips": [
+   "walk"
+  ],
+  "retarget_tasks": {
+   "walk": "01a269d5-d69c-763c-8a2c-3c681ac629f0"
+  }
+ },
+ "god_umbra_sapling": {
+  "rig_task": "01a269d0-3575-79f0-917e-34fae4a79a93",
+  "rig_model": "01a269d0-cb81-74fe-aaf4-ff97109ab22a",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d5-d931-73a1-9296-d40109c55f32",
+   "walk": "01a269d5-dbda-746a-b0ae-7fdf262d2f07",
+   "run": "01a269d6-3de2-7081-9ca7-0cb155f603e9",
+   "slash": "01a269d6-4032-7889-88f3-2531b574f532",
+   "hurt": "01a269d6-42f6-70e0-8c57-f646bef68e84",
+   "death": "01a269d6-4594-79f7-8928-3e95f643d60a",
+   "cheer": "01a269d6-974c-79c9-949e-490239b223b8",
+   "cast": "01a269d6-9999-75b3-b223-8bd3033cfb4a"
+  }
+ },
+ "god_umbra_reaper": {
+  "rig_task": "01a269d1-77f6-7753-914e-a3d6dc246f24",
+  "rig_model": "01a269d1-d721-7c5a-97d7-99b9fbaf404d",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d6-9c04-77d0-b33a-18bb2976cd2c",
+   "walk": "01a269d6-9ee5-763a-90d1-464b424515e8",
+   "run": "01a269d6-a199-716e-8c38-3b96da9c6b50",
+   "slash": "01a269d7-221f-7aea-bd83-ed42010c4944",
+   "hurt": "01a269d7-249a-7782-9242-eaac9ad1811e",
+   "death": "01a269d7-26fd-7e3c-937d-620d16182611",
+   "cheer": "01a269d7-2978-7084-b566-a05f96669d8a",
+   "cast": "01a269d7-2c2c-7153-b72d-693881d8a635"
+  }
+ },
+ "god_umbra_wraithlord": {
+  "rig_task": "01a269d1-7ad9-7b48-bd06-ba5322b000ad",
+  "rig_model": "01a269d1-dfda-7123-955f-d6b63742b85a",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d7-2e80-7977-af10-484760a7b39b",
+   "walk": "01a269d7-8e77-746c-ad71-376d8f985789",
+   "run": "01a269d7-9120-7e8b-9d1f-38cff0603977",
+   "slash": "01a269d7-9471-7b7d-85ab-1f3176de2864",
+   "hurt": "01a269d7-9704-74e9-b92e-bdb063ecec28",
+   "death": "01a269d7-9968-7090-9586-f9abf44ca387",
+   "cheer": "01a269d7-ebac-764c-94a1-55efd82bf792",
+   "cast": "01a269d7-ee0f-783c-8ffd-7a9e4817d264"
+  }
+ },
+ "god_aurum_sapling": {
+  "rig_task": "01a269d1-7dc0-7ce8-bfb7-3b0e97e6e363",
+  "rig_model": "01a269d1-edca-781e-8358-a784a58e87c0",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d7-f58a-7f21-b95a-80317039e41f",
+   "walk": "01a269d7-f82d-760c-be6b-afe2412e246e",
+   "run": "01a269d7-fa88-7508-adaf-a0fc675c0572",
+   "slash": "01a269d8-6b79-79b6-8626-297ae590f73c",
+   "hurt": "01a269d8-70f5-73b6-a31d-85abece7b7cb",
+   "death": "01a269d8-7376-7b36-a9f9-152ee15b2845",
+   "cheer": "01a269d8-75cb-721e-9d3c-957212a08976",
+   "cast": "01a269d8-780f-7782-9efb-7f801070dd5c"
+  }
+ },
+ "god_aurum_sunknight": {
+  "rig_task": "01a269d2-d208-72fc-a792-8c2ae8d2e462",
+  "rig_model": "01a269d3-2e66-70a2-931c-eddb88d1525b",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d8-e027-7709-9983-27030cb29ace",
+   "walk": "01a269d8-e2a8-7139-af87-01efa8836993",
+   "run": "01a269d8-e52e-7399-8ee8-2c23ff8fb134",
+   "slash": "01a269d8-e788-762a-bd12-bb6ece1030b5",
+   "hurt": "01a269d8-e9e4-7e82-9ba6-d1c70ee5d2c1",
+   "death": "01a269d9-483a-7066-8a91-2f67cef2a153",
+   "cheer": "01a269d9-4ab2-7dac-b075-0526fa9978d0",
+   "cast": "01a269d9-4d89-71a8-99a1-e8bc8b76adff"
+  }
+ },
+ "god_aurum_radiant": {
+  "rig_task": "01a269d2-d776-7500-a3f9-8153293b2a63",
+  "rig_model": "01a269d3-3122-759a-9bba-89463ca1c5e3",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269d9-5825-7bce-aced-aeec211ee693",
+   "walk": "01a269d9-5a79-798b-8ec3-cc8c7819a1a1",
+   "run": "01a269d9-d098-7bb0-8133-451c84d09f5b",
+   "slash": "01a269d9-d357-7bb5-9ce8-878385b8cb08",
+   "hurt": "01a269d9-d5ee-7a00-a8a3-b42f7041be0d",
+   "death": "01a269d9-d8b6-7763-95dd-fb1af2bce71c",
+   "cheer": "01a269d9-db76-7abb-a05d-0f79fa4838e1",
+   "cast": "01a269da-432a-74ed-b319-5ae3d92485d8"
+  }
+ },
+ "champ_kael": {
+  "rig_task": "01a269d2-da3e-733b-b20c-23def81e6489",
+  "rig_model": "01a269d3-5a8d-7396-a3c4-59f53d4679ba",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269da-46c7-7b6c-8e3b-e796dbfe988e",
+   "walk": "01a269da-494d-70c4-b963-d1a7a4ed5819",
+   "run": "01a269da-4be0-7c43-a796-2bcb1aeb505e",
+   "slash": "01a269da-4e6b-7a64-a353-4c75545a3c04",
+   "hurt": "01a269da-50e9-7691-a5cf-5bfff40fcefc",
+   "death": "01a269da-537b-7868-9c3e-57ce1d97bb10",
+   "cheer": "01a269da-ba12-7b6e-9288-e66a3cdfa7cf"
+  }
+ },
+ "champ_dorran": {
+  "rig_task": "01a269d4-44c3-7b1a-95e5-1fc53567957a",
+  "rig_model": "01a269d4-9755-7059-aabd-0acf24d107e0",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269da-bc58-71f3-92d8-c4fcd76b214a",
+   "walk": "01a269da-bf02-7115-88ba-f5a24c5d73df",
+   "run": "01a269da-c18b-7516-adfa-ca410a56a538",
+   "slash": "01a269da-c40a-727e-a1f2-c4a6ea2061e4",
+   "hurt": "01a269db-2cac-7366-84a9-ab556eabcb73",
+   "death": "01a269db-3092-7ef4-bcf4-b3a847a8be39",
+   "cheer": "01a269db-3346-7592-87b5-ff22e95cb9c3"
+  }
+ },
+ "champ_mira": {
+  "rig_task": "01a269d4-4d08-776d-9e74-051e183ae984",
+  "rig_model": "01a269d4-aea9-756f-aa2b-736ffbb52a69",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269db-35f0-7c57-929b-3cdfb89e95c9",
+   "walk": "01a269db-38ae-787f-b97b-f9246ab2a74a",
+   "run": "01a269db-a601-71a4-8e60-87709a18d14f",
+   "slash": "01a269db-a88b-7e97-b404-a36a454d3dfc",
+   "hurt": "01a269db-ab1d-737b-90d4-b243945640df",
+   "death": "01a269db-ada0-7bd1-bc2c-1c85811fb1bc",
+   "cheer": "01a269db-b11e-7d70-a983-a20f6520f659"
+  }
+ },
+ "champ_ysra": {
+  "rig_task": "01a269d4-4fd1-7540-b969-b20e1bd5c53d",
+  "rig_model": "01a269d4-d0d3-7db3-8e0a-ef75ff9d5ebc",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269dc-12b5-74bf-9b8d-f96ec02801ae",
+   "walk": "01a269dc-1567-78f9-9917-fc2d8e00e13f",
+   "run": "01a269dc-182b-7b00-9dc8-a840cc4af5e6",
+   "slash": "01a269dc-1ac6-7d48-ac62-e2218022ac3f",
+   "hurt": "01a269dc-1d1f-7317-a82f-212360746e2c",
+   "death": "01a269dc-a8ab-798a-91d6-7b53577713ec",
+   "cheer": "01a269dc-aafc-7a55-8866-d12020bb7aa5",
+   "shoot": "01a269dc-ad9d-71e4-835d-e623e33b4a9a"
+  }
+ },
+ "champ_toma": {
+  "rig_task": "01a269d5-c6ca-76d5-aad3-c838b8d57751",
+  "rig_model": "01a269d6-15d3-73da-a066-97855fc6c67a",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269dc-b01b-79fa-a989-3bd75ee0e911",
+   "walk": "01a269dd-195d-71b3-80de-49a14eea4597",
+   "run": "01a269dd-1c11-7d61-aa27-ec4075eba433",
+   "slash": "01a269dd-1e87-73f6-9293-cf37cea7f4de",
+   "hurt": "01a269dd-2114-7c63-9616-a9e18b5ff6b3",
+   "death": "01a269dd-8051-7615-ae87-681727b91821",
+   "cheer": "01a269dd-82c7-7256-8157-396165c2d79c",
+   "cast": "01a269dd-8530-7c55-95eb-043072958f08"
+  }
+ },
+ "champ_odrin": {
+  "rig_task": "01a269d5-c935-7dca-a497-fb2027076caf",
+  "rig_model": "01a269db-5763-7dc3-bdcf-f8b84196a7eb",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269dd-877e-7d45-8b9e-3ebad8b2c364",
+   "walk": "01a269dd-8a28-7e3d-94f3-6ed982ea91d4",
+   "run": "01a269dd-f416-7a8f-a8f5-13c0bd4528bf",
+   "slash": "01a269dd-f6c1-7df8-8c6c-be644606aeee",
+   "hurt": "01a269dd-f954-7576-9a6f-9e2a7ae4481b",
+   "death": "01a269dd-fbe8-7451-87a8-ae9777bcfda5",
+   "cheer": "01a269dd-fe64-7566-bf6e-7c5e92d2e0f2"
+  }
+ },
+ "champ_nerys": {
+  "rig_task": "01a269d5-cbed-7e85-ab62-8b563e090162",
+  "rig_model": "01a269db-dcd2-7ded-9a46-f6508790d623",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269de-5cda-78ee-938f-578813051ef6",
+   "walk": "01a269de-5f3e-7bf4-9f7a-6fc1ac88394a",
+   "run": "01a269de-61c1-7cbf-ab3a-cc4e2ff04988",
+   "slash": "01a269de-6471-75af-8aca-b01995a5df2c",
+   "hurt": "01a269de-a814-7834-81b3-dfefef5a12f9",
+   "death": "01a269de-aa90-75a0-9513-86dec15f90f9",
+   "cheer": "01a269de-ad18-723e-8068-644587178755",
+   "cast": "01a269de-af6f-7cbc-abcf-aa47235bffe3"
+  }
+ },
+ "champ_bram": {
+  "rig_task": "01a269dc-9c6d-7203-a765-52019a7e48f9",
+  "rig_model": "01a269dc-fa9b-7dae-bce9-b59c987371d7",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269df-1dde-7ad6-809a-01464fce5708",
+   "walk": "01a269df-2067-748f-8c06-35a46f38d3fe",
+   "run": "01a269df-22f8-74b7-8564-28184cae3493",
+   "slash": "01a269df-7573-72b7-a89f-41ae4902c583",
+   "hurt": "01a269df-7797-7ee5-9138-396eabb22710",
+   "death": "01a269df-7a3c-7c60-9831-6014b13bb923",
+   "cheer": "01a269df-7cf2-73f9-8d85-829005600cb8"
+  }
+ },
+ "champ_kaya": {
+  "rig_task": "01a269dc-9f02-7d0c-a312-b406139c4c31",
+  "rig_model": "01a269dc-ff16-74a7-9cf9-50a4f6f9cd4f",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269df-dbd6-7375-80f5-16710cd5311c",
+   "walk": "01a269df-de3e-7d9d-b025-de41dbc5d638",
+   "run": "01a269df-e0c0-7de9-bcc5-f4ba81b89b76",
+   "slash": "01a269df-e34e-710c-9c5f-0680a74ec087",
+   "hurt": "01a269e0-55f2-746c-b6eb-cb0b67e9b91c",
+   "death": "01a269e0-5849-7748-871d-5262ec512ee9",
+   "cheer": "01a269e0-5aca-7072-ba0f-7881fb868382"
+  }
+ },
+ "champ_lio": {
+  "rig_task": "01a269dc-a1c8-77f6-bd8f-d241f930a991",
+  "rig_model": "01a269dc-eb6b-759a-8a73-2dd03d27d8df",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e0-5d3f-7426-a0e0-d23addf64465",
+   "walk": "01a269e0-6037-7aaf-85f6-1468f4f195de",
+   "run": "01a269e0-c1d7-7af3-9322-60d15deecdd5",
+   "slash": "01a269e0-c451-7ebf-9f11-97cbee4fe662",
+   "hurt": "01a269e0-c6cc-7603-b42a-fdbcda2a69b3",
+   "death": "01a269e0-c939-7289-b4b4-e7283f946788",
+   "cheer": "01a269e1-22a4-71dd-9064-aeac0e8e6cad"
+  }
+ },
+ "champ_oona": {
+  "rig_task": "01a269dc-a41e-7c32-8d21-c3f5d5803ea0",
+  "rig_model": "01a269dd-04df-729d-a501-e25eb2075a42",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e1-2503-7d90-abd5-a2489c3b63e6",
+   "walk": "01a269e1-2781-743c-be28-df6d3b6e886e",
+   "run": "01a269e1-2a13-7979-a123-8347509d4757",
+   "slash": "01a269e1-2c85-7874-830f-8c31b62ecd06",
+   "hurt": "01a269e1-b8f9-7d4b-a73f-eabc7ece22fa",
+   "death": "01a269e1-bba9-700d-9899-27ce1c41ea8f",
+   "cheer": "01a269e1-be65-7109-855d-0a78939be668",
+   "cast": "01a269e2-0983-7dc0-a1bb-271cd4e70ff8"
+  }
+ },
+ "champ_fenn": {
+  "rig_task": "01a269df-130f-799b-b0bc-b5e27c6d74d5",
+  "rig_model": "01a269df-9b19-78a5-b4b0-97cfb49991b5",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e2-0ee1-79f4-957c-a12d3b91ba13",
+   "walk": "01a269e2-11ab-7846-8bfb-e82601222b64",
+   "run": "01a269e2-6cc2-7ce5-8d9d-750b94149b50",
+   "slash": "01a269e2-6efd-7f1a-98b8-1bc2cfbe1549",
+   "hurt": "01a269e2-719c-7db1-bd0c-cac880f5bfce",
+   "death": "01a269e3-0221-7b57-8421-08ceafbcba0c",
+   "cheer": "01a269e3-0483-73e6-bc40-58b420833db9"
+  }
+ },
+ "champ_sela": {
+  "rig_task": "01a269df-15ac-773e-b6ca-ea47ae120887",
+  "rig_model": "01a269df-7b48-75a7-a69a-adc9452f08a4",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e3-0a6a-74e9-b54e-1d6a43622eca",
+   "walk": "01a269e3-0cb2-72e6-b292-2e18e0594d40",
+   "run": "01a269e3-0f58-7292-8001-23d8a687554c",
+   "slash": "01a269e3-11f0-717d-8002-1fdb4ab49909",
+   "hurt": "01a269e3-1444-7d7c-ad30-f9a994518650",
+   "death": "01a269e3-16d4-7909-96d1-9dafd266ca22",
+   "cheer": "01a269e3-195d-7eed-9948-1cd617a87b73",
+   "shoot": "01a269e3-8b34-779f-b2b4-663f00248ea4"
+  }
+ },
+ "champ_hale": {
+  "rig_task": "01a269df-1858-7d08-8e49-153475c49c1b",
+  "rig_model": "01a269df-8ba3-7129-89ab-55217f8b7c10",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e3-8da2-7004-a8d1-edb8a9fbd6b2",
+   "walk": "01a269e3-9029-7b3c-8148-196e244c92db",
+   "run": "01a269e3-927c-7b49-9423-74802c944488",
+   "slash": "01a269e3-94b8-7ebd-9691-52f1a65aeb9a",
+   "hurt": "01a269e3-9714-7799-b4de-dd1c106ce9e6",
+   "death": "01a269e3-99b5-7c40-a257-ec55e71626d4",
+   "cheer": "01a269e3-9c98-790a-9a67-ece88325678d"
+  }
+ },
+ "champ_pip": {
+  "rig_task": "01a269df-1aff-785e-890a-2d0534649767",
+  "rig_model": "01a269df-72b5-71eb-b424-b092dd627d1a",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e4-1a1a-77d7-91e5-5d1b4d262a63",
+   "walk": "01a269e4-1c9d-798f-8602-b03d6856c9e6",
+   "run": "01a269e4-1f2f-790d-a1d0-2deb49f96928",
+   "slash": "01a269e4-2205-7bd9-aa95-3432f3744f57",
+   "hurt": "01a269e4-24b1-7d9e-8beb-5b0d097c30b8",
+   "death": "01a269e4-26fa-778d-a754-0653bea11d74",
+   "cheer": "01a269e4-2983-7d91-9b1c-b2fa9142ae97"
+  }
+ },
+ "champ_morvane": {
+  "rig_task": "01a269e0-4b9e-71e6-b52b-955fbeb0660f",
+  "rig_model": "01a269e0-8522-7424-9118-abb4fb23b6ee",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "shoot"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e4-9199-71c3-ba71-9f4760cfbc91",
+   "walk": "01a269e4-943a-7425-bbed-f7c861e0f3ec",
+   "run": "01a269e4-96d1-76a7-87ed-d8876b0a00b5",
+   "slash": "01a269e4-9925-74eb-8281-b477dfa8377b",
+   "hurt": "01a269e4-9bdf-751f-a7e6-a1c0cd951d61",
+   "death": "01a269e4-9fbc-76ba-9372-a9786a51a34e",
+   "cheer": "01a269e5-099a-7a3c-82f0-53d0a307fcfc",
+   "shoot": "01a269e5-0c1c-777a-972d-a9330f90e8ba"
+  }
+ },
+ "champ_vesper": {
+  "rig_task": "01a269e0-4e00-736a-b010-98eb203caad9",
+  "rig_model": "01a269e0-7fc8-7c06-abc3-4f8779b32be9",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e5-0fdd-7343-b565-e98a42617d59",
+   "walk": "01a269e5-127d-76c2-86fa-44fb8d010a3e",
+   "run": "01a269e5-153e-757c-86b0-94383b5c1965",
+   "slash": "01a269e5-17a1-7909-8553-03dfe4cb0891",
+   "hurt": "01a269e5-1a2a-7260-8c0f-ec90803199aa",
+   "death": "01a269e5-1c89-7268-aa62-4f3b0d75443f",
+   "cheer": "01a269e5-1f25-7df8-96c0-dd50b2c04d6e"
+  }
+ },
+ "champ_silas": {
+  "rig_task": "01a269e0-5066-76ee-bcbb-d4eaf4c7e691",
+  "rig_model": "01a269e0-f815-79e8-9c80-d4cdf4f6ab11",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e5-9ad6-72b5-8025-c9f96bc05bd5",
+   "walk": "01a269e5-9d2d-7065-91a3-1dc22bd30496",
+   "run": "01a269e5-9f7f-7bdf-8709-bc360a0af76f",
+   "slash": "01a269e5-a1ba-78ea-b4e5-8ce46c35fa3c",
+   "hurt": "01a269e5-a402-7ebb-b24f-c600202e989d",
+   "death": "01a269e5-a64c-7edf-b2fa-0586907e603d",
+   "cheer": "01a269e5-aa48-74be-8200-2e1572085880",
+   "cast": "01a269e6-127b-77da-9e27-0271f7db9541"
+  }
+ },
+ "champ_edda": {
+  "rig_task": "01a269e0-5335-756c-a073-23355905b90f",
+  "rig_model": "01a269e0-b9ab-7562-bdff-2bced5a82b87",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e6-14ff-782b-b4f7-c5245f9df16c",
+   "walk": "01a269e6-173b-779e-8454-db06beda9746",
+   "run": "01a269e6-1aa2-7309-acfd-944c22f22814",
+   "slash": "01a269e6-1d8a-76fb-85fc-96ac8bda3133",
+   "hurt": "01a269e6-20c9-7a89-8f05-e19066bff8f7",
+   "death": "01a269e6-28e7-7daa-ac8d-4b52e2460e61",
+   "cheer": "01a269e6-2b59-75e8-b200-e6721c4bbf13",
+   "cast": "01a269e6-ab40-73a2-aec3-e2d81c37279e"
+  }
+ },
+ "champ_corin": {
+  "rig_task": "01a269e1-a998-75fc-8eb9-3fefe4710e2f",
+  "rig_model": "01a269e2-01de-72f6-89fe-db42e55ddc65",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e6-af8a-79ce-ac69-1c1fd5152a9f",
+   "walk": "01a269e6-b625-7c60-884c-28ff59202331",
+   "run": "01a269e6-b8aa-7556-9aac-3fc1743a6eb7",
+   "slash": "01a269e6-baf0-7b73-bad4-725583be1c32",
+   "hurt": "01a269e6-bdcc-7acc-9f9e-3034d9ee2e0f",
+   "death": "01a269e6-c087-7481-992b-1e3f4465c74b",
+   "cheer": "01a269e6-c2e1-75f3-a7fb-e5833663c43a"
+  }
+ },
+ "champ_seraphine": {
+  "rig_task": "01a269e1-ac62-771e-9f33-87169af45eb5",
+  "rig_model": "01a269e2-154d-7dac-8fc0-5efab0e3dd14",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e7-40c0-71fc-ab10-f742d7a5bbb3",
+   "walk": "01a269e7-434d-7ac1-aa48-ca49bb4f9b8a",
+   "run": "01a269e7-45e2-706d-b4e4-3761edfa4d54",
+   "slash": "01a269e7-4a21-708b-b942-d346443c87e0",
+   "hurt": "01a269e7-4ca0-7bb2-88cf-78fb5b6ebc6f",
+   "death": "01a269e7-4f60-724b-a1e1-dc9cdf80cdb5",
+   "cheer": "01a269e7-51f8-756a-8af6-c14e51ac4619"
+  }
+ },
+ "champ_tavian": {
+  "rig_task": "01a269e1-af1b-7628-9e6f-11550a38d6a5",
+  "rig_model": "01a269e1-e527-7c6f-915e-dbdfd38c07b0",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e7-bed1-7edc-b4e6-678e947b1e3e",
+   "walk": "01a269e7-c100-7c1a-a92a-aa54e252611b",
+   "run": "01a269e7-c34f-7862-a1b3-773e63238182",
+   "slash": "01a269e7-c5ef-7007-8f2f-8291b0184b02",
+   "hurt": "01a269e7-c827-7688-8171-fb60f4e592da",
+   "death": "01a269e7-ca6e-7470-b10f-6bbdc0bc0f3b",
+   "cheer": "01a269e7-cd13-7937-8cc6-0f43b12e2fea"
+  }
+ },
+ "champ_iria": {
+  "rig_task": "01a269e1-b173-788d-b856-d8853a9970cf",
+  "rig_model": "01a269e2-034e-7434-859f-2ab95f04d57e",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e8-38b2-7278-82a3-7fce32adefc6",
+   "walk": "01a269e8-3b37-78c7-a1df-25893d8ec8e5",
+   "run": "01a269e8-3dc0-7cb6-82f6-25725cc42930",
+   "slash": "01a269e8-4072-7b89-b1ff-eb02ed727bd3",
+   "hurt": "01a269e8-44f8-7b90-9508-2cc482ab22a6",
+   "death": "01a269e8-473d-7bf1-a588-e97a08cf70f5",
+   "cheer": "01a269e8-49be-7b54-a36b-791d657e91bb",
+   "cast": "01a269e8-4c5b-7ca4-87a0-8cd2445fb218"
+  }
+ },
+ "champ_aldric": {
+  "rig_task": "01a269e1-b3c8-7bd8-afae-69880622de85",
+  "rig_model": "01a269e2-0c02-769e-8373-778db5b006ca",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e8-c6fc-79b1-9afb-f5ab9664e01c",
+   "walk": "01a269e8-c9f2-761c-91e3-3dc1365e2dea",
+   "run": "01a269e8-cd68-7259-8e4f-c27092cb3946",
+   "slash": "01a269e8-cfbb-754b-82b2-1cbaa20beaf9",
+   "hurt": "01a269e8-d267-7b11-a9d4-eefc7f4ee42d",
+   "death": "01a269e8-d4d9-7bfa-a737-677f9a1ff66e",
+   "cheer": "01a269e8-d7a7-771b-8cc7-8f125aa7dcd4"
+  }
+ },
+ "champ_benedikt": {
+  "rig_task": "01a269e1-b663-7cd8-888b-f8544184dafb",
+  "rig_model": "01a269e2-0005-7cc6-8805-ac4a89ed6019",
+  "clips": [
+   "idle",
+   "walk",
+   "run",
+   "slash",
+   "hurt",
+   "death",
+   "cheer",
+   "cast"
+  ],
+  "retarget_tasks": {
+   "idle": "01a269e9-4292-7049-8c3b-cfd0009d9f29",
+   "walk": "01a269e9-451d-70cf-a7bc-9b0e29ca2246",
+   "run": "01a269e9-4790-7a49-8277-4c89d0f33737",
+   "slash": "01a269e9-49e3-72ad-9de2-c135bf0acd7f",
+   "hurt": "01a269e9-4c58-7221-b3aa-a14441bc507d",
+   "death": "01a269e9-4f05-7c5d-99d6-ee068cd7eeb4",
+   "cheer": "01a269e9-5185-7c5d-83b5-06e6d6778929",
+   "cast": "01a269e9-5427-77dc-b856-bd2dcc1de26f"
+  }
+ }
+}
