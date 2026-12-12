@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 5381,
+ "dims_m": [
+  0.596,
+  2.2,
+  0.931
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 4.0,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.582,
+   2.197,
+   0.929
+  ],
+  "material": "MAT_EmberKilnwalkerHammer",
+  "textures": [
+   "T_EmberKilnwalkerHammer_BC",
+   "T_EmberKilnwalkerHammer_E",
+   "T_EmberKilnwalkerHammer_N",
+   "T_EmberKilnwalkerHammer_ORM",
+   "T_EmberKilnwalkerHammer_ORM"
+  ],
+  "glb_mb": 4.76
+ }
+}

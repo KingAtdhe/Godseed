@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6934,
+ "dims_m": [
+  0.507,
+  4.84,
+  0.785
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.516,
+   4.848,
+   0.786
+  ],
+  "material": "MAT_AurumSunknightSpear",
+  "textures": [
+   "T_AurumSunknightSpear_BC",
+   "T_AurumSunknightSpear_N",
+   "T_AurumSunknightSpear_ORM",
+   "T_AurumSunknightSpear_ORM"
+  ],
+  "glb_mb": 4.48
+ }
+}

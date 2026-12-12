@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11364,
+ "dims_m": [
+  3.876,
+  9.0,
+  8.54
+ ],
+ "method": "decimate",
+ "low_tris": 12000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 12000,
+  "dims": [
+   3.889,
+   8.992,
+   8.545
+  ],
+  "material": "MAT_TideLeviathan",
+  "textures": [
+   "T_TideLeviathan_BC",
+   "T_TideLeviathan_N",
+   "T_TideLeviathan_ORM",
+   "T_TideLeviathan_ORM"
+  ],
+  "glb_mb": 14.75
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8257,
+ "dims_m": [
+  0.308,
+  2.42,
+  0.925
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.312,
+   2.425,
+   0.928
+  ],
+  "material": "MAT_UmbraWraithlordSword",
+  "textures": [
+   "T_UmbraWraithlordSword_BC",
+   "T_UmbraWraithlordSword_N",
+   "T_UmbraWraithlordSword_ORM",
+   "T_UmbraWraithlordSword_ORM"
+  ],
+  "glb_mb": 4.69
+ }
+}

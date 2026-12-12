@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 17051,
+ "dims_m": [
+  1.214,
+  0.566,
+  1.3
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   1.193,
+   0.57,
+   1.294
+  ],
+  "material": "MAT_VerdantSapling",
+  "textures": [
+   "T_VerdantSapling_BC",
+   "T_VerdantSapling_N",
+   "T_VerdantSapling_ORM",
+   "T_VerdantSapling_ORM"
+  ],
+  "glb_mb": 4.74
+ }
+}

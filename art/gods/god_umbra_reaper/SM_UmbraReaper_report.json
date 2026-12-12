@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 14548,
+ "dims_m": [
+  3.675,
+  2.215,
+  5.0
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   3.676,
+   2.215,
+   5.009
+  ],
+  "material": "MAT_UmbraReaper",
+  "textures": [
+   "T_UmbraReaper_BC",
+   "T_UmbraReaper_N",
+   "T_UmbraReaper_ORM",
+   "T_UmbraReaper_ORM"
+  ],
+  "glb_mb": 12.92
+ }
+}

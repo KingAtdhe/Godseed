@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11382,
+ "dims_m": [
+  9.031,
+  2.828,
+  5.0
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   9.03,
+   2.833,
+   5.003
+  ],
+  "material": "MAT_AurumRadiant",
+  "textures": [
+   "T_AurumRadiant_BC",
+   "T_AurumRadiant_N",
+   "T_AurumRadiant_ORM",
+   "T_AurumRadiant_ORM"
+  ],
+  "glb_mb": 14.23
+ }
+}

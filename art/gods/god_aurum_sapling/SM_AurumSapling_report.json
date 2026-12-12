@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13278,
+ "dims_m": [
+  1.061,
+  0.706,
+  1.3
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   1.06,
+   0.711,
+   1.299
+  ],
+  "material": "MAT_AurumSapling",
+  "textures": [
+   "T_AurumSapling_BC",
+   "T_AurumSapling_N",
+   "T_AurumSapling_ORM",
+   "T_AurumSapling_ORM"
+  ],
+  "glb_mb": 4.71
+ }
+}

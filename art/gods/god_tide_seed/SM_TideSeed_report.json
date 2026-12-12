@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8022,
+ "dims_m": [
+  1.11,
+  1.307,
+  1.4
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.101,
+   1.305,
+   1.402
+  ],
+  "material": "MAT_TideSeed",
+  "textures": [
+   "T_TideSeed_BC",
+   "T_TideSeed_N",
+   "T_TideSeed_ORM",
+   "T_TideSeed_ORM"
+  ],
+  "glb_mb": 4.12
+ }
+}

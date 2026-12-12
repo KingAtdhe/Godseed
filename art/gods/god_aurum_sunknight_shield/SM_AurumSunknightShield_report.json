@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8400,
+ "dims_m": [
+  0.512,
+  1.975,
+  1.98
+ ],
+ "method": "decimate",
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.514,
+   1.975,
+   1.974
+  ],
+  "material": "MAT_AurumSunknightShield",
+  "textures": [
+   "T_AurumSunknightShield_BC",
+   "T_AurumSunknightShield_N",
+   "T_AurumSunknightShield_ORM",
+   "T_AurumSunknightShield_ORM"
+  ],
+  "glb_mb": 4.3
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5108,
+ "dims_m": [
+  0.551,
+  3.517,
+  4.84
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.546,
+   3.514,
+   4.841
+  ],
+  "material": "MAT_UmbraReaperScythe",
+  "textures": [
+   "T_UmbraReaperScythe_BC",
+   "T_UmbraReaperScythe_N",
+   "T_UmbraReaperScythe_ORM",
+   "T_UmbraReaperScythe_ORM"
+  ],
+  "glb_mb": 4.3
+ }
+}

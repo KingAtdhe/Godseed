@@ -1,0 +1,95 @@
+{
+ "_note": "Images: ElevenLabs gpt-image-2.5 (flow 'GODSEED troops, gods, champions, icons'), 1 version each; refs in docs/reference/gods. Tripo Studio hd v3.1, keys godseed-gods-<name>-v1, exports godseed-exp-<name>-v1.",
+ "god_ember_kilnwalker": {
+  "task": "01a26938-7af1-7cad-8768-51eb1488ea1e",
+  "model": "01a26939-b886-77d3-bdc9-b73cb81099f3"
+ },
+ "god_ember_kilnwalker_hammer": {
+  "task": "01a26938-7fa8-7041-8a9d-c35d76819856",
+  "model": "01a26939-5fea-7374-a6bc-7b8d0608f4b1"
+ },
+ "god_tide_seed": {
+  "task": "01a2693a-e82f-7ecd-a265-54dbf0816e9a",
+  "model": "01a2693d-0cb1-7082-8b81-7e5c7e88ad26"
+ },
+ "god_tide_sapling": {
+  "task": "01a2693a-ef89-7316-add6-fb8eb3b19d30",
+  "model": "01a2693b-fd4f-7bed-abc6-da71793c05b6"
+ },
+ "god_tide_leviathan": {
+  "task": "01a2693a-f6c6-7432-8a7d-fb8bf749147a",
+  "model": "01a2693c-3209-7249-8d0b-c502d6168681"
+ },
+ "god_tide_tempest": {
+  "task": "01a2693a-fd9c-7bc9-ba45-e4f9b088a9ba",
+  "model": "01a2693c-2e70-7919-8517-7e79b7e01d27"
+ },
+ "god_tide_tempest_trident": {
+  "task": "01a2693b-0239-7958-8620-625264756b17",
+  "model": "01a2693b-a4f7-79c5-9f91-f91edd35a797"
+ },
+ "god_verdant_seed": {
+  "task": "01a2693b-0681-723b-9687-2c457c4ed677",
+  "model": "01a2693c-5049-7ecf-a25c-62688e1529c9"
+ },
+ "god_verdant_sapling": {
+  "task": "01a2693b-0b71-7521-91af-2700a6a378eb",
+  "model": "01a2693c-8871-7059-ab4f-8bf2224441fc"
+ },
+ "god_verdant_elderwood": {
+  "task": "01a2693b-11f8-71dd-9434-3a125c9bc2af",
+  "model": "01a2693c-aa5d-7d16-98a8-793a7974b7f2"
+ },
+ "god_verdant_huntmother": {
+  "task": "01a2693b-172f-7cfa-80ef-06605fc1832a",
+  "model": "01a2693c-97cf-7f15-976f-638e94142ec2"
+ },
+ "god_umbra_seed": {
+  "task": "01a2693d-6077-713a-a73f-e49ac9ba9c4f",
+  "model": "01a2693e-ee29-7d9f-9399-38b8cecbe5fd"
+ },
+ "god_umbra_sapling": {
+  "task": "01a2693d-6579-7ec7-b0ad-02516d92e021",
+  "model": "01a2693e-b0c6-7cdf-a91c-e5ac3e6f7294"
+ },
+ "god_umbra_reaper": {
+  "task": "01a2693d-6ac1-77f8-869d-a2ce7c651cbd",
+  "model": "01a2693e-97d5-779b-aa76-1a957b3328a0"
+ },
+ "god_umbra_reaper_scythe": {
+  "task": "01a2693d-6fec-7a6b-907a-5d6c3bf62d80",
+  "model": "01a2693e-e53a-7a69-ab80-3b4ababdf2ef"
+ },
+ "god_umbra_wraithlord": {
+  "task": "01a2693d-747a-7825-9db7-67a1f49839e1",
+  "model": "01a2693e-833f-7913-8878-fe8a9c683309"
+ },
+ "god_umbra_wraithlord_sword": {
+  "task": "01a2693d-7947-7a0a-a26b-9d1d724cc0b6",
+  "model": "01a2693e-3477-7377-b868-f4dbbda5db8d"
+ },
+ "god_aurum_seed": {
+  "task": "01a2693d-7eee-758a-be89-7c7d1bba864f",
+  "model": "01a2693e-de48-793a-81e1-1be94a38cce0"
+ },
+ "god_aurum_sapling": {
+  "task": "01a2693d-83d5-74aa-9768-5ffe2933c7d6",
+  "model": "01a2693e-f648-7477-8822-7328bd5565c3"
+ },
+ "god_aurum_sunknight": {
+  "task": "01a2693f-dffd-77db-b235-20649c3ceb5f",
+  "model": "01a26941-4bf2-7855-b81e-c22dbe408cef"
+ },
+ "god_aurum_sunknight_spear": {
+  "task": "01a2693f-e706-73fb-8c93-096b57ea7c97",
+  "model": "01a26940-8543-7359-8c47-21ea7d2c41a8"
+ },
+ "god_aurum_sunknight_shield": {
+  "task": "01a2693f-eb5e-760d-904b-6c65143ececd",
+  "model": "01a26941-2713-7c6f-9ea6-711a19951b71"
+ },
+ "god_aurum_radiant": {
+  "task": "01a2693f-f0d3-721d-82a7-be93a8d0202e",
+  "model": "01a26940-be6d-7452-8983-b8ee4b5b19a7"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6489,
+ "dims_m": [
+  0.71,
+  1.0,
+  1.4
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.705,
+   1.002,
+   1.397
+  ],
+  "material": "MAT_VerdantSeed",
+  "textures": [
+   "T_VerdantSeed_BC",
+   "T_VerdantSeed_N",
+   "T_VerdantSeed_ORM",
+   "T_VerdantSeed_ORM"
+  ],
+  "glb_mb": 4.38
+ }
+}

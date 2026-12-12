@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7874,
+ "dims_m": [
+  0.908,
+  1.061,
+  1.4
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.91,
+   1.059,
+   1.397
+  ],
+  "material": "MAT_UmbraSeed",
+  "textures": [
+   "T_UmbraSeed_BC",
+   "T_UmbraSeed_N",
+   "T_UmbraSeed_ORM",
+   "T_UmbraSeed_ORM"
+  ],
+  "glb_mb": 3.94
+ }
+}

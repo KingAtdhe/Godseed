@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 18471,
+ "dims_m": [
+  5.183,
+  2.446,
+  5.0
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   5.186,
+   2.433,
+   4.977
+  ],
+  "material": "MAT_VerdantElderwood",
+  "textures": [
+   "T_VerdantElderwood_BC",
+   "T_VerdantElderwood_N",
+   "T_VerdantElderwood_ORM",
+   "T_VerdantElderwood_ORM"
+  ],
+  "glb_mb": 15.19
+ }
+}

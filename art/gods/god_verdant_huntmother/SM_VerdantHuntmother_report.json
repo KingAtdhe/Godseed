@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 22882,
+ "dims_m": [
+  6.0,
+  5.257,
+  5.862
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   6.003,
+   5.256,
+   5.867
+  ],
+  "material": "MAT_VerdantHuntmother",
+  "textures": [
+   "T_VerdantHuntmother_BC",
+   "T_VerdantHuntmother_N",
+   "T_VerdantHuntmother_ORM",
+   "T_VerdantHuntmother_ORM"
+  ],
+  "glb_mb": 15.12
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4766,
+ "dims_m": [
+  0.537,
+  4.84,
+  1.317
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.541,
+   4.854,
+   1.304
+  ],
+  "material": "MAT_TideTempestTrident",
+  "textures": [
+   "T_TideTempestTrident_BC",
+   "T_TideTempestTrident_N",
+   "T_TideTempestTrident_ORM",
+   "T_TideTempestTrident_ORM"
+  ],
+  "glb_mb": 4.35
+ }
+}

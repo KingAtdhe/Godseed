@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6604,
+ "dims_m": [
+  0.815,
+  1.186,
+  1.4
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.817,
+   1.187,
+   1.402
+  ],
+  "material": "MAT_AurumSeed",
+  "textures": [
+   "T_AurumSeed_BC",
+   "T_AurumSeed_N",
+   "T_AurumSeed_ORM",
+   "T_AurumSeed_ORM"
+  ],
+  "glb_mb": 4.43
+ }
+}

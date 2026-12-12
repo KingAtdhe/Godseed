@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 12985,
+ "dims_m": [
+  5.184,
+  2.047,
+  5.0
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 7.09,
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   5.191,
+   2.045,
+   5.0
+  ],
+  "material": "MAT_EmberKilnwalker",
+  "textures": [
+   "T_EmberKilnwalker_BC",
+   "T_EmberKilnwalker_E",
+   "T_EmberKilnwalker_N",
+   "T_EmberKilnwalker_ORM",
+   "T_EmberKilnwalker_ORM"
+  ],
+  "glb_mb": 14.73
+ }
+}
