@@ -1,0 +1,195 @@
+{
+ "_note": "Images: ElevenLabs gpt-image-2.5 (flow 'GODSEED troops, gods, champions, icons'), 1 version each; refs in docs/reference/troops. Tripo Studio hd v3.1, keys godseed-troops-<name>-v1, exports godseed-exp-<name>-v1.",
+ "troop_spearmen": {
+  "task": "01a26929-c599-797b-b0a8-a36e2187c0aa",
+  "model": "01a2692a-80fd-70d2-87b2-68fb96d9dbf4"
+ },
+ "troop_spearmen_spear": {
+  "task": "01a26929-c9ff-7cb9-ac4c-d4d34783a671",
+  "model": "01a2692a-77e4-76d7-8a7c-f3cd1aea1267"
+ },
+ "troop_spearmen_shield": {
+  "task": "01a26929-ce4a-7042-9ab8-7d459ada090b",
+  "model": "01a2692b-0d5d-78ed-80cc-3dd0effdc055"
+ },
+ "troop_shieldwardens": {
+  "task": "01a26929-d2e3-70f7-b799-286b21a3cb5f",
+  "model": "01a2692a-da19-7d6c-9780-49cdf33d8384"
+ },
+ "troop_shieldwardens_shield": {
+  "task": "01a26929-d77f-7a6a-84e1-1056826c78b8",
+  "model": "01a2692a-df36-74c6-a672-ecb5c478bb12"
+ },
+ "troop_shieldwardens_axe": {
+  "task": "01a26929-dc8c-7604-86a0-2cd96f3ef49e",
+  "model": "01a2692a-b23d-75e8-8a38-5fb97c358146"
+ },
+ "troop_templars": {
+  "task": "01a26929-e1c8-77ea-9547-c74e33b64f3a",
+  "model": "01a2692b-1517-744a-8725-b98d8da70c1e"
+ },
+ "troop_templars_sword": {
+  "task": "01a26929-e715-7a9c-b9ee-72004afdf95b",
+  "model": "01a2692a-bd6d-78e4-97b9-10d5efd5d56f"
+ },
+ "troop_templars_shield": {
+  "task": "01a26929-ebd8-7900-8425-836f8de5cb59",
+  "model": "01a2692b-05b8-7618-83c6-e2199d38db06"
+ },
+ "troop_godguard": {
+  "task": "01a26929-f0b3-7b19-adbd-ba0977af6fd2",
+  "model": "01a2692b-37fc-72b0-be7c-e209f5d691e9"
+ },
+ "troop_godguard_halberd": {
+  "task": "01a2692e-1814-779f-ba84-d332ae4f43cb",
+  "model": "01a2692e-b8c4-72e3-8286-39a214817b29"
+ },
+ "troop_lancers_rider": {
+  "task": "01a2692e-1c60-795a-8f9f-e96e4312b3fd",
+  "model": "01a2692f-0403-7bf0-bc74-8f9e07d4c5e8"
+ },
+ "troop_lancers_horse": {
+  "task": "01a2692e-23f7-7591-8224-c287b241d66f",
+  "model": "01a2692f-18ad-74a7-810a-e3276e3e8fda"
+ },
+ "troop_lancers_lance": {
+  "task": "01a2692e-2b62-7b7a-b02e-4e7cf980de3f",
+  "model": "01a2692e-eb3b-7ac8-bbe0-169fd6cf5a68"
+ },
+ "troop_knights_rider": {
+  "task": "01a2692e-3009-7c9b-a726-3d25ec01ac7b",
+  "model": "01a2692f-5eff-70dc-93ef-feff9408d4ff"
+ },
+ "troop_knights_horse": {
+  "task": "01a2692e-3553-7926-a156-0066e0b1a2df",
+  "model": "01a2692f-6be7-70fb-928b-7dc99313211b"
+ },
+ "troop_knights_lance": {
+  "task": "01a2692e-39d7-7765-a9b6-f634c4a9b47a",
+  "model": "01a2692f-0e43-76d0-a63d-b9d91638fffd"
+ },
+ "troop_knights_shield": {
+  "task": "01a2692e-3e0d-7e91-93e8-52c453ade1d1",
+  "model": "01a2692f-7a4d-7242-aad5-dc39653edd64"
+ },
+ "troop_dreadriders_rider": {
+  "task": "01a2692e-429e-7df0-a3c5-8c06d2f8a124",
+  "model": "01a2692f-9164-75c3-95be-d54d96d3cdab"
+ },
+ "troop_dreadriders_horse": {
+  "task": "01a2692e-4721-752a-8d11-f4e68207edd4",
+  "model": "01a2692f-6f4d-726e-9961-708413c7714a"
+ },
+ "troop_dreadriders_flail": {
+  "task": "01a26931-c366-7648-87b4-718f35260bdc",
+  "model": "01a26932-6074-7f1d-a074-d08b084fa9a4"
+ },
+ "troop_paragons_rider": {
+  "task": "01a26931-ca80-7b77-a329-8269eaff06ae",
+  "model": "01a26933-3c32-7569-af00-f428e58b1ff7"
+ },
+ "troop_paragons_horse": {
+  "task": "01a26931-d00d-708b-8286-f76687b436a9",
+  "model": "01a26932-de27-786c-9e4f-0a9bebd0a5e1"
+ },
+ "troop_paragons_lance": {
+  "task": "01a26931-d537-769f-bb23-10a8ba216cb1",
+  "model": "01a26933-0ed0-7df6-ac27-231c471d6cfe"
+ },
+ "troop_bowmen": {
+  "task": "01a26931-dc36-7575-8fa7-a7de52c920de",
+  "model": "01a26932-ba81-75f9-ac25-b2955fa762ae"
+ },
+ "troop_bowmen_bow": {
+  "task": "01a26931-e18f-74a4-ad91-41c099cec427",
+  "model": "01a26932-95e1-70db-997b-fe0387513462"
+ },
+ "troop_bowmen_quiver": {
+  "task": "01a26931-e5fd-709c-b2b0-d1886c76a8e8",
+  "model": "01a26932-d82a-7242-948b-cdd181320c4e"
+ },
+ "troop_longbows": {
+  "task": "01a26931-eaed-7d3d-853e-08114b4984c7",
+  "model": "01a26933-1985-7b08-b7a2-2a83ef3014f6"
+ },
+ "troop_longbows_longbow": {
+  "task": "01a26931-efdb-7a5d-be0c-4e632be4ca5a",
+  "model": "01a26932-ce64-7073-91c1-379bf835fd52"
+ },
+ "troop_arbalests": {
+  "task": "01a26931-f515-7b41-9f2b-c5f3c2faa5ec",
+  "model": "01a26932-cc91-7df0-884c-10b4ec9d3dd8"
+ },
+ "troop_arbalests_crossbow": {
+  "task": "01a26935-ba10-70ce-b802-76e4b7ce546d",
+  "model": "01a26936-a7ee-71b5-b57a-6e0d2e980382"
+ },
+ "troop_starshot": {
+  "task": "01a26935-c00d-70eb-9b58-b22b5494c006",
+  "model": "01a26936-a062-7f0a-ab2b-7e82a6767f06"
+ },
+ "troop_starshot_bow": {
+  "task": "01a26935-c581-75ae-89d6-84c853bac772",
+  "model": "01a26936-6e12-7d32-8080-9a43bece8d00"
+ },
+ "troop_catapult": {
+  "task": "01a26935-cabe-774f-9441-0cc3e9b691c0",
+  "model": "01a26937-1619-7522-9f0b-984e3e4b97cf"
+ },
+ "troop_trebuchet": {
+  "task": "01a26935-d028-7284-9706-1780eb36b756",
+  "model": "01a26936-f0f7-7d7b-8f6d-0fce9d14090b"
+ },
+ "troop_siegetower": {
+  "task": "01a26935-d517-7d5a-975e-94b41c8eeb6c",
+  "model": "01a26937-4295-7d0c-ab8f-f120e337a496"
+ },
+ "troop_titanengine": {
+  "task": "01a26935-da90-7bc3-b6e0-079ba30286fd",
+  "model": "01a26937-25ca-7e4c-8ef0-1f1b307433a1"
+ },
+ "elite_ashborn": {
+  "task": "01a26935-def2-7554-8d44-524b767e3d01",
+  "model": "01a26937-2b5c-7a8f-ada5-0a8ab1446bbf"
+ },
+ "elite_ashborn_axes": {
+  "task": "01a26935-e376-75e2-8850-1aac37164569",
+  "model": "01a26936-cd9b-723f-b35b-06a320690007"
+ },
+ "elite_stormriders_rider": {
+  "task": "01a26935-e837-75a9-ba7f-782a3195a62c",
+  "model": "01a26937-0b01-759b-b084-163960624a56"
+ },
+ "elite_stormriders_mount": {
+  "task": "01a26938-4da0-7f14-a35e-535bc24bcb83",
+  "model": "01a26939-425c-7282-9fb4-f6575b94c1af"
+ },
+ "elite_stormriders_trident": {
+  "task": "01a26938-5374-750b-973b-5c5325d413b3",
+  "model": "01a26938-fe1d-77c2-af1a-95d150e1cc41"
+ },
+ "elite_rootbreaker": {
+  "task": "01a26938-5d19-7aa3-a4a6-4beb6d30e519",
+  "model": "01a26939-bcf5-78a3-a30d-30747410eb77"
+ },
+ "elite_veil": {
+  "task": "01a26938-6260-7ae4-84b4-2a249072f60c",
+  "model": "01a26939-89be-74be-a20f-6a4ed90b721e"
+ },
+ "elite_veil_bow": {
+  "task": "01a26938-679b-7865-9eae-336bcc54380e",
+  "model": "01a26939-22d0-7606-81b3-2c06727eeb41"
+ },
+ "elite_sunguard": {
+  "task": "01a26938-6be4-735a-bdbd-0b73bcb8e99f",
+  "model": "01a26939-9e36-739c-8092-cb1d15b5120c"
+ },
+ "elite_sunguard_spear": {
+  "task": "01a26938-71c9-77fb-b049-674c2a482e68",
+  "model": "01a26939-30e0-7b53-9b21-bdeded7f34d5"
+ },
+ "elite_sunguard_shield": {
+  "task": "01a26938-7634-7995-870a-43e66cab2eae",
+  "model": "01a26939-8701-7c21-a5d3-e8358844f75b"
+ }
+}

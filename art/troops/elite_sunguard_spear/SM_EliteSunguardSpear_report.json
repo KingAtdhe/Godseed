@@ -1,0 +1,28 @@
+{
+ "high_merged_verts": 3794,
+ "parts_found": 2,
+ "dims_m": [
+  0.44,
+  2.2,
+  0.193
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.441,
+   2.201,
+   0.194
+  ],
+  "material": "MAT_EliteSunguardSpear",
+  "textures": [
+   "T_EliteSunguardSpear_BC",
+   "T_EliteSunguardSpear_N",
+   "T_EliteSunguardSpear_ORM",
+   "T_EliteSunguardSpear_ORM"
+  ],
+  "glb_mb": 2.4
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12236,
+ "dims_m": [
+  0.735,
+  2.5,
+  1.631
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   0.734,
+   2.5,
+   1.624
+  ],
+  "material": "MAT_KnightsHorse",
+  "textures": [
+   "T_KnightsHorse_BC",
+   "T_KnightsHorse_N",
+   "T_KnightsHorse_ORM",
+   "T_KnightsHorse_ORM"
+  ],
+  "glb_mb": 4.73
+ }
+}

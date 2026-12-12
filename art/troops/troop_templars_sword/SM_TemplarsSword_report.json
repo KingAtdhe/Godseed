@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 8019,
+ "dims_m": [
+  0.219,
+  1.1,
+  0.39
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 33.03,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.218,
+   1.103,
+   0.391
+  ],
+  "material": "MAT_TemplarsSword",
+  "textures": [
+   "T_TemplarsSword_BC",
+   "T_TemplarsSword_E",
+   "T_TemplarsSword_N",
+   "T_TemplarsSword_ORM",
+   "T_TemplarsSword_ORM"
+  ],
+  "glb_mb": 5.34
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6043,
+ "dims_m": [
+  1.238,
+  0.503,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.237,
+   0.507,
+   1.799
+  ],
+  "material": "MAT_Shieldwardens",
+  "textures": [
+   "T_Shieldwardens_BC",
+   "T_Shieldwardens_N",
+   "T_Shieldwardens_ORM",
+   "T_Shieldwardens_ORM"
+  ],
+  "glb_mb": 4.73
+ }
+}

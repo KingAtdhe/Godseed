@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 5398,
+ "dims_m": [
+  0.278,
+  2.2,
+  0.776
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 9.39,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.282,
+   2.202,
+   0.78
+  ],
+  "material": "MAT_GodguardHalberd",
+  "textures": [
+   "T_GodguardHalberd_BC",
+   "T_GodguardHalberd_E",
+   "T_GodguardHalberd_N",
+   "T_GodguardHalberd_ORM",
+   "T_GodguardHalberd_ORM"
+  ],
+  "glb_mb": 4.74
+ }
+}

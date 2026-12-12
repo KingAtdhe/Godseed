@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 18031,
+ "dims_m": [
+  0.634,
+  2.5,
+  1.668
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 5.56,
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   0.615,
+   2.496,
+   1.664
+  ],
+  "material": "MAT_DreadridersHorse",
+  "textures": [
+   "T_DreadridersHorse_BC",
+   "T_DreadridersHorse_E",
+   "T_DreadridersHorse_N",
+   "T_DreadridersHorse_ORM",
+   "T_DreadridersHorse_ORM"
+  ],
+  "glb_mb": 4.85
+ }
+}

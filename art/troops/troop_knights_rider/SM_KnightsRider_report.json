@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9382,
+ "dims_m": [
+  1.214,
+  0.49,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.213,
+   0.492,
+   1.802
+  ],
+  "material": "MAT_KnightsRider",
+  "textures": [
+   "T_KnightsRider_BC",
+   "T_KnightsRider_N",
+   "T_KnightsRider_ORM",
+   "T_KnightsRider_ORM"
+  ],
+  "glb_mb": 4.91
+ }
+}

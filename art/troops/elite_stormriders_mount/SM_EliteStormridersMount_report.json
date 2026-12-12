@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11371,
+ "dims_m": [
+  0.783,
+  2.5,
+  1.88
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   0.783,
+   2.498,
+   1.881
+  ],
+  "material": "MAT_EliteStormridersMount",
+  "textures": [
+   "T_EliteStormridersMount_BC",
+   "T_EliteStormridersMount_N",
+   "T_EliteStormridersMount_ORM",
+   "T_EliteStormridersMount_ORM"
+  ],
+  "glb_mb": 4.52
+ }
+}

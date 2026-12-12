@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6290,
+ "dims_m": [
+  0.141,
+  0.713,
+  0.9
+ ],
+ "method": "decimate",
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.143,
+   0.712,
+   0.899
+  ],
+  "material": "MAT_KnightsShield",
+  "textures": [
+   "T_KnightsShield_BC",
+   "T_KnightsShield_N",
+   "T_KnightsShield_ORM",
+   "T_KnightsShield_ORM"
+  ],
+  "glb_mb": 2.99
+ }
+}

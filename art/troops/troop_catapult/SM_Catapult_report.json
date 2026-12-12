@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10958,
+ "dims_m": [
+  3.016,
+  4.0,
+  2.259
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   3.016,
+   3.997,
+   2.261
+  ],
+  "material": "MAT_Catapult",
+  "textures": [
+   "T_Catapult_BC",
+   "T_Catapult_N",
+   "T_Catapult_ORM",
+   "T_Catapult_ORM"
+  ],
+  "glb_mb": 13.42
+ }
+}

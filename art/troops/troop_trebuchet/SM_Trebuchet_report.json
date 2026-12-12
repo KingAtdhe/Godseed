@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8926,
+ "dims_m": [
+  2.83,
+  6.0,
+  3.183
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   2.828,
+   6.006,
+   3.178
+  ],
+  "material": "MAT_Trebuchet",
+  "textures": [
+   "T_Trebuchet_BC",
+   "T_Trebuchet_N",
+   "T_Trebuchet_ORM",
+   "T_Trebuchet_ORM"
+  ],
+  "glb_mb": 14.26
+ }
+}

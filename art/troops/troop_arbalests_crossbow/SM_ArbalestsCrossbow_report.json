@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6917,
+ "dims_m": [
+  0.16,
+  1.0,
+  0.58
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.159,
+   1.001,
+   0.579
+  ],
+  "material": "MAT_ArbalestsCrossbow",
+  "textures": [
+   "T_ArbalestsCrossbow_BC",
+   "T_ArbalestsCrossbow_N",
+   "T_ArbalestsCrossbow_ORM",
+   "T_ArbalestsCrossbow_ORM"
+  ],
+  "glb_mb": 4.25
+ }
+}

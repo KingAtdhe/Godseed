@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11582,
+ "dims_m": [
+  0.231,
+  0.33,
+  0.8
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.228,
+   0.328,
+   0.798
+  ],
+  "material": "MAT_BowmenQuiver",
+  "textures": [
+   "T_BowmenQuiver_BC",
+   "T_BowmenQuiver_N",
+   "T_BowmenQuiver_ORM",
+   "T_BowmenQuiver_ORM"
+  ],
+  "glb_mb": 4.1
+ }
+}

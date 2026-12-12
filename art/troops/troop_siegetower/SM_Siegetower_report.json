@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12477,
+ "dims_m": [
+  5.734,
+  4.233,
+  7.0
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   5.758,
+   4.23,
+   6.993
+  ],
+  "material": "MAT_Siegetower",
+  "textures": [
+   "T_Siegetower_BC",
+   "T_Siegetower_N",
+   "T_Siegetower_ORM",
+   "T_Siegetower_ORM"
+  ],
+  "glb_mb": 13.87
+ }
+}

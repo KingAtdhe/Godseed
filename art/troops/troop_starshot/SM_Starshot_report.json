@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 11823,
+ "dims_m": [
+  1.078,
+  0.495,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 5.4,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.079,
+   0.497,
+   1.799
+  ],
+  "material": "MAT_Starshot",
+  "textures": [
+   "T_Starshot_BC",
+   "T_Starshot_E",
+   "T_Starshot_N",
+   "T_Starshot_ORM",
+   "T_Starshot_ORM"
+  ],
+  "glb_mb": 4.68
+ }
+}

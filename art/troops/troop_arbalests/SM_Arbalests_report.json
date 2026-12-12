@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8903,
+ "dims_m": [
+  1.17,
+  0.447,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.17,
+   0.446,
+   1.8
+  ],
+  "material": "MAT_Arbalests",
+  "textures": [
+   "T_Arbalests_BC",
+   "T_Arbalests_N",
+   "T_Arbalests_ORM",
+   "T_Arbalests_ORM"
+  ],
+  "glb_mb": 4.69
+ }
+}

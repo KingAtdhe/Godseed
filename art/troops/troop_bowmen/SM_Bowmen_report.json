@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6838,
+ "dims_m": [
+  0.972,
+  0.379,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   0.972,
+   0.381,
+   1.801
+  ],
+  "material": "MAT_Bowmen",
+  "textures": [
+   "T_Bowmen_BC",
+   "T_Bowmen_N",
+   "T_Bowmen_ORM",
+   "T_Bowmen_ORM"
+  ],
+  "glb_mb": 4.28
+ }
+}

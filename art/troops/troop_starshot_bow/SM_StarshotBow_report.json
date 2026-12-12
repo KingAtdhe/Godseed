@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 7328,
+ "dims_m": [
+  0.194,
+  2.2,
+  0.738
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 11.95,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.199,
+   2.195,
+   0.738
+  ],
+  "material": "MAT_StarshotBow",
+  "textures": [
+   "T_StarshotBow_BC",
+   "T_StarshotBow_E",
+   "T_StarshotBow_N",
+   "T_StarshotBow_ORM",
+   "T_StarshotBow_ORM"
+  ],
+  "glb_mb": 4.85
+ }
+}

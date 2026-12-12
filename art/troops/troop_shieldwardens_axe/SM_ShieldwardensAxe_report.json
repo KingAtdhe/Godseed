@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 3915,
+ "dims_m": [
+  0.128,
+  0.8,
+  0.366
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.128,
+   0.799,
+   0.365
+  ],
+  "material": "MAT_ShieldwardensAxe",
+  "textures": [
+   "T_ShieldwardensAxe_BC",
+   "T_ShieldwardensAxe_N",
+   "T_ShieldwardensAxe_ORM",
+   "T_ShieldwardensAxe_ORM"
+  ],
+  "glb_mb": 4.12
+ }
+}

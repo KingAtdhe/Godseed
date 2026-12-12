@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5985,
+ "dims_m": [
+  0.366,
+  2.2,
+  0.486
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.368,
+   2.206,
+   0.488
+  ],
+  "material": "MAT_EliteStormridersTrident",
+  "textures": [
+   "T_EliteStormridersTrident_BC",
+   "T_EliteStormridersTrident_N",
+   "T_EliteStormridersTrident_ORM",
+   "T_EliteStormridersTrident_ORM"
+  ],
+  "glb_mb": 4.23
+ }
+}

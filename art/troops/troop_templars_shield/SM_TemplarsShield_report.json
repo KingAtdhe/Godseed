@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6486,
+ "dims_m": [
+  0.192,
+  0.78,
+  0.9
+ ],
+ "method": "decimate",
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.193,
+   0.78,
+   0.899
+  ],
+  "material": "MAT_TemplarsShield",
+  "textures": [
+   "T_TemplarsShield_BC",
+   "T_TemplarsShield_N",
+   "T_TemplarsShield_ORM",
+   "T_TemplarsShield_ORM"
+  ],
+  "glb_mb": 3.63
+ }
+}

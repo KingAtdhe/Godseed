@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8950,
+ "dims_m": [
+  1.019,
+  0.581,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.021,
+   0.582,
+   1.799
+  ],
+  "material": "MAT_EliteSunguard",
+  "textures": [
+   "T_EliteSunguard_BC",
+   "T_EliteSunguard_N",
+   "T_EliteSunguard_ORM",
+   "T_EliteSunguard_ORM"
+  ],
+  "glb_mb": 13.17
+ }
+}

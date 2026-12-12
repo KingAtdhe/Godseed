@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9793,
+ "dims_m": [
+  0.779,
+  2.5,
+  1.921
+ ],
+ "method": "decimate",
+ "low_tris": 5000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5000,
+  "dims": [
+   0.771,
+   2.504,
+   1.918
+  ],
+  "material": "MAT_LancersHorse",
+  "textures": [
+   "T_LancersHorse_BC",
+   "T_LancersHorse_N",
+   "T_LancersHorse_ORM",
+   "T_LancersHorse_ORM"
+  ],
+  "glb_mb": 4.45
+ }
+}

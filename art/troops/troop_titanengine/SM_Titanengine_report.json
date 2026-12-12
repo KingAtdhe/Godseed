@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 14720,
+ "dims_m": [
+  6.0,
+  3.385,
+  3.781
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 2.27,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   5.998,
+   3.356,
+   3.778
+  ],
+  "material": "MAT_Titanengine",
+  "textures": [
+   "T_Titanengine_BC",
+   "T_Titanengine_E",
+   "T_Titanengine_N",
+   "T_Titanengine_ORM",
+   "T_Titanengine_ORM"
+  ],
+  "glb_mb": 15.06
+ }
+}

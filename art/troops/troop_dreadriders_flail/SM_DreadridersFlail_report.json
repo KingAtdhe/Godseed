@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6221,
+ "dims_m": [
+  0.306,
+  1.0,
+  0.333
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.308,
+   1.001,
+   0.334
+  ],
+  "material": "MAT_DreadridersFlail",
+  "textures": [
+   "T_DreadridersFlail_BC",
+   "T_DreadridersFlail_N",
+   "T_DreadridersFlail_ORM",
+   "T_DreadridersFlail_ORM"
+  ],
+  "glb_mb": 4.16
+ }
+}

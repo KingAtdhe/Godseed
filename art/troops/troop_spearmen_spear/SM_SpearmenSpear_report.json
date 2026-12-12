@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4891,
+ "dims_m": [
+  0.414,
+  2.2,
+  0.234
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.414,
+   2.203,
+   0.234
+  ],
+  "material": "MAT_SpearmenSpear",
+  "textures": [
+   "T_SpearmenSpear_BC",
+   "T_SpearmenSpear_N",
+   "T_SpearmenSpear_ORM",
+   "T_SpearmenSpear_ORM"
+  ],
+  "glb_mb": 4.02
+ }
+}

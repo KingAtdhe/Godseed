@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6791,
+ "dims_m": [
+  0.279,
+  2.2,
+  0.271
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.282,
+   2.203,
+   0.272
+  ],
+  "material": "MAT_LancersLance",
+  "textures": [
+   "T_LancersLance_BC",
+   "T_LancersLance_N",
+   "T_LancersLance_ORM",
+   "T_LancersLance_ORM"
+  ],
+  "glb_mb": 3.8
+ }
+}

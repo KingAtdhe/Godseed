@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 10671,
+ "dims_m": [
+  1.03,
+  0.504,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 1.09,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.028,
+   0.506,
+   1.801
+  ],
+  "material": "MAT_Templars",
+  "textures": [
+   "T_Templars_BC",
+   "T_Templars_E",
+   "T_Templars_N",
+   "T_Templars_ORM",
+   "T_Templars_ORM"
+  ],
+  "glb_mb": 4.36
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12931,
+ "dims_m": [
+  5.006,
+  1.676,
+  3.5
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   5.007,
+   1.666,
+   3.501
+  ],
+  "material": "MAT_EliteRootbreaker",
+  "textures": [
+   "T_EliteRootbreaker_BC",
+   "T_EliteRootbreaker_N",
+   "T_EliteRootbreaker_ORM",
+   "T_EliteRootbreaker_ORM"
+  ],
+  "glb_mb": 14.6
+ }
+}

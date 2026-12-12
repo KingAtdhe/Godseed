@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5525,
+ "dims_m": [
+  0.426,
+  2.2,
+  0.405
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.425,
+   2.201,
+   0.405
+  ],
+  "material": "MAT_KnightsLance",
+  "textures": [
+   "T_KnightsLance_BC",
+   "T_KnightsLance_N",
+   "T_KnightsLance_ORM",
+   "T_KnightsLance_ORM"
+  ],
+  "glb_mb": 4.11
+ }
+}

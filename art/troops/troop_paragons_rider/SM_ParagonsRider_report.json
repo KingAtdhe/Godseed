@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 10411,
+ "dims_m": [
+  1.783,
+  0.664,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 6.34,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   1.783,
+   0.665,
+   1.803
+  ],
+  "material": "MAT_ParagonsRider",
+  "textures": [
+   "T_ParagonsRider_BC",
+   "T_ParagonsRider_E",
+   "T_ParagonsRider_N",
+   "T_ParagonsRider_ORM",
+   "T_ParagonsRider_ORM"
+  ],
+  "glb_mb": 4.84
+ }
+}

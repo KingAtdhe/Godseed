@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 9187,
+ "dims_m": [
+  1.3,
+  0.521,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 4.42,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.301,
+   0.521,
+   1.8
+  ],
+  "material": "MAT_Godguard",
+  "textures": [
+   "T_Godguard_BC",
+   "T_Godguard_E",
+   "T_Godguard_N",
+   "T_Godguard_ORM",
+   "T_Godguard_ORM"
+  ],
+  "glb_mb": 14.72
+ }
+}

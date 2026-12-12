@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 6457,
+ "dims_m": [
+  0.303,
+  2.2,
+  0.411
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 12.15,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.304,
+   2.199,
+   0.402
+  ],
+  "material": "MAT_ParagonsLance",
+  "textures": [
+   "T_ParagonsLance_BC",
+   "T_ParagonsLance_E",
+   "T_ParagonsLance_N",
+   "T_ParagonsLance_ORM",
+   "T_ParagonsLance_ORM"
+  ],
+  "glb_mb": 4.92
+ }
+}

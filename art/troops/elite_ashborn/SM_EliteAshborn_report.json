@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 14223,
+ "dims_m": [
+  1.414,
+  0.675,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 2.32,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.414,
+   0.674,
+   1.8
+  ],
+  "material": "MAT_EliteAshborn",
+  "textures": [
+   "T_EliteAshborn_BC",
+   "T_EliteAshborn_E",
+   "T_EliteAshborn_N",
+   "T_EliteAshborn_ORM",
+   "T_EliteAshborn_ORM"
+  ],
+  "glb_mb": 14.63
+ }
+}

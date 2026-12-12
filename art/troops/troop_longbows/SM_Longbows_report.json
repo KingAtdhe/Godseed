@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8052,
+ "dims_m": [
+  0.993,
+  0.5,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   0.992,
+   0.499,
+   1.8
+  ],
+  "material": "MAT_Longbows",
+  "textures": [
+   "T_Longbows_BC",
+   "T_Longbows_N",
+   "T_Longbows_ORM",
+   "T_Longbows_ORM"
+  ],
+  "glb_mb": 4.46
+ }
+}
