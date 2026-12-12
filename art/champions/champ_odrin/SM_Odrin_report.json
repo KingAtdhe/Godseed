@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12003,
+ "dims_m": [
+  1.176,
+  0.605,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.179,
+   0.602,
+   1.799
+  ],
+  "material": "MAT_Odrin",
+  "textures": [
+   "T_Odrin_BC",
+   "T_Odrin_N",
+   "T_Odrin_ORM",
+   "T_Odrin_ORM"
+  ],
+  "glb_mb": 14.29
+ }
+}

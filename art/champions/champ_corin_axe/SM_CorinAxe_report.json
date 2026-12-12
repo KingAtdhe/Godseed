@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4573,
+ "dims_m": [
+  0.162,
+  0.8,
+  0.366
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.162,
+   0.8,
+   0.365
+  ],
+  "material": "MAT_CorinAxe",
+  "textures": [
+   "T_CorinAxe_BC",
+   "T_CorinAxe_N",
+   "T_CorinAxe_ORM",
+   "T_CorinAxe_ORM"
+  ],
+  "glb_mb": 4.3
+ }
+}

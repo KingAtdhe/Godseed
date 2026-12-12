@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7350,
+ "dims_m": [
+  0.4,
+  0.333,
+  0.168
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.398,
+   0.333,
+   0.167
+  ],
+  "material": "MAT_IriaTome",
+  "textures": [
+   "T_IriaTome_BC",
+   "T_IriaTome_N",
+   "T_IriaTome_ORM",
+   "T_IriaTome_ORM"
+  ],
+  "glb_mb": 4.16
+ }
+}

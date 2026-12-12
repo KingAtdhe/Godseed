@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9840,
+ "dims_m": [
+  1.725,
+  0.779,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.727,
+   0.78,
+   1.8
+  ],
+  "material": "MAT_Kaya",
+  "textures": [
+   "T_Kaya_BC",
+   "T_Kaya_N",
+   "T_Kaya_ORM",
+   "T_Kaya_ORM"
+  ],
+  "glb_mb": 13.0
+ }
+}

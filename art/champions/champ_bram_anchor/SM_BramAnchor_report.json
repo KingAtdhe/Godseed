@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8049,
+ "dims_m": [
+  0.285,
+  1.5,
+  0.922
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.291,
+   1.503,
+   0.927
+  ],
+  "material": "MAT_BramAnchor",
+  "textures": [
+   "T_BramAnchor_BC",
+   "T_BramAnchor_N",
+   "T_BramAnchor_ORM",
+   "T_BramAnchor_ORM"
+  ],
+  "glb_mb": 4.15
+ }
+}

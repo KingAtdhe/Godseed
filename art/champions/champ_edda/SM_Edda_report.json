@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12092,
+ "dims_m": [
+  1.043,
+  0.567,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.041,
+   0.569,
+   1.801
+  ],
+  "material": "MAT_Edda",
+  "textures": [
+   "T_Edda_BC",
+   "T_Edda_N",
+   "T_Edda_ORM",
+   "T_Edda_ORM"
+  ],
+  "glb_mb": 12.55
+ }
+}

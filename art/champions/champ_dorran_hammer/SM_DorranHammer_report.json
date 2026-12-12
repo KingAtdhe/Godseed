@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 4300,
+ "dims_m": [
+  0.287,
+  1.0,
+  0.503
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 12.19,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.286,
+   0.997,
+   0.505
+  ],
+  "material": "MAT_DorranHammer",
+  "textures": [
+   "T_DorranHammer_BC",
+   "T_DorranHammer_E",
+   "T_DorranHammer_N",
+   "T_DorranHammer_ORM",
+   "T_DorranHammer_ORM"
+  ],
+  "glb_mb": 4.88
+ }
+}

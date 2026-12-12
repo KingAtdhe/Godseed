@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5933,
+ "dims_m": [
+  0.489,
+  1.3,
+  0.55
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.492,
+   1.298,
+   0.55
+  ],
+  "material": "MAT_HaleClub",
+  "textures": [
+   "T_HaleClub_BC",
+   "T_HaleClub_N",
+   "T_HaleClub_ORM",
+   "T_HaleClub_ORM"
+  ],
+  "glb_mb": 4.25
+ }
+}

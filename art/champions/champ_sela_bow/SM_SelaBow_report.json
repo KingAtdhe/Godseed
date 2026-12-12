@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7458,
+ "dims_m": [
+  0.212,
+  2.2,
+  0.623
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.212,
+   2.195,
+   0.62
+  ],
+  "material": "MAT_SelaBow",
+  "textures": [
+   "T_SelaBow_BC",
+   "T_SelaBow_N",
+   "T_SelaBow_ORM",
+   "T_SelaBow_ORM"
+  ],
+  "glb_mb": 4.23
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4922,
+ "dims_m": [
+  0.118,
+  0.8,
+  0.441
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.117,
+   0.798,
+   0.441
+  ],
+  "material": "MAT_FennAxe",
+  "textures": [
+   "T_FennAxe_BC",
+   "T_FennAxe_N",
+   "T_FennAxe_ORM",
+   "T_FennAxe_ORM"
+  ],
+  "glb_mb": 4.41
+ }
+}

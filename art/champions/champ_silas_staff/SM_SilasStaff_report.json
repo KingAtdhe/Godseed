@@ -1,0 +1,28 @@
+{
+ "high_merged_verts": 7955,
+ "dims_m": [
+  0.87,
+  2.2,
+  1.062
+ ],
+ "voxel_m": 0.0055,
+ "method": "decimate",
+ "low_tris": 2000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1990,
+  "dims": [
+   0.862,
+   2.2,
+   1.059
+  ],
+  "material": "MAT_SilasStaff",
+  "textures": [
+   "T_SilasStaff_BC",
+   "T_SilasStaff_N",
+   "T_SilasStaff_ORM",
+   "T_SilasStaff_ORM"
+  ],
+  "glb_mb": 3.88
+ }
+}

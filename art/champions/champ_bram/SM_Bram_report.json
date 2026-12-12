@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8940,
+ "dims_m": [
+  1.66,
+  0.629,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.663,
+   0.63,
+   1.799
+  ],
+  "material": "MAT_Bram",
+  "textures": [
+   "T_Bram_BC",
+   "T_Bram_N",
+   "T_Bram_ORM",
+   "T_Bram_ORM"
+  ],
+  "glb_mb": 14.12
+ }
+}

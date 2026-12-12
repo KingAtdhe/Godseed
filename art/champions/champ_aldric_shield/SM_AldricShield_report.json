@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5728,
+ "dims_m": [
+  0.256,
+  0.9,
+  0.9
+ ],
+ "method": "decimate",
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.258,
+   0.901,
+   0.894
+  ],
+  "material": "MAT_AldricShield",
+  "textures": [
+   "T_AldricShield_BC",
+   "T_AldricShield_N",
+   "T_AldricShield_ORM",
+   "T_AldricShield_ORM"
+  ],
+  "glb_mb": 3.96
+ }
+}

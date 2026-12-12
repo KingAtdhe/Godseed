@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10915,
+ "dims_m": [
+  1.271,
+  0.574,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.27,
+   0.575,
+   1.8
+  ],
+  "material": "MAT_Seraphine",
+  "textures": [
+   "T_Seraphine_BC",
+   "T_Seraphine_N",
+   "T_Seraphine_ORM",
+   "T_Seraphine_ORM"
+  ],
+  "glb_mb": 13.94
+ }
+}

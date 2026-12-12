@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9888,
+ "dims_m": [
+  1.379,
+  0.578,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.379,
+   0.578,
+   1.801
+  ],
+  "material": "MAT_Benedikt",
+  "textures": [
+   "T_Benedikt_BC",
+   "T_Benedikt_N",
+   "T_Benedikt_ORM",
+   "T_Benedikt_ORM"
+  ],
+  "glb_mb": 13.96
+ }
+}

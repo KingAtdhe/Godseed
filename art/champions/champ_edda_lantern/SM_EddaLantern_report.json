@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8495,
+ "dims_m": [
+  0.213,
+  0.24,
+  0.45
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.213,
+   0.241,
+   0.45
+  ],
+  "material": "MAT_EddaLantern",
+  "textures": [
+   "T_EddaLantern_BC",
+   "T_EddaLantern_N",
+   "T_EddaLantern_ORM",
+   "T_EddaLantern_ORM"
+  ],
+  "glb_mb": 3.95
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 9773,
+ "dims_m": [
+  0.884,
+  0.406,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 16.51,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   0.884,
+   0.404,
+   1.801
+  ],
+  "material": "MAT_Ysra",
+  "textures": [
+   "T_Ysra_BC",
+   "T_Ysra_E",
+   "T_Ysra_N",
+   "T_Ysra_ORM",
+   "T_Ysra_ORM"
+  ],
+  "glb_mb": 14.01
+ }
+}

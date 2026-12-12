@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 9476,
+ "dims_m": [
+  1.317,
+  0.649,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 0.99,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.315,
+   0.647,
+   1.8
+  ],
+  "material": "MAT_Kael",
+  "textures": [
+   "T_Kael_BC",
+   "T_Kael_E",
+   "T_Kael_N",
+   "T_Kael_ORM",
+   "T_Kael_ORM"
+  ],
+  "glb_mb": 13.7
+ }
+}

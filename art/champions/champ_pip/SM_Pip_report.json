@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11928,
+ "dims_m": [
+  0.731,
+  0.458,
+  1.1
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   0.731,
+   0.458,
+   1.098
+  ],
+  "material": "MAT_Pip",
+  "textures": [
+   "T_Pip_BC",
+   "T_Pip_N",
+   "T_Pip_ORM",
+   "T_Pip_ORM"
+  ],
+  "glb_mb": 13.38
+ }
+}

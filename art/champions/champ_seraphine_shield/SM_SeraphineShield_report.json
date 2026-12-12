@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5499,
+ "dims_m": [
+  0.154,
+  0.646,
+  0.9
+ ],
+ "method": "decimate",
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.154,
+   0.647,
+   0.898
+  ],
+  "material": "MAT_SeraphineShield",
+  "textures": [
+   "T_SeraphineShield_BC",
+   "T_SeraphineShield_N",
+   "T_SeraphineShield_ORM",
+   "T_SeraphineShield_ORM"
+  ],
+  "glb_mb": 3.23
+ }
+}

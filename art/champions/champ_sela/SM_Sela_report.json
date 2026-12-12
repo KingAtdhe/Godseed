@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12140,
+ "dims_m": [
+  1.026,
+  0.595,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.024,
+   0.595,
+   1.8
+  ],
+  "material": "MAT_Sela",
+  "textures": [
+   "T_Sela_BC",
+   "T_Sela_N",
+   "T_Sela_ORM",
+   "T_Sela_ORM"
+  ],
+  "glb_mb": 13.39
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 3993,
+ "dims_m": [
+  0.184,
+  1.4,
+  0.551
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 1.69,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.185,
+   1.401,
+   0.549
+  ],
+  "material": "MAT_MiraHook",
+  "textures": [
+   "T_MiraHook_BC",
+   "T_MiraHook_E",
+   "T_MiraHook_N",
+   "T_MiraHook_ORM",
+   "T_MiraHook_ORM"
+  ],
+  "glb_mb": 4.11
+ }
+}

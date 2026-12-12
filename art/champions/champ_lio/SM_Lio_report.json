@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12735,
+ "dims_m": [
+  1.052,
+  0.393,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.051,
+   0.394,
+   1.8
+  ],
+  "material": "MAT_Lio",
+  "textures": [
+   "T_Lio_BC",
+   "T_Lio_N",
+   "T_Lio_ORM",
+   "T_Lio_ORM"
+  ],
+  "glb_mb": 14.64
+ }
+}

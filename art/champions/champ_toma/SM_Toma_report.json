@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7782,
+ "dims_m": [
+  1.629,
+  0.82,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.629,
+   0.82,
+   1.801
+  ],
+  "material": "MAT_Toma",
+  "textures": [
+   "T_Toma_BC",
+   "T_Toma_N",
+   "T_Toma_ORM",
+   "T_Toma_ORM"
+  ],
+  "glb_mb": 12.47
+ }
+}

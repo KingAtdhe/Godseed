@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4746,
+ "dims_m": [
+  0.139,
+  0.45,
+  0.154
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.139,
+   0.45,
+   0.154
+  ],
+  "material": "MAT_VesperDaggers",
+  "textures": [
+   "T_VesperDaggers_BC",
+   "T_VesperDaggers_N",
+   "T_VesperDaggers_ORM",
+   "T_VesperDaggers_ORM"
+  ],
+  "glb_mb": 3.95
+ }
+}

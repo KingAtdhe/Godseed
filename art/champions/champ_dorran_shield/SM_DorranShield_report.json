@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 7046,
+ "dims_m": [
+  0.301,
+  0.891,
+  0.9
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 11.31,
+ "low_tris": 1000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1000,
+  "dims": [
+   0.299,
+   0.887,
+   0.893
+  ],
+  "material": "MAT_DorranShield",
+  "textures": [
+   "T_DorranShield_BC",
+   "T_DorranShield_E",
+   "T_DorranShield_N",
+   "T_DorranShield_ORM",
+   "T_DorranShield_ORM"
+  ],
+  "glb_mb": 4.85
+ }
+}

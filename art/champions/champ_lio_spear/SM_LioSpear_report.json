@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5036,
+ "dims_m": [
+  0.223,
+  2.2,
+  0.2
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.224,
+   2.2,
+   0.202
+  ],
+  "material": "MAT_LioSpear",
+  "textures": [
+   "T_LioSpear_BC",
+   "T_LioSpear_N",
+   "T_LioSpear_ORM",
+   "T_LioSpear_ORM"
+  ],
+  "glb_mb": 3.88
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 8761,
+ "dims_m": [
+  1.774,
+  0.772,
+  1.8
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 2.57,
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.77,
+   0.767,
+   1.798
+  ],
+  "material": "MAT_Dorran",
+  "textures": [
+   "T_Dorran_BC",
+   "T_Dorran_E",
+   "T_Dorran_N",
+   "T_Dorran_ORM",
+   "T_Dorran_ORM"
+  ],
+  "glb_mb": 14.35
+ }
+}

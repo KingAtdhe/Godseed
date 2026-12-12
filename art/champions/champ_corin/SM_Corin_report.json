@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10077,
+ "dims_m": [
+  1.15,
+  0.597,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.152,
+   0.595,
+   1.801
+  ],
+  "material": "MAT_Corin",
+  "textures": [
+   "T_Corin_BC",
+   "T_Corin_N",
+   "T_Corin_ORM",
+   "T_Corin_ORM"
+  ],
+  "glb_mb": 12.16
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 9712,
+ "dims_m": [
+  1.176,
+  0.5,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.176,
+   0.5,
+   1.801
+  ],
+  "material": "MAT_Iria",
+  "textures": [
+   "T_Iria_BC",
+   "T_Iria_N",
+   "T_Iria_ORM",
+   "T_Iria_ORM"
+  ],
+  "glb_mb": 13.1
+ }
+}

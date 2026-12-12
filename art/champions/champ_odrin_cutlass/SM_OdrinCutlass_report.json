@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6628,
+ "dims_m": [
+  0.167,
+  0.9,
+  0.225
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.167,
+   0.9,
+   0.224
+  ],
+  "material": "MAT_OdrinCutlass",
+  "textures": [
+   "T_OdrinCutlass_BC",
+   "T_OdrinCutlass_N",
+   "T_OdrinCutlass_ORM",
+   "T_OdrinCutlass_ORM"
+  ],
+  "glb_mb": 4.33
+ }
+}

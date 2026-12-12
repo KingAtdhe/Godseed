@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 12916,
+ "dims_m": [
+  1.947,
+  0.882,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.948,
+   0.884,
+   1.801
+  ],
+  "material": "MAT_Nerys",
+  "textures": [
+   "T_Nerys_BC",
+   "T_Nerys_N",
+   "T_Nerys_ORM",
+   "T_Nerys_ORM"
+  ],
+  "glb_mb": 13.48
+ }
+}

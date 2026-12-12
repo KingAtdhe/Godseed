@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 7035,
+ "dims_m": [
+  0.21,
+  0.245,
+  0.45
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.211,
+   0.245,
+   0.45
+  ],
+  "material": "MAT_CorinLantern",
+  "textures": [
+   "T_CorinLantern_BC",
+   "T_CorinLantern_N",
+   "T_CorinLantern_ORM",
+   "T_CorinLantern_ORM"
+  ],
+  "glb_mb": 4.04
+ }
+}

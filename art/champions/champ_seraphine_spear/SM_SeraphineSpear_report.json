@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 8573,
+ "dims_m": [
+  0.34,
+  2.2,
+  0.441
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.341,
+   2.203,
+   0.442
+  ],
+  "material": "MAT_SeraphineSpear",
+  "textures": [
+   "T_SeraphineSpear_BC",
+   "T_SeraphineSpear_N",
+   "T_SeraphineSpear_ORM",
+   "T_SeraphineSpear_ORM"
+  ],
+  "glb_mb": 4.21
+ }
+}

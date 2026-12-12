@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 6538,
+ "dims_m": [
+  0.226,
+  0.6,
+  0.359
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.227,
+   0.599,
+   0.363
+  ],
+  "material": "MAT_KayaHorn",
+  "textures": [
+   "T_KayaHorn_BC",
+   "T_KayaHorn_N",
+   "T_KayaHorn_ORM",
+   "T_KayaHorn_ORM"
+  ],
+  "glb_mb": 4.18
+ }
+}

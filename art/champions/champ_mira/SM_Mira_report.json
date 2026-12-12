@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 10011,
+ "dims_m": [
+  1.136,
+  0.422,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.135,
+   0.424,
+   1.799
+  ],
+  "material": "MAT_Mira",
+  "textures": [
+   "T_Mira_BC",
+   "T_Mira_N",
+   "T_Mira_ORM",
+   "T_Mira_ORM"
+  ],
+  "glb_mb": 13.68
+ }
+}

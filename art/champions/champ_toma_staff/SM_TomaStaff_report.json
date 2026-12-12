@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 5791,
+ "dims_m": [
+  0.297,
+  2.2,
+  0.476
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 3.24,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.301,
+   2.201,
+   0.477
+  ],
+  "material": "MAT_TomaStaff",
+  "textures": [
+   "T_TomaStaff_BC",
+   "T_TomaStaff_E",
+   "T_TomaStaff_N",
+   "T_TomaStaff_ORM",
+   "T_TomaStaff_ORM"
+  ],
+  "glb_mb": 4.28
+ }
+}

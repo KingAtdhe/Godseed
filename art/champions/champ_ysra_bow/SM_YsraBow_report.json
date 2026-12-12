@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 5134,
+ "dims_m": [
+  0.237,
+  2.2,
+  0.569
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 9.57,
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.24,
+   2.202,
+   0.571
+  ],
+  "material": "MAT_YsraBow",
+  "textures": [
+   "T_YsraBow_BC",
+   "T_YsraBow_E",
+   "T_YsraBow_N",
+   "T_YsraBow_ORM",
+   "T_YsraBow_ORM"
+  ],
+  "glb_mb": 4.56
+ }
+}

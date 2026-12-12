@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 13652,
+ "dims_m": [
+  1.37,
+  0.676,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.369,
+   0.675,
+   1.797
+  ],
+  "material": "MAT_Hale",
+  "textures": [
+   "T_Hale_BC",
+   "T_Hale_N",
+   "T_Hale_ORM",
+   "T_Hale_ORM"
+  ],
+  "glb_mb": 14.04
+ }
+}

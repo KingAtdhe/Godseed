@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 15214,
+ "dims_m": [
+  1.189,
+  0.695,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   1.187,
+   0.693,
+   1.803
+  ],
+  "material": "MAT_Oona",
+  "textures": [
+   "T_Oona_BC",
+   "T_Oona_N",
+   "T_Oona_ORM",
+   "T_Oona_ORM"
+  ],
+  "glb_mb": 13.79
+ }
+}

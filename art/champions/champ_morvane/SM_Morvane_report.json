@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 11846,
+ "dims_m": [
+  0.969,
+  0.505,
+  1.8
+ ],
+ "method": "decimate",
+ "low_tris": 8000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 8000,
+  "dims": [
+   0.966,
+   0.509,
+   1.8
+  ],
+  "material": "MAT_Morvane",
+  "textures": [
+   "T_Morvane_BC",
+   "T_Morvane_N",
+   "T_Morvane_ORM",
+   "T_Morvane_ORM"
+  ],
+  "glb_mb": 12.34
+ }
+}

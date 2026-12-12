@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5253,
+ "dims_m": [
+  0.434,
+  0.7,
+  0.236
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.435,
+   0.702,
+   0.235
+  ],
+  "material": "MAT_PipSling",
+  "textures": [
+   "T_PipSling_BC",
+   "T_PipSling_N",
+   "T_PipSling_ORM",
+   "T_PipSling_ORM"
+  ],
+  "glb_mb": 3.96
+ }
+}

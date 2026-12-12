@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 4805,
+ "dims_m": [
+  0.27,
+  0.9,
+  0.333
+ ],
+ "method": "decimate",
+ "low_tris": 1500,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 1500,
+  "dims": [
+   0.271,
+   0.9,
+   0.336
+  ],
+  "material": "MAT_TavianMace",
+  "textures": [
+   "T_TavianMace_BC",
+   "T_TavianMace_N",
+   "T_TavianMace_ORM",
+   "T_TavianMace_ORM"
+  ],
+  "glb_mb": 4.19
+ }
+}
