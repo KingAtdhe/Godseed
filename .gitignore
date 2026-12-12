@@ -9,3 +9,4 @@ art/**/SM_*.blend
 # Godot import output (rebuilt on open)
 art/*/*.import
 art/*/*_T_*.png
+!art/terrain/*.import

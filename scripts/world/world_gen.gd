@@ -571,15 +571,27 @@ func _normal(i: int, j: int) -> Vector3:
 
 # ------------------------------------------------------------------------------------------------------ mesh
 
-## The terrain as one ArrayMesh. COLOR.rgb = ground colour (sRGB), COLOR.a = lava glow.
+## Ground layers painted by the terrain shader (hand-painted tiling textures in art/terrain/T_GroundArray_*.png,
+## one slice each, in this order).
+const LAYERS := ["grass", "forest", "marsh", "steppe", "snow", "sand", "rock", "basalt", "road", "paving"]
+
+
+## The terrain as one ArrayMesh.
+## CUSTOM0 = weights of grass, forest, marsh, steppe; CUSTOM1 = snow, sand, rock, basalt;
+## COLOR = (road, paving, sea-floor depth, lava glow). The weights of the ten layers add up to 1.
 func build_mesh() -> ArrayMesh:
+	var n := nx * nz
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
+	var c0 := PackedFloat32Array()
+	var c1 := PackedFloat32Array()
 	var idx := PackedInt32Array()
-	verts.resize(nx * nz)
-	norms.resize(nx * nz)
-	cols.resize(nx * nz)
+	verts.resize(n)
+	norms.resize(n)
+	cols.resize(n)
+	c0.resize(n * 4)
+	c1.resize(n * 4)
 	for j in nz:
 		var z := -HALF.y + j * STEP
 		for i in nx:
@@ -589,7 +601,11 @@ func build_mesh() -> ArrayMesh:
 			var nrm := _normal(i, j)
 			verts[k] = Vector3(x, h, z)
 			norms[k] = nrm
-			cols[k] = _colour(x, z, h, nrm.y, k)
+			var w := _weights(x, z, h, nrm.y, k)
+			for q in 4:
+				c0[k * 4 + q] = w[q]
+				c1[k * 4 + q] = w[4 + q]
+			cols[k] = Color(w[8], w[9], w[10], glow[k])
 	idx.resize((nx - 1) * (nz - 1) * 6)
 	var t := 0
 	for j in nz - 1:
@@ -610,60 +626,58 @@ func build_mesh() -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_CUSTOM0] = c0
+	arr[Mesh.ARRAY_CUSTOM1] = c1
 	arr[Mesh.ARRAY_INDEX] = idx
+	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
 	return m
 
 
-func _colour(x: float, z: float, h: float, up: float, k: int) -> Color:
+## Paint layer `i` over the others with coverage `a` (like a brush stroke: everything below fades by 1 - a).
+static func _over(w: PackedFloat32Array, i: int, a: float) -> void:
+	if a <= 0.0:
+		return
+	a = minf(a, 1.0)
+	for q in 10:
+		w[q] *= 1.0 - a
+	w[i] += a
+
+
+## Layer weights at a vertex: [grass, forest, marsh, steppe, snow, sand, rock, basalt, road, paving, sea_depth].
+## Same rules as the old flat colours: sector landscapes, beach, the black Godwell basin, rock on steep or high
+## ground (snow-capped in the snow sector), the Heart's paving and the roads.
+func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32Array:
+	var w := PackedFloat32Array([1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 	var n := _n_col.get_noise_2d(x, z) * 0.5 + 0.5
-	var grass := Color(0.31, 0.46, 0.19).lerp(Color(0.47, 0.56, 0.24), n)
-	var c := grass
-	# sector landscapes
-	var st: float = bw[2][k]
-	if st > 0.0:
-		c = c.lerp(Color(0.62, 0.56, 0.3).lerp(Color(0.7, 0.62, 0.36), n), st)
-	var fo: float = bw[3][k]
-	if fo > 0.0:
-		c = c.lerp(Color(0.2, 0.36, 0.16).lerp(Color(0.28, 0.42, 0.18), n), fo)
-	var ma: float = bw[1][k]
-	if ma > 0.0:
-		c = c.lerp(Color(0.26, 0.35, 0.22).lerp(Color(0.32, 0.28, 0.2), n), ma)
+	_over(w, 3, bw[2][k])
+	_over(w, 1, bw[3][k])
+	_over(w, 2, bw[1][k])
 	var sn: float = bw[0][k]
 	if sn > 0.0:
-		var cover := sn * clampf(0.55 + (h - 3.0) * 0.15 + (n - 0.5) * 0.4, 0.0, 1.0)
-		c = c.lerp(Color(0.93, 0.95, 0.98), cover)
-	# beach and shallows
+		_over(w, 4, sn * clampf(0.55 + (h - 3.0) * 0.15 + (n - 0.5) * 0.4, 0.0, 1.0))
 	var land := _island(x, z)
-	var sand := Color(0.8, 0.72, 0.52)
 	if h < 0.55 and land < 0.07:
-		c = sand
+		_over(w, 5, clampf((0.55 - h) * 3.0 + 0.6, 0.0, 1.0))
 		if h < -1.0:
-			c = sand.lerp(Color(0.2, 0.32, 0.36), clampf((-h - 1.0) / 4.0, 0.0, 1.0))
-	# the Godwell: black basalt, glowing near the lava
-	var co := core_mask(x, z)
-	if co > 0.0:
-		var basalt := Color(0.16, 0.13, 0.12).lerp(Color(0.24, 0.19, 0.16), n)
-		basalt = basalt.lerp(Color(0.42, 0.14, 0.05), glow[k])
-		c = c.lerp(basalt, co)
-	# mountain walls and steep ground are rock
+			w[10] = clampf((-h - 1.0) / 4.0, 0.0, 1.0)
+	_over(w, 7, core_mask(x, z))
 	var r := Vector2(x, z).length()
 	var steep := clampf((0.86 - up) * 5.0, 0.0, 1.0)
 	var high := clampf((h - 5.5) * 0.35, 0.0, 1.0) if r > HEART_R + 3.0 else 0.0
 	var mtn := maxf(steep, high)
 	if mtn > 0.0:
-		var rock := Color(0.47, 0.44, 0.41).lerp(Color(0.38, 0.36, 0.34), n)
+		_over(w, 6, mtn)
 		if sn > 0.3 and h > 7.0:
-			rock = rock.lerp(Color(0.93, 0.95, 0.98), clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn)
-		c = c.lerp(rock, mtn)
-	# the Heart's paving
+			_over(w, 4, clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn * mtn)
 	if r < HEART_R + 1.0:
-		c = c.lerp(Color(0.52, 0.49, 0.45).lerp(Color(0.44, 0.41, 0.38), n), 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
+		_over(w, 9, 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
 	var rd := road_d[k]
 	if rd < 4.0:
-		c = c.lerp(Color(0.58, 0.47, 0.32).lerp(Color(0.5, 0.41, 0.29), n), 1.0 - _ss(2.0, 3.6, rd))
-	return Color(c.r, c.g, c.b, glow[k])
+		_over(w, 8, 1.0 - _ss(2.0, 3.6, rd))
+	return w
 
 
 # ------------------------------------------------------------------------------------------------------ walking

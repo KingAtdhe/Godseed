@@ -95,6 +95,17 @@ func _build_world() -> void:
 	terrain.mesh = gen.build_mesh()
 	var tm := ShaderMaterial.new()
 	tm.shader = load("res://shaders/terrain.gdshader")
+	tm.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
+	tm.set_shader_parameter("normal_arr", load("res://art/terrain/T_GroundArray_N.png"))
+	var mnoise := NoiseTexture2D.new()  # soft large-scale light/dark patches that hide texture repeats
+	mnoise.width = 256
+	mnoise.height = 256
+	mnoise.seamless = true
+	var fn := FastNoiseLite.new()
+	fn.seed = 7
+	fn.frequency = 0.012
+	mnoise.noise = fn
+	tm.set_shader_parameter("macro_noise", mnoise)
 	terrain.material_override = tm
 	add_child(terrain)
 

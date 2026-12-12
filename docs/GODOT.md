@@ -25,7 +25,8 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/world/world_map.gd` | world map scene: input, panels (train / gather / attack / march), HUD |
 | `scripts/world/march_view.gd` | `MarchView`: a march's squad, banner and dashed route |
 | `scripts/world/world_overlay.gd` | `WorldOverlay`: site labels, camp levels, field amounts, march markers |
-| `shaders/*.gdshader` | terrain (sRGB vertex colours + lava glow), water (sea, marsh), lava |
+| `shaders/*.gdshader` | terrain (ten hand-painted ground layers blended by vertex weights, triplanar rock, lava glow), water (sea, marsh), lava |
+| `art/terrain/T_GroundArray_{BC,N}.png` | the ground layers as Texture2DArrays (10 vertical slices of 512 px; the `.import` files hold the slicing, keep them) |
 | `scripts/test/unit_showcase.gd` | test bench (controls below) |
 | `tests/probes/*.gd` | headless gameplay probes and screenshot scripts (see Verification) |
 
@@ -78,6 +79,7 @@ reference `docs/reference/world_map_ref_v1.png`.
   - ruins need champions.
 - **Scale:** the real world is a 256-tile hex map for about 1,000 players and needs the server. This prototype keeps its structure at about 1/50 of the size, with 6 shrines rather than 36.
 - **Generation:** everything is generated from fixed seeds, so the same world and the same site ids come back every run. The terrain and walk grid are saved on the device (`user://world_terrain.bin`) after the first launch. Bump `WorldGen.VERSION` whenever the terrain code changes.
+- **Ground painting (12 Dec 2026):** `WorldGen.LAYERS` = grass, forest, marsh, steppe, snow, sand, rock, basalt, road, paving. `_weights()` paints them with the same rules the old flat colours used (sectors, beach, Godwell basalt, rock on steep/high ground, snow caps, Heart paving, roads) and `build_mesh()` stores them in CUSTOM0/CUSTOM1/COLOR. Textures: ElevenLabs images made seamless (sources in docs/reference/terrain). To change a layer, replace its 512 px slice in the strip and reimport.
 
 | Phone | Does |
 |---|---|
