@@ -242,4 +242,5 @@ Tips for the generator:
 11. **Done (13 Dec 2026, branch only, not on main yet):** city screen (buildings, builders, production, research, hospital, march size, the Sanctum stage gate). See GODOT.md "City screen".
 12. **Done (13 Dec 2026, branch only):** textures for every untextured surface (12 ElevenLabs tiles). See GODOT.md "Surface textures".
 13. **Done (13 Dec 2026, branch only):** graphics quality pass: blended ground with normal maps, generated normal maps for all 12 tiles, city building textures at 1024 px (and the fresh-clone untextured-city import bug fixed), blob contact shadows, glow, grading and vignette, toned-down grass / snow / lava, dirt-and-stone empty plots, capped city labels. See GODOT.md "Graphics quality pass".
-14. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+14. **Art direction (13 Dec 2026, branch only):** the Claude Doc "GODSEED — Art direction" (https://claude.ai/artifact/7maYnRJUVXmbYTojPs3HCq) sets the look; its plan runs in 7 steps. Step 1 (one hand): city buildings colour-matched, wall / tower / gatehouse models. See GODOT.md "Art direction, step 1". Open questions in the doc: dusky or bright start city, rival colour.
+15. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

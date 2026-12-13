@@ -131,7 +131,15 @@ func _ring(r0: float, r1: float, c: Color, y: float) -> void:
 	add_child(mi)
 
 
-## Stone walls with towers and a gate to the south; taller with the Walls' level (rebuilt when it changes).
+## Stone walls with towers and a gatehouse to the south; taller with the Walls' level (rebuilt when it changes).
+## Wall sections, towers and the gatehouse are Tripo models (art/city/wall, tower, gatehouse); until a model
+## exists its place falls back to simple textured shapes.
+const WALL_GLB := "res://art/city/wall/SM_CityWall.glb"        # 10.8 m long (local Z), 3.6 m tall, origin on the floor
+const TOWER_GLB := "res://art/city/tower/SM_CityTower.glb"
+const GATE_GLB := "res://art/city/gatehouse/SM_CityGatehouse.glb"
+const TOWER_R := 2.6
+
+
 func _walls() -> void:
 	var old := get_node_or_null("Walls")
 	if old:
@@ -141,48 +149,105 @@ func _walls() -> void:
 	add_child(root)
 	var lv := Game.level("walls")
 	var h := 3.0 + 0.12 * lv
-	var stone := MapProps.tmat("T_StoneWall", 3.0)
-	var dark := MapProps.tmat("T_StoneWall", 3.0, Color(0.78, 0.76, 0.74))
 	var towers := 16
+	var gate_mid := PI / 2.0
 	for i in towers:
 		var a0 := TAU * i / towers + TAU / towers * 0.5
-		var p := Vector3(cos(a0), 0, sin(a0)) * WALL_R
-		var tw := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 2.4
-		cm.bottom_radius = 2.8
-		cm.height = h + 2.2
-		cm.radial_segments = 10
-		tw.mesh = cm
-		tw.material_override = dark
-		tw.position = p + Vector3(0, (h + 2.2) * 0.5, 0)
-		root.add_child(tw)
-		var roof := MeshInstance3D.new()
-		var rm := CylinderMesh.new()
-		rm.top_radius = 0.0
-		rm.bottom_radius = 3.1
-		rm.height = 2.6
-		rm.radial_segments = 10
-		roof.mesh = rm
-		roof.material_override = MapProps.tmat("T_RoofTiles", 2.0)
-		roof.position = p + Vector3(0, h + 2.2 + 1.3, 0)
-		root.add_child(roof)
+		_tower(root, Vector3(cos(a0), 0, sin(a0)) * WALL_R, h)
 	for i in towers:
 		var a0 := TAU * i / towers + TAU / towers * 0.5
 		var a1 := TAU * (i + 1) / towers + TAU / towers * 0.5
 		var mid := (a0 + a1) * 0.5
-		if absf(wrapf(mid - PI / 2.0, -PI, PI)) < 0.05:  # the south gate
-			continue
 		var p0 := Vector3(cos(a0), 0, sin(a0)) * WALL_R
 		var p1 := Vector3(cos(a1), 0, sin(a1)) * WALL_R
+		if absf(wrapf(mid - gate_mid, -PI, PI)) < 0.05:
+			_gatehouse(root, (p0 + p1) * 0.5, p0.distance_to(p1) - TOWER_R * 2.0, h, mid)
+			continue
+		_wall_run(root, p0, p1, h)
+
+
+## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
+func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float) -> void:
+	var d := (p1 - p0).normalized()
+	var length := p0.distance_to(p1) - TOWER_R * 2.0
+	if not ResourceLoader.exists(WALL_GLB):
 		var w := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(p0.distance_to(p1) - 4.0, h, 1.8)
+		bm.size = Vector3(1.8, h, length)
 		w.mesh = bm
-		w.material_override = stone
+		w.material_override = MapProps.tmat("T_StoneWall", 3.0)
 		w.position = (p0 + p1) * 0.5 + Vector3(0, h * 0.5, 0)
-		w.rotation.y = -mid + PI / 2.0
+		w.rotation.y = atan2(d.x, d.z)
 		root.add_child(w)
+		return
+	var ps: PackedScene = MapProps.scene(WALL_GLB)
+	var n := maxi(1, roundi(length / 10.4))
+	var seg := length / n
+	var k := h / 3.6
+	for j in n:
+		var w: Node3D = ps.instantiate()
+		w.position = p0 + d * (TOWER_R + seg * (j + 0.5))
+		w.rotation.y = atan2(d.x, d.z)
+		w.scale = Vector3(clampf(k, 1.0, 1.3), k, seg / 10.6)
+		root.add_child(w)
+
+
+func _tower(root: Node3D, p: Vector3, h: float) -> void:
+	if ResourceLoader.exists(TOWER_GLB):
+		var t: Node3D = MapProps.scene(TOWER_GLB).instantiate()
+		root.add_child(t)
+		var box := _bounds(t)
+		var k := (h + 4.5) / maxf(box.size.y, 0.1)
+		t.scale = Vector3.ONE * k
+		t.position = p - Vector3(0, box.position.y * k, 0)
+		t.rotation.y = atan2(p.x, p.z)  # door faces out of the city
+		return
+	var tw := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 2.4
+	cm.bottom_radius = 2.8
+	cm.height = h + 2.2
+	cm.radial_segments = 10
+	tw.mesh = cm
+	tw.material_override = MapProps.tmat("T_StoneWall", 3.0, Color(0.78, 0.76, 0.74))
+	tw.position = p + Vector3(0, (h + 2.2) * 0.5, 0)
+	root.add_child(tw)
+	var roof := MeshInstance3D.new()
+	var rm := CylinderMesh.new()
+	rm.top_radius = 0.0
+	rm.bottom_radius = 3.1
+	rm.height = 2.6
+	rm.radial_segments = 10
+	roof.mesh = rm
+	roof.material_override = MapProps.tmat("T_RoofTiles", 2.0)
+	roof.position = p + Vector3(0, h + 2.2 + 1.3, 0)
+	root.add_child(roof)
+
+
+## The gatehouse fills the southern gap, its gate facing out of the city.
+func _gatehouse(root: Node3D, p: Vector3, width: float, h: float, angle: float) -> void:
+	if not ResourceLoader.exists(GATE_GLB):
+		return  # the old open gap
+	var g: Node3D = MapProps.scene(GATE_GLB).instantiate()
+	root.add_child(g)
+	var box := _bounds(g)
+	var k := width / maxf(box.size.x, 0.1)
+	k = minf(k, (h + 7.0) / maxf(box.size.y, 0.1))
+	g.scale = Vector3.ONE * k
+	g.position = p - Vector3(0, box.position.y * k, 0)
+	g.rotation.y = atan2(cos(angle), sin(angle))  # local +Z (the gate's front) points away from the centre
+
+
+## Local bounds of an instanced model (before it is scaled).
+func _bounds(m: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var bb: AABB = (mi as MeshInstance3D).get_aabb()
+		bb = (m.global_transform.affine_inverse() * (mi as MeshInstance3D).global_transform) * bb
+		box = bb if first else box.merge(bb)
+		first = false
+	return box
 
 
 # ------------------------------------------------------------------------------------------------------ city

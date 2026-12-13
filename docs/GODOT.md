@@ -106,6 +106,22 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Measured** (`tests/probes/perf_probe.gd`, now also the city): texture memory world 126 MB (was 104), battle 152 MB (was 145), city 111 MB; draws battle 484 (+28 blobs), city overview 446 (the empty plots' stones are one merged mesh per plot).
 - **Checked** (sheet `docs/godot_shots/graphics_pass_sheet.jpg`, before left, after right): `tests/probes/gfx_shots.gd` (new: battles on all five biomes mid-fight, the city overview, a close-up and a zoomed view, two world map views; `QUALITY=low`, `ONLY=battle|city|world`), world probe (4 wins), divine, shell, city, ground and hollow shots.
 
+## Art direction, step 1: one hand (13 Dec 2026)
+The look is set by the Claude Doc "GODSEED — Art direction" (https://claude.ai/artifact/7maYnRJUVXmbYTojPs3HCq):
+pillars, palette per domain, light rules, asset rules, screens, motion, UI. Mockups: `tests/probes/artdir_mock.gd`
+(restyles the city at runtime, changes no game code), sheets `docs/godot_shots/city_now_vs_mockup.jpg`,
+`stage_moods.jpg`, `mockup_closeup.jpg`.
+- **Colour match** (`tools/textures/colour_match.py`): every city building's colour map is graded from its source in
+  `art/city/<b>/textures/` and written into its GLB (no `.import` files): value and saturation pulled 65% toward one
+  shared mean (0.34 / 0.40), greys warmed, saturated reds pulled toward Ember terracotta (#B5482E). Domain buildings
+  (Great Forge, Storm Harbor, Grove of Beasts, Ossuary, Hall of Law) keep their colours (half pull, no roof shift).
+  Re-run it after replacing a building model.
+- **Walls**: new Tripo models from ElevenLabs images in the art direction style (`docs/reference/city_walls`):
+  `art/city/wall/SM_CityWall.glb` (2,500 tris, 10.8 x 3.6 m), `tower/SM_CityTower.glb`,
+  `gatehouse/SM_CityGatehouse.glb`. `city_view._walls()` lays as many wall sections as fit between the 16 towers
+  (stretched to close the gap, taller with the Walls level), towers with their doors facing out, and the gatehouse in
+  the southern gap; a missing model falls back to the old textured shapes.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
