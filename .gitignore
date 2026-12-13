@@ -10,6 +10,7 @@ art/**/SM_*.blend
 art/*/*.import
 art/*/*_T_*.png
 !art/terrain/*.import
+!art/ui/title_bg.jpg.import
 
 # Extracted model textures and per-model import files (rebuilt on import)
 art/**/*.glb.import
