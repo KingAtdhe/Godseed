@@ -24,6 +24,9 @@ static func load_and_apply(tree: SceneTree) -> void:
 	if not _hooked and tree != null:
 		_hooked = true
 		tree.node_added.connect(_on_node_added)
+		# art direction: stone-and-gold skin for every control. Merged into the default theme (not set on the root
+		# window) because HUDs sit under CanvasLayers, which stop theme inheritance.
+		ThemeDB.get_default_theme().merge_with(UiKit.game_theme())
 	apply()
 
 
@@ -58,7 +61,9 @@ static func apply() -> void:
 
 
 static func _on_node_added(n: Node) -> void:
-	if n is DirectionalLight3D:
+	if n is BaseButton:
+		UiKit.press_juice(n)
+	elif n is DirectionalLight3D:
 		if not n.has_meta("shadow_wanted"):
 			n.set_meta("shadow_wanted", (n as DirectionalLight3D).shadow_enabled)
 		(n as DirectionalLight3D).shadow_enabled = bool(n.get_meta("shadow_wanted")) and quality == "high"

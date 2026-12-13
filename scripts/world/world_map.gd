@@ -1041,7 +1041,7 @@ func _build_hud() -> void:
 	var nav := VBoxContainer.new()
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -236
+	nav.offset_left = -296
 	nav.offset_right = -16
 	nav.offset_top = 80
 	nav.add_theme_constant_override("separation", 12)
@@ -1106,8 +1106,8 @@ func _build_hud() -> void:
 
 func _nav_button(parent: Control, text: String, cb: Callable) -> void:
 	var b := _button(parent, text, cb)
-	b.custom_minimum_size = Vector2(220, 64)
-	b.add_theme_font_size_override("font_size", 25)
+	b.custom_minimum_size = Vector2(280, 64)
+	b.add_theme_font_size_override("font_size", 22)  # Cinzel runs wide
 
 
 static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:

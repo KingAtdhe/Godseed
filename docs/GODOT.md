@@ -176,6 +176,18 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
   outside a few hot patches, which still glow; the troops no longer drown in orange.
 - Checked: `tests/probes/life_shots.gd` (adds a wide shot per biome), world probe 4/4.
 
+## Art direction, step 6: UI skin (13 Dec 2026)
+- `UiKit.game_theme()`: stone-and-gold skin (warm stone #2A2320, gold rim #C9A45C, heavier lower edge, soft
+  shadow, Cinzel on buttons) for Button, Panel(Container), ProgressBar, HSlider, VScrollBar and label outlines.
+  `GameSettings` merges it into `ThemeDB.get_default_theme()` at start: setting it on the root window does not
+  reach HUDs, which sit under CanvasLayers (they stop theme inheritance).
+- `UiKit.press_juice`: every button squashes to 0.94 on press and springs back (hooked through
+  `GameSettings._on_node_added`). Buttons with long or two-line text switch to the body sans
+  (`ThemeDB.fallback_font`), since Cinzel is for titles and short buttons.
+- World map nav column widened to 280 px, 22 px text (Cinzel runs wide).
+- Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
+  followed for the walls, tower, gatehouse and villager.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

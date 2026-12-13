@@ -197,3 +197,81 @@ static func _dot(d: int, c: Color) -> Texture2D:
 			var dist := Vector2(x + 0.5 - r, y + 0.5 - r).length()
 			img.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(r - dist, 0.0, 1.0)))
 	return ImageTexture.create_from_image(img)
+
+
+# ---------------------------------------------------------------------------------- art direction: the game theme
+## Stone-and-gold skin for every control that sets no style of its own (HUD buttons, panels, bars, sliders,
+## scrolls): warm dark stone #2A2320, a thin gold rim #C9A45C, a soft drop shadow, Cinzel on buttons.
+## GameSettings sets it on the root window at start, so every scene inherits it.
+const STONE := Color(0.165, 0.137, 0.125, 0.92)
+const RIM := Color(0.79, 0.64, 0.36)
+static var _theme: Theme
+
+
+static func _stone(c: Color, rim: Color, pad: int = 12, radius: int = 10, shadow: bool = true) -> StyleBoxFlat:
+	var s := style(c, pad, radius, rim)
+	s.set_border_width_all(2)
+	s.border_width_bottom = 3     # a heavier lower edge reads as a carved, raised plate
+	if shadow:
+		s.shadow_color = Color(0, 0, 0, 0.35)
+		s.shadow_size = 4
+		s.shadow_offset = Vector2(0, 2)
+	s.anti_aliasing = true
+	return s
+
+
+static func game_theme() -> Theme:
+	if _theme != null:
+		return _theme
+	var t := Theme.new()
+	t.set_stylebox("normal", "Button", _stone(STONE, Color(RIM, 0.75)))
+	t.set_stylebox("hover", "Button", _stone(Color(0.23, 0.18, 0.14, 0.95), RIM))
+	t.set_stylebox("pressed", "Button", _stone(Color(0.36, 0.25, 0.13, 0.97), Color(1.0, 0.85, 0.5), 12, 10, false))
+	t.set_stylebox("disabled", "Button", _stone(Color(0.12, 0.11, 0.1, 0.7), Color(0.36, 0.33, 0.3), 12, 10, false))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", GOLD)
+	t.set_color("font_hover_color", "Button", Color(1, 0.95, 0.8))
+	t.set_color("font_pressed_color", "Button", Color.WHITE)
+	t.set_color("font_disabled_color", "Button", Color(0.5, 0.47, 0.42))
+	t.set_color("font_outline_color", "Button", Color(0, 0, 0, 0.6))
+	t.set_constant("outline_size", "Button", 2)
+	t.set_font("font", "Button", display_font(700))
+	t.set_stylebox("panel", "PanelContainer", _stone(INK, Color(RIM, 0.65), 18, 14))
+	t.set_stylebox("panel", "Panel", _stone(INK, Color(RIM, 0.65), 18, 14))
+	var bg := _stone(Color(0.08, 0.07, 0.06, 0.85), Color(RIM, 0.5), 2, 6, false)
+	var fill := style(Color(0.85, 0.62, 0.26), 2, 6)
+	t.set_stylebox("background", "ProgressBar", bg)
+	t.set_stylebox("fill", "ProgressBar", fill)
+	t.set_color("font_color", "ProgressBar", Color.WHITE)
+	t.set_stylebox("slider", "HSlider", bg)
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
+	t.set_stylebox("scroll", "VScrollBar", style(Color(0, 0, 0, 0.25), 2, 6))
+	t.set_stylebox("grabber", "VScrollBar", style(Color(RIM, 0.7), 2, 6))
+	t.set_stylebox("grabber_highlight", "VScrollBar", style(RIM, 2, 6))
+	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.55))
+	t.set_constant("outline_size", "Label", 3)
+	_theme = t
+	return t
+
+
+## A short press animation on every button (scale 0.94 and back), hooked once for the whole tree.
+static func press_juice(b: BaseButton) -> void:
+	if b.has_meta("juice"):
+		return
+	b.set_meta("juice", true)
+	if b is Button:
+		_body_font_if_long.call_deferred(b)
+	b.button_down.connect(func():
+		b.pivot_offset = b.size * 0.5
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2(0.94, 0.94), 0.05))
+	b.button_up.connect(func():
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+## Cinzel is for titles and short buttons; a button carrying a sentence or two lines reads better in the body sans.
+static func _body_font_if_long(b: Button) -> void:
+	if is_instance_valid(b) and not b.has_theme_font_override("font") and (b.text.length() > 24 or b.text.contains("\n")):
+		b.add_theme_font_override("font", ThemeDB.fallback_font)
