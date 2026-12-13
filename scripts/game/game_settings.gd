@@ -1,0 +1,59 @@
+class_name GameSettings
+extends RefCounted
+## Player settings, kept in user://settings.cfg: music and sound volume, graphics quality and the battery saver.
+## Static, so any script can read or change them; the Game autoload loads and applies them at start.
+##   high quality: full resolution, shadows.  low: 3D drawn at 75% resolution, no shadows.
+##   battery saver: 30 frames a second instead of 60.
+
+const PATH := "user://settings.cfg"
+static var music := 0.8
+static var sound := 0.9
+static var quality := "high"
+static var battery_saver := false
+static var _hooked := false
+
+
+static func load_and_apply(tree: SceneTree) -> void:
+	var c := ConfigFile.new()
+	if c.load(PATH) == OK:
+		music = clampf(float(c.get_value("audio", "music", music)), 0.0, 1.0)
+		sound = clampf(float(c.get_value("audio", "sound", sound)), 0.0, 1.0)
+		quality = String(c.get_value("video", "quality", quality))
+		battery_saver = bool(c.get_value("video", "battery_saver", battery_saver))
+	if not _hooked and tree != null:
+		_hooked = true
+		tree.node_added.connect(_on_node_added)
+	apply()
+
+
+static func save() -> void:
+	var c := ConfigFile.new()
+	c.set_value("audio", "music", music)
+	c.set_value("audio", "sound", sound)
+	c.set_value("video", "quality", quality)
+	c.set_value("video", "battery_saver", battery_saver)
+	c.save(PATH)
+
+
+static func _db(v: float) -> float:
+	return -80.0 if v <= 0.01 else linear_to_db(v)
+
+
+static func apply() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var sfx := tree.root.get_node_or_null("Sfx")
+	if sfx != null and sfx.has_method("set_volumes"):
+		sfx.set_volumes(-8.0 + _db(music), -2.0 + _db(sound))
+	tree.root.scaling_3d_scale = 1.0 if quality == "high" else 0.75
+	Engine.max_fps = 30 if battery_saver else 60
+	for n in tree.root.find_children("*", "DirectionalLight3D", true, false):
+		_on_node_added(n)
+
+
+static func _on_node_added(n: Node) -> void:
+	if n is DirectionalLight3D:
+		if not n.has_meta("shadow_wanted"):
+			n.set_meta("shadow_wanted", (n as DirectionalLight3D).shadow_enabled)
+		(n as DirectionalLight3D).shadow_enabled = bool(n.get_meta("shadow_wanted")) and quality == "high"

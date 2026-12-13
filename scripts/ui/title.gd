@@ -1,0 +1,131 @@
+extends Control
+## Title screen (main scene): the Godwell behind the GODSEED logo; Continue (the saved realm, with time away played
+## on load), New realm (asks first when a save exists), Settings, Quit.
+
+const WORLD := "res://scenes/world/WorldMap.tscn"
+var _menu: VBoxContainer
+var _loading: Label
+var _bg: TextureRect
+var _t := 0.0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg = TextureRect.new()
+	_bg.texture = load("res://art/ui/title_bg.jpg")
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg.pivot_offset = Vector2(960, 540)
+	add_child(_bg)
+	# darken towards the bottom and the left, where the menu is
+	var shade := TextureRect.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.05))
+	g.set_color(1, Color(0.02, 0.01, 0.0, 0.82))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0.75, 0.0)
+	gt.fill_to = Vector2(0.0, 1.0)
+	shade.texture = gt
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+
+	var col := VBoxContainer.new()
+	col.anchor_top = 0.0
+	col.anchor_bottom = 1.0
+	col.offset_left = 120
+	col.offset_top = 90
+	col.offset_bottom = -60
+	col.add_theme_constant_override("separation", 14)
+	add_child(col)
+	var logo := UiKit.label(col, "GODSEED", 150, UiKit.GOLD)
+	logo.add_theme_font_override("font", UiKit.display_font(900))
+	logo.add_theme_color_override("font_outline_color", Color(0.18, 0.08, 0.02))
+	logo.add_theme_constant_override("outline_size", 18)
+	logo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	logo.add_theme_constant_override("shadow_offset_y", 8)
+	var sub := UiKit.label(col, "Plant a god. Take the Godwell.", 38, Color(1.0, 0.93, 0.8))
+	sub.add_theme_font_override("font", UiKit.display_font(500))
+	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	sub.add_theme_constant_override("outline_size", 8)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(gap)
+
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 16)
+	col.add_child(_menu)
+	if Game.has_save() and Game.save_summary() != "":
+		UiKit.button(_menu, "Continue", _continue)
+		var info := UiKit.label(_menu, Game.save_summary(), 24, Color(0.85, 0.82, 0.76))
+		info.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		info.add_theme_constant_override("outline_size", 6)
+	UiKit.button(_menu, "New realm", _ask_new)
+	UiKit.button(_menu, "Settings", func(): UiKit.settings_modal(self))
+	if OS.get_name() != "iOS":
+		UiKit.button(_menu, "Quit", func(): get_tree().quit())
+
+	_loading = UiKit.label(self, "", 34, UiKit.GOLD, true)
+	_loading.anchor_left = 1.0
+	_loading.anchor_right = 1.0
+	_loading.anchor_top = 1.0
+	_loading.anchor_bottom = 1.0
+	_loading.offset_left = -520
+	_loading.offset_top = -90
+	_loading.offset_right = -60
+	_loading.offset_bottom = -40
+	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var ver := UiKit.label(self, "Prototype build · Season 1", 20, Color(0.8, 0.78, 0.72, 0.7))
+	ver.anchor_left = 1.0
+	ver.anchor_right = 1.0
+	ver.offset_left = -420
+	ver.offset_right = -30
+	ver.offset_top = 24
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	SfxBus.music("world")
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_bg.scale = Vector2.ONE * (1.03 + 0.02 * sin(_t * 0.12))   # a slow breath of the background
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().quit()
+
+
+func _continue() -> void:
+	_go(func(): return Game.load_game(), "Waking your realm…")
+
+
+func _ask_new() -> void:
+	if not Game.has_save():
+		_go(func(): Game.new_game(); return true, "Planting the Godseed…")
+		return
+	var box := UiKit.modal(self, "Start a new realm?", 900)
+	var t := UiKit.label(box, "Your current realm (%s) will be lost." % Game.save_summary(), 28)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	UiKit.button(row, "New realm", func():
+		UiKit.close_modal(box)
+		_go(func(): Game.new_game(); return true, "Planting the Godseed…"), 300, 76)
+	UiKit.button(row, "Keep mine", func(): UiKit.close_modal(box), 300, 76)
+
+
+## Shows the loading line for a frame (so it is drawn), then runs `start` and opens the world map.
+func _go(start: Callable, text: String) -> void:
+	_menu.visible = false
+	_loading.text = text
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not start.call():
+		_menu.visible = true
+		_loading.text = "That save could not be read."
+		return
+	get_tree().change_scene_to_file(WORLD)

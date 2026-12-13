@@ -1,7 +1,7 @@
 # GODSEED — Handoff (state as of 8 Dec 2026, evening)
 
 Everything a new chat needs to continue GODSEED. Assets live on branch `claude/godseed-assets` of `KingAtdhe/Godseed`.
-Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to the phone performance pass and the test APK).
+Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to the Hollow monsters).
 
 ## 1. The game
 - **GODSEED**: 4X mobile strategy, mythic fantasy, real-time persistent shared server map (Rise of Kingdoms-style), 3D stylized.
@@ -236,5 +236,6 @@ Tips for the generator:
 5. **Done (12 Dec 2026, on main since 13 Dec):** world map art. Hand-painted terrain textures, and every site uses its Tripo model (see GODOT.md "World models"). Trees are Tripo pines and oaks. Left: SM_AllianceFortress and SM_StoneBridge wait for alliances and rivers.
 6. **Done (13 Dec 2026, on main):** all characters in game (troops T1-T5, elites, champions, gods, Saplings) with weapons and riders; minimap, Seed training in battle, Fire Burst aiming, GDD balance with tier unlocks; music and 24 sound effects; icons and portraits in the UI, skill / capture / stage-up effects; Tempest and Leviathan animated procedurally; rivers with stone bridges. See GODOT.md "Characters in game".
 7. **Done (13 Dec 2026):** phone performance pass (compressed textures, far LODs, cheaper shadows) and the Android test APK from GitHub Actions (release `test-apk`). See GODOT.md "Phone performance".
-8. **Done (13 Dec 2026, branch only, not on main yet):** the Hollow in game. Real Hollow monsters hold lairs, Passes and shrines (Husks, Stonegrubs, Rotwings, Hollow Knights, Dreamweavers, Pass Guardian, Tidelord), each with its trait, plus a Behemoth raid lair in the Heartlands with a different Behemoth each day. 8 Hollow models rigged with Tripo (mixamo, free presets). See GODOT.md "The Hollow".
-9. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+8. **Done (13 Dec 2026, on main):** the Hollow in game. Real Hollow monsters hold lairs, Passes and shrines (Husks, Stonegrubs, Rotwings, Hollow Knights, Dreamweavers, Pass Guardian, Tidelord), each with its trait, plus a Behemoth raid lair in the Heartlands with a different Behemoth each day. 8 Hollow models rigged with Tripo (mixamo, free presets). See GODOT.md "The Hollow".
+9. **Done (13 Dec 2026, branch only, not on main yet):** game shell. Title screen, saving with time away, welcome and welcome-back cards, in-game menu, settings (volume, graphics, battery saver), Android back button. See GODOT.md "Game shell".
+10. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

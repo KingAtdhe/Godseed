@@ -64,6 +64,15 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Behemoth lair**: one in the Heartlands (behind the Outer Passes). Today's Behemoth (a different one each weekday; the GDD rotates them weekly) with 10 Husks, 4 Rotwings and 3 Hollow Knights; loot x3 plus 200 Faith; it comes back after 7.5 min. On the world map the lair shows the Behemoth itself, moving through its idle.
 - **Checked** (`tests/probes/hollow_shots.gd`, `world_probe.gd`): the world probe still takes Lv 2 lair, Outer Pass Lv 6, Inner Pass Lv 10 and a shrine; a T3 army beats a Lv 10 lair with 24 of 26 left; a T4 army of 34 beats the Behemoth Ashmaw with 7 left after 151 s.
 
+## Game shell (13 Dec 2026)
+- **Title screen** (main scene `scenes/ui/Title.tscn`, `scripts/ui/title.gd`): the Godwell (an in-game render, `art/ui/title_bg.jpg`, rendered by `tests/probes/title_bg_shots.gd`) behind the GODSEED logo in Cinzel (SIL Open Font License, `art/ui/fonts`). Continue (with the save's day, stage and troops), New realm (asks before replacing a save), Settings, Quit. Android back quits here.
+- **Saving** (`Game.save_game` / `load_game`, `user://save.dat`, Godot var_to_str, written through a .tmp file): resources, army, Faith, god and champion, training, marches, sites, day. Saved every 20 s while playing, when the app goes to the background or closes, and from the menu. A battle left half-way is fought again on Continue (its march waits at the camp).
+- **Time away** (up to 8 h) is played on load in 1 s steps: training finishes, marches walk, gather and come home, lairs and fields come back, shrines pay Faith; a march that reaches a camp waits there and its battle opens on the map. The map then shows "Welcome back" with what came in. One season day = one real day (HUD "Day N").
+- **New realm**: fresh start plus a welcome card with four tips.
+- **Menu** (world map, also Android back): Resume, Settings, Save, Save and exit, and the developer buttons Battle test / Showcase.
+- **Settings** (`GameSettings`, `user://settings.cfg`, `UiKit.settings_modal`): music and sound volume, graphics High / Low (Low = 3D at 75% resolution, no shadows), battery saver (30 fps).
+- **Checked** with `tests/probes/shell_probe.gd` (new realm, save backdated 2 h with 8 Militia training and a gathering march: on Continue all 12 Militia are home and 480 timber came in).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

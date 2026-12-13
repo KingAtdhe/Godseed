@@ -89,6 +89,25 @@ var pending_battle := {}         # set while a camp battle is open
 ## Sites won in a battle that the world map celebrates when it opens again: [[site id, kind], ...].
 var pending_fx: Array = []
 var _next_id := 1
+## Season day (the GDD season is 60 days): one real day of play or time away.
+var day := 1
+var _day_t := 0.0
+const DAY_LENGTH := 86400.0
+
+# ------------------------------------------------------------------------------------------------- saving
+## The game is saved to SAVE_PATH every AUTOSAVE_EVERY s while `playing` (set by the title screen), and whenever
+## the app goes to the background or closes. Time away keeps counting when the save is loaded (up to MAX_AWAY):
+## training finishes, marches walk, lairs come back, shrines pay Faith.
+const SAVE_PATH := "user://save.dat"
+const SAVE_VERSION := 1
+const AUTOSAVE_EVERY := 20.0
+const MAX_AWAY := 8 * 3600.0
+var playing := false
+var new_realm := false            # the world map shows the welcome panel once
+var away_report := {}             # {secs, resources: gained, troops: trained, faith} after load_game()
+var _autosave_t := 0.0
+const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
+		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t"]
 
 
 func _init() -> void:
@@ -96,15 +115,53 @@ func _init() -> void:
 		TROOP_NAME[t] = UnitDefs.TROOPS[t]["name"]
 		COST[t] = UnitDefs.cost(t)
 		CARRY[t] = UnitDefs.carry(t)
+	_reset()
+
+
+## A fresh realm: the starting resources and army, nothing captured, no marches.
+func _reset() -> void:
+	resources = {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
+	army = {}
+	for t in TROOPS:
 		army[t] = 0
 	army["Militia"] = 6
 	army["Slinger"] = 4
 	army["Outrider"] = 1
 	army["Ram"] = 1
 	army["EmberSapling"] = 1
+	faith_total = 0
+	domain = "ember"
+	god_body = "Flameborn"
+	champion = "Kael"
+	champion_home = true
+	hero_home = true
+	hero_recover = 0.0
+	training = []
+	marches = []
+	sites = {}
+	_faith_t = 0.0
+	pending_battle = {}
+	pending_fx = []
+	_next_id = 1
+	day = 1
+	_day_t = 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameSettings.load_and_apply(get_tree())
 
 
 func _process(delta: float) -> void:
+	if playing:
+		_day_t += delta
+		if _day_t >= DAY_LENGTH:
+			_day_t -= DAY_LENGTH
+			day += 1
+		_autosave_t += delta
+		if _autosave_t >= AUTOSAVE_EVERY:
+			_autosave_t = 0.0
+			save_game()
 	_tick_training(delta)
 	_tick_marches(delta)
 	_tick_sites(delta)
@@ -442,3 +499,108 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 		m["phase"] = "back"
 	pending_battle = {}
 	changed.emit()
+
+
+# ------------------------------------------------------------------------------------------------- saving
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+## Short line about the save for the title screen ("Day 3 · Sprout · 41 troops").
+func save_summary() -> String:
+	var d := _read_save()
+	if d.is_empty():
+		return ""
+	var n := 0
+	for t in d.get("army", {}):
+		n += int(d["army"][t])
+	var st := 0
+	for k in UnitDefs.STAGE_FAITH.size():
+		if int(d.get("faith_total", 0)) >= UnitDefs.STAGE_FAITH[k]:
+			st = k
+	return "Day %d  \u00b7  %s  \u00b7  %d troops at home" % [int(d.get("day", 1)), UnitDefs.STAGES[st], n]
+
+
+func save_game() -> void:
+	var d := {"version": SAVE_VERSION, "time": Time.get_unix_time_from_system()}
+	for k in SAVED:
+		d[k] = get(k)
+	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	if f == null:
+		push_warning("save failed: %s" % FileAccess.get_open_error())
+		return
+	f.store_string(var_to_str(d))
+	f.close()
+	DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH)
+
+
+func _read_save() -> Dictionary:
+	if not has_save():
+		return {}
+	var v: Variant = str_to_var(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(v) != TYPE_DICTIONARY or int(v.get("version", 0)) != SAVE_VERSION:
+		return {}
+	return v
+
+
+## Loads the save and plays the time since it was written. Returns false when there is no usable save.
+func load_game() -> bool:
+	var d := _read_save()
+	if d.is_empty():
+		return false
+	_reset()
+	for k in SAVED:
+		if d.has(k):
+			set(k, d[k])
+	for t in TROOPS:  # troops added since the save was written
+		if not army.has(t):
+			army[t] = 0
+	pending_battle = {}
+	var away := clampf(Time.get_unix_time_from_system() - float(d.get("time", 0.0)), 0.0, MAX_AWAY)
+	_play_away(away)
+	playing = true
+	new_realm = false
+	return true
+
+
+func new_game() -> void:
+	_reset()
+	playing = true
+	new_realm = true
+	away_report = {}
+	save_game()
+
+
+## Advances everything by `secs` of time away, in 1 s steps (cheap: a few timers per step).
+func _play_away(secs: float) -> void:
+	away_report = {}
+	if secs < 60.0:
+		return
+	var res0 := resources.duplicate()
+	var army0 := army.duplicate()
+	var faith0 := faith_total
+	for i in int(secs):
+		_process(1.0)
+	_day_t += secs
+	day += int(_day_t / DAY_LENGTH)
+	_day_t = fmod(_day_t, DAY_LENGTH)
+	var gained := {}
+	for r in RES:
+		var g := int(resources[r]) - int(res0.get(r, 0))
+		if g > 0:
+			gained[r] = g
+	var trained := {}
+	for t in army:
+		var g := int(army[t]) - int(army0.get(t, 0))
+		if g > 0:
+			trained[t] = g
+	away_report = {"secs": secs, "resources": gained, "troops": trained, "faith": faith_total - faith0}
+
+
+func _notification(what: int) -> void:
+	if not playing:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		save_game()

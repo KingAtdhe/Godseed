@@ -132,6 +132,15 @@ func music(n: String, fade: float = 1.5) -> void:
 	create_tween().tween_property(nxt, "volume_db", music_volume_db, fade)
 
 
+## Called by GameSettings: base volumes for music and sounds (dB).
+func set_volumes(music_db: float, sfx_db: float) -> void:
+	music_volume_db = music_db
+	sfx_volume_db = sfx_db
+	for p in [_music_a, _music_b]:
+		if p != null and p.playing and p.volume_db > -59.0:
+			p.volume_db = music_db
+
+
 func set_muted(on: bool) -> void:
 	muted = on
 	_music_a.stream_paused = on

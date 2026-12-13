@@ -73,6 +73,12 @@ func _ready() -> void:
 		if m["phase"] == "battle":
 			_on_battle_ready(m)
 			break
+	if Game.new_realm:
+		Game.new_realm = false
+		_welcome()
+	elif not Game.away_report.is_empty():
+		_away_panel(Game.away_report)
+		Game.away_report = {}
 
 
 # ------------------------------------------------------------------------------------------------------ world
@@ -473,7 +479,7 @@ func _pinch_distance() -> float:
 
 func _over_ui(p: Vector2) -> bool:
 	for c in _blockers:
-		if c.is_visible_in_tree() and c.get_global_rect().has_point(p):
+		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
 			return true
 	return false
 
@@ -1006,8 +1012,7 @@ func _build_hud() -> void:
 	_nav_button(nav, "Whole map", func():
 		cam.look_at_point(Vector3(0, 0, 10))
 		cam.zoom_by(330.0 / maxf(cam.distance, 1.0)))
-	_nav_button(nav, "Battle test", func(): get_tree().change_scene_to_file(BATTLE))
-	_nav_button(nav, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+	_nav_button(nav, "Menu", _open_menu)
 
 	# left column: marches
 	_march_box = VBoxContainer.new()
@@ -1082,7 +1087,7 @@ func _refresh_hud() -> void:
 	if not Game.hero_home:
 		hero = "%s: recovering %s" % [gname, WorldOverlay._clock(Game.hero_recover)] if Game.hero_recover > 0.0 \
 				else "%s: marching" % gname
-	_army_label.text = "%s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.stage_name(), Game.army_size(), hero,
+	_army_label.text = "Day %d  %s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.day, Game.stage_name(), Game.army_size(), hero,
 			Game.marches.size(), Game.MAX_MARCHES]
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
@@ -1146,3 +1151,96 @@ func _show_toast(t: String) -> void:
 	var tw := create_tween()
 	tw.tween_interval(2.5)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+# ------------------------------------------------------------------------------------------------------ menus
+
+var _modal_parent: Control
+
+
+## A modal card over the map (UiKit.modal); its backdrop keeps taps off the map while it is open.
+func _modal(title: String, width: int = 860) -> VBoxContainer:
+	if _modal_parent == null:
+		_modal_parent = Control.new()
+		_modal_parent.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_modal_parent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_toast.get_parent().add_child(_modal_parent)
+	var box := UiKit.modal(_modal_parent, title, width)
+	_blockers.append(box.get_meta("backdrop"))
+	return box
+
+
+func _modal_text(box: VBoxContainer, t: String, size: int = 27) -> void:
+	var l := UiKit.label(box, t, size)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Android back: the menu (or close the open card / panel)
+		for c in _blockers:
+			if is_instance_valid(c) and c is ColorRect:
+				c.queue_free()
+				return
+		if _panel.visible:
+			_close_panel()
+		else:
+			_open_menu()
+
+
+func _open_menu() -> void:
+	var box := _modal("Menu", 620)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	box.add_child(col)
+	UiKit.button(col, "Resume", func(): UiKit.close_modal(box), 560)
+	UiKit.button(col, "Settings", func():
+		UiKit.close_modal(box)
+		_blockers.append(UiKit.settings_modal(_modal_parent).get_meta("backdrop")), 560)
+	UiKit.button(col, "Save", func():
+		Game.save_game()
+		UiKit.close_modal(box)
+		_show_toast("Realm saved."), 560)
+	UiKit.button(col, "Save and exit", func():
+		Game.save_game()
+		Game.playing = false
+		get_tree().change_scene_to_file("res://scenes/ui/Title.tscn"), 560)
+	var dev := HBoxContainer.new()
+	dev.alignment = BoxContainer.ALIGNMENT_CENTER
+	dev.add_theme_constant_override("separation", 14)
+	box.add_child(dev)
+	_button(dev, "Battle test", func(): get_tree().change_scene_to_file(BATTLE))
+	_button(dev, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+
+
+func _welcome() -> void:
+	var box := _modal("Your Godseed has sprouted", 1000)
+	_modal_text(box, "%s planted you on the island's edge. Grow the seed with Faith until a god walks beside your " \
+			% UnitDefs.DOMAINS[Game.domain]["god"] + "army, break the Hollow's hold on the Passes and reach the Godwell.")
+	_modal_text(box, "\u2022  Tap your city to train troops.\n\u2022  Tap a field to send gatherers, a Hollow lair to " +
+			"attack it (lairs give Faith).\n\u2022  Take an Outer Pass to open the Heartlands, then the shrines.\n" +
+			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
+	var c := CenterContainer.new()
+	box.add_child(c)
+	UiKit.button(c, "Begin", func(): UiKit.close_modal(box), 320, 80)
+
+
+func _away_panel(r: Dictionary) -> void:
+	var secs := int(r.get("secs", 0))
+	var h := secs / 3600
+	var away := ("%d h %d min" % [h, (secs % 3600) / 60]) if h > 0 else ("%d min" % (secs / 60))
+	var box := _modal("Welcome back", 900)
+	_modal_text(box, "You were away %s%s." % [away, " (time away counts up to 8 hours)" if secs >= Game.MAX_AWAY - 1 else ""])
+	var lines := PackedStringArray()
+	var res: Dictionary = r.get("resources", {})
+	if not res.is_empty():
+		lines.append("Brought home: " + _loot_text(res))
+	var tr: Dictionary = r.get("troops", {})
+	if not tr.is_empty():
+		lines.append("Troops trained or back home: " + _units_text(tr))
+	if lines.is_empty():
+		lines.append("Your realm kept watch. Nothing new.")
+	_modal_text(box, "\n".join(lines), 26)
+	var c := CenterContainer.new()
+	box.add_child(c)
+	UiKit.button(c, "Continue", func(): UiKit.close_modal(box), 320, 80)
