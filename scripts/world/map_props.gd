@@ -139,7 +139,66 @@ static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3
 	n.rotation.y = rot_y
 	n.scale = Vector3.ONE * scl
 	parent.add_child(n)
+	_add_far_lod(n, "res://art/world/%s/SM_%s_far.glb" % [dir, model_name], FAR_AT * maxf(scl, 1.0))
 	return n
+
+
+## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~20% of the triangles, no textures of
+## its own: it wears the near model's material).
+const FAR_AT := 95.0
+
+
+static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
+	if not ResourceLoader.exists(far_path):
+		return
+	var near: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if near.is_empty():
+		return
+	var nm: MeshInstance3D = near[0]
+	var mat: Material = nm.get_active_material(0)
+	var far_mesh := far_mesh_of(far_path)
+	if far_mesh == null:
+		return
+	for m in near:
+		(m as MeshInstance3D).visibility_range_end = at
+		(m as MeshInstance3D).visibility_range_end_margin = 6.0
+	var fm := MeshInstance3D.new()
+	fm.mesh = far_mesh
+	fm.material_override = mat
+	fm.visibility_range_begin = at
+	fm.visibility_range_begin_margin = 6.0
+	# the far mesh sits where the near one does inside the GLB
+	var xf := Transform3D.IDENTITY
+	var p: Node = nm
+	while p != n and p is Node3D:
+		xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	fm.transform = xf
+	n.add_child(fm)
+
+
+static var _far_meshes := {}
+
+
+## The mesh of a far-LOD GLB (loaded once).
+static func far_mesh_of(path: String) -> Mesh:
+	if _far_meshes.has(path):
+		return _far_meshes[path]
+	var m: Mesh = null
+	if ResourceLoader.exists(path):
+		var inst: Node = (load(path) as PackedScene).instantiate()
+		var mis: Array = inst.find_children("*", "MeshInstance3D", true, false)
+		if not mis.is_empty():
+			m = (mis[0] as MeshInstance3D).mesh
+		inst.free()
+	_far_meshes[path] = m
+	return m
+
+
+## Hides a model's meshes beyond `dist` metres from the camera.
+static func _far_cull(n: Node, dist: float) -> void:
+	for mi in n.find_children("*", "GeometryInstance3D", true, false):
+		(mi as GeometryInstance3D).visibility_range_end = dist
 
 
 # -------------------------------------------------------------------------------------------------- city
@@ -174,10 +233,15 @@ static func city(team: int, rng_seed: int) -> Node3D:
 			continue
 		spots.append(p)
 		var face := atan2(-p.x, -p.z)
+		var house: Node3D
 		if rng.randf() < 0.5:
-			_model(root, "cottage", "Cottage", p + Vector3(0, floor_y, 0), rng.randf_range(1.0, 1.15), face)
+			house = _model(root, "cottage", "Cottage", p + Vector3(0, floor_y, 0), rng.randf_range(1.0, 1.15), face)
 		else:
-			_model(root, "townhouse", "Townhouse", p + Vector3(0, floor_y, 0), rng.randf_range(0.95, 1.1), face)
+			house = _model(root, "townhouse", "Townhouse", p + Vector3(0, floor_y, 0), rng.randf_range(0.95, 1.1), face)
+		_far_cull(house, 190.0)  # far out the walls and roofs read as a town; the houses are not drawn
+		for fm in house.get_children():
+			if fm is MeshInstance3D and (fm as MeshInstance3D).visibility_range_begin > 0.0:
+				(fm as MeshInstance3D).visibility_range_end = 190.0
 		placed += 1
 	# team banners by the gate and at the back
 	_begin()
@@ -333,21 +397,38 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 	for key in chunks:
 		var ids: Array = chunks[key]
 		var k: int = key.y
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = true
-		mm.mesh = parts[k][0]
-		mm.instance_count = ids.size()
-		for j in ids.size():
-			var i: int = ids[j]
-			mm.set_instance_transform(j, xforms[i] * parts[k][2])
-			mm.set_instance_color(j, cols[i])
-			mm.set_instance_custom_data(j, Color(snow[i], 0, 0, 0))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = parts[k][1]
-		root.add_child(mmi)
+		# the chunk node sits at the chunk centre, so its visibility range is measured from there
+		var centre := Vector3((key.x + 0.5) * TREE_CHUNK, 0.0, (key.z + 0.5) * TREE_CHUNK)
+		var far_mesh := far_mesh_of(["res://art/world/tree_pine/SM_TreePine_far.glb",
+				"res://art/world/tree_oak/SM_TreeOak_far.glb"][k])
+		for lod in (2 if far_mesh != null else 1):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.use_custom_data = true
+			mm.mesh = parts[k][0] if lod == 0 else far_mesh
+			mm.instance_count = ids.size()
+			for j in ids.size():
+				var i: int = ids[j]
+				var t: Transform3D = xforms[i] * parts[k][2]
+				t.origin -= centre
+				mm.set_instance_transform(j, t)
+				mm.set_instance_color(j, cols[i])
+				mm.set_instance_custom_data(j, Color(snow[i], 0, 0, 0))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.position = centre
+			mmi.material_override = parts[k][1]
+			if lod == 0 and far_mesh != null:
+				mmi.visibility_range_end = 85.0
+				mmi.visibility_range_end_margin = 8.0
+			else:
+				mmi.visibility_range_begin = 85.0 if far_mesh != null else 0.0
+				mmi.visibility_range_begin_margin = 8.0
+				mmi.visibility_range_end = 250.0   # zoomed right out the trees are specks: skip them
+				mmi.visibility_range_end_margin = 20.0
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mmi)
 	return root
 
 

@@ -101,6 +101,7 @@ func _build_world() -> void:
 	sun.light_color = Color(1.0, 0.96, 0.9)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 140.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL  # one shadow pass: phones
 	add_child(sun)
 
 	var terrain := MeshInstance3D.new()
@@ -241,6 +242,11 @@ func _go_home() -> void:
 
 
 ## Stone bridges where the roads cross the rivers.
+## The world's models stay cached while the map is open; let them go when a battle or the showcase opens.
+func _exit_tree() -> void:
+	MapProps._scenes.clear()
+
+
 func _build_bridges() -> void:
 	for b in gen.bridges:
 		var p: Vector2 = b[0]

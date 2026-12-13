@@ -95,6 +95,7 @@ func _build_world() -> void:
 	sun.light_energy = 1.3
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # two passes instead of four
 	add_child(sun)
 
 	# ground: dry steppe, two-tone noise so movement reads against it
