@@ -2,7 +2,8 @@ class_name GameSettings
 extends RefCounted
 ## Player settings, kept in user://settings.cfg: music and sound volume, graphics quality and the battery saver.
 ## Static, so any script can read or change them; the Game autoload loads and applies them at start.
-##   high quality: full resolution, shadows.  low: 3D drawn at 75% resolution, no shadows.
+##   high quality: full resolution, shadows, glow, vignette, normal maps.
+##   low: 3D drawn at 75% resolution, no shadows, no glow / vignette / ground and prop normal maps (see Look).
 ##   battery saver: 30 frames a second instead of 60.
 
 const PATH := "user://settings.cfg"
@@ -50,6 +51,10 @@ static func apply() -> void:
 	Engine.max_fps = 30 if battery_saver else 60
 	for n in tree.root.find_children("*", "DirectionalLight3D", true, false):
 		_on_node_added(n)
+	for n in tree.root.find_children("*", "WorldEnvironment", true, false):
+		_on_node_added(n)
+	for n in tree.get_nodes_in_group("vignette"):
+		(n as CanvasLayer).visible = quality == "high"
 
 
 static func _on_node_added(n: Node) -> void:
@@ -57,3 +62,5 @@ static func _on_node_added(n: Node) -> void:
 		if not n.has_meta("shadow_wanted"):
 			n.set_meta("shadow_wanted", (n as DirectionalLight3D).shadow_enabled)
 		(n as DirectionalLight3D).shadow_enabled = bool(n.get_meta("shadow_wanted")) and quality == "high"
+	elif n is WorldEnvironment and (n as WorldEnvironment).environment != null:
+		Look.apply_quality((n as WorldEnvironment).environment)

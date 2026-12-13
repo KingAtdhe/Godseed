@@ -29,6 +29,8 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/fx/projectile.gd` | `Projectile`: stones, arrows, bolts, boulders (1.8 m splash), spell sparks |
 | `scripts/game/battlefield.gd` | battle sandbox: armies, touch input, selection, orders, HUD, enemy AI, win/lose |
 | `scripts/game/rts_camera.gd` | `RTSCamera`: drag-to-pan (ground stays under the finger), pinch/wheel zoom, bounds |
+| `scripts/game/look.gd` | `Look`: ground materials per biome, colour grading and glow, vignette, blob contact shadows (see Graphics quality pass) |
+| `shaders/ground.gdshader` | flat ground for battles, the city and its plots: three tiles blended by a noise mask |
 | `scripts/game/hp_overlay.gd` | `HPOverlay`: 2D health bars over every unit |
 | `scripts/game/game_state.gd` | autoload `Game`: resources, army at home, training, marches, camps/fields, battle hand-off |
 | `scripts/world/world_gen.gd` | `WorldGen`: the island (terrain mesh, regions, lava channels, roads, walk grid, sites) |
@@ -82,7 +84,7 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Checked** (`tests/probes/divine_probe.gd`): every domain at Ascendant casts its three powers; the same lair fought plain (32 s) and under Meteor Brand + Cataclysm + Warfire with Warbrand / Pyrelord / Worldsmith (27 s); Veilstep lets a march reach a Heartlands lair while every Pass is Hollow-held. World probe unchanged (4 wins).
 
 ## City screen (13 Dec 2026)
-- **Scene** `scenes/city/City.tscn` (`scripts/city/city_view.gd`), opened from the world map city card ("Enter city"): the Sanctum in the middle, military buildings on the inner ring, economy, knowledge and the domain building on the outer ring, walls with towers (taller with the Walls level), pines outside. Buildings use the Tripo city models (`art/city`, textures capped at 512 px through their committed `.import` files); empty plots show stakes and "Build X", locked ones stay quiet.
+- **Scene** `scenes/city/City.tscn` (`scripts/city/city_view.gd`), opened from the world map city card ("Enter city"): the Sanctum in the middle, military buildings on the inner ring, economy, knowledge and the domain building on the outer ring, walls with towers (taller with the Walls level), pines outside. Buildings use the Tripo city models (`art/city`; colour and normal maps at 1024 px, ORM and emission at 512, through their committed `.import` files); empty plots show stakes and "Build X", locked ones stay quiet.
 - **Buildings** (`scripts/game/buildings.gd`, the GDD's 20 shared + 5 domain buildings): levels 1-25. The Sanctum caps all others and is capped by the stage (5 levels a stage); each new stage also needs the Sanctum at the current stage's top level (Faith alone no longer opens it). Times follow the GDD Sanctum bands x0.1 (level 5 = 90 s, level 10 = 18 min, level 25 = 3.6 h), other buildings 50-80% of that. Costs grow x1.38 a level, a fifth in Ore from level 11.
 - **What works now**: Farm / Lumber Camp / Quarry / Mine / Temple produce into storage (2 h, the Temple 72 min) - tap the icon over a building or "Collect all"; Barracks / Archery Range / Stables / Siege Workshop are needed to train their class and give +4% training speed a level; War Camp sets march size (30 + 10 a level); the Hospital holds 15 wounded a level (70% of losses) and heals them for 30% of their Grain price; the Great Forge gives +5% siege damage, the Storm Harbor +10% march speed, the Grove of Beasts free, faster healing. Walls, Watchtower, Storehouse, Market, Rally Hall, Forge, Embassy, Ossuary and Hall of Law can be built and say what they will do once rivals, alliances or gear arrive.
 - **Builders**: two for the first 7 season days, then one. **Research** (Academy): Economy, Military, Divinity and a domain tree (14 techs, levels 1-5, one at a time, capped by stage and by half the Academy level).
@@ -94,7 +96,44 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - `MapProps.tmat(name, tile_m, tint, emit)` makes a world-space triplanar material, so boxes, cylinders and merged batches all take it.
 - Used for: battle grounds by biome (grass, steppe, snow, marsh, ember ash) and their rocks; the city's grass, plaza, ring roads, spokes, plot bases, empty plots, walls, towers, roofs and stakes; the Sanctum stairs on the world map, Hollow crystals (lairs, Passes, the Behemoth lair), Ember basalt spires, banner and march poles; the showcase floor.
 
+## Graphics quality pass (13 Dec 2026)
+Why the ground and props looked cheap: one tile repeating every 8-9 m (wallpaper), colour-only tiles (flat), city
+building maps capped at 512 px, no contact shadows, no grading, neon grass, clipped snow, orange empty plots.
+- **Ground** (`shaders/ground.gdshader`, sets in `Look.GROUND`): three art/textures tiles per biome blended by a
+  seamless noise mask (`art/textures/T_GroundNoise.png`, `tools/textures/make_ground_noise.py`; R/G = patch masks
+  repeating every 110 m, B/A = large light/dark and warm/cool patches). Each layer has its own repeat and turn; the
+  main layer also gets a brightness-only sample at 26 m that hides its own repeat; layer edges follow the textures'
+  light and dark (height blend). Sets: grass (+ dry grass, + trodden earth), steppe (+ grass, + rock), snow (+ packed
+  snow, + rock), marsh (+ dark grass, + wet mud), ember (ash and basalt with their lava cracks cooled to cinder, + hot
+  ash patches whose cracks glow), city (calmer lawn), plot (packed dirt, stones, gravel). 4 albedo + 3 normal + 1
+  noise samples; Low = 4 samples (`#define LOW`).
+- **Normal maps**: `tools/textures/make_normals.py` makes `art/textures/T_*_N.png` from each tile (height from
+  luminance, fine + wide pass, wrap-around Sobel, OpenGL +Y). They import as normal maps (RG compression, committed
+  `.import` files). `MapProps.tmat` takes them on High (walls, roofs, towers, plazas, rocks, crystals, poles), and so
+  does the ground shader.
+- **City building textures**: colour and normal maps 512 -> 1024 px (ORM / emission stay 512).
+- **Fresh clones**: Godot 4.3 will not extract a GLB texture whose `.import` file already exists, so a fresh clone
+  (and the APK build) had untextured city buildings. Import with `tools/import.sh` (the APK workflow does): it moves
+  those `.import` files aside for a first pass, restores them and imports again.
+- **Blob shadows**: `Look.blob` under every `Unit` (one shared quad + radial gradient, ~2.7 x the footprint radius);
+  they sink away with the body. They stay on Low, where there are no real shadows.
+- **Grading** (`Look.grade(env, "battle" | "city" | "world")`): Filmic with white 1.6 (snow and white stone keep
+  detail), contrast 1.06-1.1, saturation 0.9-0.97; glow (soft light, HDR threshold 1.0) on lava, fire, crystals and
+  hot cracks. **Vignette** (`Look.vignette`): a CanvasLayer at layer -1 (over the 3D, under every HUD).
+- **Tone**: grass and steppe tinted down, snow darker and bluer with packed patches, empty city plots are dirt and
+  stones instead of orange, city labels and output bubbles shrink as the camera comes in (`_scale_labels`: x0.24 at
+  the closest zoom), so a close look is not covered in names.
+- **Quality setting**: Low turns off glow, the vignette, the ground's normal maps and wide sample, and `tmat` normal
+  maps (GameSettings re-applies on change; the ground and tmat caches are keyed by quality).
+- **Checked**: `tests/probes/gfx_shots.gd` (city overview and close-up, battles on all five biomes wide and close,
+  world map home and Godwell; `PREFIX`, `ONLY`, `QUALITY=low`). Before/after sheets: `docs/godot_shots/gfx_*`.
+  World probe 4 wins; divine, shell, city, ground and Hollow probes unchanged (the Hollow lair still falls with 24 of 26 left).
+- **Cost** (`perf_probe.gd`, now with the city): texture memory world 104 -> 126 MB and battle 145 -> 151 MB (the
+  normal maps), city 112 MB overview and close-up (424 draws, 0.13M triangles). Ember ground still shows a dim red
+  crack web away from its hot patches; calmer than before, could go darker.
+
 ## Phone performance (13 Dec 2026)
+- **Import** a fresh clone with `tools/import.sh`, not a bare `--import` (see Graphics quality pass).
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
 - **Shadows**: world map one orthogonal pass (140 m), battle two splits (60 m).

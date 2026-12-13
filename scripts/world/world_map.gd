@@ -96,15 +96,13 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.62, 0.66, 0.72)
 	e.ambient_light_energy = 0.6
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.glow_enabled = true
-	e.glow_intensity = 0.45
-	e.glow_hdr_threshold = 1.2
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.62, 0.74, 0.86)
 	e.fog_density = 0.0005
+	Look.grade(e, "world")  # glow on lava, fires and crystals; contrast / saturation
 	env.environment = e
 	add_child(env)
+	Look.vignette(self, 0.26)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, 35, 0)

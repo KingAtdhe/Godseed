@@ -124,6 +124,8 @@ func _ready() -> void:
 	hp = max_hp
 	if display_name == "":
 		display_name = String(name)
+	if radius > 0.0:
+		Look.blob(self, radius)  # soft contact shadow (sinks away with the body)
 	if anim == null:
 		push_warning("%s: no AnimationPlayer found in the model" % name)
 		return

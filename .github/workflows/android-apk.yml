@@ -57,7 +57,7 @@ jobs:
           EOT
           sed -i 's/^          //' ~/.config/godot/editor_settings-4.3.tres
       - name: Import assets
-        run: timeout 3600 ~/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --import || true
+        run: GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 3600 tools/import.sh
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore

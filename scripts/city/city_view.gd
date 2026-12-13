@@ -55,9 +55,10 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.75, 0.78, 0.82)
 	e.ambient_light_energy = 0.75
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	Look.grade(e, "city")
 	env.environment = e
 	add_child(env)
+	Look.vignette(self, 0.28)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, 32, 0)
 	sun.light_energy = 1.25
@@ -70,7 +71,7 @@ func _build_world() -> void:
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(320, 320)
-	pm.material = MapProps.tmat("T_Grass", 9.0, Color(0.86, 0.92, 0.82))
+	pm.material = Look.ground_material("city")  # grass with dry and trodden patches (shaders/ground.gdshader)
 	g.mesh = pm
 	add_child(g)
 	_ring(0.0, 19.0, Color.WHITE, 0.04)
@@ -228,7 +229,8 @@ func _make_plot(id: String) -> void:
 	cm.radial_segments = 24
 	base.mesh = cm
 	base.position.y = 0.17
-	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else MapProps.tmat("T_Steppe", 4.0, Color(0.72, 0.62, 0.52))
+	# built: a paved base; empty: packed dirt with stones and gravel
+	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else Look.ground_material("plot")
 	root.add_child(base)
 	if lv > 0 and d["model"] != "":
 		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
@@ -265,6 +267,7 @@ func _make_plot(id: String) -> void:
 	root.add_child(bubble)
 	p["bubble"] = bubble
 	_shown_levels[id] = lv
+	_label_k = -1.0
 	_update_label(id)
 
 
@@ -337,6 +340,7 @@ func _on_changed() -> void:
 
 
 func _process(delta: float) -> void:
+	_scale_labels()
 	_refresh_t -= delta
 	if _refresh_t > 0.0:
 		return
@@ -351,6 +355,20 @@ func _process(delta: float) -> void:
 		var t := _panel_box.get_node_or_null("Timer") as Label
 		if t:
 			t.text = _timer_text(_panel_id)
+
+
+## Labels and bubbles shrink as the camera comes in, so a close look doesn't fill the screen with names.
+var _label_k := -1.0
+func _scale_labels() -> void:
+	var k := clampf(cam.distance / 130.0, 0.24, 1.0)
+	if is_equal_approx(k, _label_k):
+		return
+	_label_k = k
+	for id in plots:
+		var p: Dictionary = plots[id]
+		if p.has("label") and is_instance_valid(p["label"]):
+			(p["label"] as Label3D).pixel_size = 0.06 * k
+			(p["bubble"] as Sprite3D).pixel_size = 0.03 * k
 
 
 func _update_status() -> void:

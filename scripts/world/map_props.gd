@@ -45,10 +45,11 @@ static func mat(c: Color, rough: float = 0.85, emit: float = 0.0) -> StandardMat
 
 ## A textured material from art/textures (ElevenLabs-made tiles, see tools/textures): world-space triplanar
 ## mapping, one tile every `tile` metres, so any procedural shape (boxes, cylinders, merged batches) gets it.
+## On High it also takes the tile's normal map (T_*_N.png, tools/textures/make_normals.py).
 ## emit > 0 lights it with its own texture (crystals, ember cracks).
 static func tmat(tex_name: String, tile: float = 4.0, tint: Color = Color.WHITE, emit: float = 0.0,
 		rough: float = 0.9) -> StandardMaterial3D:
-	var key := "T|%s|%.2f|%s|%.2f" % [tex_name, tile, tint.to_html(), emit]
+	var key := "T|%s|%.2f|%s|%.2f|%s" % [tex_name, tile, tint.to_html(), emit, GameSettings.quality]
 	if _mats.has(key):
 		return _mats[key]
 	var m := StandardMaterial3D.new()
@@ -60,6 +61,11 @@ static func tmat(tex_name: String, tile: float = 4.0, tint: Color = Color.WHITE,
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3.ONE / tile
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var np := "res://art/textures/%s_N.png" % tex_name
+	if Look.high() and ResourceLoader.exists(np):
+		m.normal_enabled = true
+		m.normal_texture = load(np)
+		m.normal_scale = 0.9
 	if emit > 0.0:
 		m.emission_enabled = true
 		m.emission_texture = t

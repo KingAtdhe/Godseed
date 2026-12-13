@@ -1,6 +1,6 @@
 extends SceneTree
 ## Rendering cost per view: draw calls, objects, primitives (triangles) and video memory, for the world map
-## (whole island, home, Godwell) and the battle sandbox. Needs Vulkan (xvfb-run + lavapipe works; numbers are
+## (whole island, home, Godwell), the battle sandbox and the city. Needs Vulkan (xvfb-run + lavapipe works; numbers are
 ## the GPU workload, not phone frame times).
 var f := 0
 var w: Node
@@ -47,5 +47,11 @@ func _process(_d):
 		160: _info("battle start")
 		161: current_scene.enemy_attack_at = 0.0
 		600: _info("battle fight")
-		601: return true
+		605: change_scene_to_file("res://scenes/city/City.tscn")
+		660: _info("city overview")
+		661:
+			current_scene.cam.look_at_point(Vector3(14, 0, 10)); current_scene.cam.distance = 25.0
+			current_scene.cam._zoom_target = 25.0
+		690: _info("city close")
+		691: return true
 	return false

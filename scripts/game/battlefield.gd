@@ -82,13 +82,13 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.6, 0.65)
 	e.ambient_light_energy = 0.55
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.glow_enabled = true  # lava cracks, fire crown, fire burst
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.5, 0.56, 0.6)
 	e.fog_density = 0.006
+	Look.grade(e, "battle")  # glow (lava cracks, fire crown, fire burst), contrast / saturation
 	env.environment = e
 	add_child(env)
+	Look.vignette(self)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, 30, 0)
@@ -98,14 +98,12 @@ func _build_world() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # two passes instead of four
 	add_child(sun)
 
-	# ground: dry steppe, two-tone noise so movement reads against it
+	# ground: the biome's three tiles blended by a large noise mask (Look.GROUND, shaders/ground.gdshader)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(160, 160)
 	var biome: String = camp.get("biome", "steppe")
-	var ground_tex := {"steppe": "T_Steppe", "grass": "T_Grass", "snow": "T_Snow", "marsh": "T_Marsh", "ember": "T_Ash"}
-	var gm := MapProps.tmat(ground_tex.get(biome, "T_Steppe"), 8.0, Color(0.88, 0.9, 0.94) if biome == "snow" else Color.WHITE)
-	pm.material = gm
+	pm.material = Look.ground_material(biome if Look.GROUND.has(biome) else "steppe")
 	ground.mesh = pm
 	add_child(ground)
 
