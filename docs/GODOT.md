@@ -121,6 +121,17 @@ pillars, palette per domain, light rules, asset rules, screens, motion, UI. Mock
   `gatehouse/SM_CityGatehouse.glb`. `city_view._walls()` lays as many wall sections as fit between the 16 towers
   (stretched to close the gap, taller with the Walls level), towers with their doors facing out, and the gatehouse in
   the southern gap; a missing model falls back to the old textured shapes.
+- Tower (3,000 tris) and gatehouse (6,000 tris) models are in; all three are colour-matched like the buildings.
+
+## Art direction, step 2: city layout (13 Dec 2026)
+- No round stone pads or ring roads. The Sanctum keeps its plaza; each building stands on the grass of a fenced
+  yard (`_yard`: low fence open toward the Sanctum, crates and hay in built yards); empty lots are fenced dirt yards.
+- `_streets()` (built once): curving cobbled paths from the plaza to every yard gate and a main street from the
+  gatehouse (it steps round a yard in its way); 28 cottages and townhouses (`art/world` models, far LODs) facing
+  the centre and 34 oaks (`MapProps.forest`, tinted down) fill the free ground, clear of yards and streets; the
+  domain's Seed on its altar in front of the Sanctum with a warm light. Fixed seed: the town is the same each visit.
+- Cost (`perf_probe` city): 524 draws, 0.42M triangles (was 424 / 0.13M), textures 121 MB (was 112).
+- Close-ups: `tests/probes/city_shots.gd` (gate, street, plaza, east wall).
 
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.

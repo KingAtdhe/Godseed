@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 2326,
+ "dims_m": [
+  4.432,
+  4.399,
+  8.0
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   4.421,
+   4.387,
+   8.01
+  ],
+  "material": "MAT_CityTower",
+  "textures": [
+   "T_CityTower_BC",
+   "T_CityTower_N",
+   "T_CityTower_ORM",
+   "T_CityTower_ORM"
+  ],
+  "glb_mb": 4.18
+ }
+}

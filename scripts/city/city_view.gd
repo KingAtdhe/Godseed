@@ -68,7 +68,7 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 120.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
-	# grass, a stone plaza and two ring roads
+	# grass and the Sanctum's stone plaza; streets, houses and trees come with the plots (_streets)
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(320, 320)
@@ -76,18 +76,6 @@ func _build_world() -> void:
 	g.mesh = pm
 	add_child(g)
 	_ring(0.0, 19.0, Color.WHITE, 0.04)
-	_ring(INNER_R - 9.5, INNER_R - 6.5, Color(0.9, 0.82, 0.7), 0.03)
-	_ring(OUTER_R - 10.0, OUTER_R - 7.0, Color(0.9, 0.82, 0.7), 0.03)
-	for i in 4:  # spokes
-		var a := TAU * i / 4.0 + PI / 4.0
-		var sp := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(3.0, 0.05, WALL_R - 19.0)
-		sp.mesh = bm
-		sp.material_override = MapProps.tmat("T_Cobblestone", 3.0, Color(0.9, 0.82, 0.7))
-		sp.position = Vector3(cos(a), 0, sin(a)) * (19.0 + (WALL_R - 19.0) * 0.5) + Vector3(0, 0.025, 0)
-		sp.rotation.y = -a + PI / 2.0
-		add_child(sp)
 	_walls()
 	# trees beyond the walls
 	var rng := RandomNumberGenerator.new()
@@ -161,22 +149,22 @@ func _walls() -> void:
 		var p0 := Vector3(cos(a0), 0, sin(a0)) * WALL_R
 		var p1 := Vector3(cos(a1), 0, sin(a1)) * WALL_R
 		if absf(wrapf(mid - gate_mid, -PI, PI)) < 0.05:
-			_gatehouse(root, (p0 + p1) * 0.5, p0.distance_to(p1) - TOWER_R * 2.0, h, mid)
+			_gatehouse(root, p0, p1, h, mid)
 			continue
 		_wall_run(root, p0, p1, h)
 
 
 ## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
-func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float) -> void:
+func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float, pad0: float = TOWER_R, pad1: float = TOWER_R) -> void:
 	var d := (p1 - p0).normalized()
-	var length := p0.distance_to(p1) - TOWER_R * 2.0
+	var length := p0.distance_to(p1) - pad0 - pad1
 	if not ResourceLoader.exists(WALL_GLB):
 		var w := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(1.8, h, length)
 		w.mesh = bm
 		w.material_override = MapProps.tmat("T_StoneWall", 3.0)
-		w.position = (p0 + p1) * 0.5 + Vector3(0, h * 0.5, 0)
+		w.position = p0 + d * (pad0 + length * 0.5) + Vector3(0, h * 0.5, 0)
 		w.rotation.y = atan2(d.x, d.z)
 		root.add_child(w)
 		return
@@ -186,7 +174,7 @@ func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float) -> void:
 	var k := h / 3.6
 	for j in n:
 		var w: Node3D = ps.instantiate()
-		w.position = p0 + d * (TOWER_R + seg * (j + 0.5))
+		w.position = p0 + d * (pad0 + seg * (j + 0.5))
 		w.rotation.y = atan2(d.x, d.z)
 		w.scale = Vector3(clampf(k, 1.0, 1.3), k, seg / 10.6)
 		root.add_child(w)
@@ -224,18 +212,24 @@ func _tower(root: Node3D, p: Vector3, h: float) -> void:
 	root.add_child(roof)
 
 
-## The gatehouse fills the southern gap, its gate facing out of the city.
-func _gatehouse(root: Node3D, p: Vector3, width: float, h: float, angle: float) -> void:
+## The gatehouse stands in the southern gap, its gate (the model's +X face) facing out of the city; short wall
+## sections close the space between it and the towers.
+func _gatehouse(root: Node3D, p0: Vector3, p1: Vector3, h: float, angle: float) -> void:
+	var p := (p0 + p1) * 0.5
 	if not ResourceLoader.exists(GATE_GLB):
 		return  # the old open gap
 	var g: Node3D = MapProps.scene(GATE_GLB).instantiate()
 	root.add_child(g)
 	var box := _bounds(g)
-	var k := width / maxf(box.size.x, 0.1)
-	k = minf(k, (h + 7.0) / maxf(box.size.y, 0.1))
+	var k := minf((p0.distance_to(p1) - TOWER_R * 2.0) / maxf(box.size.z, 0.1), (h + 8.0) / maxf(box.size.y, 0.1))
 	g.scale = Vector3.ONE * k
 	g.position = p - Vector3(0, box.position.y * k, 0)
-	g.rotation.y = atan2(cos(angle), sin(angle))  # local +Z (the gate's front) points away from the centre
+	g.rotation.y = -angle  # local +X -> (cos angle, 0, sin angle), away from the centre
+	var half := box.size.z * k * 0.5
+	var side := p0.distance_to(p) - half - TOWER_R
+	if side > 1.5:
+		_wall_run(root, p0, p, h, TOWER_R, half)
+		_wall_run(root, p, p1, h, half, TOWER_R)
 
 
 ## Local bounds of an instanced model (before it is scaled).
@@ -270,6 +264,7 @@ func _build_city() -> void:
 		plots[id] = {"pos": Vector2(cos(a), sin(a)) * OUTER_R}
 	for id in plots:
 		_make_plot(id)
+	_streets()
 
 
 func _make_plot(id: String) -> void:
@@ -286,17 +281,22 @@ func _make_plot(id: String) -> void:
 	p["node"] = root
 	var lv := Game.level(id)
 	var d: Dictionary = Buildings.DEFS[id]
-	var base := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
 	var foot := 20.0 if id == "sanctum" else 12.0
-	cm.top_radius = foot * 0.62
-	cm.bottom_radius = foot * 0.66
-	cm.height = 0.35
-	cm.radial_segments = 24
-	base.mesh = cm
-	base.position.y = 0.17
-	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else GroundMat.make("plot")
-	root.add_child(base)
+	# art direction: no round stone pads. The Sanctum keeps its plaza (_ring); a building stands on the grass of its
+	# fenced yard; an empty lot is a fenced dirt yard.
+	if id != "sanctum" and lv <= 0:
+		var base := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = foot * 0.6
+		cm.bottom_radius = foot * 0.62
+		cm.height = 0.12
+		cm.radial_segments = 24
+		base.mesh = cm
+		base.position.y = 0.05
+		base.material_override = GroundMat.make("plot")
+		root.add_child(base)
+	if id != "sanctum":
+		_yard(root, id, foot * YARD_K, lv > 0)
 	if lv > 0 and d["model"] != "":
 		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
 		root.add_child(m)
@@ -353,6 +353,164 @@ func _make_plot(id: String) -> void:
 	_shown_levels[id] = lv
 	_label_dist = -1.0
 	_update_label(id)
+
+
+const YARD_K := 0.66            # yard (fence) radius = footprint x this
+const HOUSES := 28
+const TREES := 34
+var _path_pts: Array[Vector2] = []   # sampled street centre lines (houses and trees keep clear)
+
+
+## A low wooden fence round a yard, open toward the Sanctum (the plot root's -Z), with a few crates or hay bales
+## inside a built yard. The plot root's +Z faces the Sanctum (models face +Z). One merged mesh per material.
+func _yard(root: Node3D, id: String, r: float, built: bool) -> void:
+	var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.85, 0.74, 0.62))
+	var hay := MapProps.tmat("T_Steppe", 1.0, Color(1.0, 0.9, 0.62))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id + "yard")
+	var posts := 22
+	var gate := Vector3(0, 0, 1)
+	MapProps._begin()
+	for k in posts:
+		var d0 := Vector3(sin(TAU * k / posts), 0, cos(TAU * k / posts))
+		var d1 := Vector3(sin(TAU * (k + 1) / posts), 0, cos(TAU * (k + 1) / posts))
+		if d0.dot(gate) > 0.9:
+			continue
+		var p0 := d0 * r
+		MapProps._box(root, Vector3(0.18, 0.95, 0.18), wood, p0 + Vector3(0, 0.47, 0))
+		if d1.dot(gate) > 0.9:
+			continue
+		var p1 := d1 * r
+		MapProps._box(root, Vector3(0.08, 0.1, p0.distance_to(p1)), wood, (p0 + p1) * 0.5 + Vector3(0, 0.66, 0),
+				atan2(p1.x - p0.x, p1.z - p0.z))
+		MapProps._box(root, Vector3(0.08, 0.1, p0.distance_to(p1)), wood, (p0 + p1) * 0.5 + Vector3(0, 0.32, 0),
+				atan2(p1.x - p0.x, p1.z - p0.z))
+	if built:
+		for k in 3:
+			var a := rng.randf_range(0.6, TAU - 0.6)   # away from the gate side
+			var at := Vector3(sin(a), 0, cos(a)) * (r - 1.1)
+			if rng.randf() < 0.55:
+				MapProps._box(root, Vector3(0.8, 0.8, 0.8), wood, at + Vector3(0, 0.4, 0), rng.randf() * TAU)
+				MapProps._box(root, Vector3(0.55, 0.55, 0.55), wood, at + Vector3(0.45, 1.07, 0.15), rng.randf() * TAU)
+			else:
+				MapProps._cyl(root, 0.55, 0.55, 0.85, hay, at + Vector3(0, 0.42, 0), 10, Vector2(PI / 2, 0), rng.randf() * TAU)
+	MapProps._finish(root)
+
+
+## Streets and life between the yards: curving stone paths from the plaza to every yard's gate and from the
+## gatehouse, cottages and townhouses and oaks in the free ground, and the domain's Seed in front of the Sanctum
+## with its light. Built once (the plots never move). Fixed seed, so the town looks the same every visit.
+func _streets() -> void:
+	var root := Node3D.new()
+	root.name = "Streets"
+	add_child(root)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_path_pts.clear()
+	var yards: Array = []
+	for id in plots:
+		var pos: Vector2 = plots[id]["pos"]
+		if id == "sanctum":
+			continue
+		var r := 12.0 * YARD_K
+		yards.append([pos, r])
+		var gate := pos - pos.normalized() * r
+		_path(st, pos.normalized() * 18.5, gate, rng.randf_range(-0.3, 0.3), 1.15)
+	# the main street from the gatehouse, stepping round any yard that sits in its way
+	var from := Vector2(0, WALL_R - 2.0)
+	var to := Vector2(0, 18.5)
+	var via := Vector2.INF
+	for y in yards:
+		var yp: Vector2 = y[0]
+		if Geometry2D.get_closest_point_to_segment(yp, from, to).distance_to(yp) < float(y[1]) + 2.0:
+			via = yp + Vector2(-1.0 if yp.x >= 0.0 else 1.0, 0.0) * (float(y[1]) + 3.5)
+	if via == Vector2.INF:
+		_path(st, from, to, 0.0, 1.6)
+	else:
+		_path(st, from, via, 0.12, 1.6)
+		_path(st, via, to, -0.12, 1.6)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = MapProps.tmat("T_Cobblestone", 2.5, Color(0.95, 0.86, 0.72))
+	root.add_child(mi)
+	# houses first (they claim the best spots), then trees
+	var placed: Array[Vector2] = []
+	var tree_x: Array[Transform3D] = []
+	var tries := 0
+	while placed.size() < HOUSES + TREES and tries < 6000:
+		tries += 1
+		var a := rng.randf() * TAU
+		var q := Vector2(cos(a), sin(a)) * rng.randf_range(23.0, WALL_R - 6.0)
+		var house := placed.size() < HOUSES
+		if not _free(q, yards, placed, 3.4 if house else 2.6, 4.4 if house else 3.0):
+			continue
+		placed.append(q)
+		if house:
+			var kind := "Cottage" if rng.randf() < 0.6 else "Townhouse"
+			MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), rng.randf_range(2.3, 2.7),
+					atan2(-q.x, -q.y) + rng.randf_range(-0.25, 0.25))
+		else:
+			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 3.0))
+			tree_x.append(Transform3D(b, Vector3(q.x, 0, q.y)))
+	var cols := PackedColorArray()
+	var kinds := PackedByteArray()
+	var snow := PackedFloat32Array()
+	for t in tree_x:
+		cols.append(Color(0.46, 0.52, 0.4).lerp(Color(0.55, 0.5, 0.38), rng.randf() * 0.4))
+		kinds.append(1)
+		snow.append(0.0)
+	root.add_child(MapProps.forest(tree_x, cols, kinds, snow))
+	# the domain's Seed on its altar in front of the Sanctum, and its warm light over the plaza
+	var seed := MapProps._seed(root, 3.2, Vector3(0, 0.3, 13.0), Game.domain)
+	seed.rotation.y = PI
+	var glow := OmniLight3D.new()
+	glow.name = "SeedLight"
+	glow.light_color = Color(1.0, 0.62, 0.28)
+	glow.light_energy = 2.2
+	glow.omni_range = 30.0
+	glow.omni_attenuation = 1.3
+	glow.position = Vector3(0, 9.0, 12.0)
+	root.add_child(glow)
+
+
+## Is q clear of yards, streets and other houses or trees?
+func _free(q: Vector2, yards: Array, placed: Array[Vector2], street_gap: float, spacing: float) -> bool:
+	if absf(q.x) < 6.0 and q.y > WALL_R - 16.0:
+		return false  # keep the space inside the gatehouse open
+	for y in yards:
+		if q.distance_to(y[0]) < float(y[1]) + 2.6:
+			return false
+	for pp in _path_pts:
+		if q.distance_to(pp) < street_gap:
+			return false
+	for o in placed:
+		if q.distance_to(o) < spacing:
+			return false
+	return true
+
+
+## A gently curving street (quadratic curve with a sideways bend), width w each side, a little wavy at the edges.
+func _path(st: SurfaceTool, a: Vector2, b: Vector2, bend: float, w: float) -> void:
+	var side := Vector2(-(b - a).y, (b - a).x).normalized()
+	var ctrl := (a + b) * 0.5 + side * bend * a.distance_to(b)
+	var seg := 20
+	var pts: Array[Vector2] = []
+	for i in seg + 1:
+		var t := float(i) / seg
+		pts.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
+	_path_pts.append_array(pts)
+	for i in seg:
+		var p0: Vector2 = pts[i]
+		var p1: Vector2 = pts[i + 1]
+		var sd := Vector2(-(p1 - p0).y, (p1 - p0).x).normalized()
+		var w0 := w + 0.15 * sin(i * 1.7)
+		var w1 := w + 0.15 * sin((i + 1) * 1.7)
+		var q: Array[Vector2] = [p0 - sd * w0, p0 + sd * w0, p1 + sd * w1, p1 - sd * w1]
+		for k in [0, 2, 1, 0, 3, 2]:  # Godot fronts are clockwise seen from above
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(q[k].x, 0.035, q[k].y))
 
 
 ## Scales and lifts an imported model so its footprint is `size` m wide and it stands on the ground.

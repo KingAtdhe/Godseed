@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 5092,
+ "dims_m": [
+  6.992,
+  11.564,
+  10.0
+ ],
+ "method": "decimate",
+ "low_tris": 5998,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5998,
+  "dims": [
+   6.959,
+   11.539,
+   10.006
+  ],
+  "material": "MAT_CityGatehouse",
+  "textures": [
+   "T_CityGatehouse_BC",
+   "T_CityGatehouse_N",
+   "T_CityGatehouse_ORM",
+   "T_CityGatehouse_ORM"
+  ],
+  "glb_mb": 4.38
+ }
+}
