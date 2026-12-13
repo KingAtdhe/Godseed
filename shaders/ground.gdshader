@@ -32,6 +32,7 @@ uniform float saturation = 1.0;
 uniform float normal_strength = 0.9;
 uniform float rough = 0.92;
 uniform float emit_a = 0.0;       // ember ash: its orange cracks glow
+uniform float crack_cool = 0.0;   // ember: cools the cracks to cinder outside a few hot patches (troops must read)
 uniform vec3 emit_color : source_color = vec3(1.0, 0.32, 0.06);
 uniform bool high_quality = true;
 
@@ -71,6 +72,12 @@ void fragment() {
 		na = mix(n1, n2, rot_w);
 	}
 	vec3 emit_src = a;
+	float hot_zone = 1.0;
+	if (crack_cool > 0.0) {
+		hot_zone = smoothstep(0.58, 0.78, m2.g);
+		float cr = smoothstep(0.1, 0.4, a.r - a.b);
+		a = mix(a, vec3(0.11, 0.09, 0.085), cr * crack_cool * (1.0 - hot_zone));
+	}
 	a *= tint_a;
 
 	vec2 ub = p / tile_b;
@@ -103,6 +110,6 @@ void fragment() {
 	}
 	if (emit_a > 0.0) {
 		float crack = smoothstep(0.18, 0.45, emit_src.r - emit_src.b);
-		EMISSION = emit_color * crack * emit_a;
+		EMISSION = emit_color * crack * emit_a * mix(1.0, hot_zone * 1.6, crack_cool);
 	}
 }

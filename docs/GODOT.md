@@ -165,6 +165,17 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
   forth with pauses, the hips drift taken out of the walk. 12 on High, 6 on Low.
 - Checked: `tests/probes/life_shots.gd` (snow / ember / marsh battles, world near home), `city_shots.gd`.
 
+## Art direction, step 5: battle readability (13 Dec 2026)
+- Team rings: fixed colours (you blue #3A8DFF, every enemy red), wider (0.86-1.1 x radius) and 85% opaque.
+- Hit flash: `Unit._flash()` lays an additive warm-white overlay on the struck model for 0.18 s (attached only
+  while it fades). Hit sparks are bigger (30, 0.1 m) and scale with the effect's size.
+- Field edges: `battlefield._edges(biome)` rings the field with trees (`MapProps.forest`): snow-capped pines on
+  snow, mixed woods on grass and marsh, a few dry oaks on steppe, dark basalt spires on ember
+  (`MapProps.spires(xforms, tint, emit)`). The fighting area (44 x 60 m) stays clear.
+- Ember ground: `crack_cool` in `shaders/ground.gdshader` (GroundMat "cool") turns the crack web to dark cinder
+  outside a few hot patches, which still glow; the troops no longer drown in orange.
+- Checked: `tests/probes/life_shots.gd` (adds a wide shot per biome), world probe 4/4.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

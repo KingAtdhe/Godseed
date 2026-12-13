@@ -23,7 +23,7 @@ const LOOKS := {
 			"macro": Color(0.9, 1.0, 0.85)},
 	"ember": {"a": "T_Ash", "ta": Color(0.85, 0.8, 0.78), "b": "T_Basalt", "tb": Color(0.62, 0.6, 0.6),
 			"c": "T_Rock", "tc": Color(0.36, 0.33, 0.32), "amount_b": 0.25, "amount_c": 0.22, "sat": 0.95,
-			"macro": Color(1.0, 0.82, 0.7), "emit": 0.55},
+			"macro": Color(1.0, 0.82, 0.7), "emit": 0.55, "cool": 0.85},
 	"city": {"a": "T_Grass", "ta": Color(0.72, 0.8, 0.62), "b": "T_Steppe", "tb": Color(0.76, 0.8, 0.58),
 			"c": "T_Marsh", "tc": Color(0.88, 0.76, 0.6), "amount_b": 0.26, "amount_c": 0.12, "sat": 0.74,
 			"macro": Color(1.0, 0.94, 0.78)},
@@ -67,6 +67,7 @@ static func make(look: String) -> ShaderMaterial:
 	m.set_shader_parameter("tile_b", d.get("tile_b", 16.0))
 	m.set_shader_parameter("tile_c", d.get("tile_c", 12.0))
 	m.set_shader_parameter("emit_a", d.get("emit", 0.0))
+	m.set_shader_parameter("crack_cool", d.get("cool", 0.0))
 	m.set_shader_parameter("mask_scale", d.get("mask", 55.0))
 	m.set_shader_parameter("normal_strength", d.get("normal", 0.9))
 	m.set_shader_parameter("high_quality", hq)

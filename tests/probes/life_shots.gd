@@ -26,7 +26,11 @@ func _process(_d):
 	if sc == null:
 		return false
 	if step < biomes.size() and sc.name == "Battlefield":
-		if f - t0 == 18:
+		if f - t0 == 14:
+			sc.cam.distance = 46.0; sc.cam._zoom_target = 46.0; sc.cam.look_at_point(Vector3(0, 0, 2))
+		elif f - t0 == 17:
+			root.get_texture().get_image().save_png(out + "/life_battle_%s_wide.png" % biomes[step])
+		elif f - t0 == 18:
 			sc.cam.distance = 16.0; sc.cam._zoom_target = 16.0; sc.cam.look_at_point(Vector3(0, 0, 3))
 		elif f - t0 == 26:
 			root.get_texture().get_image().save_png(out + "/life_battle_%s.png" % biomes[step]); print("shot ", biomes[step])

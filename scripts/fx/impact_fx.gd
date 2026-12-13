@@ -40,7 +40,7 @@ func _ready() -> void:
 
 	match kind:
 		"hit":
-			amount = 22
+			amount = 30
 			lifetime = 0.45
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.08
@@ -52,7 +52,7 @@ func _ready() -> void:
 			pm.scale_min = 0.5
 			pm.scale_max = 1.0
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			quad.size = Vector2(0.06, 0.06)
+			quad.size = Vector2(0.1, 0.1) * size
 			ramp.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
 			ramp.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
 			light_col = Color(1.0, 0.6, 0.25)

@@ -468,14 +468,14 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 
 
 ## Black basalt spires with glowing tips for the Ember lands.
-static func spires(xforms: Array[Transform3D]) -> Node3D:
+static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: float = 0.35) -> Node3D:
 	var root := Node3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.0
 	c.bottom_radius = 1.0
 	c.height = 4.0
-	c.radial_segments = 6
-	c.rings = 1
+	c.radial_segments = 7
+	c.rings = 2
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = c
@@ -486,7 +486,7 @@ static func spires(xforms: Array[Transform3D]) -> Node3D:
 		mm.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = tmat("T_Basalt", 3.0, Color.WHITE, 0.35)
+	mmi.material_override = tmat("T_Basalt", 3.0, tint, emit)
 	root.add_child(mmi)
 	return root
 

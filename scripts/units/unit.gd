@@ -258,8 +258,8 @@ func setup_battle(t: int) -> void:
 	add_to_group("units")
 	_ring = MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = radius * 0.92
-	tm.outer_radius = radius * 1.08
+	tm.inner_radius = radius * 0.86
+	tm.outer_radius = radius * 1.1
 	tm.rings = 24
 	tm.ring_segments = 4
 	_ring_mat = StandardMaterial3D.new()
@@ -275,7 +275,8 @@ func setup_battle(t: int) -> void:
 
 
 func team_color() -> Color:
-	return Color(0.3, 0.75, 1.0) if team == 0 else Color(1.0, 0.25, 0.2)
+	# art direction: fixed team markers, you blue (#3A8DFF) and every enemy red
+	return Color(0.23, 0.55, 1.0) if team == 0 else Color(1.0, 0.22, 0.16)
 
 
 func _update_ring() -> void:
@@ -286,7 +287,7 @@ func _update_ring() -> void:
 		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0)
 		_ring.scale = Vector3(1.12, 0.05, 1.12)
 	else:
-		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.55)
+		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.85)
 		_ring.scale = Vector3(1, 0.05, 1)
 	_ring.visible = alive
 
@@ -332,6 +333,7 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 		amount *= 0.85
 	hp = maxf(0.0, hp - amount)
 	damaged.emit(self, amount)
+	_flash()
 	if hp <= 0.0:
 		die()
 		return
@@ -343,6 +345,32 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 	if ai_enabled and order == Order.NONE and attacker != null and is_instance_valid(attacker) and attacker.alive \
 			and can_attack() and not siege_only:
 		order_attack(attacker)
+
+
+## A short warm-white flash over the whole model when struck, so hits read at a glance on a phone. The overlay
+## is only attached while it fades (no cost otherwise).
+var _flash_mat: StandardMaterial3D
+var _flash_tw: Tween
+func _flash() -> void:
+	if model == null or is_structure:
+		return
+	if _flash_mat == null:
+		_flash_mat = StandardMaterial3D.new()
+		_flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	for mi in meshes:
+		(mi as MeshInstance3D).material_overlay = _flash_mat
+	_flash_mat.albedo_color = Color(1.0, 0.9, 0.75, 0.55)
+	if _flash_tw:
+		_flash_tw.kill()
+	_flash_tw = create_tween()
+	_flash_tw.tween_property(_flash_mat, "albedo_color:a", 0.0, 0.18)
+	_flash_tw.tween_callback(func():
+		for mi in meshes:
+			if is_instance_valid(mi):
+				(mi as MeshInstance3D).material_overlay = null)
 
 
 func die() -> void:
