@@ -63,6 +63,7 @@ func _physics_process(_d: float) -> bool:
 			lair = _nearest("lair", 3)
 			var node := _nearest("node")
 			game.faith_total = 50000
+			game.buildings["sanctum"] = 25
 			for dm in UnitDefs.DOMAIN_ORDER:
 				game.set_domain(dm)
 				for st in [1, 3, 4]:

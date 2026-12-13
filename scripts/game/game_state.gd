@@ -97,6 +97,17 @@ var effects: Array = []           # [{id, until, site, pos, r}] active power eff
 var last_battle := {}             # {lost: {type: n}, at: clock} for Grave Call
 var veil_marches := 0             # marches Veilstep still lets through closed Passes
 
+## The city (see Buildings): levels, the build queue (one builder, a second for the first 7 days), research,
+## output waiting in production buildings, wounded troops in the Hospital.
+var buildings := {}
+var build_queue: Array = []       # [{id, to, left, total}]
+var research := {}
+var research_job := {}            # {id, to, left, total}
+var stored := {}                  # building id -> output waiting to be collected
+var wounded := {}
+var _heal_t := 0.0
+signal built(id: String)
+
 ## Season day (the GDD season is 60 days): one real day of play or time away.
 var day := 1
 var _day_t := 0.0
@@ -116,7 +127,8 @@ var away_report := {}             # {secs, resources: gained, troops: trained, f
 var _autosave_t := 0.0
 const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
 		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects",
-		"power_ready", "effects", "last_battle", "veil_marches"]
+		"power_ready", "effects", "last_battle", "veil_marches", "buildings", "build_queue", "research", "research_job",
+		"stored", "wounded", "_heal_t"]
 
 
 func _init() -> void:
@@ -160,6 +172,13 @@ func _reset() -> void:
 	effects = []
 	last_battle = {}
 	veil_marches = 0
+	buildings = Buildings.START.duplicate()
+	build_queue = []
+	research = {}
+	research_job = {}
+	stored = {}
+	wounded = {}
+	_heal_t = 0.0
 
 
 func _ready() -> void:
@@ -184,6 +203,7 @@ func _process(delta: float) -> void:
 			_autosave_t = 0.0
 			save_game()
 	_tick_training(delta)
+	_tick_city(delta)
 	_tick_marches(delta)
 	_tick_sites(delta)
 	_tick_faith(delta)
@@ -229,7 +249,10 @@ func add(loot: Dictionary) -> void:
 
 ## Godseed stage 0..4 (Seed, Sapling, Awakened, Exalted, Ascendant) from the lifetime Faith.
 func stage() -> int:
-	return UnitDefs.stage_of(faith_total)
+	var s := UnitDefs.stage_of(faith_total)
+	while s > 0 and level("sanctum") < 5 * s:  # each stage needs the Sanctum at the previous stage's top level
+		s -= 1
+	return s
 
 
 func stage_name() -> String:
@@ -243,7 +266,7 @@ func unlocked(t: String) -> bool:
 		return d["elite"] == domain and stage() >= 4
 	if d.get("special", false):
 		return domain == "ember"
-	return int(d["tier"]) <= stage() + 1
+	return int(d["tier"]) <= stage() + 1 and level(Buildings.CLASS_BUILDING[d["cls"]]) > 0
 
 
 func set_domain(dm: String) -> void:
@@ -282,7 +305,7 @@ func train(type: String, n: int = 1) -> int:
 func _tick_training(delta: float) -> void:
 	if training.is_empty():
 		return
-	training[0]["left"] -= delta * bonus("train_speed")
+	training[0]["left"] -= delta * bonus("train_speed") * class_speed(training[0]["type"])
 	if training[0]["left"] <= 0.0:
 		var t: String = training.pop_front()["type"]
 		army[t] += 1
@@ -523,6 +546,13 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
 		last_battle = {"lost": lost, "at": clock}
+		# most losses are wounded while the Hospital has room; they heal back into the army
+		var room := hospital_room()
+		for t in lost:
+			var w := mini(room, int(round(lost[t] * 0.7)))
+			if w > 0:
+				wounded[t] = int(wounded.get(t, 0)) + w
+				room -= w
 		# Gravekeeper (and Deathless under Eclipse): part of the fallen walk home with the march
 		var back := (0.05 if has_aspect("gravekeeper") else 0.0) + \
 				(0.2 if has_aspect("deathless") and has_effect("eclipse") else 0.0)
@@ -645,7 +675,14 @@ func _play_away(secs: float) -> void:
 		var g := int(army[t]) - int(army0.get(t, 0))
 		if g > 0:
 			trained[t] = g
-	away_report = {"secs": secs, "resources": gained, "troops": trained, "faith": faith_total - faith0}
+	var waiting := {}
+	for id in stored:
+		var n := ready_output(id)
+		if n > 0:
+			var r: String = Buildings.DEFS[id]["out"]
+			waiting[r] = int(waiting.get(r, 0)) + n
+	away_report = {"secs": secs, "resources": gained, "troops": trained, "faith": faith_total - faith0,
+			"waiting": waiting}
 
 
 func _notification(what: int) -> void:
@@ -697,24 +734,29 @@ func effect_left(id: String) -> float:
 func bonus(key: String) -> float:
 	match key:
 		"attack":
-			return (1.08 if has_aspect("warbrand") else 1.0) * (1.1 if has_effect("warfire") else 1.0) * \
+			return (1.0 + tech("drill") + tech("emberforged")) * (1.08 if has_aspect("warbrand") else 1.0) * (1.1 if has_effect("warfire") else 1.0) * \
 					(1.05 if has_aspect("radiant") else 1.0) * \
 					(1.05 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
 		"defence":
-			return (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
+			return (1.0 - tech("plate") - tech("shroud")) * (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
 		"regen":
 			return (0.01 * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
 					(0.005 if has_effect("worldtree") else 0.0)
 		"march":
-			return (1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
+			return (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
+					(1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
 		"gather":
-			return (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
+			return (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
 					(1.05 if has_effect("edict") else 1.0) * \
 					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
 		"train_speed":
 			return (1.08 if has_aspect("magistrate") else 1.0) * (1.05 if has_effect("edict") else 1.0)
+		"build_speed":
+			return 1.0 + tech("masonry") + tech("gildedlaw")
+		"production":
+			return 1.0 + tech("husbandry") + tech("deeproots")
 		"faith":
-			return (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
+			return (1.0 + tech("devotion")) * (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
 	return 1.0
 
 
@@ -769,7 +811,8 @@ func army_mods() -> Dictionary:
 			"god_dmg": (1.15 if has_aspect("flameborn") or has_aspect("reaper") else 1.0),
 			"god_dmg_hollow": 1.15 if has_aspect("huntmother") else 1.0,
 			"god_def": 0.8 if has_aspect("elderwood") else (0.85 if has_aspect("sunknight") else 1.0),
-			"god_hidden": 6.0 if has_aspect("wraithlord") else 0.0}
+			"god_hidden": 6.0 if has_aspect("wraithlord") else 0.0,
+			"siege_dmg": 1.05 if level("greatforge") > 0 else 1.0}
 
 
 ## "locked" (stage too low), "ready" or "wait" (recharging).
@@ -829,6 +872,193 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 		effects.append(e)
 	if id == "cataclysm" and has_aspect("worldsmith"):
 		effects.append({"id": "worldsmith", "until": clock + 60.0 * 60.0 * Divine.DURATION_SCALE})
-	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest"))
+	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest")) * (1.0 - tech("litany"))
 	changed.emit()
 	return ""
+
+
+# ------------------------------------------------------------------------------------------------- the city
+
+func level(id: String) -> int:
+	return int(buildings.get(id, 0))
+
+
+## Research bonus of a tech (its level x its per-level effect; a domain tech only counts for its own domain).
+func tech(id: String) -> float:
+	var d: Dictionary = Buildings.RESEARCH[id]
+	if d.has("domain") and d["domain"] != domain:
+		return 0.0
+	return int(research.get(id, 0)) * float(d["per"])
+
+
+func sanctum_cap() -> int:
+	return mini(Buildings.MAX_LEVEL, 5 * (stage() + 1))
+
+
+func builders() -> int:
+	return 2 if day <= 7 else 1
+
+
+func class_speed(t: String) -> float:
+	var d: Dictionary = UnitDefs.TROOPS.get(t, {})
+	var b: String = Buildings.CLASS_BUILDING.get(d.get("cls", ""), "")
+	return 1.0 + 0.04 * maxi(0, level(b) - 1) if b != "" else 1.0
+
+
+func march_cap() -> int:
+	return 30 + 10 * level("warcamp") + int(tech("logistics"))
+
+
+func hospital_room() -> int:
+	var n := 0
+	for t in wounded:
+		n += int(wounded[t])
+	return maxi(0, 15 * level("hospital") - n)
+
+
+func in_queue(id: String) -> bool:
+	for j in build_queue:
+		if j["id"] == id:
+			return true
+	return false
+
+
+## Why `id` can't be raised a level now ("" = it can).
+func build_block(id: String) -> String:
+	var d: Dictionary = Buildings.DEFS[id]
+	if d.has("domain") and d["domain"] != domain:
+		return "%s only" % UnitDefs.DOMAINS[d["domain"]]["name"]
+	if stage() < int(d["stage"]):
+		return "Opens at %s" % UnitDefs.STAGES[int(d["stage"])]
+	var to := level(id) + 1
+	if to > Buildings.MAX_LEVEL:
+		return "Highest level"
+	if id == "sanctum" and to > sanctum_cap():
+		return "Next stage first (%s)" % UnitDefs.STAGES[mini(4, stage() + 1)]
+	if id != "sanctum" and to > level("sanctum"):
+		return "Raise the Sanctum first"
+	if in_queue(id):
+		return "Building"
+	if build_queue.size() >= builders():
+		return "All builders busy"
+	if not can_afford(Buildings.build_cost(id, to)):
+		return "Not enough resources"
+	return ""
+
+
+func start_build(id: String) -> String:
+	var why := build_block(id)
+	if why != "":
+		return why
+	var to := level(id) + 1
+	spend(Buildings.build_cost(id, to))
+	var t := Buildings.build_time(id, to)
+	build_queue.append({"id": id, "to": to, "left": t, "total": t})
+	changed.emit()
+	return ""
+
+
+func research_cap(id: String) -> int:
+	return mini(stage() + 1, (level("academy") + 1) / 2)
+
+
+func research_block(id: String) -> String:
+	var d: Dictionary = Buildings.RESEARCH[id]
+	if d.has("domain") and d["domain"] != domain:
+		return "%s only" % UnitDefs.DOMAINS[d["domain"]]["name"]
+	if level("academy") <= 0:
+		return "Build the Academy"
+	var to := int(research.get(id, 0)) + 1
+	if to > 5:
+		return "Highest level"
+	if to > research_cap(id):
+		return "Needs Academy %d and %s" % [to * 2 - 1, UnitDefs.STAGES[mini(4, to - 1)]]
+	if not research_job.is_empty():
+		return "Researching"
+	if not can_afford(Buildings.research_cost(to)):
+		return "Not enough resources"
+	return ""
+
+
+func start_research(id: String) -> String:
+	var why := research_block(id)
+	if why != "":
+		return why
+	var to := int(research.get(id, 0)) + 1
+	spend(Buildings.research_cost(to))
+	var t := Buildings.research_time(to)
+	research_job = {"id": id, "to": to, "left": t, "total": t}
+	changed.emit()
+	return ""
+
+
+func _tick_city(delta: float) -> void:
+	var sp := bonus("build_speed")
+	for j in build_queue.duplicate():
+		j["left"] -= delta * sp
+		if j["left"] <= 0.0:
+			var before := stage()
+			buildings[j["id"]] = int(j["to"])
+			build_queue.erase(j)
+			built.emit(j["id"])
+			changed.emit()
+			if stage() > before:
+				stage_up.emit(stage())
+	if not research_job.is_empty():
+		research_job["left"] -= delta * sp
+		if research_job["left"] <= 0.0:
+			research[research_job["id"]] = int(research_job["to"])
+			research_job = {}
+			changed.emit()
+	var pr := bonus("production")
+	for id in buildings:
+		var cap := Buildings.storage(id, int(buildings[id]))
+		if cap > 0.0:
+			stored[id] = minf(cap, float(stored.get(id, 0.0)) + Buildings.rate(id, int(buildings[id])) * pr * delta / 60.0)
+	_tick_healing(delta)
+
+
+## Output ready in a building (whole units).
+func ready_output(id: String) -> int:
+	return int(stored.get(id, 0.0))
+
+
+func collect(id: String) -> Dictionary:
+	var n := ready_output(id)
+	if n <= 0:
+		return {}
+	stored[id] = float(stored[id]) - n
+	var got := {Buildings.DEFS[id]["out"]: n}
+	add(got)
+	return got
+
+
+func collect_all() -> Dictionary:
+	var total := {}
+	for id in buildings.keys():
+		var g := collect(id)
+		for r in g:
+			total[r] = int(total.get(r, 0)) + int(g[r])
+	return total
+
+
+## Heals one wounded troop at a time (faster with a bigger Hospital); each costs 30% of its Grain price, free with
+## the Grove of Beasts, which also heals twice as fast.
+func _tick_healing(delta: float) -> void:
+	if wounded.is_empty():
+		return
+	var grove := level("groveofbeasts") > 0
+	_heal_t += delta * (1.0 + 0.1 * level("hospital")) * (2.0 if grove else 1.0)
+	while _heal_t >= 3.0 and not wounded.is_empty():
+		var t: String = wounded.keys()[0]
+		var c := {"grain": 0 if grove else int(int(COST[t].get("grain", 0)) * 0.3)}
+		if not can_afford(c):
+			_heal_t = 0.0
+			return
+		_heal_t -= 3.0
+		spend(c)
+		army[t] += 1
+		wounded[t] -= 1
+		if wounded[t] <= 0:
+			wounded.erase(t)
+		changed.emit()

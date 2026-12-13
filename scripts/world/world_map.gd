@@ -9,6 +9,7 @@ extends Node3D
 
 const BATTLE := "res://scenes/game/Battlefield.tscn"
 const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
+const CITY := "res://scenes/city/City.tscn"
 const TAP_PX := 18.0
 const TAP_TIME := 0.45
 const RES_NAME := {"grain": "Grain field", "timber": "Timber forest", "stone": "Stone quarry", "ore": "Ore mine"}
@@ -73,6 +74,10 @@ func _ready() -> void:
 		if m["phase"] == "battle":
 			_on_battle_ready(m)
 			break
+	if Game.has_meta("open_city_panel"):  # "Train" from a building in the city
+		_train_class = Game.get_meta("open_city_panel")
+		Game.remove_meta("open_city_panel")
+		_open_site(gen.site("home"))
 	if Game.new_realm:
 		Game.new_realm = false
 		_welcome()
@@ -617,6 +622,14 @@ var _train_class := "infantry"
 
 func _city_panel() -> void:
 	_title("Your city  -  %s stage" % Game.stage_name())
+	var er := HBoxContainer.new()
+	er.add_theme_constant_override("separation", 12)
+	_panel_box.add_child(er)
+	var eb := UiKit.button(er, "Enter city", func(): get_tree().change_scene_to_file(CITY), 340, 76)
+	var busy := Game.build_queue.size()
+	UiKit.label(er, "Sanctum %d   \u00b7   builders %d/%d busy%s" % [Game.level("sanctum"), busy, Game.builders(),
+			"   \u00b7   output ready" if _city_output_ready() else ""], 24, Color(0.85, 0.82, 0.76))
+	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_text("Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
 			("\n%s is home." % Game.god_name() if Game.hero_home else "\n%s is away." % Game.god_name()))
 	var tl := Label.new()
@@ -687,7 +700,9 @@ func _unlock_text(t: String) -> String:
 	if d.has("elite"):
 		return "Ascendant (%s only)" % UnitDefs.DOMAINS[d["elite"]]["name"]
 	var st: int = int(d["tier"]) - 1
-	return "%s (%d Faith earned)" % [UnitDefs.STAGES[st], UnitDefs.STAGE_FAITH[st]]
+	if st <= Game.stage():
+		return "a %s in your city" % Buildings.DEFS[Buildings.CLASS_BUILDING[d["cls"]]]["name"]
+	return "%s (%d Faith earned, Sanctum %d)" % [UnitDefs.STAGES[st], UnitDefs.STAGE_FAITH[st], 5 * st]
 
 
 ## The god (domain and Awakened body) and the champion who leads attacks.
@@ -778,13 +793,19 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 	var need := int(Game.site_state(s["id"])["amount"])
 	var cap := 0
 	var budget := ceili(Game.army_size() * 0.5)  # gatherers: at most half the troops at home, the rest stay ready
-	for t in Game.TROOPS:
+	var room := Game.march_cap()  # War Camp: troops per march
+	var order: Array = Game.TROOPS.duplicate()
+	order.reverse()  # attacks take the highest tiers first
+	for t in order:
 		var have: int = Game.army[t]
 		var n := 0
 		if kind == "attack":
-			n = have
+			n = mini(have, room)
+			room -= n
 		elif cap < need and budget > 0 and t != "Ram":
 			n = mini(mini(have, budget), ceili(float(need - cap) / Game.CARRY[t]))
+			n = mini(n, room)
+			room -= n
 			cap += n * Game.CARRY[t]
 			budget -= n
 		_send_counts[t] = n
@@ -798,9 +819,9 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			total += int(_send_counts[t])
 			c += int(_send_counts[t]) * Game.CARRY[t]
 		if kind == "gather":
-			info.text = "Sending %d   carries %d of %d" % [total, mini(c, need), need]
+			info.text = "Sending %d / %d   carries %d of %d" % [total, Game.march_cap(), mini(c, need), need]
 		else:
-			info.text = "Sending %d troops%s%s" % [total, (" + " + Game.god_name()) if _send_hero else "",
+			info.text = "Sending %d / %d troops%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
 					(" + " + Game.champion) if Game.champion != "" and Game.champion_home else ""]
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
@@ -825,6 +846,12 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		minus.custom_minimum_size = Vector2(80, 60)
 		row.add_child(count)
 		var plus := _button(row, "+", func():
+			var sent := 0
+			for k in _send_counts:
+				sent += int(_send_counts[k])
+			if sent >= Game.march_cap():
+				_show_toast("A march holds %d troops (War Camp %d)." % [Game.march_cap(), Game.level("warcamp")])
+				return
 			_send_counts[t] = mini(Game.army[t], int(_send_counts[t]) + 1)
 			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
 			refresh.call())
@@ -1255,6 +1282,9 @@ func _away_panel(r: Dictionary) -> void:
 	var tr: Dictionary = r.get("troops", {})
 	if not tr.is_empty():
 		lines.append("Troops trained or back home: " + _units_text(tr))
+	var wt: Dictionary = r.get("waiting", {})
+	if not wt.is_empty():
+		lines.append("Waiting in your city: " + _loot_text(wt) + " (Enter city to collect)")
 	if lines.is_empty():
 		lines.append("Your realm kept watch. Nothing new.")
 	_modal_text(box, "\n".join(lines), 26)
@@ -1437,3 +1467,10 @@ func _aspect_rows() -> void:
 				b.add_theme_stylebox_override("disabled", UiKit.style(Color(0.35, 0.25, 0.1, 0.9), 10, 8, Color(1.0, 0.8, 0.4)))
 			elif not b.disabled:
 				b.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
+
+
+func _city_output_ready() -> bool:
+	for id in Game.buildings:
+		if Buildings.storage(id, Game.level(id)) > 0.0 and Game.ready_output(id) >= Buildings.storage(id, Game.level(id)) * 0.25:
+			return true
+	return false

@@ -896,6 +896,8 @@ func _apply_divine() -> void:
 	for u in _units(0):
 		u.damage *= float(am.get("attack", 1.0))
 		_scale_taken(u, float(am.get("defence", 1.0)))
+		if u.unit_class == "siege":
+			u.damage *= float(am.get("siege_dmg", 1.0))
 		if u.unit_class == "cavalry":
 			u.max_hp *= float(am.get("cav_hp", 1.0))
 			u.hp = u.max_hp

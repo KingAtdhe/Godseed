@@ -1,0 +1,746 @@
+extends Node3D
+## The city screen (GDD Design "City and economy"): the Sanctum in the middle, military buildings on the inner ring,
+## economy and knowledge on the outer ring, the domain building, walls around. Tap a building (or an empty plot)
+## for its card: level, what it does, the next level's cost and time, Upgrade; production buildings show output to
+## collect, the Academy opens research, military buildings open training. Builders and research run in Game.
+
+const WORLD := "res://scenes/world/WorldMap.tscn"
+const TAP_PX := 18.0
+const TAP_TIME := 0.35
+const INNER_R := 27.0
+const OUTER_R := 50.0
+const WALL_R := 66.0
+const INNER := ["barracks", "archeryrange", "stables", "siegeworkshop", "hospital", "warcamp", "rallyhall", "forge"]
+const OUTER := ["farm", "lumbercamp", "quarry", "mine", "temple", "storehouse", "market", "academy", "embassy",
+		"watchtower", "domain"]
+const DOMAIN_BUILDING := {"ember": "greatforge", "tide": "stormharbor", "verdant": "groveofbeasts", "umbra": "ossuary",
+		"aurum": "hall_of_law"}
+
+var cam: RTSCamera
+var plots := {}                 # building id -> {pos: Vector2, node: Node3D, label: Label3D, bubble: Sprite3D}
+var _ui: CanvasLayer
+var _blockers: Array[Control] = []
+var _res_labels := {}
+var _status: Label
+var _panel: PanelContainer
+var _panel_box: VBoxContainer
+var _panel_id := ""
+var _toast: Label
+var _touches := {}
+var _tap_ok := false
+var _tap_start := Vector2.ZERO
+var _tap_time := 0.0
+var _pinch_d := 0.0
+var _refresh_t := 0.0
+var _shown_levels := {}
+
+
+func _ready() -> void:
+	_build_world()
+	_build_city()
+	_build_hud()
+	Game.changed.connect(_on_changed)
+	Game.built.connect(_on_built)
+	SfxBus.music("world")
+	_on_changed()
+
+
+# ------------------------------------------------------------------------------------------------------ world
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.55, 0.72, 0.9)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.75, 0.78, 0.82)
+	e.ambient_light_energy = 0.75
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = e
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, 32, 0)
+	sun.light_energy = 1.25
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 120.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	add_child(sun)
+	# grass, a stone plaza and two ring roads
+	var g := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(320, 320)
+	var gm := StandardMaterial3D.new()
+	var nt := NoiseTexture2D.new()
+	nt.width = 512
+	nt.height = 512
+	nt.seamless = true
+	var n := FastNoiseLite.new()
+	n.frequency = 0.03
+	nt.noise = n
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.34, 0.5, 0.2))
+	ramp.set_color(1, Color(0.47, 0.62, 0.28))
+	nt.color_ramp = ramp
+	gm.albedo_texture = nt
+	gm.uv1_scale = Vector3(8, 8, 1)
+	gm.roughness = 0.95
+	pm.material = gm
+	g.mesh = pm
+	add_child(g)
+	_ring(0.0, 19.0, Color(0.62, 0.6, 0.55), 0.04)
+	_ring(INNER_R - 9.5, INNER_R - 6.5, Color(0.6, 0.5, 0.36), 0.03)
+	_ring(OUTER_R - 10.0, OUTER_R - 7.0, Color(0.6, 0.5, 0.36), 0.03)
+	for i in 4:  # spokes
+		var a := TAU * i / 4.0 + PI / 4.0
+		var sp := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(3.0, 0.05, WALL_R - 19.0)
+		sp.mesh = bm
+		sp.material_override = MapProps.mat(Color(0.6, 0.5, 0.36))
+		sp.position = Vector3(cos(a), 0, sin(a)) * (19.0 + (WALL_R - 19.0) * 0.5) + Vector3(0, 0.025, 0)
+		sp.rotation.y = -a + PI / 2.0
+		add_child(sp)
+	_walls()
+	# trees beyond the walls
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var pine: PackedScene = MapProps.scene("res://art/world/tree_pine/SM_TreePine.glb")
+	for i in 70:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(WALL_R + 8.0, WALL_R + 40.0)
+		var t: Node3D = pine.instantiate()
+		t.position = Vector3(cos(a) * r, 0, sin(a) * r)
+		t.rotation.y = rng.randf() * TAU
+		t.scale = Vector3.ONE * rng.randf_range(3.0, 4.5)
+		add_child(t)
+	cam = RTSCamera.new()
+	cam.pitch_deg = 48.0
+	cam.min_distance = 25.0
+	cam.max_distance = 175.0
+	cam.distance = 140.0
+	cam.bounds = Rect2(-WALL_R, -WALL_R, WALL_R * 2.0, WALL_R * 2.0)
+	add_child(cam)
+	cam.far = 500.0
+	cam.look_at_point(Vector3(0, 0, 10))
+
+
+## A flat ring (annulus) on the ground.
+func _ring(r0: float, r1: float, c: Color, y: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 96
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var p := [Vector3(cos(a0) * r0, y, sin(a0) * r0), Vector3(cos(a0) * r1, y, sin(a0) * r1),
+				Vector3(cos(a1) * r1, y, sin(a1) * r1), Vector3(cos(a1) * r0, y, sin(a1) * r0)]
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p[k])
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = MapProps.mat(c)
+	add_child(mi)
+
+
+## Stone walls with towers and a gate to the south; taller with the Walls' level (rebuilt when it changes).
+func _walls() -> void:
+	var old := get_node_or_null("Walls")
+	if old:
+		old.queue_free()
+	var root := Node3D.new()
+	root.name = "Walls"
+	add_child(root)
+	var lv := Game.level("walls")
+	var h := 3.0 + 0.12 * lv
+	var stone := MapProps.mat(Color(0.58, 0.56, 0.52))
+	var dark := MapProps.mat(Color(0.42, 0.4, 0.38))
+	var towers := 16
+	for i in towers:
+		var a0 := TAU * i / towers + TAU / towers * 0.5
+		var p := Vector3(cos(a0), 0, sin(a0)) * WALL_R
+		var tw := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 2.4
+		cm.bottom_radius = 2.8
+		cm.height = h + 2.2
+		cm.radial_segments = 10
+		tw.mesh = cm
+		tw.material_override = dark
+		tw.position = p + Vector3(0, (h + 2.2) * 0.5, 0)
+		root.add_child(tw)
+		var roof := MeshInstance3D.new()
+		var rm := CylinderMesh.new()
+		rm.top_radius = 0.0
+		rm.bottom_radius = 3.1
+		rm.height = 2.6
+		rm.radial_segments = 10
+		roof.mesh = rm
+		roof.material_override = MapProps.mat(Color(0.55, 0.22, 0.16))
+		roof.position = p + Vector3(0, h + 2.2 + 1.3, 0)
+		root.add_child(roof)
+	for i in towers:
+		var a0 := TAU * i / towers + TAU / towers * 0.5
+		var a1 := TAU * (i + 1) / towers + TAU / towers * 0.5
+		var mid := (a0 + a1) * 0.5
+		if absf(wrapf(mid - PI / 2.0, -PI, PI)) < 0.05:  # the south gate
+			continue
+		var p0 := Vector3(cos(a0), 0, sin(a0)) * WALL_R
+		var p1 := Vector3(cos(a1), 0, sin(a1)) * WALL_R
+		var w := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(p0.distance_to(p1) - 4.0, h, 1.8)
+		w.mesh = bm
+		w.material_override = stone
+		w.position = (p0 + p1) * 0.5 + Vector3(0, h * 0.5, 0)
+		w.rotation.y = -mid + PI / 2.0
+		root.add_child(w)
+
+
+# ------------------------------------------------------------------------------------------------------ city
+
+func _plot_ids() -> Array:
+	var out: Array = INNER.duplicate()
+	for id in OUTER:
+		out.append(DOMAIN_BUILDING[Game.domain] if id == "domain" else id)
+	return out
+
+
+func _build_city() -> void:
+	plots["sanctum"] = {"pos": Vector2.ZERO}
+	for i in INNER.size():
+		var a := TAU * i / INNER.size() + PI / INNER.size() - PI / 2.0
+		plots[INNER[i]] = {"pos": Vector2(cos(a), sin(a)) * INNER_R}
+	for i in OUTER.size():
+		var a := TAU * i / OUTER.size() - PI / 2.0 + 0.2
+		var id: String = DOMAIN_BUILDING[Game.domain] if OUTER[i] == "domain" else OUTER[i]
+		plots[id] = {"pos": Vector2(cos(a), sin(a)) * OUTER_R}
+	for id in plots:
+		_make_plot(id)
+
+
+func _make_plot(id: String) -> void:
+	var p: Dictionary = plots[id]
+	if p.has("node") and is_instance_valid(p["node"]):
+		p["node"].queue_free()
+	var root := Node3D.new()
+	var pos: Vector2 = p["pos"]
+	root.position = Vector3(pos.x, 0, pos.y)
+	# face the Sanctum
+	if pos.length() > 1.0:
+		root.rotation.y = atan2(-pos.x, -pos.y)
+	add_child(root)
+	p["node"] = root
+	var lv := Game.level(id)
+	var d: Dictionary = Buildings.DEFS[id]
+	var base := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	var foot := 20.0 if id == "sanctum" else 12.0
+	cm.top_radius = foot * 0.62
+	cm.bottom_radius = foot * 0.66
+	cm.height = 0.35
+	cm.radial_segments = 24
+	base.mesh = cm
+	base.position.y = 0.17
+	base.material_override = MapProps.mat(Color(0.55, 0.53, 0.5) if lv > 0 else Color(0.48, 0.44, 0.38))
+	root.add_child(base)
+	if lv > 0 and d["model"] != "":
+		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
+		root.add_child(m)
+		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
+	elif lv <= 0:
+		# an empty plot: a few stakes and a sign
+		for k in 4:
+			var a := TAU * k / 4.0 + PI / 4.0
+			var st := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.25, 1.2, 0.25)
+			st.mesh = bm
+			st.material_override = MapProps.mat(Color(0.45, 0.32, 0.2))
+			st.position = Vector3(cos(a), 0, sin(a)) * foot * 0.5 + Vector3(0, 0.6, 0)
+			root.add_child(st)
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.pixel_size = 0.06
+	l.font_size = 48
+	l.outline_size = 14
+	l.position = Vector3(0, (20.0 if id == "sanctum" else 13.0), 0)
+	root.add_child(l)
+	p["label"] = l
+	var bubble := Sprite3D.new()
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.no_depth_test = true
+	bubble.pixel_size = 0.03
+	bubble.position = Vector3(0, 18.0, 0)
+	bubble.visible = false
+	if d.has("out"):
+		bubble.texture = Icons.res(d["out"])
+	root.add_child(bubble)
+	p["bubble"] = bubble
+	_shown_levels[id] = lv
+	_update_label(id)
+
+
+## Scales and lifts an imported model so its footprint is `size` m wide and it stands on the ground.
+func _fit(m: Node3D, size: float) -> void:
+	var box := AABB()
+	var first := true
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var bb: AABB = (mi as MeshInstance3D).get_aabb()
+		bb = (m.global_transform.affine_inverse() * (mi as MeshInstance3D).global_transform) * bb
+		box = bb if first else box.merge(bb)
+		first = false
+	if first:
+		return
+	var k := size / maxf(box.size.x, box.size.z)
+	m.scale = Vector3.ONE * k
+	m.position.y = -box.position.y * k + 0.3
+
+
+func _update_label(id: String) -> void:
+	var p: Dictionary = plots[id]
+	var l: Label3D = p["label"]
+	var d: Dictionary = Buildings.DEFS[id]
+	var lv := Game.level(id)
+	var job := _job(id)
+	if not job.is_empty():
+		l.text = "%s  → %d   %s" % [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))]
+		l.modulate = Color(1.0, 0.85, 0.45)
+	elif lv > 0:
+		l.text = "%s  %d" % [d["name"], lv]
+		l.modulate = Color.WHITE
+	else:
+		var why := Game.build_block(id)
+		var open := why == "" or why == "Not enough resources" or why == "All builders busy"
+		l.text = "Build %s" % d["name"] if open else ""   # locked plots stay quiet (their card says why)
+		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
+	var b: Sprite3D = p["bubble"]
+	var cap := Buildings.storage(id, lv)
+	b.visible = cap > 0.0 and Game.ready_output(id) >= maxf(1.0, cap * 0.1)
+
+
+func _job(id: String) -> Dictionary:
+	for j in Game.build_queue:
+		if j["id"] == id:
+			return j
+	return {}
+
+
+func _on_built(id: String) -> void:
+	if not plots.has(id):
+		return
+	_make_plot(id)
+	if id == "walls":
+		_walls()
+	var at: Vector3 = plots[id]["node"].global_position
+	SkillFX.burst(self, at + Vector3.UP * 4.0, Color(1.0, 0.85, 0.4), 2.5)
+	SfxBus.play("stage_up")
+	_show_toast("%s reached level %d." % [Buildings.DEFS[id]["name"], Game.level(id)])
+	if _panel.visible and _panel_id == id:
+		_open(id)
+
+
+func _on_changed() -> void:
+	for r in Game.RES:
+		_res_labels[r].text = "%d" % Game.resources[r]
+	for id in plots:
+		if int(_shown_levels.get(id, -1)) != Game.level(id):
+			_make_plot(id)
+	_update_status()
+
+
+func _process(delta: float) -> void:
+	_refresh_t -= delta
+	if _refresh_t > 0.0:
+		return
+	_refresh_t = 0.5
+	for id in plots:
+		_update_label(id)
+		var b: Sprite3D = plots[id]["bubble"]
+		if b.visible:
+			b.position.y = 18.0 + 0.5 * sin(Time.get_ticks_msec() / 300.0)
+	_update_status()
+	if _panel.visible and _panel_id != "":
+		var t := _panel_box.get_node_or_null("Timer") as Label
+		if t:
+			t.text = _timer_text(_panel_id)
+
+
+func _update_status() -> void:
+	var parts := PackedStringArray()
+	parts.append("%s stage  ·  Day %d" % [Game.stage_name(), Game.day])
+	parts.append("Builders %d/%d" % [Game.build_queue.size(), Game.builders()])
+	for j in Game.build_queue:
+		parts.append("%s → %d  %s" % [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
+				WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))])
+	if not Game.research_job.is_empty():
+		var rj: Dictionary = Game.research_job
+		parts.append("Research: %s %d  %s" % [Buildings.RESEARCH[rj["id"]]["name"], int(rj["to"]),
+				WorldOverlay._clock(float(rj["left"]) / Game.bonus("build_speed"))])
+	var w := 0
+	for t in Game.wounded:
+		w += int(Game.wounded[t])
+	if w > 0:
+		parts.append("Wounded %d" % w)
+	_status.text = "   |   ".join(parts)
+
+
+# ------------------------------------------------------------------------------------------------------ input
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam.zoom_by(0.88)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam.zoom_by(1.12)
+
+
+func _over_ui(p: Vector2) -> bool:
+	for c in _blockers:
+		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().has_point(p):
+			return true
+	return false
+
+
+func _on_touch(e: InputEventScreenTouch) -> void:
+	if e.pressed:
+		if _over_ui(e.position):
+			return
+		_touches[e.index] = e.position
+		if _touches.size() == 1:
+			_tap_ok = true
+			_tap_start = e.position
+			_tap_time = Time.get_ticks_msec() / 1000.0
+		else:
+			_tap_ok = false
+			_pinch_d = _pinch_distance()
+	else:
+		if not _touches.has(e.index):
+			return
+		var single := _touches.size() == 1
+		_touches.erase(e.index)
+		var quick := Time.get_ticks_msec() / 1000.0 - _tap_time < TAP_TIME
+		if single and _tap_ok and quick and not e.canceled and e.position.distance_to(_tap_start) < TAP_PX:
+			_tap(e.position)
+		_pinch_d = _pinch_distance() if _touches.size() >= 2 else 0.0
+
+
+func _on_drag(e: InputEventScreenDrag) -> void:
+	if not _touches.has(e.index):
+		return
+	var prev: Vector2 = _touches[e.index]
+	_touches[e.index] = e.position
+	if _touches.size() == 1:
+		if _tap_ok:
+			if e.position.distance_to(_tap_start) < TAP_PX:
+				return
+			_tap_ok = false
+			prev = _tap_start
+		cam.pan_screen(prev, e.position)
+	else:
+		var d := _pinch_distance()
+		if _pinch_d > 0.0 and d > 0.0:
+			cam.zoom_by(_pinch_d / d)
+		_pinch_d = d
+
+
+func _pinch_distance() -> float:
+	var pts: Array = _touches.values()
+	return (pts[0] as Vector2).distance_to(pts[1]) if pts.size() >= 2 else 0.0
+
+
+func _tap(p: Vector2) -> void:
+	# output bubbles first
+	for id in plots:
+		var b: Sprite3D = plots[id]["bubble"]
+		if b.visible and not cam.is_position_behind(b.global_position) \
+				and cam.unproject_position(b.global_position).distance_to(p) < 50.0:
+			_collect(id)
+			return
+	var g: Variant = cam.ground_at(p)
+	if g == null:
+		_close()
+		return
+	var gp := Vector2((g as Vector3).x, (g as Vector3).z)
+	var best := ""
+	var best_d := INF
+	for id in plots:
+		var d: float = (plots[id]["pos"] as Vector2).distance_to(gp)
+		var r := 12.0 if id == "sanctum" else 8.0
+		if d < r and d < best_d:
+			best_d = d
+			best = id
+	if best == "":
+		_close()
+	else:
+		_open(best)
+
+
+func _collect(id: String) -> void:
+	var got := Game.collect(id)
+	if got.is_empty():
+		return
+	SfxBus.play("click")
+	var r: String = got.keys()[0]
+	_show_toast("+%d %s" % [got[r], r])
+	SkillFX.burst(self, plots[id]["node"].global_position + Vector3.UP * 12.0, Game.RES_COL[r], 1.2)
+
+
+# ------------------------------------------------------------------------------------------------------ HUD
+
+func _build_hud() -> void:
+	_ui = CanvasLayer.new()
+	add_child(_ui)
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", UiKit.style(Color(0.08, 0.07, 0.07, 0.85), 8, 0))
+	top.anchor_right = 1.0
+	_ui.add_child(top)
+	_blockers.append(top)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 26)
+	top.add_child(hb)
+	for r in Game.RES:
+		var box := HBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		hb.add_child(box)
+		var ic := TextureRect.new()
+		ic.texture = Icons.res(r)
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		box.add_child(ic)
+		var l := UiKit.label(box, "0", 28, Game.RES_COL[r].lightened(0.3))
+		_res_labels[r] = l
+	_status = Label.new()
+	_status.position = Vector2(20, 70)
+	_status.add_theme_font_size_override("font_size", 24)
+	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	_status.add_theme_color_override("font_outline_color", Color.BLACK)
+	_status.add_theme_constant_override("outline_size", 6)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_status)
+	var nav := VBoxContainer.new()
+	nav.anchor_left = 1.0
+	nav.anchor_right = 1.0
+	nav.offset_left = -300
+	nav.offset_right = -16
+	nav.offset_top = 80
+	nav.add_theme_constant_override("separation", 12)
+	_ui.add_child(nav)
+	_blockers.append(nav)
+	UiKit.button(nav, "World map", func():
+		get_tree().change_scene_to_file(WORLD), 284, 72)
+	UiKit.button(nav, "Collect all", func():
+		var got := Game.collect_all()
+		if got.is_empty():
+			_show_toast("Nothing to collect yet.")
+		else:
+			SfxBus.play("click")
+			_show_toast("Collected " + _res_text(got)), 284, 72)
+	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
+	_panel = PanelContainer.new()
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_top = -20
+	_panel.offset_bottom = -20
+	_panel.add_theme_stylebox_override("panel", UiKit.style(Color(0.1, 0.09, 0.09, 0.92), 18, 14, Color(0.75, 0.6, 0.35, 0.6)))
+	_panel.visible = false
+	_ui.add_child(_panel)
+	_blockers.append(_panel)
+	_panel_box = VBoxContainer.new()
+	_panel_box.add_theme_constant_override("separation", 10)
+	_panel.add_child(_panel_box)
+	_toast = Label.new()
+	_toast.anchor_left = 0.5
+	_toast.anchor_right = 0.5
+	_toast.offset_top = 120
+	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_font_size_override("font_size", 32)
+	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
+	_toast.add_theme_constant_override("outline_size", 8)
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_toast)
+
+
+func _show_toast(t: String) -> void:
+	_toast.text = t
+	_toast.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(2.2)
+	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _panel.visible:
+			_close()
+		else:
+			get_tree().change_scene_to_file(WORLD)
+
+
+static func _res_text(c: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for r in Game.RES:
+		if int(c.get(r, 0)) > 0:
+			parts.append("%d %s" % [int(c[r]), r])
+	return ", ".join(parts)
+
+
+# ------------------------------------------------------------------------------------------------------ cards
+
+func _clear() -> void:
+	for c in _panel_box.get_children():
+		_panel_box.remove_child(c)
+		c.queue_free()
+
+
+func _close() -> void:
+	_panel.visible = false
+	_panel_id = ""
+
+
+func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
+	var l := UiKit.label(_panel_box, t, size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(960, 0)
+	return l
+
+
+func _timer_text(id: String) -> String:
+	var j := _job(id)
+	if not j.is_empty():
+		return "Upgrading to %d: %s left" % [int(j["to"]), WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))]
+	return ""
+
+
+## What a building does at a level (with numbers where the game uses them).
+func _effect(id: String, lv: int) -> String:
+	var d: Dictionary = Buildings.DEFS[id]
+	if lv <= 0:
+		return ""
+	if d.has("out"):
+		return "%d %s a minute, holds %d" % [int(round(Buildings.rate(id, lv) * Game.bonus("production"))), d["out"],
+				int(Buildings.storage(id, lv))]
+	match id:
+		"sanctum":
+			return "other buildings up to level %d" % lv
+		"warcamp":
+			return "%d troops per march" % (30 + 10 * lv + int(Game.tech("logistics")))
+		"hospital":
+			return "holds %d wounded" % (15 * lv)
+		"barracks", "archeryrange", "stables", "siegeworkshop":
+			return "+%d%% training speed" % (4 * (lv - 1))
+		"walls":
+			return "walls %.1f m high" % (3.0 + 0.12 * lv)
+	return ""
+
+
+func _open(id: String) -> void:
+	_clear()
+	_panel_id = id
+	var d: Dictionary = Buildings.DEFS[id]
+	var lv := Game.level(id)
+	UiKit.label(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], 38, UiKit.GOLD, true)
+	_line(d["text"], 24, Color(0.85, 0.82, 0.76))
+	var now := _effect(id, lv)
+	if now != "":
+		_line("Now: " + now, 25)
+	if d.has("out") and lv > 0:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		_panel_box.add_child(row)
+		UiKit.label(row, "Ready: %d %s" % [Game.ready_output(id), d["out"]], 26, Game.RES_COL[d["out"]].lightened(0.3))
+		UiKit.button(row, "Collect", func():
+			_collect(id)
+			_open(id), 220, 64)
+	var timer := _line(_timer_text(id), 26, Color(1.0, 0.85, 0.45))
+	timer.name = "Timer"
+	var why := Game.build_block(id)
+	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
+		var nxt := _effect(id, lv + 1)
+		_line("Level %d%s:  %s   ·   %s" % [lv + 1, (" (" + nxt + ")") if nxt != "" else "",
+				_res_text(Buildings.build_cost(id, lv + 1)),
+				WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed"))], 24)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 14)
+	_panel_box.add_child(row2)
+	if _job(id).is_empty() and lv < Buildings.MAX_LEVEL:
+		var b := UiKit.button(row2, "Build" if lv == 0 else "Upgrade", func():
+			var r := Game.start_build(id)
+			if r != "":
+				SfxBus.play("error")
+				_show_toast(r)
+			else:
+				SfxBus.play("train")
+				_open(id), 300, 76)
+		b.disabled = why != ""
+		if why != "":
+			UiKit.label(row2, why, 24, Color(1.0, 0.6, 0.5)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if d.has("cls") and lv > 0:
+		UiKit.button(row2, "Train", func():
+			get_tree().change_scene_to_file(WORLD)
+			Game.set_meta("open_city_panel", d["cls"]), 240, 76)
+	if id == "academy":
+		_research_rows()
+	if id == "hospital" and not Game.wounded.is_empty():
+		_line("Healing: " + _wounded_text(), 24, Color(0.75, 0.95, 0.75))
+	var close := HBoxContainer.new()
+	_panel_box.add_child(close)
+	UiKit.button(close, "Close", _close, 220, 64)
+	_panel.visible = true
+
+
+func _wounded_text() -> String:
+	var parts := PackedStringArray()
+	for t in Game.wounded:
+		parts.append("%d %s" % [int(Game.wounded[t]), Game.TROOP_NAME[t]])
+	return ", ".join(parts)
+
+
+func _research_rows() -> void:
+	_line("Research (one at a time; levels 1-5, capped by stage and Academy level):", 24, UiKit.GOLD)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 8)
+	_panel_box.add_child(grid)
+	for id in Buildings.RESEARCH_ORDER:
+		var r: Dictionary = Buildings.RESEARCH[id]
+		if r.has("domain") and r["domain"] != Game.domain:
+			continue
+		var lv := int(Game.research.get(id, 0))
+		var why := Game.research_block(id)
+		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
+		var txt := "%s %d/5  ·  %s" % [r["name"], lv, r["text"]]
+		if running:
+			txt += "\nresearching → %d" % int(Game.research_job["to"])
+		elif lv < 5:
+			txt += "\n%s  ·  %s" % [_res_text(Buildings.research_cost(lv + 1)),
+					WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))]
+		var b := Button.new()
+		b.text = txt
+		b.custom_minimum_size = Vector2(600, 80)
+		b.add_theme_font_size_override("font_size", 21)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = why != ""
+		b.tooltip_text = why
+		b.pressed.connect(func():
+			var w := Game.start_research(id)
+			if w != "":
+				_show_toast(w)
+			else:
+				SfxBus.play("train")
+			_open("academy"))
+		grid.add_child(b)
