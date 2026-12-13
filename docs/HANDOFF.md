@@ -1,7 +1,7 @@
 # GODSEED — Handoff (state as of 8 Dec 2026, evening)
 
 Everything a new chat needs to continue GODSEED. Assets live on branch `claude/godseed-assets` of `KingAtdhe/Godseed`.
-The `main` branch is reserved for Saba's own Godot project (she is pushing it there). Do not push to `main` before her project lands. Then merge or copy these assets into it on a branch.
+Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to the phone performance pass and the test APK).
 
 ## 1. The game
 - **GODSEED**: 4X mobile strategy, mythic fantasy, real-time persistent shared server map (Rise of Kingdoms-style), 3D stylized.
@@ -233,7 +233,7 @@ Tips for the generator:
    - Fire Burst targeting (drag to aim);
    - balance pass on the stats table in GODOT.md.
 5. **Asset image prompts for the whole launch:** the Claude Doc "GODSEED — Asset image prompts" (https://claude.ai/artifact/5NVQqpxYz547sLJS9fcBiF). It covers the world map, gods, troops T2–T5 and elites, champions, city buildings, the Hollow and icons. Saba is generating the images.
-5. **Done (12 Dec 2026, branch claude/godseed-assets, not main):** world map art. Hand-painted terrain textures, and every site uses its Tripo model (see GODOT.md "World models"). Trees are Tripo pines and oaks. Left: SM_AllianceFortress and SM_StoneBridge wait for alliances and rivers.
-6. **Done (13 Dec 2026, branch claude/godseed-assets, not main):** all characters in game (troops T1-T5, elites, champions, gods, Saplings) with weapons and riders; minimap, Seed training in battle, Fire Burst aiming, GDD balance with tier unlocks; music and 24 sound effects; icons and portraits in the UI, skill / capture / stage-up effects; Tempest and Leviathan animated procedurally; rivers with stone bridges. See GODOT.md "Characters in game".
+5. **Done (12 Dec 2026, on main since 13 Dec):** world map art. Hand-painted terrain textures, and every site uses its Tripo model (see GODOT.md "World models"). Trees are Tripo pines and oaks. Left: SM_AllianceFortress and SM_StoneBridge wait for alliances and rivers.
+6. **Done (13 Dec 2026, on main):** all characters in game (troops T1-T5, elites, champions, gods, Saplings) with weapons and riders; minimap, Seed training in battle, Fire Burst aiming, GDD balance with tier unlocks; music and 24 sound effects; icons and portraits in the UI, skill / capture / stage-up effects; Tempest and Leviathan animated procedurally; rivers with stone bridges. See GODOT.md "Characters in game".
 7. **Done (13 Dec 2026):** phone performance pass (compressed textures, far LODs, cheaper shadows) and the Android test APK from GitHub Actions (release `test-apk`). See GODOT.md "Phone performance".
 8. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
