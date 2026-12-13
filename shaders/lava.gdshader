@@ -5,7 +5,7 @@ render_mode unshaded, cull_disabled;
 uniform vec3 hot : source_color = vec3(1.0, 0.62, 0.12);
 uniform vec3 warm : source_color = vec3(0.95, 0.22, 0.02);
 uniform vec3 crust : source_color = vec3(0.25, 0.05, 0.02);
-uniform float energy = 1.5;
+uniform float energy = 1.15;  // was 1.5: with glow on it clipped to flat orange
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -19,7 +19,7 @@ void fragment() {
 	vec2 w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
 	float t = TIME * 0.12;
 	float n = noise(w * 0.35 + vec2(t, t * 0.7)) * 0.6 + noise(w * 0.9 - vec2(t * 1.3, -t)) * 0.4;
-	float cracks = smoothstep(0.35, 0.75, n);
+	float cracks = smoothstep(0.42, 0.8, n);
 	vec3 c = mix(crust, warm, cracks);
 	c = mix(c, hot, smoothstep(0.7, 0.95, n));
 	ALBEDO = c * energy;

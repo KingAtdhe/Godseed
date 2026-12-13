@@ -50,8 +50,8 @@ func _process(_d):
 		605: change_scene_to_file("res://scenes/city/City.tscn")
 		660: _info("city overview")
 		661:
-			current_scene.cam.look_at_point(Vector3(14, 0, 10)); current_scene.cam.distance = 25.0
-			current_scene.cam._zoom_target = 25.0
-		690: _info("city close")
-		691: return true
+			current_scene.cam.distance = 40.0; current_scene.cam._zoom_target = 40.0
+			current_scene.cam.look_at_point(Vector3(0, 0, 16))
+		700: _info("city close")
+		701: return true
 	return false

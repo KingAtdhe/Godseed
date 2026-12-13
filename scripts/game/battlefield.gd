@@ -82,10 +82,10 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.6, 0.65)
 	e.ambient_light_energy = 0.55
+	Look.grade(e, 1.1, 1.05)  # contrast, saturation, glow on lava cracks / fire crown / fire burst
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.5, 0.56, 0.6)
 	e.fog_density = 0.006
-	Look.grade(e, "battle")  # glow (lava cracks, fire crown, fire burst), contrast / saturation
 	env.environment = e
 	add_child(env)
 	Look.vignette(self)
@@ -98,12 +98,12 @@ func _build_world() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # two passes instead of four
 	add_child(sun)
 
-	# ground: the biome's three tiles blended by a large noise mask (Look.GROUND, shaders/ground.gdshader)
+	# ground: three of the biome's tiles blended by large noise patches (GroundMat, shaders/ground.gdshader)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(160, 160)
 	var biome: String = camp.get("biome", "steppe")
-	pm.material = Look.ground_material(biome if Look.GROUND.has(biome) else "steppe")
+	pm.material = GroundMat.make(biome)
 	ground.mesh = pm
 	add_child(ground)
 

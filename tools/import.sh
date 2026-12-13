@@ -1,10 +1,10 @@
 #!/bin/bash
 # Imports the project on a fresh clone. GODOT=<godot binary> tools/import.sh   (default: godot)
 #
-# The city building textures keep committed .import files (their size limits), but the PNGs themselves are
-# extracted from the GLBs on import and are not in git. Godot 4.3 will not extract a texture whose .import file
-# already exists, so on a fresh clone the buildings came out untextured. This moves those .import files aside
-# for the first pass (Godot extracts the PNGs), puts them back, then imports again with the committed settings.
+# Safety net. Godot 4.3 will not extract a GLB texture whose .import file already exists, so committed
+# per-image .import files made the city buildings import untextured on a fresh clone. Those files are no longer
+# committed (the city ORM maps are shrunk inside the GLBs instead, tools/textures/shrink_glb_images.py), so this
+# normally does a plain import; if such files come back, it moves them aside for a first pass and re-imports.
 set -u
 GODOT="${GODOT:-godot}"
 cd "$(dirname "$0")/.."

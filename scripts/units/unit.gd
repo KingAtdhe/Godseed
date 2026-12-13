@@ -119,13 +119,13 @@ func _ready() -> void:
 		model.position = model_offset
 		model.scale = Vector3.ONE * model_scale
 		add_child(model)
+	if not is_structure:
+		Look.blob_shadow(self, radius * 2.8)  # contact shadow (the Mobile renderer has no SSAO)
 	anim = _find_anim(self)
 	_prepare_model()
 	hp = max_hp
 	if display_name == "":
 		display_name = String(name)
-	if radius > 0.0:
-		Look.blob(self, radius)  # soft contact shadow (sinks away with the body)
 	if anim == null:
 		push_warning("%s: no AnimationPlayer found in the model" % name)
 		return

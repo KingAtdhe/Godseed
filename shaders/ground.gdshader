@@ -1,109 +1,108 @@
 shader_type spatial;
-// Flat ground for battles, the city and its plots: three art/textures tiles blended by a large seamless noise
-// mask, so the ground no longer reads as one repeating wallpaper.
-//   layer A = the main ground, B and C = patches (dry grass, worn dirt, packed snow, rock poking through...)
-// Each layer has its own repeat and turn, so their grids never line up; A also gets a second, wide (~26 m),
-// turned sample that only changes its brightness, which hides A's own repeat. Large soft colour variation on top.
-// Edges between layers follow the textures' own light and dark (height blend), so they look painted, not smeared.
-// Cost: 4 albedo + 3 normal + 1 noise sample, no loops. Low quality (`#define LOW`, see Look.ground_material)
-// drops the normal maps and the wide sample: 4 samples.
+// Battle and city ground: up to three art/textures tiles blended by a large-scale noise mask, so the ground
+// stops reading as wallpaper.
+//   A  main tile, at a large repeat (tile_a, ~20 m) plus a rotated copy at 0.61x that a noise mask fades in,
+//      which hides the repeat without blurring the detail
+//   B  patches (dry grass, packed snow...), mask = noise R + a height blend for painted-looking edges
+//   C  worn ground (mud, rock), mask = noise G
+// Macro colour drift (noise B at macro_scale) and a saturation control on top. World-space XZ mapping.
+// Phones: 10 texture reads on High; high_quality = false drops the rotated copy, C and the normal maps (3 reads).
 render_mode cull_back;
-//LOW_FLAG
 
 uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_b : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-#ifndef LOW
 uniform sampler2D nrm_a : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm_b : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm_c : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-#endif
-uniform sampler2D noise : filter_linear_mipmap, repeat_enable;   // T_GroundNoise: R mask B, G mask C, B/A macro
-
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 tint_a : source_color = vec3(1.0);
 uniform vec3 tint_b : source_color = vec3(1.0);
 uniform vec3 tint_c : source_color = vec3(1.0);
-uniform vec3 tile = vec3(10.0, 23.0, 16.0);        // metres per repeat of A, B, C
-uniform float wide_tile = 26.0;                     // A's brightness-only second sample
-uniform float wide_amount = 0.35;
-uniform float mask_tile = 110.0;                    // metres per repeat of the noise mask
-uniform vec2 cover = vec2(0.32, 0.22);             // how much of the ground B and C take (0..1)
-uniform float edge = 0.08;                          // softness of the layer edges
-uniform float macro_amount = 0.16;                  // large light/dark patches
-uniform vec3 macro_tint : source_color = vec3(1.0, 0.95, 0.85);  // the colour the warm patches lean to
-uniform float macro_hue = 0.35;
-uniform float normal_depth = 0.9;
-uniform float roughness = 0.93;
-uniform float hot_cool = 0.0;      // > 0: cools painted lava cracks in A and B (ember), C keeps them hot
-uniform float hot_emit = 0.0;      // glow of C's cracks
-uniform vec2 origin = vec2(0.0);   // shifts the pattern (e.g. per plot)
+uniform float tile_a = 20.0;
+uniform float tile_b = 16.0;
+uniform float tile_c = 12.0;
+uniform float amount_b = 0.4;     // share of the ground covered by B
+uniform float amount_c = 0.2;     // share covered by C
+uniform float mask_scale = 55.0;  // metres per noise repeat for the patch masks
+uniform float macro_scale = 150.0;
+uniform float macro_amount = 0.14;
+uniform vec3 macro_tint : source_color = vec3(1.0, 0.92, 0.78);
+uniform float saturation = 1.0;
+uniform float normal_strength = 0.9;
+uniform float rough = 0.92;
+uniform float emit_a = 0.0;       // ember ash: its orange cracks glow
+uniform vec3 emit_color : source_color = vec3(1.0, 0.32, 0.06);
+uniform bool high_quality = true;
 
 varying vec3 v_pos;
 
+const mat2 ROT = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+
 void vertex() {
 	v_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	TANGENT = vec3(1.0, 0.0, 0.0);
-	BINORMAL = vec3(0.0, 0.0, -1.0);  // Godot's own plane frame: image up = -Z
 }
 
-vec2 rot(vec2 p, float a) {
-	float c = cos(a), s = sin(a);
-	return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+// weight for a patch layer: noise threshold sharpened by the two layers' brightness (taller detail wins)
+float patch(float n, float amount, float lum_top, float lum_base) {
+	if (amount <= 0.0) return 0.0;
+	return clamp((n - (1.0 - amount)) * 5.0 + (lum_top - lum_base) * 1.2, 0.0, 1.0);
 }
-
-float lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
-
-float hot(vec3 c) { return smoothstep(0.07, 0.36, c.r - c.b); }
 
 void fragment() {
-	vec2 p = v_pos.xz + origin;
-	// three turns, so the three grids never align
-	const float RA = 0.0;
-	const float RB = 0.9;
-	const float RC = 2.1;
-	vec2 ua = p / tile.x;
-	vec2 ub = rot(p, RB) / tile.y;
-	vec2 uc = rot(p, RC) / tile.z;
+	vec2 p = v_pos.xz;
+	vec3 m1 = texture(noise, p / mask_scale).rgb;
+	vec3 m2 = texture(noise, p / macro_scale + vec2(0.37, 0.71)).rgb;
+
+	vec2 ua = p / tile_a;
 	vec3 a = texture(tex_a, ua).rgb;
-	vec3 b = texture(tex_b, ub).rgb;
-	vec3 c = texture(tex_c, uc).rgb;
-	vec4 nz = texture(noise, p / mask_tile);
-#ifndef LOW
-	// A's own repeat: brightness from a wide, turned sample of itself
-	vec3 aw = texture(tex_a, rot(p, 0.6) / wide_tile).rgb;
-	a *= mix(1.0, clamp(lum(aw) / max(lum(a) * 0.5 + 0.25, 0.05), 0.6, 1.5), wide_amount);
-#endif
-	if (hot_cool > 0.0) {
-		// cooled cracks: dark cinder instead of glowing orange
-		a = mix(a, vec3(0.11, 0.085, 0.08), hot(a) * hot_cool);
-		b = mix(b, vec3(0.13, 0.11, 0.1), hot(b) * hot_cool);
+	vec3 na = vec3(0.5, 0.5, 1.0);
+	float rot_w = 0.0;
+	if (high_quality) {
+		vec2 ua2 = (ROT * p) / (tile_a * 0.61);
+		rot_w = smoothstep(0.3, 0.7, m1.b);
+		a = mix(a, texture(tex_a, ua2).rgb, rot_w);
+		vec3 n1 = texture(nrm_a, ua).rgb;
+		vec3 n2 = texture(nrm_a, ua2).rgb;
+		// rotate the copy's slope back into ground space
+		n2.xy = (transpose(ROT) * (n2.xy * 2.0 - 1.0)) * 0.5 + 0.5;
+		na = mix(n1, n2, rot_w);
 	}
-	float hc = hot(c);
+	vec3 emit_src = a;
 	a *= tint_a;
-	b *= tint_b;
-	c *= tint_c;
-	// height blend: the brighter (higher) parts of a patch layer win first at its edges
-	float wb = smoothstep(1.0 - cover.x - edge, 1.0 - cover.x + edge, nz.r + (lum(b) - 0.45) * 0.35);
-	float wc = smoothstep(1.0 - cover.y - edge, 1.0 - cover.y + edge, nz.g + (lum(c) - 0.45) * 0.35);
-	vec3 alb = mix(mix(a, b, wb), c, wc);
-	// macro: large light/dark patches and a slight warm/cool lean
-	alb *= 1.0 + (nz.b - 0.5) * 2.0 * macro_amount;
-	alb = mix(alb, alb * macro_tint, (nz.a - 0.3) * macro_hue);
+
+	vec2 ub = p / tile_b;
+	vec3 b = texture(tex_b, ub).rgb * tint_b;
+	float wb = patch(m1.r, amount_b, luma(b), luma(a));
+	vec3 alb = mix(a, b, wb);
+	vec3 nm = na;
+	if (high_quality) {
+		nm = mix(na, texture(nrm_b, ub).rgb, wb);
+		vec2 uc = p / tile_c;
+		vec3 c = texture(tex_c, uc).rgb * tint_c;
+		float wc = patch(m1.g, amount_c, luma(c), luma(alb));
+		alb = mix(alb, c, wc);
+		nm = mix(nm, texture(nrm_c, uc).rgb, wc);
+		emit_src *= (1.0 - wb) * (1.0 - wc);
+	} else {
+		emit_src *= (1.0 - wb);
+	}
+
+	// macro: slow light / dark and warm drift across the field
+	alb *= 1.0 + (m2.b - 0.5) * macro_amount * 2.2;
+	alb = mix(alb, alb * macro_tint, smoothstep(0.35, 0.8, m2.r) * macro_amount * 3.0);
+	alb = mix(vec3(luma(alb)), alb, saturation);
+
 	ALBEDO = alb;
-	ROUGHNESS = roughness;
-#ifndef LOW
-	// normals: each layer's xy turned back into world space before mixing
-	vec3 na = texture(nrm_a, ua).rgb * 2.0 - 1.0;
-	vec3 nb = texture(nrm_b, ub).rgb * 2.0 - 1.0;
-	vec3 nc = texture(nrm_c, uc).rgb * 2.0 - 1.0;
-	nb.xy = rot(nb.xy, RB);  // the image frame flips Z, so the turn back is +angle
-	nc.xy = rot(nc.xy, RC);
-	vec3 n = mix(mix(na, nb, wb), nc, wc);
-	NORMAL_MAP = n * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = normal_depth;
-#endif
-	if (hot_emit > 0.0) {
-		float flick = 0.85 + 0.15 * sin(TIME * 2.1 + p.x * 0.6 + p.y * 0.3);
-		EMISSION = c * hc * wc * hot_emit * flick;
+	ROUGHNESS = rough;
+	if (high_quality) {
+		NORMAL_MAP = nm;
+		NORMAL_MAP_DEPTH = normal_strength;
+	}
+	if (emit_a > 0.0) {
+		float crack = smoothstep(0.18, 0.45, emit_src.r - emit_src.b);
+		EMISSION = emit_color * crack * emit_a;
 	}
 }

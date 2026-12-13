@@ -20,9 +20,6 @@ art/**/*_T_*.png.import
 # Godot import files for audio and UI pictures (rebuilt on import)
 audio/**/*.import
 
-# City building textures ship at 512 px: keep their import settings
-!art/city/**/*_T_*.png.import
-
-# Ground tile normal maps import as normal maps (RG compression) and the ground noise stays lossless
-!art/textures/T_*_N.png.import
+# Generated normal maps import as normal maps, the ground noise lossless: keep their import settings
+!art/textures/*_N.png.import
 !art/textures/T_GroundNoise.png.import

@@ -1,7 +1,7 @@
-# GODSEED — Handoff (state as of 13 Dec 2026)
+# GODSEED — Handoff (state as of 8 Dec 2026, evening)
 
 Everything a new chat needs to continue GODSEED. Assets live on branch `claude/godseed-assets` of `KingAtdhe/Godseed`.
-Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to divine powers and Aspects). On the branch only: city screen, surface textures, graphics quality pass.
+Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to divine powers and Aspects).
 
 ## 1. The game
 - **GODSEED**: 4X mobile strategy, mythic fantasy, real-time persistent shared server map (Rise of Kingdoms-style), 3D stylized.
@@ -241,5 +241,5 @@ Tips for the generator:
 10. **Done (13 Dec 2026, on main):** divine powers and Aspects (15 powers, the Aspect trees, effects in battle and on the map). See GODOT.md "Divine powers and Aspects".
 11. **Done (13 Dec 2026, branch only, not on main yet):** city screen (buildings, builders, production, research, hospital, march size, the Sanctum stage gate). See GODOT.md "City screen".
 12. **Done (13 Dec 2026, branch only):** textures for every untextured surface (12 ElevenLabs tiles). See GODOT.md "Surface textures".
-13. **Done (13 Dec 2026, branch only):** graphics quality pass: blended ground shader per biome, normal maps for all tiles, city building maps at 1024 px, blob contact shadows, glow, grading and vignette, toned-down grass and snow, dirt-and-stone empty plots, capped city labels, Low quality skips the costly parts. Also fixes untextured city buildings on fresh clones and in the APK (`tools/import.sh`). See GODOT.md "Graphics quality pass".
+13. **Done (13 Dec 2026, branch only):** graphics quality pass: blended ground with normal maps, generated normal maps for all 12 tiles, city building textures at 1024 px (and the fresh-clone untextured-city import bug fixed), blob contact shadows, glow, grading and vignette, toned-down grass / snow / lava, dirt-and-stone empty plots, capped city labels. See GODOT.md "Graphics quality pass".
 14. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

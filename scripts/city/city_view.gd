@@ -17,6 +17,7 @@ const DOMAIN_BUILDING := {"ember": "greatforge", "tide": "stormharbor", "verdant
 		"aurum": "hall_of_law"}
 
 var cam: RTSCamera
+var _label_dist := -1.0
 var plots := {}                 # building id -> {pos: Vector2, node: Node3D, label: Label3D, bubble: Sprite3D}
 var _ui: CanvasLayer
 var _blockers: Array[Control] = []
@@ -55,10 +56,10 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.75, 0.78, 0.82)
 	e.ambient_light_energy = 0.75
-	Look.grade(e, "city")
+	Look.grade(e, 1.08, 1.04)
 	env.environment = e
 	add_child(env)
-	Look.vignette(self, 0.28)
+	Look.vignette(self, 0.3)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, 32, 0)
 	sun.light_energy = 1.25
@@ -71,7 +72,7 @@ func _build_world() -> void:
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(320, 320)
-	pm.material = Look.ground_material("city")  # grass with dry and trodden patches (shaders/ground.gdshader)
+	pm.material = GroundMat.make("city")
 	g.mesh = pm
 	add_child(g)
 	_ring(0.0, 19.0, Color.WHITE, 0.04)
@@ -229,15 +230,33 @@ func _make_plot(id: String) -> void:
 	cm.radial_segments = 24
 	base.mesh = cm
 	base.position.y = 0.17
-	# built: a paved base; empty: packed dirt with stones and gravel
-	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else Look.ground_material("plot")
+	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else GroundMat.make("plot")
 	root.add_child(base)
 	if lv > 0 and d["model"] != "":
 		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
 		root.add_child(m)
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
 	elif lv <= 0:
-		# an empty plot: a few stakes and a sign
+		# an empty plot: packed dirt (GroundMat "plot"), loose stones round the rim, a few stakes
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(id)
+		var rock := MapProps.tmat("T_Rock", 1.5, Color(0.85, 0.82, 0.78))
+		var stones := SurfaceTool.new()  # all the stones of a plot in one mesh: one draw call
+		stones.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var sm := SphereMesh.new()
+		sm.radial_segments = 6
+		sm.rings = 3
+		for k in 14:
+			var a := TAU * k / 14.0 + rng.randf_range(-0.15, 0.15)
+			var sz := rng.randf_range(0.35, 0.75)
+			var at := Vector3(cos(a), 0, sin(a)) * foot * rng.randf_range(0.56, 0.62) + Vector3(0, 0.3, 0)
+			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(
+					Vector3(sz * 2.0, sz * 1.1 * rng.randf_range(0.45, 0.7), sz * 2.0 * rng.randf_range(0.7, 1.2)))
+			stones.append_from(sm, 0, Transform3D(b, at))
+		var rk := MeshInstance3D.new()
+		rk.mesh = stones.commit()
+		rk.material_override = rock
+		root.add_child(rk)
 		for k in 4:
 			var a := TAU * k / 4.0 + PI / 4.0
 			var st := MeshInstance3D.new()
@@ -267,7 +286,7 @@ func _make_plot(id: String) -> void:
 	root.add_child(bubble)
 	p["bubble"] = bubble
 	_shown_levels[id] = lv
-	_label_k = -1.0
+	_label_dist = -1.0
 	_update_label(id)
 
 
@@ -357,18 +376,20 @@ func _process(delta: float) -> void:
 			t.text = _timer_text(_panel_id)
 
 
-## Labels and bubbles shrink as the camera comes in, so a close look doesn't fill the screen with names.
-var _label_k := -1.0
+## Labels and bubbles keep their world size from the overview, but shrink as the camera comes in, so a
+## close-up is not covered by one giant name.
 func _scale_labels() -> void:
-	var k := clampf(cam.distance / 130.0, 0.24, 1.0)
-	if is_equal_approx(k, _label_k):
+	if cam == null or is_equal_approx(cam.distance, _label_dist):
 		return
-	_label_k = k
+	_label_dist = cam.distance
+	var k := clampf(cam.distance / 110.0, 0.3, 1.0)
 	for id in plots:
-		var p: Dictionary = plots[id]
-		if p.has("label") and is_instance_valid(p["label"]):
-			(p["label"] as Label3D).pixel_size = 0.06 * k
-			(p["bubble"] as Sprite3D).pixel_size = 0.03 * k
+		var l: Label3D = plots[id].get("label")
+		if l:
+			l.pixel_size = 0.06 * k
+		var b: Sprite3D = plots[id].get("bubble")
+		if b:
+			b.pixel_size = 0.03 * maxf(k, 0.5)
 
 
 func _update_status() -> void:
