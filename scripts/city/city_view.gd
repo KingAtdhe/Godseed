@@ -53,10 +53,9 @@ func _build_world() -> void:
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.55, 0.72, 0.9)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.75, 0.78, 0.82)
-	e.ambient_light_energy = 0.75
-	Look.grade(e, 1.08, 1.04)
+	Look.sky_ambient(e, 0.8)  # cool from above, warm earth from below
+	Look.grade(e, 1.08, 1.0)
+	_env = e
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
@@ -68,6 +67,7 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 120.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
+	_sun = sun
 	# grass and the Sanctum's stone plaza; streets, houses and trees come with the plots (_streets)
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -75,7 +75,6 @@ func _build_world() -> void:
 	pm.material = GroundMat.make("city")
 	g.mesh = pm
 	add_child(g)
-	_ring(0.0, 19.0, Color.WHITE, 0.04)
 	_walls()
 	# trees beyond the walls
 	var rng := RandomNumberGenerator.new()
@@ -152,9 +151,19 @@ func _walls() -> void:
 			_gatehouse(root, p0, p1, h, mid)
 			continue
 		_wall_run(root, p0, p1, h)
+	Look.rim(root, 0.25)
 
 
 ## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
+## Gold and warmth follow the Godseed stage (Look.stage_mood).
+func _update_mood() -> void:
+	var st: int = Game.stage()
+	if st == _mood_stage or _env == null:
+		return
+	_mood_stage = st
+	Look.stage_mood(_env, _sun, _divine, st)
+
+
 func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float, pad0: float = TOWER_R, pad1: float = TOWER_R) -> void:
 	var d := (p1 - p0).normalized()
 	var length := p0.distance_to(p1) - pad0 - pad1
@@ -284,7 +293,20 @@ func _make_plot(id: String) -> void:
 	var foot := 20.0 if id == "sanctum" else 12.0
 	# art direction: no round stone pads. The Sanctum keeps its plaza (_ring); a building stands on the grass of its
 	# fenced yard; an empty lot is a fenced dirt yard.
-	if id != "sanctum" and lv <= 0:
+	if id == "sanctum":
+		# the Sanctum's raised plaza: two cobbled steps
+		for step in 2:
+			var pz := MeshInstance3D.new()
+			var pc := CylinderMesh.new()
+			pc.top_radius = foot * (0.92 - 0.12 * step)
+			pc.bottom_radius = pc.top_radius + 0.25
+			pc.height = 0.3
+			pc.radial_segments = 40
+			pz.mesh = pc
+			pz.position.y = 0.15 + 0.3 * step
+			pz.material_override = MapProps.tmat("T_Cobblestone", 2.5, Color(0.97, 0.92, 0.84))
+			root.add_child(pz)
+	elif lv <= 0:
 		var base := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = foot * 0.6
@@ -301,6 +323,10 @@ func _make_plot(id: String) -> void:
 		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
 		root.add_child(m)
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
+		if id == "sanctum":
+			m.position.y += 0.6  # stands on its plaza
+		Look.rim(m)
+		Look.corner_shade(root, foot * 1.25)
 	elif lv <= 0:
 		# an empty plot: packed dirt (GroundMat "plot"), loose stones round the rim, a few stakes
 		var rng := RandomNumberGenerator.new()
@@ -358,7 +384,11 @@ func _make_plot(id: String) -> void:
 const YARD_K := 0.66            # yard (fence) radius = footprint x this
 const HOUSES := 28
 const TREES := 34
-var _path_pts: Array[Vector2] = []   # sampled street centre lines (houses and trees keep clear)
+var _path_pts: Array[Vector2] = []
+var _env: Environment
+var _sun: DirectionalLight3D
+var _divine: OmniLight3D
+var _mood_stage := -1   # sampled street centre lines (houses and trees keep clear)
 
 
 ## A low wooden fence round a yard, open toward the Sanctum (the plot root's -Z), with a few crates or hay bales
@@ -417,7 +447,7 @@ func _streets() -> void:
 		var r := 12.0 * YARD_K
 		yards.append([pos, r])
 		var gate := pos - pos.normalized() * r
-		_path(st, pos.normalized() * 18.5, gate, rng.randf_range(-0.3, 0.3), 1.15)
+		_path(st, pos.normalized() * 18.0, gate, rng.randf_range(-0.3, 0.3), 1.15)
 	# the main street from the gatehouse, stepping round any yard that sits in its way
 	var from := Vector2(0, WALL_R - 2.0)
 	var to := Vector2(0, 18.5)
@@ -449,8 +479,10 @@ func _streets() -> void:
 		placed.append(q)
 		if house:
 			var kind := "Cottage" if rng.randf() < 0.6 else "Townhouse"
-			MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), rng.randf_range(2.3, 2.7),
+			var hn := MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), rng.randf_range(2.3, 2.7),
 					atan2(-q.x, -q.y) + rng.randf_range(-0.25, 0.25))
+			Look.rim(hn)
+			Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
 		else:
 			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 3.0))
 			tree_x.append(Transform3D(b, Vector3(q.x, 0, q.y)))
@@ -463,16 +495,11 @@ func _streets() -> void:
 		snow.append(0.0)
 	root.add_child(MapProps.forest(tree_x, cols, kinds, snow))
 	# the domain's Seed on its altar in front of the Sanctum, and its warm light over the plaza
-	var seed := MapProps._seed(root, 3.2, Vector3(0, 0.3, 13.0), Game.domain)
+	var seed := MapProps._seed(root, 3.2, Vector3(0, 0.6, 13.0), Game.domain)
 	seed.rotation.y = PI
-	var glow := OmniLight3D.new()
-	glow.name = "SeedLight"
-	glow.light_color = Color(1.0, 0.62, 0.28)
-	glow.light_energy = 2.2
-	glow.omni_range = 30.0
-	glow.omni_attenuation = 1.3
-	glow.position = Vector3(0, 9.0, 12.0)
-	root.add_child(glow)
+	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
+	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl, 26.0, 2.5)
+	_update_mood()
 
 
 ## Is q clear of yards, streets and other houses or trees?
@@ -579,6 +606,7 @@ func _on_changed() -> void:
 		if int(_shown_levels.get(id, -1)) != Game.level(id):
 			_make_plot(id)
 	_update_status()
+	_update_mood()
 
 
 func _process(delta: float) -> void:

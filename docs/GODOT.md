@@ -133,6 +133,21 @@ pillars, palette per domain, light rules, asset rules, screens, motion, UI. Mock
 - Cost (`perf_probe` city): 524 draws, 0.42M triangles (was 424 / 0.13M), textures 121 MB (was 112).
 - Close-ups: `tests/probes/city_shots.gd` (gate, street, plaza, east wall).
 
+## Art direction, step 3: light (13 Dec 2026)
+Decisions (art direction doc): a new city starts bright and gains warmth and gold with each stage; team markers are
+fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs and banners.
+- `Look.sky_ambient(env)`: ambient from a static procedural sky (cool blue from above, warm earth from below, rendered
+  once, radiance 32 px) instead of one flat colour. City, battle, world map.
+- `Look.rim(node)`: a warm rim on every lit opaque StandardMaterial3D under a node (copies cached per source material,
+  High quality only). City buildings, houses and walls; every `Unit` model.
+- `Look.corner_shade(parent, size)`: soft dark ground shade at the foot of buildings and houses (fake AO).
+- `Look.divine_pool(parent, at, colour, size, energy)` + `shaders/divine_pool.gdshader`: an additive, breathing pool of
+  the domain's light (`Look.DOMAIN_LIGHT`) on the ground plus an OmniLight. The city's Seed now stands on the
+  Sanctum's raised cobbled plaza (two steps) inside its pool.
+- `Look.stage_mood(env, sun, divine, stage)`: Seed stage = clear white sun, neutral saturation; each stage warms the
+  sun, raises saturation and brightness a little and strengthens the Seed's light (x2.4 at Ascendant).
+  `city_view._update_mood()` follows `Game.stage()`.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

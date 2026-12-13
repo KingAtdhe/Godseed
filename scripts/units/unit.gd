@@ -121,6 +121,8 @@ func _ready() -> void:
 		add_child(model)
 	if not is_structure:
 		Look.blob_shadow(self, radius * 2.8)  # contact shadow (the Mobile renderer has no SSAO)
+	if model:
+		Look.rim(model)  # warm rim: silhouettes read against the ground
 	anim = _find_anim(self)
 	_prepare_model()
 	hp = max_hp

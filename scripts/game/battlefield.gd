@@ -82,7 +82,8 @@ func _build_world() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.6, 0.65)
 	e.ambient_light_energy = 0.55
-	Look.grade(e, 1.1, 1.05)  # contrast, saturation, glow on lava cracks / fire crown / fire burst
+	Look.sky_ambient(e, 0.7)
+	Look.grade(e, 1.1, 1.0)  # contrast, saturation, glow on lava cracks / fire crown / fire burst
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.5, 0.56, 0.6)
 	e.fog_density = 0.006
