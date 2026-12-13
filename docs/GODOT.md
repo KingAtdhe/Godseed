@@ -10,12 +10,23 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 |---|---|
 | `art/<unit>/*_anim.glb` | game assets: mesh + skeleton + all `AN_` clips (Godot imports them on first open) |
 | `scenes/units/*.tscn` | one scene per unit: Militia, Slinger, Outrider, Ram, EmberSapling, EmberSeed (with its altar), Flameborn |
-| `scripts/units/unit.gd` | `Unit`: instances the GLB, finds the AnimationPlayer, `play("Walk")` etc. |
+| `scripts/units/unit.gd` | `Unit`: instances the GLB, finds the AnimationPlayer, `play("Walk")` etc.; class, defence, counters, buffs, champion skills |
+| `scripts/game/unit_defs.gd` | `UnitDefs`: every unit (20 troops T1-T5, Ember Sapling, 5 elites, 25 champions, 10 god bodies, Saplings, Seeds), GDD stats and costs, `make(id)` builds a ready Unit |
+| `scripts/units/rigged_unit.gd` | `RiggedUnit`: Tripo Mixamo-rig characters (SK_*.glb): clip aliases, in-place walk, weapons in the hands, riders on horses |
+| `scripts/units/weapon_fit.gd` | `WeaponFit`: measures a weapon GLB (long axis, head end, guard) and fits it to the hand / forearm / back |
+| `scripts/units/seat_pose.gd` | `SeatPose`: SkeletonModifier3D that bends a rider's legs into the saddle |
+| `scripts/units/siege_unit.gd` | `SiegeUnit`: static models with procedural clips (siege engines, Leviathan, Tempest, other domains' Seeds) |
+| `scripts/game/champion_skill.gd` | `ChampionSkill`: strike / volley / heal / guard / rally skills (round 5, then every 10 s) |
+| `scripts/game/sfx.gd`, `sfx_bus.gd` | autoload `Sfx` (music cross-fade, pooled 2D/3D sounds) and the static `SfxBus` door every script calls |
+| `scripts/game/icons.gd` | `Icons`: resource / class / domain / power icons (art/ui/icons) and unit portraits (art/ui/portraits) |
+| `scripts/fx/skill_fx.gd` | `SkillFX`: ground rings, rising motes, floating text (skills, captures, stage-ups, training) |
+| `scripts/world/minimap.gd` | `Minimap`: the island painted once, live dots, camera box, tap to look |
+| `audio/sfx`, `audio/music` | 24 ElevenLabs sound effects (ogg, trimmed and level-matched) and two music loops (world, battle) |
 | `scripts/units/hero_flameborn.gd` | Flameborn: fire crown on the head and flare during Cast; `sword_drawn()` |
 | `scripts/fx/fire_crown.gd` | `FireCrown`: GPU particles + flickering light, built in code |
 | `scripts/units/ember_sapling.gd` | Ember Sapling: live flames on its three buds (BoneAttachment3D on crown / branch tips), flare on Cast, burn out on Death |
 | `scripts/fx/impact_fx.gd` | `ImpactFX.spawn(parent, pos, kind, size)`: one-shot bursts "hit" (sparks), "dust", "stone", "fire" (Fire Burst ring) |
-| `scripts/fx/projectile.gd` | `Projectile`: the sling stone (arc, follows the target, damage on arrival) |
+| `scripts/fx/projectile.gd` | `Projectile`: stones, arrows, bolts, boulders (1.8 m splash), spell sparks |
 | `scripts/game/battlefield.gd` | battle sandbox: armies, touch input, selection, orders, HUD, enemy AI, win/lose |
 | `scripts/game/rts_camera.gd` | `RTSCamera`: drag-to-pan (ground stays under the finger), pinch/wheel zoom, bounds |
 | `scripts/game/hp_overlay.gd` | `HPOverlay`: 2D health bars over every unit |
@@ -35,6 +46,16 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 
 Excluded from import (`.gdignore`): `tools/`, `docs/`, and every `art/*/blend`, `renders`, `source` and `textures`
 folder. The textures are embedded in the GLBs. Blender and FBX import are off in the project settings.
+
+## Characters in game (13 Dec 2026)
+- **Roster** (`UnitDefs.TROOP_ORDER`): Infantry Militia, Spearmen, Shieldwardens, Templars, Godguard; Cavalry Outriders, Lancers, Knights, Dread Riders, Paragons; Archers Slingers, Bowmen, Longbows, Arbalests, Starshot; Siege Rams, Catapults, Trebuchets, Siege Towers, Titan Engines; the Ember Sapling; elites Ashborn, Stormriders, Rootbreaker, Veil, Sunguard. T1 keep their hand-made scenes; the rest are built from their rigged / static models.
+- **Stats** (GDD Balance): class base x tier multiplier (x1, 1.6, 2.6, 4.2, 6.5); battle health = GDD health x7.5, damage per second = attack x0.7 (ranged x0.6), damage taken x100/(100+defence), counters 1.2/0.8 (infantry > cavalry > archers > infantry), siege x0.5 on troops and x8 on structures. Costs: class cost x tier (x1, 1.8, 3.2, 5.5, 9), from T3 a fifth in Ore, elites add Faith. Garrisons scale with level (Lv 1-3 T1, 4-7 T2, 8-11 T3, 12+ T4).
+- **Stages**: lifetime Faith sets the Godseed stage (200 / 2,000 / 12,000 / 45,000 = the GDD values /10); each stage opens a troop tier; elites need Ascendant and their own domain.
+- **God and champion**: world map "God & champion": domain (Seed in the city and in battle, Sapling, elite), Awakened body (marches as the hero: Flameborn keeps Fire Burst, the others a Divine Blow), champion who leads attacks (skill fires on its own, the battle button fires the hero's).
+- **Rigged models**: clips aliased (idle/walk/slash/shoot/cast/hurt/death/cheer -> Idle/Walk/Attack/Cast/Hit/Death/Cheer), hips drift removed so the walk plays in place at the unit's speed; archers' Attack = a 1.3 s kneeling-aim window of the 9 s Tripo "shoot" preset. Weapons: right-hand axis (1, -0.6, 0), lance (1, -0.15, 0), shields on the left forearm, quivers on Spine2, bows / staves / lanterns kept upright (found with `tests/probes/units_probe.gd` side views and `weapon_probe.gd`).
+- **Cavalry**: horse plays its walk while moving (frozen at rest), rider sits at the horse's Spine_1 height and bobs with it, legs bent by SeatPose; on death the horse goes down on its side.
+- **Battle**: tap your Seed (sandbox) to train any unlocked troop there with the city's resources; Fire Burst = press, then drag (or tap) where it lands, up to 9 m away.
+- **Rivers and bridges**: three rivers from the outer wall to the sea (bend around sites), stone bridges where roads cross (marches walk the road over them). WorldGen.VERSION 5.
 
 ## Using a unit
 ```gdscript

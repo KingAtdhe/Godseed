@@ -27,6 +27,9 @@ func _physics_process(_d: float) -> bool:
 			var p: Vector2 = s["pos"]
 			var dist: float = {"heart": 40.0, "pass": 44.0, "city": 34.0, "gate": 34.0}.get(s["kind"], 26.0)
 			views.append([key, Vector3(p.x, 0, p.y), dist])
+		for bi in mini(2, w.gen.bridges.size()):
+			var bp: Vector2 = w.gen.bridges[bi][0]
+			views.append(["bridge%d" % bi, Vector3(bp.x, 0, bp.y), 34.0])
 		views.append(["home_wide", Vector3(w.gen.site("home")["pos"].x, 0, w.gen.site("home")["pos"].y - 14), 80.0])
 		f = 0
 		return false

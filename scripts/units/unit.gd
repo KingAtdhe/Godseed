@@ -53,6 +53,23 @@ enum Order { NONE, MOVE, ATTACK }
 ## Auto-acquires only structures (the Ram ignores troops unless ordered).
 @export var siege_only: bool = false
 @export var turn_speed: float = 8.0
+## GDD troop class: infantry, cavalry, archers, siege, hero (counters in UnitDefs.counter).
+@export var unit_class: String = "infantry"
+## Damage taken is scaled by 100 / (100 + defence) (GDD combat formula).
+@export var defence: float = 0.0
+## Elite trait: berserk (more damage as health falls), phalanx (takes 15% less), swift, veiled, full_strength.
+@export var elite_trait: String = ""
+## Siege units deal this share of their damage to troops (the Rootbreaker Treants fight at full strength).
+@export var siege_vs_troops: float = 0.5
+## Champion / god active skill (strike, volley, heal, guard, rally) and its name; fires on round 5, then every 10 s.
+@export var skill: String = ""
+@export var skill_name: String = ""
+## Projectile for ranged units: stone, arrow, bolt, boulder, spark.
+@export var projectile_kind: String = "stone"
+## Uniform scale of the model inside the unit.
+@export var model_scale: float = 1.0
+## How a built unit attacks: slash (melee clip), shoot (bow clip), cast (spell clip).
+@export var attack_style: String = "slash"
 
 var anim: AnimationPlayer
 var model: Node3D
@@ -82,6 +99,13 @@ var _stuck_t := 0.0
 var _last_dist := INF
 var _chase_t := 0.0
 var _chase_best := INF
+## Playback speed per state (rigged units match their walk cycle to their ground speed).
+var clip_speed := {}
+## Timed buffs from champion skills: damage_mult / guard_mult and the time they run out.
+var damage_mult := 1.0
+var guard_mult := 1.0
+var _buff_t := 0.0
+var _skill_t := 5.0
 
 
 func _ready() -> void:
@@ -89,8 +113,10 @@ func _ready() -> void:
 		model = model_scene.instantiate()
 		model.rotation.y = PI  # the assets face glTF +Z; Godot's forward is -Z
 		model.position = model_offset
+		model.scale = Vector3.ONE * model_scale
 		add_child(model)
 	anim = _find_anim(self)
+	_prepare_model()
 	hp = max_hp
 	if display_name == "":
 		display_name = String(name)
@@ -126,7 +152,7 @@ func play(s: String, blend: float = -1.0) -> void:
 		push_warning("%s: no clip %s%s" % [name, clip_prefix, s])
 		return
 	state = s
-	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend)
+	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend, clip_speed.get(s, 1.0))
 
 
 ## Plays a looping state only if it is not already playing (no restart every frame).
@@ -179,6 +205,11 @@ func _finish_action() -> void:
 
 
 # ------------------------------------------------------------------------------------- hooks for unit subclasses
+
+## Called once the model is in and `anim` found, before clips are set up (rigged units alias their clips here).
+func _prepare_model() -> void:
+	pass
+
 
 ## Looping state while standing.
 func _idle_state() -> String:
@@ -288,6 +319,9 @@ func stop() -> void:
 func take_damage(amount: float, attacker: Unit = null) -> void:
 	if not alive:
 		return
+	amount *= 100.0 / (100.0 + defence) * guard_mult
+	if elite_trait == "phalanx":
+		amount *= 0.85
 	hp = maxf(0.0, hp - amount)
 	damaged.emit(self, amount)
 	if hp <= 0.0:
@@ -317,6 +351,7 @@ func die() -> void:
 		_ring.visible = false
 	if has_state("Death"):
 		play("Death", 0.1)
+	SfxBus.play_at("collapse" if is_structure else "death", global_position, -2.0)
 	_on_died()
 	died.emit(self)
 	if not is_structure:
@@ -338,6 +373,16 @@ func _physics_process(delta: float) -> void:
 	if not ai_enabled or not alive:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
+	if _buff_t > 0.0:
+		_buff_t -= delta
+		if _buff_t <= 0.0:
+			damage_mult = 1.0
+			guard_mult = 1.0
+	if skill != "":
+		_skill_t -= delta
+		if _skill_t <= 0.0 and order == Order.ATTACK and target != null and is_instance_valid(target) and target.alive:
+			_skill_t = 10.0
+			ChampionSkill.fire(self, target)
 	if busy():
 		_tick_action(delta)
 		_face_target(delta)
@@ -429,16 +474,19 @@ func _facing(p: Vector3) -> bool:
 func _start_attack() -> void:
 	_cooldown = attack_cooldown
 	var t := target
+	var snd := {"stone": "sling", "arrow": "bow", "bolt": "crossbow", "boulder": "catapult", "spark": "spell"}
+	SfxBus.play_at(snd.get(projectile_kind, "bow") if ranged else ("ram" if unit_class == "siege" else "swing"),
+			global_position, -3.0)
 	play_action("Attack", [[hit_time, _deliver_hit.bind(t)]])
 
 
 func _deliver_hit(t: Unit) -> void:
 	if t == null or not is_instance_valid(t) or not t.alive:
 		return
-	var dmg := damage * (structure_multiplier if t.is_structure else 1.0)
+	var dmg := blow_damage(t)
 	if ranged:
-		var from := global_position + Vector3.UP * 1.75 - global_transform.basis.z * 0.3
-		Projectile.launch(get_parent(), from, t, dmg, self)
+		var from := global_position + Vector3.UP * minf(1.75, bar_height * 0.75) - global_transform.basis.z * 0.3
+		Projectile.launch(get_parent(), from, t, dmg, self, projectile_kind)
 		return
 	if edge_distance(t) > attack_range + 0.8:  # it got away during the swing
 		return
@@ -449,6 +497,30 @@ func _deliver_hit(t: Unit) -> void:
 	if away.length() > 0.01:
 		hit_at += away.normalized() * t.radius * 0.6
 	ImpactFX.spawn(get_parent(), hit_at, "dust" if t.is_structure else "hit")
+
+
+## Damage of one blow on t: base damage, structure multiplier, class counters, siege rules, buffs and traits.
+func blow_damage(t: Unit) -> float:
+	var dmg := damage * (structure_multiplier if t.is_structure else 1.0)
+	dmg *= UnitDefs.counter(unit_class, t.unit_class, t.is_structure)
+	if unit_class == "siege" and not t.is_structure and siege_vs_troops > 0.5:
+		dmg *= siege_vs_troops / 0.5
+	if elite_trait == "berserk":
+		dmg *= 1.0 + 0.3 * (1.0 - hp / max_hp)
+	return dmg * damage_mult
+
+
+## A champion skill or a power: damage x mult / damage taken x guard for `secs` seconds.
+func buff(mult: float, guard: float, secs: float) -> void:
+	damage_mult = maxf(damage_mult, mult)
+	guard_mult = minf(guard_mult, guard)
+	_buff_t = maxf(_buff_t, secs)
+
+
+func heal(amount: float) -> void:
+	if alive:
+		hp = minf(max_hp, hp + amount)
+		damaged.emit(self, 0.0)
 
 
 func _step_towards(p: Vector3, delta: float) -> void:

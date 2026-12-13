@@ -15,3 +15,7 @@ art/*/*_T_*.png
 art/**/*.glb.import
 art/**/*_T_*.png
 art/**/*_T_*.png.import
+
+# Godot import files for audio and UI pictures (rebuilt on import)
+audio/**/*.import
+art/ui/**/*.import

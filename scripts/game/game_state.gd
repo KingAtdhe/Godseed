@@ -8,33 +8,35 @@ signal changed                       # resources / army / training changed (HUD 
 signal march_arrived(march: Dictionary)
 signal march_home(march: Dictionary)
 signal battle_ready(march: Dictionary)
+signal stage_up(stage: int)
 
 const RES := ["grain", "timber", "stone", "ore", "faith"]
 const RES_COL := {"grain": Color(0.95, 0.78, 0.25), "timber": Color(0.55, 0.38, 0.2),
 		"stone": Color(0.7, 0.7, 0.72), "ore": Color(0.5, 0.55, 0.62), "faith": Color(1.0, 0.86, 0.45)}
-const TROOPS := ["Militia", "Slinger", "Outrider", "Ram", "EmberSapling"]
-const TROOP_NAME := {"Militia": "Militia", "Slinger": "Slinger", "Outrider": "Outrider", "Ram": "Ram",
-		"EmberSapling": "Ember Sapling"}
-## Training cost and time (s) per unit.
-const COST := {
-	"Militia": {"grain": 60, "timber": 30, "time": 4.0},
-	"Slinger": {"grain": 50, "timber": 60, "time": 5.0},
-	"Outrider": {"grain": 140, "stone": 40, "ore": 10, "time": 8.0},
-	"Ram": {"timber": 220, "stone": 120, "time": 12.0},
-	"EmberSapling": {"grain": 40, "faith": 30, "time": 9.0},
-}
+## Every troop type, in panel order (UnitDefs: 4 classes x 5 tiers, the Ember Sapling, the 5 domain elites).
+const TROOPS := UnitDefs.TROOP_ORDER
+var TROOP_NAME := {}
+## Training cost and time (s) per unit (from the GDD class costs x tier multipliers, see UnitDefs.cost).
+var COST := {}
 ## Load each unit carries home from a node.
-const CARRY := {"Militia": 120, "Slinger": 90, "Outrider": 180, "Ram": 320, "EmberSapling": 140, "Flameborn": 0}
+var CARRY := {"Flameborn": 0}
 const LAIR_RESPAWN := 150.0     # s
 const NODE_RESPAWN := 120.0
 const SHRINE_FAITH := 6         # Faith every FAITH_TICK seconds for each shrine you hold
 const FAITH_TICK := 10.0
 
 
-## The Hollow (or Guardians) defending a lair, Pass or shrine of this level. Placeholder units until the Hollow
-## models exist; at most 10 of a kind appear in a battle.
+## The Hollow (or Guardians) defending a lair, Pass or shrine of this level: troops of the tier that matches the
+## level (Lv 1-3 T1, 4-7 T2, 8-11 T3, 12+ T4). At most 10 of a kind appear.
 static func garrison(level: int) -> Dictionary:
-	return {"Militia": mini(10, 2 + level), "Slinger": mini(10, 1 + level / 2), "Outrider": mini(10, level / 3)}
+	var tier := clampi(1 + level / 4, 1, 5)
+	var inf: String = UnitDefs.TROOP_ORDER[tier - 1]
+	var cav: String = UnitDefs.TROOP_ORDER[5 + tier - 1]
+	var arc: String = UnitDefs.TROOP_ORDER[10 + tier - 1]
+	var g := {inf: mini(10, 2 + level), arc: mini(10, 1 + level / 2)}
+	if level >= 3:
+		g[cav] = mini(10, level / 3)
+	return g
 
 
 static func loot(level: int) -> Dictionary:
@@ -47,7 +49,15 @@ const HERO_RECOVERY := 60.0
 const MAX_MARCHES := 3
 
 var resources := {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
-var army := {"Militia": 6, "Slinger": 4, "Outrider": 1, "Ram": 1, "EmberSapling": 1}
+var army := {}
+## Lifetime Faith earned: sets the Godseed stage (Seed .. Ascendant), which unlocks troop tiers.
+var faith_total := 0
+## The player's god: domain (ember, tide, verdant, umbra, aurum) and its Awakened body (marches as the hero).
+var domain := "ember"
+var god_body := "Flameborn"
+## The champion who leads attack marches with the god ("" = none).
+var champion := "Kael"
+var champion_home := true
 var hero_home := true
 var hero_recover := 0.0
 var training: Array = []         # [{type, left}], first one is in progress
@@ -55,7 +65,22 @@ var marches: Array = []          # see send_march()
 var sites := {}                  # id -> {alive, respawn, amount, held} for lairs, nodes, Passes and shrines
 var _faith_t := 0.0
 var pending_battle := {}         # set while a camp battle is open
+## Sites won in a battle that the world map celebrates when it opens again: [[site id, kind], ...].
+var pending_fx: Array = []
 var _next_id := 1
+
+
+func _init() -> void:
+	for t in TROOPS:
+		TROOP_NAME[t] = UnitDefs.TROOPS[t]["name"]
+		COST[t] = UnitDefs.cost(t)
+		CARRY[t] = UnitDefs.carry(t)
+		army[t] = 0
+	army["Militia"] = 6
+	army["Slinger"] = 4
+	army["Outrider"] = 1
+	army["Ram"] = 1
+	army["EmberSapling"] = 1
 
 
 func _process(delta: float) -> void:
@@ -89,14 +114,56 @@ func spend(cost: Dictionary, n: int = 1) -> bool:
 
 
 func add(loot: Dictionary) -> void:
+	var before := stage()
 	for r in RES:
 		resources[r] += int(loot.get(r, 0))
+	faith_total += maxi(0, int(loot.get("faith", 0)))
 	changed.emit()
+	if stage() > before:
+		stage_up.emit(stage())
+
+
+# ------------------------------------------------------------------------------------------------- god, stage
+
+## Godseed stage 0..4 (Seed, Sapling, Awakened, Exalted, Ascendant) from the lifetime Faith.
+func stage() -> int:
+	return UnitDefs.stage_of(faith_total)
+
+
+func stage_name() -> String:
+	return UnitDefs.STAGES[stage()]
+
+
+## Troop tiers open with the stage (T1 at Seed .. T5 at Ascendant); an elite needs Ascendant and its own domain.
+func unlocked(t: String) -> bool:
+	var d: Dictionary = UnitDefs.TROOPS[t]
+	if d.has("elite"):
+		return d["elite"] == domain and stage() >= 4
+	if d.get("special", false):
+		return domain == "ember"
+	return int(d["tier"]) <= stage() + 1
+
+
+func set_domain(dm: String) -> void:
+	domain = dm
+	god_body = UnitDefs.DOMAINS[dm]["bodies"][0]
+	changed.emit()
+
+
+func set_god_body(b: String) -> void:
+	god_body = b
+	changed.emit()
+
+
+func god_name() -> String:
+	return UnitDefs.GODS[god_body]["name"]
 
 
 # ------------------------------------------------------------------------------------------------- training
 
 func train(type: String, n: int = 1) -> int:
+	if not unlocked(type):
+		return 0
 	var done := 0
 	for i in n:
 		if not spend(COST[type]):
@@ -151,8 +218,7 @@ func _tick_faith(delta: float) -> void:
 	_faith_t = 0.0
 	var n := shrines_held()
 	if n > 0:
-		resources["faith"] += n * SHRINE_FAITH
-		changed.emit()
+		add({"faith": n * SHRINE_FAITH})
 
 
 ## Fills a field to its size when it is new or has just respawned.
@@ -194,13 +260,17 @@ func send_march(kind: String, target: String, units: Dictionary, with_hero: bool
 		army[t] -= int(units[t])
 	if with_hero:
 		hero_home = false
+	var champ := ""
+	if kind == "attack" and champion != "" and champion_home:
+		champ = champion
+		champion_home = false
 	var length := 0.0
 	for i in path.size() - 1:
 		length += path[i].distance_to(path[i + 1])
 	var m := {
 		"id": _next_id, "kind": kind, "target": target, "units": units.duplicate(), "hero": with_hero,
 		"path": path, "length": length, "dist": 0.0, "phase": "out", "work": 0.0, "work_total": 0.0,
-		"loot": {}, "info": info.duplicate(),
+		"loot": {}, "info": info.duplicate(), "champion": champ,
 	}
 	_next_id += 1
 	marches.append(m)
@@ -292,6 +362,8 @@ func _arrive(m: Dictionary) -> void:
 func _home(m: Dictionary) -> void:
 	for t in m["units"]:
 		army[t] += int(m["units"][t])
+	if m.get("champion", "") != "":
+		champion_home = true
 	if m["hero"]:
 		if m.get("hero_down", false):
 			hero_recover = HERO_RECOVERY
@@ -320,6 +392,7 @@ func start_battle(m: Dictionary) -> void:
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
 		"tier": m["info"].get("tier", 1),
 		"player": m["units"].duplicate(), "hero": m["hero"], "enemy": garrison(level),
+		"champion": m.get("champion", ""),
 	}
 
 
@@ -338,6 +411,7 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			match pending_battle.get("site_kind", "lair"):
 				"pass", "shrine":
 					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
+					pending_fx.append([m["target"], pending_battle.get("site_kind", "pass")])
 					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"])}
 				_:
 					s["alive"] = false

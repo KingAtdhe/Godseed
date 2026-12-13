@@ -120,9 +120,8 @@ static func scene(path: String) -> PackedScene:
 	return _scenes[path]
 
 
-static func _seed(parent: Node3D, scl: float, pos: Vector3) -> Node3D:
-	var ps := scene(SEED_SCENE)
-	var u: Node3D = ps.instantiate()
+static func _seed(parent: Node3D, scl: float, pos: Vector3, dm: String = "ember") -> Node3D:
+	var u: Node3D = UnitDefs.make_seed(dm)
 	u.position = pos
 	u.scale = Vector3.ONE * scl
 	parent.add_child(u)
@@ -187,7 +186,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		_banner(root, b, tc, 3.6)
 	_finish(root)
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
-	_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0))
+	_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember")
 	return root
 
 
@@ -274,6 +273,13 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 	l.omni_range = 26.0
 	l.position = Vector3(0, 8.0, 0)
 	root.add_child(l)
+	return root
+
+
+## A stone bridge over a river (SM_StoneBridge: 14 m long along local Z, its deck about 1.7 m up).
+static func bridge() -> Node3D:
+	var root := Node3D.new()
+	_model(root, "stone_bridge", "StoneBridge", Vector3(0, -0.5, 0), 1.15)
 	return root
 
 

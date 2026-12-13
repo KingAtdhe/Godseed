@@ -234,4 +234,5 @@ Tips for the generator:
    - balance pass on the stats table in GODOT.md.
 5. **Asset image prompts for the whole launch:** the Claude Doc "GODSEED — Asset image prompts" (https://claude.ai/artifact/5NVQqpxYz547sLJS9fcBiF). It covers the world map, gods, troops T2–T5 and elites, champions, city buildings, the Hollow and icons. Saba is generating the images.
 5. **Done (12 Dec 2026, branch claude/godseed-assets, not main):** world map art. Hand-painted terrain textures, and every site uses its Tripo model (see GODOT.md "World models"). Trees are Tripo pines and oaks. Left: SM_AllianceFortress and SM_StoneBridge wait for alliances and rivers.
-6. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+6. **Done (13 Dec 2026, branch claude/godseed-assets, not main):** all characters in game (troops T1-T5, elites, champions, gods, Saplings) with weapons and riders; minimap, Seed training in battle, Fire Burst aiming, GDD balance with tier unlocks; music and 24 sound effects; icons and portraits in the UI, skill / capture / stage-up effects; Tempest and Leviathan animated procedurally; rivers with stone bridges. See GODOT.md "Characters in game".
+7. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

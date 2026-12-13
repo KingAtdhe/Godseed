@@ -45,6 +45,7 @@ func _ready() -> void:
 	_build_world()
 	var t2 := Time.get_ticks_msec()
 	_build_sites()
+	_build_bridges()
 	var t3 := Time.get_ticks_msec()
 	_build_nature()
 	var t4 := Time.get_ticks_msec()
@@ -52,10 +53,21 @@ func _ready() -> void:
 	print("world map: generate %d ms, terrain+water %d ms, sites %d ms, nature %d ms, hud %d ms" % [
 			t1 - t0, t2 - t1, t3 - t2, t4 - t3, Time.get_ticks_msec() - t4])
 	Game.changed.connect(_on_game_changed)
+	Game.stage_up.connect(_on_stage_up)
+	_built_domain = Game.domain
+	SfxBus.music("world")
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
 	_go_home()
 	_refresh_hud()
+	# sites captured in the battle that just ended
+	for fx in Game.pending_fx:
+		if site_nodes.has(fx[0]):
+			var at: Vector3 = site_nodes[fx[0]].global_position
+			SkillFX.burst(self, at + Vector3.UP * 3.0, Color(0.5, 1.0, 0.55), 2.5)
+			_show_toast("%s captured!" % ("Pass" if fx[1] == "pass" else "Shrine"))
+			SfxBus.play("capture")
+	Game.pending_fx.clear()
 	# a march reached its camp while another scene was open
 	for m in Game.marches:
 		if m["phase"] == "battle":
@@ -228,6 +240,17 @@ func _go_home() -> void:
 	cam.look_at_point(Vector3(h.x, 0, h.y - 8.0))
 
 
+## Stone bridges where the roads cross the rivers.
+func _build_bridges() -> void:
+	for b in gen.bridges:
+		var p: Vector2 = b[0]
+		var d: Vector2 = b[1]
+		var n := MapProps.bridge()
+		n.position = Vector3(p.x, 0.15, p.y)
+		n.rotation.y = atan2(d.x, d.y)   # the bridge's length (local Z) along the road
+		add_child(n)
+
+
 func _build_nature() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
@@ -324,10 +347,29 @@ func _process(_delta: float) -> void:
 		_update_training_line()
 
 
+var _built_domain := "ember"
+
+
 func _on_game_changed() -> void:
 	_refresh_hud()
+	if Game.domain != _built_domain and site_nodes.has("home"):
+		# the city's Seed belongs to the god: rebuild the city with the new domain's Seed
+		_built_domain = Game.domain
+		var old: Node3D = site_nodes["home"]
+		var n := MapProps.city(0, hash("home"))
+		n.position = old.position
+		old.queue_free()
+		add_child(n)
+		site_nodes["home"] = n
 	if _panel.visible and _panel_site == "home":
 		_open_site(gen.site("home"))  # army and affordability changed
+
+
+func _on_stage_up(st: int) -> void:
+	_show_toast("Your god grows: %s! New troops unlocked." % UnitDefs.STAGES[st])
+	SfxBus.play("stage_up")
+	if site_nodes.has("home"):
+		SkillFX.burst(self, site_nodes["home"].global_position + Vector3.UP * 2.0, Color(1.0, 0.8, 0.35), 2.0)
 
 
 func _on_battle_ready(m: Dictionary) -> void:
@@ -523,8 +565,10 @@ func _open_march(id: int) -> void:
 	var what := {"out": "Marching to", "work": "Gathering at", "back": "Returning from", "battle": "Fighting at"}
 	_title("%s %s" % [what.get(m["phase"], ""), where])
 	var who := _units_text(m["units"])
+	if m.get("champion", "") != "":
+		who = m["champion"] + ", " + who
 	if m["hero"]:
-		who = "Flameborn, " + who
+		who = Game.god_name() + ", " + who
 	_text(who)
 	if not m["loot"].is_empty():
 		_text("Carrying: " + _loot_text(m["loot"]))
@@ -540,34 +584,151 @@ func _open_march(id: int) -> void:
 	_panel.visible = true
 
 
+var _train_class := "infantry"
+
+
 func _city_panel() -> void:
-	_title("Your city")
+	_title("Your city  -  %s stage" % Game.stage_name())
 	_text("Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
-			("\nFlameborn is home." if Game.hero_home else "\nFlameborn is away."))
+			("\n%s is home." % Game.god_name() if Game.hero_home else "\n%s is away." % Game.god_name()))
 	var tl := Label.new()
 	tl.name = "TrainLine"
 	tl.add_theme_font_size_override("font_size", 24)
 	tl.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75))
 	_panel_box.add_child(tl)
 	_update_training_line()
+	# class tabs
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	_panel_box.add_child(tabs)
+	for c in ["infantry", "cavalry", "archers", "siege", "special"]:
+		var b := _button(tabs, c.capitalize(), func():
+			_train_class = c
+			_open_site(gen.site("home")))
+		b.custom_minimum_size = Vector2(170, 64)
+		b.add_theme_font_size_override("font_size", 22)
+		var ic := Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
+		if ic:
+			b.icon = ic
+			b.expand_icon = true
+		if c == _train_class:
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	for t in Game.TROOPS:
+		var d: Dictionary = UnitDefs.TROOPS[t]
+		var special: bool = d.has("elite") or d.get("special", false)
+		if (special and _train_class != "special") or (not special and d["cls"] != _train_class):
+			continue
+		if special and _train_class == "special" and d.has("elite") and d["elite"] != Game.domain:
+			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		_panel_box.add_child(row)
+		var pic := TextureRect.new()
+		pic.texture = Icons.troop(t)
+		pic.custom_minimum_size = Vector2(64, 64)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(pic)
 		var l := Label.new()
-		l.text = "%s   %s" % [Game.TROOP_NAME[t], _cost_text(Game.COST[t])]
-		l.custom_minimum_size = Vector2(560, 0)
-		l.add_theme_font_size_override("font_size", 24)
+		var tier_txt := "T%d" % int(d["tier"]) if not d.has("elite") else "Elite"
+		var ok := Game.unlocked(t)
+		l.text = "%s  %s   %s" % [tier_txt, Game.TROOP_NAME[t], _cost_text(Game.COST[t])] if ok else \
+				"%s  %s   unlocks at %s" % [tier_txt, Game.TROOP_NAME[t], _unlock_text(t)]
+		l.custom_minimum_size = Vector2(640, 0)
+		l.add_theme_font_size_override("font_size", 22)
+		if not ok:
+			l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(l)
 		for n in [1, 5]:
 			var b := _button(row, "Train %d" % n, func():
 				if Game.train(t, n) == 0:
-					_show_toast("Not enough resources."))
-			b.custom_minimum_size = Vector2(150, 64)
-			b.disabled = not Game.can_afford(Game.COST[t], n)
+					SfxBus.play("error")
+					_show_toast("Not enough resources." if Game.unlocked(t) else "Locked.")
+				else:
+					SfxBus.play("train"))
+			b.custom_minimum_size = Vector2(140, 60)
+			b.disabled = not ok or not Game.can_afford(Game.COST[t], n)
 	var close := HBoxContainer.new()
 	_panel_box.add_child(close)
 	_button(close, "Close", _close_panel)
+
+
+func _unlock_text(t: String) -> String:
+	var d: Dictionary = UnitDefs.TROOPS[t]
+	if d.has("elite"):
+		return "Ascendant (%s only)" % UnitDefs.DOMAINS[d["elite"]]["name"]
+	var st: int = int(d["tier"]) - 1
+	return "%s (%d Faith earned)" % [UnitDefs.STAGES[st], UnitDefs.STAGE_FAITH[st]]
+
+
+## The god (domain and Awakened body) and the champion who leads attacks.
+func _heroes_panel() -> void:
+	_clear_panel()
+	_panel_site = ""
+	selected_march = -1
+	_title("Your god and champion")
+	_text("%s, %s. Stage: %s (%d Faith earned%s)." % [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
+			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else ", next at %d" % \
+			UnitDefs.STAGE_FAITH[Game.stage() + 1]])
+	var dom := HBoxContainer.new()
+	dom.add_theme_constant_override("separation", 10)
+	_panel_box.add_child(dom)
+	for dm in UnitDefs.DOMAIN_ORDER:
+		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
+			Game.set_domain(dm)
+			_heroes_panel())
+		b.custom_minimum_size = Vector2(170, 70)
+		b.icon = Icons.domain(dm)
+		b.expand_icon = true
+		if dm == Game.domain:
+			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"])
+	var bodies := HBoxContainer.new()
+	bodies.add_theme_constant_override("separation", 10)
+	_panel_box.add_child(bodies)
+	for body in UnitDefs.DOMAINS[Game.domain]["bodies"]:
+		var b := _button(bodies, "Awakened: " + UnitDefs.GODS[body]["name"], func():
+			Game.set_god_body(body)
+			_heroes_panel())
+		b.custom_minimum_size = Vector2(380, 84)
+		b.icon = Icons.portrait(body)
+		b.expand_icon = true
+		if body == Game.god_body:
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	_text("Champion (one from your god's domain gets the Kinship bonus):")
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_panel_box.add_child(grid)
+	for c in UnitDefs.CHAMPION_ORDER:
+		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
+		var b := Button.new()
+		b.text = c
+		b.icon = Icons.portrait(c)
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(176, 72)
+		b.add_theme_font_size_override("font_size", 20)
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = "%s (%s, %s): %s" % [cd["name"], cd["rarity"], cd["domain"], cd["skill_name"]]
+		if c == Game.champion:
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		elif cd["domain"] == Game.domain:
+			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[Game.domain]["col"])
+		b.pressed.connect(func():
+			Game.champion = c
+			SfxBus.play("click")
+			_heroes_panel())
+		grid.add_child(b)
+	var ch: Dictionary = UnitDefs.CHAMPIONS.get(Game.champion, {})
+	if not ch.is_empty():
+		_text("%s - %s, %s. Skill: %s." % [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
+				ch["skill_name"]])
+	var row := HBoxContainer.new()
+	_panel_box.add_child(row)
+	_button(row, "Close", _close_panel)
+	_panel.visible = true
 
 
 func _update_training_line() -> void:
@@ -611,7 +772,8 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		if kind == "gather":
 			info.text = "Sending %d   carries %d of %d" % [total, mini(c, need), need]
 		else:
-			info.text = "Sending %d troops%s" % [total, " + Flameborn" if _send_hero else ""]
+			info.text = "Sending %d troops%s%s" % [total, (" + " + Game.god_name()) if _send_hero else "",
+					(" + " + Game.champion) if Game.champion != "" and Game.champion_home else ""]
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
 			continue
@@ -643,7 +805,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		var hrow := HBoxContainer.new()
 		_panel_box.add_child(hrow)
 		var hb := CheckButton.new()
-		hb.text = "Flameborn leads the attack"
+		hb.text = "%s leads the attack" % Game.god_name()
 		hb.button_pressed = _send_hero
 		hb.add_theme_font_size_override("font_size", 26)
 		hb.focus_mode = Control.FOCUS_NONE
@@ -732,6 +894,7 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 	b.custom_minimum_size = Vector2(200, 70)
 	b.add_theme_font_size_override("font_size", 28)
 	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -788,11 +951,13 @@ func _build_hud() -> void:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 8)
 		hb.add_child(box)
-		var sw := ColorRect.new()
-		sw.color = Game.RES_COL[r]
-		sw.custom_minimum_size = Vector2(22, 22)
-		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		box.add_child(sw)
+		var ic := TextureRect.new()
+		ic.texture = Icons.res(r)
+		ic.custom_minimum_size = Vector2(44, 44)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.add_child(ic)
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 28)
 		box.add_child(l)
@@ -813,6 +978,7 @@ func _build_hud() -> void:
 	ui.add_child(nav)
 	_blockers.append(nav)
 	_nav_button(nav, "My city", _go_home)
+	_nav_button(nav, "God & champion", _heroes_panel)
 	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
 	_nav_button(nav, "Whole map", func():
 		cam.look_at_point(Vector3(0, 0, 10))
@@ -844,6 +1010,16 @@ func _build_hud() -> void:
 	_panel_box = VBoxContainer.new()
 	_panel_box.add_theme_constant_override("separation", 10)
 	_panel.add_child(_panel_box)
+
+	# minimap, bottom left
+	var mini := Minimap.new()
+	mini.world = self
+	mini.anchor_top = 1.0
+	mini.anchor_bottom = 1.0
+	mini.offset_left = 16
+	mini.offset_top = -Minimap.SIZE - 16
+	ui.add_child(mini)
+	_blockers.append(mini)
 
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
@@ -877,13 +1053,14 @@ static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:
 
 func _refresh_hud() -> void:
 	for r in Game.RES:
-		_res_labels[r].text = "%s %d" % [r.capitalize(), Game.resources[r]]
-	var hero := "Flameborn: home"
+		_res_labels[r].text = "%d" % Game.resources[r]
+	var gname := Game.god_name()
+	var hero := "%s: home" % gname
 	if not Game.hero_home:
-		hero = "Flameborn: recovering %s" % WorldOverlay._clock(Game.hero_recover) if Game.hero_recover > 0.0 \
-				else "Flameborn: marching"
-	_army_label.text = "Troops home %d   |   %s   |   Marches %d/%d" % [Game.army_size(), hero, Game.marches.size(),
-			Game.MAX_MARCHES]
+		hero = "%s: recovering %s" % [gname, WorldOverlay._clock(Game.hero_recover)] if Game.hero_recover > 0.0 \
+				else "%s: marching" % gname
+	_army_label.text = "%s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.stage_name(), Game.army_size(), hero,
+			Game.marches.size(), Game.MAX_MARCHES]
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 

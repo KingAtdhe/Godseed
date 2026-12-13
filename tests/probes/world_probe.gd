@@ -136,9 +136,10 @@ func _physics_process(_d: float) -> bool:
 				var shrine := _nearest("shrine", "shrine")
 				print("  Heartlands node %s reachable now: %s | shrine %s reachable: %s (inner Pass still shut)" % [
 						heart_node["id"], _reach(heart_node), shrine["id"], _reach(shrine)])
-				game.army["Militia"] += 10
-				game.army["Slinger"] += 6
-				game.army["Outrider"] += 4
+				# a player at the Shrine ring has Awakened troops (T3)
+				game.army["Shieldwardens"] += 10
+				game.army["Longbows"] += 6
+				game.army["Knights"] += 4
 				var p2 := _nearest("pass", "heart", func(s): return s["tier"] == 2)
 				if p2.is_empty():
 					p2 = _nearest("pass", "shrine", func(s): return s["tier"] == 2)
@@ -151,8 +152,8 @@ func _physics_process(_d: float) -> bool:
 			if game.marches.is_empty():
 				var shrine := _nearest("shrine", "shrine")
 				print("%s held: %s; shrine reachable now: %s" % [get_meta("p2"), game.held(get_meta("p2")), _reach(shrine)])
-				game.army["Militia"] += 10
-				game.army["Slinger"] += 6
+				game.army["Shieldwardens"] += 10
+				game.army["Longbows"] += 6
 				w._open_site(shrine)
 				w._send("attack", shrine)
 				set_meta("shrine", shrine["id"])

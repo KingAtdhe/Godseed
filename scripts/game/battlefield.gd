@@ -23,6 +23,7 @@ const MAX_PER_TYPE := 10   # a camp battle shows at most this many of one troop 
 var cam: RTSCamera
 var selection: Array[Unit] = []
 var hero: Unit
+var champ: Unit
 var player_seed: Unit
 var enemy_seed: Unit
 var over := false
@@ -45,6 +46,13 @@ var _sent := {}       # troops of each type the march brought
 var _spawned := {}    # how many of them are on the field
 var _won := false
 var _return_btn: Button
+## Fire Burst aiming: after the button, a drag (or a tap) on the ground picks where it lands.
+var _aiming := false
+var _aim_ring: MeshInstance3D
+var _aim_point := Vector3.ZERO
+## Training at your Seed (the sandbox): tap the Seed to open the bar.
+var _seed_bar: HBoxContainer
+var _seed_spawned := 0
 
 
 func _ready() -> void:
@@ -57,6 +65,8 @@ func _ready() -> void:
 		_spawn_armies()
 	else:
 		_spawn_camp_battle()
+	SfxBus.music("battle")
+	SfxBus.play("battle_start")
 	cam.distance = 30.0
 	cam.zoom_by(30.0 / 22.0)
 	cam.look_at_point(Vector3(0, 0, 2.5))
@@ -151,45 +161,52 @@ func _build_world() -> void:
 # ------------------------------------------------------------------------------------------------------ the armies
 
 func _spawn_armies() -> void:
-	# Ember host (team 0, faces -Z toward the enemy)
-	player_seed = _spawn("EmberSeed", 0, Vector3(0, 0, 17))
-	hero = _spawn("Flameborn", 0, Vector3(0, 0, 6.5))
-	for x in [-3.6, -1.8, 1.8, 3.6]:
-		_spawn("Militia", 0, Vector3(x, 0, 5.5))
-	for x in [-2.0, 0.0, 2.0]:
-		_spawn("Slinger", 0, Vector3(x, 0, 9.5))
-	_spawn("Outrider", 0, Vector3(-7.5, 0, 7.5))
-	_spawn("EmberSapling", 0, Vector3(4.0, 0, 9.0))
-	_spawn("Ram", 0, Vector3(7.5, 0, 10.5))
+	# the player's host (team 0, faces -Z toward the enemy): the god, a champion and a mixed army
+	player_seed = _spawn_unit(UnitDefs.make_seed(Game.domain), 0, Vector3(0, 0, 17))
+	hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
+	if Game.champion != "":
+		champ = _spawn(Game.champion, 0, Vector3(2.4, 0, 7.0))
+	_row(0, "Militia", 2, 5.5, 1.9, -2.9)
+	_row(0, "Spearmen", 2, 5.5, 1.9, 2.9)
+	_row(0, "Slinger", 2, 9.5, 2.0, -3.0)
+	_row(0, "Bowmen", 2, 9.5, 2.0, 3.0)
+	_spawn("Outrider", 0, Vector3(-8.0, 0, 7.5))
+	_spawn("Knights", 0, Vector3(8.0, 0, 7.5))
+	if Game.domain == "ember":
+		_spawn("EmberSapling", 0, Vector3(0.0, 0, 10.0))
+	else:
+		_spawn(UnitDefs.DOMAINS[Game.domain]["sapling"], 0, Vector3(0.0, 0, 10.0))
+	_spawn("Catapult", 0, Vector3(6.0, 0, 12.5))
+	_spawn("Ram", 0, Vector3(-6.0, 0, 12.0))
 
 	# rival warband (team 1, faces +Z)
-	enemy_seed = _spawn("EmberSeed", 1, Vector3(0, 0, -21))
-	for x in [-4.0, -2.0, 0.0, 2.0, 4.0]:
-		_spawn("Militia", 1, Vector3(x, 0, -9.0))
-	for x in [-3.0, 0.0, 3.0]:
-		_spawn("Slinger", 1, Vector3(x, 0, -12.5))
-	for x in [-7.5, 7.5]:
-		_spawn("Outrider", 1, Vector3(x, 0, -10.5))
+	enemy_seed = _spawn_unit(UnitDefs.make_seed("ember"), 1, Vector3(0, 0, -21))
+	_row(1, "Militia", 3, -9.0, 2.0, -3.0)
+	_row(1, "Shieldwardens", 2, -9.0, 2.0, 3.5)
+	_row(1, "Slinger", 2, -12.5, 2.4, -2.5)
+	_row(1, "Longbows", 1, -12.5, 2.4, 2.5)
+	_spawn("Outrider", 1, Vector3(-7.5, 0, -10.5))
+	_spawn("Lancers", 1, Vector3(7.5, 0, -10.5))
 	_spawn("Militia", 1, Vector3(-1.5, 0, -18.0))  # seed guards
-	_spawn("Militia", 1, Vector3(1.5, 0, -18.0))
+	_spawn("Spearmen", 1, Vector3(1.5, 0, -18.0))
 
 
-func _spawn(scene: String, team: int, pos: Vector3) -> Unit:
-	var ps: PackedScene = load("res://scenes/units/%s.tscn" % scene)
-	if ps == null:
-		push_error("missing unit scene " + scene)
-		return null
-	var u := ps.instantiate() as Unit
+func _spawn(id: String, team: int, pos: Vector3) -> Unit:
+	var u := UnitDefs.make(id)
 	if u == null:
-		push_error(scene + ".tscn root is not a Unit")
+		push_error("missing unit " + id)
 		return null
+	return _spawn_unit(u, team, pos)
+
+
+func _spawn_unit(u: Unit, team: int, pos: Vector3) -> Unit:
 	u.position = pos
 	if team == 1:
 		u.rotation.y = PI
 	add_child(u)
 	u.setup_battle(team)
 	u.died.connect(_on_unit_died)
-	u.set_meta("type", scene)
+	u.damaged.connect(_on_unit_damaged)
 	return u
 
 
@@ -213,31 +230,49 @@ func _spawn_camp_battle() -> void:
 		_sent[t] = n
 		_spawned[t] = mini(n, MAX_PER_TYPE)
 	if camp["hero"]:
-		hero = _spawn("Flameborn", 0, Vector3(0, 0, 6.5))
-	_row(0, "Militia", _spawned["Militia"], 5.0, 1.8)
-	_row(0, "EmberSapling", _spawned["EmberSapling"], 7.5, 2.2, 5.5)
-	_row(0, "Slinger", _spawned["Slinger"], 9.5, 1.9)
-	_flanks(0, "Outrider", _spawned["Outrider"], 7.5, 7.0)
-	_row(0, "Ram", _spawned["Ram"], 12.0, 3.5)
-	var foe: Dictionary = camp["enemy"]
-	_row(1, "Militia", int(foe.get("Militia", 0)), -9.0, 2.0)
-	_row(1, "Slinger", int(foe.get("Slinger", 0)), -12.5, 2.2)
-	_flanks(1, "Outrider", int(foe.get("Outrider", 0)), -10.5, 7.5)
+		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
+	if camp.get("champion", "") != "":
+		champ = _spawn(camp["champion"], 0, Vector3(2.4, 0, 7.0))
+	_army(0, _spawned)
+	_army(1, camp["enemy"])
 
 
-func _row(team: int, scene: String, n: int, z: float, gap: float, x0: float = 0.0) -> void:
+## Lays out an army by class: infantry in front, archers behind, cavalry on the flanks, siege at the back.
+func _army(team: int, counts: Dictionary) -> void:
+	var s := 1.0 if team == 0 else -1.0
+	var by_cls := {"infantry": [], "archers": [], "cavalry": [], "siege": []}
+	for t in Game.TROOPS:
+		var n := int(counts.get(t, 0))
+		if n <= 0:
+			continue
+		var cls: String = UnitDefs.TROOPS[t]["cls"]
+		for i in n:
+			by_cls[cls].append(t)
+	_block(team, by_cls["infantry"], 5.0 * s if team == 0 else -9.0, 1.9)
+	_block(team, by_cls["archers"], 9.5 * s if team == 0 else -12.5, 2.0)
+	_block(team, by_cls["siege"], 12.5 * s if team == 0 else -15.5, 3.4)
+	var cav: Array = by_cls["cavalry"]
+	for i in cav.size():
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_spawn(cav[i], team, Vector3(side * (7.5 + (i / 2) * 2.4), 0, (7.5 if team == 0 else -10.5) + (i / 2) * 1.6 * s))
+
+
+func _block(team: int, ids: Array, z: float, gap: float) -> void:
+	var s := 1.0 if team == 0 else -1.0
+	for i in ids.size():
+		var r := i / 8
+		var k := i % 8
+		var in_row := mini(8, ids.size() - r * 8)
+		_spawn(ids[i], team, Vector3((k - (in_row - 1) * 0.5) * gap, 0, z + r * gap * s))
+
+
+func _row(team: int, id: String, n: int, z: float, gap: float, x0: float = 0.0) -> void:
 	for i in n:
 		var r := i / 8  # wrap long rows behind
 		var k := i % 8
 		var in_row := mini(8, n - r * 8)
 		var x := x0 + (k - (in_row - 1) * 0.5) * gap
-		_spawn(scene, team, Vector3(x, 0, z + r * gap * (1.0 if team == 0 else -1.0)))
-
-
-func _flanks(team: int, scene: String, n: int, z: float, x: float) -> void:
-	for i in n:
-		var side := -1.0 if i % 2 == 0 else 1.0
-		_spawn(scene, team, Vector3(side * (x + (i / 2) * 2.4), 0, z + (i / 2) * 1.5 * (1.0 if team == 0 else -1.0)))
+		_spawn(id, team, Vector3(x, 0, z + r * gap * (1.0 if team == 0 else -1.0)))
 
 
 ## Ends a camp battle and walks the survivors back onto the world map.
@@ -295,6 +330,12 @@ func _end(won: bool) -> void:
 		_return_btn.text = "Return to map"
 		_return_btn.custom_minimum_size = Vector2(320, 96)
 	_banner.text = "VICTORY" if won else "DEFEAT"
+	SfxBus.music("")
+	SfxBus.play("victory" if won else "defeat")
+	if won:
+		for u in _units(0, true):
+			if u.has_state("Cheer"):
+				u.play("Cheer")
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
 	_banner.visible = true
 
@@ -313,10 +354,18 @@ func _process(delta: float) -> void:
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")
 		_cast_btn.disabled = not hero.call("can_cast")
-		_cast_btn.text = "Fire Burst" if left <= 0.0 else "Fire Burst %ds" % ceili(left)
+		_cast_btn.text = ("Aim: drag" if _aiming else "Fire Burst") if left <= 0.0 else "Fire Burst %ds" % ceili(left)
+	elif is_instance_valid(hero) and hero.alive and hero.skill != "":
+		var left2: float = maxf(0.0, hero._skill_t)
+		_cast_btn.disabled = left2 > 0.0
+		_cast_btn.text = hero.skill_name if left2 <= 0.0 else "%s %ds" % [hero.skill_name, ceili(left2)]
 	else:
 		_cast_btn.disabled = true
 		_cast_btn.text = "Fire Burst"
+	if _seed_bar and _seed_bar.visible:
+		for b in _seed_bar.get_children():
+			if b is Button:
+				b.disabled = not Game.can_afford(Game.COST[b.get_meta("t")]) or player_seed == null or not player_seed.alive
 
 
 var _ai_tick := 0.0
@@ -361,6 +410,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				cam.zoom_by(1.1)
 			MOUSE_BUTTON_RIGHT:
 				_command(event.position)
+	elif event is InputEventMouseMotion and _aiming:
+		_aim_at(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_A:
@@ -376,6 +427,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_touch(e: InputEventScreenTouch) -> void:
+	if _aiming:
+		if _over_hud(e.position):
+			return
+		_aim_at(e.position)
+		if not e.pressed:
+			_release_aim()
+		return
 	if e.pressed:
 		if _over_hud(e.position):
 			return  # buttons handle it
@@ -399,6 +457,9 @@ func _on_touch(e: InputEventScreenTouch) -> void:
 
 
 func _on_drag(e: InputEventScreenDrag) -> void:
+	if _aiming:
+		_aim_at(e.position)
+		return
 	if not _touches.has(e.index):
 		return
 	var prev: Vector2 = _touches[e.index]
@@ -433,6 +494,10 @@ func _over_hud(p: Vector2) -> bool:
 
 func _tap(p: Vector2, additive: bool) -> void:
 	var u := _pick_unit(p)
+	if u != null and u == player_seed and camp.is_empty() and _seed_bar:
+		_seed_bar.visible = not _seed_bar.visible
+		SfxBus.play("click")
+		return
 	if u != null and u.team == 0:
 		if additive:
 			_set_selected(u, not u.selected)
@@ -579,8 +644,95 @@ func _select_type(u: Unit) -> void:
 
 
 func _cast() -> void:
-	if is_instance_valid(hero) and hero.has_method("cast_fire"):
-		hero.call("cast_fire")
+	if not is_instance_valid(hero) or not hero.alive:
+		return
+	if hero.has_method("cast_fire_at"):
+		if _aiming:
+			_release_aim()
+		elif hero.call("can_cast"):
+			_start_aim()
+		return
+	if hero.skill != "" and hero._skill_t <= 0.0:
+		var e := hero.find_enemy(12.0)
+		if e != null:
+			hero._skill_t = 10.0
+			ChampionSkill.fire(hero, e)
+
+
+func _start_aim() -> void:
+	_aiming = true
+	_touches.clear()
+	if _aim_ring == null:
+		_aim_ring = MeshInstance3D.new()
+		var t := TorusMesh.new()
+		var r: float = hero.get("cast_radius") if hero.get("cast_radius") != null else 4.5
+		t.inner_radius = r * 0.9
+		t.outer_radius = r
+		t.rings = 40
+		t.ring_segments = 4
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_color = Color(1.0, 0.5, 0.15, 0.9)
+		t.material = m
+		_aim_ring.mesh = t
+		_aim_ring.scale = Vector3(1, 0.05, 1)
+		_aim_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_aim_ring)
+	_aim_point = hero.global_position - hero.global_transform.basis.z * 5.0
+	_aim_ring.global_position = Vector3(_aim_point.x, 0.06, _aim_point.z)
+	_aim_ring.visible = true
+
+
+## Moves the aim ring under the finger, held within the burst's reach of the hero.
+func _aim_at(sp: Vector2) -> void:
+	var hit: Variant = cam.ground_at(sp)
+	if hit == null or not is_instance_valid(hero):
+		return
+	var p: Vector3 = hit
+	var d := p - hero.global_position
+	d.y = 0.0
+	var reach: float = hero.get("CAST_REACH") if hero.get("CAST_REACH") != null else 9.0
+	if d.length() > reach:
+		p = hero.global_position + d.normalized() * reach
+	_aim_point = p
+	_aim_ring.global_position = Vector3(p.x, 0.06, p.z)
+
+
+func _release_aim() -> void:
+	if is_instance_valid(hero) and hero.alive:
+		hero.call("cast_fire_at", _aim_point)
+	_stop_aim()
+
+
+func _stop_aim() -> void:
+	_aiming = false
+	if _aim_ring:
+		_aim_ring.visible = false
+
+
+## Trains one troop at your Seed: paid from the city's resources, it walks out to the front line.
+func _seed_train(t: String) -> void:
+	if player_seed == null or not player_seed.alive or not Game.spend(Game.COST[t]):
+		SfxBus.play("error")
+		return
+	var a := TAU * (_seed_spawned % 8) / 8.0
+	_seed_spawned += 1
+	var u := _spawn(t, 0, player_seed.global_position + Vector3(cos(a) * 2.2, 0, sin(a) * 2.2 - 1.0))
+	if u:
+		u.order_move(Vector3(u.global_position.x, 0, 8.0))
+		SkillFX.burst(self, u.global_position, Color(1.0, 0.7, 0.3), 0.6)
+		SfxBus.play_at("train", u.global_position)
+
+
+func _on_unit_damaged(u: Unit, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	if u.is_structure:
+		SfxBus.play_at("hit_structure", u.global_position)
+	else:
+		SfxBus.play_at("hit", u.global_position, -4.0)
 
 
 func _update_sel_label() -> void:
@@ -647,6 +799,39 @@ func _build_hud() -> void:
 	else:
 		_return_btn = _add_button(bar, "Retreat", _return_to_map)
 
+	if camp.is_empty():
+		_seed_bar = HBoxContainer.new()
+		_seed_bar.anchor_left = 0.0
+		_seed_bar.anchor_right = 1.0
+		_seed_bar.anchor_top = 1.0
+		_seed_bar.anchor_bottom = 1.0
+		_seed_bar.offset_left = 24
+		_seed_bar.offset_right = -24
+		_seed_bar.offset_top = -250
+		_seed_bar.offset_bottom = -140
+		_seed_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+		_seed_bar.add_theme_constant_override("separation", 10)
+		_seed_bar.visible = false
+		ui.add_child(_seed_bar)
+		for t in Game.TROOPS:
+			if not Game.unlocked(t):
+				continue
+			var b := Button.new()
+			b.set_meta("t", t)
+			b.custom_minimum_size = Vector2(150, 100)
+			b.focus_mode = Control.FOCUS_NONE
+			b.add_theme_font_size_override("font_size", 18)
+			b.text = Game.TROOP_NAME[t] + "\n" + _short_cost(Game.COST[t])
+			var ic := Icons.troop(t)
+			if ic:
+				b.icon = ic
+				b.expand_icon = true
+				b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.pressed.connect(_seed_train.bind(t))
+			_seed_bar.add_child(b)
+			_buttons.append(b)
+
 	_banner = Label.new()
 	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -659,12 +844,21 @@ func _build_hud() -> void:
 	ui.add_child(_banner)
 
 
+static func _short_cost(c: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for r in Game.RES:
+		if int(c.get(r, 0)) > 0:
+			parts.append("%d%s" % [c[r], r.substr(0, 1).to_upper()])
+	return " ".join(parts)
+
+
 func _add_button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(200, 96)  # thumb-sized
 	b.add_theme_font_size_override("font_size", 30)
 	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	_buttons.append(b)

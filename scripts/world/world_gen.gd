@@ -47,6 +47,12 @@ var heights := PackedFloat32Array()
 var glow := PackedFloat32Array()       # lava glow per vertex (0..1)
 var road_d := PackedFloat32Array()     # distance to the nearest road per vertex
 var roads: Array[PackedVector2Array] = []
+## Rivers of the Outer Wilds: from the foot of the outer mountain wall to the sea (polylines, world XZ).
+var rivers: Array[PackedVector2Array] = []
+## Where a road crosses a river: [position, road direction] (stone bridges stand there).
+var bridges: Array = []
+const RIVER_ANGS := [0.0, 120.0, 240.0]
+const RIVER_W := 2.6        # full-depth half width (m); the banks rise over the next 3 m
 var sites: Array[Dictionary] = []
 var grid := AStarGrid2D.new()
 var gw := 0
@@ -58,7 +64,7 @@ var _walk_solid := PackedByteArray()   # cached walk grid (1 = blocked)
 var _walk_w := PackedFloat32Array()
 
 ## Bump when anything that shapes the terrain changes: the saved terrain on devices is then rebuilt once.
-const VERSION := 3
+const VERSION := 5
 const CACHE := "user://world_terrain.bin"
 
 var _n_hill := FastNoiseLite.new()
@@ -87,6 +93,7 @@ func _init() -> void:
 	_build_main_roads()
 	_build_sites()
 	_build_spurs()
+	_plan_rivers()
 	var cached := _load_cache()
 	if not cached:
 		_build_heights()
@@ -482,6 +489,65 @@ func _build_heights() -> void:
 		var sh := clampf(_raw(p.x, p.y)[1], 1.35, 4.0)
 		var outer := rad + (10.0 if s["kind"] == "pass" else 6.0)
 		_flatten(p, rad, outer, sh)
+	_carve_rivers()
+
+
+## Three rivers wind from the outer mountain wall down to the coast (between the Passes); their beds drop below the
+## sea level so the sea plane fills them. Roads cross them on stone bridges (the road keeps them walkable).
+func _plan_rivers() -> void:
+	rivers.clear()
+	bridges.clear()
+	for a0 in RIVER_ANGS:
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t := i / 24.0
+			var a: float = a0 + sin(t * 7.0 + a0) * 5.0 + t * 4.0
+			var q := polar(a, lerpf(WALL1_R + 8.0, ISLAND_R + 6.0, t))
+			# bend around sites (cities, fields, lairs): the river never runs through one
+			for _it in 3:
+				for st in sites:
+					var c: Vector2 = st["pos"]
+					var need: float = float(st["r"]) + RIVER_W + 7.0
+					var dv := q - c
+					if dv.length() < need:
+						q = c + (dv.normalized() if dv.length() > 0.01 else Vector2(1, 0)) * need
+			pts.append(q)
+		rivers.append(pts)
+	for rv in rivers:
+		for r in roads:
+			for ri in r.size() - 1:
+				for si in rv.size() - 1:
+					var x: Variant = Geometry2D.segment_intersects_segment(r[ri], r[ri + 1], rv[si], rv[si + 1])
+					if x != null:
+						var dup := false
+						for b in bridges:
+							if (b[0] as Vector2).distance_to(x) < 14.0:
+								dup = true
+						if not dup:
+							bridges.append([x, (r[ri + 1] - r[ri]).normalized()])
+
+
+func _carve_rivers() -> void:
+	for rv in rivers:
+		for si in rv.size() - 1:
+			var a: Vector2 = rv[si]
+			var b: Vector2 = rv[si + 1]
+			var reach := RIVER_W + 3.0
+			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y)) - Vector2(reach, reach)
+			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + Vector2(reach, reach)
+			for j in range(clampi(int((lo.y + HALF.y) / STEP), 0, nz - 1), clampi(int((hi.y + HALF.y) / STEP) + 1, 0, nz - 1) + 1):
+				for i in range(clampi(int((lo.x + HALF.x) / STEP), 0, nx - 1), clampi(int((hi.x + HALF.x) / STEP) + 1, 0, nx - 1) + 1):
+					var q := Vector2(-HALF.x + i * STEP, -HALF.y + j * STEP)
+					var near_site := false
+					for st in sites:
+						if q.distance_to(st["pos"]) < float(st["r"]) + 5.0:
+							near_site = true
+							break
+					if near_site:
+						continue
+					var w := 1.0 - _ss(RIVER_W, RIVER_W + 3.0, _seg_dist(q, a, b))
+					var k := j * nx + i
+					heights[k] = minf(heights[k], lerpf(heights[k], -0.7, w))
 
 
 func _stamp_segment(a: Vector2, b: Vector2, reach: float) -> void:

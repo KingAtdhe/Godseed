@@ -22,6 +22,10 @@ var drawn := false
 var cast_ready_in := 0.0
 var _pending_cast := false
 var _calm := 0.0
+## Where the Fire Burst lands (aimed by dragging in the battle); null = around him.
+var _aim: Variant = null
+## The burst is thrown at most this far.
+const CAST_REACH := 9.0
 
 
 func _ready() -> void:
@@ -127,8 +131,24 @@ func can_cast() -> bool:
 	return alive and ai_enabled and cast_ready_in <= 0.0 and not _pending_cast
 
 
+## Fire Burst aimed at a point on the ground (clamped to CAST_REACH): he turns to it and throws the fire there.
+func cast_fire_at(p: Vector3) -> bool:
+	var d := p - global_position
+	d.y = 0.0
+	if d.length() > CAST_REACH:
+		p = global_position + d.normalized() * CAST_REACH
+	if not can_cast():
+		return false
+	_aim = Vector3(p.x, 0.0, p.z)
+	if d.length() > 0.3:
+		rotation.y = atan2(-d.x, -d.z)
+	return cast_fire(true)
+
+
 ## Fire Burst. Returns false when it is cooling down or he is in the middle of something.
-func cast_fire() -> bool:
+func cast_fire(aimed: bool = false) -> bool:
+	if not aimed:
+		_aim = null
 	if not can_cast():
 		return false
 	cast_ready_in = cast_cooldown
@@ -152,8 +172,17 @@ func _start_cast() -> void:
 
 
 func _cast_burst() -> void:
-	ImpactFX.spawn(get_parent(), global_position + Vector3.UP * 0.2, "fire", cast_radius)
+	var c: Vector3 = _aim if _aim != null else global_position
+	if _aim != null:
+		# a streak of fire from his fists to the target, then the burst there
+		ImpactFX.spawn(get_parent(), global_position.lerp(c, 0.5) + Vector3.UP * 0.4, "fire", 1.2)
+	ImpactFX.spawn(get_parent(), c + Vector3.UP * 0.2, "fire", cast_radius)
+	SfxBus.play_at("fire_burst", c)
 	for n in get_tree().get_nodes_in_group("units"):
 		var o := n as Unit
-		if o and o.alive and o.team != team and edge_distance(o) <= cast_radius:
+		if o == null or not o.alive or o.team == team:
+			continue
+		var dist := Vector2(o.global_position.x - c.x, o.global_position.z - c.z).length() - o.radius
+		if dist <= cast_radius:
 			o.take_damage(cast_damage * (0.5 if o.is_structure else 1.0), self)
+	_aim = null

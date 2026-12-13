@@ -3,11 +3,6 @@ extends Node3D
 ## One march on the world map: a small squad of real unit models (the hero leads when he marches), a team banner
 ## and the route drawn on the ground. Reads its state from the Game autoload every frame.
 
-const SCENES := {
-	"Flameborn": "res://scenes/units/Flameborn.tscn", "Militia": "res://scenes/units/Militia.tscn",
-	"Slinger": "res://scenes/units/Slinger.tscn", "Outrider": "res://scenes/units/Outrider.tscn",
-	"Ram": "res://scenes/units/Ram.tscn", "EmberSapling": "res://scenes/units/EmberSapling.tscn",
-}
 const SCALE := 1.35
 const MAX_SHOWN := 4
 
@@ -24,8 +19,12 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 	gen = g
 	var kinds: Array[String] = []
 	if m["hero"]:
-		kinds.append("Flameborn")
-	for t in Game.TROOPS:  # strongest-looking first, then fill with the rest
+		kinds.append(Game.god_body)
+	if m.get("champion", "") != "":
+		kinds.append(m["champion"])
+	var order := Game.TROOPS.duplicate()
+	order.reverse()  # highest tiers first: the strongest-looking lead, then fill with the rest
+	for t in order:
 		if int(m["units"].get(t, 0)) > 0 and kinds.size() < MAX_SHOWN:
 			kinds.append(t)
 	var extra := 0
@@ -39,7 +38,9 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 			if int(m["units"].get(t, 0)) > have and kinds.size() < MAX_SHOWN:
 				kinds.append(t)
 	for k in kinds:
-		var u := MapProps.scene(SCENES[k]).instantiate() as Unit
+		var u := UnitDefs.make(k)
+		if u == null:
+			continue
 		u.scale = Vector3.ONE * SCALE
 		add_child(u)
 		squad.append(u)
