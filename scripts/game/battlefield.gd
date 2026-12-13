@@ -242,6 +242,7 @@ func _spawn_camp_battle() -> void:
 		champ = _spawn(camp["champion"], 0, Vector3(2.4, 0, 7.0))
 	_army(0, _spawned)
 	_army(1, camp["enemy"])
+	_apply_divine()
 
 
 ## Lays out an army by class: infantry in front, archers behind, cavalry on the flanks, siege at the back.
@@ -356,6 +357,7 @@ func _end(won: bool) -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	_divine_tick(delta)
 	if camp.is_empty():
 		_info.text = "Ember host %d   |   Rival warband %d   |   %s" % [
 			_units(0, true).size(), _units(1, true).size(),
@@ -875,3 +877,99 @@ func _add_button(parent: Control, text: String, cb: Callable) -> Button:
 	parent.add_child(b)
 	_buttons.append(b)
 	return b
+
+
+
+# ------------------------------------------------------------------------------------------- divine powers
+
+var _regen := 0.0
+var _unaware := 0.0
+var _regen_t := 0.0
+
+
+## Aspects and divine powers at the start of a camp battle (Game.army_mods / site_mod, set by start_battle).
+func _apply_divine() -> void:
+	var am: Dictionary = camp.get("army_mods", {})
+	var fm: Dictionary = camp.get("foe_mods", {})
+	_regen = float(am.get("regen", 0.0))
+	_unaware = float(fm.get("unaware", 0.0))
+	for u in _units(0):
+		u.damage *= float(am.get("attack", 1.0))
+		_scale_taken(u, float(am.get("defence", 1.0)))
+		if u.unit_class == "cavalry":
+			u.max_hp *= float(am.get("cav_hp", 1.0))
+			u.hp = u.max_hp
+		elif u.unit_class == "infantry":
+			_scale_taken(u, 1.0 / float(am.get("inf_def", 1.0)))
+	if is_instance_valid(hero):
+		hero.damage *= float(am.get("god_dmg", 1.0)) * float(am.get("god_dmg_hollow", 1.0))
+		_scale_taken(hero, float(am.get("god_def", 1.0)))
+		if float(am.get("god_hidden", 0.0)) > 0.0:
+			hero.buff(1.0, 0.0, float(am["god_hidden"]))
+	for u in _units(1):
+		u.defence = u.defence * float(fm.get("def", 1.0))
+		u.max_hp *= float(fm.get("hp", 1.0))
+		u.hp = u.max_hp
+		u.damage *= float(fm.get("dmg", 1.0))
+		u.move_speed *= float(fm.get("speed", 1.0))
+		if _unaware > 0.0:
+			u.ai_enabled = false
+	if float(am.get("heal_now", 0.0)) > 0.0:
+		_heal_once = float(am["heal_now"])
+	var notes := PackedStringArray()
+	for k in [["attack", "attack"], ["defence", "shielded"]]:
+		var v := float(am.get(k[0], 1.0))
+		if absf(v - 1.0) > 0.001:
+			notes.append("%s %+d%%" % [k[1], int(round((v - 1.0) * 100.0)) if k[0] == "attack" else int(round((1.0 - v) * 100.0))])
+	if _regen > 0.0:
+		notes.append("regen %.1f%%/s" % (_regen * 100.0))
+	if _unaware > 0.0:
+		notes.append("the Hollow are unaware")
+	if not notes.is_empty():
+		_banner_note("Divine favour: " + ", ".join(notes))
+
+
+var _heal_once := 0.0
+
+
+## Damage taken x k for a unit (through its defence: taken = 100 / (100 + defence)).
+func _scale_taken(u: Unit, k: float) -> void:
+	if absf(k - 1.0) < 0.001:
+		return
+	u.defence = maxf(0.0, (100.0 + u.defence) / k - 100.0)
+
+
+func _divine_tick(delta: float) -> void:
+	if camp.is_empty() or over:
+		return
+	if _unaware > 0.0 and time >= _unaware:
+		_unaware = 0.0
+		for u in _units(1):
+			u.ai_enabled = true
+	_regen_t += delta
+	if _regen_t < 1.0:
+		return
+	_regen_t -= 1.0
+	if _heal_once > 0.0 and time > 6.0:
+		for u in _units(0):
+			u.heal(u.max_hp * _heal_once)
+		_heal_once = 0.0
+	if _regen > 0.0:
+		for u in _units(0):
+			if u.hp < u.max_hp:
+				u.heal(u.max_hp * _regen)
+
+
+func _banner_note(t: String) -> void:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 6)
+	l.position = Vector2(24, 96)
+	_info.get_parent().add_child(l)
+	var tw := create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_property(l, "modulate:a", 0.0, 1.0)
+	tw.tween_callback(l.queue_free)

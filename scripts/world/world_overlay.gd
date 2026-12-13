@@ -83,6 +83,11 @@ func _draw() -> void:
 				else:
 					text = "Depleted  %s" % _clock(st["respawn"])
 					col = Color(0.75, 0.75, 0.75)
+		if kind in ["lair", "pass", "shrine", "behemoth"] and st["alive"] and not Game.held(s["id"]):
+			var m := Game.site_mod(s["id"])
+			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
+				text += "  \u2193 cursed"
+				col = Color(1.0, 0.75, 0.45)
 		_label(p, text, col, bg, int(22 * zoom_k))
 	for id in world.march_views:
 		var v: MarchView = world.march_views[id]

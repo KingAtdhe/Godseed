@@ -89,6 +89,14 @@ var pending_battle := {}         # set while a camp battle is open
 ## Sites won in a battle that the world map celebrates when it opens again: [[site id, kind], ...].
 var pending_fx: Array = []
 var _next_id := 1
+## Divine powers and Aspects (see Divine). clock = game seconds since the realm began (time away included).
+var clock := 0.0
+var aspects := {}                 # stage (1, 3, 4) -> 0 (Aspect A) or 1 (B); stage 2 is the god's body
+var power_ready := {}             # power id -> clock when it can be cast again
+var effects: Array = []           # [{id, until, site, pos, r}] active power effects
+var last_battle := {}             # {lost: {type: n}, at: clock} for Grave Call
+var veil_marches := 0             # marches Veilstep still lets through closed Passes
+
 ## Season day (the GDD season is 60 days): one real day of play or time away.
 var day := 1
 var _day_t := 0.0
@@ -107,7 +115,8 @@ var new_realm := false            # the world map shows the welcome panel once
 var away_report := {}             # {secs, resources: gained, troops: trained, faith} after load_game()
 var _autosave_t := 0.0
 const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
-		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t"]
+		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects",
+		"power_ready", "effects", "last_battle", "veil_marches"]
 
 
 func _init() -> void:
@@ -145,6 +154,12 @@ func _reset() -> void:
 	_next_id = 1
 	day = 1
 	_day_t = 0.0
+	clock = 0.0
+	aspects = {}
+	power_ready = {}
+	effects = []
+	last_battle = {}
+	veil_marches = 0
 
 
 func _ready() -> void:
@@ -153,6 +168,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	clock += delta
+	if not effects.is_empty() and int(clock) != int(clock - delta):
+		var n := effects.size()
+		effects = effects.filter(func(e): return float(e["until"]) > clock)
+		if effects.size() != n:
+			changed.emit()
 	if playing:
 		_day_t += delta
 		if _day_t >= DAY_LENGTH:
@@ -193,6 +214,9 @@ func spend(cost: Dictionary, n: int = 1) -> bool:
 
 func add(loot: Dictionary) -> void:
 	var before := stage()
+	loot = loot.duplicate()
+	if int(loot.get("faith", 0)) > 0:
+		loot["faith"] = int(round(int(loot["faith"]) * bonus("faith")))
 	for r in RES:
 		resources[r] += int(loot.get(r, 0))
 	faith_total += maxi(0, int(loot.get("faith", 0)))
@@ -223,6 +247,9 @@ func unlocked(t: String) -> bool:
 
 
 func set_domain(dm: String) -> void:
+	if dm != domain:
+		aspects = {}
+		power_ready = {}
 	domain = dm
 	god_body = UnitDefs.DOMAINS[dm]["bodies"][0]
 	changed.emit()
@@ -244,7 +271,7 @@ func train(type: String, n: int = 1) -> int:
 		return 0
 	var done := 0
 	for i in n:
-		if not spend(COST[type]):
+		if not spend(cost_of(type)):
 			break
 		training.append({"type": type, "left": float(COST[type]["time"])})
 		done += 1
@@ -255,7 +282,7 @@ func train(type: String, n: int = 1) -> int:
 func _tick_training(delta: float) -> void:
 	if training.is_empty():
 		return
-	training[0]["left"] -= delta
+	training[0]["left"] -= delta * bonus("train_speed")
 	if training[0]["left"] <= 0.0:
 		var t: String = training.pop_front()["type"]
 		army[t] += 1
@@ -397,7 +424,7 @@ func _tick_marches(delta: float) -> void:
 	for m in marches.duplicate():
 		match m["phase"]:
 			"out":
-				m["dist"] += MARCH_SPEED * delta
+				m["dist"] += MARCH_SPEED * delta * march_speed(m)
 				if m["dist"] >= m["length"]:
 					m["dist"] = m["length"]
 					_arrive(m)
@@ -406,7 +433,7 @@ func _tick_marches(delta: float) -> void:
 				if m["work"] <= 0.0:
 					m["phase"] = "back"
 			"back":
-				m["dist"] -= MARCH_SPEED * delta
+				m["dist"] -= MARCH_SPEED * delta * march_speed(m)
 				if m["dist"] <= 0.0:
 					_home(m)
 
@@ -421,6 +448,7 @@ func _arrive(m: Dictionary) -> void:
 		var cap := 0
 		for t in m["units"]:
 			cap += CARRY.get(t, 0) * int(m["units"][t])
+		cap = int(cap * bonus("gather") * (2.0 if has_effect("overgrowth", m["target"]) else 1.0))
 		var take: int = mini(cap, int(s["amount"]))
 		var res: String = m["info"].get("res", "grain")
 		m["loot"] = {res: take}
@@ -472,7 +500,15 @@ func start_battle(m: Dictionary) -> void:
 		"player": m["units"].duplicate(), "hero": m["hero"],
 		"enemy": garrison(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""),
+		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(),
 	}
+	# Judgment knocks out part of the garrison (never the boss)
+	var ko: float = pending_battle["foe_mods"].get("knockout", 0.0)
+	if ko > 0.0:
+		var e: Dictionary = pending_battle["enemy"]
+		for t in e:
+			if not UnitDefs.HOLLOW.get(t, {}).get("boss", false):
+				e[t] = maxi(0, int(e[t]) - int(round(int(e[t]) * ko)))
 
 
 ## Called by the battle when it ends. survivors: troops of ours still alive by type.
@@ -480,9 +516,19 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 	var m := march_by_id(pending_battle.get("march_id", -1))
 	if not m.is_empty():
 		var kept := {}
+		var lost := {}
 		for t in m["units"]:
 			kept[t] = mini(int(m["units"][t]), int(survivors.get(t, 0)))
+			if int(m["units"][t]) > kept[t]:
+				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
+		last_battle = {"lost": lost, "at": clock}
+		# Gravekeeper (and Deathless under Eclipse): part of the fallen walk home with the march
+		var back := (0.05 if has_aspect("gravekeeper") else 0.0) + \
+				(0.2 if has_aspect("deathless") and has_effect("eclipse") else 0.0)
+		if back > 0.0:
+			for t in lost:
+				m["units"][t] += int(round(lost[t] * back))
 		if m["hero"] and not hero_alive:
 			m["hero_down"] = true
 		if victory:
@@ -492,10 +538,14 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
 					pending_fx.append([m["target"], pending_battle.get("site_kind", "pass")])
 					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"])}
+					if has_aspect("ashcaller"):
+						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
 				_:
 					s["alive"] = false
 					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0)
 					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
+					if has_aspect("ashcaller"):
+						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
 		m["phase"] = "back"
 	pending_battle = {}
 	changed.emit()
@@ -604,3 +654,181 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
+
+
+# ------------------------------------------------------------------------------------------- divine powers
+
+func has_aspect(id: String) -> bool:
+	for st in aspects:
+		if Divine.ASPECTS[domain][int(st)][int(aspects[st])]["id"] == id:
+			return true
+	# the Awakened Aspect is the body
+	var bodies: Array = UnitDefs.DOMAINS[domain]["bodies"]
+	return stage() >= 2 and Divine.ASPECTS[domain][2][maxi(0, bodies.find(god_body))]["id"] == id
+
+
+## Picks Aspect `pick` (0 or 1) for `st` (1, 3 or 4; the body is picked with set_god_body). Picks hold.
+func pick_aspect(st: int, pick: int) -> bool:
+	if stage() < st or aspects.has(st):
+		return false
+	aspects[st] = pick
+	changed.emit()
+	return true
+
+
+func has_effect(id: String, site_id: String = "") -> bool:
+	for e in effects:
+		if e["id"] == id and float(e["until"]) > clock and (site_id == "" or e.get("site", "") == site_id \
+				or e.get("sites", []).has(site_id)):
+			return true
+	return false
+
+
+func effect_left(id: String) -> float:
+	var left := 0.0
+	for e in effects:
+		if e["id"] == id:
+			left = maxf(left, float(e["until"]) - clock)
+	return left
+
+
+## Multipliers from Aspects and active powers. keys: attack, defence (damage taken, < 1 is better), regen (health
+## share a second in battle), march, gather, train_speed, faith.
+func bonus(key: String) -> float:
+	match key:
+		"attack":
+			return (1.08 if has_aspect("warbrand") else 1.0) * (1.1 if has_effect("warfire") else 1.0) * \
+					(1.05 if has_aspect("radiant") else 1.0) * \
+					(1.05 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
+		"defence":
+			return (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
+		"regen":
+			return (0.01 * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
+					(0.005 if has_effect("worldtree") else 0.0)
+		"march":
+			return (1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
+		"gather":
+			return (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
+					(1.05 if has_effect("edict") else 1.0) * \
+					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
+		"train_speed":
+			return (1.08 if has_aspect("magistrate") else 1.0) * (1.05 if has_effect("edict") else 1.0)
+		"faith":
+			return (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
+	return 1.0
+
+
+func march_speed(m: Dictionary) -> float:
+	var k := bonus("march")
+	if m.get("hero", false) and has_aspect("leviathan"):
+		k *= 1.2
+	return k
+
+
+## Training cost with Aspect discounts (Forgeheart: 10% less Ore).
+func cost_of(t: String) -> Dictionary:
+	var c: Dictionary = COST[t]
+	if has_aspect("forgeheart") and c.has("ore"):
+		c = c.duplicate()
+		c["ore"] = int(round(int(c["ore"]) * 0.9))
+	return c
+
+
+## What the powers do to the Hollow of a site in its next battle: def (defence x), hp (health x), dmg (damage x),
+## speed (movement x), unaware (s standing still), knockout (share removed before the battle).
+func site_mod(site_id: String) -> Dictionary:
+	var m := {"def": 1.0, "hp": 1.0, "dmg": 1.0, "speed": 1.0, "unaware": 0.0, "knockout": 0.0}
+	if has_effect("meteorbrand", site_id):
+		m["def"] *= 0.8
+		if has_aspect("pyrelord"):
+			m["hp"] *= 0.9
+	if has_effect("cataclysm", site_id):
+		m["hp"] *= 0.85
+	if has_effect("tidalsurge", site_id):
+		m["speed"] *= 0.5
+		if has_aspect("skyrender"):
+			m["dmg"] *= 0.85
+	if has_effect("eclipse", site_id):
+		m["dmg"] *= 0.85
+	if has_effect("stormroad") and has_aspect("undertow"):
+		m["speed"] *= 0.7
+	if has_effect("judgment", site_id):
+		m["knockout"] = 0.13 if has_aspect("highsun") else 0.1
+	if has_effect("fogbank"):
+		m["unaware"] = 8.0
+	if has_aspect("whisperer"):
+		m["unaware"] = maxf(m["unaware"], 3.0)
+	return m
+
+
+## Bonuses for your army in a battle (read by the battlefield at its start).
+func army_mods() -> Dictionary:
+	return {"attack": bonus("attack"), "defence": bonus("defence"), "regen": bonus("regen"),
+			"heal_now": 0.2 if has_aspect("dawnbringer") and not effects.filter(func(e): return e["id"] == "judgment").is_empty() else 0.0,
+			"cav_hp": 1.08 if has_aspect("beastfriend") else 1.0, "inf_def": 1.08 if has_aspect("shieldbearer") else 1.0,
+			"god_dmg": (1.15 if has_aspect("flameborn") or has_aspect("reaper") else 1.0),
+			"god_dmg_hollow": 1.15 if has_aspect("huntmother") else 1.0,
+			"god_def": 0.8 if has_aspect("elderwood") else (0.85 if has_aspect("sunknight") else 1.0),
+			"god_hidden": 6.0 if has_aspect("wraithlord") else 0.0}
+
+
+## "locked" (stage too low), "ready" or "wait" (recharging).
+func power_state(id: String) -> String:
+	if stage() < int(Divine.POWERS[id]["stage"]):
+		return "locked"
+	return "ready" if clock >= float(power_ready.get(id, 0.0)) else "wait"
+
+
+func power_wait(id: String) -> float:
+	return maxf(0.0, float(power_ready.get(id, 0.0)) - clock)
+
+
+## Casts a power. target: the site dictionary for targeted powers (with "id" and "pos"), `area_sites` the ids of
+## the Hollow sites inside its area. Returns "" when cast, else why not.
+func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> String:
+	var p: Dictionary = Divine.POWERS[id]
+	match power_state(id):
+		"locked":
+			return "%s wakes at %s." % [p["name"], UnitDefs.STAGES[int(p["stage"])]]
+		"wait":
+			return "%s is recharging." % p["name"]
+	var secs := Divine.duration_secs(id)
+	if id == "fogbank" and has_aspect("maelstrom"):
+		secs *= 2.0
+	elif id == "worldtree" and has_aspect("worldroot"):
+		secs *= 2.0
+	elif id == "eclipse" and has_aspect("endlessnight"):
+		secs *= 1.5
+	elif id == "sunwardshield" and has_aspect("bulwark"):
+		secs *= 1.5
+	match id:
+		"overgrowth":
+			var s := site_state(target["id"])
+			s["alive"] = true
+			s["respawn"] = 0.0
+			s["amount"] = int(target.get("size", 0))
+		"gravecall":
+			if last_battle.is_empty() or clock - float(last_battle["at"]) > 60.0 * 60.0 * Divine.DURATION_SCALE:
+				return "No battle ended in the last %d minutes." % int(60.0 * Divine.DURATION_SCALE)
+			var share := 0.15 if has_aspect("soulbinder") else 0.1
+			var n := 0
+			for t in last_battle["lost"]:
+				var k := int(ceil(int(last_battle["lost"][t]) * share))
+				army[t] += k
+				n += k
+			if n == 0:
+				return "Nobody fell in your last battle."
+			last_battle = {}
+		"veilstep":
+			veil_marches = 2 if has_aspect("nightveil") else 1
+	if secs > 0.0:
+		var e := {"id": id, "until": clock + secs}
+		if not target.is_empty():
+			e["site"] = target["id"]
+			e["sites"] = area_sites
+		effects.append(e)
+	if id == "cataclysm" and has_aspect("worldsmith"):
+		effects.append({"id": "worldsmith", "until": clock + 60.0 * 60.0 * Divine.DURATION_SCALE})
+	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest"))
+	changed.emit()
+	return ""

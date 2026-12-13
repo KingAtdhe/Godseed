@@ -505,6 +505,9 @@ func _tap(p: Vector2) -> void:
 		if d < maxf(r_px, 44.0) and d < best_d:
 			best_d = d
 			best = s
+	if _targeting != "":
+		_cast_on(best)
+		return
 	if best.is_empty():
 		_close_panel()
 	else:
@@ -657,7 +660,7 @@ func _city_panel() -> void:
 		var l := Label.new()
 		var tier_txt := "T%d" % int(d["tier"]) if not d.has("elite") else "Elite"
 		var ok := Game.unlocked(t)
-		l.text = "%s  %s   %s" % [tier_txt, Game.TROOP_NAME[t], _cost_text(Game.COST[t])] if ok else \
+		l.text = "%s  %s   %s" % [tier_txt, Game.TROOP_NAME[t], _cost_text(Game.cost_of(t))] if ok else \
 				"%s  %s   unlocks at %s" % [tier_txt, Game.TROOP_NAME[t], _unlock_text(t)]
 		l.custom_minimum_size = Vector2(640, 0)
 		l.add_theme_font_size_override("font_size", 22)
@@ -673,7 +676,7 @@ func _city_panel() -> void:
 				else:
 					SfxBus.play("train"))
 			b.custom_minimum_size = Vector2(140, 60)
-			b.disabled = not ok or not Game.can_afford(Game.COST[t], n)
+			b.disabled = not ok or not Game.can_afford(Game.cost_of(t), n)
 	var close := HBoxContainer.new()
 	_panel_box.add_child(close)
 	_button(close, "Close", _close_panel)
@@ -858,6 +861,16 @@ func _send(kind: String, s: Dictionary) -> void:
 		if int(_send_counts.get(t, 0)) > 0:
 			units[t] = int(_send_counts[t])
 	var path := _route_from_home(gen.approach(s))
+	var veiled := false
+	if path.size() < 2 and Game.veil_marches > 0:  # Veilstep: slip through the Hollow-held Passes
+		for ps in gen.sites:
+			if ps["kind"] == "pass":
+				gen.set_pass_open(ps["id"], true)
+		path = _route_from_home(gen.approach(s))
+		for ps in gen.sites:
+			if ps["kind"] == "pass" and not Game.held(ps["id"]):
+				gen.set_pass_open(ps["id"], false)
+		veiled = path.size() >= 2
 	if path.size() < 2:
 		_show_toast("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
 				else "No way through to there.")
@@ -868,8 +881,10 @@ func _send(kind: String, s: Dictionary) -> void:
 	if m.is_empty():
 		_show_toast("Choose some troops first.")
 		return
+	if veiled:
+		Game.veil_marches -= 1
 	_close_panel()
-	_show_toast("March sent.")
+	_show_toast("March sent, veiled: it slips through the Passes." if veiled else "March sent.")
 
 
 ## Leaves the city by its north or south gate (whichever faces the way), never through the wall.
@@ -1008,6 +1023,7 @@ func _build_hud() -> void:
 	_blockers.append(nav)
 	_nav_button(nav, "My city", _go_home)
 	_nav_button(nav, "God & champion", _heroes_panel)
+	_nav_button(nav, "Powers & Aspects", _powers_panel)
 	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
 	_nav_button(nav, "Whole map", func():
 		cam.look_at_point(Vector3(0, 0, 10))
@@ -1091,6 +1107,7 @@ func _refresh_hud() -> void:
 			Game.marches.size(), Game.MAX_MARCHES]
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
+	_update_effects_line()
 
 
 var _march_list_t := 0.0
@@ -1244,3 +1261,179 @@ func _away_panel(r: Dictionary) -> void:
 	var c := CenterContainer.new()
 	box.add_child(c)
 	UiKit.button(c, "Continue", func(): UiKit.close_modal(box), 320, 80)
+
+
+# ------------------------------------------------------------------------------------------- divine powers
+
+var _targeting := ""            # power waiting for a tap on its target
+var _effects_label: Label
+
+
+func _powers_panel() -> void:
+	_clear_panel()
+	_panel_site = "powers"
+	selected_march = -1
+	var dm: String = Game.domain
+	_title("Divine powers of %s" % UnitDefs.DOMAINS[dm]["god"])
+	_text("Your god's three powers wake at Sapling, Exalted and Ascendant. Each Aspect you pick can change one.")
+	for id in Divine.ORDER[dm]:
+		var p: Dictionary = Divine.POWERS[id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		_panel_box.add_child(row)
+		var ic := TextureRect.new()
+		ic.texture = Icons.power(id)
+		ic.custom_minimum_size = Vector2(88, 88)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(ic)
+		var col := VBoxContainer.new()
+		col.custom_minimum_size = Vector2(640, 0)
+		row.add_child(col)
+		var st := Game.power_state(id)
+		var head := Label.new()
+		var dur := Divine.duration_secs(id)
+		head.text = "%s   %s" % [p["name"], ("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + \
+				"recharges %s" % WorldOverlay._clock(Divine.recharge_secs(id, Game.has_aspect("tempest")))]
+		head.add_theme_font_size_override("font_size", 28)
+		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
+				else Color(0.6, 0.6, 0.6))
+		col.add_child(head)
+		var tx := Label.new()
+		tx.text = p["text"] + ("  (Target: a Hollow site.)" if p["target"] == "hollow" else \
+				("  (Target: a resource field.)" if p["target"] == "node" else ""))
+		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tx.add_theme_font_size_override("font_size", 23)
+		col.add_child(tx)
+		var b := _button(row, "Cast", func(): _cast(id))
+		b.custom_minimum_size = Vector2(230, 76)
+		match st:
+			"locked":
+				b.text = UnitDefs.STAGES[int(p["stage"])]
+				b.disabled = true
+			"wait":
+				b.text = WorldOverlay._clock(Game.power_wait(id))
+				b.disabled = true
+			_:
+				if Game.has_effect(id) and Divine.duration_secs(id) > 0.0 and p["target"] == "":
+					b.text = "Active"
+	_aspect_rows()
+	var r2 := HBoxContainer.new()
+	_panel_box.add_child(r2)
+	_button(r2, "Close", _close_panel)
+	_panel.visible = true
+
+
+func _cast(id: String) -> void:
+	var p: Dictionary = Divine.POWERS[id]
+	if p["target"] == "":
+		var why := Game.cast_power(id)
+		if why != "":
+			_show_toast(why)
+			return
+		_power_fx(id, site_nodes["home"].global_position)
+		_show_toast("%s!" % p["name"])
+		_powers_panel()
+		return
+	_targeting = id
+	_close_panel()
+	_show_toast("Tap %s for %s." % ["a Hollow lair, Pass or shrine" if p["target"] == "hollow" else "a resource field",
+			p["name"]])
+
+
+func _cast_on(s: Dictionary) -> void:
+	var id := _targeting
+	_targeting = ""
+	var p: Dictionary = Divine.POWERS[id]
+	var ok := not s.is_empty()
+	if ok and p["target"] == "hollow":
+		ok = s["kind"] in ["lair", "pass", "shrine", "behemoth"] and Game.site_state(s["id"])["alive"] \
+				and not Game.held(s["id"])
+	elif ok and p["target"] == "node":
+		ok = s["kind"] == "node"
+	if not ok:
+		_show_toast("%s needs %s. Cast again from Divine powers." % [p["name"],
+				"a Hollow site" if p["target"] == "hollow" else "a resource field"])
+		return
+	var area: Array = [s["id"]]
+	if p.has("area"):
+		var tiles: float = p["area"]
+		if id == "cataclysm" and Game.has_aspect("suneater"):
+			tiles = 3.0
+		elif id == "tidalsurge" and Game.has_aspect("deepcrown"):
+			tiles = 2.5
+		for o in gen.sites:
+			if o["id"] != s["id"] and o["kind"] in ["lair", "pass", "shrine", "behemoth"] \
+					and o["pos"].distance_to(s["pos"]) <= tiles * Divine.TILE + float(o["r"]):
+				area.append(o["id"])
+	var why := Game.cast_power(id, s, area)
+	if why != "":
+		_show_toast(why)
+		return
+	for sid in area:
+		if site_nodes.has(sid):
+			_power_fx(id, site_nodes[sid].global_position)
+	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
+	_show_toast("%s on %s%s!" % [p["name"], site_label(s), "" if area.size() < 2 else " and %d more" % (area.size() - 1)])
+
+
+func _power_fx(id: String, at: Vector3) -> void:
+	var col: Color = UnitDefs.DOMAINS[Divine.POWERS[id]["domain"]]["col"]
+	SkillFX.burst(self, at + Vector3.UP * 2.0, col, 3.0)
+	if id in ["cataclysm", "meteorbrand", "judgment"]:
+		ImpactFX.spawn(self, at + Vector3.UP * 0.5, "fire" if id != "judgment" else "hit", 3.5)
+	SfxBus.play("skill" if id not in ["cataclysm", "meteorbrand"] else "fire_burst")
+
+
+## Active power effects under the top bar ("Warfire 4:12  ·  Stormroad 1:03").
+func _update_effects_line() -> void:
+	if _effects_label == null:
+		_effects_label = Label.new()
+		_effects_label.position = Vector2(20, 64)
+		_effects_label.add_theme_font_size_override("font_size", 24)
+		_effects_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+		_effects_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_effects_label.add_theme_constant_override("outline_size", 6)
+		_effects_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_toast.get_parent().add_child(_effects_label)
+	var parts := PackedStringArray()
+	var seen := {}
+	for e in Game.effects:
+		if seen.has(e["id"]) or not Divine.POWERS.has(e["id"]):
+			continue
+		seen[e["id"]] = true
+		parts.append("%s %s" % [Divine.POWERS[e["id"]]["name"], WorldOverlay._clock(Game.effect_left(e["id"]))])
+	if Game.veil_marches > 0:
+		parts.append("Veilstep: %d march%s" % [Game.veil_marches, "es" if Game.veil_marches > 1 else ""])
+	_effects_label.text = "  \u00b7  ".join(parts)
+
+
+## Aspect picks for the god panel: one row per stage after Seed (the Awakened row is the body above).
+func _aspect_rows() -> void:
+	_text("Aspects: one of two at each stage (the Awakened one is your god's body, in God & champion). A pick holds.")
+	for st in [1, 3, 4]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = UnitDefs.STAGES[st]
+		l.custom_minimum_size = Vector2(150, 0)
+		l.add_theme_font_size_override("font_size", 24)
+		row.add_child(l)
+		for pick in 2:
+			var a: Dictionary = Divine.aspect(Game.domain, st, pick)
+			var b := _button(row, "%s: %s" % [a["name"], a["text"]], func():
+				if Game.pick_aspect(st, pick):
+					SfxBus.play("stage_up")
+					_show_toast("%s chosen." % a["name"])
+				_powers_panel())
+			b.custom_minimum_size = Vector2(470, 70)
+			b.add_theme_font_size_override("font_size", 21)
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var picked: bool = Game.aspects.has(st) and int(Game.aspects[st]) == pick
+			b.disabled = Game.stage() < st or Game.aspects.has(st)
+			if picked:
+				b.add_theme_color_override("font_disabled_color", Color(1.0, 0.85, 0.4))
+				b.add_theme_stylebox_override("disabled", UiKit.style(Color(0.35, 0.25, 0.1, 0.9), 10, 8, Color(1.0, 0.8, 0.4)))
+			elif not b.disabled:
+				b.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
