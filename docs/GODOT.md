@@ -61,7 +61,7 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
 - **Shadows**: world map one orthogonal pass (140 m), battle two splits (60 m).
-- **Measured** (`tests/probes/perf_probe.gd`, per frame): world zoomed out 465 draws / 0.74M triangles, at the city 677 / 0.29M, Godwell 491 / 0.72M, battle ~460 / 0.35M; texture memory world 120 MB, battle 220 MB.
+- **Measured** (`tests/probes/perf_probe.gd`, per frame): world zoomed out 465 draws / 0.74M triangles, at the city 677 / 0.29M, Godwell 491 / 0.72M, battle ~460 / 0.35M; texture memory world 104 MB, battle 145 MB (all textures capped at 1024 px by the import defaults). APK 371 MB.
 - **Android build**: `export_presets.cfg` (arm64, debug-signed, unused character SM files excluded) and `.github/workflows/android-apk.yml`, which imports, exports and publishes the APK on the repo's `test-apk` release on every push to the branch.
 
 ## Using a unit
