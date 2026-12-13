@@ -11,7 +11,6 @@ art/*/*.import
 art/*/*_T_*.png
 !art/terrain/*.import
 !art/ui/title_bg.jpg.import
-!art/city/**/*_T_*.png.import
 
 # Extracted model textures and per-model import files (rebuilt on import)
 art/**/*.glb.import
@@ -20,3 +19,6 @@ art/**/*_T_*.png.import
 
 # Godot import files for audio and UI pictures (rebuilt on import)
 audio/**/*.import
+
+# City building textures ship at 512 px: keep their import settings
+!art/city/**/*_T_*.png.import
