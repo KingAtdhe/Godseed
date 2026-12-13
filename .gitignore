@@ -23,3 +23,7 @@ audio/**/*.import
 # Generated normal maps import as normal maps, the ground noise lossless: keep their import settings
 !art/textures/*_N.png.import
 !art/textures/T_GroundNoise.png.import
+
+# Extracted textures of the Tripo-exported villager (rebuilt on import)
+art/city/villager/*_model_*.jpg
+art/city/villager/*_model_*.jpg.import

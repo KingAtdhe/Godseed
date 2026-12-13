@@ -107,6 +107,7 @@ func _build_world() -> void:
 	pm.material = GroundMat.make(biome)
 	ground.mesh = pm
 	add_child(ground)
+	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)  # pollen, dust, snow, mist or embers drifting over the field
 
 	# scattered rocks for scale and a sense of motion while panning
 	var rng := RandomNumberGenerator.new()

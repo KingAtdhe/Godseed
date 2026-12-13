@@ -385,6 +385,8 @@ const YARD_K := 0.66            # yard (fence) radius = footprint x this
 const HOUSES := 28
 const TREES := 34
 var _path_pts: Array[Vector2] = []
+var _paths: Array = []                # each street as its own point list (villagers walk them)
+const VILLAGER_GLB := "res://art/city/villager/SK_CityVillager.glb"
 var _env: Environment
 var _sun: DirectionalLight3D
 var _divine: OmniLight3D
@@ -439,6 +441,7 @@ func _streets() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_path_pts.clear()
+	_paths.clear()
 	var yards: Array = []
 	for id in plots:
 		var pos: Vector2 = plots[id]["pos"]
@@ -483,6 +486,8 @@ func _streets() -> void:
 					atan2(-q.x, -q.y) + rng.randf_range(-0.25, 0.25))
 			Look.rim(hn)
 			Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
+			if placed.size() % 4 == 1:  # every fourth house has a fire lit
+				Life.smoke(root, Vector3(q.x, 5.6, q.y), 0.9)
 		else:
 			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 3.0))
 			tree_x.append(Transform3D(b, Vector3(q.x, 0, q.y)))
@@ -500,6 +505,36 @@ func _streets() -> void:
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl, 26.0, 2.5)
 	_update_mood()
+	_life(root)
+
+
+## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum,
+## villagers walking the streets (when their model is there).
+func _life(root: Node3D) -> void:
+	var main: Color = Look.DOMAIN_MAIN.get(Game.domain, Look.DOMAIN_MAIN["ember"])
+	for k in 6:
+		var a := TAU * k / 6.0  # none due south, where the Seed stands
+		Life.banner(root, Vector3(cos(a), 0, sin(a)) * 17.2 + Vector3(0, 0.6, 0), main, 5.0)  # all blow the same way
+	Life.banner(root, Vector3(-4.5, 0, WALL_R - 9.0), main, 4.5)
+	Life.banner(root, Vector3(4.5, 0, WALL_R - 9.0), main, 4.5)
+	Life.birds(root, Vector3.ZERO, 22.0, 24.0, 8)
+	if not ResourceLoader.exists(VILLAGER_GLB) or _paths.is_empty():
+		return
+	var ps: PackedScene = MapProps.scene(VILLAGER_GLB)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var n := 12 if GameSettings.quality == "high" else 6
+	for i in n:
+		var v := Villager.new()
+		v.name = "Villager%d" % i
+		v.speed = rng.randf_range(0.8, 1.15)
+		var m: Node3D = ps.instantiate()
+		m.scale = Vector3.ONE * 1.8 * rng.randf_range(0.95, 1.06)  # the export is 1 m tall
+		var pts: Array[Vector2] = _paths[(i * 5) % _paths.size()]
+		v.setup(m, pts, rng.randf(), rng.randf_range(-0.6, 0.6))
+		root.add_child(v)
+		Look.rim(m)
+		Look.blob_shadow(v, 1.0)
 
 
 ## Is q clear of yards, streets and other houses or trees?
@@ -528,6 +563,7 @@ func _path(st: SurfaceTool, a: Vector2, b: Vector2, bend: float, w: float) -> vo
 		var t := float(i) / seg
 		pts.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
 	_path_pts.append_array(pts)
+	_paths.append(pts)
 	for i in seg:
 		var p0: Vector2 = pts[i]
 		var p1: Vector2 = pts[i + 1]

@@ -18,6 +18,10 @@ uniform vec3 deep_color : source_color = vec3(0.2, 0.32, 0.36);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.32, 0.05);
 uniform float glow_energy = 1.2;
 uniform float seam_glow = 2.2;
+// cloud shadows: soft dark patches drifting with the wind (one extra sample of macro_noise)
+uniform float cloud_shadow = 0.3;
+uniform vec2 cloud_wind = vec2(2.2, 0.9);   // metres a second
+uniform float cloud_scale = 260.0;
 
 varying vec4 v_w0;
 varying vec4 v_w1;
@@ -73,6 +77,8 @@ void fragment() {
 	float mn2 = texture(macro_noise, v_pos.xz / (macro_scale * 0.31) + vec2(0.37, 0.11)).r;
 	alb *= 1.0 + (mn - 0.5) * macro_amount * 2.0 + (mn2 - 0.5) * macro_amount * 0.8;
 	alb = mix(alb, deep_color * (0.6 + 0.4 * alb), v_c.b);
+	float cl = texture(macro_noise, (v_pos.xz + TIME * cloud_wind) / cloud_scale + vec2(0.61, 0.27)).r;
+	alb *= 1.0 - cloud_shadow * smoothstep(0.52, 0.72, cl);
 	ALBEDO = alb;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_strength;

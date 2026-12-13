@@ -243,6 +243,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
 	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
+	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6)
+	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6)
 	# the great hall at the back of the square, facing the gate
 	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
@@ -292,6 +294,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 static func camp(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	_model(root, "war_camp", "WarCamp", Vector3(0, -0.15, 0))
+	Life.smoke(root, Vector3(1.5, 1.2, 0.5), 1.4)  # the camp fire
 	_begin()
 	for i in mini(level, 3):
 		_banner(root, Vector3(-1.2 + i * 1.2, 0, -4.4), RED, 3.2 + level * 0.3)

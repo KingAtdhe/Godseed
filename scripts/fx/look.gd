@@ -84,6 +84,10 @@ static func blob_shadow(parent: Node3D, size: float, y: float = 0.03) -> MeshIns
 const DOMAIN_LIGHT := {"ember": Color(1.0, 0.54, 0.16), "tide": Color(0.56, 0.89, 0.88), "verdant": Color(0.72, 0.94, 0.42),
 		"umbra": Color(0.7, 0.55, 1.0), "aurum": Color(1.0, 0.83, 0.42)}
 
+## Each domain's main colour (roofs, banners, cloth).
+const DOMAIN_MAIN := {"ember": Color(0.71, 0.28, 0.18), "tide": Color(0.18, 0.43, 0.49), "verdant": Color(0.31, 0.48, 0.23),
+		"umbra": Color(0.29, 0.21, 0.38), "aurum": Color(0.18, 0.31, 0.6)}
+
 static var _rim_cache := {}       # source material -> its rim-lit copy (shared by every instance)
 static var _shade_mat: ShaderMaterial
 static var _pool_mats := {}

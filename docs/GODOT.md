@@ -148,6 +148,23 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
   sun, raises saturation and brightness a little and strengthens the Seed's light (x2.4 at Ascendant).
   `city_view._update_mood()` follows `Game.stage()`.
 
+## Art direction, step 4: life (13 Dec 2026)
+`scripts/fx/life.gd` (`Life`), all GPU particles or vertex shaders, no per-frame scripts except the villagers:
+- `Life.smoke`: chimney smoke on every fourth city house, world-map cities and camps.
+- `Life.banner` + `shaders/banner.gdshader`: waving cloth in the domain's main colour (`Look.DOMAIN_MAIN`), six round
+  the Sanctum plaza and two inside the gatehouse; all face the same way, as wind would have them.
+- `Life.birds` + `shaders/birds.gdshader`: eight birds circling the Sanctum (one MultiMesh, moved and flapped in the
+  shader). High quality only.
+- `Life.weather(parent, biome, centre, size)`: battle particles: pollen (grass), dust (steppe), snowfall, low marsh
+  mist, rising embers. High quality only.
+- World map cloud shadows: `shaders/terrain.gdshader` darkens soft patches of `macro_noise` drifting with the wind
+  (`cloud_shadow`, `cloud_wind`, `cloud_scale`; one extra sample).
+- Villagers: `art/city/villager/SK_CityVillager.glb` (ElevenLabs image `docs/reference/city_life/villager.png` ->
+  Tripo hd v3.1, 7,700 tris -> mixamo rig -> preset walk + idle, 1024 px maps; dequantized with gltf-transform since
+  Godot 4.3 can't read KHR_mesh_quantization). `scripts/city/villager.gd` (`Villager`) walks one street back and
+  forth with pauses, the hips drift taken out of the walk. 12 on High, 6 on Low.
+- Checked: `tests/probes/life_shots.gd` (snow / ember / marsh battles, world near home), `city_shots.gd`.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
