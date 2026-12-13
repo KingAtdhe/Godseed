@@ -1,7 +1,7 @@
 # GODSEED — Handoff (state as of 8 Dec 2026, evening)
 
 Everything a new chat needs to continue GODSEED. Assets live on branch `claude/godseed-assets` of `KingAtdhe/Godseed`.
-Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to the game shell).
+Work happens on `claude/godseed-assets`; `main` is updated only when Saba says yes for that round. Last update of `main`: 13 Dec 2026 (everything up to divine powers and Aspects).
 
 ## 1. The game
 - **GODSEED**: 4X mobile strategy, mythic fantasy, real-time persistent shared server map (Rise of Kingdoms-style), 3D stylized.
@@ -238,5 +238,5 @@ Tips for the generator:
 7. **Done (13 Dec 2026):** phone performance pass (compressed textures, far LODs, cheaper shadows) and the Android test APK from GitHub Actions (release `test-apk`). See GODOT.md "Phone performance".
 8. **Done (13 Dec 2026, on main):** the Hollow in game. Real Hollow monsters hold lairs, Passes and shrines (Husks, Stonegrubs, Rotwings, Hollow Knights, Dreamweavers, Pass Guardian, Tidelord), each with its trait, plus a Behemoth raid lair in the Heartlands with a different Behemoth each day. 8 Hollow models rigged with Tripo (mixamo, free presets). See GODOT.md "The Hollow".
 9. **Done (13 Dec 2026, on main):** game shell. Title screen, saving with time away, welcome and welcome-back cards, in-game menu, settings (volume, graphics, battery saver), Android back button. See GODOT.md "Game shell".
-10. **Done (13 Dec 2026, branch only, not on main yet):** divine powers and Aspects (15 powers, the Aspect trees, effects in battle and on the map). See GODOT.md "Divine powers and Aspects".
+10. **Done (13 Dec 2026, on main):** divine powers and Aspects (15 powers, the Aspect trees, effects in battle and on the map). See GODOT.md "Divine powers and Aspects".
 11. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
