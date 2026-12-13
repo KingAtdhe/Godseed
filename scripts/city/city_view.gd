@@ -309,8 +309,8 @@ func _make_plot(id: String) -> void:
 	elif lv <= 0:
 		var base := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = foot * 0.6
-		cm.bottom_radius = foot * 0.62
+		cm.top_radius = foot * 0.4   # a small worked patch inside the yard, grass round it
+		cm.bottom_radius = foot * 0.42
 		cm.height = 0.12
 		cm.radial_segments = 24
 		base.mesh = cm
@@ -339,8 +339,8 @@ func _make_plot(id: String) -> void:
 		sm.rings = 3
 		for k in 14:
 			var a := TAU * k / 14.0 + rng.randf_range(-0.15, 0.15)
-			var sz := rng.randf_range(0.35, 0.75)
-			var at := Vector3(cos(a), 0, sin(a)) * foot * rng.randf_range(0.56, 0.62) + Vector3(0, 0.3, 0)
+			var sz := rng.randf_range(0.25, 0.5)
+			var at := Vector3(cos(a), 0, sin(a)) * foot * rng.randf_range(0.38, 0.44) + Vector3(0, 0.25, 0)
 			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(
 					Vector3(sz * 2.0, sz * 1.1 * rng.randf_range(0.45, 0.7), sz * 2.0 * rng.randf_range(0.7, 1.2)))
 			stones.append_from(sm, 0, Transform3D(b, at))
@@ -355,8 +355,18 @@ func _make_plot(id: String) -> void:
 			bm.size = Vector3(0.25, 1.2, 0.25)
 			st.mesh = bm
 			st.material_override = MapProps.tmat("T_WoodPlanks", 1.0)
-			st.position = Vector3(cos(a), 0, sin(a)) * foot * 0.5 + Vector3(0, 0.6, 0)
+			st.position = Vector3(cos(a), 0, sin(a)) * foot * 0.32 + Vector3(0, 0.6, 0)
 			root.add_child(st)
+		# a builder's timber pile and a sign by the gate: this is a site waiting for work
+		var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.9, 0.78, 0.62))
+		MapProps._begin()
+		for row in 3:
+			for k in 3 - row:
+				MapProps._box(root, Vector3(2.6, 0.3, 0.3), wood,
+						Vector3(-foot * 0.15, 0.15 + row * 0.28, foot * 0.1 + (k - (2 - row) * 0.5) * 0.32), PI * 0.5)
+		MapProps._box(root, Vector3(0.12, 1.4, 0.12), wood, Vector3(foot * 0.18, 0.7, foot * 0.5))
+		MapProps._box(root, Vector3(1.1, 0.6, 0.08), wood, Vector3(foot * 0.18, 1.3, foot * 0.5))
+		MapProps._finish(root)
 	var l := Label3D.new()
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true

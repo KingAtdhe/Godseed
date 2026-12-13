@@ -185,6 +185,9 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
   `GameSettings._on_node_added`). Buttons with long or two-line text switch to the body sans
   (`ThemeDB.fallback_font`), since Cinzel is for titles and short buttons.
 - World map nav column widened to 280 px, 22 px text (Cinzel runs wide).
+- Empty city lots: a small worked dirt patch (40% of the footprint) with stones, stakes, a timber pile and a sign
+  inside the fenced grass yard, instead of a full dirt disc.
+- UI audit: `tests/probes/ui_shots.gd` (title, city / site / heroes panels, menu, settings, welcome).
 - Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
   followed for the walls, tower, gatehouse and villager.
 
