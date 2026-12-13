@@ -70,34 +70,19 @@ func _build_world() -> void:
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(320, 320)
-	var gm := StandardMaterial3D.new()
-	var nt := NoiseTexture2D.new()
-	nt.width = 512
-	nt.height = 512
-	nt.seamless = true
-	var n := FastNoiseLite.new()
-	n.frequency = 0.03
-	nt.noise = n
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.34, 0.5, 0.2))
-	ramp.set_color(1, Color(0.47, 0.62, 0.28))
-	nt.color_ramp = ramp
-	gm.albedo_texture = nt
-	gm.uv1_scale = Vector3(8, 8, 1)
-	gm.roughness = 0.95
-	pm.material = gm
+	pm.material = MapProps.tmat("T_Grass", 9.0, Color(0.86, 0.92, 0.82))
 	g.mesh = pm
 	add_child(g)
-	_ring(0.0, 19.0, Color(0.62, 0.6, 0.55), 0.04)
-	_ring(INNER_R - 9.5, INNER_R - 6.5, Color(0.6, 0.5, 0.36), 0.03)
-	_ring(OUTER_R - 10.0, OUTER_R - 7.0, Color(0.6, 0.5, 0.36), 0.03)
+	_ring(0.0, 19.0, Color.WHITE, 0.04)
+	_ring(INNER_R - 9.5, INNER_R - 6.5, Color(0.9, 0.82, 0.7), 0.03)
+	_ring(OUTER_R - 10.0, OUTER_R - 7.0, Color(0.9, 0.82, 0.7), 0.03)
 	for i in 4:  # spokes
 		var a := TAU * i / 4.0 + PI / 4.0
 		var sp := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(3.0, 0.05, WALL_R - 19.0)
 		sp.mesh = bm
-		sp.material_override = MapProps.mat(Color(0.6, 0.5, 0.36))
+		sp.material_override = MapProps.tmat("T_Cobblestone", 3.0, Color(0.9, 0.82, 0.7))
 		sp.position = Vector3(cos(a), 0, sin(a)) * (19.0 + (WALL_R - 19.0) * 0.5) + Vector3(0, 0.025, 0)
 		sp.rotation.y = -a + PI / 2.0
 		add_child(sp)
@@ -140,7 +125,7 @@ func _ring(r0: float, r1: float, c: Color, y: float) -> void:
 			st.add_vertex(p[k])
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	mi.material_override = MapProps.mat(c)
+	mi.material_override = MapProps.tmat("T_Cobblestone", 3.0, c)
 	add_child(mi)
 
 
@@ -154,8 +139,8 @@ func _walls() -> void:
 	add_child(root)
 	var lv := Game.level("walls")
 	var h := 3.0 + 0.12 * lv
-	var stone := MapProps.mat(Color(0.58, 0.56, 0.52))
-	var dark := MapProps.mat(Color(0.42, 0.4, 0.38))
+	var stone := MapProps.tmat("T_StoneWall", 3.0)
+	var dark := MapProps.tmat("T_StoneWall", 3.0, Color(0.78, 0.76, 0.74))
 	var towers := 16
 	for i in towers:
 		var a0 := TAU * i / towers + TAU / towers * 0.5
@@ -177,7 +162,7 @@ func _walls() -> void:
 		rm.height = 2.6
 		rm.radial_segments = 10
 		roof.mesh = rm
-		roof.material_override = MapProps.mat(Color(0.55, 0.22, 0.16))
+		roof.material_override = MapProps.tmat("T_RoofTiles", 2.0)
 		roof.position = p + Vector3(0, h + 2.2 + 1.3, 0)
 		root.add_child(roof)
 	for i in towers:
@@ -243,7 +228,7 @@ func _make_plot(id: String) -> void:
 	cm.radial_segments = 24
 	base.mesh = cm
 	base.position.y = 0.17
-	base.material_override = MapProps.mat(Color(0.55, 0.53, 0.5) if lv > 0 else Color(0.48, 0.44, 0.38))
+	base.material_override = MapProps.tmat("T_Cobblestone", 3.0) if lv > 0 else MapProps.tmat("T_Steppe", 4.0, Color(0.72, 0.62, 0.52))
 	root.add_child(base)
 	if lv > 0 and d["model"] != "":
 		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
@@ -257,7 +242,7 @@ func _make_plot(id: String) -> void:
 			var bm := BoxMesh.new()
 			bm.size = Vector3(0.25, 1.2, 0.25)
 			st.mesh = bm
-			st.material_override = MapProps.mat(Color(0.45, 0.32, 0.2))
+			st.material_override = MapProps.tmat("T_WoodPlanks", 1.0)
 			st.position = Vector3(cos(a), 0, sin(a)) * foot * 0.5 + Vector3(0, 0.6, 0)
 			root.add_child(st)
 	var l := Label3D.new()

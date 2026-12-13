@@ -240,4 +240,5 @@ Tips for the generator:
 9. **Done (13 Dec 2026, on main):** game shell. Title screen, saving with time away, welcome and welcome-back cards, in-game menu, settings (volume, graphics, battery saver), Android back button. See GODOT.md "Game shell".
 10. **Done (13 Dec 2026, on main):** divine powers and Aspects (15 powers, the Aspect trees, effects in battle and on the map). See GODOT.md "Divine powers and Aspects".
 11. **Done (13 Dec 2026, branch only, not on main yet):** city screen (buildings, builders, production, research, hospital, march size, the Sanctum stage gate). See GODOT.md "City screen".
-12. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+12. **Done (13 Dec 2026, branch only):** textures for every untextured surface (12 ElevenLabs tiles). See GODOT.md "Surface textures".
+13. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

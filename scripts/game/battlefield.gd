@@ -102,30 +102,9 @@ func _build_world() -> void:
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(160, 160)
-	var gm := StandardMaterial3D.new()
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.02
-	var tex := NoiseTexture2D.new()
-	tex.width = 512
-	tex.height = 512
-	tex.seamless = true
-	tex.noise = noise
-	var g := Gradient.new()
 	var biome: String = camp.get("biome", "steppe")
-	var tints := {
-		"steppe": [Color(0.33, 0.31, 0.24), Color(0.42, 0.42, 0.29)],
-		"grass": [Color(0.3, 0.4, 0.2), Color(0.42, 0.5, 0.26)],
-		"snow": [Color(0.78, 0.8, 0.84), Color(0.92, 0.94, 0.97)],
-		"marsh": [Color(0.24, 0.3, 0.2), Color(0.33, 0.33, 0.24)],
-		"ember": [Color(0.14, 0.11, 0.1), Color(0.26, 0.19, 0.15)],
-	}
-	var tint: Array = tints.get(biome, tints["steppe"])
-	g.set_color(0, tint[0])
-	g.set_color(1, tint[1])
-	tex.color_ramp = g
-	gm.albedo_texture = tex
-	gm.uv1_scale = Vector3(8, 8, 1)
-	gm.roughness = 0.95
+	var ground_tex := {"steppe": "T_Steppe", "grass": "T_Grass", "snow": "T_Snow", "marsh": "T_Marsh", "ember": "T_Ash"}
+	var gm := MapProps.tmat(ground_tex.get(biome, "T_Steppe"), 8.0, Color(0.88, 0.9, 0.94) if biome == "snow" else Color.WHITE)
 	pm.material = gm
 	ground.mesh = pm
 	add_child(ground)
@@ -133,9 +112,7 @@ func _build_world() -> void:
 	# scattered rocks for scale and a sense of motion while panning
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var rock_mat := StandardMaterial3D.new()
-	rock_mat.albedo_color = Color(0.4, 0.38, 0.35)
-	rock_mat.roughness = 1.0
+	var rock_mat := MapProps.tmat("T_Basalt" if biome == "ember" else "T_Rock", 1.5)
 	for i in 70:
 		var p := Vector3(rng.randf_range(-45, 45), 0, rng.randf_range(-45, 45))
 		if absf(p.x) < 12.0 and absf(p.z) < 24.0:

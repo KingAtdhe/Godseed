@@ -43,6 +43,32 @@ static func mat(c: Color, rough: float = 0.85, emit: float = 0.0) -> StandardMat
 	return m
 
 
+## A textured material from art/textures (ElevenLabs-made tiles, see tools/textures): world-space triplanar
+## mapping, one tile every `tile` metres, so any procedural shape (boxes, cylinders, merged batches) gets it.
+## emit > 0 lights it with its own texture (crystals, ember cracks).
+static func tmat(tex_name: String, tile: float = 4.0, tint: Color = Color.WHITE, emit: float = 0.0,
+		rough: float = 0.9) -> StandardMaterial3D:
+	var key := "T|%s|%.2f|%s|%.2f" % [tex_name, tile, tint.to_html(), emit]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	var t: Texture2D = load("res://art/textures/%s.png" % tex_name)
+	m.albedo_texture = t
+	m.albedo_color = tint
+	m.roughness = rough
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / tile
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if emit > 0.0:
+		m.emission_enabled = true
+		m.emission_texture = t
+		m.emission = tint
+		m.emission_energy_multiplier = emit
+	_mats[key] = m
+	return m
+
+
 ## Adds one piece. rot = euler angles (YXZ, as Node3D.rotation). Outside a build it makes a MeshInstance3D.
 static func _mesh(parent: Node3D, mesh: Mesh, m: Material, pos: Vector3, rot_y: float = 0.0,
 		scl: Vector3 = Vector3.ONE, rot_xz: Vector2 = Vector2.ZERO) -> void:
@@ -106,7 +132,7 @@ static func _rock(parent: Node3D, m: Material, pos: Vector3, rot_y: float, scl: 
 
 
 static func _banner(parent: Node3D, pos: Vector3, team_col: Color, h: float = 3.0) -> void:
-	_cyl(parent, 0.06, 0.07, h, mat(Color(0.3, 0.22, 0.15)), pos + Vector3(0, h * 0.5, 0), 6)
+	_cyl(parent, 0.06, 0.07, h, tmat("T_WoodPlanks", 1.0), pos + Vector3(0, h * 0.5, 0), 6)
 	_box(parent, Vector3(0.05, 1.1, 0.75), mat(team_col, 0.7), pos + Vector3(0, h - 0.65, 0.4))
 
 
@@ -312,8 +338,8 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 	_model(root, "sanctum", "Sanctum", Vector3(0, -0.05, 0), S)
 	_begin()
 	# solid stone flights down to the four roads (each step reaches the ground, no floating slabs)
-	var stone := mat(Color(0.56, 0.48, 0.43))
-	var edge := mat(Color(0.42, 0.36, 0.33))
+	var stone := tmat("T_StoneWall", 3.0, Color(1.0, 0.92, 0.86))
+	var edge := tmat("T_StoneWall", 3.0, Color(0.78, 0.72, 0.68))
 	var drop := plateau_h - ground_h
 	for k in 4:
 		var a := k * PI * 0.5
@@ -451,7 +477,7 @@ static func spires(xforms: Array[Transform3D]) -> Node3D:
 		mm.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = mat(Color(0.14, 0.11, 0.1))
+	mmi.material_override = tmat("T_Basalt", 3.0, Color.WHITE, 0.35)
 	root.add_child(mmi)
 	return root
 
@@ -495,7 +521,7 @@ static func pass_fortress(tier: int) -> Node3D:
 	hollow.name = "hollow"
 	root.add_child(hollow)
 	_begin()
-	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
+	var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.35, 0.3)
 	for i in 5:
 		var h := 1.5 + (i % 3) * 0.8 + tier * 0.2
 		_cyl(hollow, 0.0, h * 0.25, h, cyan, Vector3(-4.0 + i * 2.0, 1.2 + h * 0.4, 6.4), 6,
@@ -533,7 +559,7 @@ static func behemoth(id: String) -> Node3D:
 	var root := Node3D.new()
 	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.6, 0), 1.45, 0.6)
 	_begin()
-	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.8)
+	var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.4, 0.3)
 	for i in 9:
 		var a := TAU * i / 9.0
 		var h := 2.4 + 1.2 * float(i % 3)
@@ -564,7 +590,7 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.45, 0), 1.0, rng.randf() * TAU)
 	if level > 2:
 		_begin()
-		var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.6)
+		var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.35, 0.3)
 		for i in level - 2:
 			var a := rng.randf() * TAU
 			var h := rng.randf_range(1.0, 2.0)

@@ -53,7 +53,7 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 	c.bottom_radius = 0.05
 	c.height = 4.2
 	pole.mesh = c
-	pole.material_override = MapProps.mat(Color(0.3, 0.22, 0.15))
+	pole.material_override = MapProps.tmat("T_WoodPlanks", 1.0)
 	pole.position.y = 2.1
 	_banner.add_child(pole)
 	var flag := MeshInstance3D.new()

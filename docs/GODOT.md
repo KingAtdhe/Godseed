@@ -89,6 +89,11 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Start**: Sanctum, Walls, Farm, Lumber Camp, Temple, Barracks, Archery Range and War Camp at level 1.
 - **Checked** (`tests/probes/city_probe.gd`): build queue and builder limit, output and collection, the Sanctum stage gate, research effect, march size, healing; overview and card screenshots. World, divine and shell probes unchanged.
 
+## Surface textures (13 Dec 2026)
+- Every procedural surface now has an ElevenLabs-made, hand-painted tile in `art/textures/` (sources and generation ids in `tools/textures/source/`, cut and made seamless by `tools/textures/make_tileable.py`): T_Grass, T_Steppe, T_Snow, T_Marsh, T_Ash, T_Cobblestone (1024 px, one image each), T_StoneWall, T_RoofTiles, T_WoodPlanks (whole pattern repeats cropped, so bricks and tiles wrap), T_Rock, T_HollowCrystal, T_Basalt (512 px, from a swatch sheet).
+- `MapProps.tmat(name, tile_m, tint, emit)` makes a world-space triplanar material, so boxes, cylinders and merged batches all take it.
+- Used for: battle grounds by biome (grass, steppe, snow, marsh, ember ash) and their rocks; the city's grass, plaza, ring roads, spokes, plot bases, empty plots, walls, towers, roofs and stakes; the Sanctum stairs on the world map, Hollow crystals (lairs, Passes, the Behemoth lair), Ember basalt spires, banner and march poles; the showcase floor.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

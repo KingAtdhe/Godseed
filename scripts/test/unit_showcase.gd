@@ -84,8 +84,7 @@ func _build_world() -> void:
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(120, 120)
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.36, 0.34, 0.28)
+	var gm := MapProps.tmat("T_Cobblestone", 3.0, Color(0.8, 0.78, 0.74))
 	gm.roughness = 0.95
 	pm.material = gm
 	ground.mesh = pm

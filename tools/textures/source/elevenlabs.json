@@ -1,0 +1,9 @@
+{"_note": "ElevenLabs gpt-image-2.5-sunburst, flow 'GODSEED textures' (FGHOutTUaWndZ0GMfkVO), 1 version each. make_tileable.py turns them into art/textures/T_*.png.",
+ "atlasA.png": {"generation": "Yv1d5nbkgIyxGCf7CQSZ", "cells": "grass, steppe, snow, marsh, ash, cobblestone (superseded by the single images)"},
+ "atlasB.png": {"generation": "j70c75sEQDw5mZ3hrBS6", "cells": "T_StoneWall, T_RoofTiles, T_WoodPlanks (periodic crop), T_Rock, T_HollowCrystal, T_Basalt (seamless blend), 512 px"},
+ "grass.png": {"generation": "HZsLuPovPRGE7DoNeUMv", "out": "T_Grass 1024"},
+ "steppe.png": {"generation": "quDjXnO25ao5At18qXGQ", "out": "T_Steppe 1024"},
+ "snow.png": {"generation": "iODFgG2lR2VyKsoUcgvp", "out": "T_Snow 1024"},
+ "marsh.png": {"generation": "FLeZvlgFZNzZwgLmC9T0", "out": "T_Marsh 1024"},
+ "ash.png": {"generation": "TV9jLptaSXC7qvkBpfco", "out": "T_Ash 1024"},
+ "cobble.png": {"generation": "BS9LzhO1dFafGqa7YSsk", "out": "T_Cobblestone 1024"}}
