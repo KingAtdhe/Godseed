@@ -29,6 +29,22 @@ func _prepare_model() -> void:
 			lib.add_animation("Walk", _spin(1.6, 1.0, base_y + 0.4, 0.3))
 			lib.add_animation("Attack", _spin(0.9, 2.0, base_y + 0.4, 0.5))
 			lib.add_animation("Hit", _spin(0.5, 1.0, base_y + 0.4, 0.2))
+		"wing":
+			# a Rotwing hovers 2.4 m up, wings beating (the model stretches across its span), dives to strike
+			lib.add_animation("Idle", _flap(0.5, base_y + 2.4, 0.25))
+			lib.add_animation("Walk", _flap(0.35, base_y + 2.4, 0.2))
+			lib.add_animation("Attack", _dive(0.9, base_y + 2.4))
+			lib.add_animation("Hit", _flap(0.25, base_y + 2.4, 0.1))
+		"ghost":
+			lib.add_animation("Idle", _sway(3.0, base_y + 0.45, 0.3, 0.04))
+			lib.add_animation("Walk", _sway(2.0, base_y + 0.45, 0.35, 0.06))
+			lib.add_animation("Attack", _lunge(1.1, base_y + 0.45, 0.7))
+			lib.add_animation("Hit", _sway(0.4, base_y + 0.45, 0.1, 0.1))
+		"sway":
+			lib.add_animation("Idle", _sway(3.4, base_y, 0.05, 0.03))
+			lib.add_animation("Walk", _sway(1.8, base_y, 0.15, 0.05))
+			lib.add_animation("Attack", _lunge(1.3, base_y, 0.9))
+			lib.add_animation("Hit", _sway(0.4, base_y, 0.05, 0.06))
 		"serpent":
 			lib.add_animation("Idle", _sway(2.6, base_y, 0.25, 0.05))
 			lib.add_animation("Walk", _sway(1.4, base_y, 0.35, 0.08))
@@ -92,6 +108,24 @@ func _spin(len: float, spins: float, y: float, bob: float) -> Animation:
 	_track(a, "position:y", [[0.0, y], [len * 0.5, y + bob], [len, y]])
 	_track(a, "scale", [[0.0, Vector3.ONE * model_scale], [len * 0.5, Vector3(1.04, 0.97, 1.04) * model_scale],
 			[len, Vector3.ONE * model_scale]])
+	return a
+
+
+func _flap(len: float, y: float, bob: float) -> Animation:
+	var a := Animation.new()
+	a.length = len
+	var s0 := Vector3.ONE * model_scale
+	_track(a, "scale", [[0.0, s0], [len * 0.5, Vector3(0.82, 1.05, 1.0) * model_scale], [len, s0]])
+	_track(a, "position:y", [[0.0, y], [len * 0.5, y + bob], [len, y]])
+	return a
+
+
+func _dive(len: float, y: float) -> Animation:
+	var a := Animation.new()
+	a.length = len
+	_track(a, "position:y", [[0.0, y], [len * 0.35, y - 1.6], [len, y]])
+	_track(a, "position:z", [[0.0, 0.0], [len * 0.35, 1.2], [len, 0.0]])
+	_track(a, "rotation:x", [[0.0, 0.0], [len * 0.35, 0.5], [len, 0.0]])
 	return a
 
 

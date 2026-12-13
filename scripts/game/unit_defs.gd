@@ -224,6 +224,51 @@ const SAPLINGS := {
 }
 
 
+## The Hollow (GDD Content): the monsters of lairs, Passes, shrines and the Behemoth raid. Rigged models (SK) use
+## their Tripo clips; the others float or fly with procedural animation. Stats are battle numbers.
+const H := "res://art/hollow/"
+const HOLLOW := {
+	"Husk": {"name": "Husks", "cls": "infantry", "sk": H + "hollow_husk/SK_HollowHusk.glb",
+			"hp": 110.0, "dmg": 13.0, "def": 8.0, "speed": 1.1},
+	"Stonegrub": {"name": "Stonegrubs", "cls": "infantry", "sk": H + "hollow_stonegrub/SK_HollowStonegrub.glb",
+			"beast": true, "scale": 0.8, "hp": 330.0, "dmg": 18.0, "def": 32.0, "speed": 0.55, "radius": 0.9},
+	"Rotwing": {"bar": 3.7, "name": "Rotwings", "cls": "cavalry", "sm": H + "hollow_rotwing/SM_HollowRotwing.glb", "float": "wing",
+			"scale": 0.75, "hp": 160.0, "dmg": 28.0, "def": 10.0, "speed": 2.2, "radius": 0.9},
+	"HollowKnight": {"name": "Hollow Knights", "cls": "infantry", "sk": H + "hollow_knight/SK_HollowKnight.glb",
+			"weapons": [[H + "hollow_knight_greatsword/SM_HollowKnightGreatsword.glb", "blade"]],
+			"hp": 480.0, "dmg": 40.0, "def": 70.0, "speed": 0.9, "radius": 0.6},
+	"Dreamweaver": {"bar": 3.0, "name": "Dreamweavers", "cls": "archers", "sm": H + "hollow_dreamweaver/SM_HollowDreamweaver.glb",
+			"float": "ghost", "cast": true, "aura": true, "hp": 260.0, "dmg": 30.0, "def": 25.0, "speed": 0.9},
+	"PassGuardian": {"bar": 4.2, "name": "Pass Guardian", "cls": "hero", "sk": H + "hollow_passguardian/SK_HollowPassGuardian.glb",
+			"boss": true, "scale": 0.55, "hp": 1400.0, "dmg": 70.0, "def": 60.0, "speed": 0.6, "radius": 1.8},
+	"Tidelord": {"bar": 4.3, "name": "Tidelord", "cls": "hero", "sm": H + "hollow_tidelord/SM_HollowTidelord.glb", "float": "ghost",
+			"boss": true, "scale": 0.55, "hp": 1300.0, "dmg": 60.0, "def": 50.0, "speed": 0.7, "radius": 1.6},
+	"Ashmaw": {"bar": 3.5, "name": "Ashmaw", "cls": "hero", "sk": H + "behemoth_ashmaw/SK_BehemothAshmaw.glb", "beast": true,
+			"boss": true, "scale": 0.45, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"DrownedChoir": {"bar": 3.9, "name": "the Drowned Choir", "cls": "hero", "sk": H + "behemoth_drownedchoir/SK_BehemothDrownedChoir.glb",
+			"beast": true, "boss": true, "scale": 0.4, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"Rotroot": {"bar": 4.8, "name": "Rotroot", "cls": "hero", "sm": H + "behemoth_rotroot/SM_BehemothRotroot.glb", "float": "sway",
+			"boss": true, "scale": 0.5, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.6, "radius": 2.6},
+	"BoneBell": {"bar": 4.1, "name": "the Bone Bell", "cls": "hero", "sk": H + "behemoth_bonebell/SK_BehemothBoneBell.glb", "beast": true,
+			"boss": true, "scale": 0.45, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"GildedTyrant": {"bar": 5.4, "name": "the Gilded Tyrant", "cls": "hero", "sk": H + "behemoth_gildedtyrant/SK_BehemothGildedTyrant.glb",
+			"boss": true, "scale": 0.5, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.7, "radius": 2.2},
+}
+const BEHEMOTHS := ["Ashmaw", "DrownedChoir", "Rotroot", "BoneBell", "GildedTyrant"]
+
+
+## Today's Behemoth (the GDD rotates them weekly; the prototype changes it every day).
+static func behemoth_today() -> String:
+	return BEHEMOTHS[int(Time.get_datetime_dict_from_system()["weekday"]) % BEHEMOTHS.size()]
+
+
+static func display_name(id: String) -> String:
+	for table in [TROOPS, HOLLOW, CHAMPIONS, GODS, SAPLINGS]:
+		if table.has(id):
+			return table[id]["name"]
+	return id
+
+
 # ------------------------------------------------------------------------------------------------------ numbers
 
 static func troop(id: String) -> Dictionary:
@@ -302,6 +347,8 @@ static func make(id: String) -> Unit:
 		u = _make_champion(id)
 	elif GODS.has(id):
 		u = _make_god(id)
+	elif HOLLOW.has(id):
+		u = _make_hollow(id)
 	elif SAPLINGS.has(id):
 		u = _build(SAPLINGS[id])
 		u.display_name = SAPLINGS[id]["name"]
@@ -390,6 +437,33 @@ static func _make_champion(id: String) -> Unit:
 	u.radius = 0.5
 	u.skill = d["skill"]
 	u.skill_name = d["skill_name"]
+	return u
+
+
+## The Hollow grow with their lair's level: x0.85 at Lv 6, x1.05 at Lv 10, x1.15 at Lv 12 (health and damage).
+static func scale_hollow(u: Unit, level: int) -> void:
+	var k := 0.55 + 0.05 * level
+	u.max_hp *= k
+	u.damage *= k
+
+
+static func _make_hollow(id: String) -> Unit:
+	var d: Dictionary = HOLLOW[id]
+	var u := _build(d)
+	u.display_name = d["name"]
+	u.unit_class = d["cls"]
+	u.max_hp = d["hp"]
+	u.defence = d["def"]
+	u.move_speed = d["speed"]
+	u.radius = d.get("radius", 0.5)
+	u.aggro_range = 9.0 if d.get("boss", false) else 7.5
+	u.weaken_aura = d.get("aura", false)
+	u.damage = d["dmg"] * maxf(u.attack_cooldown, 2.0) / 2.0
+	if d.get("boss", false):
+		u.skill = "strike"
+		u.skill_name = "Crushing Blow" if id == "PassGuardian" else ("Undertow" if id == "Tidelord" else "Cataclysm")
+	if d.has("bar"):
+		u.bar_height = d["bar"]
 	return u
 
 

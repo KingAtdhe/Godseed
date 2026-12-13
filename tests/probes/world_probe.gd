@@ -65,6 +65,12 @@ func _physics_process(_d: float) -> bool:
 	if sc.name == "Battlefield":
 		var bf := sc
 		Engine.time_scale = 2.0
+		if not bf.over and int(bf.time / 10.0) != int(bf.get_meta("lt", -1)):
+			bf.set_meta("lt", int(bf.time / 10.0))
+			var foes := PackedStringArray()
+			for u in bf._units(1, true):
+				foes.append("%s %d" % [u.display_name, int(u.hp)])
+			print("    %ds ours %d | foes %s" % [int(bf.time), bf._units(0, true).size(), ", ".join(foes)])
 		if bf.over and not bf.has_meta("returned"):
 			bf.set_meta("returned", true)
 			wins += 1 if bf._won else 0

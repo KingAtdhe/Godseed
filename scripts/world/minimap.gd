@@ -71,6 +71,9 @@ func _draw() -> void:
 				draw_circle(m, 3.5, Color(0.5, 1.0, 0.5) if Game.held(s["id"]) else Color(1.0, 0.85, 0.35))
 			"heart":
 				draw_circle(m, 5.0, Color(1.0, 0.55, 0.15))
+			"behemoth":
+				if Game.site_state(s["id"])["alive"]:
+					draw_circle(m, 4.5, Color(0.85, 0.3, 0.9))
 	for mm in Game.marches:
 		var p := _to_map(Game.march_pos(mm))
 		draw_circle(p, 4.0, Color.WHITE)

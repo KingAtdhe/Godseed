@@ -26,7 +26,7 @@ func _draw() -> void:
 	for s in world.gen.sites:
 		var kind: String = s["kind"]
 		# zoomed far out, only the landmarks keep their labels
-		if far and not (kind in ["heart", "pass", "shrine"] or (kind == "city" and s["team"] == 0)):
+		if far and not (kind in ["heart", "pass", "shrine", "behemoth"] or (kind == "city" and s["team"] == 0)):
 			continue
 		var top: Vector3 = world.site_top(s)
 		if cam.is_position_behind(top):
@@ -67,6 +67,14 @@ func _draw() -> void:
 					bg = Color(0.08, 0.3, 0.36, 0.8)
 				else:
 					text = "Cleared  %s" % _clock(st["respawn"])
+					col = Color(0.8, 0.8, 0.8)
+			"behemoth":
+				if st["alive"]:
+					text = world.site_label(s)
+					bg = Color(0.45, 0.1, 0.35, 0.85)
+					col = Color(1.0, 0.85, 1.0)
+				else:
+					text = "Behemoth slain  %s" % _clock(st["respawn"])
 					col = Color(0.8, 0.8, 0.8)
 			"node":
 				if st["alive"]:

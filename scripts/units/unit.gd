@@ -64,6 +64,8 @@ enum Order { NONE, MOVE, ATTACK }
 ## Champion / god active skill (strike, volley, heal, guard, rally) and its name; fires on round 5, then every 10 s.
 @export var skill: String = ""
 @export var skill_name: String = ""
+## Dreamweavers: enemies within 6 m deal 10% less damage while they stay near.
+@export var weaken_aura: bool = false
 ## Projectile for ranged units: stone, arrow, bolt, boulder, spark.
 @export var projectile_kind: String = "stone"
 ## Uniform scale of the model inside the unit.
@@ -106,6 +108,8 @@ var damage_mult := 1.0
 var guard_mult := 1.0
 var _buff_t := 0.0
 var _skill_t := 5.0
+var weak_t := 0.0            # > 0: this unit's blows are 10% weaker (a Dreamweaver is near)
+var _aura_t := 0.0
 
 
 func _ready() -> void:
@@ -373,6 +377,15 @@ func _physics_process(delta: float) -> void:
 	if not ai_enabled or not alive:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
+	weak_t = maxf(0.0, weak_t - delta)
+	if weaken_aura:
+		_aura_t -= delta
+		if _aura_t <= 0.0:
+			_aura_t = 1.0
+			for n in get_tree().get_nodes_in_group("units"):
+				var o := n as Unit
+				if o and o.alive and o.team != team and edge_distance(o) < 6.0:
+					o.weak_t = 1.5
 	if _buff_t > 0.0:
 		_buff_t -= delta
 		if _buff_t <= 0.0:
@@ -507,6 +520,8 @@ func blow_damage(t: Unit) -> float:
 		dmg *= siege_vs_troops / 0.5
 	if elite_trait == "berserk":
 		dmg *= 1.0 + 0.3 * (1.0 - hp / max_hp)
+	if weak_t > 0.0:
+		dmg *= 0.9
 	return dmg * damage_mult
 
 

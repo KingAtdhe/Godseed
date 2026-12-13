@@ -1,0 +1,23 @@
+{
+ "fit_scale": 10.5781,
+ "bbox_err_m": [
+  0.001,
+  0.018,
+  0.0,
+  0.001,
+  0.018,
+  0.0
+ ],
+ "unweighted_verts": 0,
+ "low_verts": 17515,
+ "bones": 65,
+ "clips": [
+  "cheer",
+  "death",
+  "hurt",
+  "idle",
+  "slash",
+  "walk"
+ ],
+ "glb_mb": 17.27
+}

@@ -211,6 +211,8 @@ func _build_sites() -> void:
 				n = MapProps.shrine()
 			"lair":
 				n = MapProps.lair(s["level"], sd)
+			"behemoth":
+				n = MapProps.behemoth(UnitDefs.behemoth_today())
 			"node":
 				n = MapProps.field(s["res"], sd)
 				Game.init_site(s["id"], s["size"])
@@ -232,6 +234,8 @@ func site_label(s: Dictionary) -> String:
 			return "%s (Guardian Lv %d)" % [s["name"], s["level"]]
 		"shrine":
 			return "Shrine"
+		"behemoth":
+			return "Behemoth: %s" % UnitDefs.display_name(UnitDefs.behemoth_today()).trim_prefix("the ").capitalize()
 	return s.get("name", String(s["kind"]).capitalize())
 
 
@@ -320,7 +324,7 @@ func _near_site(p: Vector2, pad: float) -> bool:
 func site_top(s: Dictionary) -> Vector3:
 	var p: Vector2 = s["pos"]
 	var h := {"city": 7.5, "heart": 18.0, "gate": 15.0, "pass": 11.5, "shrine": 7.5, "lair": 4.5, "node": 4.0,
-			"ruin": 6.0}
+			"ruin": 6.0, "behemoth": 9.0}
 	var y := WorldGen.HEART_H if s["kind"] == "heart" else gen.height_at(p.x, p.y)
 	return Vector3(p.x, y + h[s["kind"]], p.y)
 
@@ -344,7 +348,7 @@ func _process(_delta: float) -> void:
 				_close_panel()
 	# cleared lairs and empty nodes vanish until they come back; a captured Pass loses its Hollow crystals
 	for s in gen.sites:
-		if s["kind"] in ["lair", "node"]:
+		if s["kind"] in ["lair", "node", "behemoth"]:
 			site_nodes[s["id"]].visible = Game.site_state(s["id"])["alive"]
 		elif s["kind"] == "pass":
 			site_nodes[s["id"]].get_node("hollow").visible = not Game.held(s["id"])
@@ -532,7 +536,7 @@ func _open_site(s: Dictionary) -> void:
 				_text("Your alliance holds this Pass. Your marches can go through into the %s." % into)
 			else:
 				_text("A Hollow Guardian holds the way into the %s. Capture the Pass to open it for your marches." % into)
-				_text("Guardians: %s" % _units_text(Game.garrison(s["level"])))
+				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "pass")))
 				_send_rows("attack", s)
 		"shrine":
 			_title("Shrine")
@@ -540,7 +544,7 @@ func _open_site(s: Dictionary) -> void:
 				_text("Your alliance holds this shrine: +%d Faith every %ds." % [Game.SHRINE_FAITH, int(Game.FAITH_TICK)])
 			else:
 				_text("The Hollow guard it. Take it and it pays your alliance Faith for the rest of the season.")
-				_text("Guardians: %s" % _units_text(Game.garrison(s["level"])))
+				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "shrine")))
 				_send_rows("attack", s)
 		"lair":
 			_title(site_label(s))
@@ -548,6 +552,15 @@ func _open_site(s: Dictionary) -> void:
 				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
 				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"])), _loot_text(Game.loot(s["level"]))])
+				_send_rows("attack", s)
+		"behemoth":
+			_title(site_label(s))
+			if not st["alive"]:
+				_text("Slain. Another Behemoth rises from the Hollow in %s." % WorldOverlay._clock(st["respawn"]))
+			else:
+				_text("A raid boss of the Hollow; a different one wakes each day. Bring your strongest army and your God.")
+				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"], "behemoth")),
+						_loot_text(Game.loot(s["level"], "behemoth"))])
 				_send_rows("attack", s)
 		"node":
 			_title(site_label(s))
@@ -911,6 +924,10 @@ static func _units_text(u: Dictionary) -> String:
 	for t in Game.TROOPS:
 		if int(u.get(t, 0)) > 0:
 			parts.append("%d %s" % [u[t], Game.TROOP_NAME[t]])
+	for t in u:  # the Hollow
+		if UnitDefs.HOLLOW.has(t) and int(u[t]) > 0:
+			parts.append(UnitDefs.display_name(t) if int(u[t]) == 1 and UnitDefs.HOLLOW[t].get("boss", false) \
+					else "%d %s" % [u[t], UnitDefs.display_name(t)])
 	return ", ".join(parts) if not parts.is_empty() else "no troops"
 
 

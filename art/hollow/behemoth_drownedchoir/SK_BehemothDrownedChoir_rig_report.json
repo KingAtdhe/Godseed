@@ -1,0 +1,18 @@
+{
+ "fit_scale": 15.982,
+ "bbox_err_m": [
+  0.003,
+  0.0,
+  0.0,
+  0.003,
+  0.0,
+  0.01
+ ],
+ "unweighted_verts": 0,
+ "low_verts": 19544,
+ "bones": 33,
+ "clips": [
+  "march"
+ ],
+ "glb_mb": 16.27
+}

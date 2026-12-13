@@ -527,6 +527,36 @@ static func gate() -> Node3D:
 
 ## A Hollow lair (SM_HollowLair): a ring of jagged grey shards around cold pale-cyan crystals. Higher levels grow
 ## a few extra cyan shards outside the ring.
+## The Behemoth raid lair: a wide Hollow lair ringed with tall crystals and today's Behemoth on top, slowly moving
+## through its idle (the same rigged model the battle uses, so no extra files ship).
+static func behemoth(id: String) -> Node3D:
+	var root := Node3D.new()
+	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.6, 0), 1.45, 0.6)
+	_begin()
+	var cyan := mat(Color(0.45, 0.9, 1.0), 0.3, 1.8)
+	for i in 9:
+		var a := TAU * i / 9.0
+		var h := 2.4 + 1.2 * float(i % 3)
+		_cyl(root, 0.0, h * 0.28, h, cyan, Vector3(cos(a), 0, sin(a)) * 10.5 + Vector3(0, h * 0.4, 0), 6,
+				Vector2(0.25 * cos(a), 0.25 * sin(a)), a)
+	_finish(root)
+	var d: Dictionary = UnitDefs.HOLLOW[id]
+	var path: String = d.get("sk", d.get("sm", ""))
+	var boss: Node3D = scene(path).instantiate()
+	boss.name = "boss"
+	boss.scale = Vector3.ONE * 0.75
+	boss.rotation.y = PI * 0.15
+	boss.position.y = 1.6 if d.get("float", "") == "" else 2.4
+	root.add_child(boss)
+	var ap: AnimationPlayer = boss.find_child("AnimationPlayer", true, false)
+	if ap != null and not ap.get_animation_list().is_empty():
+		var list := ap.get_animation_list()
+		var clip: String = "idle" if list.has("idle") else String(list[0])
+		ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		ap.play(clip, -1.0, 0.6)
+	return root
+
+
 static func lair(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()

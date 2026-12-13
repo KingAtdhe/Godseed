@@ -26,22 +26,43 @@ const SHRINE_FAITH := 6         # Faith every FAITH_TICK seconds for each shrine
 const FAITH_TICK := 10.0
 
 
-## The Hollow (or Guardians) defending a lair, Pass or shrine of this level: troops of the tier that matches the
-## level (Lv 1-3 T1, 4-7 T2, 8-11 T3, 12+ T4). At most 10 of a kind appear.
-static func garrison(level: int) -> Dictionary:
-	var tier := clampi(1 + level / 4, 1, 5)
-	var inf: String = UnitDefs.TROOP_ORDER[tier - 1]
-	var cav: String = UnitDefs.TROOP_ORDER[5 + tier - 1]
-	var arc: String = UnitDefs.TROOP_ORDER[10 + tier - 1]
-	var g := {inf: mini(10, 2 + level), arc: mini(10, 1 + level / 2)}
+## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
+## join at 3, Hollow Knights and Rotwings from 5, Dreamweavers from 9. Passes add a Pass Guardian, shrines a
+## Tidelord, the Behemoth lair is today's Behemoth with its Husk swarm. At most 10 of a kind appear.
+static func garrison(level: int, kind: String = "lair") -> Dictionary:
+	var g := {"Husk": mini(10, 2 + level)}
 	if level >= 3:
-		g[cav] = mini(10, level / 3)
+		g["Stonegrub"] = mini(6, (level - 1) / 2)
+	if level >= 5:
+		g["HollowKnight"] = mini(6, (level - 3) / 2)
+		g["Rotwing"] = mini(8, (level - 2) / 2)
+	if level >= 9:
+		g["Dreamweaver"] = mini(6, (level - 7) / 2)
+		g["Husk"] = mini(10, level - 3)
+	if kind in ["pass", "shrine"]:  # fewer Hollow around a boss
+		for t in g:
+			g[t] = (int(g[t]) + 1) / 2
+	match kind:
+		"pass":
+			g["PassGuardian"] = 1
+		"shrine":
+			g["Tidelord"] = 1
+		"behemoth":
+			g = {UnitDefs.behemoth_today(): 1, "Husk": 10, "Rotwing": 4, "HollowKnight": 3}
 	return g
 
 
-static func loot(level: int) -> Dictionary:
-	return {"grain": 200 + 120 * level, "timber": 150 + 100 * level, "stone": 50 * level,
+## Loot from a lair of this level. Stonegrubs carry the stone they burrow through.
+static func loot(level: int, kind: String = "lair") -> Dictionary:
+	var l := {"grain": 200 + 120 * level, "timber": 150 + 100 * level, "stone": 50 * level,
 			"ore": 20 * maxi(0, level - 3), "faith": 15 + 10 * level}
+	if level >= 3:
+		l["stone"] += 40 * mini(6, (level - 1) / 2)
+	if kind == "behemoth":
+		for r in l:
+			l[r] *= 3
+		l["faith"] += 200
+	return l
 
 
 const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
@@ -391,7 +412,8 @@ func start_battle(m: Dictionary) -> void:
 		"march_id": m["id"], "camp": m["target"], "level": level, "biome": m["info"].get("biome", "grass"),
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
 		"tier": m["info"].get("tier", 1),
-		"player": m["units"].duplicate(), "hero": m["hero"], "enemy": garrison(level),
+		"player": m["units"].duplicate(), "hero": m["hero"],
+		"enemy": garrison(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""),
 	}
 
@@ -415,8 +437,8 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"])}
 				_:
 					s["alive"] = false
-					s["respawn"] = LAIR_RESPAWN
-					m["loot"] = loot(pending_battle["level"])
+					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0)
+					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
 		m["phase"] = "back"
 	pending_battle = {}
 	changed.emit()

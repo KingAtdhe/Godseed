@@ -64,7 +64,7 @@ var _walk_solid := PackedByteArray()   # cached walk grid (1 = blocked)
 var _walk_w := PackedFloat32Array()
 
 ## Bump when anything that shapes the terrain changes: the saved terrain on devices is then rebuilt once.
-const VERSION := 5
+const VERSION := 6
 const CACHE := "user://world_terrain.bin"
 
 var _n_hill := FastNoiseLite.new()
@@ -364,6 +364,8 @@ func _build_sites() -> void:
 		_add({"id": "lord%d" % ni, "kind": "city", "team": 1, "pos": polar(a, 92.0), "r": 11.0,
 				"name": RIVAL_NAMES[ni]})
 		ni += 1
+	# the Behemoth's lair in the Heartlands: the weekly raid boss (a different one each day of the week here)
+	_add({"id": "behemoth", "kind": "behemoth", "level": 12, "pos": polar(284.0, 85.0), "r": 9.0, "name": "Behemoth"})
 	# resource nodes, Hollow lairs and ruins, scattered by ring
 	_scatter(rng, "outer", WALL1_R + 10.0, ISLAND_R - 14.0, 22, 11, 0)
 	_scatter(rng, "heart", WALL2_R + 9.0, WALL1_R - 9.0, 14, 7, 4)

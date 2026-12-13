@@ -72,8 +72,11 @@ func _alias_clips() -> void:
 	if horse:
 		map["Walk"] = "idle"   # the rider sits; the horse walks
 	if beast:
-		for k in ["Idle", "Attack", "Death", "Hit"]:
-			map[k] = "walk"
+		# four-, six- and eight-legged rigs and serpents have one cycle (walk or march): it does for everything
+		var cyc: String = "walk" if lib.has_animation("walk") else lib.get_animation_list()[0]
+		for k in ["Idle", "Walk", "Attack", "Hit"]:
+			map[k] = cyc
+		map.erase("Death")
 	# the Tripo "shoot" preset runs forward and drops to a kneeling aim held for 9 s: the archers' Attack is a
 	# 1.3 s window of that kneeling aim, pinned in place
 	if atk == "shoot" and not lib.has_animation("Attack") and lib.get_animation("shoot").length > 4.0:
@@ -212,7 +215,24 @@ func _process(_delta: float) -> void:
 		model.position = Vector3(_spine_rest.x, _seat_y + (now.y - _spine_rest.y), _spine_rest.z)
 
 
+func play(s: String, blend: float = -1.0) -> void:
+	super.play(s, blend)
+	if beast and s == "Attack" and model:
+		# one cycle for everything: the attack is the cycle sped up plus a lunge at the target
+		var tw := create_tween()
+		var base := model.position
+		tw.tween_property(model, "position", base + Vector3(0, 0, 0.9 * model_scale * 2.0), 0.18)
+		tw.tween_property(model, "position", base, 0.35)
+
+
 func _on_died() -> void:
+	if beast and model:
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(model, "rotation:z", PI * 0.5, 1.0).set_ease(Tween.EASE_IN)
+		tw.tween_property(model, "position:y", -0.4, 1.0)
+		if anim:
+			anim.speed_scale = 0.0
+		return
 	if horse == null:
 		return
 	# the horse goes down on its side, the rider falls off

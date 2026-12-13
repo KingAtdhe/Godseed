@@ -197,6 +197,8 @@ func _spawn(id: String, team: int, pos: Vector3) -> Unit:
 	if u == null:
 		push_error("missing unit " + id)
 		return null
+	if UnitDefs.HOLLOW.has(id) and not camp.is_empty():
+		UnitDefs.scale_hollow(u, int(camp.get("level", 1)))
 	return _spawn_unit(u, team, pos)
 
 
@@ -221,6 +223,10 @@ func _spawn_camp_battle() -> void:
 		"shrine":
 			decor = MapProps.shrine()
 			decor.position = Vector3(0, 0, -21)
+		"behemoth":
+			decor = MapProps.lair(12, 7)
+			decor.scale = Vector3.ONE * 1.4
+			decor.position = Vector3(0, 0, -25)
 		_:
 			decor = MapProps.lair(int(camp["level"]), 3)
 			decor.position = Vector3(0, 0, -21)
@@ -241,17 +247,22 @@ func _spawn_camp_battle() -> void:
 ## Lays out an army by class: infantry in front, archers behind, cavalry on the flanks, siege at the back.
 func _army(team: int, counts: Dictionary) -> void:
 	var s := 1.0 if team == 0 else -1.0
-	var by_cls := {"infantry": [], "archers": [], "cavalry": [], "siege": []}
-	for t in Game.TROOPS:
+	var by_cls := {"infantry": [], "archers": [], "cavalry": [], "siege": [], "hero": []}
+	var order: Array = Game.TROOPS.duplicate()
+	for t in counts:  # the Hollow: same classes; bosses ("hero") stand at the back centre
+		if UnitDefs.HOLLOW.has(t):
+			order.append(t)
+	for t in order:
 		var n := int(counts.get(t, 0))
 		if n <= 0:
 			continue
-		var cls: String = UnitDefs.TROOPS[t]["cls"]
+		var cls: String = UnitDefs.TROOPS[t]["cls"] if UnitDefs.TROOPS.has(t) else UnitDefs.HOLLOW[t]["cls"]
 		for i in n:
 			by_cls[cls].append(t)
 	_block(team, by_cls["infantry"], 5.0 * s if team == 0 else -9.0, 1.9)
 	_block(team, by_cls["archers"], 9.5 * s if team == 0 else -12.5, 2.0)
 	_block(team, by_cls["siege"], 12.5 * s if team == 0 else -15.5, 3.4)
+	_block(team, by_cls["hero"], 12.0 * s if team == 0 else -15.5, 6.0)
 	var cav: Array = by_cls["cavalry"]
 	for i in cav.size():
 		var side := -1.0 if i % 2 == 0 else 1.0
