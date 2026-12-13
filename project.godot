@@ -27,7 +27,8 @@ window/handheld/orientation=4
 
 texture={
 "compress/mode": 2,
-"mipmaps/generate": true
+"mipmaps/generate": true,
+"process/size_limit": 1024
 }
 
 [input_devices]
