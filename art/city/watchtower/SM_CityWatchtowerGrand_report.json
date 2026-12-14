@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 29888,
+ "dims_m": [
+  10.279,
+  9.429,
+  12.5
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   10.3,
+   9.395,
+   12.416
+  ],
+  "material": "MAT_CityWatchtowerGrand",
+  "textures": [
+   "T_CityWatchtowerGrand_BC",
+   "T_CityWatchtowerGrand_N",
+   "T_CityWatchtowerGrand_ORM",
+   "T_CityWatchtowerGrand_ORM"
+  ],
+  "glb_mb": 4.67
+ }
+}

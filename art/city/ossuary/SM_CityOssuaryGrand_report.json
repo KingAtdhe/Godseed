@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 57622,
+ "dims_m": [
+  11.907,
+  13.0,
+  8.631
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 1,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   11.917,
+   12.941,
+   8.656
+  ],
+  "material": "MAT_CityOssuaryGrand",
+  "textures": [
+   "T_CityOssuaryGrand_BC",
+   "T_CityOssuaryGrand_N",
+   "T_CityOssuaryGrand_ORM",
+   "T_CityOssuaryGrand_ORM"
+  ],
+  "glb_mb": 4.84
+ }
+}

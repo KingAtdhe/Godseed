@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 48159,
+ "dims_m": [
+  9.637,
+  12.0,
+  7.277
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 5.11,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 6,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   9.592,
+   11.825,
+   7.27
+  ],
+  "material": "MAT_CityForgeGrand",
+  "textures": [
+   "T_CityForgeGrand_BC",
+   "T_CityForgeGrand_E",
+   "T_CityForgeGrand_N",
+   "T_CityForgeGrand_ORM",
+   "T_CityForgeGrand_ORM"
+  ],
+  "glb_mb": 4.88
+ }
+}

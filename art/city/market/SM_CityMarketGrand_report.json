@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 43068,
+ "dims_m": [
+  13.0,
+  10.742,
+  5.688
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   12.958,
+   10.751,
+   5.665
+  ],
+  "material": "MAT_CityMarketGrand",
+  "textures": [
+   "T_CityMarketGrand_BC",
+   "T_CityMarketGrand_N",
+   "T_CityMarketGrand_ORM",
+   "T_CityMarketGrand_ORM"
+  ],
+  "glb_mb": 4.97
+ }
+}

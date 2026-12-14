@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 41841,
+ "dims_m": [
+  12.0,
+  11.945,
+  5.858
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 1.93,
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 5999,
+  "dims": [
+   11.982,
+   11.91,
+   5.874
+  ],
+  "material": "MAT_CityMineGrand",
+  "textures": [
+   "T_CityMineGrand_BC",
+   "T_CityMineGrand_E",
+   "T_CityMineGrand_N",
+   "T_CityMineGrand_ORM",
+   "T_CityMineGrand_ORM"
+  ],
+  "glb_mb": 5.17
+ }
+}
