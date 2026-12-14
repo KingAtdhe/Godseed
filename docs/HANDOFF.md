@@ -244,4 +244,4 @@ Tips for the generator:
 16. **Done (14 Dec 2026, on main):** grand level-20 models for the Sanctum, Farm, Lumber Camp, Temple, Barracks, Archery Range and War Camp; the GDD's open questions settled (Nakama, 8-week seasons, Ember first). See GODOT.md "Art direction, step 6" (grand models).
 17. **Done (14 Dec 2026, on main):** grand models for the other 17 buildings, so all 24 have one; GDD: landscape, champions keep progress across seasons.
 18. **Done (14 Dec 2026, on main):** city draw batching (`Batch`): a fully grown city 1,076 -> 470 draws. See GODOT.md.
-19. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+19. **Checked (14 Dec 2026): the Flameborn nits are gone.** They were from v1. Measured on the v2 asset in Blender: no clip goes below the floor (worst -0.2 cm, in the Walk), the death lies at 0 cm and the sword touches the back (0.8 cm closest). The troop twists above stay as they are (moderate, by choice).

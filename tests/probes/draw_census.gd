@@ -1,5 +1,6 @@
 extends SceneTree
-## Draw census (not shipped): every building at level 25, then counts what the city draws, grouped by mesh.
+## Draw census (not shipped): counts what a scene draws, grouped by mesh. Default: the city with every building at
+## level 25; SCENE=world (home view) or SCENE=battle.
 ## timeout 600 xvfb-run -a godot --path . --resolution 1600x900 -s tests/probes/draw_census.gd
 var f := 0
 var game: Node
@@ -8,8 +9,26 @@ var surf := {}
 var shadow := 0
 
 
+## In the camera's view and inside its visibility range (LOD) right now.
+func _seen(mi: MeshInstance3D) -> bool:
+	var cam := root.get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var c := mi.global_transform * mi.get_aabb().get_center()
+	var d := cam.global_position.distance_to(c)
+	if mi.visibility_range_end > 0.0 and d > mi.visibility_range_end:
+		return false
+	if mi.visibility_range_begin > 0.0 and d < mi.visibility_range_begin:
+		return false
+	var r := (mi.global_transform.basis * mi.get_aabb().size).length() * 0.5
+	for pl in cam.get_frustum():
+		if pl.distance_to(c) > r:
+			return false
+	return true
+
+
 func _walk(n: Node) -> void:
-	if n is MeshInstance3D and n.visible and n.mesh:
+	if n is MeshInstance3D and n.is_visible_in_tree() and n.mesh and _seen(n):
 		var key := String(n.mesh.resource_path)
 		if key == "" or key.contains("::"):
 			key = n.mesh.get_class() + ":" + String(n.name).rstrip("0123456789") + " in " + String(n.get_parent().name).rstrip("0123456789") + (" SH" if n.cast_shadow else "") + " " + (n.get_active_material(0).get_class() + ("/" + n.get_active_material(0).shader.resource_path.get_file() if n.get_active_material(0) is ShaderMaterial else "") if n.get_active_material(0) else "nomat")
@@ -33,10 +52,16 @@ func _physics_process(_d: float) -> bool:
 		game._reset()
 		for id in Buildings.DEFS:
 			game.buildings[id] = 25
-		change_scene_to_file("res://scenes/city/City.tscn")
+		var sc := OS.get_environment("SCENE")
+		change_scene_to_file({"world": "res://scenes/world/WorldMap.tscn", "battle": "res://scenes/game/Battlefield.tscn"}
+				.get(sc, "res://scenes/city/City.tscn"))
 	elif f == 60:
 		var c := current_scene
-		c.cam.distance = 120.0; c.cam._zoom_target = 120.0; c.cam.look_at_point(Vector3(0, 0, 8))
+		if OS.get_environment("SCENE") == "world":
+			var h: Vector2 = c.gen.site("home")["pos"]
+			c.cam.look_at_point(Vector3(h.x, 0, h.y - 14)); c.cam.distance = 80.0; c.cam._zoom_target = 80.0
+		elif OS.get_environment("SCENE") == "":
+			c.cam.distance = 120.0; c.cam._zoom_target = 120.0; c.cam.look_at_point(Vector3(0, 0, 8))
 	elif f == 90:
 		_walk(current_scene)
 		var keys := surf.keys()
