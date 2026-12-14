@@ -79,15 +79,19 @@ func _build_world() -> void:
 	# trees beyond the walls
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var pine: PackedScene = MapProps.scene("res://art/world/tree_pine/SM_TreePine.glb")
+	var pine_x: Array[Transform3D] = []
+	var pine_c := PackedColorArray()
+	var pine_k := PackedByteArray()
+	var pine_s := PackedFloat32Array()
 	for i in 70:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(WALL_R + 8.0, WALL_R + 40.0)
-		var t: Node3D = pine.instantiate()
-		t.position = Vector3(cos(a) * r, 0, sin(a) * r)
-		t.rotation.y = rng.randf() * TAU
-		t.scale = Vector3.ONE * rng.randf_range(3.0, 4.5)
-		add_child(t)
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(3.0, 4.5))
+		pine_x.append(Transform3D(b, Vector3(cos(a) * r, 0, sin(a) * r)))
+		pine_c.append(Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.8), rng.randf()))
+		pine_k.append(0)
+		pine_s.append(0.0)
+	add_child(MapProps.forest(pine_x, pine_c, pine_k, pine_s))  # one MultiMesh per chunk instead of 70 draws
 	cam = RTSCamera.new()
 	cam.pitch_deg = 48.0
 	cam.min_distance = 25.0
@@ -152,6 +156,7 @@ func _walls() -> void:
 			continue
 		_wall_run(root, p0, p1, h)
 	Look.rim(root, 0.25)
+	Batch.merge(root)
 
 
 ## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
@@ -273,7 +278,24 @@ func _build_city() -> void:
 		plots[id] = {"pos": Vector2(cos(a), sin(a)) * OUTER_R}
 	for id in plots:
 		_make_plot(id)
+	_batch_plots()
 	_streets()
+
+
+## All plots' yards, plinths, poles and props share a few materials: one batch for the whole city (Batch), made
+## again whenever a plot is rebuilt. The building models keep their own draw.
+func _batch_plots() -> void:
+	var holder := get_node_or_null("PlotBatch") as Node3D
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = "PlotBatch"
+		add_child(holder)
+	var roots := []
+	for id in plots:
+		if plots[id].has("node") and is_instance_valid(plots[id]["node"]):
+			roots.append(plots[id]["node"])
+	Batch.unmerge(holder, roots)
+	Batch.merge(holder, roots)
 
 
 func _make_plot(id: String) -> void:
@@ -519,6 +541,7 @@ func _streets() -> void:
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl, 26.0, 2.5)
 	_update_mood()
+	Batch.merge(root)
 	_life(root)
 
 
@@ -690,6 +713,7 @@ func _on_built(id: String) -> void:
 	if not plots.has(id):
 		return
 	_make_plot(id)
+	_batch_plots()
 	if id == "walls":
 		_walls()
 	var at: Vector3 = plots[id]["node"].global_position
@@ -703,9 +727,13 @@ func _on_built(id: String) -> void:
 func _on_changed() -> void:
 	for r in Game.RES:
 		_res_labels[r].text = "%d" % Game.resources[r]
+	var rebuilt := false
 	for id in plots:
 		if int(_shown_levels.get(id, -1)) != Game.level(id):
 			_make_plot(id)
+			rebuilt = true
+	if rebuilt:
+		_batch_plots()
 	_update_status()
 	_update_mood()
 

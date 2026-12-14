@@ -243,4 +243,5 @@ Tips for the generator:
 15. **Done (14 Dec 2026, on main):** balance pass with a measuring probe (`tests/probes/balance_probe.gd`): fixed tier 2-5 melee striking every 6.8 s (a third of their damage), added squad rally. See GODOT.md "Balance pass".
 16. **Done (14 Dec 2026, on main):** grand level-20 models for the Sanctum, Farm, Lumber Camp, Temple, Barracks, Archery Range and War Camp; the GDD's open questions settled (Nakama, 8-week seasons, Ember first). See GODOT.md "Art direction, step 6" (grand models).
 17. **Done (14 Dec 2026, on main):** grand models for the other 17 buildings, so all 24 have one; GDD: landscape, champions keep progress across seasons.
-18. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+18. **Done (14 Dec 2026):** city draw batching (`Batch`): a fully grown city 1,076 -> 470 draws. See GODOT.md.
+19. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

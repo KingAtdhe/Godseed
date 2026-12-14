@@ -197,7 +197,13 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
   (task ids in its `tripo_tasks.json`), baked to 6,000 tris (Sanctum 10,000), ORM 512 px, colour-matched
   (`colour_match.py` handles grand models too: `farmgrand` etc.). First batch: Sanctum, Farm, Lumber Camp, Temple,
   Barracks, Archery Range, War Camp; second batch (the other 17) the same day. Forge, Great Forge and Mine carry a
-  glow map. Shiny Tripo metal reads black without reflection probes, so `tools/textures/tame_metal.py` softens it in the ORM (Academy and Hall of Law domes). A fully grand city (all 24 at level 25, `tests/probes/grand_shots.gd`): 1,076 draws, 0.72M triangles, 143 MB of textures; this is the late-game worst case.
+  glow map. Shiny Tripo metal reads black without reflection probes, so `tools/textures/tame_metal.py` softens it in the ORM (Academy and Hall of Law domes). A fully grand city (all 24 at level 25, `tests/probes/grand_shots.gd`): 1,076 draws, 0.72M triangles, 143 MB of textures; this is the late-game worst case. City draw batching (14 Dec 2026, `scripts/fx/batch.gd`, class `Batch`): the Mobile renderer draws every
+  mesh on its own, so static opaque meshes that share a material are folded into one mesh per material. Walls and
+  streets (houses) are merged once; every plot's yard, fence, plinth, poles and props are merged city-wide into
+  `PlotBatch`, rebuilt (`Batch.unmerge` then `merge`) whenever a plot changes (`city_view._batch_plots`). Corner
+  shades merge too (`batch_any` meta); building models, banners' cloth, light pools, villagers and fire stay as they
+  are. The 70 pines beyond the walls are a MultiMesh forest (`MapProps.forest`). Fully grand city: 1,076 -> 470
+  draws, shadow-casting surfaces 410 -> 59 (`tests/probes/draw_census.gd` lists what is drawn).
 - UI audit: `tests/probes/ui_shots.gd` (title, city / site / heroes panels, menu, settings, welcome).
 - Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
   followed for the walls, tower, gatehouse and villager.

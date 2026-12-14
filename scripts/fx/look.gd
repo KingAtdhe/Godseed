@@ -150,6 +150,7 @@ static func corner_shade(parent: Node3D, size: float, y: float = 0.025) -> MeshI
 	pm.size = Vector2.ONE
 	var mi := MeshInstance3D.new()
 	mi.name = "CornerShade"
+	mi.set_meta("batch_any", true)   # Batch may fold all shades into one draw
 	mi.mesh = pm
 	mi.material_override = _shade_mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
