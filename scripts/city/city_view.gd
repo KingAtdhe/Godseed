@@ -325,8 +325,12 @@ func _make_plot(id: String) -> void:
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
 		if id == "sanctum":
 			m.position.y += 0.6  # stands on its plaza
+		elif lv >= 10:
+			m.position.y += 0.62  # stands on its plinth (_tier_trim)
 		Look.rim(m)
 		Look.corner_shade(root, foot * 1.25)
+		if id != "sanctum":
+			_tier_trim(root, foot, lv)
 	elif lv <= 0:
 		# an empty plot: packed dirt (GroundMat "plot"), loose stones round the rim, a few stakes
 		var rng := RandomNumberGenerator.new()
@@ -584,6 +588,57 @@ func _path(st: SurfaceTool, a: Vector2, b: Vector2, bend: float, w: float) -> vo
 		for k in [0, 2, 1, 0, 3, 2]:  # Godot fronts are clockwise seen from above
 			st.set_normal(Vector3.UP)
 			st.add_vertex(Vector3(q[k].x, 0.035, q[k].y))
+
+
+## Buildings look richer as they grow (art direction: "three looks by level"): from level 10 a raised stone plinth
+## and a pair of banners in the domain colour at the front; from level 20 also two lit braziers and a gold rim
+## of light round the plinth. The plot root's +Z faces the Sanctum.
+func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
+	if lv < 10:
+		return
+	var main: Color = Look.DOMAIN_MAIN.get(Game.domain, Look.DOMAIN_MAIN["ember"])
+	var r := foot * 0.6
+	# a raised dressed-stone plinth with a darker edge course: reads as a step up from the yard
+	var edge := MeshInstance3D.new()
+	var ce := CylinderMesh.new()
+	ce.top_radius = r
+	ce.bottom_radius = r + 0.25
+	ce.height = 0.6
+	ce.radial_segments = 32
+	edge.mesh = ce
+	edge.position.y = 0.3
+	edge.material_override = MapProps.tmat("T_StoneWall", 1.5, Color(0.62, 0.58, 0.54))
+	root.add_child(edge)
+	var top := MeshInstance3D.new()
+	var ct := CylinderMesh.new()
+	ct.top_radius = r - 0.35
+	ct.bottom_radius = r - 0.35
+	ct.height = 0.04
+	ct.radial_segments = 32
+	top.mesh = ct
+	top.position.y = 0.62
+	top.material_override = MapProps.tmat("T_Cobblestone", 2.0, Color(0.95, 0.9, 0.82))
+	root.add_child(top)
+	for side in [-1.0, 1.0]:
+		Life.banner(root, Vector3(side * foot * 0.4, 0.6, foot * 0.62), main, 4.6 if lv < 20 else 6.0)
+	if lv < 20:
+		return
+	# level 20+: two big lit braziers at the front and a pool of the god's light on the yard
+	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
+	for side in [-1.0, 1.0]:
+		var at := Vector3(side * foot * 0.2, 0.6, foot * 0.66)
+		MapProps._begin()
+		MapProps._cyl(root, 0.5, 0.32, 1.6, MapProps.tmat("T_StoneWall", 1.0, Color(0.7, 0.66, 0.62)), at + Vector3(0, 0.8, 0), 8)
+		MapProps._cyl(root, 0.72, 0.45, 0.4, MapProps.tmat("T_Basalt", 1.0, Color(0.6, 0.55, 0.52)), at + Vector3(0, 1.8, 0), 8)
+		MapProps._finish(root)
+		var fire := FireCrown.new()
+		fire.flame_size = 0.55
+		fire.flame_count = 28 if GameSettings.quality == "high" else 14
+		fire.emit_radius = 0.3
+		fire.light_energy = 1.6
+		fire.position = at + Vector3(0, 2.0, 0)
+		root.add_child(fire)
+	Look.divine_pool(root, Vector3(0, 0.62, foot * 0.55), dl, foot * 1.1, 1.2)
 
 
 ## Scales and lifts an imported model so its footprint is `size` m wide and it stands on the ground.

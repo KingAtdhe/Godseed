@@ -187,6 +187,10 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
 - World map nav column widened to 280 px, 22 px text (Cinzel runs wide).
 - Empty city lots: a small worked dirt patch (40% of the footprint) with stones, stakes, a timber pile and a sign
   inside the fenced grass yard, instead of a full dirt disc.
+- Building level looks (`city_view._tier_trim`, art direction "three looks by level"): from level 10 a raised
+  dressed-stone plinth (the model stands on it) and two banners in the domain colour at the front; from level 20
+  taller banners, two stone braziers with live fire (`FireCrown`) and a pool of the god's light on the yard.
+  Procedural, no new models. Checked with `tests/probes/tier_shots.gd` (levels 5 / 15 / 25).
 - UI audit: `tests/probes/ui_shots.gd` (title, city / site / heroes panels, menu, settings, welcome).
 - Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
   followed for the walls, tower, gatehouse and villager.
