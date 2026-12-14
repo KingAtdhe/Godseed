@@ -278,6 +278,39 @@ GDD "How champions grow", for one player (`scripts/game/champions.gd`, `Champion
 - Checked with `tests/probes/rites_probe.gd` (recruit, stars, gear, XP, march bonus) and `tests/probes/ruin_probe.gd`
   (a champion's march clears ruins: Sigils 0 -> 6, Relics 12, the champion levels up).
 
+## The season against computer rivals (14 Dec 2026)
+GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `Game.season`, `age`, `dominion`,
+`season_result`, `pantheon`, `titles`).
+- **The calendar** (an Age of 56 days, `Game.day`): Awakening (days 1-14; the Outer Passes open on day 5), Shrine
+  Wars (15-35; inner Passes and shrines open), the Hollow Tide (36-42: lairs +2 levels and back 2.5x faster, and
+  every 8 hours the Hollow take back one of your Passes or shrines), Ascension (43-54: Gates level 14, the Heart level
+  18 once you hold 2 Gates; Dominion 1 a minute a Gate, 6 for the Heart), Interregnum (55-56). The world map's site
+  panels say when something opens; the HUD shows the phase; "Season" opens the calendar, the Age's rule, the
+  Dominion standings and the Pantheon.
+- **Rival alliances** (computer): three (`Season.RIVALS`) share the Gates you don't hold and take the Heart when they
+  can; every 6 hours each Gate (or the Heart) you hold has a 30% chance to be stormed (`Game.site_lost`, a toast).
+- **Rival lords**: the ten lord cities on the map are now beatable computer armies (`Game.lord_army`, every class at
+  the tiers their level allows; outer lords level 2 + day / 6, Heartlands lords 6 + day / 5). Beating one plunders it
+  (`Game.lord_loot`) and it rebuilds for 30 minutes. Lords never attack you (no city defence yet).
+- **Ages** (`Season.AGES`, one rule each: Plenty +20% gathering, Ash +10% Faith, Storms faster powers, Iron less
+  damage taken, the Hunt faster lairs), in turn.
+- **Interregnum**: ranks by Dominion, Ichor (1000 / 500 / 400 / 200) and a title, a Pantheon record of the god; then
+  "Begin the next Age": the city, troops, research and seed start again, champions, Ichor, speed-ups, titles and the
+  Pantheon stay (`Game.new_season`), and the player chooses a god again (the domain cards, no fall).
+- Checked with `tests/probes/rites_probe.gd` (phases, opening days, Tide raid, Dominion rates, results, carry-over)
+  and `tests/probes/season_shots.gd` (a rival lord beaten and plundered, Gate panel, Season panel, results, the next
+  Age's cards). `world_probe.gd` now starts at day 16.
+
+## Weekly events and the Return Gift (14 Dec 2026)
+- **Weekly event** (`scripts/game/events.gd`, `Events`; `Game.event_week`, `event_points`, `event_claimed`): one
+  event a week of the Age, in turn: The Great Hunt (lairs, ruins, Behemoth, Passes), Builders' Week (builds and
+  research), The Harvest (gathering, collecting), Trial of Champions (champion-led wins, training), Week of Devotion
+  (Rites, powers, healing). The same `Game.note` events score points; five milestones (50 to 800 points) pay
+  speed-ups, Relics, Sigils and Ichor. World map "Weekly event" (with the number ready to claim).
+- **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
+  eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
+- Checked with `tests/probes/rites_probe.gd`.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

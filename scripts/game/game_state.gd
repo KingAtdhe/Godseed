@@ -68,6 +68,29 @@ static func loot(level: int, kind: String = "lair") -> Dictionary:
 	return l
 
 
+## A rival lord's army (computer): a mix of every class at the tiers its level allows.
+static func lord_army(level: int) -> Dictionary:
+	var tiers := [["Militia", "Outrider", "Slinger", "Ram"], ["Spearmen", "Lancers", "Bowmen", "Catapult"],
+			["Shieldwardens", "Knights", "Longbows", "Trebuchet"], ["Templars", "DreadRiders", "Arbalests", "SiegeTower"],
+			["Godguard", "Paragons", "Starshot", "TitanEngine"]]
+	var top := clampi(1 + level / 4, 1, 5)
+	var a := {}
+	for t in range(maxi(0, top - 2), top):
+		var k := 2 + level / 2 - (top - 1 - t) * 2
+		var row: Array = tiers[t]
+		a[row[0]] = maxi(1, k)
+		a[row[2]] = maxi(1, k * 2 / 3)
+		a[row[1]] = maxi(0, k / 3)
+		a[row[3]] = 1 if level >= 4 and t == top - 1 else 0
+	return a
+
+
+## Plunder from a rival lord: resources and a little Faith.
+static func lord_loot(level: int) -> Dictionary:
+	return {"grain": 600 + 300 * level, "timber": 500 + 250 * level, "stone": 200 + 120 * level, "ore": 60 * level,
+			"faith": 10 + 4 * level}
+
+
 ## Ruins (cleared by a champion's march): Sigils and Relics first, a little Faith.
 static func ruin_loot(level: int) -> Dictionary:
 	return {"faith": 10 * level, "sigils": 3 + level / 2, "relics": 5 + level, "ore": 60 * level}
@@ -138,7 +161,23 @@ var ichor_week_mins := 0
 var champs := {}                  # owned champions: id -> Champions.new_entry() (level, XP, stars, gear)
 var sigils := 0                   # recruit champions and raise their stars
 var relics := 0                   # forge champion gear
-const RUIN_RESPAWN := 900.0                # the first hunt's Faith, for the FAITH step's line
+const RUIN_RESPAWN := 900.0
+# the season (Season): which Age, the Godwell race, the Pantheon and titles (these two carry over)
+signal site_lost(site_id: String, why: String)
+var season := 1
+var age := "plenty"
+var dominion := {"you": 0.0, "r0": 0.0, "r1": 0.0, "r2": 0.0}
+var _tide_t := 0.0
+var _gate_t := 0.0
+var season_result := {}           # set at the Interregnum: {ranks, rank, reward}
+var pantheon: Array = []          # every god grown: {season, age, domain, god, stage, faith, rank, dominion}
+var titles: Array = []
+const CITY_RESPAWN := 1800.0      # a beaten rival lord rebuilds
+# the weekly event (Events)
+var event_week := -1
+var event_points := 0.0
+var event_claimed: Array = []     # milestone indexes claimed
+var return_gift := {}             # set by load_game after 3+ days away (the world map shows it once)                # the first hunt's Faith, for the FAITH step's line
 
 # ------------------------------------------------------------------------------------------------- saving
 ## The game is saved to SAVE_PATH every AUTOSAVE_EVERY s while `playing` (set by the title screen), and whenever
@@ -156,7 +195,9 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects",
 		"power_ready", "effects", "last_battle", "veil_marches", "buildings", "build_queue", "research", "research_job",
 		"stored", "wounded", "_heal_t", "tut", "rites", "rites_day", "rites_bonus", "ichor", "speedups",
-		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics"]
+		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics", "season", "age",
+		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
+		"event_week", "event_points", "event_claimed"]
 
 
 func _init() -> void:
@@ -218,6 +259,18 @@ func _reset() -> void:
 	champs = {champion: Champions.new_entry()}
 	sigils = 0
 	relics = 0
+	season = 1
+	age = Season.age_for(1)
+	dominion = {"you": 0.0, "r0": 0.0, "r1": 0.0, "r2": 0.0}
+	_tide_t = 0.0
+	_gate_t = 0.0
+	season_result = {}
+	pantheon = []
+	titles = []
+	event_week = -1
+	event_points = 0.0
+	event_claimed = []
+	return_gift = {}
 
 
 func _ready() -> void:
@@ -246,6 +299,7 @@ func _process(delta: float) -> void:
 	_tick_marches(delta)
 	_tick_sites(delta)
 	_tick_faith(delta)
+	_tick_season(delta)
 	if not hero_home and hero_recover > 0.0:
 		hero_recover -= delta
 		if hero_recover <= 0.0:
@@ -341,13 +395,46 @@ func rites_today() -> Array:
 
 ## Counts an event towards the day's Rites.
 func note(event: String, n: int = 1) -> void:
-	var hit := false
+	var ev := event_today()
+	var pts: float = float(Events.EVENTS[ev]["points"].get(event, 0.0)) * n
+	if pts > 0.0:
+		event_points += pts
+	var hit := pts > 0.0
 	for r in rites_today():
 		if not r["claimed"] and Rites.POOL[r["id"]]["event"] == event and int(r["n"]) < int(r["goal"]):
 			r["n"] = mini(int(r["goal"]), int(r["n"]) + n)
 			hit = true
 	if hit:
 		changed.emit()
+
+
+## This week's event id (a new week resets the points).
+func event_today() -> String:
+	var w := Events.week_of(day)
+	if w != event_week:
+		event_week = w
+		event_points = 0.0
+		event_claimed = []
+	return Events.for_week(w)
+
+
+func event_ready() -> int:
+	event_today()
+	var k := 0
+	for i in Events.MILESTONES.size():
+		if not event_claimed.has(i) and event_points >= float(Events.MILESTONES[i]["points"]):
+			k += 1
+	return k
+
+
+func claim_event(i: int) -> Dictionary:
+	event_today()
+	if event_claimed.has(i) or event_points < float(Events.MILESTONES[i]["points"]):
+		return {}
+	event_claimed.append(i)
+	var got: Dictionary = Events.MILESTONES[i]["reward"]
+	add(got)
+	return got
 
 
 func rites_ready() -> int:
@@ -367,6 +454,7 @@ func claim_rite(i: int) -> Dictionary:
 	r["claimed"] = true
 	var got := Rites.reward(stage(), level("sanctum"))
 	add(got)
+	note("rite")
 	return got
 
 
@@ -377,6 +465,97 @@ func claim_rites_bonus() -> Dictionary:
 	var got := Rites.bonus(stage(), level("sanctum"))
 	add(got)
 	return got
+
+
+# ------------------------------------------------------------------------------------------------- the season
+
+func season_phase() -> Dictionary:
+	return Season.phase(day)
+
+
+## How strong a rival lord is today: the outer lords grow through the Age, the Heartlands lords start stronger.
+func lord_level(ring: String) -> int:
+	return (2 + day / 6) if ring == "outer" else (6 + day / 5)
+
+
+func gates_held() -> int:
+	var n := 0
+	for id in sites:
+		if String(id).begins_with("gate") and sites[id].get("held", false):
+			n += 1
+	return n
+
+
+func _tick_season(delta: float) -> void:
+	var ph := Season.phase(day)
+	if ph["id"] == "tide":
+		_tide_t += delta
+		if _tide_t >= Season.TIDE_RAID_EVERY:
+			_tide_t = 0.0
+			var held_ids: Array = []
+			for id in sites:
+				if sites[id].get("held", false) and (String(id).begins_with("pass") or String(id).begins_with("shrine")):
+					held_ids.append(id)
+			if not held_ids.is_empty():
+				var lost: String = held_ids[randi() % held_ids.size()]
+				sites[lost]["held"] = false
+				site_lost.emit(lost, "The Hollow Tide took it back.")
+	elif ph["id"] == "ascension":
+		var g := gates_held()
+		var heart: bool = sites.get("heart", {}).get("held", false) and g >= 2
+		if sites.has("heart") and sites["heart"].get("held", false) and g < 2:
+			sites["heart"]["held"] = false   # the Heart is held only with 2 Gates
+		dominion["you"] = float(dominion["you"]) + (g + (6.0 if heart else 0.0)) * delta / 60.0
+		var free := 6 - g
+		for i in Season.RIVALS.size():
+			var k := "r%d" % i
+			dominion[k] = float(dominion[k]) + (free * float(Season.RIVALS[i]["share"]) + \
+					(6.0 if i == 0 and not heart and free >= 2 else 0.0)) * delta / 60.0
+		_gate_t += delta
+		if _gate_t >= Season.GATE_RAID_EVERY:
+			_gate_t = 0.0
+			for id in sites.keys():
+				if (String(id).begins_with("gate") or id == "heart") and sites[id].get("held", false) \
+						and randf() < Season.GATE_RAID_CHANCE:
+					sites[id]["held"] = false
+					site_lost.emit(id, "A rival alliance stormed it.")
+	elif ph["id"] == "interregnum" and season_result.is_empty():
+		_end_season()
+
+
+## The Interregnum: ranks by Dominion, rewards, and the Pantheon record.
+func _end_season() -> void:
+	var ranks: Array = [["You", float(dominion["you"])]]
+	for i in Season.RIVALS.size():
+		ranks.append([Season.RIVALS[i]["name"], float(dominion["r%d" % i])])
+	ranks.sort_custom(func(a, b): return a[1] > b[1])
+	var rank := 1
+	for i in ranks.size():
+		if ranks[i][0] == "You":
+			rank = i + 1
+	var rw: Dictionary = Season.REWARDS[rank - 1]
+	season_result = {"ranks": ranks, "rank": rank, "reward": rw}
+	ichor += int(rw["ichor"])
+	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]
+	titles.append(title)
+	pantheon.append({"season": season, "age": age, "domain": domain, "god": god_body, "stage": stage(),
+			"faith": faith_total, "rank": rank, "dominion": int(dominion["you"]), "title": title,
+			"aspects": aspects.duplicate()})
+	changed.emit()
+
+
+## The next Age (GDD "What carries over"): champions, Ichor, speed-ups, titles and the Pantheon stay; the city,
+## troops, research and the Godseed start again. The player chooses a god again.
+func new_season() -> void:
+	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
+			"champion": champion, "season": season + 1}
+	_reset()
+	for k in keep:
+		set(k, keep[k])
+	age = Season.age_for(season)
+	tut = -1
+	playing = true
+	save_game()
 
 
 # ------------------------------------------------------------------------------------------------- champions
@@ -792,12 +971,14 @@ func march_by_id(id: int) -> Dictionary:
 ## Opens the battle for a march that reached its camp.
 func start_battle(m: Dictionary) -> void:
 	var level: int = m["info"].get("level", 1)
+	if Season.is_phase(day, "tide") and m["info"].get("site_kind", "lair") == "lair":
+		level += Season.TIDE_LEVEL_UP
 	pending_battle = {
 		"march_id": m["id"], "camp": m["target"], "level": level, "biome": m["info"].get("biome", "grass"),
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
 		"tier": m["info"].get("tier", 1),
 		"player": m["units"].duplicate(), "hero": m["hero"],
-		"enemy": garrison(level, m["info"].get("site_kind", "lair")),
+		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else garrison(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""),
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 	}
@@ -844,7 +1025,7 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 				note("champion_win")
 			var s := site_state(m["target"])
 			match pending_battle.get("site_kind", "lair"):
-				"pass", "shrine":
+				"pass", "shrine", "gate", "heart":
 					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
 					pending_fx.append([m["target"], pending_battle.get("site_kind", "pass")])
 					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"]), "sigils": 2 + int(pending_battle["level"]) / 4,
@@ -855,9 +1036,15 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					s["alive"] = false
 					s["respawn"] = RUIN_RESPAWN
 					m["loot"] = ruin_loot(int(pending_battle["level"]))
+				"city":
+					s["alive"] = false
+					s["respawn"] = CITY_RESPAWN
+					m["loot"] = lord_loot(int(pending_battle["level"]))
 				_:
 					s["alive"] = false
-					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0)
+					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0) * \
+							float(Season.AGES[age].get("respawn", 1.0)) * \
+							(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
 					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
@@ -929,7 +1116,12 @@ func load_game() -> bool:
 	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
 		champs = {champion: Champions.new_entry()}
 	pending_battle = {}
-	var away := clampf(Time.get_unix_time_from_system() - float(d.get("time", 0.0)), 0.0, MAX_AWAY)
+	var raw_away := Time.get_unix_time_from_system() - float(d.get("time", 0.0))
+	return_gift = {}
+	if raw_away >= Events.RETURN_AFTER:  # GDD Comebacks: a Return Gift after 3 days or more away
+		return_gift = Events.RETURN_GIFT.duplicate()
+		add(return_gift)
+	var away := clampf(raw_away, 0.0, MAX_AWAY)
 	_play_away(away)
 	playing = true
 	new_realm = false
@@ -1034,7 +1226,7 @@ func bonus(key: String) -> float:
 					(1.05 if has_aspect("radiant") else 1.0) * \
 					(1.05 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
 		"defence":
-			return (1.0 - tech("plate") - tech("shroud")) * (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
+			return float(Season.AGES[age].get("defence", 1.0)) * (1.0 - tech("plate") - tech("shroud")) * (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
 		"regen":
 			return (0.01 * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
 					(0.005 if has_effect("worldtree") else 0.0)
@@ -1042,7 +1234,7 @@ func bonus(key: String) -> float:
 			return (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
 					(1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
 		"gather":
-			return (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
+			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
 					(1.05 if has_effect("edict") else 1.0) * \
 					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
 		"train_speed":
@@ -1052,7 +1244,7 @@ func bonus(key: String) -> float:
 		"production":
 			return 1.0 + tech("husbandry") + tech("deeproots")
 		"faith":
-			return (1.0 + tech("devotion")) * (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
+			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
 	return 1.0
 
 
@@ -1170,7 +1362,8 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 		effects.append(e)
 	if id == "cataclysm" and has_aspect("worldsmith"):
 		effects.append({"id": "worldsmith", "until": clock + 60.0 * 60.0 * Divine.DURATION_SCALE})
-	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest")) * (1.0 - tech("litany"))
+	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest")) * (1.0 - tech("litany")) * \
+			float(Season.AGES[age].get("recharge", 1.0))
 	note("power")
 	changed.emit()
 	return ""

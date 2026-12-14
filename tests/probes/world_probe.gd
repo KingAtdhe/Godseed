@@ -57,6 +57,7 @@ func _physics_process(_d: float) -> bool:
 	f += 1
 	if game == null:
 		game = root.get_node_or_null("Game")
+		game.day = 16  # Shrine Wars: every Pass and shrine is open (Season)
 		change_scene_to_file("res://scenes/world/WorldMap.tscn")
 		return false
 	var sc := current_scene

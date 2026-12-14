@@ -59,6 +59,9 @@ func _ready() -> void:
 	_voice = AudioStreamPlayer.new()
 	add_child(_voice)
 	SfxBus.music("world")
+	if Game.has_meta("skip_fall"):  # a new Age: straight to choosing a god
+		Game.remove_meta("skip_fall")
+		_to_cards.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -192,7 +195,8 @@ func _select(dm: String, speak: bool) -> void:
 
 func _plant_seed() -> void:
 	Game.set_domain(_pick)
-	Game.champion = Tutorial.first_champion(_pick)
-	Game.champs = {Game.champion: Champions.new_entry()}
+	if Game.tut >= 0:   # a new realm: the domain's first champion (a new Age keeps the champions you have)
+		Game.champion = Tutorial.first_champion(_pick)
+		Game.champs = {Game.champion: Champions.new_entry()}
 	Game.save_game()
-	get_tree().change_scene_to_file(CITY)
+	get_tree().change_scene_to_file(CITY if Game.tut >= 0 else "res://scenes/world/WorldMap.tscn")

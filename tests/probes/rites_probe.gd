@@ -90,5 +90,61 @@ func _process(_d: float) -> bool:
 	var p1: Dictionary = g.champ_power("Dorran")
 	print("  Dorran power ", p0, " -> ", p1)
 	_check(float(p1["dmg"]) > float(p0["dmg"]) and float(p1["hp"]) > float(p0["hp"]), "champion grows stronger")
+	# the weekly event and the Return Gift
+	g._reset()
+	g.day = 1
+	_check(g.event_today() == "hunt", "week 1: The Great Hunt")
+	for k in 5:
+		g.note("hunt")
+	_check(int(g.event_points) == 50 and g.event_ready() == 1, "hunts score event points")
+	var sig: int = g.sigils
+	_check(not g.claim_event(0).is_empty() and g.claim_event(0).is_empty(), "a milestone pays once")
+	g.day = 8
+	_check(g.event_today() == "build" and g.event_points == 0.0 and g.event_claimed.is_empty(), "a new week, a new event")
+	g.playing = true
+	g.save_game()
+	var d: Dictionary = str_to_var(FileAccess.get_file_as_string(g.SAVE_PATH))
+	d["time"] = Time.get_unix_time_from_system() - 4 * 86400.0
+	var fw := FileAccess.open(g.SAVE_PATH, FileAccess.WRITE)
+	fw.store_string(var_to_str(d))
+	fw.close()
+	var h1: int = int(g.speedups["h1"])
+	g.load_game()
+	_check(not g.return_gift.is_empty() and int(g.speedups["h1"]) >= 3, "a Return Gift after 4 days away")
+	g.playing = false
+	# the season
+	g._reset()
+	_check(Season.phase(3)["id"] == "awakening" and Season.phase(20)["id"] == "shrinewars" and \
+			Season.phase(38)["id"] == "tide" and Season.phase(50)["id"] == "ascension" and \
+			Season.phase(55)["id"] == "interregnum", "phases by day")
+	_check(Season.site_block("pass", 1, 3) != "" and Season.site_block("pass", 1, 5) == "", "Outer Passes open day 5")
+	_check(Season.site_block("shrine", 0, 10) != "" and Season.site_block("gate", 0, 30) != "" and \
+			Season.site_block("gate", 0, 44) == "", "shrines day 15, Gates in Ascension")
+	print("  lord army lv 3: ", g.lord_army(3), "  lv 12: ", g.lord_army(12))
+	g.day = 37
+	g.site_state("shrine2")["held"] = true
+	g._tick_season(Season.TIDE_RAID_EVERY + 1.0)
+	_check(not g.held("shrine2"), "the Hollow Tide takes back a held shrine")
+	g.day = 45
+	g.site_state("gate0")["held"] = true
+	g.site_state("gate1")["held"] = true
+	g.site_state("heart")["held"] = true
+	g._gate_t = -1e9   # no raids in this test
+	g._tick_season(600.0)
+	print("  dominion after 10 min with 2 Gates + Heart: ", g.dominion)
+	_check(absf(float(g.dominion["you"]) - 80.0) < 0.5, "2 Gates + Heart: 8 Dominion a minute")
+	g.add({"sigils": 50})
+	g.recruit("Dorran")
+	var ich: int = g.ichor
+	g.day = 55
+	g._tick_season(1.0)
+	_check(not g.season_result.is_empty() and int(g.season_result["rank"]) == 1, "first place after the Interregnum")
+	_check(g.ichor == ich + 1000 and g.pantheon.size() == 1 and g.titles.size() == 1, "rewards, title and Pantheon")
+	var age0: String = g.age
+	g.new_season()
+	_check(g.season == 2 and g.age != age0 and g.day == 1, "a new Age begins")
+	_check(g.champs.has("Dorran") and g.pantheon.size() == 1 and g.ichor >= 1000, "champions, Ichor and Pantheon carry over")
+	_check(g.level("barracks") == 1 and g.faith_total == 0 and g.season_result.is_empty(), "city and seed start again")
+	g.playing = false
 	print("RITES ", "PASS" if fails.is_empty() else "FAIL " + ", ".join(fails))
 	return true

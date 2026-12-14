@@ -335,11 +335,11 @@ func _add(s: Dictionary) -> void:
 
 
 func _build_sites() -> void:
-	_add({"id": "heart", "kind": "heart", "pos": Vector2.ZERO, "r": HEART_R, "name": "The Heart"})
+	_add({"id": "heart", "kind": "heart", "pos": Vector2.ZERO, "r": HEART_R, "name": "The Heart", "level": 18})
 	for k in 6:
 		var a := PASS1_ANG + k * 60.0
 		_add({"id": "gate%d" % k, "kind": "gate", "pos": polar(a, GATE_R), "r": 3.5, "ang": a,
-				"name": "Gate of the Godwell"})
+				"name": "Gate of the Godwell", "level": 14})
 	for k in 6:
 		var a1 := PASS1_ANG + k * 60.0
 		_add({"id": "pass1_%d" % k, "kind": "pass", "tier": 1, "level": 6, "pos": polar(a1, WALL1_R), "r": 7.0,

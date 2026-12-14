@@ -59,6 +59,7 @@ func _ready() -> void:
 	SfxBus.music("world")
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
+	Game.site_lost.connect(_on_site_lost)
 	_go_home()
 	_refresh_hud()
 	# sites captured in the battle that just ended
@@ -84,6 +85,8 @@ func _ready() -> void:
 	elif not Game.away_report.is_empty():
 		_away_panel(Game.away_report)
 		Game.away_report = {}
+	if not Game.return_gift.is_empty():
+		_return_gift_modal()
 	if Game.tut >= 0:
 		_guide = Guide.new()
 		_guide.cam = cam
@@ -373,6 +376,8 @@ func _process(_delta: float) -> void:
 		_update_training_line()
 	if _guide:
 		_update_guide()
+	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
+		_season_results()
 
 
 # ------------------------------------------------------------------------------------------------------ tutorial
@@ -441,6 +446,140 @@ func _update_guide() -> void:
 				_guide.point_at_button("Gather")
 			else:
 				_guide.point_at_world(site_top(node))
+
+
+# ------------------------------------------------------------------------------------------------------ weekly event
+
+var _event_shown := -1
+
+
+## The week's event: what scores, the points, five milestones to claim.
+func _event_panel() -> void:
+	_clear_panel()
+	_panel_site = "event"
+	selected_march = -1
+	var ev: Dictionary = Events.EVENTS[Game.event_today()]
+	_event_shown = int(Game.event_points) * 10 + Game.event_claimed.size()
+	var left := (7 - (Game.day - 1) % 7) * Game.DAY_LENGTH - Game._day_t
+	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)])
+	_text("%s Ends in %d days %d h; a new event each week." % [ev["text"], int(left) / 86400, (int(left) % 86400) / 3600])
+	for i in Events.MILESTONES.size():
+		var ms: Dictionary = Events.MILESTONES[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = "%d points:  %s" % [ms["points"], _loot_text(ms["reward"])]
+		l.custom_minimum_size = Vector2(560, 0)
+		l.add_theme_font_size_override("font_size", 23)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var done: bool = Game.event_points >= float(ms["points"])
+		var got: bool = Game.event_claimed.has(i)
+		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if got else (Color(0.75, 1.0, 0.7) if done else Color.WHITE))
+		row.add_child(l)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(180, 22)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = float(ms["points"])
+		bar.value = minf(Game.event_points, float(ms["points"]))
+		bar.show_percentage = false
+		row.add_child(bar)
+		var b := _button(row, "Claimed" if got else "Claim", func():
+			var r := Game.claim_event(i)
+			if not r.is_empty():
+				SfxBus.play("capture")
+				_show_toast("Event reward: " + _loot_text(r))
+			_event_panel())
+		b.custom_minimum_size = Vector2(170, 56)
+		b.disabled = got or not done
+	var close := HBoxContainer.new()
+	_panel_box.add_child(close)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
+func _return_gift_modal() -> void:
+	var box := _modal("Welcome back, Keeper", 900)
+	_modal_text(box, "Your god kept a gift for your return: %s." % _loot_text(Game.return_gift), 27)
+	_modal_text(box, "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.", 25)
+	Game.return_gift = {}
+	var c := CenterContainer.new()
+	box.add_child(c)
+	UiKit.button(c, "Thank you", func(): UiKit.close_modal(box), 320, 80)
+
+
+# ------------------------------------------------------------------------------------------------------ season
+
+## The Age's calendar, its rule, the Godwell race and the Pantheon.
+func _season_panel() -> void:
+	_clear_panel()
+	_panel_site = "season"
+	selected_march = -1
+	var ph := Game.season_phase()
+	_title("Age %d: %s  ·  day %d of %d" % [Game.season, Season.AGES[Game.age]["name"], Season.day_in_season(Game.day),
+			Season.LENGTH])
+	_text("This Age's rule: %s." % Season.AGES[Game.age]["text"])
+	for p in Season.PHASES:
+		var l := Label.new()
+		var now: bool = p["id"] == ph["id"]
+		l.text = "%s  Days %d-%d  %s: %s" % ["\u25B6" if now else "  ", p["from"], p["to"], p["name"], p["text"]]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(1000, 0)
+		l.add_theme_font_size_override("font_size", 22)
+		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if now else Color(0.8, 0.78, 0.74))
+		_panel_box.add_child(l)
+	if ph["id"] in ["ascension", "interregnum"]:
+		var rows := PackedStringArray(["You: %d (Gates held %d)" % [int(Game.dominion["you"]), Game.gates_held()]])
+		for i in Season.RIVALS.size():
+			rows.append("%s: %d" % [Season.RIVALS[i]["name"], int(Game.dominion["r%d" % i])])
+		_text("Dominion:  " + "   ·   ".join(rows))
+	if not Game.pantheon.is_empty():
+		var pl := PackedStringArray()
+		for e in Game.pantheon:
+			pl.append("Age %d: %s (%s), %s, rank %d" % [e["season"], UnitDefs.GODS[e["god"]]["name"],
+					UnitDefs.DOMAINS[e["domain"]]["name"], UnitDefs.STAGES[int(e["stage"])], e["rank"]])
+		_text("Pantheon:  " + "   ·   ".join(pl))
+	if not Game.titles.is_empty():
+		_text("Titles: " + ", ".join(Game.titles))
+	var close := HBoxContainer.new()
+	_panel_box.add_child(close)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
+var _results_shown := false
+
+
+func _season_results() -> void:
+	if _results_shown:
+		return
+	_results_shown = true
+	var r: Dictionary = Game.season_result
+	var box := _modal("The Age of %s ends" % Season.AGES[Game.age]["name"].trim_prefix("Age of "), 1000)
+	var lines := PackedStringArray()
+	for i in r["ranks"].size():
+		lines.append("%d.  %s  -  %d Dominion" % [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])])
+	_modal_text(box, "\n".join(lines), 28)
+	_modal_text(box, "You finished %s. Reward: the title %s and %d Ichor. %s is recorded in your Pantheon." % [
+			["first", "second", "third", "fourth"][int(r["rank"]) - 1], Game.titles[Game.titles.size() - 1],
+			int(r["reward"]["ichor"]), Game.god_name()], 26)
+	_modal_text(box, "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, " % [
+			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]] +
+			"Ichor, speed-ups, titles and Pantheon stay. Choose your god again.", 25)
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	UiKit.button(cc, "Begin the next Age", func():
+		UiKit.close_modal(box)
+		Game.new_season()
+		Game.set_meta("skip_fall", true)
+		get_tree().change_scene_to_file("res://scenes/ui/Intro.tscn"), 460, 84)
+
+
+func _on_site_lost(id: String, why: String) -> void:
+	var s := gen.site(id)
+	if not s.is_empty():
+		_show_toast("%s lost. %s" % [site_label(s), why])
+		SfxBus.play("defeat")
 
 
 # ------------------------------------------------------------------------------------------------------ daily rites
@@ -570,7 +709,7 @@ func _realm_is_yours() -> void:
 	var box := _modal("Your realm is yours", 1000)
 	_modal_text(box, "You planted a god, raised a city, won your first battle and sent out gatherers.", 28)
 	_modal_text(box, "\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; " +
-			"output waits there to be collected.\n\u2022  Take an Outer Pass to open the Heartlands and its shrines.\n" +
+			"output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands (shrines from day 15).\n" +
 			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
 	var gift := {"ichor": 100, "m5": 3, "h1": 1}
 	Game.add(gift)
@@ -589,6 +728,7 @@ var _built_domain := "ember"
 var _hud: CanvasLayer
 var _rites_btn: Button
 var _ichor_label: Label
+var _event_btn: Button
 var _guide: Guide
 var _tut_modal := -1          # the step whose modal is open
 
@@ -749,15 +889,29 @@ func _open_site(s: Dictionary) -> void:
 			if s["team"] == 0:
 				_city_panel()
 			else:
-				_title(s["name"])
-				_text("A rival lord's city. Attacking other cities arrives with multiplayer.")
-		"heart":
-			_title("The Heart of the Godwell")
-			_text("Opens in Ascension (days 43\u201354). An alliance that holds 2 Gates can hold the Heart: 6 Dominion " +
-					"a minute. The alliance with the most Dominion at the end wins the season.")
-		"gate":
-			_title("Gate of the Godwell")
-			_text("Opens in Ascension (days 43\u201354). Each Gate earns its holder 1 Dominion a minute.")
+				var lv := Game.lord_level(WorldGen.ring_of(s["pos"]))
+				_title("%s  ·  level %d" % [s["name"], lv])
+				if not st["alive"]:
+					_text("Beaten. %s is rebuilding: back in %s." % [s["name"], WorldOverlay._clock(st["respawn"])])
+				else:
+					_text("A rival lord, run by the game. Beat the army at the gate to plunder the city.")
+					_text("Army: %s\nPlunder: %s" % [_units_text(Game.lord_army(lv)), _loot_text(Game.lord_loot(lv))])
+					_send_rows("attack", s)
+		"heart", "gate":
+			var heart: bool = s["kind"] == "heart"
+			_title("The Heart of the Godwell" if heart else "Gate of the Godwell")
+			_text(("Whoever holds the Heart and 2 Gates earns 6 Dominion a minute." if heart else \
+					"Each Gate earns its holder 1 Dominion a minute.") + " The most Dominion when Ascension ends wins the Age.")
+			var why := Season.site_block(s["kind"], 0, Game.day)
+			if Game.held(s["id"]):
+				_text("You hold it. The rival alliances will try to storm it.")
+			elif why != "":
+				_text(why)
+			elif heart and Game.gates_held() < 2:
+				_text("Hold 2 Gates first: only then can the Heart be held.")
+			else:
+				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "pass")))
+				_send_rows("attack", s)
 		"ruin":
 			_title(site_label(s))
 			if not st["alive"]:
@@ -778,15 +932,23 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_text("A Hollow Guardian holds the way into the %s. Capture the Pass to open it for your marches." % into)
 				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "pass")))
-				_send_rows("attack", s)
+				var why := Season.site_block("pass", int(s["tier"]), Game.day)
+				if why != "":
+					_text(why)
+				else:
+					_send_rows("attack", s)
 		"shrine":
 			_title("Shrine")
 			if Game.held(s["id"]):
 				_text("Your alliance holds this shrine: +%d Faith every %ds." % [Game.SHRINE_FAITH, int(Game.FAITH_TICK)])
 			else:
-				_text("The Hollow guard it. Take it and it pays your alliance Faith for the rest of the season.")
+				_text("The Hollow guard it. Take it and it pays you Faith for the rest of the Age.")
 				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "shrine")))
-				_send_rows("attack", s)
+				var why2 := Season.site_block("shrine", 0, Game.day)
+				if why2 != "":
+					_text(why2)
+				else:
+					_send_rows("attack", s)
 		"lair":
 			_title(site_label(s))
 			if not st["alive"]:
@@ -1228,7 +1390,7 @@ func _send(kind: String, s: Dictionary) -> void:
 		_show_toast("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
 				else "No way through to there.")
 		return
-	var info := {"level": s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
+	var info := {"level": Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
 			"site_kind": s["kind"], "name": site_label(s), "tier": s.get("tier", 0)}
 	var m := Game.send_march(kind, s["id"], units, kind == "attack" and _send_hero, path, info)
 	if m.is_empty():
@@ -1401,6 +1563,9 @@ func _build_hud() -> void:
 	_nav_button(nav, "My city", _go_home)
 	_nav_button(nav, "Daily Rites", _rites_panel)
 	_rites_btn = nav.get_child(nav.get_child_count() - 1)
+	_nav_button(nav, "Weekly event", _event_panel)
+	_event_btn = nav.get_child(nav.get_child_count() - 1)
+	_nav_button(nav, "Season", _season_panel)
 	_nav_button(nav, "God & champion", _heroes_panel)
 	_nav_button(nav, "Powers & Aspects", _powers_panel)
 	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
@@ -1483,7 +1648,7 @@ func _refresh_hud() -> void:
 	if not Game.hero_home:
 		hero = "%s: recovering %s" % [gname, WorldOverlay._clock(Game.hero_recover)] if Game.hero_recover > 0.0 \
 				else "%s: marching" % gname
-	_army_label.text = "Day %d  %s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.day, Game.stage_name(), Game.army_size(), hero,
+	_army_label.text = "Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.day, Game.season_phase()["name"], Game.stage_name(), Game.army_size(), hero,
 			Game.marches.size(), Game.MAX_MARCHES]
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
@@ -1494,6 +1659,12 @@ func _refresh_hud() -> void:
 		_rites_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
 			_rites_panel()
+	if _event_btn:
+		var ke := Game.event_ready()
+		_event_btn.text = "Weekly event (%d)" % ke if ke > 0 else "Weekly event"
+		_event_btn.visible = Game.tut < 0
+		if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
+			_event_panel()
 
 
 var _march_list_t := 0.0
