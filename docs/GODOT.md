@@ -195,6 +195,23 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
 - Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
   followed for the walls, tower, gatehouse and villager.
 
+## Balance pass (14 Dec 2026)
+Measured with `tests/probes/balance_probe.gd` (headless camp battles at 3x speed, each matchup from both sides;
+`ONLY=triangle,tiers,lairs,boss`).
+- **Bug fixed: rigged melee troops (T2-T5 infantry and cavalry, elites, champions, rigged Hollow) struck once every
+  6.8 s**, because their Attack was Tripo's whole 6.6 s "slash" preset, while `UnitDefs` sets damage for a 2 s
+  swing: a third of their intended damage per second. Their Attack is now the 2.2 s window round the swing
+  (0.6-2.8 s, blow at 1.5 s, like the archers' 1.3 s aim window), and `RiggedUnit` rescales `damage` whenever it
+  changes the cooldown, so every unit keeps the stats' damage per second.
+- **Squad rally:** a unit that is attacked while idle brings idle allies within 6 m with it (`Unit._rally`), so a
+  squad answers archers together instead of one by one. Never overrides a player order.
+- **Results after the fix:** infantry > cavalry and archers > infantry hold at T1 and T2 from both sides. Cavalry
+  beat archers when they charge; cavalry left idle under archer fire still lose (the player is meant to send
+  them). Equal cost: T2 beats T1 (6 Spearmen beat 10 Militia, 5 left), T3 beats T2 (6 Shieldwardens beat 10
+  Spearmen). Before the fix T1 beat T2. Lairs Lv 1-11 against a 30-troop army of the matching tier: all won with
+  25-28 left, no spike (before: Lv 9 took 176 s with 16 left). Behemoth vs the 34 T4 army: won, 10 left in 80 s.
+  World probe 4/4.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

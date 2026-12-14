@@ -345,6 +345,20 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 	if ai_enabled and order == Order.NONE and attacker != null and is_instance_valid(attacker) and attacker.alive \
 			and can_attack() and not siege_only:
 		order_attack(attacker)
+		_rally(attacker)
+
+
+## Idle allies within 6 m join a unit that is attacked (so a squad answers archers together, not one by one).
+## Never pulls a unit off an order the player gave.
+func _rally(attacker: Unit) -> void:
+	for n in get_tree().get_nodes_in_group("units"):
+		var u := n as Unit
+		if u == null or u == self or u.team != team or not u.alive or not u.ai_enabled:
+			continue
+		if u.order != Order.NONE or not u.can_attack() or u.siege_only:
+			continue
+		if u.global_position.distance_squared_to(global_position) < 36.0:
+			u.order_attack(attacker)
 
 
 ## A short warm-white flash over the whole model when struck, so hits read at a glance on a phone. The overlay

@@ -52,13 +52,23 @@ func _prepare_model() -> void:
 	# blow timing from the clip: the swing lands a little before the middle, an arrow leaves at 60%
 	var alen := clip_length("Attack")
 	if alen > 0.0:
+		var cd0 := attack_cooldown
 		hit_time = alen * (0.6 if attack_style != "slash" else 0.45)
+		if _slash_window:
+			hit_time = SLASH_HIT  # the arm's fastest move in the windowed swing
 		attack_cooldown = maxf(attack_cooldown, alen + 0.25)
+		# UnitDefs set `damage` for the old cooldown: keep the damage per second the stats ask for
+		if cd0 > 0.0 and not is_equal_approx(cd0, attack_cooldown):
+			damage *= attack_cooldown / cd0
 	if bar_height <= 2.2:
 		bar_height = _model_height() + 0.3
 
 
 # ------------------------------------------------------------------------------------------------------ clips
+
+const SLASH_HIT := 1.5
+var _slash_window := false
+
 
 func _alias_clips() -> void:
 	var lib := anim.get_animation_library("")
@@ -81,6 +91,13 @@ func _alias_clips() -> void:
 	# 1.3 s window of that kneeling aim, pinned in place
 	if atk == "shoot" and not lib.has_animation("Attack") and lib.get_animation("shoot").length > 4.0:
 		lib.add_animation("Attack", _window(lib, "shoot", 2.0, 3.3))
+	# the Tripo "slash" preset is 6.6 s: a wind-up, one swing (about 1.0-2.4 s, fastest at 2.1 s), then a long
+	# recovery and stillness. Played whole, melee troops struck once every 6.8 s, a third of their intended damage
+	# per second (balance probe, 14 Dec 2026). Their Attack is the 2.2 s window round the swing.
+	if atk == "slash" and not beast and lib.has_animation("slash") and lib.get_animation("slash").length > 4.0:
+		_slash_window = true
+		if not lib.has_animation("Attack"):
+			lib.add_animation("Attack", _window(lib, "slash", 0.6, 2.8))
 	for st in map:
 		var clip: String = map[st]
 		if lib.has_animation(clip) and not lib.has_animation(st):
