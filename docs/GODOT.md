@@ -225,6 +225,59 @@ Measured with `tests/probes/balance_probe.gd` (headless camp battles at 3x speed
   25-28 left, no spike (before: Lv 9 took 176 s with 16 left). Behemoth vs the 34 T4 army: won, 10 left in 80 s.
   World probe 4/4.
 
+## First session (14 Dec 2026)
+GDD "First session", for one player. `scripts/game/tutorial.gd` (`Tutorial`: steps, lines, voiced lines) holds the
+steps; `Game.tut` is the step (saved; -1 = done, and old saves load as done); `scripts/ui/guide.gd` (`Guide`) shows
+the step's line at the top and a pulsing pointer on the place or button to tap (an edge arrow when it is off screen).
+- **New realm** -> `scenes/ui/Intro.tscn` (`intro.gd`): the fall (three lines and a falling seed, about 20 s,
+  Skip), then five domain cards (portrait, god, pitch, voiced line from `audio/voice/god_<domain>.ogg`, ElevenLabs
+  v4, one take each). The domain can be changed for free until Sapling (`Game.can_change_domain`, the God panel
+  locks it after).
+- **City:** the Sanctum is missing until the player taps the Seed; it rises from the ground (`city_view._plant`).
+  New realms start without Farm and Barracks (`Buildings.TUTORIAL_START`); the tutorial builds them, instantly.
+  Then "Train" on the Barracks.
+- **World map:** 5 Militia train instantly; the domain's first Epic champion joins (modal); the nearest Lv 1 lair
+  (camera goes there) -> Attack -> the battle (a line from the god) -> when the march brings the Faith home, the god
+  speaks (voiced) and the road to Sapling is shown -> send gatherers to the nearest field -> "Your realm is yours".
+  A lost first battle goes back to the hunt step.
+- **First-day timers** (`Game.timer_cap`): nothing over 1 minute in the realm's first 30 minutes, nothing over 30
+  minutes on day 1 (builds, research, training).
+- Not for one player: joining an alliance, the newcomer shield, the shop rules.
+- **Checked** with `tests/probes/tutorial_probe.gd` (plays it through the real buttons, screenshots every step):
+  passes for Ember and Verdant. `tests/probes/check_scripts.gd` now loads every script under `scripts/`.
+
+## Daily Rites, Ichor and speed-ups (14 Dec 2026)
+- **Daily Rites** (`scripts/game/rites.gd`, `Rites`): five quests a day from a pool of ten (hunt, gather, train,
+  build, collect, cast a power from Sapling, research with an Academy, heal with a Hospital, take a Pass or shrine from
+  Awakened, win battles led by the champion), picked by the day number (hunting always one). Goals grow with the
+  stage. Each pays Faith (30 a stage), resources (with the Sanctum), 5 Ichor and a 5-minute speed-up; all five pay
+  the Rite of the Day (x3, Ore, 25 Ichor, a 1-hour speed-up). `Game.note(event, n)` counts; world map "Daily Rites"
+  (with the number ready to claim) after the tutorial.
+- **Ichor and speed-ups** (`Game.ichor`, `Game.speedups` {m5, h1, h8}): loot keys "ichor", "m5", "h1", "h8".
+  `UiKit.speedup_modal` on every timer (building upgrades, research, the training queue): use speed-ups or finish now
+  for 1 Ichor a minute, capped at 48 hours of finishing a week (the GDD's weekly cap). The tutorial ends with 100
+  Ichor, three 5-minute and one 1-hour speed-up. Icons `art/ui/icons/ichor.png`, `speedup.png` (ElevenLabs).
+- Checked with `tests/probes/rites_probe.gd` (headless: rites, claims, the day change, timer caps, speed-ups,
+  Ichor finishing and its cap).
+
+## Champions grow; ruins (14 Dec 2026)
+GDD "How champions grow", for one player (`scripts/game/champions.gd`, `Champions`; `Game.champs`, `sigils`,
+`relics`).
+- You own the champions you recruit; the tutorial gives the domain's first Epic. Others cost Sigils (Rare 10, Epic
+  20, Legendary 40) in the God & champion panel. Saves from before keep the champion they had.
+- **Levels 1-60** from battle XP (15 x level for a win, 5 x level for a loss): +2% health and damage a level.
+  **Stars 1-5** from Sigils (10, 20, 40, 80): +10% a star; passives at 2 (+5% march attack), 3 (+5% march defence)
+  and 5 (skill twice as often). **Gear** (weapon, armour, charm; tiers 1-5) forged at the Forge from Relics and Ore
+  (Forge level 1, 4, 7, 10, 13). **Kinship** +10% for a champion of the god's domain (it was only text before).
+- Applied in battle (`battlefield._spawn_camp_battle`: champion health, damage, skill rate; `Game.army_mods(champion)`:
+  march attack and defence).
+- **Sigils and Relics**: lairs drop Relics (1 + level / 2) and Sigils (level / 3), the Behemoth x3 and 5 more Sigils,
+  Passes and shrines 2+ Sigils and 4 Relics; **ruins** (the Heartlands' four, level 7) need a march led by the
+  champion and pay the most Sigils and Relics, then lie empty for 15 minutes. Ruin battles use the ruins model.
+- "Train champion" in the God & champion panel opens the champion's panel (XP, stars, passives, gear).
+- Checked with `tests/probes/rites_probe.gd` (recruit, stars, gear, XP, march bonus) and `tests/probes/ruin_probe.gd`
+  (a champion's march clears ruins: Sigils 0 -> 6, Relics 12, the champion levels up).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

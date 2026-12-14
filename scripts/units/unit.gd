@@ -108,6 +108,7 @@ var damage_mult := 1.0
 var guard_mult := 1.0
 var _buff_t := 0.0
 var _skill_t := 5.0
+var skill_every := 10.0          # seconds between champion skills (a 5-star champion: 5)
 var weak_t := 0.0            # > 0: this unit's blows are 10% weaker (a Dreamweaver is near)
 var _aura_t := 0.0
 
@@ -440,7 +441,7 @@ func _physics_process(delta: float) -> void:
 	if skill != "":
 		_skill_t -= delta
 		if _skill_t <= 0.0 and order == Order.ATTACK and target != null and is_instance_valid(target) and target.alive:
-			_skill_t = 10.0
+			_skill_t = skill_every
 			ChampionSkill.fire(self, target)
 	if busy():
 		_tick_action(delta)

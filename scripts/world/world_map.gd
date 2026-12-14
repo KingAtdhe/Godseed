@@ -84,6 +84,10 @@ func _ready() -> void:
 	elif not Game.away_report.is_empty():
 		_away_panel(Game.away_report)
 		Game.away_report = {}
+	if Game.tut >= 0:
+		_guide = Guide.new()
+		_guide.cam = cam
+		_hud.add_child(_guide)
 
 
 # ------------------------------------------------------------------------------------------------------ world
@@ -244,6 +248,8 @@ func site_label(s: Dictionary) -> String:
 			return "%s (Guardian Lv %d)" % [s["name"], s["level"]]
 		"shrine":
 			return "Shrine"
+		"ruin":
+			return "Ruins Lv %d" % int(s.get("level", 3))
 		"behemoth":
 			return "Behemoth: %s" % UnitDefs.display_name(UnitDefs.behemoth_today()).trim_prefix("the ").capitalize()
 	return s.get("name", String(s["kind"]).capitalize())
@@ -365,9 +371,226 @@ func _process(_delta: float) -> void:
 	_update_march_list()
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
+	if _guide:
+		_update_guide()
+
+
+# ------------------------------------------------------------------------------------------------------ tutorial
+
+## The tutorial's world-map steps: train, meet the champion, the first hunt, the first Faith, gathering.
+func _update_guide() -> void:
+	var st := Game.tut
+	if st < 0 or st >= Tutorial.DONE:
+		_guide.queue_free()
+		_guide = null
+		return
+	if Tutorial.WHERE.get(st, "world") == "city" and st != Tutorial.TRAIN:
+		_guide.show_line("Enter your city to go on.")
+		_guide.point_at_world(site_top(gen.site("home")))
+		return
+	_guide.show_line(Tutorial.line(st))
+	match st:
+		Tutorial.TRAIN:
+			if int(Game.army.get("Militia", 0)) >= 6 + Tutorial.TRAIN_N:
+				Game.set_tut(Tutorial.CHAMPION)
+			elif _panel.visible and _panel_site == "home":
+				_train_class = "infantry"
+				_guide.point_at_button("Train 5")
+			else:
+				_guide.point_at_world(site_top(gen.site("home")))
+		Tutorial.CHAMPION:
+			_guide.clear_pointer()
+			if _tut_modal != st:
+				_tut_modal = st
+				_champion_joins()
+		Tutorial.HUNT:
+			if Game.marches.any(func(m): return m["kind"] == "attack"):
+				Game.set_tut(Tutorial.MARCHING)
+				return
+			var lair := Tutorial.nearest_site(gen, "lair", Game.sites)
+			if not lair.is_empty() and _tut_modal != st:
+				_tut_modal = st   # show the lair once
+				cam.look_at_point(Vector3(lair["pos"].x, 0, lair["pos"].y + 6.0))
+			if lair.is_empty():
+				_guide.clear_pointer()
+			elif _panel.visible and _panel_site == lair["id"]:
+				_guide.point_at_button("Attack")
+			else:
+				_guide.point_at_world(site_top(lair))
+		Tutorial.MARCHING:
+			_guide.clear_pointer()
+			if not Game.marches.any(func(m): return m["kind"] == "attack"):
+				Game.set_tut(Tutorial.HUNT)  # recalled before it fought
+		Tutorial.FAITH:
+			_guide.clear_pointer()
+			if _tut_modal != st:
+				_tut_modal = st
+				_first_faith()
+		Tutorial.GATHER:
+			if Game.marches.any(func(m): return m["kind"] == "gather"):
+				Game.set_tut(Tutorial.DONE)
+				_realm_is_yours()
+				return
+			var node := Tutorial.nearest_site(gen, "node", Game.sites)
+			if not node.is_empty() and _tut_modal != st:
+				_tut_modal = st
+				cam.look_at_point(Vector3(node["pos"].x, 0, node["pos"].y + 6.0))
+			if node.is_empty():
+				_guide.clear_pointer()
+			elif _panel.visible and _panel_site == node["id"]:
+				_guide.point_at_button("Gather")
+			else:
+				_guide.point_at_world(site_top(node))
+
+
+# ------------------------------------------------------------------------------------------------------ daily rites
+
+var _rites_shown := ""
+
+
+func _rites_key() -> String:
+	return var_to_str(Game.rites_today()) + str(Game.rites_bonus)
+
+
+## Daily Rites: the day's five quests with progress, a Claim on each, and the Rite of the Day for all five.
+func _rites_panel() -> void:
+	_clear_panel()
+	_panel_site = "rites"
+	selected_march = -1
+	_rites_shown = _rites_key()
+	_title("Daily Rites  -  day %d" % Game.day)
+	_text("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
+			"the next day (in %dh %02dm)." % [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60])
+	var list := Game.rites_today()
+	for i in list.size():
+		var r: Dictionary = list[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = "%s   %d / %d" % [Rites.text(r), int(r["n"]), int(r["goal"])]
+		l.custom_minimum_size = Vector2(560, 0)
+		l.add_theme_font_size_override("font_size", 24)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var done := int(r["n"]) >= int(r["goal"])
+		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if r["claimed"] else \
+				(Color(0.75, 1.0, 0.7) if done else Color.WHITE))
+		row.add_child(l)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(180, 22)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = int(r["goal"])
+		bar.value = int(r["n"])
+		bar.show_percentage = false
+		row.add_child(bar)
+		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
+			var got := Game.claim_rite(i)
+			if not got.is_empty():
+				SfxBus.play("capture")
+				_show_toast("Rite done: " + _loot_text(got))
+			_rites_panel())
+		b.custom_minimum_size = Vector2(170, 60)
+		b.disabled = r["claimed"] or not done
+	var all_done := list.all(func(r): return r["claimed"])
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 16)
+	_panel_box.add_child(brow)
+	var bl := Label.new()
+	bl.text = "Rite of the Day (all five):  " + _loot_text(Rites.bonus(Game.stage(), Game.level("sanctum")))
+	bl.custom_minimum_size = Vector2(756, 0)
+	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bl.add_theme_font_size_override("font_size", 22)
+	bl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
+	bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	brow.add_child(bl)
+	var bb := _button(brow, "Claimed" if Game.rites_bonus else "Claim", func():
+		var got := Game.claim_rites_bonus()
+		if not got.is_empty():
+			SfxBus.play("stage_up")
+			_show_toast("Rite of the Day: " + _loot_text(got))
+		_rites_panel())
+	bb.custom_minimum_size = Vector2(170, 60)
+	bb.disabled = Game.rites_bonus or not all_done
+	var close := HBoxContainer.new()
+	_panel_box.add_child(close)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
+func _champion_joins() -> void:
+	var c: Dictionary = UnitDefs.CHAMPIONS[Game.champion]
+	var box := _modal("A champion joins you", 960)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	var pic := TextureRect.new()
+	pic.texture = Icons.portrait(Game.champion)
+	pic.custom_minimum_size = Vector2(220, 220)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(pic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	UiKit.label(v, c["name"], 40, UiKit.GOLD, true)
+	UiKit.label(v, "%s champion of %s" % [c["rarity"], UnitDefs.DOMAINS[c["domain"]]["name"]], 26,
+			UnitDefs.DOMAINS[c["domain"]]["col"])
+	var t := UiKit.label(v, "Skill: %s. Your champion leads every attack and fires the skill on their own. " % \
+			c.get("skill_name", c["skill"]) + "A champion of your god's domain fights harder (Kinship).", 24)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	UiKit.button(cc, "Welcome", func():
+		UiKit.close_modal(box)
+		SfxBus.play("click")
+		Game.set_tut(Tutorial.HUNT), 320, 80)
+
+
+func _first_faith() -> void:
+	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
+	var box := _modal("%s speaks" % dm["god"].split(",")[0], 1000)
+	_modal_text(box, "\u201c%s\u201d" % Tutorial.VOICE[Game.domain], 32)
+	var path := Tutorial.voice_path(Game.domain)
+	if ResourceLoader.exists(path):
+		var ap := AudioStreamPlayer.new()
+		ap.stream = load(path)
+		box.add_child(ap)
+		ap.play()
+	_modal_text(box, "Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: " % \
+			Game.tut_faith + "at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops " % \
+			UnitDefs.STAGE_FAITH[1] + "and its first Aspect.", 26)
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	UiKit.button(cc, "Onward", func():
+		UiKit.close_modal(box)
+		Game.set_tut(Tutorial.GATHER), 320, 80)
+
+
+func _realm_is_yours() -> void:
+	var box := _modal("Your realm is yours", 1000)
+	_modal_text(box, "You planted a god, raised a city, won your first battle and sent out gatherers.", 28)
+	_modal_text(box, "\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; " +
+			"output waits there to be collected.\n\u2022  Take an Outer Pass to open the Heartlands and its shrines.\n" +
+			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
+	var gift := {"ichor": 100, "m5": 3, "h1": 1}
+	Game.add(gift)
+	_modal_text(box, "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short." % \
+			_loot_text(gift), 26)
+	_modal_text(box, "Your first Daily Rites are waiting: five tasks a day, each with a reward.", 26)
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	UiKit.button(cc, "See the Daily Rites", func():
+		UiKit.close_modal(box)
+		Game.set_tut(-1)
+		_rites_panel(), 420, 80)
 
 
 var _built_domain := "ember"
+var _hud: CanvasLayer
+var _rites_btn: Button
+var _ichor_label: Label
+var _guide: Guide
+var _tut_modal := -1          # the step whose modal is open
 
 
 func _on_game_changed() -> void:
@@ -405,12 +628,8 @@ func _on_battle_ready(m: Dictionary) -> void:
 
 
 func _on_march_home(m: Dictionary) -> void:
-	var loot: Dictionary = m["loot"]
-	var parts := PackedStringArray()
-	for r in Game.RES:
-		if int(loot.get(r, 0)) > 0:
-			parts.append("+%d %s" % [loot[r], r])
-	_show_toast("March home. " + ("  ".join(parts) if not parts.is_empty() else "Nothing gained."))
+	var t := _loot_text(m["loot"])
+	_show_toast("March home. " + ("+" + t.replace(", ", "  +") if t != "" else "Nothing gained."))
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -540,8 +759,17 @@ func _open_site(s: Dictionary) -> void:
 			_title("Gate of the Godwell")
 			_text("Opens in Ascension (days 43\u201354). Each Gate earns its holder 1 Dominion a minute.")
 		"ruin":
-			_title("Ruins")
-			_text("Champion teams will clear ruins for Sigils and Relics (arrives with champions).")
+			_title(site_label(s))
+			if not st["alive"]:
+				_text("Searched. Hollow creep back into these ruins in %s." % WorldOverlay._clock(st["respawn"]))
+			else:
+				_text("Old shrines of the broken gods, guarded by the Hollow. A march led by your champion can search " +
+						"them for Sigils and Relics.")
+				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"])), _loot_text(Game.ruin_loot(s["level"]))])
+				if Game.champion == "" or not Game.champion_home:
+					_text("Your champion is away. Ruins need a champion to lead the search.")
+				else:
+					_send_rows("attack", s)
 		"pass":
 			var into := "Heartlands" if s["tier"] == 1 else "Shrine ring"
 			_title(site_label(s))
@@ -631,11 +859,18 @@ func _city_panel() -> void:
 	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_text("Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
 			("\n%s is home." % Game.god_name() if Game.hero_home else "\n%s is away." % Game.god_name()))
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 14)
+	_panel_box.add_child(trow)
 	var tl := Label.new()
 	tl.name = "TrainLine"
 	tl.add_theme_font_size_override("font_size", 24)
 	tl.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75))
-	_panel_box.add_child(tl)
+	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(tl)
+	var sb := _button(trow, "Speed up", func(): UiKit.speedup_modal(_hud, "training", "Training"))
+	sb.custom_minimum_size = Vector2(180, 54)
+	sb.add_theme_font_size_override("font_size", 20)
 	_update_training_line()
 	# class tabs
 	var tabs := HBoxContainer.new()
@@ -713,14 +948,17 @@ func _heroes_panel() -> void:
 	_text("%s, %s. Stage: %s (%d Faith earned%s)." % [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
 			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else ", next at %d" % \
 			UnitDefs.STAGE_FAITH[Game.stage() + 1]])
+	if not Game.can_change_domain():
+		_text("Your god is chosen: the domain was free to change until your seed became a Sapling.")
 	var dom := HBoxContainer.new()
 	dom.add_theme_constant_override("separation", 10)
 	_panel_box.add_child(dom)
-	for dm in UnitDefs.DOMAIN_ORDER:
+	for dm in (UnitDefs.DOMAIN_ORDER if Game.can_change_domain() else []):
 		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
 			Game.set_domain(dm)
 			_heroes_panel())
 		b.custom_minimum_size = Vector2(170, 70)
+		b.disabled = dm != Game.domain and not Game.can_change_domain()
 		b.icon = Icons.domain(dm)
 		b.expand_icon = true
 		if dm == Game.domain:
@@ -737,7 +975,8 @@ func _heroes_panel() -> void:
 		b.expand_icon = true
 		if body == Game.god_body:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	_text("Champion (one from your god's domain gets the Kinship bonus):")
+	_text("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d. " % \
+			[Game.sigils, Game.relics] + "Tap yours to lead; tap another to recruit it with Sigils.")
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 8)
@@ -746,11 +985,15 @@ func _heroes_panel() -> void:
 	for c in UnitDefs.CHAMPION_ORDER:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
-		b.text = c
+		var own: bool = Game.champs.has(c)
+		b.text = ("%s  Lv%d %s" % [c, int(Game.champs[c]["lv"]), "\u2605".repeat(int(Game.champs[c]["stars"]))]) if own \
+				else "%s\n%d Sigils" % [c, Champions.RECRUIT[cd["rarity"]]]
+		if not own:
+			b.modulate = Color(0.6, 0.6, 0.6)
 		b.icon = Icons.portrait(c)
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(176, 72)
-		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(176, 62)
+		b.add_theme_font_size_override("font_size", 17)
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.tooltip_text = "%s (%s, %s): %s" % [cd["name"], cd["rarity"], cd["domain"], cd["skill_name"]]
@@ -759,22 +1002,106 @@ func _heroes_panel() -> void:
 		elif cd["domain"] == Game.domain:
 			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[Game.domain]["col"])
 		b.pressed.connect(func():
-			Game.champion = c
-			SfxBus.play("click")
-			_heroes_panel())
+			if Game.champs.has(c):
+				if Game.champion_home:
+					Game.champion = c
+				else:
+					_show_toast("Your champion is away with a march.")
+				SfxBus.play("click")
+				_heroes_panel()
+			else:
+				var why := Game.recruit(c)
+				if why != "":
+					SfxBus.play("error")
+					_show_toast(why)
+				else:
+					SfxBus.play("stage_up")
+					_show_toast("%s joins you." % cd["name"])
+					_heroes_panel())
 		grid.add_child(b)
 	var ch: Dictionary = UnitDefs.CHAMPIONS.get(Game.champion, {})
 	if not ch.is_empty():
-		_text("%s - %s, %s. Skill: %s." % [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
-				ch["skill_name"]])
+		_text("%s - %s, %s. Skill: %s.%s" % [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
+				ch["skill_name"], "" if Game.champion_home else "  (away with a march)"])
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(row)
+	_button(row, "Train champion", func(): _champion_panel(Game.champion))
 	_button(row, "Close", _close_panel)
 	_panel.visible = true
 
 
+## A champion's growth: level and XP, stars (Sigils) with the passives they unlock, gear (Forge, Relics).
+func _champion_panel(id: String) -> void:
+	if not Game.champs.has(id):
+		return
+	_clear_panel()
+	_panel_site = ""
+	var cd: Dictionary = UnitDefs.CHAMPIONS[id]
+	var c: Dictionary = Game.champs[id]
+	_title("%s  ·  level %d  ·  %s" % [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
+			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))])
+	var pw := Game.champ_power(id)
+	_text("%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d" % [cd["rarity"],
+			UnitDefs.DOMAINS[cd["domain"]]["name"], cd["skill_name"], pw["hp"], pw["dmg"],
+			" (with Kinship)" if cd["domain"] == Game.domain else "", Game.sigils, Game.relics, Game.resources["ore"]])
+	if int(c["lv"]) < Champions.MAX_LV:
+		_text("XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow)." % [
+				int(c["xp"]), Champions.xp_need(int(c["lv"])), int(c["lv"]) + 1])
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 14)
+	_panel_box.add_child(srow)
+	var pas := PackedStringArray()
+	for st in Champions.PASSIVES:
+		pas.append("%s %s (%d\u2605): %s" % ["\u2713" if int(c["stars"]) >= st else "\u2022",
+				Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]])
+	var pl := Label.new()
+	pl.text = "\n".join(pas)
+	pl.add_theme_font_size_override("font_size", 22)
+	pl.custom_minimum_size = Vector2(640, 0)
+	srow.add_child(pl)
+	if int(c["stars"]) < Champions.MAX_STARS:
+		var sb := _button(srow, "Star up: %d Sigils" % Champions.STAR_COST[int(c["stars"])], func():
+			var why := Game.star_up(id)
+			SfxBus.play("error" if why != "" else "stage_up")
+			if why != "":
+				_show_toast(why)
+			_champion_panel(id))
+		sb.custom_minimum_size = Vector2(300, 64)
+		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_text("Gear (forged at the Forge, Forge level %d):" % Game.level("forge"))
+	for slot in Champions.SLOTS:
+		var t := int(c["gear"][slot])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		_panel_box.add_child(row)
+		var l := Label.new()
+		l.text = "%s: %s   (%s)" % [Champions.SLOT_NAME[slot], (Champions.TIER_NAME[t] + " tier %d" % t) if t > 0 else "none",
+				Champions.SLOT_TEXT[slot]]
+		l.add_theme_font_size_override("font_size", 22)
+		l.custom_minimum_size = Vector2(640, 0)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(l)
+		if t < 5:
+			var cost := Champions.gear_cost(t + 1)
+			var b := _button(row, "Forge: %d Relics, %d Ore" % [cost["relics"], cost["ore"]], func():
+				var why := Game.forge_gear(id, slot)
+				SfxBus.play("error" if why != "" else "train")
+				if why != "":
+					_show_toast(why)
+				_champion_panel(id))
+			b.custom_minimum_size = Vector2(300, 56)
+			b.add_theme_font_size_override("font_size", 19)
+	var close := HBoxContainer.new()
+	close.add_theme_constant_override("separation", 12)
+	_panel_box.add_child(close)
+	_button(close, "Back", _heroes_panel)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
 func _update_training_line() -> void:
-	var tl := _panel_box.get_node_or_null("TrainLine") as Label
+	var tl := _panel_box.find_child("TrainLine", true, false) as Label
 	if tl == null:
 		return
 	if Game.training.is_empty():
@@ -983,6 +1310,15 @@ static func _loot_text(l: Dictionary) -> String:
 	for r in Game.RES:
 		if int(l.get(r, 0)) > 0:
 			parts.append("%d %s" % [l[r], r])
+	if int(l.get("sigils", 0)) > 0:
+		parts.append("%d Sigils" % l["sigils"])
+	if int(l.get("relics", 0)) > 0:
+		parts.append("%d Relics" % l["relics"])
+	if int(l.get("ichor", 0)) > 0:
+		parts.append("%d Ichor" % l["ichor"])
+	for k in Game.SPEEDUPS:
+		if int(l.get(k, 0)) > 0:
+			parts.append("%d x %s speed-up" % [l[k], Game.SPEEDUP_NAME[k]])
 	return ", ".join(parts)
 
 
@@ -999,6 +1335,7 @@ static func _cost_text(c: Dictionary) -> String:
 func _build_hud() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
+	_hud = ui
 	var ov := WorldOverlay.new()
 	ov.world = self
 	ov.cam = cam
@@ -1032,6 +1369,20 @@ func _build_hud() -> void:
 		l.add_theme_font_size_override("font_size", 28)
 		box.add_child(l)
 		_res_labels[r] = l
+	var ib := HBoxContainer.new()
+	ib.add_theme_constant_override("separation", 8)
+	hb.add_child(ib)
+	var iic := TextureRect.new()
+	iic.texture = Icons.res("ichor")
+	iic.custom_minimum_size = Vector2(44, 44)
+	iic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	iic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	iic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ib.add_child(iic)
+	_ichor_label = Label.new()
+	_ichor_label.add_theme_font_size_override("font_size", 28)
+	_ichor_label.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
+	ib.add_child(_ichor_label)
 	_army_label = Label.new()
 	_army_label.add_theme_font_size_override("font_size", 26)
 	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
@@ -1048,6 +1399,8 @@ func _build_hud() -> void:
 	ui.add_child(nav)
 	_blockers.append(nav)
 	_nav_button(nav, "My city", _go_home)
+	_nav_button(nav, "Daily Rites", _rites_panel)
+	_rites_btn = nav.get_child(nav.get_child_count() - 1)
 	_nav_button(nav, "God & champion", _heroes_panel)
 	_nav_button(nav, "Powers & Aspects", _powers_panel)
 	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
@@ -1124,6 +1477,7 @@ static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:
 func _refresh_hud() -> void:
 	for r in Game.RES:
 		_res_labels[r].text = "%d" % Game.resources[r]
+	_ichor_label.text = "%d" % Game.ichor
 	var gname := Game.god_name()
 	var hero := "%s: home" % gname
 	if not Game.hero_home:
@@ -1134,6 +1488,12 @@ func _refresh_hud() -> void:
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 	_update_effects_line()
+	if _rites_btn:
+		var k := Game.rites_ready()
+		_rites_btn.text = "Daily Rites (%d)" % k if k > 0 else "Daily Rites"
+		_rites_btn.visible = Game.tut < 0
+		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
+			_rites_panel()
 
 
 var _march_list_t := 0.0

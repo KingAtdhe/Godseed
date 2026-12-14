@@ -415,7 +415,8 @@ func _scatter(rng: RandomNumberGenerator, ring: String, r0: float, r1: float, no
 				var lv2 := rng.randi_range(LAIR_LEVELS[ring][0], LAIR_LEVELS[ring][1])
 				_add({"id": id, "kind": "lair", "level": lv2, "pos": p, "r": rad})
 			"ruin":
-				_add({"id": id, "kind": "ruin", "pos": p, "r": rad, "name": "Ruins"})
+				_add({"id": id, "kind": "ruin", "pos": p, "r": rad, "name": "Ruins",
+						"level": {"outer": 3, "heart": 7, "shrine": 11}.get(ring, 3)})
 		made[kind] += 1
 
 

@@ -236,6 +236,10 @@ func _spawn_camp_battle() -> void:
 		"shrine":
 			decor = MapProps.shrine()
 			decor.position = Vector3(0, 0, -21)
+		"ruin":
+			decor = MapProps.ruin(hash(camp.get("camp", "ruin")))
+			decor.scale = Vector3.ONE * 2.2
+			decor.position = Vector3(0, 0, -22)
 		"behemoth":
 			decor = MapProps.lair(12, 7)
 			decor.scale = Vector3.ONE * 1.4
@@ -253,6 +257,13 @@ func _spawn_camp_battle() -> void:
 		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
 	if camp.get("champion", "") != "":
 		champ = _spawn(camp["champion"], 0, Vector3(2.4, 0, 7.0))
+		if champ:  # level, stars, gear and Kinship (Champions)
+			var pw: Dictionary = Game.champ_power(camp["champion"])
+			champ.max_hp *= float(pw["hp"])
+			champ.hp = champ.max_hp
+			champ.damage *= float(pw["dmg"])
+			if Game.champs.has(camp["champion"]):
+				champ.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["champion"]])
 	_army(0, _spawned)
 	_army(1, camp["enemy"])
 	_apply_divine()
@@ -825,6 +836,10 @@ func _build_hud() -> void:
 		_add_button(bar, "World map", func(): get_tree().change_scene_to_file(WORLD))
 	else:
 		_return_btn = _add_button(bar, "Retreat", _return_to_map)
+		if Game.tut == Tutorial.MARCHING:   # the first battle: a word from your god, nothing to do
+			var g := Guide.new()
+			ui.add_child(g)
+			g.show_line("Your army fights on its own. Your god's power button helps when it is ready.")
 
 	if camp.is_empty():
 		_seed_bar = HBoxContainer.new()

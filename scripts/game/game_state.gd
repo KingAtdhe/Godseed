@@ -58,11 +58,19 @@ static func loot(level: int, kind: String = "lair") -> Dictionary:
 			"ore": 20 * maxi(0, level - 3), "faith": 15 + 10 * level}
 	if level >= 3:
 		l["stone"] += 40 * mini(6, (level - 1) / 2)
+	l["relics"] = 1 + level / 2       # Hollow drop gear materials, and from level 3 champion Sigils
+	l["sigils"] = level / 3
 	if kind == "behemoth":
 		for r in l:
 			l[r] *= 3
 		l["faith"] += 200
+		l["sigils"] += 5
 	return l
+
+
+## Ruins (cleared by a champion's march): Sigils and Relics first, a little Faith.
+static func ruin_loot(level: int) -> Dictionary:
+	return {"faith": 10 * level, "sigils": 3 + level / 2, "relics": 5 + level, "ore": 60 * level}
 
 
 const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
@@ -112,6 +120,25 @@ signal built(id: String)
 var day := 1
 var _day_t := 0.0
 const DAY_LENGTH := 86400.0
+var tut := -1                     # first-session tutorial step (Tutorial.STEPS); -1 = done or never started
+signal tut_changed(step: int)
+var tut_faith := 0
+var rites: Array = []             # the day's Daily Rites: [{id, n, goal, claimed}] (Rites)
+var rites_day := 0                # the day they were drawn for
+var rites_bonus := false          # the Rite of the Day (all five) claimed
+# Ichor and speed-ups (GDD Economy): Ichor is earned from Rites and events and spent on finishing timers; speed-up
+# items cut a timer by a fixed time. Finishing with Ichor is capped at 48 hours a week (the GDD's weekly cap).
+const SPEEDUPS := {"m5": 300.0, "h1": 3600.0, "h8": 28800.0}
+const SPEEDUP_NAME := {"m5": "5 min", "h1": "1 hour", "h8": "8 hours"}
+const ICHOR_WEEK_MINS := 48 * 60
+var ichor := 0
+var speedups := {"m5": 0, "h1": 0, "h8": 0}
+var ichor_week := 0               # the week (day / 7) ichor_week_mins counts for
+var ichor_week_mins := 0
+var champs := {}                  # owned champions: id -> Champions.new_entry() (level, XP, stars, gear)
+var sigils := 0                   # recruit champions and raise their stars
+var relics := 0                   # forge champion gear
+const RUIN_RESPAWN := 900.0                # the first hunt's Faith, for the FAITH step's line
 
 # ------------------------------------------------------------------------------------------------- saving
 ## The game is saved to SAVE_PATH every AUTOSAVE_EVERY s while `playing` (set by the title screen), and whenever
@@ -128,7 +155,8 @@ var _autosave_t := 0.0
 const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
 		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects",
 		"power_ready", "effects", "last_battle", "veil_marches", "buildings", "build_queue", "research", "research_job",
-		"stored", "wounded", "_heal_t"]
+		"stored", "wounded", "_heal_t", "tut", "rites", "rites_day", "rites_bonus", "ichor", "speedups",
+		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics"]
 
 
 func _init() -> void:
@@ -179,6 +207,17 @@ func _reset() -> void:
 	stored = {}
 	wounded = {}
 	_heal_t = 0.0
+	tut = -1
+	rites = []
+	rites_day = 0
+	rites_bonus = false
+	ichor = 0
+	speedups = {"m5": 0, "h1": 0, "h8": 0}
+	ichor_week = 0
+	ichor_week_mins = 0
+	champs = {champion: Champions.new_entry()}
+	sigils = 0
+	relics = 0
 
 
 func _ready() -> void:
@@ -239,6 +278,11 @@ func add(loot: Dictionary) -> void:
 		loot["faith"] = int(round(int(loot["faith"]) * bonus("faith")))
 	for r in RES:
 		resources[r] += int(loot.get(r, 0))
+	ichor += int(loot.get("ichor", 0))
+	sigils += int(loot.get("sigils", 0))
+	relics += int(loot.get("relics", 0))
+	for k in SPEEDUPS:
+		speedups[k] = int(speedups.get(k, 0)) + int(loot.get(k, 0))
 	faith_total += maxi(0, int(loot.get("faith", 0)))
 	changed.emit()
 	if stage() > before:
@@ -269,6 +313,223 @@ func unlocked(t: String) -> bool:
 	return int(d["tier"]) <= stage() + 1 and level(Buildings.CLASS_BUILDING[d["cls"]]) > 0
 
 
+## First-day timers (GDD "Rules for the first day"): none over 1 minute in the realm's first 30 minutes, none over
+## 30 minutes on day 1. `clock` is the realm's age.
+func timer_cap(t: float) -> float:
+	if clock < 1800.0:
+		return minf(t, 60.0)
+	if clock < DAY_LENGTH:
+		return minf(t, 1800.0)
+	return t
+
+
+## The domain can be changed for free until the seed becomes a Sapling (GDD First session).
+func can_change_domain() -> bool:
+	return stage() == 0
+
+
+# ------------------------------------------------------------------------------------------------- daily rites
+
+## The day's Rites (drawn when the day changes).
+func rites_today() -> Array:
+	if rites_day != day or rites.is_empty():
+		rites = Rites.roll(day, stage(), buildings)
+		rites_day = day
+		rites_bonus = false
+	return rites
+
+
+## Counts an event towards the day's Rites.
+func note(event: String, n: int = 1) -> void:
+	var hit := false
+	for r in rites_today():
+		if not r["claimed"] and Rites.POOL[r["id"]]["event"] == event and int(r["n"]) < int(r["goal"]):
+			r["n"] = mini(int(r["goal"]), int(r["n"]) + n)
+			hit = true
+	if hit:
+		changed.emit()
+
+
+func rites_ready() -> int:
+	var k := 0
+	for r in rites_today():
+		if not r["claimed"] and int(r["n"]) >= int(r["goal"]):
+			k += 1
+	if not rites_bonus and rites_today().all(func(r): return r["claimed"]):
+		k += 1
+	return k
+
+
+func claim_rite(i: int) -> Dictionary:
+	var r: Dictionary = rites_today()[i]
+	if r["claimed"] or int(r["n"]) < int(r["goal"]):
+		return {}
+	r["claimed"] = true
+	var got := Rites.reward(stage(), level("sanctum"))
+	add(got)
+	return got
+
+
+func claim_rites_bonus() -> Dictionary:
+	if rites_bonus or not rites_today().all(func(r): return r["claimed"]):
+		return {}
+	rites_bonus = true
+	var got := Rites.bonus(stage(), level("sanctum"))
+	add(got)
+	return got
+
+
+# ------------------------------------------------------------------------------------------------- champions
+
+func champ(id: String) -> Dictionary:
+	return champs.get(id, {})
+
+
+## The champion unit's health and damage multipliers (level, stars, gear, Kinship).
+func champ_power(id: String) -> Dictionary:
+	if not champs.has(id):
+		return {"hp": 1.0, "dmg": 1.0}
+	return Champions.power(champs[id], UnitDefs.CHAMPIONS[id]["domain"] == domain)
+
+
+func add_champion_xp(id: String, xp: int) -> void:
+	if not champs.has(id):
+		return
+	var c: Dictionary = champs[id]
+	c["xp"] = int(c["xp"]) + xp
+	while int(c["lv"]) < Champions.MAX_LV and int(c["xp"]) >= Champions.xp_need(int(c["lv"])):
+		c["xp"] = int(c["xp"]) - Champions.xp_need(int(c["lv"]))
+		c["lv"] = int(c["lv"]) + 1
+	changed.emit()
+
+
+## "" when done, else why not.
+func recruit(id: String) -> String:
+	if champs.has(id):
+		return "Already in your service."
+	var cost: int = Champions.RECRUIT[UnitDefs.CHAMPIONS[id]["rarity"]]
+	if sigils < cost:
+		return "Needs %d Sigils." % cost
+	sigils -= cost
+	champs[id] = Champions.new_entry()
+	changed.emit()
+	return ""
+
+
+func star_up(id: String) -> String:
+	var c := champ(id)
+	if c.is_empty():
+		return "Recruit first."
+	if int(c["stars"]) >= Champions.MAX_STARS:
+		return "Five stars."
+	var cost: int = Champions.STAR_COST[int(c["stars"])]
+	if sigils < cost:
+		return "Needs %d Sigils." % cost
+	sigils -= cost
+	c["stars"] = int(c["stars"]) + 1
+	changed.emit()
+	return ""
+
+
+func forge_gear(id: String, slot: String) -> String:
+	var c := champ(id)
+	if c.is_empty():
+		return "Recruit first."
+	var t := int(c["gear"][slot]) + 1
+	if t > 5:
+		return "Highest tier."
+	if level("forge") < Champions.forge_needed(t):
+		return "Needs Forge level %d." % Champions.forge_needed(t)
+	var cost := Champions.gear_cost(t)
+	if relics < int(cost["relics"]) or int(resources["ore"]) < int(cost["ore"]):
+		return "Needs %d Relics and %d Ore." % [cost["relics"], cost["ore"]]
+	relics -= int(cost["relics"])
+	resources["ore"] = int(resources["ore"]) - int(cost["ore"])
+	c["gear"][slot] = t
+	changed.emit()
+	return ""
+
+
+# ------------------------------------------------------------------------------------------- ichor, speed-ups
+
+## Seconds left on a timer: "build:<id>", "research" or "training" (the whole queue).
+func timer_left(target: String) -> float:
+	if target == "research":
+		return float(research_job.get("left", 0.0)) / bonus("build_speed") if not research_job.is_empty() else 0.0
+	if target == "training":
+		var t := 0.0
+		for q in training:
+			t += float(q["left"]) / (bonus("train_speed") * class_speed(q["type"]))
+		return t
+	var id := target.trim_prefix("build:")
+	for j in build_queue:
+		if j["id"] == id:
+			return float(j["left"]) / bonus("build_speed")
+	return 0.0
+
+
+## Takes `secs` off a timer (the next tick finishes what reaches zero).
+func _cut(target: String, secs: float) -> void:
+	if target == "research" and not research_job.is_empty():
+		research_job["left"] = float(research_job["left"]) - secs * bonus("build_speed")
+	elif target == "training":
+		training[0]["left"] -= secs * bonus("train_speed") * class_speed(training[0]["type"])
+	else:
+		var id := target.trim_prefix("build:")
+		for j in build_queue:
+			if j["id"] == id:
+				j["left"] = float(j["left"]) - secs * bonus("build_speed")
+	_tick_city(0.0)
+	_tick_training(0.0)
+	changed.emit()
+
+
+func use_speedup(target: String, item: String) -> bool:
+	if int(speedups.get(item, 0)) <= 0 or timer_left(target) <= 0.0:
+		return false
+	speedups[item] = int(speedups[item]) - 1
+	_cut(target, SPEEDUPS[item])
+	return true
+
+
+## Ichor to finish a timer now: 1 a minute (at least 1).
+func ichor_cost(target: String) -> int:
+	return maxi(1, ceili(timer_left(target) / 60.0))
+
+
+func ichor_week_left() -> int:
+	if ichor_week != day / 7:
+		return ICHOR_WEEK_MINS
+	return maxi(0, ICHOR_WEEK_MINS - ichor_week_mins)
+
+
+## "" when done, else why not.
+func finish_with_ichor(target: String) -> String:
+	var left := timer_left(target)
+	if left <= 0.0:
+		return "Nothing to finish."
+	var cost := ichor_cost(target)
+	if cost > ichor:
+		return "Not enough Ichor (%d needed)." % cost
+	if cost > ichor_week_left():
+		return "The weekly limit of 48 hours of finishing with Ichor is reached."
+	if ichor_week != day / 7:
+		ichor_week = day / 7
+		ichor_week_mins = 0
+	ichor -= cost
+	ichor_week_mins += cost
+	_cut(target, left + 1.0)
+	return ""
+
+
+func set_tut(step: int) -> void:
+	tut = step
+	tut_changed.emit(step)
+	changed.emit()
+	if playing:
+		save_game()
+
+
 func set_domain(dm: String) -> void:
 	if dm != domain:
 		aspects = {}
@@ -296,9 +557,12 @@ func train(type: String, n: int = 1) -> int:
 	for i in n:
 		if not spend(cost_of(type)):
 			break
-		training.append({"type": type, "left": float(COST[type]["time"])})
+		training.append({"type": type, "left": 0.3 if tut >= 0 and Tutorial.instant_train(tut) \
+				else timer_cap(float(COST[type]["time"]))})
 		done += 1
 	changed.emit()
+	if done > 0:
+		note("train", done)
 	return done
 
 
@@ -306,9 +570,12 @@ func _tick_training(delta: float) -> void:
 	if training.is_empty():
 		return
 	training[0]["left"] -= delta * bonus("train_speed") * class_speed(training[0]["type"])
-	if training[0]["left"] <= 0.0:
+	while not training.is_empty() and training[0]["left"] <= 0.0:
+		var over: float = -float(training[0]["left"]) / (bonus("train_speed") * class_speed(training[0]["type"]))
 		var t: String = training.pop_front()["type"]
 		army[t] += 1
+		if not training.is_empty():  # a speed-up's leftover time carries on to the next troop
+			training[0]["left"] -= over * bonus("train_speed") * class_speed(training[0]["type"])
 		changed.emit()
 
 
@@ -499,7 +766,16 @@ func _home(m: Dictionary) -> void:
 		else:
 			hero_home = true
 	add(m["loot"])
+	if m["kind"] == "gather":
+		var got := 0
+		for r in RES:
+			got += maxi(0, int(m["loot"].get(r, 0)))
+		if got > 0:
+			note("gather", got)
 	marches.erase(m)
+	if tut == Tutorial.MARCHING and m["kind"] == "attack" and int(m["loot"].get("faith", 0)) > 0:
+		tut_faith = int(m["loot"]["faith"])
+		set_tut(Tutorial.FAITH)
 	march_home.emit(m)
 	changed.emit()
 
@@ -523,7 +799,7 @@ func start_battle(m: Dictionary) -> void:
 		"player": m["units"].duplicate(), "hero": m["hero"],
 		"enemy": garrison(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""),
-		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(),
+		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 	}
 	# Judgment knocks out part of the garrison (never the boss)
 	var ko: float = pending_battle["foe_mods"].get("knockout", 0.0)
@@ -562,21 +838,35 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 		if m["hero"] and not hero_alive:
 			m["hero_down"] = true
 		if victory:
+			var kind_won: String = pending_battle.get("site_kind", "lair")
+			note("capture" if kind_won in ["pass", "shrine"] else "hunt")
+			if pending_battle.get("champion", "") != "":
+				note("champion_win")
 			var s := site_state(m["target"])
 			match pending_battle.get("site_kind", "lair"):
 				"pass", "shrine":
 					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
 					pending_fx.append([m["target"], pending_battle.get("site_kind", "pass")])
-					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"])}
+					m["loot"] = {"faith": 20 + 5 * int(pending_battle["level"]), "sigils": 2 + int(pending_battle["level"]) / 4,
+							"relics": 4}
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
+				"ruin":
+					s["alive"] = false
+					s["respawn"] = RUIN_RESPAWN
+					m["loot"] = ruin_loot(int(pending_battle["level"]))
 				_:
 					s["alive"] = false
 					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0)
 					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
+		var led: String = pending_battle.get("champion", "")
+		if led != "":
+			add_champion_xp(led, Champions.battle_xp(int(pending_battle.get("level", 1)), victory))
 		m["phase"] = "back"
+		if tut == Tutorial.MARCHING and not victory:
+			set_tut(Tutorial.HUNT)   # try again (the lair is still there)
 	pending_battle = {}
 	changed.emit()
 
@@ -636,6 +926,8 @@ func load_game() -> bool:
 	for t in TROOPS:  # troops added since the save was written
 		if not army.has(t):
 			army[t] = 0
+	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
+		champs = {champion: Champions.new_entry()}
 	pending_battle = {}
 	var away := clampf(Time.get_unix_time_from_system() - float(d.get("time", 0.0)), 0.0, MAX_AWAY)
 	_play_away(away)
@@ -646,8 +938,12 @@ func load_game() -> bool:
 
 func new_game() -> void:
 	_reset()
+	buildings = Buildings.TUTORIAL_START.duplicate()   # the tutorial builds the Farm and Barracks
+	champion = Tutorial.first_champion(domain)
+	champs = {champion: Champions.new_entry()}
+	tut = 0
 	playing = true
-	new_realm = true
+	new_realm = false
 	away_report = {}
 	save_game()
 
@@ -804,8 +1100,10 @@ func site_mod(site_id: String) -> Dictionary:
 
 
 ## Bonuses for your army in a battle (read by the battlefield at its start).
-func army_mods() -> Dictionary:
-	return {"attack": bonus("attack"), "defence": bonus("defence"), "regen": bonus("regen"),
+func army_mods(led_by: String = "") -> Dictionary:
+	var cb := Champions.march_bonus(champs[led_by]) if champs.has(led_by) else {"attack": 0.0, "defence": 0.0}
+	return {"attack": bonus("attack") * (1.0 + cb["attack"]), "defence": bonus("defence") * (1.0 + cb["defence"]),
+			"regen": bonus("regen"),
 			"heal_now": 0.2 if has_aspect("dawnbringer") and not effects.filter(func(e): return e["id"] == "judgment").is_empty() else 0.0,
 			"cav_hp": 1.08 if has_aspect("beastfriend") else 1.0, "inf_def": 1.08 if has_aspect("shieldbearer") else 1.0,
 			"god_dmg": (1.15 if has_aspect("flameborn") or has_aspect("reaper") else 1.0),
@@ -873,6 +1171,7 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 	if id == "cataclysm" and has_aspect("worldsmith"):
 		effects.append({"id": "worldsmith", "until": clock + 60.0 * 60.0 * Divine.DURATION_SCALE})
 	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest")) * (1.0 - tech("litany"))
+	note("power")
 	changed.emit()
 	return ""
 
@@ -952,8 +1251,11 @@ func start_build(id: String) -> String:
 		return why
 	var to := level(id) + 1
 	spend(Buildings.build_cost(id, to))
-	var t := Buildings.build_time(id, to)
+	var t := timer_cap(Buildings.build_time(id, to))
+	if tut >= 0 and Tutorial.instant_build(tut, id):
+		t = 0.5
 	build_queue.append({"id": id, "to": to, "left": t, "total": t})
+	note("build")
 	changed.emit()
 	return ""
 
@@ -986,8 +1288,9 @@ func start_research(id: String) -> String:
 		return why
 	var to := int(research.get(id, 0)) + 1
 	spend(Buildings.research_cost(to))
-	var t := Buildings.research_time(to)
+	var t := timer_cap(Buildings.research_time(to))
 	research_job = {"id": id, "to": to, "left": t, "total": t}
+	note("research")
 	changed.emit()
 	return ""
 
@@ -1023,22 +1326,26 @@ func ready_output(id: String) -> int:
 	return int(stored.get(id, 0.0))
 
 
-func collect(id: String) -> Dictionary:
+func collect(id: String, count := true) -> Dictionary:
 	var n := ready_output(id)
 	if n <= 0:
 		return {}
 	stored[id] = float(stored[id]) - n
 	var got := {Buildings.DEFS[id]["out"]: n}
 	add(got)
+	if count:
+		note("collect")
 	return got
 
 
 func collect_all() -> Dictionary:
 	var total := {}
 	for id in buildings.keys():
-		var g := collect(id)
+		var g := collect(id, false)
 		for r in g:
 			total[r] = int(total.get(r, 0)) + int(g[r])
+	if not total.is_empty():
+		note("collect")
 	return total
 
 
@@ -1058,6 +1365,7 @@ func _tick_healing(delta: float) -> void:
 		_heal_t -= 3.0
 		spend(c)
 		army[t] += 1
+		note("heal")
 		wounded[t] -= 1
 		if wounded[t] <= 0:
 			wounded.erase(t)

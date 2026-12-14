@@ -3,6 +3,7 @@ extends Control
 ## on load), New realm (asks first when a save exists), Settings, Quit.
 
 const WORLD := "res://scenes/world/WorldMap.tscn"
+const INTRO := "res://scenes/ui/Intro.tscn"
 var _menu: VBoxContainer
 var _loading: Label
 var _bg: TextureRect
@@ -103,7 +104,7 @@ func _continue() -> void:
 
 func _ask_new() -> void:
 	if not Game.has_save():
-		_go(func(): Game.new_game(); return true, "Planting the Godseed…")
+		_go(func(): Game.new_game(); return true, "Planting the Godseed…", INTRO)
 		return
 	var box := UiKit.modal(self, "Start a new realm?", 900)
 	var t := UiKit.label(box, "Your current realm (%s) will be lost." % Game.save_summary(), 28)
@@ -114,12 +115,12 @@ func _ask_new() -> void:
 	box.add_child(row)
 	UiKit.button(row, "New realm", func():
 		UiKit.close_modal(box)
-		_go(func(): Game.new_game(); return true, "Planting the Godseed…"), 300, 76)
+		_go(func(): Game.new_game(); return true, "Planting the Godseed…", INTRO), 300, 76)
 	UiKit.button(row, "Keep mine", func(): UiKit.close_modal(box), 300, 76)
 
 
 ## Shows the loading line for a frame (so it is drawn), then runs `start` and opens the world map.
-func _go(start: Callable, text: String) -> void:
+func _go(start: Callable, text: String, to: String = WORLD) -> void:
 	_menu.visible = false
 	_loading.text = text
 	await get_tree().process_frame
@@ -128,4 +129,7 @@ func _go(start: Callable, text: String) -> void:
 		_menu.visible = true
 		_loading.text = "That save could not be read."
 		return
-	get_tree().change_scene_to_file(WORLD)
+	# a realm still in its tutorial goes back to where the tutorial is
+	if to == WORLD and Game.tut >= 0 and Tutorial.WHERE.get(Game.tut, "world") == "city":
+		to = "res://scenes/city/City.tscn"
+	get_tree().change_scene_to_file(to)

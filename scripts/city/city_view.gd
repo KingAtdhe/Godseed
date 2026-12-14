@@ -34,6 +34,8 @@ var _tap_time := 0.0
 var _pinch_d := 0.0
 var _refresh_t := 0.0
 var _shown_levels := {}
+var _guide: Guide
+var _planting := false
 
 
 func _ready() -> void:
@@ -282,6 +284,60 @@ func _build_city() -> void:
 	_streets()
 
 
+## Tutorial: the seed is planted and the Sanctum rises round it (the first wow moment).
+func _plant() -> void:
+	if _planting:
+		return
+	_planting = true
+	Game.set_tut(Tutorial.FARM)
+	_make_plot("sanctum")
+	_batch_plots()   # merge at the final height, then raise the rest from below
+	var root: Node3D = plots["sanctum"]["node"]
+	root.position.y = -16.0
+	var tw := create_tween()
+	tw.tween_property(root, "position:y", 0.0, 2.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	SfxBus.play("stage_up")
+	for k in 3:
+		get_tree().create_timer(0.5 * k).timeout.connect(func():
+			SkillFX.burst(self, Vector3(0, 2.0 + 4.0 * k, 0), UnitDefs.DOMAINS[Game.domain]["col"], 3.0))
+	cam.distance = 60.0
+	cam._zoom_target = 60.0
+	cam.look_at_point(Vector3(0, 0, 6))
+	_show_toast("The Godseed takes root.")
+
+
+## The tutorial's line and pointer for the city steps; steps on the world map send the player there.
+func _update_guide() -> void:
+	var st := Game.tut
+	if st < 0 or st >= Tutorial.DONE:
+		_guide.queue_free()
+		_guide = null
+		return
+	if Tutorial.WHERE.get(st, "world") != "city":
+		_guide.show_line("Open the world map to go on.")
+		_guide.point_at_button("World map")
+		return
+	_guide.show_line(Tutorial.line(st))
+	match st:
+		Tutorial.PLANT:
+			_guide.point_at_world(Vector3(0, 4.0, 13.0))
+		Tutorial.FARM, Tutorial.BARRACKS:
+			var id := "farm" if st == Tutorial.FARM else "barracks"
+			if Game.level(id) > 0:
+				Game.set_tut(st + 1)
+			elif _panel.visible and _panel_id == id:
+				_guide.point_at_button("Build")
+			else:
+				var pp: Vector2 = plots[id]["pos"]
+				_guide.point_at_world(Vector3(pp.x, 6.0, pp.y))
+		Tutorial.TRAIN:
+			if _panel.visible and _panel_id == "barracks":
+				_guide.point_at_button("Train")
+			else:
+				var pb: Vector2 = plots["barracks"]["pos"]
+				_guide.point_at_world(Vector3(pb.x, 6.0, pb.y))
+
+
 ## All plots' yards, plinths, poles and props share a few materials: one batch for the whole city (Batch), made
 ## again whenever a plot is rebuilt. The building models keep their own draw.
 func _batch_plots() -> void:
@@ -341,7 +397,7 @@ func _make_plot(id: String) -> void:
 		root.add_child(base)
 	if id != "sanctum":
 		_yard(root, id, foot * YARD_K, lv > 0)
-	if lv > 0 and d["model"] != "":
+	if lv > 0 and d["model"] != "" and not (id == "sanctum" and Game.tut == Tutorial.PLANT):
 		var m: Node3D = MapProps.scene(Buildings.C + Buildings.model_at(id, lv)).instantiate()
 		root.add_child(m)
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
@@ -740,6 +796,8 @@ func _on_changed() -> void:
 
 func _process(delta: float) -> void:
 	_scale_labels()
+	if _guide:
+		_update_guide()
 	_refresh_t -= delta
 	if _refresh_t > 0.0:
 		return
@@ -751,7 +809,7 @@ func _process(delta: float) -> void:
 			b.position.y = 18.0 + 0.5 * sin(Time.get_ticks_msec() / 300.0)
 	_update_status()
 	if _panel.visible and _panel_id != "":
-		var t := _panel_box.get_node_or_null("Timer") as Label
+		var t := _panel_box.find_child("Timer", true, false) as Label
 		if t:
 			t.text = _timer_text(_panel_id)
 
@@ -860,6 +918,11 @@ func _pinch_distance() -> float:
 
 
 func _tap(p: Vector2) -> void:
+	if Game.tut == Tutorial.PLANT:
+		var gp0: Variant = cam.ground_at(p)
+		if gp0 != null and Vector2((gp0 as Vector3).x, (gp0 as Vector3).z).distance_to(Vector2(0, 8)) < 14.0:
+			_plant()
+		return
 	# output bubbles first
 	for id in plots:
 		var b: Sprite3D = plots[id]["bubble"]
@@ -975,6 +1038,11 @@ func _build_hud() -> void:
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_toast)
+	if Game.tut >= 0:
+		_guide = Guide.new()
+		_guide.cam = cam
+		_ui.add_child(_guide)
+		_update_guide()
 
 
 func _show_toast(t: String) -> void:
@@ -1068,8 +1136,14 @@ func _open(id: String) -> void:
 		UiKit.button(row, "Collect", func():
 			_collect(id)
 			_open(id), 220, 64)
-	var timer := _line(_timer_text(id), 26, Color(1.0, 0.85, 0.45))
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 14)
+	_panel_box.add_child(trow)
+	var timer := UiKit.label(trow, _timer_text(id), 26, Color(1.0, 0.85, 0.45))
 	timer.name = "Timer"
+	timer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not _job(id).is_empty():
+		UiKit.button(trow, "Speed up", func(): UiKit.speedup_modal(_ui, "build:" + id, d["name"]), 200, 56)
 	var why := Game.build_block(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
@@ -1114,6 +1188,8 @@ func _wounded_text() -> String:
 
 func _research_rows() -> void:
 	_line("Research (one at a time; levels 1-5, capped by stage and Academy level):", 24, UiKit.GOLD)
+	if not Game.research_job.is_empty():
+		UiKit.button(_panel_box, "Speed up research", func(): UiKit.speedup_modal(_ui, "research", "Research"), 340, 56)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
