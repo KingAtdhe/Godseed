@@ -34,6 +34,9 @@ func _physics_process(_d: float) -> bool:
 		c.cam.distance = 34.0; c.cam._zoom_target = 34.0; c.cam.look_at_point(Vector3(p.x, 0, p.y + 4))
 	elif k == 40:
 		root.get_texture().get_image().save_png(out + "/tier_lv%d.png" % levels[i]); print("shot ", levels[i])
+		c.cam.distance = 120.0; c.cam._zoom_target = 120.0; c.cam.look_at_point(Vector3(0, 0, 8))
+	elif k == 70:
+		root.get_texture().get_image().save_png(out + "/tier_city_lv%d.png" % levels[i])
 		i += 1
 		if i >= levels.size():
 			return true

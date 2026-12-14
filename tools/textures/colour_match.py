@@ -141,11 +141,20 @@ def write_into_glb(path: Path, image_name: str, im: Image.Image) -> bool:
 
 
 def buildings(only):
+    """(name, source colour map, GLB) for every building model, grand versions included (SM_City<X>Grand.glb with
+    textures/T_City<X>Grand_BC.png); `only` matches the folder name or the folder name + "grand"."""
     for d in sorted(CITY.iterdir()):
-        src = list((d / "textures").glob("T_*_BC.png")) if (d / "textures").is_dir() else []
-        glb = [g for g in d.glob("SM_*.glb") if not g.stem.endswith("_far")]
-        if src and glb and (not only or d.name in only):
-            yield d.name, src[0], glb[0]
+        if not (d / "textures").is_dir():
+            continue
+        for glb in sorted(d.glob("SM_*.glb")):
+            if glb.stem.endswith("_far"):
+                continue
+            src = d / "textures" / ("T_" + glb.stem[3:] + "_BC.png")
+            if not src.exists():
+                continue
+            key = d.name + ("grand" if glb.stem.endswith("Grand") else "")
+            if not only or key in only or (d.name in only and not glb.stem.endswith("Grand")):
+                yield d.name, src, glb
 
 
 def main() -> None:

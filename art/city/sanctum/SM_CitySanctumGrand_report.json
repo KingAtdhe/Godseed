@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 36958,
+ "dims_m": [
+  14.0,
+  13.984,
+  11.145
+ ],
+ "method": "decimate",
+ "low_tris": 10000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 10000,
+  "dims": [
+   14.02,
+   13.989,
+   11.152
+  ],
+  "material": "MAT_CitySanctumGrand",
+  "textures": [
+   "T_CitySanctumGrand_BC",
+   "T_CitySanctumGrand_N",
+   "T_CitySanctumGrand_ORM",
+   "T_CitySanctumGrand_ORM"
+  ],
+  "glb_mb": 5.12
+ }
+}

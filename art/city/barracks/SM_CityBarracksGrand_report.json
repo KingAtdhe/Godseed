@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 41756,
+ "dims_m": [
+  10.25,
+  13.0,
+  6.409
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   10.27,
+   12.992,
+   6.384
+  ],
+  "material": "MAT_CityBarracksGrand",
+  "textures": [
+   "T_CityBarracksGrand_BC",
+   "T_CityBarracksGrand_N",
+   "T_CityBarracksGrand_ORM",
+   "T_CityBarracksGrand_ORM"
+  ],
+  "glb_mb": 4.75
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 54374,
+ "dims_m": [
+  11.078,
+  12.0,
+  6.228
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   10.994,
+   11.981,
+   6.236
+  ],
+  "material": "MAT_CityLumberCampGrand",
+  "textures": [
+   "T_CityLumberCampGrand_BC",
+   "T_CityLumberCampGrand_N",
+   "T_CityLumberCampGrand_ORM",
+   "T_CityLumberCampGrand_ORM"
+  ],
+  "glb_mb": 4.85
+ }
+}

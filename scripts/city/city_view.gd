@@ -320,7 +320,7 @@ func _make_plot(id: String) -> void:
 	if id != "sanctum":
 		_yard(root, id, foot * YARD_K, lv > 0)
 	if lv > 0 and d["model"] != "":
-		var m: Node3D = MapProps.scene(Buildings.C + d["model"]).instantiate()
+		var m: Node3D = MapProps.scene(Buildings.C + Buildings.model_at(id, lv)).instantiate()
 		root.add_child(m)
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
 		if id == "sanctum":

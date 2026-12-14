@@ -7,10 +7,7 @@ Work happens on `claude/godseed-assets`; `main` is updated only when Saba says y
 - **GODSEED**: 4X mobile strategy, mythic fantasy, real-time persistent shared server map (Rise of Kingdoms-style), 3D stylized.
 - **Engine**: Godot 4 (mobile renderer), Android first. Art in Blender.
 - **Game Design Document**: Claude Docs, "GODSEED — Game Design Document": https://claude.ai/artifact/Trz2iedDziSNTMErZKM4qt (doc id `d9883215-aa19-4c9b-b7a0-055b7acf1b7f`). Tabs: Design, Content, Balance.
-- **Open GDD questions** (comments in the doc, still unanswered):
-  1. Server stack: Nakama vs custom Go.
-  2. Season length: 8 weeks?
-  3. First domain: Ember?
+- **GDD questions decided (14 Dec 2026):** server Nakama (the world simulation as its own Go service beside it), seasons of 8 weeks, Ember the first domain. Still open in the doc: portrait vs landscape, champion progress across seasons, publisher account, name check.
 - **Phase 1 content**:
   - Ember god: Flameborn (Awakened), Ember Seed, Ember Sapling.
   - T1 troops: Militia, Outriders, Slingers, Rams.
@@ -244,4 +241,5 @@ Tips for the generator:
 13. **Done (13 Dec 2026, on main):** graphics quality pass: blended ground with normal maps, generated normal maps for all 12 tiles, city building textures at 1024 px (and the fresh-clone untextured-city import bug fixed), blob contact shadows, glow, grading and vignette, toned-down grass / snow / lava, dirt-and-stone empty plots, capped city labels. See GODOT.md "Graphics quality pass".
 14. **Art direction (13 Dec 2026, on main):** the Claude Doc "GODSEED — Art direction" (https://claude.ai/artifact/7maYnRJUVXmbYTojPs3HCq) sets the look; its plan runs in 7 steps. Step 1 (one hand): city buildings colour-matched, wall / tower / gatehouse models. Step 2 (city layout): fenced yards, curving streets, houses and trees, the Seed before the Sanctum. Step 3 (light): sky ambient, rim light, corner shade, the Seed's divine light pool, stage mood. Step 4 (life): smoke, banners, birds, villagers, cloud shadows, battle weather. Step 5 (battle readability): blue / red rings, hit flash, bigger sparks, dressed field edges, calmer ember ground. Step 6 (UI skin): stone-and-gold theme on every control, press animation. Step 7 (style tail on prompts) is a standing rule. See GODOT.md "Art direction" steps 1-6. Decided: bright start city; you blue / enemies red. All 7 steps of the plan are done (on main since 13 Dec 2026). After that (on main since 14 Dec 2026): lighter empty lots, building level looks (plinth and banners from level 10, braziers and divine light from level 20), UI audit probe.
 15. **Done (14 Dec 2026, on main):** balance pass with a measuring probe (`tests/probes/balance_probe.gd`): fixed tier 2-5 melee striking every 6.8 s (a third of their damage), added squad rally. See GODOT.md "Balance pass".
-16. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.
+16. **Done (14 Dec 2026, branch only):** grand level-20 models for the Sanctum, Farm, Lumber Camp, Temple, Barracks, Archery Range and War Camp; the GDD's open questions settled (Nakama, 8-week seasons, Ember first). See GODOT.md "Art direction, step 6" (grand models).
+17. **Optional:** fix the Flameborn nits (Death floor dip, sword strap) and the troop nits above.

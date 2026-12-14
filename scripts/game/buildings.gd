@@ -8,6 +8,18 @@ extends RefCounted
 const TIME_SCALE := 0.1
 const MAX_LEVEL := 25
 const C := "res://art/city/"
+## Grand models (art direction "three looks by level"): from level GRAND_AT these buildings use their grand
+## version, art/city/<dir>/SM_City<Name>Grand.glb, when it exists (city_view falls back to the normal one).
+const GRAND_AT := 20
+
+
+## The model a building shows at a level (path under C, or "" for none).
+static func model_at(id: String, lv: int) -> String:
+	var m: String = DEFS[id]["model"]
+	if m == "" or lv < GRAND_AT:
+		return m
+	var g := m.replace(".glb", "Grand.glb")
+	return g if ResourceLoader.exists(C + g) else m
 
 ## group, stage (unlock), model, time (share of the Sanctum's time), cost base for level 2, what it does.
 ## out: produced resource; rate: per minute at level 1 (x OUT_GROWTH a level); cap_min: minutes of output stored.

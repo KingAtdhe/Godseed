@@ -190,7 +190,14 @@ fixed colours (you blue, every enemy red), domain colours stay on cloth, roofs a
 - Building level looks (`city_view._tier_trim`, art direction "three looks by level"): from level 10 a raised
   dressed-stone plinth (the model stands on it) and two banners in the domain colour at the front; from level 20
   taller banners, two stone braziers with live fire (`FireCrown`) and a pool of the god's light on the yard.
-  Procedural, no new models. Checked with `tests/probes/tier_shots.gd` (levels 5 / 15 / 25).
+  Procedural, no new models. Checked with `tests/probes/tier_shots.gd` (levels 5 / 15 / 25, close-up and city).
+- Grand models (14 Dec 2026): from level 20 (`Buildings.GRAND_AT`) the Sanctum, Farm, Lumber Camp, Temple, Barracks,
+  Archery Range and War Camp switch to a grand version, `art/city/<b>/SM_City<Name>Grand.glb`
+  (`Buildings.model_at`; a building without one keeps its normal model). ElevenLabs images in
+  `docs/reference/city_grand` (same identity, bigger and richer), Tripo hd v3.1 (task ids in its
+  `tripo_tasks.json`), baked to 6,000 tris (Sanctum 10,000), ORM 512 px, colour-matched (`colour_match.py`
+  now handles grand models too: `farmgrand` etc.). A fully grand city: 863 draws, 0.51M triangles, 126 MB of
+  textures. The other buildings can follow the same way.
 - UI audit: `tests/probes/ui_shots.gd` (title, city / site / heroes panels, menu, settings, welcome).
 - Step 7 of the plan (new image prompts carry the shared style tail) is a rule in the art direction doc, already
   followed for the walls, tower, gatehouse and villager.

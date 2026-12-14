@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 41396,
+ "dims_m": [
+  12.0,
+  8.178,
+  4.678
+ ],
+ "method": "decimate",
+ "low_tris": 6000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 6000,
+  "dims": [
+   11.988,
+   8.187,
+   4.644
+  ],
+  "material": "MAT_CityArcheryRangeGrand",
+  "textures": [
+   "T_CityArcheryRangeGrand_BC",
+   "T_CityArcheryRangeGrand_N",
+   "T_CityArcheryRangeGrand_ORM",
+   "T_CityArcheryRangeGrand_ORM"
+  ],
+  "glb_mb": 4.71
+ }
+}
