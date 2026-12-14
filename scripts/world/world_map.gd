@@ -60,6 +60,9 @@ func _ready() -> void:
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
 	Game.site_lost.connect(_on_site_lost)
+	Game.raid_coming.connect(_on_raid_coming)
+	Game.raid_arrived.connect(_on_raid_arrived)
+	Game.defence_ui = true
 	_go_home()
 	_refresh_hud()
 	# sites captured in the battle that just ended
@@ -87,6 +90,8 @@ func _ready() -> void:
 		Game.away_report = {}
 	if not Game.return_gift.is_empty():
 		_return_gift_modal()
+	if not Game.defence_result.is_empty():
+		_defence_report()
 	if Game.tut >= 0:
 		_guide = Guide.new()
 		_guide.cam = cam
@@ -267,6 +272,7 @@ func _go_home() -> void:
 ## Stone bridges where the roads cross the rivers.
 ## The world's models stay cached while the map is open; let them go when a battle or the showcase opens.
 func _exit_tree() -> void:
+	Game.defence_ui = false
 	MapProps._scenes.clear()
 
 
@@ -376,6 +382,13 @@ func _process(_delta: float) -> void:
 		_update_training_line()
 	if _guide:
 		_update_guide()
+	if not Game.raid.is_empty():
+		_raid_label.text = "\u26A0 %s attacks your city in %s" % [Game.raid["name"],
+				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))]
+		_march_box.position.y = 116
+	else:
+		_raid_label.text = ""
+		_march_box.position.y = 80
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
 		_season_results()
 
@@ -575,6 +588,42 @@ func _season_results() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/Intro.tscn"), 460, 84)
 
 
+func _on_raid_coming(r: Dictionary) -> void:
+	_show_toast("%s is marching on your city! Bring your army home." % r["name"])
+	SfxBus.play("battle_start")
+
+
+func _on_raid_arrived(_r: Dictionary) -> void:
+	if _leaving or not Game.pending_battle.is_empty():
+		return
+	_leaving = true
+	Game.start_defence()
+	_go_home()
+	_show_toast("%s is at your gates. Defend!" % Game.pending_battle["lord_name"])
+	get_tree().create_timer(1.2).timeout.connect(func(): get_tree().change_scene_to_file(BATTLE))
+
+
+## A defence fought while you were away (or the last one): who came, what it cost.
+func _defence_report() -> void:
+	var r: Dictionary = Game.defence_result
+	Game.defence_result = {}
+	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900)
+	_modal_text(box, "%s attacked%s and %s." % [r["lord"], " while you were away" if r.get("away", false) else "",
+			"was driven off" if r["won"] else "broke through"], 27)
+	var lines := PackedStringArray()
+	if not r.get("lost", {}).is_empty():
+		lines.append("Losses: " + _units_text(r["lost"]) + " (wounded go to the Hospital while it has room)")
+	if not r.get("plunder", {}).is_empty():
+		lines.append("Plundered: " + _loot_text(r["plunder"]) + ". A bigger Storehouse protects more.")
+	if not r.get("reward", {}).is_empty():
+		lines.append("Spoils: " + _loot_text(r["reward"]))
+	if not lines.is_empty():
+		_modal_text(box, "\n".join(lines), 25)
+	var c := CenterContainer.new()
+	box.add_child(c)
+	UiKit.button(c, "Continue", func(): UiKit.close_modal(box), 320, 80)
+
+
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
 	if not s.is_empty():
@@ -729,6 +778,7 @@ var _hud: CanvasLayer
 var _rites_btn: Button
 var _ichor_label: Label
 var _event_btn: Button
+var _raid_label: Label
 var _guide: Guide
 var _tut_modal := -1          # the step whose modal is open
 
@@ -1575,6 +1625,14 @@ func _build_hud() -> void:
 	_nav_button(nav, "Menu", _open_menu)
 
 	# left column: marches
+	_raid_label = Label.new()
+	_raid_label.position = Vector2(20, 76)
+	_raid_label.add_theme_font_size_override("font_size", 26)
+	_raid_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
+	_raid_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_raid_label.add_theme_constant_override("outline_size", 6)
+	_raid_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(_raid_label)
 	_march_box = VBoxContainer.new()
 	_march_box.position = Vector2(16, 80)
 	_march_box.add_theme_constant_override("separation", 8)

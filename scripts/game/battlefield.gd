@@ -236,6 +236,9 @@ func _spawn_camp_battle() -> void:
 		"shrine":
 			decor = MapProps.shrine()
 			decor.position = Vector3(0, 0, -21)
+		"defend":   # your own city, behind your army
+			decor = MapProps.city(0, hash("home"))
+			decor.position = Vector3(0, 0, 32)
 		"city":
 			decor = MapProps.city(1, hash(camp.get("camp", "lord")))
 			decor.position = Vector3(0, 0, -30)
@@ -390,8 +393,9 @@ func _process(delta: float) -> void:
 			_units(0, true).size(), _units(1, true).size(),
 			"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
 	else:
-		_info.text = "%s   |   Your march %d   |   %s %d" % [camp.get("name", "Hollow"),
-				_units(0, true).size(), "Defenders" if camp.get("site_kind", "") == "city" else "Hollow",
+		_info.text = "%s   |   Your %s %d   |   %s %d" % [camp.get("name", "Hollow"),
+				"army" if camp.get("site_kind", "") == "defend" else "march",
+				_units(0, true).size(), {"city": "Defenders", "defend": "Attackers"}.get(camp.get("site_kind", ""), "Hollow"),
 				_units(1, true).size()]
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")

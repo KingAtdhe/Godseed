@@ -112,6 +112,27 @@ func _process(_d: float) -> bool:
 	g.load_game()
 	_check(not g.return_gift.is_empty() and int(g.speedups["h1"]) >= 3, "a Return Gift after 4 days away")
 	g.playing = false
+	# city defence
+	g._reset()
+	g.tut = -1
+	g.clock = g.SHIELD_SECS - 10.0
+	g._tick_raids(1.0)
+	_check(g.raid.is_empty(), "no raids during the newcomer shield")
+	g.clock = g.SHIELD_SECS + 10.0
+	g._raid_next = g.clock - 1.0
+	g._tick_raids(1.0)
+	_check(not g.raid.is_empty() and float(g.raid["arrive"]) - g.clock >= 590.0, "a raid is announced with warning")
+	print("  raid: ", g.raid["name"], " level ", g.raid["level"], " ", g.raid["army"])
+	g.resources["grain"] = 10000
+	g.army["Militia"] = 0
+	g.army["Slinger"] = 0
+	g.clock = float(g.raid["arrive"]) + 1.0
+	g.defence_ui = false
+	g._tick_raids(1.0)
+	_check(g.raid.is_empty() and not g.defence_result.is_empty(), "a raid fought without you")
+	print("  result: ", g.defence_result)
+	_check(not g.defence_result["won"] and int(g.defence_result["plunder"].get("grain", 0)) > 0 and \
+			int(g.resources["grain"]) >= g.protected_res(), "a weak city is plundered, the Storehouse keeps its share")
 	# the season
 	g._reset()
 	_check(Season.phase(3)["id"] == "awakening" and Season.phase(20)["id"] == "shrinewars" and \

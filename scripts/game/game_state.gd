@@ -177,7 +177,16 @@ const CITY_RESPAWN := 1800.0      # a beaten rival lord rebuilds
 var event_week := -1
 var event_points := 0.0
 var event_claimed: Array = []     # milestone indexes claimed
-var return_gift := {}             # set by load_game after 3+ days away (the world map shows it once)                # the first hunt's Faith, for the FAITH step's line
+var return_gift := {}             # set by load_game after 3+ days away (the world map shows it once)
+# rival lords attack your city (after the 72-hour newcomer shield)
+signal raid_coming(raid: Dictionary)
+signal raid_arrived(raid: Dictionary)
+const SHIELD_SECS := 72 * 3600.0
+const RAID_GAP := [18 * 3600.0, 30 * 3600.0]
+var raid := {}                    # {lord, name, level, army, arrive} while an attack is on its way
+var _raid_next := 0.0
+var defence_ui := false           # the world map is open and fights the battle itself
+var defence_result := {}          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
 
 # ------------------------------------------------------------------------------------------------- saving
 ## The game is saved to SAVE_PATH every AUTOSAVE_EVERY s while `playing` (set by the title screen), and whenever
@@ -197,7 +206,8 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"stored", "wounded", "_heal_t", "tut", "rites", "rites_day", "rites_bonus", "ichor", "speedups",
 		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics", "season", "age",
 		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
-		"event_week", "event_points", "event_claimed"]
+		"event_week", "event_points", "event_claimed",
+		"raid", "_raid_next", "defence_result"]
 
 
 func _init() -> void:
@@ -271,6 +281,9 @@ func _reset() -> void:
 	event_points = 0.0
 	event_claimed = []
 	return_gift = {}
+	raid = {}
+	_raid_next = 0.0
+	defence_result = {}
 
 
 func _ready() -> void:
@@ -300,6 +313,7 @@ func _process(delta: float) -> void:
 	_tick_sites(delta)
 	_tick_faith(delta)
 	_tick_season(delta)
+	_tick_raids(delta)
 	if not hero_home and hero_recover > 0.0:
 		hero_recover -= delta
 		if hero_recover <= 0.0:
@@ -465,6 +479,140 @@ func claim_rites_bonus() -> Dictionary:
 	var got := Rites.bonus(stage(), level("sanctum"))
 	add(got)
 	return got
+
+
+# ------------------------------------------------------------------------------------------------- city defence
+
+func warning_secs() -> float:
+	return 600.0 + 300.0 * level("watchtower")
+
+
+## Defenders take less damage behind the Walls (a defence multiplier: lower is better).
+func wall_guard() -> float:
+	return maxf(0.6, 1.0 - 0.02 * level("walls"))
+
+
+## What the Storehouse keeps safe of each resource.
+func protected_res() -> int:
+	return 1000 + 1500 * level("storehouse")
+
+
+func _tick_raids(_delta: float) -> void:
+	if tut >= 0 or clock < SHIELD_SECS or not pending_battle.is_empty():
+		return
+	if raid.is_empty():
+		if _raid_next <= 0.0:
+			_raid_next = clock + randf_range(RAID_GAP[0], RAID_GAP[1])
+		elif clock >= _raid_next:
+			_raid_next = clock + randf_range(RAID_GAP[0], RAID_GAP[1])
+			var pool := ["lord0", "lord1", "lord2", "lord3", "lord4", "lord5", "lord6"]
+			if day >= Season.INNER_DAY:
+				pool += ["lord7", "lord8", "lord9"]
+			var lord: String = pool[randi() % pool.size()]
+			var lv := lord_level("heart" if lord in ["lord7", "lord8", "lord9"] else "outer")
+			raid = {"lord": lord, "name": WorldGen.RIVAL_NAMES[int(lord.trim_prefix("lord"))], "level": lv, "army": lord_army(lv),
+					"arrive": clock + warning_secs()}
+			raid_coming.emit(raid)
+			changed.emit()
+	elif clock >= float(raid["arrive"]):
+		if defence_ui:
+			raid_arrived.emit(raid)   # the world map opens the battle (start_defence)
+		else:
+			_auto_defend()
+
+
+## The defence battle (fought on the battlefield): your whole army at home, your god and champion if home,
+## behind your Walls, against the raid.
+func start_defence() -> void:
+	var r := raid
+	raid = {}
+	var home := {}
+	for t in TROOPS:
+		if int(army[t]) > 0:
+			home[t] = int(army[t])
+			army[t] = 0
+	var champ := champion if champion_home and champion != "" else ""
+	var mods := army_mods(champ)
+	mods["defence"] = float(mods["defence"]) * wall_guard()
+	pending_battle = {"defend": true, "march_id": -1, "camp": r["lord"], "level": r["level"], "biome": "grass",
+			"site_kind": "defend", "name": "%s attacks your city" % r["name"], "tier": 0, "player": home,
+			"hero": hero_home, "enemy": r["army"], "champion": champ, "foe_mods": site_mod(""), "army_mods": mods,
+			"lord_name": r["name"]}
+	changed.emit()
+
+
+func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> void:
+	var sent: Dictionary = pending_battle["player"]
+	var lost := {}
+	var room := hospital_room()
+	for t in sent:
+		var kept := mini(int(sent[t]), int(survivors.get(t, 0)))
+		army[t] = int(army[t]) + kept
+		if int(sent[t]) > kept:
+			lost[t] = int(sent[t]) - kept
+			var w := mini(room, lost[t])   # defending your city: every loss is wounded while the Hospital has room
+			if w > 0:
+				wounded[t] = int(wounded.get(t, 0)) + w
+				room -= w
+	if pending_battle["hero"] and not hero_alive:
+		hero_home = false
+		hero_recover = HERO_RECOVERY
+	var led: String = pending_battle.get("champion", "")
+	if led != "":
+		add_champion_xp(led, Champions.battle_xp(int(pending_battle["level"]), victory))
+	var res := {"won": victory, "lord": pending_battle["lord_name"], "lost": lost, "plunder": {}}
+	if victory:
+		var reward := lord_loot(int(pending_battle["level"]))
+		for k in reward:
+			reward[k] = int(reward[k]) / 2
+		add(reward)
+		res["reward"] = reward
+		note("hunt")
+	else:
+		res["plunder"] = _plunder()
+	pending_battle = {}
+	defence_result = res
+	changed.emit()
+
+
+## A lost defence: a quarter of everything above what the Storehouse protects.
+func _plunder() -> Dictionary:
+	var p := {}
+	for r in ["grain", "timber", "stone", "ore"]:
+		var take := int(maxi(0, int(resources[r]) - protected_res()) * 0.25)
+		if take > 0:
+			resources[r] = int(resources[r]) - take
+			p[r] = take
+	return p
+
+
+## A raid that arrives while you are elsewhere is fought without you: army strength (tier-weighted, your Walls,
+## your god at home) against theirs.
+func _auto_defend() -> void:
+	var r := raid
+	raid = {}
+	var ours := 0.0
+	var theirs := 0.0
+	for t in TROOPS:
+		ours += int(army[t]) * int(UnitDefs.TROOPS[t]["tier"])
+	for t in r["army"]:
+		theirs += int(r["army"][t]) * int(UnitDefs.TROOPS[t]["tier"])
+	ours = ours / wall_guard() * (1.3 if hero_home else 1.0) * bonus("attack")
+	var won := ours >= theirs
+	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.4), 0.0, 0.6)
+	var lost := {}
+	var room := hospital_room()
+	for t in TROOPS:
+		var n := int(round(int(army[t]) * share))
+		if n > 0:
+			army[t] = int(army[t]) - n
+			lost[t] = n
+			var w := mini(room, n)
+			if w > 0:
+				wounded[t] = int(wounded.get(t, 0)) + w
+				room -= w
+	defence_result = {"won": won, "lord": r["name"], "lost": lost, "plunder": {} if won else _plunder(), "away": true}
+	changed.emit()
 
 
 # ------------------------------------------------------------------------------------------------- the season
@@ -993,6 +1141,9 @@ func start_battle(m: Dictionary) -> void:
 
 ## Called by the battle when it ends. survivors: troops of ours still alive by type.
 func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> void:
+	if pending_battle.get("defend", false):
+		_finish_defence(victory, survivors, hero_alive)
+		return
 	var m := march_by_id(pending_battle.get("march_id", -1))
 	if not m.is_empty():
 		var kept := {}

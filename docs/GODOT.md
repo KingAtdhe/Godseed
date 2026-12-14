@@ -311,6 +311,23 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
 - Checked with `tests/probes/rites_probe.gd`.
 
+## City defence (14 Dec 2026)
+Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_defence`, `_finish_defence`,
+`_auto_defend`).
+- No attacks during the 72-hour newcomer shield (realm age) or the tutorial. Then every 18-30 hours a lord (outer
+  ones before day 15, any after) marches with `lord_army(level)`. The **Watchtower** gives the warning time (10
+  minutes + 5 a level): a red line on the world map counts down and a toast calls the army home.
+- On arrival, if the world map is open, the **defence battle** opens: your whole army at home, your god and champion
+  if home, in front of your city (`site_kind` "defend"); the **Walls** make defenders take 2% less damage a level
+  (up to 40%). Every loss is wounded while the Hospital has room (GDD: defending your own city). A win pays half the
+  lord's plunder value; a loss lets them plunder a quarter of everything above what the **Storehouse** protects
+  (1000 + 1500 a level).
+- If you are elsewhere (city screen, a battle, away), it is fought without you: tier-weighted army strength with
+  the Walls and your god against theirs. The world map shows a report either way.
+- Walls, Watchtower and Storehouse texts now say what they do.
+- Checked with `tests/probes/rites_probe.gd` (shield, warning, plunder, Storehouse) and
+  `tests/probes/defence_shots.gd` (warning, battle, report: held).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
