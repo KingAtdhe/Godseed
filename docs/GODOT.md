@@ -301,15 +301,31 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
   and `tests/probes/season_shots.gd` (a rival lord beaten and plundered, Gate panel, Season panel, results, the next
   Age's cards). `world_probe.gd` now starts at day 16.
 
-## Weekly events and the Return Gift (14 Dec 2026)
-- **Weekly event** (`scripts/game/events.gd`, `Events`; `Game.event_week`, `event_points`, `event_claimed`): one
-  event a week of the Age, in turn: The Great Hunt (lairs, ruins, Behemoth, Passes), Builders' Week (builds and
-  research), The Harvest (gathering, collecting), Trial of Champions (champion-led wins, training), Week of Devotion
-  (Rites, powers, healing). The same `Game.note` events score points; five milestones (50 to 800 points) pay
-  speed-ups, Relics, Sigils and Ichor. World map "Weekly event" (with the number ready to claim).
+## Weekly events and the Return Gift (14 Dec 2026; weekday cycle 15 Dec 2026)
+- **Weekly cycle** (`scripts/game/events.gd`, `Events`; GDD Live ops): the same events on the same real weekdays:
+  Builder's Rite Monday-Tuesday (builds, research), Hunter's Rite Wednesday-Thursday (lairs, ruins, Behemoth, Passes),
+  the Faith Festival on Friday (1 point per 10 Faith earned), the War Rite Saturday-Sunday (rival lords, city
+  defence, Passes and shrines, champion wins) with the **Behemoth Raid** (Behemoth loot x1.5 at the weekend).
+  `Events.window(unix)` gives the running event, its key and its end (local calendar). Five milestones (50 to 800
+  points); rewards reached but not claimed when an event ends come by mail. `Game.event_clock` fixes the time in
+  tests.
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
-- Checked with `tests/probes/rites_probe.gd`.
+
+## Story chapters, mail and notifications (15 Dec 2026)
+- **Story chapters** (`Season.CHAPTERS`): every Age has five beats, one as each phase begins (Awakening, Shrine Wars,
+  the Hollow Tide, Ascension, Interregnum), shown on the world map once (`Game.story_beat`, `story_seen`) and kept in
+  the mail.
+- **Mail** (`Game.mail`, `send_mail`, `claim_mail`; world map "Mail" with the unread count): defence reports, the
+  Age's results and its Ichor (claimed from the mail), unclaimed event rewards, story beats. 40 kept; carries over
+  between Ages.
+- **Notifications** (`scripts/game/notify.gd`, `Notify`; Settings "Notifications", opt-in, asks for the Android
+  permission): when the app goes to the background, `Notify.plan` lists builds, research and training that finish
+  within a day (at most 3) plus an attack alert 5 minutes before a raid; `Notify.deliver` hands them to an Android
+  local-notification plugin (singleton `LocalNotification`). **The export has no such plugin yet** (it needs the
+  Gradle build in the workflow), so nothing shows on a phone until that is added; the planning is done and tested.
+- Checked with `tests/probes/rites_probe.gd` (event calendar, milestones, mail, story beat, notification plan) and
+  `tests/probes/season_shots.gd` (mail screen).
 
 ## City defence (14 Dec 2026)
 Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_defence`, `_finish_defence`,

@@ -174,7 +174,8 @@ var pantheon: Array = []          # every god grown: {season, age, domain, god, 
 var titles: Array = []
 const CITY_RESPAWN := 1800.0      # a beaten rival lord rebuilds
 # the weekly event (Events)
-var event_week := -1
+var event_week := ""              # the running event's window key (Events.window)
+var event_clock := -1.0           # tests: a fixed unix time for the event calendar (-1 = the real clock)
 var event_points := 0.0
 var event_claimed: Array = []     # milestone indexes claimed
 var return_gift := {}             # set by load_game after 3+ days away (the world map shows it once)
@@ -191,7 +192,13 @@ var scouted := {}                 # site id -> clock until which its scout repor
 var _upkeep_t := 0.0
 var keeper_xp := 0                # Keeper level (titles and cosmetics only; carries over between Ages)
 var banner := ""                  # chosen banner colour ("" = your domain's)
-var ascended: Array = []          # god bodies that won an Age (they wear the Ascended look)
+var ascended: Array = []
+# in-game mail (GDD Live ops tools): reports, rewards and story; it carries over between Ages
+signal mail_came(m: Dictionary)
+const MAIL_KEEP := 40
+var mail: Array = []              # [{id, at (unix), day, title, text, loot, read, claimed}], newest first
+var _mail_id := 1
+var story_seen: Array = []        # "<season>:<phase>" chapter beats already told          # god bodies that won an Age (they wear the Ascended look)
 var second := ""                  # the second champion of a march (GDD: a lead and a second champion)
 var second_home := true
 var codex: Array = []             # unlocked Lore pages (carries over between Ages)
@@ -217,7 +224,8 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
 		"event_week", "event_points", "event_claimed",
 		"raid", "_raid_next", "defence_result", "codex",
-		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended"]
+		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
+		"story_seen"]
 
 
 func _init() -> void:
@@ -287,7 +295,7 @@ func _reset() -> void:
 	season_result = {}
 	pantheon = []
 	titles = []
-	event_week = -1
+	event_week = ""
 	event_points = 0.0
 	event_claimed = []
 	return_gift = {}
@@ -303,6 +311,9 @@ func _reset() -> void:
 	keeper_xp = 0
 	banner = ""
 	ascended = []
+	mail = []
+	_mail_id = 1
+	story_seen = []
 
 
 func _ready() -> void:
@@ -373,6 +384,8 @@ func add(loot: Dictionary) -> void:
 		speedups[k] = int(speedups.get(k, 0)) + int(loot.get(k, 0))
 	faith_total += maxi(0, int(loot.get("faith", 0)))
 	keeper_xp += maxi(0, int(loot.get("faith", 0)))
+	if int(loot.get("faith", 0)) > 0:
+		note("faith", int(loot["faith"]))
 	changed.emit()
 	if stage() > before:
 		stage_up.emit(stage())
@@ -445,12 +458,25 @@ func note(event: String, n: int = 1) -> void:
 
 ## This week's event id (a new week resets the points).
 func event_today() -> String:
-	var w := Events.week_of(day)
-	if w != event_week:
-		event_week = w
+	var w := event_window()
+	if w["key"] != event_week:
+		if event_week != "":   # rewards reached but not claimed come by mail
+			var left := {}
+			for i in Events.MILESTONES.size():
+				if not event_claimed.has(i) and event_points >= float(Events.MILESTONES[i]["points"]):
+					for k in Events.MILESTONES[i]["reward"]:
+						left[k] = int(left.get(k, 0)) + int(Events.MILESTONES[i]["reward"][k])
+			if not left.is_empty():
+				event_week = w["key"]
+				send_mail("Event rewards", "You reached these rewards in the last event and did not claim them.", left)
+		event_week = w["key"]
 		event_points = 0.0
 		event_claimed = []
-	return Events.for_week(w)
+	return w["id"]
+
+
+func event_window() -> Dictionary:
+	return Events.window(event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system())
 
 
 func event_ready() -> int:
@@ -500,6 +526,53 @@ func claim_rites_bonus() -> Dictionary:
 	var got := Rites.bonus(stage(), level("sanctum"))
 	add(got)
 	return got
+
+
+# ------------------------------------------------------------------------------------------------- mail, story
+
+func send_mail(title: String, text: String, loot: Dictionary = {}) -> Dictionary:
+	var m := {"id": _mail_id, "at": Time.get_unix_time_from_system(), "day": day, "title": title, "text": text,
+			"loot": loot.duplicate(), "read": false, "claimed": loot.is_empty()}
+	_mail_id += 1
+	mail.push_front(m)
+	while mail.size() > MAIL_KEEP:   # the oldest read ones go first
+		var drop := -1
+		for i in range(mail.size() - 1, -1, -1):
+			if mail[i]["read"] and mail[i]["claimed"]:
+				drop = i
+				break
+		mail.remove_at(drop if drop >= 0 else mail.size() - 1)
+	mail_came.emit(m)
+	changed.emit()
+	return m
+
+
+func mail_unread() -> int:
+	return mail.filter(func(m): return not m["read"] or not m["claimed"]).size()
+
+
+func claim_mail(id: int) -> Dictionary:
+	for m in mail:
+		if int(m["id"]) == id:
+			m["read"] = true
+			if not m["claimed"]:
+				m["claimed"] = true
+				add(m["loot"])
+				return m["loot"]
+	return {}
+
+
+## The Age's story beat for the phase now running, once ("" when there is none new).
+func story_beat() -> String:
+	var ph: String = Season.phase(day)["id"]
+	var key := "%d:%s" % [season, ph]
+	if tut >= 0 or story_seen.has(key) or not Season.CHAPTERS.has(age):
+		return ""
+	story_seen.append(key)
+	var t: String = Season.CHAPTERS[age].get(ph, "")
+	if t != "":
+		send_mail("%s: %s" % [Season.AGES[age]["name"], Season.phase(day)["name"]], t)
+	return t
 
 
 # ------------------------------------------------------------------------------------------------- upkeep, slots, scouting
@@ -646,11 +719,13 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 			reward[k] = int(reward[k]) / 2
 		add(reward)
 		res["reward"] = reward
-		note("hunt")
+		note("defend")
 	else:
 		res["plunder"] = _plunder()
 	pending_battle = {}
 	defence_result = res
+	send_mail("Defence report: %s" % res["lord"], ("Your city held against %s." if victory else \
+			"%s broke through and plundered your city.") % res["lord"])
 	changed.emit()
 
 
@@ -691,6 +766,8 @@ func _auto_defend() -> void:
 				wounded[t] = int(wounded.get(t, 0)) + w
 				room -= w
 	defence_result = {"won": won, "lord": r["name"], "lost": lost, "plunder": {} if won else _plunder(), "away": true}
+	send_mail("Defence report: %s" % r["name"], ("While you were away, your city held against %s." if won else \
+			"While you were away, %s broke through and plundered your city.") % r["name"])
 	changed.emit()
 
 
@@ -764,8 +841,9 @@ func _end_season() -> void:
 	season_result = {"ranks": ranks, "rank": rank, "reward": rw}
 	if rank == 1 and not ascended.has(god_body):
 		ascended.append(god_body)   # the Ascended look for this god, and a statue on the next Age's map
-	ichor += int(rw["ichor"])
 	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]
+	send_mail("The %s ends" % Season.AGES[age]["name"], "You finished %s of four and earned the title %s." % [
+			["first", "second", "third", "fourth"][rank - 1], title], {"ichor": int(rw["ichor"])})
 	titles.append(title)
 	pantheon.append({"season": season, "age": age, "domain": domain, "god": god_body, "stage": stage(),
 			"faith": faith_total, "rank": rank, "dominion": int(dominion["you"]), "title": title,
@@ -778,7 +856,7 @@ func _end_season() -> void:
 func new_season() -> void:
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
-			"ascended": ascended}
+			"ascended": ascended, "mail": mail, "_mail_id": _mail_id}
 	_reset()
 	for k in keep:
 		set(k, keep[k])
@@ -1353,12 +1431,17 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					s["alive"] = false
 					s["respawn"] = CITY_RESPAWN
 					m["loot"] = lord_loot(int(pending_battle["level"]))
+					note("lord_win")
 				_:
 					s["alive"] = false
 					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0) * \
 							float(Season.AGES[age].get("respawn", 1.0)) * \
 							(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
 					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
+					if pending_battle.get("site_kind") == "behemoth" and Events.behemoth_raid(
+							event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system()):
+						for r in m["loot"]:   # the weekend's Behemoth Raid
+							m["loot"][r] = int(int(m["loot"][r]) * Events.BEHEMOTH_RAID)
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * 1.25)
 		var led: String = pending_battle.get("champion", "")
@@ -1498,6 +1581,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
+		Notify.deliver(self)
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Notify.cancel()
 
 
 # ------------------------------------------------------------------------------------------- divine powers

@@ -11,6 +11,7 @@ static var music := 0.8
 static var sound := 0.9
 static var quality := "high"
 static var battery_saver := false
+static var notifications := false   # opt-in phone notifications (Notify)
 static var _hooked := false
 
 
@@ -21,6 +22,7 @@ static func load_and_apply(tree: SceneTree) -> void:
 		sound = clampf(float(c.get_value("audio", "sound", sound)), 0.0, 1.0)
 		quality = String(c.get_value("video", "quality", quality))
 		battery_saver = bool(c.get_value("video", "battery_saver", battery_saver))
+		notifications = bool(c.get_value("alerts", "notifications", notifications))
 	if not _hooked and tree != null:
 		_hooked = true
 		tree.node_added.connect(_on_node_added)
@@ -36,6 +38,7 @@ static func save() -> void:
 	c.set_value("audio", "sound", sound)
 	c.set_value("video", "quality", quality)
 	c.set_value("video", "battery_saver", battery_saver)
+	c.set_value("alerts", "notifications", notifications)
 	c.save(PATH)
 
 

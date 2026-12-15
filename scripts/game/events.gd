@@ -1,21 +1,25 @@
 class_name Events
-## The weekly event cycle (GDD "Core loops", the Week loop) for one player: each week of the Age has one event,
-## in turn; the events Game.note() counts score points, and five milestones pay Sigils, Relics, Ichor and
-## speed-ups. Also the Return Gift for a player back after 3 days or more (GDD "Comebacks").
+## The weekly event cycle (GDD "Live operations", the weekly cycle), for one player: the same events on the same
+## weekdays every week (real calendar days): Builder's Rite Monday-Tuesday, Hunter's Rite Wednesday-Thursday, the
+## Faith Festival on Friday, the War Rite Saturday-Sunday (with the Behemoth Raid: the Behemoth pays half as much
+## again). The events Game.note() counts score points; five milestones pay speed-ups, Relics, Sigils and Ichor.
+## Also the Return Gift for a player back after 3 days or more (GDD "Comebacks").
 
 const EVENTS := {
-	"hunt": {"name": "The Great Hunt", "text": "Points for every Hollow lair, ruin and Behemoth beaten.",
-			"points": {"hunt": 10, "capture": 25}},
-	"build": {"name": "Builders' Week", "text": "Points for every build, upgrade and research started.",
-			"points": {"build": 12, "research": 12}},
-	"harvest": {"name": "The Harvest", "text": "Points for resources brought home from fields (1 per 100).",
-			"points": {"gather": 0.01, "collect": 2}},
-	"war": {"name": "Trial of Champions", "text": "Points for battles won with your champion leading, and troops trained.",
-			"points": {"champion_win": 15, "train": 0.5}},
-	"devotion": {"name": "Week of Devotion", "text": "Points for Daily Rites done, powers cast and troops healed.",
-			"points": {"rite": 20, "power": 15, "heal": 0.5}},
+	"builders": {"name": "Builder's Rite", "text": "Points for every build, upgrade and research started.",
+			"points": {"build": 15, "research": 20}},
+	"hunters": {"name": "Hunter's Rite", "text": "Points for every Hollow lair, ruin and Behemoth beaten.",
+			"points": {"hunt": 12, "capture": 25}},
+	"festival": {"name": "Faith Festival", "text": "Points for the Faith you earn today (1 per 10 Faith).",
+			"points": {"faith": 0.1}},
+	"war": {"name": "War Rite", "text": "Points for battles won: rival lords, your city's defence, Passes and shrines, " +
+			"and the weekend's Behemoth Raid.", "points": {"hunt": 4, "capture": 30, "lord_win": 25, "defend": 40,
+			"champion_win": 6}},
 }
-const ORDER := ["hunt", "build", "harvest", "war", "devotion"]
+## weekday (0 = Sunday .. 6 = Saturday) -> [event, days since the event started]
+const WEEKDAY := {1: ["builders", 0], 2: ["builders", 1], 3: ["hunters", 0], 4: ["hunters", 1], 5: ["festival", 0],
+		6: ["war", 0], 0: ["war", 1]}
+const LENGTH := {"builders": 2, "hunters": 2, "festival": 1, "war": 2}
 const MILESTONES := [
 	{"points": 50, "reward": {"m5": 2, "relics": 5}},
 	{"points": 150, "reward": {"sigils": 5, "ichor": 20}},
@@ -23,13 +27,22 @@ const MILESTONES := [
 	{"points": 500, "reward": {"sigils": 12, "ichor": 50}},
 	{"points": 800, "reward": {"h8": 1, "sigils": 20, "relics": 30}},
 ]
+const BEHEMOTH_RAID := 1.5        # Behemoth loot on the weekend
 const RETURN_AFTER := 3 * 86400.0
 const RETURN_GIFT := {"h1": 3, "h8": 1, "ichor": 50, "grain": 3000, "timber": 3000, "stone": 1000}
 
 
-static func week_of(day: int) -> int:
-	return (maxi(1, day) - 1) / 7
+## The event running at `unix` (local calendar): {id, key (its start date), ends (unix time it ends)}.
+static func window(unix: float) -> Dictionary:
+	var bias: float = float(Time.get_time_zone_from_system()["bias"]) * 60.0
+	var local: float = unix + bias
+	var day := int(floor(local / 86400.0))
+	var wd := (day + 4) % 7           # 1 Jan 1970 was a Thursday
+	var w: Array = WEEKDAY[wd]
+	var start: int = day - int(w[1])
+	var ends: float = (start + int(LENGTH[w[0]])) * 86400.0 - bias
+	return {"id": w[0], "key": "%s@%d" % [w[0], start], "ends": ends}
 
 
-static func for_week(week: int) -> String:
-	return ORDER[week % ORDER.size()]
+static func behemoth_raid(unix: float) -> bool:
+	return window(unix)["id"] == "war"

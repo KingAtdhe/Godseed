@@ -89,3 +89,37 @@ static func site_block(kind: String, tier: int, day: int) -> String:
 			if not is_phase(day, "ascension"):
 				return "Opens in Ascension (days 43-54)."
 	return ""
+
+## Each Age's story chapter (GDD "Seasonal chapters"): a short beat as each phase begins.
+const CHAPTERS := {
+	"plenty": {
+		"awakening": "The Age of Plenty. The fields of Vael wake heavy with grain, and every seed on the island stirs at once. The Keepers who feed their people best will be the ones still standing when the Godwell opens.",
+		"shrinewars": "The inner Passes crack open. Old shrines glow in the Heartlands, and the rival lords race for them with full granaries behind them.",
+		"tide": "The Hollow smell the harvest. They pour out of the earth to take back what the living have grown. Hold what you have.",
+		"ascension": "The Godwell's Gates stand open. The Maker's heart beats under the island, and it will answer the god best fed.",
+		"interregnum": "The Age of Plenty ends. The winners' gods drink from the Godwell, and the fields fall quiet, waiting for the next Age."},
+	"ash": {
+		"awakening": "The Age of Ash. A grey rain falls from the old battlefields, and the seeds drink it like wine. Faith runs hotter this Age.",
+		"shrinewars": "Through the ash the shrines burn bright, beacons for every Keeper. The rival lords march by their light.",
+		"tide": "The ash wakes the Hollow too. They rise from the cinders in their thousands.",
+		"ascension": "The Gates open through a curtain of smoke. Whoever holds the Heart will decide whether the next Age is fire or flower.",
+		"interregnum": "The ash settles. The Godwell has chosen, and the island breathes again."},
+	"storms": {
+		"awakening": "The Age of Storms. Lightning walks the coasts, and the gods' powers come back faster in the charged air.",
+		"shrinewars": "Storms batter the mountain walls until the inner Passes give way. The shrines hum with thunder.",
+		"tide": "The Hollow ride the storm surge inland. Every ring floods with them.",
+		"ascension": "The eye of the storm sits over the Godwell. Six Gates, one Heart, and every rival alliance on the march.",
+		"interregnum": "The storms break. In the quiet, the winners' gods are raised over the island."},
+	"iron": {
+		"awakening": "The Age of Iron. The island's mines run deep and its smiths work day and night. Armies this Age stand harder than before.",
+		"shrinewars": "Iron columns march through the opened Passes. The shrines will go to whoever holds the line.",
+		"tide": "The Hollow break on iron walls, again and again. Some walls will not hold.",
+		"ascension": "Shield to shield, the alliances close on the Godwell. This Age will be won by the last army standing.",
+		"interregnum": "The iron cools. The Pantheon remembers who held."},
+	"hunt": {
+		"awakening": "The Age of the Hunt. The Hollow breed fast this Age, and every lair fills again before the blood is dry. Good hunting means fast-growing gods.",
+		"shrinewars": "The Heartlands teem with Hollow. The shrines lie behind them, and the bravest hunters reach them first.",
+		"tide": "The hunters become the hunted. The Hollow Tide comes early and comes hungry.",
+		"ascension": "The Godwell calls the greatest hunt of all: six Gates and the Heart, against every rival on the island.",
+		"interregnum": "The hunt is over. The trophies are counted, and the winners ascend."},
+}

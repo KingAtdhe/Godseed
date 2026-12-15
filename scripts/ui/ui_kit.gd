@@ -153,7 +153,20 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 		on.text = "30 fps" if GameSettings.battery_saver else "Off"
 		GameSettings.apply()
 		GameSettings.save())
-	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones.", 22,
+	var nt := HBoxContainer.new()
+	nt.add_theme_constant_override("separation", 24)
+	box.add_child(nt)
+	label(nt, "Notifications", 30).custom_minimum_size = Vector2(280, 0)
+	var non: Button
+	non = toggle(nt, "On" if GameSettings.notifications else "Off", GameSettings.notifications, func():
+		GameSettings.notifications = not GameSettings.notifications
+		non.button_pressed = GameSettings.notifications
+		non.text = "On" if GameSettings.notifications else "Off"
+		if GameSettings.notifications and OS.get_name() == "Android":
+			OS.request_permission("android.permission.POST_NOTIFICATIONS")
+		GameSettings.save())
+	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. " +
+			"Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).", 22,
 			Color(0.75, 0.72, 0.68))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var close := CenterContainer.new()

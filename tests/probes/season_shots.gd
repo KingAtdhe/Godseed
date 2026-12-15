@@ -101,6 +101,11 @@ func _physics_process(_d: float) -> bool:
 			_go("results", 40)
 		"results":
 			_shot("results")
+			sc._mail_panel(int(game.mail[0]["id"]))
+			phase = "mail"
+			wait = 10
+		"mail":
+			_shot("mail")
 			_find(root, "Begin the next Age").pressed.emit()
 			_go("cards", 60)
 		"cards":

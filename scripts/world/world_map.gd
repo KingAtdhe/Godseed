@@ -433,6 +433,17 @@ func _process(_delta: float) -> void:
 		_march_box.position.y = 80
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
 		_season_results()
+	_story_t -= _delta
+	if _story_t <= 0.0:
+		_story_t = 5.0
+		if not _leaving and Game.season_result.is_empty():
+			var beat := Game.story_beat()
+			if beat != "":
+				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960)
+				_modal_text(box, beat, 28)
+				var cc := CenterContainer.new()
+				box.add_child(cc)
+				UiKit.button(cc, "Onward", func(): UiKit.close_modal(box), 320, 80)
 
 
 # ------------------------------------------------------------------------------------------------------ tutorial
@@ -503,6 +514,57 @@ func _update_guide() -> void:
 				_guide.point_at_world(site_top(node))
 
 
+# ------------------------------------------------------------------------------------------------------ mail
+
+## The mailbox: newest first; tap one to read it and take what it carries.
+func _mail_panel(open_id: int = -1) -> void:
+	_clear_panel()
+	_panel_site = "mail"
+	selected_march = -1
+	_title("Mail  ·  %d" % Game.mail.size())
+	if Game.mail.is_empty():
+		_text("Nothing yet. Reports, rewards and the Age's story arrive here.")
+	var shown := 0
+	for m in Game.mail:
+		if shown >= 8:
+			break
+		shown += 1
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		_panel_box.add_child(row)
+		var tag := "" if m["read"] and m["claimed"] else ("\u2709 " if m["claimed"] else "\u2709\u2605 ")
+		var b := _button(row, "%sDay %d  ·  %s" % [tag, int(m["day"]), m["title"]], func(): _mail_panel(int(m["id"])))
+		b.custom_minimum_size = Vector2(900, 50)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 20)
+		if int(m["id"]) == open_id:
+			m["read"] = true
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	for m in Game.mail:
+		if int(m["id"]) != open_id:
+			continue
+		_title(m["title"])
+		_text(m["text"])
+		if not m["loot"].is_empty():
+			var row2 := HBoxContainer.new()
+			row2.add_theme_constant_override("separation", 12)
+			_panel_box.add_child(row2)
+			UiKit.label(row2, "Attached: " + _loot_text(m["loot"]), 23, Color(0.75, 1.0, 0.7)).size_flags_vertical = \
+					Control.SIZE_SHRINK_CENTER
+			var cb := _button(row2, "Claimed" if m["claimed"] else "Claim", func():
+				var got := Game.claim_mail(int(m["id"]))
+				if not got.is_empty():
+					SfxBus.play("capture")
+					_show_toast("Claimed: " + _loot_text(got))
+				_mail_panel(int(m["id"])))
+			cb.disabled = m["claimed"]
+	var close := HBoxContainer.new()
+	close.add_theme_constant_override("separation", 12)
+	_panel_box.add_child(close)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
 # ------------------------------------------------------------------------------------------------------ weekly event
 
 var _event_shown := -1
@@ -515,9 +577,10 @@ func _event_panel() -> void:
 	selected_march = -1
 	var ev: Dictionary = Events.EVENTS[Game.event_today()]
 	_event_shown = int(Game.event_points) * 10 + Game.event_claimed.size()
-	var left := (7 - (Game.day - 1) % 7) * Game.DAY_LENGTH - Game._day_t
+	var left := maxf(0.0, float(Game.event_window()["ends"]) - Time.get_unix_time_from_system())
 	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)])
-	_text("%s Ends in %d days %d h; a new event each week." % [ev["text"], int(left) / 86400, (int(left) % 86400) / 3600])
+	_text("%s Ends in %d h %02d m. Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival " % [
+			ev["text"], int(left) / 3600, (int(left) % 3600) / 60] + "(Fri), War Rite and the Behemoth Raid (Sat-Sun).")
 	for i in Events.MILESTONES.size():
 		var ms: Dictionary = Events.MILESTONES[i]
 		var row := HBoxContainer.new()
@@ -690,7 +753,7 @@ func _season_results() -> void:
 	for i in r["ranks"].size():
 		lines.append("%d.  %s  -  %d Dominion" % [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])])
 	_modal_text(box, "\n".join(lines), 28)
-	_modal_text(box, "You finished %s. Reward: the title %s and %d Ichor. %s is recorded in your Pantheon." % [
+	_modal_text(box, "You finished %s. Reward: the title %s and %d Ichor (in your mail). %s is recorded in your Pantheon." % [
 			["first", "second", "third", "fourth"][int(r["rank"]) - 1], Game.titles[Game.titles.size() - 1],
 			int(r["reward"]["ichor"]), Game.god_name()], 26)
 	_modal_text(box, "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, " % [
@@ -929,6 +992,8 @@ var _hud: CanvasLayer
 var _rites_btn: Button
 var _ichor_label: Label
 var _event_btn: Button
+var _mail_btn: Button
+var _story_t := 2.0
 var _raid_label: Label
 var _guide: Guide
 var _tut_modal := -1          # the step whose modal is open
@@ -1202,7 +1267,9 @@ func _open_site(s: Dictionary) -> void:
 			if not st["alive"]:
 				_text("Slain. Another Behemoth rises from the Hollow in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
-				_text("A raid boss of the Hollow; a different one wakes each day. Bring your strongest army and your God.")
+				_text("A raid boss of the Hollow; a different one wakes each day. Bring your strongest army and your God." +
+						(" The weekend's Behemoth Raid: half as much loot again." if Events.behemoth_raid(
+						Time.get_unix_time_from_system()) else ""))
 				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"], "behemoth")),
 						_loot_text(Game.loot(s["level"], "behemoth"))])
 				_send_rows("attack", s)
@@ -1886,6 +1953,8 @@ func _build_hud() -> void:
 	_nav_button(nav, "My city", _go_home)
 	_nav_button(nav, "Daily Rites", _rites_panel)
 	_rites_btn = nav.get_child(nav.get_child_count() - 1)
+	_nav_button(nav, "Mail", _mail_panel)
+	_mail_btn = nav.get_child(nav.get_child_count() - 1)
 	_nav_button(nav, "Weekly event", _event_panel)
 	_event_btn = nav.get_child(nav.get_child_count() - 1)
 	_nav_button(nav, "Season", _season_panel)
@@ -1990,6 +2059,10 @@ func _refresh_hud() -> void:
 		_rites_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
 			_rites_panel()
+	if _mail_btn:
+		var km := Game.mail_unread()
+		_mail_btn.text = "Mail (%d)" % km if km > 0 else "Mail"
+		_mail_btn.visible = Game.tut < 0
 	if _event_btn:
 		var ke := Game.event_ready()
 		_event_btn.text = "Weekly event (%d)" % ke if ke > 0 else "Weekly event"

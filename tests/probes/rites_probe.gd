@@ -154,14 +154,24 @@ func _process(_d: float) -> bool:
 	# the weekly event and the Return Gift
 	g._reset()
 	g.day = 1
-	_check(g.event_today() == "hunt", "week 1: The Great Hunt")
+	g.event_clock = 1797638400.0   # a Wednesday (UTC); the calendar is local, so check by window id
+	var ev0: String = g.event_today()
+	print("  event at the test time: ", ev0, " ", g.event_window())
+	g.event_points = 0.0
+	g.event_claimed = []
 	for k in 5:
-		g.note("hunt")
-	_check(int(g.event_points) == 50 and g.event_ready() == 1, "hunts score event points")
-	var sig: int = g.sigils
+		g.note("hunt" if ev0 != "builders" else "build")
+	_check(g.event_points > 0.0, "the running event scores points")
+	g.event_points = 60.0
 	_check(not g.claim_event(0).is_empty() and g.claim_event(0).is_empty(), "a milestone pays once")
-	g.day = 8
-	_check(g.event_today() == "build" and g.event_points == 0.0 and g.event_claimed.is_empty(), "a new week, a new event")
+	g.event_clock = float(g.event_window()["ends"]) + 10.0
+	_check(g.event_today() != ev0 and g.event_points == 0.0 and g.event_claimed.is_empty(), "the next event starts fresh")
+	var seen := {}
+	for d in 7:
+		g.event_clock = 1797638400.0 + d * 86400.0
+		seen[g.event_today()] = true
+	_check(seen.size() == 4, "four events over a week: %s" % str(seen.keys()))
+	g.event_clock = -1.0
 	g.playing = true
 	g.save_game()
 	var d: Dictionary = str_to_var(FileAccess.get_file_as_string(g.SAVE_PATH))
@@ -194,6 +204,25 @@ func _process(_d: float) -> bool:
 	print("  result: ", g.defence_result)
 	_check(not g.defence_result["won"] and int(g.defence_result["plunder"].get("grain", 0)) > 0 and \
 			int(g.resources["grain"]) >= g.protected_res(), "a weak city is plundered, the Storehouse keeps its share")
+	# notifications plan
+	g._reset()
+	g.clock = 200000.0
+	g.resources = {"grain": 99999, "timber": 99999, "stone": 99999, "ore": 99999, "faith": 0}
+	g.faith_total = 500000
+	g.buildings["sanctum"] = 12
+	g.start_build("sanctum")
+	g.start_build("farm")
+	g.train("Militia", 40)
+	g.raid = {"name": "Lord Hrafn", "arrive": g.clock + 3000.0}
+	var plan: Array = Notify.plan(g)
+	print("  notifications: ", plan.map(func(n): return "%s in %ds" % [n["title"], int(n["at"])]))
+	_check(plan.filter(func(n): return not n["alert"]).size() <= 3 and plan.any(func(n): return n["alert"]),
+			"at most 3 a day, plus the attack alert")
+	# story beats
+	g._reset()
+	g.tut = -1
+	var beat: String = g.story_beat()
+	_check(beat != "" and g.story_beat() == "" and g.mail.size() == 1, "the Age's opening beat, once, by mail too")
 	# the season
 	g._reset()
 	_check(Season.phase(3)["id"] == "awakening" and Season.phase(20)["id"] == "shrinewars" and \
@@ -221,7 +250,10 @@ func _process(_d: float) -> bool:
 	g.day = 55
 	g._tick_season(1.0)
 	_check(not g.season_result.is_empty() and int(g.season_result["rank"]) == 1, "first place after the Interregnum")
+	_check(g.mail.size() > 0 and int(g.mail[0]["loot"].get("ichor", 0)) == 1000, "the Age's reward comes by mail")
+	g.claim_mail(int(g.mail[0]["id"]))
 	_check(g.ichor == ich + 1000 and g.pantheon.size() == 1 and g.titles.size() == 1, "rewards, title and Pantheon")
+	_check(g.claim_mail(int(g.mail[0]["id"])).is_empty(), "mail pays once")
 	var age0: String = g.age
 	g.new_season()
 	_check(g.season == 2 and g.age != age0 and g.day == 1, "a new Age begins")
