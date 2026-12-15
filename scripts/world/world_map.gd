@@ -47,6 +47,7 @@ func _ready() -> void:
 	var t2 := Time.get_ticks_msec()
 	_build_sites()
 	_build_bridges()
+	_build_statues()
 	var t3 := Time.get_ticks_msec()
 	_build_nature()
 	var t4 := Time.get_ticks_msec()
@@ -275,6 +276,46 @@ func _go_home() -> void:
 func _exit_tree() -> void:
 	Game.defence_ui = false
 	MapProps._scenes.clear()
+
+
+## Statues of the gods that won an Age (GDD: the winners stand as giant statues on the next map), on the
+## Godwell's rim between the Gates.
+func _build_statues() -> void:
+	var won: Array = Game.pantheon.filter(func(e): return int(e["rank"]) == 1)
+	for i in won.size():
+		var body: String = won[i]["god"]
+		var d: Dictionary = UnitDefs.GODS.get(body, {})
+		var path: String = "res://art/flameborn/Flameborn_anim.glb" if body == "Flameborn" else str(d.get("sk", d.get("sm", "")))
+		if path == "" or not ResourceLoader.exists(path):
+			continue
+		var p := WorldGen.polar(30.0 + 60.0 * (i % 6), WorldGen.GODWELL_R + 4.0)
+		var root := Node3D.new()
+		root.position = Vector3(p.x, gen.height_at(p.x, p.y), p.y)
+		root.rotation.y = atan2(-p.x, -p.y)
+		add_child(root)
+		var stone := MapProps.tmat("T_StoneWall", 1.0, Color(0.82, 0.8, 0.76))
+		var plinth := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 2.2
+		cm.bottom_radius = 2.6
+		cm.height = 1.6
+		plinth.mesh = cm
+		plinth.position.y = 0.8
+		plinth.material_override = stone
+		root.add_child(plinth)
+		var m: Node3D = (load(path) as PackedScene).instantiate()
+		root.add_child(m)
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = stone
+		var bb := AABB()
+		var first := true
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			var ab: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			bb = ab if first else bb.merge(ab)
+			first = false
+		var k := 9.0 / maxf(0.1, bb.size.y)
+		m.scale = Vector3.ONE * k
+		m.position.y = 1.6 - (bb.position.y - root.global_position.y) * k
 
 
 func _build_bridges() -> void:
@@ -553,8 +594,22 @@ func _season_panel() -> void:
 			pl.append("Age %d: %s (%s), %s, rank %d" % [e["season"], UnitDefs.GODS[e["god"]]["name"],
 					UnitDefs.DOMAINS[e["domain"]]["name"], UnitDefs.STAGES[int(e["stage"])], e["rank"]])
 		_text("Pantheon:  " + "   ·   ".join(pl))
-	if not Game.titles.is_empty():
-		_text("Titles: " + ", ".join(Game.titles))
+	_text("Keeper level %d (from all the Faith you have ever earned). Titles: %s" % [Game.keeper_level(),
+			", ".join(Game.titles) if not Game.titles.is_empty() else "none yet"])
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 8)
+	_panel_box.add_child(brow)
+	UiKit.label(brow, "Banners:", 22, UiKit.GOLD).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for bn in Game.BANNERS:
+		var ok: bool = Game.keeper_level() >= int(bn[1])
+		var b := _button(brow, bn[2] if ok else "%s (Keeper %d)" % [bn[2], bn[1]], func():
+			Game.banner = bn[0]
+			_season_panel())
+		b.custom_minimum_size = Vector2(0, 50)
+		b.add_theme_font_size_override("font_size", 16)
+		b.disabled = not ok
+		if Game.banner == bn[0]:
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	var close := HBoxContainer.new()
 	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
@@ -767,6 +822,40 @@ func _rites_panel() -> void:
 	_panel.visible = true
 
 
+## A camp's army line: exact for weak camps or with a fresh scout report, else an estimate and a Scout button.
+func _army_line(s: Dictionary, comp: Dictionary, label: String) -> void:
+	var weak: bool = s["kind"] == "lair" and int(s.get("level", 1)) < 5
+	if weak or Game.scouted_now(s["id"]):
+		_text("%s: %s%s" % [label, _units_text(comp), "" if weak else "  (scouted)"])
+		return
+	var n := 0
+	for t in comp:
+		n += int(comp[t])
+	var lo := int(n * 0.7)
+	_text("%s: about %d-%d. Scout it to see exactly what is there." % [label, lo, int(ceil(n * 1.3))])
+	var row := HBoxContainer.new()
+	_panel_box.add_child(row)
+	var b := _button(row, "Scout (%d Grain)" % int(Game.SCOUT_COST["grain"]), func(): _scout(s))
+	b.custom_minimum_size = Vector2(300, 56)
+
+
+func _scout(s: Dictionary) -> void:
+	if Game.marches.size() >= Game.march_slots():
+		_show_toast("All %d march slots are busy." % Game.march_slots())
+		return
+	var path := _route_from_home(gen.approach(s))
+	if path.size() < 2:
+		_show_toast("No way there yet.")
+		return
+	if not Game.spend(Game.SCOUT_COST):
+		_show_toast("Not enough Grain.")
+		return
+	Game.send_march("scout", s["id"], {}, false, path, {"level": s.get("level", 1), "site_kind": s["kind"],
+			"name": site_label(s)})
+	_close_panel()
+	_show_toast("Scouts sent. A report lasts an hour.")
+
+
 func _champion_joins() -> void:
 	var c: Dictionary = UnitDefs.CHAMPIONS[Game.champion]
 	var box := _modal("A champion joins you", 960)
@@ -885,6 +974,16 @@ func _on_stage_up(st: int) -> void:
 	row.add_child(v)
 	var q := UiKit.label(v, "\u201c%s\u201d" % Lore.STAGE_LINES[Game.domain][st], 32, Color(1.0, 0.9, 0.7))
 	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# the god remembers the Aspects you chose (GDD: its lines react to your Aspect choices)
+	var chosen := PackedStringArray()
+	for k in Game.aspects:
+		var opts: Array = Divine.ASPECTS[Game.domain].get(int(k), [])
+		if int(Game.aspects[k]) < opts.size():
+			chosen.append(opts[int(Game.aspects[k])]["name"])
+	if not chosen.is_empty():
+		var mem := UiKit.label(v, "\u201cYou made me %s. I have not forgotten.\u201d" % " and ".join(chosen), 26,
+				Color(1.0, 0.85, 0.6))
+		mem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var who := UiKit.label(v, "- " + dm["god"], 24, dm["col"])
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var t := UiKit.label(v, "New troops unlock, and your god chooses an Aspect (Powers & Aspects).", 24)
@@ -1034,7 +1133,8 @@ func _open_site(s: Dictionary) -> void:
 					_text("Beaten. %s is rebuilding: back in %s." % [s["name"], WorldOverlay._clock(st["respawn"])])
 				else:
 					_text("A rival lord, run by the game. Beat the army at the gate to plunder the city.")
-					_text("Army: %s\nPlunder: %s" % [_units_text(Game.lord_army(lv)), _loot_text(Game.lord_loot(lv))])
+					_army_line(s, Game.lord_army(lv), "Army")
+					_text("Plunder: %s" % _loot_text(Game.lord_loot(lv)))
 					_send_rows("attack", s)
 		"heart", "gate":
 			var heart: bool = s["kind"] == "heart"
@@ -1049,7 +1149,7 @@ func _open_site(s: Dictionary) -> void:
 			elif heart and Game.gates_held() < 2:
 				_text("Hold 2 Gates first: only then can the Heart be held.")
 			else:
-				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "pass")))
+				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
 				_send_rows("attack", s)
 		"ruin":
 			_title(site_label(s))
@@ -1058,7 +1158,8 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_text("Old shrines of the broken gods, guarded by the Hollow. A march led by your champion can search " +
 						"them for Sigils and Relics.")
-				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"])), _loot_text(Game.ruin_loot(s["level"]))])
+				_army_line(s, Game.garrison(s["level"]), "Hollow")
+				_text("Loot: %s" % _loot_text(Game.ruin_loot(s["level"])))
 				if Game.champion == "" or not Game.champion_home:
 					_text("Your champion is away. Ruins need a champion to lead the search.")
 				else:
@@ -1070,7 +1171,7 @@ func _open_site(s: Dictionary) -> void:
 				_text("Your alliance holds this Pass. Your marches can go through into the %s." % into)
 			else:
 				_text("A Hollow Guardian holds the way into the %s. Capture the Pass to open it for your marches." % into)
-				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "pass")))
+				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
 				var why := Season.site_block("pass", int(s["tier"]), Game.day)
 				if why != "":
 					_text(why)
@@ -1079,10 +1180,10 @@ func _open_site(s: Dictionary) -> void:
 		"shrine":
 			_title("Shrine")
 			if Game.held(s["id"]):
-				_text("Your alliance holds this shrine: +%d Faith every %ds." % [Game.SHRINE_FAITH, int(Game.FAITH_TICK)])
+				_text("You hold this shrine: +%d Faith an hour." % Game.SHRINE_FAITH)
 			else:
 				_text("The Hollow guard it. Take it and it pays you Faith for the rest of the Age.")
-				_text("Guardians: %s" % _units_text(Game.garrison(s["level"], "shrine")))
+				_army_line(s, Game.garrison(s["level"], "shrine"), "Guardians")
 				var why2 := Season.site_block("shrine", 0, Game.day)
 				if why2 != "":
 					_text(why2)
@@ -1093,7 +1194,8 @@ func _open_site(s: Dictionary) -> void:
 			if not st["alive"]:
 				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
-				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"])), _loot_text(Game.loot(s["level"]))])
+				_army_line(s, Game.garrison(s["level"]), "Hollow")
+				_text("Loot: %s" % _loot_text(Game.loot(s["level"])))
 				_send_rows("attack", s)
 		"behemoth":
 			_title(site_label(s))
@@ -1158,7 +1260,8 @@ func _city_panel() -> void:
 	UiKit.label(er, "Sanctum %d   \u00b7   builders %d/%d busy%s" % [Game.level("sanctum"), busy, Game.builders(),
 			"   \u00b7   output ready" if _city_output_ready() else ""], 24, Color(0.85, 0.82, 0.76))
 	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_text("Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
+	_text(("Upkeep: %d Grain an hour.%s  " % [Game.upkeep(), "  OUT OF GRAIN: training and healing have stopped." \
+			if Game.starving() else ""]) + "Army at home: " + (_units_text(Game.army) if Game.army_size() > 0 else "none") + \
 			("\n%s is home." % Game.god_name() if Game.hero_home else "\n%s is away." % Game.god_name()))
 	var trow := HBoxContainer.new()
 	trow.add_theme_constant_override("separation", 14)
@@ -1169,7 +1272,7 @@ func _city_panel() -> void:
 	tl.add_theme_color_override("font_color", Color(0.75, 0.95, 0.75))
 	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(tl)
-	var sb := _button(trow, "Speed up", func(): UiKit.speedup_modal(_hud, "training", "Training"))
+	var sb := _button(trow, "Speed up", func(): SpeedupModal.open(_hud, "training", "Training"))
 	sb.custom_minimum_size = Vector2(180, 54)
 	sb.add_theme_font_size_override("font_size", 20)
 	_update_training_line()
@@ -1588,8 +1691,8 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 
 
 func _send(kind: String, s: Dictionary) -> void:
-	if Game.marches.size() >= Game.MAX_MARCHES:
-		_show_toast("All %d march slots are busy." % Game.MAX_MARCHES)
+	if Game.marches.size() >= Game.march_slots():
+		_show_toast("All %d march slots are busy (more at higher stages)." % Game.march_slots())
 		return
 	var units := {}
 	for t in Game.TROOPS:
@@ -1877,7 +1980,7 @@ func _refresh_hud() -> void:
 		hero = "%s: recovering %s" % [gname, WorldOverlay._clock(Game.hero_recover)] if Game.hero_recover > 0.0 \
 				else "%s: marching" % gname
 	_army_label.text = "Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.day, Game.season_phase()["name"], Game.stage_name(), Game.army_size(), hero,
-			Game.marches.size(), Game.MAX_MARCHES]
+			Game.marches.size(), Game.march_slots()]
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 	_update_effects_line()
@@ -1930,7 +2033,7 @@ func _update_march_list() -> void:
 	for i in Game.marches.size():
 		var m: Dictionary = Game.marches[i]
 		var s := gen.site(m["target"])
-		var icon := "Attack" if m["kind"] == "attack" else "Gather"
+		var icon: String = {"attack": "Attack", "gather": "Gather", "scout": "Scout"}.get(m["kind"], "March")
 		var left := 0.0
 		match m["phase"]:
 			"out":

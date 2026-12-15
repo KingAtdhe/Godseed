@@ -16,7 +16,7 @@ func _physics_process(_d: float) -> bool:
 	if f == 1:
 		game = root.get_node("Game")
 		game._reset()
-		game.faith_total = 50000
+		game.faith_total = 500000
 		for id in Buildings.DEFS:
 			game.buildings[id] = 25
 		change_scene_to_file("res://scenes/city/City.tscn")

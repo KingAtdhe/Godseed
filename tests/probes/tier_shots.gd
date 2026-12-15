@@ -12,7 +12,7 @@ var t0 := 0
 
 func _open(lv: int) -> void:
 	game._reset()
-	game.faith_total = 50000
+	game.faith_total = 500000
 	for id in ["sanctum", "barracks", "archeryrange", "stables", "warcamp", "hospital", "farm", "temple"]:
 		game.buildings[id] = lv
 	change_scene_to_file("res://scenes/city/City.tscn")

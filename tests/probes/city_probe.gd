@@ -42,8 +42,8 @@ func _physics_process(_d: float) -> bool:
 			var before: int = game.resources["grain"]
 			print("collect all: ", game.collect_all(), " grain ", before, " -> ", game.resources["grain"])
 			# stage gate: Faith alone does not open Sapling
-			game.faith_total = 300
-			print("faith 300, sanctum ", game.level("sanctum"), ": stage ", game.stage())
+			game.faith_total = 3000
+			print("faith 3000, sanctum ", game.level("sanctum"), ": stage ", game.stage())
 			game.buildings["sanctum"] = 5
 			print("sanctum 5: stage ", game.stage(), " (Sapling), sanctum cap ", game.sanctum_cap())
 			# grown city

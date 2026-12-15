@@ -205,6 +205,19 @@ func _spawn_armies() -> void:
 	_spawn("Spearmen", 1, Vector3(1.5, 0, -18.0))
 
 
+## A god that won an Age wears the Ascended look: a golden glow over its own colours.
+func _ascended_look(u: Node) -> void:
+	var gold := StandardMaterial3D.new()
+	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gold.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	gold.albedo_color = Color(1.0, 0.75, 0.25, 0.28)
+	for mi in u.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_overlay = gold
+	if u is Unit:
+		(u as Unit).rest_overlay = gold
+
+
 func _spawn(id: String, team: int, pos: Vector3) -> Unit:
 	var u := UnitDefs.make(id)
 	if u == null:
@@ -261,6 +274,8 @@ func _spawn_camp_battle() -> void:
 		_spawned[t] = mini(n, MAX_PER_TYPE)
 	if camp["hero"]:
 		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
+		if hero and Game.ascended.has(Game.god_body):
+			_ascended_look(hero)
 	if camp.get("champion", "") != "":
 		champ = _spawn(camp["champion"], 0, Vector3(2.4, 0, 7.0))
 		if champ:  # level, stars, gear and Kinship (Champions)

@@ -32,7 +32,7 @@ func _physics_process(_d: float) -> bool:
 		game = root.get_node("Game")
 		game._reset()
 		game.playing = false
-		game.faith_total = 2500
+		game.faith_total = 25000
 		game.buildings["sanctum"] = 10
 		game.buildings["forge"] = 4
 		for t in {"Militia": 20, "Spearmen": 12, "Slinger": 10, "Bowmen": 8, "Outrider": 4}.keys():

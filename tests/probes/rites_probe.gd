@@ -50,7 +50,7 @@ func _process(_d: float) -> bool:
 	g.resources = {"grain": 99999, "timber": 99999, "stone": 99999, "ore": 99999, "faith": 0}
 	g.add({"ichor": 500, "m5": 2, "h1": 1})
 	_check(g.ichor == 500 and int(g.speedups["m5"]) == 2, "Ichor and speed-ups added from loot")
-	g.faith_total = 50000
+	g.faith_total = 500000
 	g.buildings["sanctum"] = 12
 	_check(g.start_build("sanctum") == "", "sanctum upgrade started")
 	var t0: float = g.timer_left("build:sanctum")
@@ -111,6 +111,46 @@ func _process(_d: float) -> bool:
 	g.add({"sigils": 50})
 	g.recruit("Odrin")
 	_check(g.codex.has("god_tide"), "a Tide champion unlocks Merrowen's page")
+	# upkeep, march slots, scouting, healing, Keeper level
+	g._reset()
+	_check(g.march_slots() == 2, "2 march slots at Seed")
+	g.faith_total = 500000
+	g.buildings["sanctum"] = 20
+	_check(g.march_slots() == 5, "5 at Ascendant")
+	g._reset()
+	var up: int = g.upkeep()
+	var gr0: int = g.resources["grain"]
+	g._tick_upkeep(3600.0)
+	_check(up > 0 and g.resources["grain"] == gr0 - up, "troops eat %d Grain an hour" % up)
+	g.resources["grain"] = 0
+	g.resources["timber"] = 500
+	g.training = [{"type": "Militia", "left": 1.0}]
+	g._tick_training(5.0)
+	_check(g.training.size() == 1 and g.starving(), "out of Grain: training stops")
+	g.resources["grain"] = 5000
+	var m: Dictionary = g.send_march("scout", "lord0", {}, false, PackedVector2Array([Vector2.ZERO, Vector2(10, 0)]), {})
+	_check(not m.is_empty(), "a scout march needs no troops")
+	for k in 60:
+		g._tick_marches(1.0)
+	_check(g.scouted_now("lord0"), "the scout report arrives")
+	g.army["Militia"] = 10
+	g.wounded = {"Militia": 2}
+	g._heal_t = 0.0
+	var c0: Dictionary = g.resources.duplicate()
+	var half: float = float(g.COST["Militia"]["time"]) * 0.5
+	g._tick_healing(maxf(1.0, half) + 0.01)
+	_check(int(g.army["Militia"]) == 11 and int(c0["grain"]) - int(g.resources["grain"]) == int(ceil(int(g.COST["Militia"]["grain"]) * 0.25)),
+			"healing: half the training time, 25% of the cost")
+	# hunts wound every loss
+	var hm: Dictionary = g.send_march("attack", "outer_lair0", {"Militia": 4}, false, PackedVector2Array([Vector2.ZERO, Vector2(5, 0)]),
+			{"level": 1, "site_kind": "lair"})
+	g.pending_battle = {"march_id": hm["id"], "site_kind": "lair", "level": 1, "enemy": {"Husk": 3}, "champion": ""}
+	g.wounded = {}
+	g.finish_battle(true, {"Militia": 1}, false)
+	_check(int(g.wounded.get("Militia", 0)) == 3, "a Hollow hunt: every loss is wounded")
+	var kl: int = g.keeper_level()
+	g.add({"faith": 20000})
+	_check(g.keeper_level() > kl, "Faith raises the Keeper level: %d" % g.keeper_level())
 	# the weekly event and the Return Gift
 	g._reset()
 	g.day = 1

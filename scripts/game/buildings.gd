@@ -2,10 +2,10 @@ class_name Buildings
 extends RefCounted
 ## City buildings and Academy research (GDD Content "Buildings", Design "City and economy", Balance "Building
 ## timers"). Levels 1-25; the Sanctum caps every other building and is capped by the god's stage (5 levels a stage);
-## each new stage also needs the Sanctum at the current stage's top level. Times are the GDD's x TIME_SCALE (the
-## prototype runs compressed, like the Faith thresholds); costs and outputs are prototype numbers.
+## each new stage also needs the Sanctum at the current stage's top level. Times are the GDD's (TIME_SCALE 1: real
+## time since 15 Dec 2026, checked against the GDD pacing with tests/probes/pacing_sim.gd).
 
-const TIME_SCALE := 0.1
+const TIME_SCALE := 1.0
 const MAX_LEVEL := 25
 const C := "res://art/city/"
 ## Grand models (art direction "three looks by level"): from level GRAND_AT these buildings use their grand
@@ -38,8 +38,8 @@ const DEFS := {
 	"storehouse": {"name": "Storehouse", "group": "Economy", "stage": 0, "model": "storehouse/SM_CityStorehouse.glb",
 			"time": 0.55, "cost": {"timber": 180, "stone": 120}, "text": "Protects resources from plunder: 1000 of each, plus 1500 a level."},
 	"temple": {"name": "Temple", "group": "Economy", "stage": 0, "model": "temple/SM_CityTemple.glb", "time": 0.7,
-			"cost": {"timber": 200, "stone": 160}, "out": "faith", "rate": 3.0, "cap_min": 72.0,
-			"text": "Produces Faith; stores up to 12 hours (72 min here)."},
+			"cost": {"timber": 200, "stone": 160}, "out": "faith", "rate": 1.0, "cap_min": 720.0,
+			"text": "Produces Faith; stores up to 12 hours."},
 	"quarry": {"name": "Quarry", "group": "Economy", "stage": 1, "model": "quarry/SM_CityQuarry.glb", "time": 0.55,
 			"cost": {"grain": 160, "timber": 160}, "out": "stone", "rate": 25.0, "cap_min": 120.0, "text": "Produces Stone."},
 	"market": {"name": "Market", "group": "Economy", "stage": 1, "model": "market/SM_CityMarket.glb", "time": 0.55,

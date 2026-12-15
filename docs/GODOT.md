@@ -349,6 +349,34 @@ Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_def
 - Checked with `tests/probes/rites_probe.gd` and `tests/probes/ruin_probe.gd` (talent and Codex screens; the
   ruin unlocks the first tablet).
 
+## Rules closer to the GDD, and real time (15 Dec 2026)
+- **Upkeep** (`Game.upkeep`, `_tick_upkeep`): every troop (at home, marching, wounded) eats 2 Grain an hour per
+  tier. Out of Grain, training and healing stop; troops never desert. The city panel shows the upkeep.
+- **March slots** (`Game.march_slots`): 2 at Seed, 3 at Sapling and Awakened, 4 at Exalted, 5 at Ascendant.
+- **Scouting**: Hollow camps from level 5, Passes, shrines, the Godwell and rival lords show only an estimate
+  ("about 14-26") until scouted; "Scout" (50 Grain) sends a fast march (faster with the Watchtower) and the report
+  lasts an hour (`Game.scouted`).
+- **Losses** (GDD "Losses and healing"): every loss in a Hollow hunt (lairs, ruins, Behemoths) is wounded; field
+  battles wound 60% while the Hospital has room; defending your city wounds all while it has room.
+- **Healing**: 25% of the troop's training cost and half its training time, one at a time.
+- **Keeper level** (`Game.keeper_xp` from all Faith ever earned, carries over): unlocks banner colours (Keeper 5,
+  10, 15, 20, 30; Season panel) used by the city's banners. **Ascended**: a god that won an Age wears a gold glow in
+  battle (`battlefield._ascended_look`, kept through hit flashes by `Unit.rest_overlay`) and stands as a stone
+  statue on the Godwell's rim in later Ages (`world_map._build_statues`).
+- **Stage scenes** now also remember the Aspects you chose.
+- **Real time** (the biggest change): the prototype ran 10x compressed. Now `Buildings.TIME_SCALE` is 1 and
+  `UnitDefs.STAGE_FAITH` is the GDD's 2,000 / 20,000 / 120,000 / 450,000; the Temple makes 1 Faith a minute at
+  level 1 and stores 12 hours; a shrine pays 40 Faith an hour. Marches, lair respawns and battles keep their short
+  times. The first-day caps keep the first hour quick.
+- **Pacing check** (`tests/probes/pacing_sim.gd`): a computer player plays the 56 days, 5 sessions a day (collects,
+  claims, builds the Sanctum first and uses speed-ups on it, researches, trains, gathers and hunts what it can beat).
+  Battles are an army-strength estimate. Result: Sapling day 2 (GDD 2), Awakened 6 (7), Exalted 18 (21), Ascendant
+  37 (35), Sanctum 25 by day 45 (56). Resources pile up for an active player (Grain over a million late), so upkeep
+  bites only a player who neglects farms; a later economy pass can tighten that.
+- `UiKit` no longer depends on the Game autoload (`SpeedupModal` holds the speed-up card): that dependency broke
+  script loading in `-s` probes.
+- Checked with `tests/probes/rites_probe.gd` (upkeep, slots, scouting, healing, hunt wounds, Keeper level).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

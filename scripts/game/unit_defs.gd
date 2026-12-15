@@ -22,9 +22,8 @@ const TIER_STAT := [1.0, 1.6, 2.6, 4.2, 6.5]
 const TIER_COST := [1.0, 1.8, 3.2, 5.5, 9.0]
 const TIER_TIME := [1.0, 1.5, 2.2, 3.3, 5.0]
 const STAGES := ["Seed", "Sapling", "Awakened", "Exalted", "Ascendant"]
-## Faith earned (lifetime) to reach each stage. The GDD's 2,000 / 20,000 / 120,000 / 450,000 scaled 1/10 for the
-## prototype, whose time runs compressed.
-const STAGE_FAITH := [0, 200, 2000, 12000, 45000]
+## Faith earned (lifetime) to reach each stage: the GDD's (real time since 15 Dec 2026).
+const STAGE_FAITH := [0, 2000, 20000, 120000, 450000]
 const BEATS := {"infantry": "cavalry", "cavalry": "archers", "archers": "infantry"}
 
 const HP_SCALE := 7.5

@@ -604,7 +604,7 @@ func _streets() -> void:
 ## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum,
 ## villagers walking the streets (when their model is there).
 func _life(root: Node3D) -> void:
-	var main: Color = Look.DOMAIN_MAIN.get(Game.domain, Look.DOMAIN_MAIN["ember"])
+	var main: Color = Game.banner_colour()
 	for k in 6:
 		var a := TAU * k / 6.0  # none due south, where the Seed stands
 		Life.banner(root, Vector3(cos(a), 0, sin(a)) * 17.2 + Vector3(0, 0.6, 0), main, 5.0)  # all blow the same way
@@ -675,7 +675,7 @@ func _path(st: SurfaceTool, a: Vector2, b: Vector2, bend: float, w: float) -> vo
 func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
 	if lv < 10:
 		return
-	var main: Color = Look.DOMAIN_MAIN.get(Game.domain, Look.DOMAIN_MAIN["ember"])
+	var main: Color = Game.banner_colour()
 	var r := foot * 0.6
 	# a raised dressed-stone plinth with a darker edge course: reads as a step up from the yard
 	var edge := MeshInstance3D.new()
@@ -1143,7 +1143,7 @@ func _open(id: String) -> void:
 	timer.name = "Timer"
 	timer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not _job(id).is_empty():
-		UiKit.button(trow, "Speed up", func(): UiKit.speedup_modal(_ui, "build:" + id, d["name"]), 200, 56)
+		UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 200, 56)
 	var why := Game.build_block(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
@@ -1189,7 +1189,7 @@ func _wounded_text() -> String:
 func _research_rows() -> void:
 	_line("Research (one at a time; levels 1-5, capped by stage and Academy level):", 24, UiKit.GOLD)
 	if not Game.research_job.is_empty():
-		UiKit.button(_panel_box, "Speed up research", func(): UiKit.speedup_modal(_ui, "research", "Research"), 340, 56)
+		UiKit.button(_panel_box, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 340, 56)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)

@@ -22,8 +22,8 @@ var COST := {}
 var CARRY := {"Flameborn": 0}
 const LAIR_RESPAWN := 150.0     # s
 const NODE_RESPAWN := 120.0
-const SHRINE_FAITH := 6         # Faith every FAITH_TICK seconds for each shrine you hold
-const FAITH_TICK := 10.0
+const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: shrines pay Faith every day)
+const FAITH_TICK := 3600.0
 
 
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
@@ -98,7 +98,7 @@ static func ruin_loot(level: int) -> Dictionary:
 
 const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
 const HERO_RECOVERY := 60.0
-const MAX_MARCHES := 3
+const MAX_MARCHES := 5           # the most march slots (Ascendant); march_slots() is what you have now
 
 var resources := {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
 var army := {}
@@ -187,6 +187,11 @@ var raid := {}                    # {lord, name, level, army, arrive} while an a
 var _raid_next := 0.0
 var defence_ui := false           # the world map is open and fights the battle itself
 var defence_result := {}
+var scouted := {}                 # site id -> clock until which its scout report is fresh
+var _upkeep_t := 0.0
+var keeper_xp := 0                # Keeper level (titles and cosmetics only; carries over between Ages)
+var banner := ""                  # chosen banner colour ("" = your domain's)
+var ascended: Array = []          # god bodies that won an Age (they wear the Ascended look)
 var second := ""                  # the second champion of a march (GDD: a lead and a second champion)
 var second_home := true
 var codex: Array = []             # unlocked Lore pages (carries over between Ages)
@@ -212,7 +217,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
 		"event_week", "event_points", "event_claimed",
 		"raid", "_raid_next", "defence_result", "codex",
-		"second", "second_home"]
+		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended"]
 
 
 func _init() -> void:
@@ -293,6 +298,11 @@ func _reset() -> void:
 	codex.append("god_" + domain)
 	second = ""
 	second_home = true
+	scouted = {}
+	_upkeep_t = 0.0
+	keeper_xp = 0
+	banner = ""
+	ascended = []
 
 
 func _ready() -> void:
@@ -323,6 +333,7 @@ func _process(delta: float) -> void:
 	_tick_faith(delta)
 	_tick_season(delta)
 	_tick_raids(delta)
+	_tick_upkeep(delta)
 	if not hero_home and hero_recover > 0.0:
 		hero_recover -= delta
 		if hero_recover <= 0.0:
@@ -361,6 +372,7 @@ func add(loot: Dictionary) -> void:
 	for k in SPEEDUPS:
 		speedups[k] = int(speedups.get(k, 0)) + int(loot.get(k, 0))
 	faith_total += maxi(0, int(loot.get("faith", 0)))
+	keeper_xp += maxi(0, int(loot.get("faith", 0)))
 	changed.emit()
 	if stage() > before:
 		stage_up.emit(stage())
@@ -488,6 +500,64 @@ func claim_rites_bonus() -> Dictionary:
 	var got := Rites.bonus(stage(), level("sanctum"))
 	add(got)
 	return got
+
+
+# ------------------------------------------------------------------------------------------------- upkeep, slots, scouting
+
+const UPKEEP_PER_TIER := 2        # Grain an hour per troop and tier (GDD: troops eat Grain every hour)
+const SCOUT_FRESH := 3600.0
+const SCOUT_COST := {"grain": 50}
+
+
+## March slots: 2 at Seed, 3 at Sapling and Awakened, 4 at Exalted, 5 at Ascendant (GDD Marches).
+func march_slots() -> int:
+	return [2, 3, 3, 4, 5][stage()]
+
+
+## Grain an hour the army eats (troops at home, on marches and wounded).
+func upkeep() -> int:
+	var n := 0
+	for t in TROOPS:
+		n += int(army[t]) * int(UnitDefs.TROOPS[t]["tier"])
+	for m in marches:
+		for t in m["units"]:
+			n += int(m["units"][t]) * int(UnitDefs.TROOPS[t]["tier"])
+	for t in wounded:
+		n += int(wounded[t]) * int(UnitDefs.TROOPS[t]["tier"])
+	return n * UPKEEP_PER_TIER
+
+
+## Out of Grain: training and healing stop; troops never desert.
+func starving() -> bool:
+	return int(resources["grain"]) <= 0 and upkeep() > 0
+
+
+func _tick_upkeep(delta: float) -> void:
+	_upkeep_t += upkeep() * delta / 3600.0
+	if _upkeep_t >= 1.0:
+		var eat := int(_upkeep_t)
+		_upkeep_t -= eat
+		resources["grain"] = maxi(0, int(resources["grain"]) - eat)
+
+
+## Is a fresh scout report in hand for this site? (Without one, strong camps show only an estimate.)
+func scouted_now(id: String) -> bool:
+	return float(scouted.get(id, -1.0)) > clock
+
+
+## Keeper level from all the Faith you have ever earned (titles and banners only).
+func keeper_level() -> int:
+	return clampi(1 + int(sqrt(keeper_xp / 150.0)), 1, 50)
+
+
+const BANNERS := [["", 1, "Your domain's colour"], ["crimson", 5, "Crimson"], ["azure", 10, "Azure"],
+		["emerald", 15, "Emerald"], ["violet", 20, "Violet"], ["gold", 30, "Ascended gold"]]
+const BANNER_COL := {"crimson": Color(0.75, 0.1, 0.12), "azure": Color(0.15, 0.4, 0.85), "emerald": Color(0.1, 0.6, 0.3),
+		"violet": Color(0.5, 0.2, 0.75), "gold": Color(0.95, 0.75, 0.2)}
+
+
+func banner_colour() -> Color:
+	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
 
 
 # ------------------------------------------------------------------------------------------------- city defence
@@ -692,6 +762,8 @@ func _end_season() -> void:
 			rank = i + 1
 	var rw: Dictionary = Season.REWARDS[rank - 1]
 	season_result = {"ranks": ranks, "rank": rank, "reward": rw}
+	if rank == 1 and not ascended.has(god_body):
+		ascended.append(god_body)   # the Ascended look for this god, and a statue on the next Age's map
 	ichor += int(rw["ichor"])
 	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]
 	titles.append(title)
@@ -705,7 +777,8 @@ func _end_season() -> void:
 ## troops, research and the Godseed start again. The player chooses a god again.
 func new_season() -> void:
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
-			"champion": champion, "season": season + 1, "codex": codex}
+			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
+			"ascended": ascended}
 	_reset()
 	for k in keep:
 		set(k, keep[k])
@@ -961,7 +1034,7 @@ func train(type: String, n: int = 1) -> int:
 
 
 func _tick_training(delta: float) -> void:
-	if training.is_empty():
+	if training.is_empty() or (starving() and delta > 0.0):
 		return
 	training[0]["left"] -= delta * bonus("train_speed") * class_speed(training[0]["type"])
 	while not training.is_empty() and training[0]["left"] <= 0.0:
@@ -1034,14 +1107,14 @@ func _tick_sites(delta: float) -> void:
 ## kind: "gather" (target field) or "attack" (target camp).
 func send_march(kind: String, target: String, units: Dictionary, with_hero: bool, path: PackedVector2Array,
 		info: Dictionary = {}) -> Dictionary:
-	if marches.size() >= MAX_MARCHES or path.size() < 2:
+	if marches.size() >= march_slots() or path.size() < 2:
 		return {}
 	var total := 0
 	for t in units:
 		total += int(units[t])
 		if army.get(t, 0) < int(units[t]):
 			return {}
-	if total == 0 and not with_hero:
+	if total == 0 and not with_hero and kind != "scout":
 		return {}
 	if with_hero and not hero_home:
 		return {}
@@ -1129,6 +1202,11 @@ func _arrive(m: Dictionary) -> void:
 	var s := site_state(m["target"])
 	if not s["alive"]:
 		m["phase"] = "back"  # somebody else got there first / it respawns later
+		march_arrived.emit(m)
+		return
+	if m["kind"] == "scout":
+		scouted[m["target"]] = clock + SCOUT_FRESH
+		m["phase"] = "back"
 		march_arrived.emit(m)
 		return
 	if m["kind"] == "gather":
@@ -1227,10 +1305,12 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
 		last_battle = {"lost": lost, "at": clock}
-		# most losses are wounded while the Hospital has room; they heal back into the army
+		# GDD "Losses and healing": in Hollow hunts every loss is wounded; in field battles (Passes, shrines, the
+		# Godwell, rival lords) 60% are, while the Hospital has room
+		var hunt: bool = pending_battle.get("site_kind", "lair") in ["lair", "ruin", "behemoth"]
 		var room := hospital_room()
 		for t in lost:
-			var w := mini(room, int(round(lost[t] * 0.7)))
+			var w: int = int(lost[t]) if hunt else mini(room, int(round(lost[t] * 0.6)))
 			if w > 0:
 				wounded[t] = int(wounded.get(t, 0)) + w
 				room -= w
@@ -1488,6 +1568,8 @@ func bonus(key: String) -> float:
 
 
 func march_speed(m: Dictionary) -> float:
+	if m["kind"] == "scout":
+		return 2.5 * (1.0 + 0.05 * level("watchtower")) * bonus("march")
 	var k := bonus("march")
 	if m.get("hero", false) and has_aspect("leviathan"):
 		k *= 1.2
@@ -1781,20 +1863,27 @@ func collect_all() -> Dictionary:
 	return total
 
 
-## Heals one wounded troop at a time (faster with a bigger Hospital); each costs 30% of its Grain price, free with
-## the Grove of Beasts, which also heals twice as fast.
+## Heals one wounded troop at a time (GDD: 25% of its training cost, half its training time); a bigger Hospital
+## heals faster, the Grove of Beasts heals free and twice as fast. Healing stops while Grain is out.
 func _tick_healing(delta: float) -> void:
-	if wounded.is_empty():
+	if wounded.is_empty() or starving():
 		return
 	var grove := level("groveofbeasts") > 0
 	_heal_t += delta * (1.0 + 0.1 * level("hospital")) * (2.0 if grove else 1.0)
-	while _heal_t >= 3.0 and not wounded.is_empty():
+	while not wounded.is_empty():
 		var t: String = wounded.keys()[0]
-		var c := {"grain": 0 if grove else int(int(COST[t].get("grain", 0)) * 0.3)}
+		var need := maxf(1.0, float(COST[t]["time"]) * 0.5)
+		if _heal_t < need:
+			return
+		var c := {}
+		if not grove:
+			for r in RES:
+				if int(COST[t].get(r, 0)) > 0:
+					c[r] = int(ceil(int(COST[t][r]) * 0.25))
 		if not can_afford(c):
 			_heal_t = 0.0
 			return
-		_heal_t -= 3.0
+		_heal_t -= need
 		spend(c)
 		army[t] += 1
 		note("heal")

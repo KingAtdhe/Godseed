@@ -108,6 +108,7 @@ var damage_mult := 1.0
 var guard_mult := 1.0
 var _buff_t := 0.0
 var _skill_t := 5.0
+var rest_overlay: Material = null  # an overlay a unit keeps between hit flashes (the Ascended look)
 var skill_every := 10.0          # seconds between champion skills (a 5-star champion: 5)
 var weak_t := 0.0            # > 0: this unit's blows are 10% weaker (a Dreamweaver is near)
 var _aura_t := 0.0
@@ -385,7 +386,7 @@ func _flash() -> void:
 	_flash_tw.tween_callback(func():
 		for mi in meshes:
 			if is_instance_valid(mi):
-				(mi as MeshInstance3D).material_overlay = null)
+				(mi as MeshInstance3D).material_overlay = rest_overlay)
 
 
 func die() -> void:
