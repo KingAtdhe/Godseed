@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 28959,
+ "dims_m": [
+  1.0,
+  0.131,
+  0.769
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.001,
+   0.128,
+   0.77
+  ],
+  "material": "MAT_Part_Worldroot",
+  "textures": [
+   "T_Part_Worldroot_BC",
+   "T_Part_Worldroot_N",
+   "T_Part_Worldroot_ORM",
+   "T_Part_Worldroot_ORM"
+  ],
+  "glb_mb": 3.75
+ }
+}

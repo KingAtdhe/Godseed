@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 30485,
+ "dims_m": [
+  1.0,
+  0.733,
+  0.923
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.003,
+   0.732,
+   0.92
+  ],
+  "material": "MAT_Part_Undertow",
+  "textures": [
+   "T_Part_Undertow_BC",
+   "T_Part_Undertow_N",
+   "T_Part_Undertow_ORM",
+   "T_Part_Undertow_ORM"
+  ],
+  "glb_mb": 3.83
+ }
+}

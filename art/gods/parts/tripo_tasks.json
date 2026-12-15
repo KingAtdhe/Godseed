@@ -1,0 +1,83 @@
+{
+ "_note": "Aspect parts (Exalted = head piece, Ascendant = back piece). Tripo Studio text_to_model hd v3.1, texture + pbr, keys godseed-part-<id>-v1. Exports decoded with gltf-transform (meshopt), baked with tools/blender/bake_asset.py: 3000 tris, 1024 px BC/N/ORM(/E), rot_z -90, longest side 1 m.",
+ "pyrelord": {
+  "task": "01a27bba-f66c-7d70-b3f5-4def81b38fc3",
+  "model": "01a27bbc-a95e-7b79-be20-b7d36269b347"
+ },
+ "ashcaller": {
+  "task": "01a27bbb-2e34-7d5f-baf9-8600f46ab62b",
+  "model": "01a27bbc-7a2c-71ea-957d-74978c69e195"
+ },
+ "suneater": {
+  "task": "01a27bbb-31e6-7e14-96f2-fbce9505521d",
+  "model": "01a27bbc-edc3-7200-bc24-92eb99cf6475"
+ },
+ "worldsmith": {
+  "task": "01a27bbb-35fe-78ca-a06c-98bac3c8766f",
+  "model": "01a27bbc-e75e-7804-a10a-3be504b56f58"
+ },
+ "undertow": {
+  "task": "01a27bbb-3a12-7272-ae6b-e39d0c87f3ba",
+  "model": "01a27bbd-8f67-7dc2-98fa-fcf72d81ac5e"
+ },
+ "maelstrom": {
+  "task": "01a27bbb-58a1-77ca-8be9-96eec7f77ddf",
+  "model": "01a27bbc-b67b-7da2-8801-8b5b454b3936"
+ },
+ "deepcrown": {
+  "task": "01a27bbb-8792-7255-a8dc-d1be6449005a",
+  "model": "01a27bbd-4e5b-7c8d-a96f-80c697b72e72"
+ },
+ "skyrender": {
+  "task": "01a27bbb-8b95-75ec-9945-5b35c8503360",
+  "model": "01a27bbc-eca6-7ee7-91ab-dbdae8200768"
+ },
+ "bloomward": {
+  "task": "01a27bc8-6749-7197-9a8e-b434aa7993bb",
+  "model": "01a27bca-585e-71e3-8e8a-440ff89d794a"
+ },
+ "wildbloom": {
+  "task": "01a27bc8-6bff-7649-b2e3-9cdd5533d5a0",
+  "model": "01a27bc9-d5a6-76ef-9964-cee525cdf7ed"
+ },
+ "worldroot": {
+  "task": "01a27bc8-6fc1-784b-85ac-34c65cbb8eba",
+  "model": "01a27bcb-36da-7461-b1fb-a1771eb1a0b1"
+ },
+ "greencrown": {
+  "task": "01a27bc8-73f3-75bd-8415-403629519edf",
+  "model": "01a27bc9-c02c-79ac-a187-e51b05123a06"
+ },
+ "soulbinder": {
+  "task": "01a27bc8-782b-7a0f-b2f6-bb19c16fa494",
+  "model": "01a27bc9-d3dd-702a-be4d-1a4c034fe307"
+ },
+ "nightveil": {
+  "task": "01a27bc8-7be2-7e00-a13d-d1c887ccd0e3",
+  "model": "01a27bc9-cefb-7585-a9ba-0d7f9acfc154"
+ },
+ "endlessnight": {
+  "task": "01a27bc8-8003-7db6-bc7f-9e3429acd80e",
+  "model": "01a27bc9-bed4-74c4-b4ce-0741f52b7302"
+ },
+ "deathless": {
+  "task": "01a27bc8-8472-7a14-ad7c-e4bf8c941772",
+  "model": "01a27bca-25ee-737b-bfe9-048919894c64"
+ },
+ "arbiter": {
+  "task": "01a27bcc-ca6e-7948-9390-14bc76485c00",
+  "model": "01a27bce-c85b-7e1a-b381-f7fcedd83cbc"
+ },
+ "bulwark": {
+  "task": "01a27bcc-cf35-7643-abf3-61820fcaba54",
+  "model": "01a27bce-54c8-79c2-b30e-978e409c2d55"
+ },
+ "dawnbringer": {
+  "task": "01a27bcc-d375-7ca6-99d5-aa437f47993f",
+  "model": "01a27bce-935f-7062-b86a-dcf61d4a9380"
+ },
+ "highsun": {
+  "task": "01a27bcc-d782-7230-8cb3-bdde82e868ab",
+  "model": "01a27bce-39bb-7b7e-a631-12abbd695f3d"
+ }
+}

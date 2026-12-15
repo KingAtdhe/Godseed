@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 18325,
+ "dims_m": [
+  1.0,
+  0.183,
+  0.966
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.001,
+   0.185,
+   0.968
+  ],
+  "material": "MAT_Part_Highsun",
+  "textures": [
+   "T_Part_Highsun_BC",
+   "T_Part_Highsun_N",
+   "T_Part_Highsun_ORM",
+   "T_Part_Highsun_ORM"
+  ],
+  "glb_mb": 3.94
+ }
+}

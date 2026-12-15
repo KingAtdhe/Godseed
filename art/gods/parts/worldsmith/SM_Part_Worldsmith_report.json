@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 18305,
+ "dims_m": [
+  1.0,
+  0.329,
+  0.981
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 18.93,
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.002,
+   0.329,
+   0.983
+  ],
+  "material": "MAT_Part_Worldsmith",
+  "textures": [
+   "T_Part_Worldsmith_BC",
+   "T_Part_Worldsmith_E",
+   "T_Part_Worldsmith_N",
+   "T_Part_Worldsmith_ORM",
+   "T_Part_Worldsmith_ORM"
+  ],
+  "glb_mb": 3.71
+ }
+}

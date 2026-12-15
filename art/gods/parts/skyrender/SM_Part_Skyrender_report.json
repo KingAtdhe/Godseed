@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 16498,
+ "dims_m": [
+  1.0,
+  0.221,
+  0.947
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.998,
+   0.223,
+   0.948
+  ],
+  "material": "MAT_Part_Skyrender",
+  "textures": [
+   "T_Part_Skyrender_BC",
+   "T_Part_Skyrender_N",
+   "T_Part_Skyrender_ORM",
+   "T_Part_Skyrender_ORM"
+  ],
+  "glb_mb": 3.7
+ }
+}

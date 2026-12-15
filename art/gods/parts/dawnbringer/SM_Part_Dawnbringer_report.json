@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 16623,
+ "dims_m": [
+  0.997,
+  0.311,
+  1.0
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.997,
+   0.312,
+   1.0
+  ],
+  "material": "MAT_Part_Dawnbringer",
+  "textures": [
+   "T_Part_Dawnbringer_BC",
+   "T_Part_Dawnbringer_N",
+   "T_Part_Dawnbringer_ORM",
+   "T_Part_Dawnbringer_ORM"
+  ],
+  "glb_mb": 3.1
+ }
+}

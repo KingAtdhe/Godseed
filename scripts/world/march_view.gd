@@ -44,6 +44,9 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 		u.scale = Vector3.ONE * SCALE
 		add_child(u)
 		squad.append(u)
+		if k == Game.god_body and m["hero"]:
+			u.scale *= GodLook.battle_scale(Game.stage())
+			GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
 	# banner carried over the squad
 	_banner = Node3D.new()
 	add_child(_banner)

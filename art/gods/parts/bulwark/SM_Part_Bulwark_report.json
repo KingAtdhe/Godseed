@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 19772,
+ "dims_m": [
+  1.0,
+  0.645,
+  0.971
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.001,
+   0.647,
+   0.972
+  ],
+  "material": "MAT_Part_Bulwark",
+  "textures": [
+   "T_Part_Bulwark_BC",
+   "T_Part_Bulwark_N",
+   "T_Part_Bulwark_ORM",
+   "T_Part_Bulwark_ORM"
+  ],
+  "glb_mb": 3.58
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 20078,
+ "dims_m": [
+  1.0,
+  0.966,
+  0.522
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 3.53,
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.002,
+   0.964,
+   0.524
+  ],
+  "material": "MAT_Part_Ashcaller",
+  "textures": [
+   "T_Part_Ashcaller_BC",
+   "T_Part_Ashcaller_E",
+   "T_Part_Ashcaller_N",
+   "T_Part_Ashcaller_ORM",
+   "T_Part_Ashcaller_ORM"
+  ],
+  "glb_mb": 3.76
+ }
+}

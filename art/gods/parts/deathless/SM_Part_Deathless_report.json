@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 22907,
+ "dims_m": [
+  0.738,
+  0.262,
+  1.0
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.739,
+   0.26,
+   1.001
+  ],
+  "material": "MAT_Part_Deathless",
+  "textures": [
+   "T_Part_Deathless_BC",
+   "T_Part_Deathless_N",
+   "T_Part_Deathless_ORM",
+   "T_Part_Deathless_ORM"
+  ],
+  "glb_mb": 3.62
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 23328,
+ "dims_m": [
+  1.0,
+  0.954,
+  0.644
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.0,
+   0.956,
+   0.641
+  ],
+  "material": "MAT_Part_Soulbinder",
+  "textures": [
+   "T_Part_Soulbinder_BC",
+   "T_Part_Soulbinder_N",
+   "T_Part_Soulbinder_ORM",
+   "T_Part_Soulbinder_ORM"
+  ],
+  "glb_mb": 3.71
+ }
+}

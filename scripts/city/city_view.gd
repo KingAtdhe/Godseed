@@ -162,6 +162,21 @@ func _walls() -> void:
 
 
 ## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
+## The god in front of the Sanctum grows with the stage and wears its Aspects (GodLook): rebuilt when the stage,
+## the body, an Aspect pick or the Ascended look changes.
+func _update_god() -> void:
+	if _god_root == null:
+		return
+	var sig := "%d|%s|%s|%s" % [Game.stage(), Game.god_body, str(Game.aspects), Game.ascended.has(Game.god_body)]
+	if sig == _god_sig:
+		return
+	_god_sig = sig
+	if is_instance_valid(_god):
+		_god.queue_free()
+	_god = GodLook.city_god(_god_root, Vector3(0, 0.6, 13.0), Game.domain, Game.stage(), Game.god_body, Game.aspects,
+			Game.ascended.has(Game.god_body))
+
+
 ## Gold and warmth follow the Godseed stage (Look.stage_mood).
 func _update_mood() -> void:
 	var st: int = Game.stage()
@@ -482,6 +497,9 @@ const VILLAGER_GLB := "res://art/city/villager/SK_CityVillager.glb"
 var _env: Environment
 var _sun: DirectionalLight3D
 var _divine: OmniLight3D
+var _god_root: Node3D
+var _god: Node3D
+var _god_sig := ""
 var _mood_stage := -1   # sampled street centre lines (houses and trees keep clear)
 
 
@@ -592,8 +610,8 @@ func _streets() -> void:
 		snow.append(0.0)
 	root.add_child(MapProps.forest(tree_x, cols, kinds, snow))
 	# the domain's Seed on its altar in front of the Sanctum, and its warm light over the plaza
-	var seed := MapProps._seed(root, 3.2, Vector3(0, 0.6, 13.0), Game.domain)
-	seed.rotation.y = PI
+	_god_root = root
+	_update_god()
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl, 26.0, 2.5)
 	_update_mood()
@@ -792,6 +810,7 @@ func _on_changed() -> void:
 		_batch_plots()
 	_update_status()
 	_update_mood()
+	_update_god()
 
 
 func _process(delta: float) -> void:

@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 19272,
+ "dims_m": [
+  1.0,
+  0.987,
+  0.494
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.002,
+   0.987,
+   0.496
+  ],
+  "material": "MAT_Part_Maelstrom",
+  "textures": [
+   "T_Part_Maelstrom_BC",
+   "T_Part_Maelstrom_N",
+   "T_Part_Maelstrom_ORM",
+   "T_Part_Maelstrom_ORM"
+  ],
+  "glb_mb": 3.62
+ }
+}

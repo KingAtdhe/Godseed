@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 51447,
+ "dims_m": [
+  1.0,
+  0.137,
+  0.988
+ ],
+ "method": "decimate",
+ "low_tris": 2999,
+ "low_non_manifold_edges": 101,
+ "reimport": {
+  "tris": 2999,
+  "dims": [
+   1.004,
+   0.137,
+   0.99
+  ],
+  "material": "MAT_Part_Greencrown",
+  "textures": [
+   "T_Part_Greencrown_BC",
+   "T_Part_Greencrown_N",
+   "T_Part_Greencrown_ORM",
+   "T_Part_Greencrown_ORM"
+  ],
+  "glb_mb": 3.97
+ }
+}

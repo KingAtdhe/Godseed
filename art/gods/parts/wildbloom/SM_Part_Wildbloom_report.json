@@ -1,0 +1,27 @@
+{
+ "high_merged_verts": 29115,
+ "dims_m": [
+  1.0,
+  0.893,
+  0.862
+ ],
+ "method": "decimate",
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   1.001,
+   0.895,
+   0.861
+  ],
+  "material": "MAT_Part_Wildbloom",
+  "textures": [
+   "T_Part_Wildbloom_BC",
+   "T_Part_Wildbloom_N",
+   "T_Part_Wildbloom_ORM",
+   "T_Part_Wildbloom_ORM"
+  ],
+  "glb_mb": 3.96
+ }
+}

@@ -312,6 +312,15 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
 
+## God growth and Aspect parts (15 Dec 2026)
+
+- `scripts/fx/god_look.gd` (`GodLook`, no Game reference) does the GDD's "bodies grow at Exalted and Ascendant and gain added parts".
+- **City** (`city_view._update_god`, rebuilt when the stage, body, an Aspect or the Ascended look changes): Seed on its altar (Seed), the domain's Sapling on the altar (Sapling), then the Awakened body standing on the plaza in front of the Sanctum, 6 m tall at Awakened, 12 m at Exalted, 20 m at Ascendant (`CITY_HEIGHT`).
+- **Battle and march**: the god body is x1.15 at Exalted and x1.3 at Ascendant (`BATTLE_GROWTH`) and wears the same parts; the Ascended gold glow moved to `GodLook.gild`.
+- **Parts**: the Sapling Aspect gives an aura of motes in the domain colour (rising for the first pick, circling for the second); the Exalted Aspect a head piece; the Ascendant Aspect a back piece. 20 models in `art/gods/parts/<aspect id>/SM_Part_<Id>.glb`: Tripo text-to-model hd v3.1 with PBR textures, decoded from meshopt with gltf-transform, loose stray bits cut, baked with `tools/blender/bake_asset.py` to 3,000 tris and 1024 px BC / N / ORM (+ E for the Ember pieces). Task ids in `art/gods/parts/tripo_tasks.json`.
+- **Fitting**: head pieces ride the head bone, back pieces the upper spine (`mixamorig_` / `tripo__` prefixes stripped). Seat height and crown width per body (`HEAD_FIT`) were measured from each body's skinned head vertices. The floating Leviathan and Tempest carry them on the model at the top / back of their box, back pieces at 65%. Rigged bodies are measured from their skeleton, because Tripo skinned meshes report boxes many times too big.
+- **Checked**: `tests/probes/god_shots.gd` (city, stages 0-4, `GOD=<domain>:<body>[:b]`), `tests/probes/parts_shots.gd` (every body with its A or B parts, front and back).
+
 ## Power sounds and domain music (15 Dec 2026)
 
 - Each of the 15 god powers has its own sound, `audio/sfx/power_<id>.ogg`, played by `world_map._power_fx` (`SfxBus.play("power_" + id)`).

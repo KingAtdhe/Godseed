@@ -1,0 +1,29 @@
+{
+ "high_merged_verts": 20202,
+ "dims_m": [
+  1.0,
+  0.933,
+  0.576
+ ],
+ "method": "decimate",
+ "emissive_pixel_pct": 13.82,
+ "low_tris": 3000,
+ "low_non_manifold_edges": 0,
+ "reimport": {
+  "tris": 3000,
+  "dims": [
+   0.998,
+   0.931,
+   0.575
+  ],
+  "material": "MAT_Part_Pyrelord",
+  "textures": [
+   "T_Part_Pyrelord_BC",
+   "T_Part_Pyrelord_E",
+   "T_Part_Pyrelord_N",
+   "T_Part_Pyrelord_ORM",
+   "T_Part_Pyrelord_ORM"
+  ],
+  "glb_mb": 4.16
+ }
+}
