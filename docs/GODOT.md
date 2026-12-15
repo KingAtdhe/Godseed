@@ -21,7 +21,7 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/game/icons.gd` | `Icons`: resource / class / domain / power icons (art/ui/icons) and unit portraits (art/ui/portraits) |
 | `scripts/fx/skill_fx.gd` | `SkillFX`: ground rings, rising motes, floating text (skills, captures, stage-ups, training) |
 | `scripts/world/minimap.gd` | `Minimap`: the island painted once, live dots, camera box, tap to look |
-| `audio/sfx`, `audio/music` | 24 ElevenLabs sound effects (ogg, trimmed and level-matched) and two music loops (world, battle) |
+| `audio/sfx`, `audio/music` | 41 ElevenLabs sound effects (ogg, trimmed and level-matched), two music loops (world, battle) and five domain themes (`theme_<domain>`) |
 | `scripts/units/hero_flameborn.gd` | Flameborn: fire crown on the head and flare during Cast; `sword_drawn()` |
 | `scripts/fx/fire_crown.gd` | `FireCrown`: GPU particles + flickering light, built in code |
 | `scripts/units/ember_sapling.gd` | Ember Sapling: live flames on its three buds (BoneAttachment3D on crown / branch tips), flare on Cast, burn out on Death |
@@ -311,6 +311,13 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
   tests.
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
+
+## Power sounds and domain music (15 Dec 2026)
+
+- Each of the 15 god powers has its own sound, `audio/sfx/power_<id>.ogg`, played by `world_map._power_fx` (`SfxBus.play("power_" + id)`).
+- `build_done` plays when a building finishes (`city_view._on_built`); `mail` plays on `Game.mail_came`.
+- Five 90 s themes, `audio/music/theme_<domain>.ogg` (fade in 1 s, fade out from 86 s, loudnorm I=-18). The world map and the city call `SfxBus.music("theme_" + Game.domain)`; `Sfx.music` falls back to `world` if a theme file is missing. Battle keeps its own loop.
+- Made with ElevenLabs (sfx `eleven_text_to_sound_v3`, music `eleven_music_v2_5`, one take each). Speech-to-text on the five themes returned no words.
 
 ## Story chapters, mail and notifications (15 Dec 2026)
 - **Story chapters** (`Season.CHAPTERS`): every Age has five beats, one as each phase begins (Awakening, Shrine Wars,

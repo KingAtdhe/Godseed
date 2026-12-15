@@ -57,12 +57,13 @@ func _ready() -> void:
 	Game.changed.connect(_on_game_changed)
 	Game.stage_up.connect(_on_stage_up)
 	_built_domain = Game.domain
-	SfxBus.music("world")
+	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
 	Game.codex_unlocked.connect(_on_codex)
+	Game.mail_came.connect(func(_m): SfxBus.play("mail"))
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
 	_go_home()
@@ -2346,7 +2347,7 @@ func _power_fx(id: String, at: Vector3) -> void:
 	SkillFX.burst(self, at + Vector3.UP * 2.0, col, 3.0)
 	if id in ["cataclysm", "meteorbrand", "judgment"]:
 		ImpactFX.spawn(self, at + Vector3.UP * 0.5, "fire" if id != "judgment" else "hit", 3.5)
-	SfxBus.play("skill" if id not in ["cataclysm", "meteorbrand"] else "fire_burst")
+	SfxBus.play("power_" + id)   # each power has its own sound (GDD Audio)
 
 
 ## Active power effects under the top bar ("Warfire 4:12  ·  Stormroad 1:03").

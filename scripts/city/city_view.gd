@@ -44,7 +44,7 @@ func _ready() -> void:
 	_build_hud()
 	Game.changed.connect(_on_changed)
 	Game.built.connect(_on_built)
-	SfxBus.music("world")
+	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	_on_changed()
 
 
@@ -774,7 +774,7 @@ func _on_built(id: String) -> void:
 		_walls()
 	var at: Vector3 = plots[id]["node"].global_position
 	SkillFX.burst(self, at + Vector3.UP * 4.0, Color(1.0, 0.85, 0.4), 2.5)
-	SfxBus.play("stage_up")
+	SfxBus.play("build_done")
 	_show_toast("%s reached level %d." % [Buildings.DEFS[id]["name"], Game.level(id)])
 	if _panel.visible and _panel_id == id:
 		_open(id)

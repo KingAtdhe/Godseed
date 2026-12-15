@@ -114,6 +114,8 @@ func music(n: String, fade: float = 1.5) -> void:
 		return
 	_music_name = n
 	var s: AudioStream = _stream(MUSIC_DIR, n) if n != "" else null
+	if s == null and n.begins_with("theme_"):   # a domain without its own theme plays the shared one
+		s = _stream(MUSIC_DIR, "world")
 	var old := _music_a if _music_a.playing else null
 	var nxt := _music_b if old == _music_a else _music_a
 	if old != null:
