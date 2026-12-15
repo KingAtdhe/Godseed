@@ -90,6 +90,27 @@ func _process(_d: float) -> bool:
 	var p1: Dictionary = g.champ_power("Dorran")
 	print("  Dorran power ", p0, " -> ", p1)
 	_check(float(p1["dmg"]) > float(p0["dmg"]) and float(p1["hp"]) > float(p0["hp"]), "champion grows stronger")
+	# talents
+	g._reset()
+	var kc: Dictionary = g.champs[g.champion]
+	_check(g.learn_talent(g.champion, "forager") != "", "no talents before level 10")
+	kc["lv"] = 12
+	_check(Champions.talent_points(kc) == 3, "3 points at level 12")
+	var gb: float = g.bonus("gather")
+	_check(g.learn_talent(g.champion, "forager") == "" and g.learn_talent(g.champion, "forager") == "", "learn Forager twice")
+	_check(absf(g.bonus("gather") / gb - 1.04) < 0.001, "Forager 2: +4% gathering for the city")
+	var wd: float = g.wall_guard()
+	g.learn_talent(g.champion, "stalwart")
+	_check(g.wall_guard() < wd and Champions.talent_points(kc) == 0, "Stalwart: defenders safer at home; points spent")
+	g.ichor = 100
+	_check(g.reset_talents(g.champion) == "" and Champions.talent_points(kc) == 3 and g.ichor == 50, "reset for 50 Ichor")
+	kc["stars"] = 3
+	_check(float(g.army_mods(g.champion)["defence"]) < float(g.army_mods("")["defence"]), "Iron Will: less damage taken")
+	# the Codex
+	_check(g.codex.has("maker") and g.codex.has("god_" + g.domain), "the myth and your god from the start")
+	g.add({"sigils": 50})
+	g.recruit("Odrin")
+	_check(g.codex.has("god_tide"), "a Tide champion unlocks Merrowen's page")
 	# the weekly event and the Return Gift
 	g._reset()
 	g.day = 1
@@ -165,6 +186,7 @@ func _process(_d: float) -> bool:
 	g.new_season()
 	_check(g.season == 2 and g.age != age0 and g.day == 1, "a new Age begins")
 	_check(g.champs.has("Dorran") and g.pantheon.size() == 1 and g.ichor >= 1000, "champions, Ichor and Pantheon carry over")
+	_check(g.codex.size() >= Lore.START.size(), "the Codex carries over")
 	_check(g.level("barracks") == 1 and g.faith_total == 0 and g.season_result.is_empty(), "city and seed start again")
 	g.playing = false
 	print("RITES ", "PASS" if fails.is_empty() else "FAIL " + ", ".join(fails))

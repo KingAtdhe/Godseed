@@ -90,7 +90,8 @@ func _physics_process(_d: float) -> bool:
 				Engine.time_scale = 1.0
 				var c: Dictionary = game.champs[game.champion]
 				print("sigils ", sig0, " -> ", game.sigils, "  relics ", game.relics, "  champion lv ", c["lv"], " xp ", c["xp"])
-				var ok: bool = game.sigils > sig0 and (int(c["lv"]) > 1 or int(c["xp"]) > 0)
+				var ok: bool = game.sigils > sig0 and (int(c["lv"]) > 1 or int(c["xp"]) > 0) and game.codex.has("tablet1")
+				print("codex ", game.codex)
 				sc._champion_panel(game.champion)
 				phase = "champ"
 				wait = 10
@@ -102,5 +103,18 @@ func _physics_process(_d: float) -> bool:
 			wait = 10
 		"heroes":
 			_shot("heroes")
+			game.champs[game.champion]["lv"] = 16
+			game.learn_talent(game.champion, "vanguard")
+			game.learn_talent(game.champion, "forager")
+			sc._champion_panel(game.champion, "talents")
+			phase = "talents"
+			wait = 10
+		"talents":
+			_shot("talents")
+			sc._codex_panel("tablet1")
+			phase = "codex"
+			wait = 10
+		"codex":
+			_shot("codex")
 			return true
 	return false

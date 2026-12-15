@@ -5,9 +5,9 @@ extends Control
 
 const CITY := "res://scenes/city/City.tscn"
 const FALL := [
-	"Long ago, the gods went to war, and the world broke.",
-	"Their seeds fell across the island. From the cracks rose the Hollow.",
-	"One seed fell to you.",
+	"The world of Vael was once the body of the Maker, the first god.",
+	"Five younger gods killed him for his power, then each other. Their power hardened into seeds.",
+	"A thousand years later, the seeds are waking. One has chosen you.",
 ]
 const LINE_TIME := 5.6
 var _bg: TextureRect

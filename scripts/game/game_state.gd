@@ -186,7 +186,9 @@ const RAID_GAP := [18 * 3600.0, 30 * 3600.0]
 var raid := {}                    # {lord, name, level, army, arrive} while an attack is on its way
 var _raid_next := 0.0
 var defence_ui := false           # the world map is open and fights the battle itself
-var defence_result := {}          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
+var defence_result := {}
+var codex: Array = []             # unlocked Lore pages (carries over between Ages)
+signal codex_unlocked(id: String)          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
 
 # ------------------------------------------------------------------------------------------------- saving
 ## The game is saved to SAVE_PATH every AUTOSAVE_EVERY s while `playing` (set by the title screen), and whenever
@@ -207,7 +209,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics", "season", "age",
 		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
 		"event_week", "event_points", "event_claimed",
-		"raid", "_raid_next", "defence_result"]
+		"raid", "_raid_next", "defence_result", "codex"]
 
 
 func _init() -> void:
@@ -284,6 +286,8 @@ func _reset() -> void:
 	raid = {}
 	_raid_next = 0.0
 	defence_result = {}
+	codex = Lore.START.duplicate()
+	codex.append("god_" + domain)
 
 
 func _ready() -> void:
@@ -484,17 +488,17 @@ func claim_rites_bonus() -> Dictionary:
 # ------------------------------------------------------------------------------------------------- city defence
 
 func warning_secs() -> float:
-	return 600.0 + 300.0 * level("watchtower")
+	return 600.0 + 300.0 * level("watchtower") + lead_talent("warning")
 
 
 ## Defenders take less damage behind the Walls (a defence multiplier: lower is better).
 func wall_guard() -> float:
-	return maxf(0.6, 1.0 - 0.02 * level("walls"))
+	return maxf(0.5, 1.0 - 0.02 * level("walls") - (lead_talent("home_def") if champion_home else 0.0))
 
 
 ## What the Storehouse keeps safe of each resource.
 func protected_res() -> int:
-	return 1000 + 1500 * level("storehouse")
+	return int((1000 + 1500 * level("storehouse")) * (1.0 + lead_talent("protect")))
 
 
 func _tick_raids(_delta: float) -> void:
@@ -696,7 +700,7 @@ func _end_season() -> void:
 ## troops, research and the Godseed start again. The player chooses a god again.
 func new_season() -> void:
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
-			"champion": champion, "season": season + 1}
+			"champion": champion, "season": season + 1, "codex": codex}
 	_reset()
 	for k in keep:
 		set(k, keep[k])
@@ -710,6 +714,40 @@ func new_season() -> void:
 
 func champ(id: String) -> Dictionary:
 	return champs.get(id, {})
+
+
+## A talent of your lead champion (Garrison and Gathering talents work for the city).
+func lead_talent(key: String) -> float:
+	if not champs.has(champion):
+		return 0.0
+	return Champions.talent(champs[champion], key)
+
+
+func learn_talent(id: String, t: String) -> String:
+	var c := champ(id)
+	if c.is_empty():
+		return "Recruit first."
+	if not c.has("talents"):
+		c["talents"] = {}
+	if Champions.talent_points(c) <= 0:
+		return "No talent points (one a level from level %d)." % Champions.TALENT_FROM
+	if int(c["talents"].get(t, 0)) >= Champions.TALENT_MAX:
+		return "Highest rank."
+	c["talents"][t] = int(c["talents"].get(t, 0)) + 1
+	changed.emit()
+	return ""
+
+
+func reset_talents(id: String, cost := 50) -> String:
+	var c := champ(id)
+	if c.is_empty() or c.get("talents", {}).is_empty():
+		return "Nothing to reset."
+	if ichor < cost:
+		return "Needs %d Ichor." % cost
+	ichor -= cost
+	c["talents"] = {}
+	changed.emit()
+	return ""
 
 
 ## The champion unit's health and damage multipliers (level, stars, gear, Kinship).
@@ -739,6 +777,7 @@ func recruit(id: String) -> String:
 		return "Needs %d Sigils." % cost
 	sigils -= cost
 	champs[id] = Champions.new_entry()
+	unlock_lore("god_" + UnitDefs.CHAMPIONS[id]["domain"])
 	changed.emit()
 	return ""
 
@@ -857,7 +896,15 @@ func set_tut(step: int) -> void:
 		save_game()
 
 
+## Adds a Codex page once (a toast on the world map says so).
+func unlock_lore(id: String) -> void:
+	if Lore.PAGES.has(id) and not codex.has(id):
+		codex.append(id)
+		codex_unlocked.emit(id)
+
+
 func set_domain(dm: String) -> void:
+	unlock_lore("god_" + dm)
 	if dm != domain:
 		aspects = {}
 		power_ready = {}
@@ -1065,7 +1112,8 @@ func _arrive(m: Dictionary) -> void:
 		var cap := 0
 		for t in m["units"]:
 			cap += CARRY.get(t, 0) * int(m["units"][t])
-		cap = int(cap * bonus("gather") * (2.0 if has_effect("overgrowth", m["target"]) else 1.0))
+		cap = int(cap * bonus("gather") * (2.0 if has_effect("overgrowth", m["target"]) else 1.0) * \
+				(1.0 + lead_talent("carry")))
 		var take: int = mini(cap, int(s["amount"]))
 		var res: String = m["info"].get("res", "grain")
 		m["loot"] = {res: take}
@@ -1171,6 +1219,15 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			m["hero_down"] = true
 		if victory:
 			var kind_won: String = pending_battle.get("site_kind", "lair")
+			for e in pending_battle.get("enemy", {}):
+				unlock_lore(e)   # each kind of Hollow the first time you beat it
+			if kind_won == "pass":
+				unlock_lore("godwell")
+			elif kind_won == "ruin":
+				for tb in Lore.TABLETS:
+					if not codex.has(tb):
+						unlock_lore(tb)
+						break
 			note("capture" if kind_won in ["pass", "shrine"] else "hunt")
 			if pending_battle.get("champion", "") != "":
 				note("champion_win")
@@ -1264,6 +1321,9 @@ func load_game() -> bool:
 	for t in TROOPS:  # troops added since the save was written
 		if not army.has(t):
 			army[t] = 0
+	if not d.has("codex"):
+		codex = Lore.START.duplicate()
+		codex.append("god_" + domain)
 	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
 		champs = {champion: Champions.new_entry()}
 	pending_battle = {}
@@ -1382,10 +1442,10 @@ func bonus(key: String) -> float:
 			return (0.01 * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
 					(0.005 if has_effect("worldtree") else 0.0)
 		"march":
-			return (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
+			return (1.0 + lead_talent("march")) * (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
 					(1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
 		"gather":
-			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
+			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + lead_talent("gather")) * (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
 					(1.05 if has_effect("edict") else 1.0) * \
 					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
 		"train_speed":
@@ -1393,7 +1453,7 @@ func bonus(key: String) -> float:
 		"build_speed":
 			return 1.0 + tech("masonry") + tech("gildedlaw")
 		"production":
-			return 1.0 + tech("husbandry") + tech("deeproots")
+			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots"))
 		"faith":
 			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
 	return 1.0
@@ -1445,7 +1505,7 @@ func site_mod(site_id: String) -> Dictionary:
 ## Bonuses for your army in a battle (read by the battlefield at its start).
 func army_mods(led_by: String = "") -> Dictionary:
 	var cb := Champions.march_bonus(champs[led_by]) if champs.has(led_by) else {"attack": 0.0, "defence": 0.0}
-	return {"attack": bonus("attack") * (1.0 + cb["attack"]), "defence": bonus("defence") * (1.0 + cb["defence"]),
+	return {"attack": bonus("attack") * (1.0 + cb["attack"]), "defence": bonus("defence") * (1.0 - cb["defence"]),
 			"regen": bonus("regen"),
 			"heal_now": 0.2 if has_aspect("dawnbringer") and not effects.filter(func(e): return e["id"] == "judgment").is_empty() else 0.0,
 			"cav_hp": 1.08 if has_aspect("beastfriend") else 1.0, "inf_def": 1.08 if has_aspect("shieldbearer") else 1.0,
@@ -1556,7 +1616,7 @@ func hospital_room() -> int:
 	var n := 0
 	for t in wounded:
 		n += int(wounded[t])
-	return maxi(0, 15 * level("hospital") - n)
+	return maxi(0, int(15 * level("hospital") * (1.0 + lead_talent("hospital"))) - n)
 
 
 func in_queue(id: String) -> bool:

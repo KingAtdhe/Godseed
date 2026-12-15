@@ -61,6 +61,7 @@ func _ready() -> void:
 	Game.march_home.connect(_on_march_home)
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
+	Game.codex_unlocked.connect(_on_codex)
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
 	_go_home()
@@ -555,9 +556,70 @@ func _season_panel() -> void:
 	if not Game.titles.is_empty():
 		_text("Titles: " + ", ".join(Game.titles))
 	var close := HBoxContainer.new()
+	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
+	var cb := _button(close, "Codex (%d / %d)" % [Game.codex.size(), Lore.PAGES.size()], func(): _codex_panel(""))
+	cb.custom_minimum_size = Vector2(320, 60)
 	_button(close, "Close", _close_panel)
 	_panel.visible = true
+
+
+## The Codex: lore pages by group; locked ones show how many are left. `page` is the one open.
+func _codex_panel(page: String) -> void:
+	_clear_panel()
+	_panel_site = "codex"
+	_title("Codex  ·  %d of %d pages" % [Game.codex.size(), Lore.PAGES.size()])
+	for g in Lore.GROUPS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_panel_box.add_child(row)
+		var gl := Label.new()
+		gl.text = g
+		gl.custom_minimum_size = Vector2(170, 0)
+		gl.add_theme_font_size_override("font_size", 22)
+		gl.add_theme_color_override("font_color", UiKit.GOLD)
+		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(gl)
+		var flow := HFlowContainer.new()
+		flow.custom_minimum_size = Vector2(980, 0)
+		flow.add_theme_constant_override("h_separation", 6)
+		flow.add_theme_constant_override("v_separation", 6)
+		row.add_child(flow)
+		var locked := 0
+		for id in Lore.PAGES:
+			if Lore.PAGES[id]["group"] != g:
+				continue
+			if not Game.codex.has(id):
+				locked += 1
+				continue
+			var b := _button(flow, Lore.PAGES[id]["title"], func(): _codex_panel(id))
+			b.custom_minimum_size = Vector2(0, 46)
+			b.add_theme_font_size_override("font_size", 17)
+			if id == page:
+				b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		if locked > 0:
+			var ll := Label.new()
+			ll.text = "%d still hidden" % locked
+			ll.add_theme_font_size_override("font_size", 18)
+			ll.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+			flow.add_child(ll)
+	if page != "":
+		var pd: Dictionary = Lore.PAGES[page]
+		_title(pd["title"])
+		_text(pd["text"])
+	else:
+		_text("Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, " +
+				"break through a Pass.")
+	var close := HBoxContainer.new()
+	close.add_theme_constant_override("separation", 12)
+	_panel_box.add_child(close)
+	_button(close, "Back", _season_panel)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
+func _on_codex(id: String) -> void:
+	_show_toast("New Codex page: %s" % Lore.PAGES[id]["title"])
 
 
 var _results_shown := false
@@ -799,10 +861,37 @@ func _on_game_changed() -> void:
 
 
 func _on_stage_up(st: int) -> void:
-	_show_toast("Your god grows: %s! New troops unlocked." % UnitDefs.STAGES[st])
 	SfxBus.play("stage_up")
 	if site_nodes.has("home"):
 		SkillFX.burst(self, site_nodes["home"].global_position + Vector3.UP * 2.0, Color(1.0, 0.8, 0.35), 2.0)
+	if Game.tut >= 0 or st <= 0:
+		_show_toast("Your god grows: %s! New troops unlocked." % UnitDefs.STAGES[st])
+		return
+	# the god speaks (a short scene for every new stage)
+	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
+	var box := _modal("Your god becomes %s" % UnitDefs.STAGES[st], 1000)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	var pic := TextureRect.new()
+	pic.texture = Icons.portrait(Game.god_body)
+	pic.custom_minimum_size = Vector2(240, 240)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(pic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 14)
+	row.add_child(v)
+	var q := UiKit.label(v, "\u201c%s\u201d" % Lore.STAGE_LINES[Game.domain][st], 32, Color(1.0, 0.9, 0.7))
+	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var who := UiKit.label(v, "- " + dm["god"], 24, dm["col"])
+	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var t := UiKit.label(v, "New troops unlock, and your god chooses an Aspect (Powers & Aspects).", 24)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	UiKit.button(cc, "Onward", func(): UiKit.close_modal(box), 320, 80)
 
 
 func _on_battle_ready(m: Dictionary) -> void:
@@ -1243,8 +1332,56 @@ func _heroes_panel() -> void:
 	_panel.visible = true
 
 
+## Talents: one point a level from level 10; Field talents help the marches this champion leads, Garrison and
+## Gathering talents help your city while this is your lead champion.
+func _talent_rows(id: String) -> void:
+	var c: Dictionary = Game.champs[id]
+	_text("%d talent points to spend%s. Field: marches this champion leads. Garrison and Gathering: your city, while " % [
+			Champions.talent_points(c), "" if int(c["lv"]) >= Champions.TALENT_FROM else " (from level %d)" % \
+			Champions.TALENT_FROM] + "this is your lead champion.")
+	for path in Champions.PATHS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_panel_box.add_child(row)
+		var pl := Label.new()
+		pl.text = Champions.PATH_NAME[path]
+		pl.custom_minimum_size = Vector2(150, 0)
+		pl.add_theme_font_size_override("font_size", 24)
+		pl.add_theme_color_override("font_color", UiKit.GOLD)
+		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(pl)
+		for t in Champions.TALENTS:
+			var td: Dictionary = Champions.TALENTS[t]
+			if td["path"] != path:
+				continue
+			var rk := int(c.get("talents", {}).get(t, 0))
+			var b := _button(row, "%s %d/%d\n%s" % [td["name"], rk, Champions.TALENT_MAX, td["text"]], func():
+				var why := Game.learn_talent(id, t)
+				SfxBus.play("error" if why != "" else "click")
+				if why != "":
+					_show_toast(why)
+				_champion_panel(id, "talents"))
+			b.custom_minimum_size = Vector2(232, 78)
+			b.add_theme_font_size_override("font_size", 16)
+			if rk > 0:
+				b.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
+	var close := HBoxContainer.new()
+	close.add_theme_constant_override("separation", 12)
+	_panel_box.add_child(close)
+	var rb := _button(close, "Reset talents (50 Ichor)", func():
+		var why := Game.reset_talents(id)
+		SfxBus.play("error" if why != "" else "click")
+		if why != "":
+			_show_toast(why)
+		_champion_panel(id, "talents"))
+	rb.custom_minimum_size = Vector2(380, 60)
+	_button(close, "Back", _heroes_panel)
+	_button(close, "Close", _close_panel)
+	_panel.visible = true
+
+
 ## A champion's growth: level and XP, stars (Sigils) with the passives they unlock, gear (Forge, Relics).
-func _champion_panel(id: String) -> void:
+func _champion_panel(id: String, tab := "growth") -> void:
 	if not Game.champs.has(id):
 		return
 	_clear_panel()
@@ -1253,6 +1390,17 @@ func _champion_panel(id: String) -> void:
 	var c: Dictionary = Game.champs[id]
 	_title("%s  ·  level %d  ·  %s" % [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
 			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))])
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	_panel_box.add_child(tabs)
+	for tb in [["growth", "Level, stars, gear"], ["talents", "Talents (%d)" % Champions.talent_points(c)]]:
+		var b := _button(tabs, tb[1], func(): _champion_panel(id, tb[0]))
+		b.custom_minimum_size = Vector2(280, 56)
+		if tb[0] == tab:
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	if tab == "talents":
+		_talent_rows(id)
+		return
 	var pw := Game.champ_power(id)
 	_text("%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d" % [cd["rarity"],
 			UnitDefs.DOMAINS[cd["domain"]]["name"], cd["skill_name"], pw["hp"], pw["dmg"],

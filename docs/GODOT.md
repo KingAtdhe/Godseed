@@ -328,6 +328,24 @@ Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_def
 - Checked with `tests/probes/rites_probe.gd` (shield, warning, plunder, Storehouse) and
   `tests/probes/defence_shots.gd` (warning, battle, report: held).
 
+## Talents, the Codex and the god's voice at each stage (15 Dec 2026)
+- **Talents** (`Champions.TALENTS`): one point a level from level 10, spent in three paths of four talents (5
+  ranks each): Field (march attack, march defence, champion damage, skill sooner) for the marches the champion
+  leads; Garrison (defenders safer at home, Hospital room, attack warning, Storehouse protection) and Gathering
+  (gathering speed, carried, march speed, city production) for your city while it is your lead champion
+  (`Game.lead_talent`). Reset for 50 Ichor. Champion panel: "Talents" tab.
+- Fixed: the Iron Will passive and the march defence bonus made troops take *more* damage (defence is a
+  damage-taken multiplier); they now lower it.
+- **Codex** (`scripts/game/lore.gd`, `Lore`; `Game.codex`, carries over between Ages): 29 pages in four groups.
+  The myth and your god from the start; the Godwell when you first take a Pass; the other gods when a champion of
+  theirs joins you or you choose them; each kind of Hollow (and each Behemoth) the first time you beat it; six ruin
+  tablets, one per ruin cleared. Season panel -> "Codex"; a toast names each new page.
+- **The god speaks at each new stage** (`Lore.STAGE_LINES`, a scene with the god's portrait and a line per domain
+  and stage; text only, no new voice recordings).
+- The opening's three lines now tell the GDD myth (the Maker, the five gods, the seeds).
+- Checked with `tests/probes/rites_probe.gd` and `tests/probes/ruin_probe.gd` (talent and Codex screens; the
+  ruin unlocks the first tablet).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
