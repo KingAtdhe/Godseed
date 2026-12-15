@@ -270,6 +270,14 @@ func _spawn_camp_battle() -> void:
 			champ.damage *= float(pw["dmg"])
 			if Game.champs.has(camp["champion"]):
 				champ.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["champion"]])
+	if camp.get("second", "") != "":   # the second champion: its own strength, no march bonus
+		var c2 := _spawn(camp["second"], 0, Vector3(-2.4, 0, 7.0))
+		if c2:
+			var pw2: Dictionary = Game.champ_power(camp["second"])
+			c2.max_hp *= float(pw2["hp"])
+			c2.hp = c2.max_hp
+			c2.damage *= float(pw2["dmg"])
+			c2.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["second"]])
 	_army(0, _spawned)
 	_army(1, camp["enemy"])
 	_apply_divine()

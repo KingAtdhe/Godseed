@@ -1250,7 +1250,7 @@ func _heroes_panel() -> void:
 			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else ", next at %d" % \
 			UnitDefs.STAGE_FAITH[Game.stage() + 1]])
 	if not Game.can_change_domain():
-		_text("Your god is chosen: the domain was free to change until your seed became a Sapling.")
+		_text("Your god is chosen for this Age.")
 	var dom := HBoxContainer.new()
 	dom.add_theme_constant_override("separation", 10)
 	_panel_box.add_child(dom)
@@ -1306,6 +1306,8 @@ func _heroes_panel() -> void:
 			if Game.champs.has(c):
 				if Game.champion_home:
 					Game.champion = c
+					if Game.second == c and Game.second_home:
+						Game.second = ""
 				else:
 					_show_toast("Your champion is away with a march.")
 				SfxBus.play("click")
@@ -1327,6 +1329,25 @@ func _heroes_panel() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(row)
+	var ob := OptionButton.new()
+	ob.add_theme_font_size_override("font_size", 22)
+	ob.custom_minimum_size = Vector2(300, 60)
+	ob.add_item("No second champion")
+	ob.set_item_metadata(0, "")
+	for cid in UnitDefs.CHAMPION_ORDER:
+		if Game.champs.has(cid) and cid != Game.champion:
+			ob.add_item("Second: %s (Lv%d)" % [cid, int(Game.champs[cid]["lv"])])
+			ob.set_item_metadata(ob.item_count - 1, cid)
+			if cid == Game.second:
+				ob.select(ob.item_count - 1)
+	ob.disabled = not Game.second_home or ob.item_count < 2
+	ob.tooltip_text = "A second champion fights beside the lead (its own strength; march bonuses come from the lead)."
+	ob.item_selected.connect(func(i):
+		var why := Game.set_second(ob.get_item_metadata(i))
+		if why != "":
+			_show_toast(why)
+		_heroes_panel())
+	row.add_child(ob)
 	_button(row, "Train champion", func(): _champion_panel(Game.champion))
 	_button(row, "Close", _close_panel)
 	_panel.visible = true
@@ -1508,7 +1529,8 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			info.text = "Sending %d / %d   carries %d of %d" % [total, Game.march_cap(), mini(c, need), need]
 		else:
 			info.text = "Sending %d / %d troops%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
-					(" + " + Game.champion) if Game.champion != "" and Game.champion_home else ""]
+					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
+					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else "")]
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
 			continue

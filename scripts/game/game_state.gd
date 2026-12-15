@@ -187,6 +187,8 @@ var raid := {}                    # {lord, name, level, army, arrive} while an a
 var _raid_next := 0.0
 var defence_ui := false           # the world map is open and fights the battle itself
 var defence_result := {}
+var second := ""                  # the second champion of a march (GDD: a lead and a second champion)
+var second_home := true
 var codex: Array = []             # unlocked Lore pages (carries over between Ages)
 signal codex_unlocked(id: String)          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
 
@@ -209,7 +211,8 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics", "season", "age",
 		"dominion", "_tide_t", "_gate_t", "season_result", "pantheon", "titles",
 		"event_week", "event_points", "event_claimed",
-		"raid", "_raid_next", "defence_result", "codex"]
+		"raid", "_raid_next", "defence_result", "codex",
+		"second", "second_home"]
 
 
 func _init() -> void:
@@ -288,6 +291,8 @@ func _reset() -> void:
 	defence_result = {}
 	codex = Lore.START.duplicate()
 	codex.append("god_" + domain)
+	second = ""
+	second_home = true
 
 
 func _ready() -> void:
@@ -723,6 +728,21 @@ func lead_talent(key: String) -> float:
 	return Champions.talent(champs[champion], key)
 
 
+## Sets (or clears, with "") the second champion; it can't be the lead.
+func set_second(id: String) -> String:
+	if id == "" and second_home:
+		second = ""
+		changed.emit()
+		return ""
+	if id != "" and (not champs.has(id) or id == champion):
+		return "Choose another champion than your lead."
+	if not second_home:
+		return "Your second champion is away with a march."
+	second = id
+	changed.emit()
+	return ""
+
+
 func learn_talent(id: String, t: String) -> String:
 	var c := champ(id)
 	if c.is_empty():
@@ -1041,6 +1061,9 @@ func send_march(kind: String, target: String, units: Dictionary, with_hero: bool
 		"path": path, "length": length, "dist": 0.0, "phase": "out", "work": 0.0, "work_total": 0.0,
 		"loot": {}, "info": info.duplicate(), "champion": champ,
 	}
+	if champ != "" and second != "" and second != champ and second_home and champs.has(second):
+		second_home = false
+		m["second"] = second
 	_next_id += 1
 	marches.append(m)
 	changed.emit()
@@ -1135,6 +1158,8 @@ func _home(m: Dictionary) -> void:
 		army[t] += int(m["units"][t])
 	if m.get("champion", "") != "":
 		champion_home = true
+	if m.get("second", "") != "":
+		second_home = true
 	if m["hero"]:
 		if m.get("hero_down", false):
 			hero_recover = HERO_RECOVERY
@@ -1175,7 +1200,7 @@ func start_battle(m: Dictionary) -> void:
 		"tier": m["info"].get("tier", 1),
 		"player": m["units"].duplicate(), "hero": m["hero"],
 		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else garrison(level, m["info"].get("site_kind", "lair")),
-		"champion": m.get("champion", ""),
+		"champion": m.get("champion", ""), "second": m.get("second", ""),
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 	}
 	# Judgment knocks out part of the garrison (never the boss)
@@ -1259,6 +1284,9 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 		var led: String = pending_battle.get("champion", "")
 		if led != "":
 			add_champion_xp(led, Champions.battle_xp(int(pending_battle.get("level", 1)), victory))
+		var sec: String = pending_battle.get("second", "")
+		if sec != "":  # the second learns at half the rate
+			add_champion_xp(sec, Champions.battle_xp(int(pending_battle.get("level", 1)), victory) / 2)
 		m["phase"] = "back"
 		if tut == Tutorial.MARCHING and not victory:
 			set_tut(Tutorial.HUNT)   # try again (the lair is still there)

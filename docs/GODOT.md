@@ -342,6 +342,9 @@ Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_def
   tablets, one per ruin cleared. Season panel -> "Codex"; a toast names each new page.
 - **The god speaks at each new stage** (`Lore.STAGE_LINES`, a scene with the god's portrait and a line per domain
   and stage; text only, no new voice recordings).
+- **Second champion** (`Game.second`, `second_home`; GDD "a lead and a second champion"): picked in the God &
+  champion panel; joins attacks with the lead, fights with its own strength (the march bonuses come from the lead)
+  and learns at half the lead's XP.
 - The opening's three lines now tell the GDD myth (the Maker, the five gods, the seeds).
 - Checked with `tests/probes/rites_probe.gd` and `tests/probes/ruin_probe.gd` (talent and Codex screens; the
   ruin unlocks the first tablet).

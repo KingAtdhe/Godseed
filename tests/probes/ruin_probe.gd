@@ -37,6 +37,9 @@ func _physics_process(_d: float) -> bool:
 		game.buildings["forge"] = 4
 		for t in {"Militia": 20, "Spearmen": 12, "Slinger": 10, "Bowmen": 8, "Outrider": 4}.keys():
 			game.army[t] = {"Militia": 20, "Spearmen": 12, "Slinger": 10, "Bowmen": 8, "Outrider": 4}[t]
+		game.add({"sigils": 20})
+		game.recruit("Dorran")
+		game.set_second("Dorran")
 		change_scene_to_file("res://scenes/world/WorldMap.tscn")
 		phase = "open"
 		wait = 60
@@ -92,6 +95,8 @@ func _physics_process(_d: float) -> bool:
 				print("sigils ", sig0, " -> ", game.sigils, "  relics ", game.relics, "  champion lv ", c["lv"], " xp ", c["xp"])
 				var ok: bool = game.sigils > sig0 and (int(c["lv"]) > 1 or int(c["xp"]) > 0) and game.codex.has("tablet1")
 				print("codex ", game.codex)
+				print("second ", game.second, " xp ", game.champs["Dorran"]["xp"], " lv ", game.champs["Dorran"]["lv"])
+				ok = ok and (int(game.champs["Dorran"]["xp"]) > 0 or int(game.champs["Dorran"]["lv"]) > 1) and game.second_home
 				sc._champion_panel(game.champion)
 				phase = "champ"
 				wait = 10
