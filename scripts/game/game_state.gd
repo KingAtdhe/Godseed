@@ -212,11 +212,14 @@ signal codex_unlocked(id: String)          # the last defence fought without you
 const SAVE_PATH := "user://save.dat"
 const SAVE_VERSION := 1
 const AUTOSAVE_EVERY := 20.0
-const MAX_AWAY := 8 * 3600.0
+const AWAY_STEPS := 7200        # time away is played in at most this many steps (a phone must not freeze on Continue)
+const MAX_AWAY := 3 * 86400.0
 var playing := false
 var new_realm := false            # the world map shows the welcome panel once
 var away_report := {}             # {secs, resources: gained, troops: trained, faith} after load_game()
 var _autosave_t := 0.0
+var away_owed := 0.0              # seconds the app slept in the background, still to be played (settle_away)
+var _paused_at := 0.0             # unix time the app went to the background (0 = it is in front)
 const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
 		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects", "ranks",
 		"power_ready", "effects", "last_battle", "veil_marches", "buildings", "build_queue", "research", "research_job",
@@ -226,7 +229,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"event_week", "event_points", "event_claimed",
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
-		"story_seen"]
+		"story_seen", "away_owed"]
 
 
 func _init() -> void:
@@ -301,6 +304,8 @@ func _reset() -> void:
 	event_points = 0.0
 	event_claimed = []
 	return_gift = {}
+	away_owed = 0.0
+	_paused_at = 0.0
 	raid = {}
 	_raid_next = 0.0
 	defence_result = {}
@@ -1504,7 +1509,7 @@ func save_game() -> void:
 	if f == null:
 		push_warning("save failed: %s" % FileAccess.get_open_error())
 		return
-	f.store_string(var_to_str(d))
+	f.store_buffer(var_to_bytes(d))   # not var_to_str: it keeps 6 digits of a float, over an hour off in a unix time
 	f.close()
 	DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH)
 
@@ -1512,7 +1517,11 @@ func save_game() -> void:
 func _read_save() -> Dictionary:
 	if not has_save():
 		return {}
-	var v: Variant = str_to_var(FileAccess.get_file_as_string(SAVE_PATH))
+	var b := FileAccess.get_file_as_bytes(SAVE_PATH)
+	if b.size() < 8:
+		return {}
+	# saves from before 16 Dec 2026 are text
+	var v: Variant = str_to_var(b.get_string_from_utf8()) if b[0] == 0x7B else bytes_to_var(b)
 	if typeof(v) != TYPE_DICTIONARY or int(v.get("version", 0)) != SAVE_VERSION:
 		return {}
 	return v
@@ -1538,14 +1547,25 @@ func load_game() -> bool:
 	pending_battle = {}
 	var raw_away := Time.get_unix_time_from_system() - float(d.get("time", 0.0))
 	return_gift = {}
-	if raw_away >= Events.RETURN_AFTER:  # GDD Comebacks: a Return Gift after 3 days or more away
-		return_gift = Events.RETURN_GIFT.duplicate()
-		add(return_gift, "gift")
-	var away := clampf(raw_away, 0.0, MAX_AWAY)
-	_play_away(away)
+	away_owed = maxf(0.0, away_owed) + maxf(0.0, raw_away)
+	settle_away()
 	playing = true
 	new_realm = false
+	Notify.cancel()
 	return true
+
+
+## Plays the time the realm is owed (since the save, or while the app slept in the background). The world map and
+## the city call it as they open, so a battle that was on screen when the app slept is finished first.
+func settle_away() -> void:
+	if away_owed <= 0.0:
+		return
+	var raw := away_owed
+	away_owed = 0.0
+	if raw >= Events.RETURN_AFTER:  # GDD Comebacks: a Return Gift after 3 days or more away
+		return_gift = Events.RETURN_GIFT.duplicate()
+		add(return_gift, "gift")
+	_play_away(minf(raw, MAX_AWAY))
 
 
 func new_game() -> void:
@@ -1557,22 +1577,40 @@ func new_game() -> void:
 	playing = true
 	new_realm = false
 	away_report = {}
+	Notify.cancel()
 	save_game()
 
 
-## Advances everything by `secs` of time away, in 1 s steps (cheap: a few timers per step).
+## Advances everything by `secs` of time away, in 1 s steps up to 2 hours and longer ones after that
+## (at most AWAY_STEPS; 36 s for 3 days), day by day so the season's phases and gates keep the calendar. Quiet: no
+## autosaves, and no signals to a scene that is open (it is rebuilt afterwards); raids are fought by the garrison.
 func _play_away(secs: float) -> void:
-	away_report = {}
-	if secs < 60.0:
-		return
+	if secs >= 60.0:
+		away_report = {}
 	var res0 := resources.duplicate()
 	var army0 := army.duplicate()
 	var faith0 := faith_total
-	for i in int(secs):
-		_process(1.0)
-	_day_t += secs
-	day += int(_day_t / DAY_LENGTH)
-	_day_t = fmod(_day_t, DAY_LENGTH)
+	var was_playing := playing
+	var was_ui := defence_ui
+	var was_blocked := is_blocking_signals()
+	playing = false
+	defence_ui = false
+	set_block_signals(true)
+	var left := secs
+	var step := maxf(1.0, secs / AWAY_STEPS)
+	while left > 0.0:
+		var dt := minf(left, step)
+		left -= dt
+		_process(dt)
+		_day_t += dt
+		if _day_t >= DAY_LENGTH:
+			_day_t -= DAY_LENGTH
+			day += 1
+	set_block_signals(was_blocked)
+	defence_ui = was_ui
+	playing = was_playing
+	if secs < 60.0:
+		return   # a glance at another app: no "Welcome back"
 	var gained := {}
 	for r in RES:
 		var g := int(resources[r]) - int(res0.get(r, 0))
@@ -1598,10 +1636,31 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if what == NOTIFICATION_APPLICATION_PAUSED and _paused_at <= 0.0:
+			_paused_at = Time.get_unix_time_from_system()
 		save_game()
 		Notify.deliver(self)
 	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		Notify.cancel()
+		if what == NOTIFICATION_APPLICATION_RESUMED and _paused_at > 0.0:
+			_resume(Time.get_unix_time_from_system() - _paused_at)
+			_paused_at = 0.0
+
+
+## The app is back in front without having been closed. Godot does not run in the background and does not count
+## that time in _process, so it is played here; in a battle it waits until the world map or the city opens.
+func _resume(slept: float) -> void:
+	away_owed += maxf(0.0, slept)
+	var sc := get_tree().current_scene
+	if sc == null or not sc.name in ["WorldMap", "City"] or not pending_battle.is_empty():
+		return
+	var show := away_owed >= 60.0
+	settle_away()
+	save_game()
+	if show:
+		get_tree().reload_current_scene()   # shows "Welcome back" and what has changed
+	else:
+		changed.emit()
 
 
 # ------------------------------------------------------------------------------------------- divine powers

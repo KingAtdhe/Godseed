@@ -43,6 +43,7 @@ static var _greeted_ms := -1000000
 
 
 func _ready() -> void:
+	Game.settle_away()
 	_build_world()
 	_build_city()
 	_build_hud()

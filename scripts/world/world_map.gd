@@ -40,6 +40,7 @@ var _leaving := false
 
 
 func _ready() -> void:
+	Game.settle_away()
 	var t0 := Time.get_ticks_msec()
 	gen = WorldGen.new()
 	var t1 := Time.get_ticks_msec()
@@ -2186,6 +2187,7 @@ func _open_menu() -> void:
 		_show_toast("Realm saved."), 560)
 	UiKit.button(col, "Save and exit", func():
 		Game.save_game()
+		Notify.deliver(Game)
 		Game.playing = false
 		get_tree().change_scene_to_file("res://scenes/ui/Title.tscn"), 560)
 	var dev := HBoxContainer.new()
@@ -2213,7 +2215,7 @@ func _away_panel(r: Dictionary) -> void:
 	var h := secs / 3600
 	var away := ("%d h %d min" % [h, (secs % 3600) / 60]) if h > 0 else ("%d min" % (secs / 60))
 	var box := _modal("Welcome back", 900)
-	_modal_text(box, "You were away %s%s." % [away, " (time away counts up to 8 hours)" if secs >= Game.MAX_AWAY - 1 else ""])
+	_modal_text(box, "You were away %s%s." % [away, " (your realm then slept; time away counts up to 3 days)" if secs >= Game.MAX_AWAY - 1 else ""])
 	var lines := PackedStringArray()
 	var res: Dictionary = r.get("resources", {})
 	if not res.is_empty():

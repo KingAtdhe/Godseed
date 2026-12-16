@@ -174,10 +174,10 @@ func _process(_d: float) -> bool:
 	g.event_clock = -1.0
 	g.playing = true
 	g.save_game()
-	var d: Dictionary = str_to_var(FileAccess.get_file_as_string(g.SAVE_PATH))
+	var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(g.SAVE_PATH))
 	d["time"] = Time.get_unix_time_from_system() - 4 * 86400.0
 	var fw := FileAccess.open(g.SAVE_PATH, FileAccess.WRITE)
-	fw.store_string(var_to_str(d))
+	fw.store_buffer(var_to_bytes(d))
 	fw.close()
 	var h1: int = int(g.speedups["h1"])
 	g.load_game()
