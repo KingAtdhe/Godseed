@@ -2262,8 +2262,10 @@ func _powers_panel() -> void:
 		var st := Game.power_state(id)
 		var head := Label.new()
 		var dur := Divine.duration_secs(id)
-		head.text = "%s   %s" % [p["name"], ("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + \
-				"recharges %s" % WorldOverlay._clock(Divine.recharge_secs(id, Game.has_aspect("tempest")))]
+		var rk := Game.power_rank(id)
+		head.text = "%s%s   %s" % [p["name"], "  (rank %d)" % rk if rk > 1 else "",
+				("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + "recharges %s" % WorldOverlay._clock(
+				Divine.recharge_secs(id, Game.has_aspect("tempest")) * (1.0 - 0.1 * (rk - 1)))]
 		head.add_theme_font_size_override("font_size", 28)
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
@@ -2286,6 +2288,22 @@ func _powers_panel() -> void:
 			_:
 				if Game.has_effect(id) and Divine.duration_secs(id) > 0.0 and p["target"] == "":
 					b.text = "Active"
+		# power ranks 2-5 (after Ascendant): +10% effect and -10% recharge each, bought with Faith
+		if Game.stage() >= 4 and rk < 5:
+			var rr := HBoxContainer.new()
+			col.add_child(rr)
+			var why := Game.rank_block(id)
+			var rb := _button(rr, "Rank %d: %s Faith  (+10%% effect, -10%% recharge)" % [rk + 1,
+					"%d,000" % (Game.RANK_COST[rk + 1] / 1000)], func():
+				var w := Game.buy_rank(id)
+				if w == "":
+					SfxBus.play("stage_up")
+					_show_toast("%s rises to rank %d." % [p["name"], Game.power_rank(id)])
+				else:
+					_show_toast(w)
+				_powers_panel())
+			rb.add_theme_font_size_override("font_size", 21)
+			rb.disabled = why != ""
 	_aspect_rows()
 	var r2 := HBoxContainer.new()
 	_panel_box.add_child(r2)

@@ -312,6 +312,13 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
 
+## Economy pass (16 Dec 2026)
+
+- **Measured** with `tests/probes/pacing_sim.gd`, which now prints every resource each day and a ledger of where resources came from and went (`Game.ledger`, filled by `add(loot, src)` and `spend(cost, n, sink)`; not saved). Before: stocks grew without end (day 21: 770k Grain, 880k Timber, 500k Stone; day 56: 1.9M / 4.5M / 2.7M / 1.0M Ore), builders' timers were the only brake, and Faith was never spent.
+- **Changes**: production growth a level 1.16 -> 1.10 (the Temple keeps its own 1.19, so Faith pacing holds); Lumber Camp 40 -> 20, Quarry 25 -> 12, Mine 15 -> 13 a minute at level 1 (the Farm stays at 40: upkeep is Grain's sink); building cost growth 1.38 -> 1.39; Hollow lair loot about a third lower (Grain 140 + 80 x level, Timber 80 + 45, Stone 25, Ore 15 from level 4).
+- **Power ranks** (GDD Balance, was missing): after Ascendant each of the god's powers can be raised to ranks 2-5 for 100,000 / 200,000 / 350,000 / 550,000 Faith (`Game.buy_rank`, `ranks` saved, reset each Age); each rank +10% effect (`Game.pw(id)` scales every power's numbers) and -10% recharge. Buttons in the Powers panel.
+- **After**: day 21: 590k Grain, 240k Timber, 150k Stone; stocks build while the Sanctum waits at 20 for Ascendant, then go into the costly levels 21-25 (now resource-gated); Grain runs tight under T5 upkeep at Ascendant (the pressure upkeep is for); 900k Faith goes into ranks. Pacing: Sapling 2, Awakened 6, Exalted 18, Ascendant 36, Sanctum 25 on day 55 (targets 2, 7, 21, 35, 25 by 56). The sim now saves for the Sanctum when resources are all that block it.
+
 ## God voice sets, first batch (16 Dec 2026)
 
 - One voice per god (ElevenLabs v4, one take per line, audio tags such as [whispers] performed): Kharzul (Ember) "Grav", Merrowen (Tide) "Grizzy", Sylvara (Verdant) "Raven", Nocthis (Umbra) "Callum", Solenne (Aurum) "Kristen". The five intro-card lines (`audio/voice/god_<domain>.ogg`) were re-voiced so each god sounds the same everywhere.

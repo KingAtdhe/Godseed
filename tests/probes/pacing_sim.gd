@@ -16,6 +16,17 @@ var log_rows := PackedStringArray()
 var stats := {"hunts": 0, "lost": 0, "gathers": 0, "lords": 0, "ruins": 0, "passes": 0, "raids": 0, "raids_lost": 0}
 
 
+## Resources in and out by source since the start, in thousands.
+func _ledger(day: int) -> void:
+	print("  ledger to day %d (thousands):" % day)
+	var keys: Array = g.ledger.keys()
+	keys.sort()
+	for k in keys:
+		var row: Dictionary = g.ledger[k]
+		print("    %-18s G %7.1f  T %7.1f  S %7.1f  O %7.1f  F %7.1f" % [k, row.get("grain", 0) / 1000.0, row.get("timber", 0) / 1000.0,
+				row.get("stone", 0) / 1000.0, row.get("ore", 0) / 1000.0, row.get("faith", 0) / 1000.0])
+
+
 func _troop_power(t: String) -> Vector2:  # (hp, dps) of one troop
 	var d: Dictionary = UnitDefs.TROOPS[t]
 	var b: Dictionary = UnitDefs.BASE[d["cls"]]
@@ -102,8 +113,11 @@ func _session() -> void:
 	while g.build_queue.size() < g.builders() and guard < 20:
 		guard += 1
 		var best := ""
-		if g.build_block("sanctum") == "":
+		var sb: String = g.build_block("sanctum")
+		if sb == "":
 			best = "sanctum"
+		elif sb == "Not enough resources":   # a focused player saves for the Sanctum instead of spending elsewhere
+			break
 		else:
 			for id in order:
 				if g.build_block(id) == "" and (best == "" or g.level(id) < g.level(best)):
@@ -138,6 +152,14 @@ func _session() -> void:
 			break
 		room -= 1
 		n += 1
+	# power ranks after Ascendant: the cheapest next rank first
+	var cheapest := ""
+	for id in Divine.ORDER[g.domain]:
+		if g.rank_block(id) == "" and (cheapest == "" or g.power_rank(id) < g.power_rank(cheapest)):
+			cheapest = id
+	if cheapest != "":
+		g.buy_rank(cheapest)
+		stats["ranks"] = int(stats.get("ranks", 0)) + 1
 	# marches: gather with a third, hunt with the rest
 	_send_marches()
 
@@ -258,6 +280,10 @@ func _process(_d: float) -> bool:
 				g.wounded.values().reduce(func(a, b): return a + b, 0), g.resources["grain"], g.upkeep(), g.ichor,
 				int(g.champs[g.champion]["lv"])])
 		print(log_rows[log_rows.size() - 1])
+		if d + 1 in [3, 7, 14, 21, 35, 56]:
+			_ledger(d + 1)
+		print("        res G %7d  T %7d  S %7d  O %7d  F %6d  | buildings sum %d" % [g.resources["grain"], g.resources["timber"],
+				g.resources["stone"], g.resources["ore"], g.resources["faith"], g.buildings.values().reduce(func(a, b): return a + b, 0)])
 	print("\nsimulated %d days in %d s; stats %s" % [days, (Time.get_ticks_msec() - t0) / 1000, stats])
 	for s in TARGET:
 		print("%-10s target day %2d   reached %s" % [UnitDefs.STAGES[s], TARGET[s], str(reached.get(s, "never"))])

@@ -54,8 +54,8 @@ static func garrison(level: int, kind: String = "lair") -> Dictionary:
 
 ## Loot from a lair of this level. Stonegrubs carry the stone they burrow through.
 static func loot(level: int, kind: String = "lair") -> Dictionary:
-	var l := {"grain": 200 + 120 * level, "timber": 150 + 100 * level, "stone": 50 * level,
-			"ore": 20 * maxi(0, level - 3), "faith": 15 + 10 * level}
+	var l := {"grain": 140 + 80 * level, "timber": 80 + 45 * level, "stone": 25 * level,
+			"ore": 15 * maxi(0, level - 3), "faith": 15 + 10 * level}
 	if level >= 3:
 		l["stone"] += 40 * mini(6, (level - 1) / 2)
 	l["relics"] = 1 + level / 2       # Hollow drop gear materials, and from level 3 champion Sigils
@@ -123,6 +123,7 @@ var _next_id := 1
 ## Divine powers and Aspects (see Divine). clock = game seconds since the realm began (time away included).
 var clock := 0.0
 var aspects := {}                 # stage (1, 3, 4) -> 0 (Aspect A) or 1 (B); stage 2 is the god's body
+var ranks := {}                   # power id -> rank 2-5 (bought with Faith after Ascendant; 1 when absent)
 var power_ready := {}             # power id -> clock when it can be cast again
 var effects: Array = []           # [{id, until, site, pos, r}] active power effects
 var last_battle := {}             # {lost: {type: n}, at: clock} for Grave Call
@@ -217,7 +218,7 @@ var new_realm := false            # the world map shows the welcome panel once
 var away_report := {}             # {secs, resources: gained, troops: trained, faith} after load_game()
 var _autosave_t := 0.0
 const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champion", "champion_home", "hero_home",
-		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects",
+		"hero_recover", "training", "marches", "sites", "_faith_t", "_next_id", "day", "_day_t", "clock", "aspects", "ranks",
 		"power_ready", "effects", "last_battle", "veil_marches", "buildings", "build_queue", "research", "research_job",
 		"stored", "wounded", "_heal_t", "tut", "rites", "rites_day", "rites_bonus", "ichor", "speedups",
 		"ichor_week", "ichor_week_mins", "champs", "sigils", "relics", "season", "age",
@@ -265,6 +266,7 @@ func _reset() -> void:
 	_day_t = 0.0
 	clock = 0.0
 	aspects = {}
+	ranks = {}
 	power_ready = {}
 	effects = []
 	last_battle = {}
@@ -361,22 +363,36 @@ func can_afford(cost: Dictionary, n: int = 1) -> bool:
 	return true
 
 
-func spend(cost: Dictionary, n: int = 1) -> bool:
+## Where resources came from and went this session, by source (not saved; read by tests/probes/pacing_sim.gd).
+var ledger := {}
+
+
+func _book(src: String, r: String, n: int) -> void:
+	if n == 0:
+		return
+	var row: Dictionary = ledger.get(src, {})
+	row[r] = int(row.get(r, 0)) + n
+	ledger[src] = row
+
+
+func spend(cost: Dictionary, n: int = 1, sink: String = "spent other") -> bool:
 	if not can_afford(cost, n):
 		return false
 	for r in RES:
 		resources[r] -= int(cost.get(r, 0)) * n
+		_book(sink, r, int(cost.get(r, 0)) * n)
 	changed.emit()
 	return true
 
 
-func add(loot: Dictionary) -> void:
+func add(loot: Dictionary, src: String = "other") -> void:
 	var before := stage()
 	loot = loot.duplicate()
 	if int(loot.get("faith", 0)) > 0:
 		loot["faith"] = int(round(int(loot["faith"]) * bonus("faith")))
 	for r in RES:
 		resources[r] += int(loot.get(r, 0))
+		_book(src, r, int(loot.get(r, 0)))
 	ichor += int(loot.get("ichor", 0))
 	sigils += int(loot.get("sigils", 0))
 	relics += int(loot.get("relics", 0))
@@ -494,7 +510,7 @@ func claim_event(i: int) -> Dictionary:
 		return {}
 	event_claimed.append(i)
 	var got: Dictionary = Events.MILESTONES[i]["reward"]
-	add(got)
+	add(got, "events")
 	return got
 
 
@@ -514,7 +530,7 @@ func claim_rite(i: int) -> Dictionary:
 		return {}
 	r["claimed"] = true
 	var got := Rites.reward(stage(), level("sanctum"))
-	add(got)
+	add(got, "rites")
 	note("rite")
 	return got
 
@@ -524,7 +540,7 @@ func claim_rites_bonus() -> Dictionary:
 		return {}
 	rites_bonus = true
 	var got := Rites.bonus(stage(), level("sanctum"))
-	add(got)
+	add(got, "rites")
 	return got
 
 
@@ -557,7 +573,7 @@ func claim_mail(id: int) -> Dictionary:
 			m["read"] = true
 			if not m["claimed"]:
 				m["claimed"] = true
-				add(m["loot"])
+				add(m["loot"], "mail")
 				return m["loot"]
 	return {}
 
@@ -610,6 +626,7 @@ func _tick_upkeep(delta: float) -> void:
 	if _upkeep_t >= 1.0:
 		var eat := int(_upkeep_t)
 		_upkeep_t -= eat
+		_book("spent upkeep", "grain", mini(eat, int(resources["grain"])))
 		resources["grain"] = maxi(0, int(resources["grain"]) - eat)
 
 
@@ -717,7 +734,7 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 		var reward := lord_loot(int(pending_battle["level"]))
 		for k in reward:
 			reward[k] = int(reward[k]) / 2
-		add(reward)
+		add(reward, "defence")
 		res["reward"] = reward
 		note("defend")
 	else:
@@ -829,16 +846,16 @@ func _tick_season(delta: float) -> void:
 
 ## The Interregnum: ranks by Dominion, rewards, and the Pantheon record.
 func _end_season() -> void:
-	var ranks: Array = [["You", float(dominion["you"])]]
+	var standing: Array = [["You", float(dominion["you"])]]
 	for i in Season.RIVALS.size():
-		ranks.append([Season.RIVALS[i]["name"], float(dominion["r%d" % i])])
-	ranks.sort_custom(func(a, b): return a[1] > b[1])
+		standing.append([Season.RIVALS[i]["name"], float(dominion["r%d" % i])])
+	standing.sort_custom(func(a, b): return a[1] > b[1])
 	var rank := 1
-	for i in ranks.size():
-		if ranks[i][0] == "You":
+	for i in standing.size():
+		if standing[i][0] == "You":
 			rank = i + 1
 	var rw: Dictionary = Season.REWARDS[rank - 1]
-	season_result = {"ranks": ranks, "rank": rank, "reward": rw}
+	season_result = {"ranks": standing, "rank": rank, "reward": rw}
 	if rank == 1 and not ascended.has(god_body):
 		ascended.append(god_body)   # the Ascended look for this god, and a statue on the next Age's map
 	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]
@@ -1078,6 +1095,7 @@ func set_domain(dm: String) -> void:
 	unlock_lore("god_" + dm)
 	if dm != domain:
 		aspects = {}
+		ranks = {}
 		power_ready = {}
 	domain = dm
 	god_body = UnitDefs.DOMAINS[dm]["bodies"][0]
@@ -1100,7 +1118,7 @@ func train(type: String, n: int = 1) -> int:
 		return 0
 	var done := 0
 	for i in n:
-		if not spend(cost_of(type)):
+		if not spend(cost_of(type), 1, "spent training"):
 			break
 		training.append({"type": type, "left": 0.3 if tut >= 0 and Tutorial.instant_train(tut) \
 				else timer_cap(float(COST[type]["time"]))})
@@ -1158,7 +1176,7 @@ func _tick_faith(delta: float) -> void:
 	_faith_t = 0.0
 	var n := shrines_held()
 	if n > 0:
-		add({"faith": n * SHRINE_FAITH})
+		add({"faith": n * SHRINE_FAITH}, "shrines")
 
 
 ## Fills a field to its size when it is new or has just respawned.
@@ -1291,7 +1309,7 @@ func _arrive(m: Dictionary) -> void:
 		var cap := 0
 		for t in m["units"]:
 			cap += CARRY.get(t, 0) * int(m["units"][t])
-		cap = int(cap * bonus("gather") * (2.0 if has_effect("overgrowth", m["target"]) else 1.0) * \
+		cap = int(cap * bonus("gather") * (1.0 + pw("overgrowth") if has_effect("overgrowth", m["target"]) else 1.0) * \
 				(1.0 + lead_talent("carry")))
 		var take: int = mini(cap, int(s["amount"]))
 		var res: String = m["info"].get("res", "grain")
@@ -1321,7 +1339,7 @@ func _home(m: Dictionary) -> void:
 			hero_recover = HERO_RECOVERY
 		else:
 			hero_home = true
-	add(m["loot"])
+	add(m["loot"], "march " + String(m["kind"]))
 	if m["kind"] == "gather":
 		var got := 0
 		for r in RES:
@@ -1522,7 +1540,7 @@ func load_game() -> bool:
 	return_gift = {}
 	if raw_away >= Events.RETURN_AFTER:  # GDD Comebacks: a Return Gift after 3 days or more away
 		return_gift = Events.RETURN_GIFT.duplicate()
-		add(return_gift)
+		add(return_gift, "gift")
 	var away := clampf(raw_away, 0.0, MAX_AWAY)
 	_play_away(away)
 	playing = true
@@ -1627,29 +1645,29 @@ func effect_left(id: String) -> float:
 func bonus(key: String) -> float:
 	match key:
 		"attack":
-			return (1.0 + tech("drill") + tech("emberforged")) * (1.08 if has_aspect("warbrand") else 1.0) * (1.1 if has_effect("warfire") else 1.0) * \
+			return (1.0 + tech("drill") + tech("emberforged")) * (1.08 if has_aspect("warbrand") else 1.0) * (1.0 + 0.1 * pw("warfire") if has_effect("warfire") else 1.0) * \
 					(1.05 if has_aspect("radiant") else 1.0) * \
 					(1.05 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
 		"defence":
-			return float(Season.AGES[age].get("defence", 1.0)) * (1.0 - tech("plate") - tech("shroud")) * (0.8 if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
+			return float(Season.AGES[age].get("defence", 1.0)) * (1.0 - tech("plate") - tech("shroud")) * (1.0 - 0.2 * pw("sunwardshield") if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
 		"regen":
-			return (0.01 * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
-					(0.005 if has_effect("worldtree") else 0.0)
+			return (0.01 * pw("thornwall") * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
+					(0.005 * pw("worldtree") if has_effect("worldtree") else 0.0)
 		"march":
 			return (1.0 + lead_talent("march")) * (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
-					(1.1 if has_aspect("wavecaller") else 1.0) * (2.0 if has_effect("stormroad") else 1.0)
+					(1.1 if has_aspect("wavecaller") else 1.0) * (1.0 + pw("stormroad") if has_effect("stormroad") else 1.0)
 		"gather":
 			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + lead_talent("gather")) * (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
-					(1.05 if has_effect("edict") else 1.0) * \
+					(1.0 + 0.05 * pw("edict") if has_effect("edict") else 1.0) * \
 					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
 		"train_speed":
-			return (1.08 if has_aspect("magistrate") else 1.0) * (1.05 if has_effect("edict") else 1.0)
+			return (1.08 if has_aspect("magistrate") else 1.0) * (1.0 + 0.05 * pw("edict") if has_effect("edict") else 1.0)
 		"build_speed":
 			return 1.0 + tech("masonry") + tech("gildedlaw")
 		"production":
 			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots"))
 		"faith":
-			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.1 if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
+			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.0 + 0.1 * pw("worldtree") if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
 	return 1.0
 
 
@@ -1676,23 +1694,23 @@ func cost_of(t: String) -> Dictionary:
 func site_mod(site_id: String) -> Dictionary:
 	var m := {"def": 1.0, "hp": 1.0, "dmg": 1.0, "speed": 1.0, "unaware": 0.0, "knockout": 0.0}
 	if has_effect("meteorbrand", site_id):
-		m["def"] *= 0.8
+		m["def"] *= 1.0 - 0.2 * pw("meteorbrand")
 		if has_aspect("pyrelord"):
 			m["hp"] *= 0.9
 	if has_effect("cataclysm", site_id):
-		m["hp"] *= 0.85
+		m["hp"] *= 1.0 - 0.15 * pw("cataclysm")
 	if has_effect("tidalsurge", site_id):
-		m["speed"] *= 0.5
+		m["speed"] *= 1.0 - 0.5 * pw("tidalsurge")
 		if has_aspect("skyrender"):
 			m["dmg"] *= 0.85
 	if has_effect("eclipse", site_id):
-		m["dmg"] *= 0.85
+		m["dmg"] *= 1.0 - 0.15 * pw("eclipse")
 	if has_effect("stormroad") and has_aspect("undertow"):
 		m["speed"] *= 0.7
 	if has_effect("judgment", site_id):
-		m["knockout"] = 0.13 if has_aspect("highsun") else 0.1
+		m["knockout"] = (0.13 if has_aspect("highsun") else 0.1) * pw("judgment")
 	if has_effect("fogbank"):
-		m["unaware"] = 8.0
+		m["unaware"] = 8.0 * pw("fogbank")
 	if has_aspect("whisperer"):
 		m["unaware"] = maxf(m["unaware"], 3.0)
 	return m
@@ -1725,6 +1743,45 @@ func power_wait(id: String) -> float:
 
 ## Casts a power. target: the site dictionary for targeted powers (with "id" and "pos"), `area_sites` the ids of
 ## the Hollow sites inside its area. Returns "" when cast, else why not.
+## Power ranks 2-5, bought with Faith after Ascendant (GDD Balance: 100,000 / 200,000 / 350,000 / 550,000 Faith;
+## each rank +10% effect and -10% recharge).
+const RANK_COST := [0, 0, 100000, 200000, 350000, 550000]
+
+
+func power_rank(id: String) -> int:
+	return int(ranks.get(id, 1))
+
+
+## The effect scale of a power at its rank (1.0 at rank 1, 1.4 at rank 5).
+func pw(id: String) -> float:
+	return 1.0 + 0.1 * (power_rank(id) - 1)
+
+
+## Why the next rank can't be bought ("" = it can).
+func rank_block(id: String) -> String:
+	var r := power_rank(id)
+	if r >= 5:
+		return "Highest rank."
+	if stage() < 4:
+		return "Ranks open at Ascendant."
+	if not Divine.POWERS.has(id) or Divine.POWERS[id]["domain"] != domain:
+		return "Not your god's power."
+	if int(resources["faith"]) < RANK_COST[r + 1]:
+		return "Needs %d Faith." % RANK_COST[r + 1]
+	return ""
+
+
+func buy_rank(id: String) -> String:
+	var why := rank_block(id)
+	if why != "":
+		return why
+	var r := power_rank(id)
+	spend({"faith": RANK_COST[r + 1]}, 1, "spent power ranks")
+	ranks[id] = r + 1
+	changed.emit()
+	return ""
+
+
 func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> String:
 	var p: Dictionary = Divine.POWERS[id]
 	match power_state(id):
@@ -1750,7 +1807,7 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 		"gravecall":
 			if last_battle.is_empty() or clock - float(last_battle["at"]) > 60.0 * 60.0 * Divine.DURATION_SCALE:
 				return "No battle ended in the last %d minutes." % int(60.0 * Divine.DURATION_SCALE)
-			var share := 0.15 if has_aspect("soulbinder") else 0.1
+			var share := (0.15 if has_aspect("soulbinder") else 0.1) * pw("gravecall")
 			var n := 0
 			for t in last_battle["lost"]:
 				var k := int(ceil(int(last_battle["lost"][t]) * share))
@@ -1770,6 +1827,7 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 	if id == "cataclysm" and has_aspect("worldsmith"):
 		effects.append({"id": "worldsmith", "until": clock + 60.0 * 60.0 * Divine.DURATION_SCALE})
 	power_ready[id] = clock + Divine.recharge_secs(id, has_aspect("tempest")) * (1.0 - tech("litany")) * \
+			(1.0 - 0.1 * (power_rank(id) - 1)) * \
 			float(Season.AGES[age].get("recharge", 1.0))
 	note("power")
 	changed.emit()
@@ -1850,7 +1908,7 @@ func start_build(id: String) -> String:
 	if why != "":
 		return why
 	var to := level(id) + 1
-	spend(Buildings.build_cost(id, to))
+	spend(Buildings.build_cost(id, to), 1, "spent building")
 	var t := timer_cap(Buildings.build_time(id, to))
 	if tut >= 0 and Tutorial.instant_build(tut, id):
 		t = 0.5
@@ -1887,7 +1945,7 @@ func start_research(id: String) -> String:
 	if why != "":
 		return why
 	var to := int(research.get(id, 0)) + 1
-	spend(Buildings.research_cost(to))
+	spend(Buildings.research_cost(to), 1, "spent research")
 	var t := timer_cap(Buildings.research_time(to))
 	research_job = {"id": id, "to": to, "left": t, "total": t}
 	note("research")
@@ -1932,7 +1990,7 @@ func collect(id: String, count := true) -> Dictionary:
 		return {}
 	stored[id] = float(stored[id]) - n
 	var got := {Buildings.DEFS[id]["out"]: n}
-	add(got)
+	add(got, "city production")
 	if count:
 		note("collect")
 	return got
@@ -1970,7 +2028,7 @@ func _tick_healing(delta: float) -> void:
 			_heal_t = 0.0
 			return
 		_heal_t -= need
-		spend(c)
+		spend(c, 1, "spent healing")
 		army[t] += 1
 		note("heal")
 		wounded[t] -= 1

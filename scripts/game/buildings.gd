@@ -33,19 +33,19 @@ const DEFS := {
 	"farm": {"name": "Farm", "group": "Economy", "stage": 0, "model": "farm/SM_CityFarm.glb", "time": 0.5,
 			"cost": {"timber": 120, "stone": 40}, "out": "grain", "rate": 40.0, "cap_min": 120.0, "text": "Produces Grain."},
 	"lumbercamp": {"name": "Lumber Camp", "group": "Economy", "stage": 0, "model": "lumbercamp/SM_CityLumberCamp.glb",
-			"time": 0.5, "cost": {"grain": 120, "stone": 40}, "out": "timber", "rate": 40.0, "cap_min": 120.0,
+			"time": 0.5, "cost": {"grain": 120, "stone": 40}, "out": "timber", "rate": 20.0, "cap_min": 120.0,
 			"text": "Produces Timber."},
 	"storehouse": {"name": "Storehouse", "group": "Economy", "stage": 0, "model": "storehouse/SM_CityStorehouse.glb",
 			"time": 0.55, "cost": {"timber": 180, "stone": 120}, "text": "Protects resources from plunder: 1000 of each, plus 1500 a level."},
 	"temple": {"name": "Temple", "group": "Economy", "stage": 0, "model": "temple/SM_CityTemple.glb", "time": 0.7,
-			"cost": {"timber": 200, "stone": 160}, "out": "faith", "rate": 1.0, "cap_min": 720.0,
+			"cost": {"timber": 200, "stone": 160}, "out": "faith", "rate": 1.0, "grow": 1.19, "cap_min": 720.0,
 			"text": "Produces Faith; stores up to 12 hours."},
 	"quarry": {"name": "Quarry", "group": "Economy", "stage": 1, "model": "quarry/SM_CityQuarry.glb", "time": 0.55,
-			"cost": {"grain": 160, "timber": 160}, "out": "stone", "rate": 25.0, "cap_min": 120.0, "text": "Produces Stone."},
+			"cost": {"grain": 160, "timber": 160}, "out": "stone", "rate": 12.0, "cap_min": 120.0, "text": "Produces Stone."},
 	"market": {"name": "Market", "group": "Economy", "stage": 1, "model": "market/SM_CityMarket.glb", "time": 0.55,
 			"cost": {"timber": 220, "stone": 120}, "text": "Sends resources to allies with a 20% tax. (Arrives with alliances.)"},
 	"mine": {"name": "Mine", "group": "Economy", "stage": 2, "model": "mine/SM_CityMine.glb", "time": 0.6,
-			"cost": {"timber": 300, "stone": 300}, "out": "ore", "rate": 15.0, "cap_min": 120.0, "text": "Produces Ore."},
+			"cost": {"timber": 300, "stone": 300}, "out": "ore", "rate": 13.0, "cap_min": 120.0, "text": "Produces Ore."},
 	"barracks": {"name": "Barracks", "group": "Military", "stage": 0, "model": "barracks/SM_CityBarracks.glb",
 			"time": 0.6, "cost": {"timber": 180, "stone": 100}, "cls": "infantry", "text": "Trains infantry; +4% training speed a level."},
 	"archeryrange": {"name": "Archery Range", "group": "Military", "stage": 0, "model": "archeryrange/SM_CityArcheryRange.glb",
@@ -86,8 +86,8 @@ const DEFS := {
 const START := {"sanctum": 1, "walls": 1, "farm": 1, "lumbercamp": 1, "barracks": 1, "archeryrange": 1, "warcamp": 1,
 		"temple": 1}
 const TUTORIAL_START := {"sanctum": 1, "walls": 1, "lumbercamp": 1, "archeryrange": 1, "warcamp": 1, "temple": 1}
-const COST_GROWTH := 1.38
-const OUT_GROWTH := 1.16
+const COST_GROWTH := 1.39
+const OUT_GROWTH := 1.10
 const CLASS_BUILDING := {"infantry": "barracks", "archers": "archeryrange", "cavalry": "stables", "siege": "siegeworkshop"}
 
 ## GDD Sanctum time bands (seconds per level): levels 1-5 10 s to 15 min, 6-10 30 min to 3 h, 11-15 4 to 10 h,
@@ -125,7 +125,7 @@ static func build_cost(id: String, level: int) -> Dictionary:
 static func rate(id: String, level: int) -> float:
 	if level <= 0 or not DEFS[id].has("out"):
 		return 0.0
-	return float(DEFS[id]["rate"]) * pow(OUT_GROWTH, level - 1)
+	return float(DEFS[id]["rate"]) * pow(float(DEFS[id].get("grow", OUT_GROWTH)), level - 1)
 
 
 static func storage(id: String, level: int) -> float:
