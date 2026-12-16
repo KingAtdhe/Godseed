@@ -396,6 +396,7 @@ func _end(won: bool) -> void:
 	_banner.text = "VICTORY" if won else "DEFEAT"
 	SfxBus.music("")
 	SfxBus.play("victory" if won else "defeat")
+	get_tree().create_timer(1.6).timeout.connect(func(): SfxBus.god(Game.domain, "win" if won else "loss"))
 	if won:
 		for u in _units(0, true):
 			if u.has_state("Cheer"):

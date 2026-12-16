@@ -312,6 +312,13 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
 
+## God voice sets, first batch (16 Dec 2026)
+
+- One voice per god (ElevenLabs v4, one take per line, audio tags such as [whispers] performed): Kharzul (Ember) "Grav", Merrowen (Tide) "Grizzy", Sylvara (Verdant) "Raven", Nocthis (Umbra) "Callum", Solenne (Aurum) "Kristen". The five intro-card lines (`audio/voice/god_<domain>.ogg`) were re-voiced so each god sounds the same everywhere.
+- 12 lines per god, `audio/voice/<domain>_<key>.ogg` (trimmed, mono, -16 LUFS): `greet_soft` (Seed and Sapling, whispered), `greet` (Awakened on), `win`, `loss`, `power`, `aspect`, `march`, `stage1`-`stage4` (the `Lore.STAGE_LINES`, whispered at Sapling, full voice by Ascendant). Text in `Lore.GOD_VOICE` / `STAGE_TAGS`; `Lore.subtitle()` drops the tags.
+- Played by `SfxBus.god(domain, key)` -> `Sfx.voice()`: one line at a time, music ducked 8 dB while the god speaks. Hooks: city entry (at most every 3 minutes, not in the tutorial), stage up (1.2 s after the chime), an Aspect pick, casting a power, sending a march with the god, the end of a battle (win / loss).
+- Next batches (GDD: 30-60 lines per body): lines per body and per Aspect, idle chatter, events and season beats.
+
 ## God growth and Aspect parts (15 Dec 2026)
 
 - `scripts/fx/god_look.gd` (`GodLook`, no Game reference) does the GDD's "bodies grow at Exalted and Ascendant and gain added parts".

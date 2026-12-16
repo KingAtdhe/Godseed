@@ -108,3 +108,58 @@ const STAGE_LINES := {
 			"The cities kneel when I pass. Not from fear: from order.",
 			"Solenne rules again. The Godwell will keep my law for an Age."],
 }
+
+## God voice set, first batch (GDD: "a whisper at Seed that grows into full speech at Ascendant", "30-60 lines per god
+## body"). One voice per domain; files audio/voice/<domain>_<key>.ogg (ElevenLabs v4, audio tags in brackets are
+## performed, not shown). Keys: greet_soft (Seed / Sapling), greet (Awakened on), win, loss, power, aspect, march,
+## and stage1-4 (the STAGE_LINES). Played through SfxBus.god(domain, key).
+const GOD_VOICE := {
+	"ember": {
+		"greet_soft": "[whispers] ...Keeper... the fire... feed the fire...",
+		"greet": "[proud] Keeper. My forges are hungry, and so am I.",
+		"win": "[laughs] Ash and ember! Who else wants to burn?",
+		"loss": "[growls] We fall back. Remember their faces, Keeper. We come back hotter.",
+		"power": "[shouting] Feel the Burning Hand!",
+		"aspect": "Yes... I feel it in my coals. I am changing.",
+		"march": "Open the gates. Kharzul marches!"},
+	"tide": {
+		"greet_soft": "[whispers] ...little Keeper... can you hear the waves...?",
+		"greet": "[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.",
+		"win": "[laughs] Swept away! Did you see them run from the water?",
+		"loss": "[sighs] The tide goes out. It always comes back, darling.",
+		"power": "[excited] Rise, waters! Take them!",
+		"aspect": "[curious] Ooh, a new shape. I do love a change of current.",
+		"march": "Every road is a river if you walk it with me."},
+	"verdant": {
+		"greet_soft": "[whispers] ...rest, Keeper... the roots are listening...",
+		"greet": "[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.",
+		"win": "The field is ours. Tend the wounded first.",
+		"loss": "[softly] Fall back. A seed that waits is not a seed that loses.",
+		"power": "Roots, rise and hold!",
+		"aspect": "[warmly] New branches... I can shelter more of you now.",
+		"march": "Walk with me. The forest will keep us safe."},
+	"umbra": {
+		"greet_soft": "[whispers] ...I see you, Keeper... I see everything...",
+		"greet": "[softly] You came back. Good. I have secrets to share.",
+		"win": "[chuckles] They never saw us. They never do.",
+		"loss": "Let them think they won. Shadows are patient.",
+		"power": "[whispers] Darkness... take them.",
+		"aspect": "Another face beneath the hood. They will never know which one is mine.",
+		"march": "[softly] We move at dusk. Quietly, Keeper."},
+	"aurum": {
+		"greet_soft": "[whispers] ...order... light... rise, Keeper...",
+		"greet": "Keeper. The law does not rest, and neither shall we.",
+		"win": "Justice is done. Let the record show it.",
+		"loss": "We yield the field, not the law. We will return.",
+		"power": "[dramatically] By the light of Solenne: judgment!",
+		"aspect": "A new mantle of the law. I accept it.",
+		"march": "Forward, in good order. The sun goes with us."},
+}
+## How each stage line is spoken (index 1-4): a whisper at Sapling, full voice by Ascendant.
+const STAGE_TAGS := ["", "[whispers] ", "", "", "[dramatically] "]
+
+
+## The line as subtitle (audio tags removed).
+static func subtitle(t: String) -> String:
+	var r := RegEx.create_from_string("\\[[^\\]]*\\]\\s*")
+	return r.sub(t, "", true).strip_edges()

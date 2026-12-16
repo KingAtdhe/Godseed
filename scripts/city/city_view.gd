@@ -38,10 +38,18 @@ var _guide: Guide
 var _planting := false
 
 
+## When the god last greeted the Keeper on entering the city (ms; a greeting at most every 3 minutes).
+static var _greeted_ms := -1000000
+
+
 func _ready() -> void:
 	_build_world()
 	_build_city()
 	_build_hud()
+	if Game.tut < 0 and Time.get_ticks_msec() - _greeted_ms > 180000:
+		_greeted_ms = Time.get_ticks_msec()
+		get_tree().create_timer(1.5).timeout.connect(func():
+			SfxBus.god(Game.domain, "greet_soft" if Game.stage() < 2 else "greet"))
 	Game.changed.connect(_on_changed)
 	Game.built.connect(_on_built)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)

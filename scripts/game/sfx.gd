@@ -8,6 +8,7 @@ extends Node
 
 const SFX_DIR := "res://audio/sfx/"
 const MUSIC_DIR := "res://audio/music/"
+const VOICE_DIR := "res://audio/voice/"
 const MAX_SAME := 3
 const POOL := 16
 
@@ -22,6 +23,8 @@ var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
 var _music_name := ""
 var _recent := {}   # name -> [ms of the last plays]
+var _voice: AudioStreamPlayer
+var _duck := 0.0    # music is lowered while the god speaks
 
 
 func _ready() -> void:
@@ -34,6 +37,30 @@ func _ready() -> void:
 	_music_b = AudioStreamPlayer.new()
 	add_child(_music_a)
 	add_child(_music_b)
+	_voice = AudioStreamPlayer.new()
+	add_child(_voice)
+	_voice.finished.connect(func(): _set_duck(0.0))
+
+
+## A god line (res://audio/voice/<name>.ogg): one at a time (a new line cuts the old one), music ducked 8 dB.
+func voice(n: String) -> void:
+	if muted:
+		return
+	var s := _stream(VOICE_DIR, n)
+	if s == null:
+		return
+	_voice.stream = s
+	_voice.volume_db = sfx_volume_db + 2.0
+	_voice.play()
+	_set_duck(-8.0)
+
+
+func _set_duck(db: float) -> void:
+	var d := db - _duck
+	_duck = db
+	for p in [_music_a, _music_b]:
+		if p.playing:
+			p.volume_db += d
 
 
 func _stream(dir: String, n: String) -> AudioStream:

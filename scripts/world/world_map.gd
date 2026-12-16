@@ -1017,6 +1017,8 @@ func _on_game_changed() -> void:
 
 func _on_stage_up(st: int) -> void:
 	SfxBus.play("stage_up")
+	if st > 0:
+		get_tree().create_timer(1.2).timeout.connect(func(): SfxBus.god(Game.domain, "stage%d" % st))
 	if site_nodes.has("home"):
 		SkillFX.burst(self, site_nodes["home"].global_position + Vector3.UP * 2.0, Color(1.0, 0.8, 0.35), 2.0)
 	if Game.tut >= 0 or st <= 0:
@@ -1787,6 +1789,8 @@ func _send(kind: String, s: Dictionary) -> void:
 	if m.is_empty():
 		_show_toast("Choose some troops first.")
 		return
+	if m.get("hero", false):
+		SfxBus.god(Game.domain, "march")
 	if veiled:
 		Game.veil_marches -= 1
 	_close_panel()
@@ -2343,6 +2347,7 @@ func _cast_on(s: Dictionary) -> void:
 
 
 func _power_fx(id: String, at: Vector3) -> void:
+	SfxBus.god(Game.domain, "power")
 	var col: Color = UnitDefs.DOMAINS[Divine.POWERS[id]["domain"]]["col"]
 	SkillFX.burst(self, at + Vector3.UP * 2.0, col, 3.0)
 	if id in ["cataclysm", "meteorbrand", "judgment"]:
@@ -2390,6 +2395,7 @@ func _aspect_rows() -> void:
 			var b := _button(row, "%s: %s" % [a["name"], a["text"]], func():
 				if Game.pick_aspect(st, pick):
 					SfxBus.play("stage_up")
+					SfxBus.god(Game.domain, "aspect")
 					_show_toast("%s chosen." % a["name"])
 				_powers_panel())
 			b.custom_minimum_size = Vector2(470, 70)

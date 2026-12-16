@@ -25,3 +25,14 @@ static func music(n: String, fade: float = 1.5) -> void:
 	var s := _sfx()
 	if s:
 		s.music(n, fade)
+
+
+static func voice(n: String) -> void:
+	var s := _sfx()
+	if s:
+		s.voice(n)
+
+
+## A line of the domain's god (Lore.GOD_VOICE keys, or "stage1".."stage4").
+static func god(domain: String, key: String) -> void:
+	voice("%s_%s" % [domain, key])
