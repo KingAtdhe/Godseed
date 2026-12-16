@@ -218,6 +218,11 @@ func _process(_d: float) -> bool:
 	print("  notifications: ", plan.map(func(n): return "%s in %ds" % [n["title"], int(n["at"])]))
 	_check(plan.filter(func(n): return not n["alert"]).size() <= 3 and plan.any(func(n): return n["alert"]),
 			"at most 3 a day, plus the attack alert")
+	g.raid = {}
+	g.clock = 400000.0
+	g._raid_next = 407200.0
+	_check(Notify.plan(g).any(func(n): return n["alert"] and absf(float(n["at"]) - 7200.0) < 1.0),
+			"an attack that sets out while you are away is announced")
 	# story beats
 	g._reset()
 	g.tut = -1

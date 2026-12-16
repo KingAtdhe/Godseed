@@ -1,7 +1,8 @@
 class_name Notify
 ## Phone notifications (GDD Live ops: opt-in push, at most 3 a day apart from attack alerts). When the app goes to
 ## the background, plan() lists what will happen while the player is away; deliver() hands it to the Android
-## local-notification plugin when the build has one (a singleton named PLUGIN). Without the plugin nothing is shown.
+## local-notification plugin (addons/local_notification, in Gradle builds; a singleton named PLUGIN). Without the
+## plugin nothing is shown.
 ## The game asks for the permission when the player turns notifications on (Settings).
 
 const PLUGIN := "LocalNotification"
@@ -22,7 +23,11 @@ static func plan(g: Object) -> Array:
 				"alert": false})
 	if not g.raid.is_empty():
 		out.append({"at": maxf(0.0, float(g.raid["arrive"]) - g.clock - 300.0), "title": "Attack coming!",
-				"text": "%s reaches your city in 5 minutes." % g.raid["name"], "alert": true})
+				"text": "%s is about to reach your city." % g.raid["name"], "alert": true})
+	elif g.tut < 0 and g._raid_next > g.clock:  # the next attack sets out while the player is away
+		out.append({"at": maxf(g._raid_next, g.SHIELD_SECS) - g.clock, "title": "Attack coming!",
+				"text": "A rival lord marches on your city. He arrives in %d minutes." % int(g.warning_secs() / 60.0),
+				"alert": true})
 	out = out.filter(func(n): return float(n["at"]) > 30.0 and float(n["at"]) < 86400.0)
 	out.sort_custom(func(a, b): return float(a["at"]) < float(b["at"]))
 	var kept: Array = []
@@ -43,7 +48,7 @@ static func deliver(g: Object) -> int:
 	var list := plan(g)
 	for i in list.size():
 		var n: Dictionary = list[i]
-		p.call("show", n["title"], n["text"], int(n["at"]), i + 1)
+		p.call("show", n["title"], n["text"], int(n["at"]), i + 1, bool(n["alert"]))
 	return list.size()
 
 

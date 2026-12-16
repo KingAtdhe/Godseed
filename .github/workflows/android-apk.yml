@@ -1,7 +1,14 @@
 name: Android test APK
-# Builds a debug-signed APK of GODSEED with Godot 4.3 and puts it on the "test-apk" release (and as a run artifact).
+# Builds a debug-signed APK of GODSEED with Godot 4.3 and puts it on the "test-apk" release.
+# Gradle build with the LocalNotification plugin. Run by hand with gradle = false, it checks that the plain export
+# (Godot's ready-made APK template, no notifications) still works, without publishing it.
 on:
   workflow_dispatch:
+    inputs:
+      gradle:
+        description: Gradle build with phone notifications
+        type: boolean
+        default: true
   push:
     branches: [claude/godseed-assets]
     paths-ignore: ["docs/**", "tools/**", "tests/**"]
@@ -56,6 +63,20 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOT
           sed -i 's/^          //' ~/.config/godot/editor_settings-4.3.tres
+      - name: Install Godot's Android build template
+        if: github.event_name == 'push' || inputs.gradle
+        run: |
+          mkdir -p android/build
+          unzip -q ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
+          echo -n 4.3.stable > android/.build_version
+          touch android/build/.gdignore
+          chmod +x android/build/gradlew
+      - name: Build the notification plugin
+        if: github.event_name == 'push' || inputs.gradle
+        run: tools/build_notification_plugin.sh
+      - name: Plain export (no Gradle, no plugin)
+        if: github.event_name != 'push' && !inputs.gradle
+        run: sed -i 's/use_gradle_build=true/use_gradle_build=false/' export_presets.cfg
       - name: Import assets
         run: GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 3600 tools/import.sh
       - name: Export APK
@@ -67,9 +88,23 @@ jobs:
           mkdir -p build
           ~/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/godseed.apk
           ls -la build
+          test -s build/godseed.apk
+      - name: Check that the plugin is in the APK
+        if: github.event_name == 'push' || inputs.gradle
+        run: |
+          T=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
+          "$T/aapt2" dump xmltree --file AndroidManifest.xml build/godseed.apk > manifest.txt
+          grep -q 'org.godotengine.plugin.v2.LocalNotification' manifest.txt
+          grep -q 'com.kingatdhe.godseed.notify.Receiver' manifest.txt
+          grep -q 'android.permission.POST_NOTIFICATIONS' manifest.txt
+          "$T/aapt2" dump badging build/godseed.apk | grep -E "^package|dkVersion|native-code"
+          mkdir dex && unzip -q build/godseed.apk 'classes*.dex' -d dex
+          grep -l 'Lcom/kingatdhe/godseed/notify/LocalNotificationPlugin;' dex/*.dex
+          "$T/apksigner" verify build/godseed.apk
       # No upload-artifact step: the APK goes to the test-apk release below. A 480 MB artifact per push filled the
       # account's artifact storage quota and failed every build from 13 Dec 2026 evening.
       - name: Publish to the test-apk release
+        if: github.event_name == 'push' || inputs.gradle
         uses: softprops/action-gh-release@v2
         with:
           tag_name: test-apk
