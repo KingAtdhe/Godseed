@@ -271,6 +271,18 @@ func _spawn_camp_battle() -> void:
 		var n := int(mine.get(t, 0))
 		_sent[t] = n
 		_spawned[t] = mini(n, MAX_PER_TYPE)
+	var foes: Dictionary = camp["enemy"]
+	if camp.get("defend", false):   # two whole armies: both shown at one scale, so the odds stay true
+		var most := 1
+		for d in [mine, foes]:
+			for t in d:
+				most = maxi(most, int(d[t]))
+		var k := minf(1.0, float(MAX_PER_TYPE) / most)
+		foes = foes.duplicate()
+		for d in [_spawned, foes]:
+			for t in d:
+				var n := int(_sent[t]) if is_same(d, _spawned) else int(d[t])
+				d[t] = maxi(1, int(round(n * k))) if n > 0 else 0
 	if camp["hero"]:
 		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
 		_grow_god(hero)
@@ -292,7 +304,7 @@ func _spawn_camp_battle() -> void:
 			c2.damage *= float(pw2["dmg"])
 			c2.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["second"]])
 	_army(0, _spawned)
-	_army(1, camp["enemy"])
+	_army(1, foes)
 	_apply_divine()
 
 

@@ -166,6 +166,15 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 		if GameSettings.notifications:
 			Notify.turn_on()
 		GameSettings.save())
+	var acc := GridContainer.new()
+	acc.columns = 4
+	acc.add_theme_constant_override("h_separation", 24)
+	acc.add_theme_constant_override("v_separation", 14)
+	box.add_child(acc)
+	_switch(acc, "Subtitles", func(): return GameSettings.subtitles, func(v): GameSettings.subtitles = v)
+	_switch(acc, "Vibration", func(): return GameSettings.haptics, func(v): GameSettings.haptics = v)
+	_switch(acc, "Larger text", func(): return GameSettings.big_text, func(v): GameSettings.big_text = v)
+	_switch(acc, "Less motion", func(): return GameSettings.reduce_motion, func(v): GameSettings.reduce_motion = v)
 	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. " +
 			"Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).", 22,
 			Color(0.75, 0.72, 0.68))
@@ -174,6 +183,20 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	box.add_child(close)
 	button(close, "Done", func(): close_modal(box), 300, 76)
 	return box
+
+
+## A name and an On / Off button for one setting.
+static func _switch(parent: Node, text: String, read: Callable, write: Callable) -> void:
+	label(parent, text, 28).custom_minimum_size = Vector2(190, 0)
+	var ref := []
+	var b := toggle(parent, "On" if read.call() else "Off", read.call(), func():
+		write.call(not read.call())
+		ref[0].button_pressed = read.call()
+		ref[0].text = "On" if read.call() else "Off"
+		GameSettings.apply()
+		GameSettings.save())
+	b.custom_minimum_size = Vector2(150, 60)
+	ref.append(b)
 
 
 static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> Button:
@@ -192,6 +215,28 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
+
+
+## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
+static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 16
+	panel.add_child(sc)
+	sc.add_child(box)
+	var fit := func():
+		if not is_instance_valid(sc) or not sc.is_inside_tree():
+			return
+		var need := box.get_combined_minimum_size()
+		var room := sc.get_viewport_rect().size.y - 130.0
+		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
+		panel.offset_left = 0.0   # back to its smallest size: it grows up from the bottom edge
+		panel.offset_right = 0.0
+		panel.offset_top = -20.0
+		panel.offset_bottom = -20.0
+	box.minimum_size_changed.connect(func(): fit.call_deferred())
+	panel.get_viewport().size_changed.connect(fit)
+	fit.call_deferred()
 
 
 static func _bar(c: Color) -> StyleBoxFlat:
@@ -274,13 +319,24 @@ static func press_juice(b: BaseButton) -> void:
 	if b.has_meta("juice"):
 		return
 	b.set_meta("juice", true)
+	var up := b.get_parent()
+	while up != null:   # inside a scrolling panel a drag that starts on a button scrolls
+		if up is ScrollContainer:
+			b.mouse_filter = Control.MOUSE_FILTER_PASS
+			break
+		up = up.get_parent()
 	if b is Button:
 		_body_font_if_long.call_deferred(b)
 	b.button_down.connect(func():
+		GameSettings.buzz(12)
+		if GameSettings.reduce_motion:
+			return
 		b.pivot_offset = b.size * 0.5
 		var tw := b.create_tween()
 		tw.tween_property(b, "scale", Vector2(0.94, 0.94), 0.05))
 	b.button_up.connect(func():
+		if b.scale == Vector2.ONE:
+			return
 		var tw := b.create_tween()
 		tw.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 

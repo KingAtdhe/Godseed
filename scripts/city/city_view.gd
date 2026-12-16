@@ -1079,7 +1079,7 @@ func _build_hud() -> void:
 	_blockers.append(_panel)
 	_panel_box = VBoxContainer.new()
 	_panel_box.add_theme_constant_override("separation", 10)
-	_panel.add_child(_panel_box)
+	UiKit.scroll_into(_panel, _panel_box)
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
 	_toast.anchor_right = 0.5

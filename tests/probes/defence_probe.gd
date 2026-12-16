@@ -1,0 +1,52 @@
+extends SceneTree
+## Plays city defences on the real battlefield without any input and prints who wins (not shipped):
+## ROLLS=0.6,1.0,1.4 WALLS=15 godot --headless --path . --fixed-fps 30 -s tests/probes/defence_probe.gd
+var rolls: PackedStringArray
+var i := -1
+var f := 0
+var g: Node
+
+
+func _physics_process(_d: float) -> bool:
+	if g == null:
+		g = root.get_node("Game")
+		rolls = (OS.get_environment("ROLLS") if OS.get_environment("ROLLS") != "" else "0.6,1.0,1.4").split(",")
+		return _next()
+	f += 1
+	var bf := current_scene
+	if bf == null or bf.name != "Battlefield":
+		return false
+	if f % 30 == 0 and f > 60:
+		var a: int = bf._units(0, true).size()
+		var b: int = bf._units(1, true).size()
+		if a == 0 or b == 0 or f > 30 * 240:
+			var left := 0.0
+			for t in bf._spawned:
+				left += int(bf._spawned[t])
+			print("share %s: %s after %d s, ours %d of %d shown, theirs %d" % [rolls[i], "WON" if b == 0 else ("LOST" if a == 0 else "undecided"),
+					f / 30, a, left, b])
+			return _next()
+	return false
+
+
+func _next() -> bool:
+	i += 1
+	if i >= rolls.size():
+		return true
+	f = 0
+	seed(i)
+	g._reset()
+	g.tut = -1
+	g.clock = 500000.0
+	g.faith_total = 130000
+	g.day = 25
+	g.buildings["walls"] = int(OS.get_environment("WALLS")) if OS.get_environment("WALLS") != "" else 15
+	for t in g.TROOPS:
+		g.army[t] = 0
+	g.army.merge({"Knights": 60, "Templars": 60, "Longbows": 60, "Arbalests": 40, "Shieldwardens": 60, "Trebuchet": 12}, true)
+	var lv: int = g.lord_level("outer")
+	g.raid = {"lord": "lord0", "name": "Lord Hrafn", "level": lv, "army": g.raid_army(lv, float(rolls[i])), "arrive": g.clock}
+	print("level %d, odds: %s, %s" % [lv, g.raid_odds(), g.raid["army"]])
+	g.start_defence()
+	change_scene_to_file("res://scenes/game/Battlefield.tscn")
+	return false

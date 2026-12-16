@@ -245,6 +245,14 @@ func _initialize() -> void:
 	days = int(OS.get_environment("DAYS")) if OS.get_environment("DAYS") != "" else 56
 
 
+func _step() -> void:
+	g._process(step)
+	if not g.defence_result.is_empty():
+		if not g.defence_result["won"]:
+			stats["raids_lost"] += 1
+		g.defence_result = {}
+
+
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
 	g._reset()
@@ -252,6 +260,7 @@ func _process(_d: float) -> bool:
 	g.playing = false
 	gen = WorldGen.new()
 	g.battle_ready.connect(_resolve)
+	g.raid_coming.connect(func(_r): stats["raids"] += 1)
 	var day_secs: float = g.DAY_LENGTH
 	var session_at: Array = []
 	for k in sessions:   # waking hours 8:00-23:00
@@ -261,11 +270,11 @@ func _process(_d: float) -> bool:
 		var t := 0.0
 		for sa in session_at:
 			while t < float(sa):
-				g._process(step)
+				_step()
 				t += step
 			_session()
 		while t < day_secs:
-			g._process(step)
+			_step()
 			t += step
 		g._day_t = 0.0
 		g.day += 1
@@ -273,8 +282,8 @@ func _process(_d: float) -> bool:
 		for s in range(1, st + 1):
 			if not reached.has(s):
 				reached[s] = d + 1
-		if not g.raid.is_empty():
-			stats["raids"] += 1
+		if d + 1 in [7, 14, 21, 28, 35, 42, 49, 56]:
+			print("        attacks so far: %d, lost %d" % [stats["raids"], stats["raids_lost"]])
 		log_rows.append("day %2d  %-9s faith %6d  sanctum %2d  army %4d  wounded %3d  grain %6d  upkeep %4d/h  ichor %4d  champ lv %d" % [
 				d + 1, UnitDefs.STAGES[st], g.faith_total, g.level("sanctum"), g.army_size(),
 				g.wounded.values().reduce(func(a, b): return a + b, 0), g.resources["grain"], g.upkeep(), g.ichor,

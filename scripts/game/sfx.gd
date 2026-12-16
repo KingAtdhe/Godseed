@@ -39,7 +39,9 @@ func _ready() -> void:
 	add_child(_music_b)
 	_voice = AudioStreamPlayer.new()
 	add_child(_voice)
-	_voice.finished.connect(func(): _set_duck(0.0))
+	_voice.finished.connect(func():
+		_set_duck(0.0)
+		_hide_subtitle())
 
 
 ## A god line (res://audio/voice/<name>.ogg): one at a time (a new line cuts the old one), music ducked 8 dB.
@@ -53,6 +55,54 @@ func voice(n: String) -> void:
 	_voice.volume_db = sfx_volume_db + 2.0
 	_voice.play()
 	_set_duck(-8.0)
+	_subtitle(n)
+
+
+var _sub: Label
+var _sub_tween: Tween
+
+
+## The line as text near the top of the screen (buttons sit at the bottom), while the god speaks. The stage lines have their own card.
+func _subtitle(n: String) -> void:
+	_hide_subtitle()
+	var dm := n.get_slice("_", 0)
+	var key := n.trim_prefix(dm + "_")
+	if not GameSettings.subtitles or key.begins_with("stage") or not Lore.GOD_VOICE.has(dm) \
+			or not Lore.GOD_VOICE[dm].has(key):
+		return
+	if _sub == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 90
+		add_child(layer)
+		_sub = Label.new()
+		_sub.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		_sub.offset_left = 320
+		_sub.offset_right = -320
+		_sub.offset_top = 118
+		_sub.offset_bottom = 170
+		_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_sub.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_sub.add_theme_font_size_override("font_size", 32)
+		_sub.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
+		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		_sub.add_theme_constant_override("outline_size", 12)
+		layer.add_child(_sub)
+	_sub.text = "%s: %s" % [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])]
+	_sub.modulate.a = 1.0
+	_sub.visible = true
+
+
+func _hide_subtitle() -> void:
+	if _sub_tween != null:
+		_sub_tween.kill()
+	if _sub == null or not _sub.visible:
+		return
+	_sub_tween = create_tween()
+	_sub_tween.tween_interval(0.6)
+	_sub_tween.tween_property(_sub, "modulate:a", 0.0, 0.4)
+	_sub_tween.tween_callback(func(): _sub.visible = false)
 
 
 func _set_duck(db: float) -> void:

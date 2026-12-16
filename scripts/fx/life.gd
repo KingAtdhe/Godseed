@@ -16,7 +16,7 @@ static var _soft_tex: GradientTexture2D
 
 
 static func high() -> bool:
-	return GameSettings.quality == "high"
+	return GameSettings.quality == "high" and not GameSettings.reduce_motion
 
 
 static func _soft() -> GradientTexture2D:

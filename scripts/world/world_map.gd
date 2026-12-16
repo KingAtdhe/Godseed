@@ -427,8 +427,8 @@ func _process(_delta: float) -> void:
 	if _guide:
 		_update_guide()
 	if not Game.raid.is_empty():
-		_raid_label.text = "\u26A0 %s attacks your city in %s" % [Game.raid["name"],
-				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))]
+		_raid_label.text = "\u26A0 %s attacks your city in %s, %s" % [Game.raid["name"],
+				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock)), Game.raid_odds()]
 		_march_box.position.y = 116
 	else:
 		_raid_label.text = ""
@@ -776,6 +776,7 @@ func _season_results() -> void:
 func _on_raid_coming(r: Dictionary) -> void:
 	_show_toast("%s is marching on your city! Bring your army home." % r["name"])
 	SfxBus.play("battle_start")
+	GameSettings.buzz(120)
 	get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.god(Game.domain, "raid"))
 
 
@@ -802,6 +803,9 @@ func _defence_report() -> void:
 		lines.append("Losses: " + _units_text(r["lost"]) + " (wounded go to the Hospital while it has room)")
 	if not r.get("plunder", {}).is_empty():
 		lines.append("Plundered: " + _loot_text(r["plunder"]) + ". A bigger Storehouse protects more.")
+	if not r["won"]:
+		lines.append("Your god is Wounded for 8 hours: half the Faith, no powers%s." % (
+				", and %d Faith toward its next stage is lost" % int(r["faith_lost"]) if int(r.get("faith_lost", 0)) > 0 else ""))
 	if not r.get("reward", {}).is_empty():
 		lines.append("Spoils: " + _loot_text(r["reward"]))
 	if not lines.is_empty():
@@ -1023,6 +1027,7 @@ func _on_game_changed() -> void:
 
 func _on_stage_up(st: int) -> void:
 	SfxBus.play("stage_up")
+	GameSettings.buzz(80)
 	if st > 0:
 		get_tree().create_timer(1.2).timeout.connect(func(): SfxBus.god(Game.domain, "stage%d" % st))
 	if site_nodes.has("home"):
@@ -1448,7 +1453,10 @@ func _heroes_panel() -> void:
 	_panel_box.add_child(bodies)
 	for body in UnitDefs.DOMAINS[Game.domain]["bodies"]:
 		var b := _button(bodies, "Awakened: " + UnitDefs.GODS[body]["name"], func():
-			Game.set_god_body(body)
+			if not Game.set_god_body(body):
+				if body != Game.god_body:
+					_rebirth_modal(2, UnitDefs.GODS[body]["name"], _heroes_panel)
+				return
 			if Game.voice_body() != "":
 				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
 			_heroes_panel())
@@ -1712,9 +1720,20 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			info.text = "Sending %d / %d troops%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
 					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
 					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else "")]
+	var counts := {}   # type -> its count label
+	var hero_box := []
+	if kind == "attack":
+		_preset_row(func():
+			for t in counts:
+				counts[t].text = "%d / %d" % [_send_counts[t], Game.army[t]]
+			if not hero_box.is_empty():
+				hero_box[0].set_pressed_no_signal(_send_hero)
+			refresh.call())
+	var top_at := _panel_box.get_child_count()   # the summary and the buttons go above the troops: lists get long
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
 			continue
+		var by: int = maxi(1, int(Game.army[t]) / 20)   # big contingents move in bigger steps
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_panel_box.add_child(row)
@@ -1728,8 +1747,9 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		count.add_theme_font_size_override("font_size", 26)
 		count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
+		counts[t] = count
 		var minus := _button(row, "-", func():
-			_send_counts[t] = maxi(0, int(_send_counts[t]) - 1)
+			_send_counts[t] = maxi(0, int(_send_counts[t]) - by)
 			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
 			refresh.call())
 		minus.custom_minimum_size = Vector2(80, 60)
@@ -1741,7 +1761,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			if sent >= Game.march_cap():
 				_show_toast("A march holds %d troops (War Camp %d)." % [Game.march_cap(), Game.level("warcamp")])
 				return
-			_send_counts[t] = mini(Game.army[t], int(_send_counts[t]) + 1)
+			_send_counts[t] = mini(Game.army[t], int(_send_counts[t]) + mini(by, Game.march_cap() - sent))
 			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
 			refresh.call())
 		plus.custom_minimum_size = Vector2(80, 60)
@@ -1751,6 +1771,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		var hb := CheckButton.new()
 		hb.text = "%s leads the attack" % Game.god_name()
 		hb.button_pressed = _send_hero
+		hero_box.append(hb)
 		hb.add_theme_font_size_override("font_size", 26)
 		hb.focus_mode = Control.FOCUS_NONE
 		hb.toggled.connect(func(on: bool):
@@ -1758,14 +1779,62 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			refresh.call())
 		hrow.add_child(hb)
 	_panel_box.add_child(info)
+	_panel_box.move_child(info, top_at)
 	refresh.call()
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 16)
 	_panel_box.add_child(row2)
+	_panel_box.move_child(row2, top_at + 1)
 	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
 		_text("No troops at home. Train some in your city.")
 	_button(row2, "Attack" if kind == "attack" else "Gather", func(): _send(kind, s))
 	_button(row2, "Cancel", _close_panel)
+
+
+## Three saved marches (GDD: they turn a march into two taps). A full one fills the pickers with what is at home;
+## an empty one, or any while "Save" is on, stores the troops picked now.
+func _preset_row(filled: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_panel_box.add_child(row)
+	var save := Button.new()
+	save.toggle_mode = true
+	save.text = "Save"
+	save.custom_minimum_size = Vector2(120, 56)
+	save.focus_mode = Control.FOCUS_NONE
+	save.add_theme_font_size_override("font_size", 22)
+	var name_of := func(i: int) -> String:
+		var n := 0
+		for t in Game.presets[i].get("units", {}):
+			n += int(Game.presets[i]["units"][t])
+		return "March %d: %s" % [i + 1, "%d%s" % [n, " + god" if Game.presets[i].get("hero", false) else ""] if n > 0 else "empty"]
+	for i in Game.presets.size():
+		var ref := []
+		var b := _button(row, name_of.call(i), func():
+			var p: Dictionary = Game.presets[i]
+			if save.button_pressed or p.is_empty():
+				var units := {}
+				for t in _send_counts:
+					if int(_send_counts[t]) > 0:
+						units[t] = int(_send_counts[t])
+				save.button_pressed = false
+				if units.is_empty():
+					_show_toast("Pick some troops first, then save them.")
+					return
+				Game.presets[i] = {"units": units, "hero": _send_hero}
+				ref[0].text = name_of.call(i)
+				_show_toast("March %d saved." % (i + 1))
+				return
+			var room := Game.march_cap()
+			for t in Game.TROOPS:
+				_send_counts[t] = mini(mini(int(p["units"].get(t, 0)), int(Game.army[t])), room)
+				room -= int(_send_counts[t])
+			_send_hero = p["hero"] and Game.hero_home
+			filled.call())
+		ref.append(b)
+		b.custom_minimum_size = Vector2(200, 56)
+		b.add_theme_font_size_override("font_size", 22)
+	row.add_child(save)
 
 
 func _send(kind: String, s: Dictionary) -> void:
@@ -1914,7 +1983,7 @@ func _build_hud() -> void:
 	ui.add_child(top)
 	_blockers.append(top)
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 34)
+	hb.add_theme_constant_override("separation", 34 if not GameSettings.big_text else 20)
 	top.add_child(hb)
 	var pad := Control.new()
 	pad.custom_minimum_size = Vector2(8, 0)
@@ -1949,7 +2018,7 @@ func _build_hud() -> void:
 	_ichor_label.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
 	ib.add_child(_ichor_label)
 	_army_label = Label.new()
-	_army_label.add_theme_font_size_override("font_size", 26)
+	_army_label.add_theme_font_size_override("font_size", 26 if not GameSettings.big_text else 21)
 	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	hb.add_child(_army_label)
 
@@ -2010,7 +2079,7 @@ func _build_hud() -> void:
 	_blockers.append(_panel)
 	_panel_box = VBoxContainer.new()
 	_panel_box.add_theme_constant_override("separation", 10)
-	_panel.add_child(_panel_box)
+	UiKit.scroll_into(_panel, _panel_box)
 
 	# minimap, bottom left
 	var mini := Minimap.new()
@@ -2020,6 +2089,7 @@ func _build_hud() -> void:
 	mini.offset_left = 16
 	mini.offset_top = -Minimap.SIZE - 16
 	ui.add_child(mini)
+	ui.move_child(mini, _panel.get_index())   # open panels cover it
 	_blockers.append(mini)
 
 	_toast = Label.new()
@@ -2291,6 +2361,9 @@ func _powers_panel() -> void:
 			"locked":
 				b.text = UnitDefs.STAGES[int(p["stage"])]
 				b.disabled = true
+			"wounded":
+				b.text = "Wounded"
+				b.disabled = true
 			"wait":
 				b.text = WorldOverlay._clock(Game.power_wait(id))
 				b.disabled = true
@@ -2400,14 +2473,42 @@ func _update_effects_line() -> void:
 			continue
 		seen[e["id"]] = true
 		parts.append("%s %s" % [Divine.POWERS[e["id"]]["name"], WorldOverlay._clock(Game.effect_left(e["id"]))])
+	if Game.is_wounded():
+		parts.append("Your god is Wounded %s" % WorldOverlay._clock(Game.god_wounded - Game.clock))
 	if Game.veil_marches > 0:
 		parts.append("Veilstep: %d march%s" % [Game.veil_marches, "es" if Game.veil_marches > 1 else ""])
 	_effects_label.text = "  \u00b7  ".join(parts)
 
 
+## Asks before a Rite of Rebirth swaps the pick of stage `st` for `to`.
+func _rebirth_modal(st: int, to: String, then: Callable) -> void:
+	if Game.rebirths <= 0:
+		_show_toast("The pick holds: the Rite of Rebirth is used for this Age.")
+		return
+	var box := _modal("Rite of Rebirth", 860)
+	_modal_text(box, "Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds." % [
+			UnitDefs.STAGES[st], to, Game.rebirths])
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	UiKit.button(row, "Change", func():
+		UiKit.close_modal(box)
+		if Game.rebirth(st):
+			SfxBus.play("stage_up")
+			if st == 2:
+				SfxBus.god(Game.domain, "aspect")
+			else:
+				SfxBus.god(Game.domain, "aspect", Divine.aspect(Game.domain, st, int(Game.aspects[st]))["id"])
+		then.call(), 300, 76)
+	UiKit.button(row, "Keep it", func(): UiKit.close_modal(box), 300, 76)
+
+
 ## Aspect picks for the god panel: one row per stage after Seed (the Awakened row is the body above).
 func _aspect_rows() -> void:
-	_text("Aspects: one of two at each stage (the Awakened one is your god's body, in God & champion). A pick holds.")
+	_text("Aspects: one of two at each stage (the Awakened one is your god's body, in God & champion). A pick holds. " +
+			("Rite of Rebirth: %d left this Age, tap the other Aspect to swap one pick." % Game.rebirths if Game.rebirths > 0 \
+			else "The Rite of Rebirth is used for this Age."))
 	for st in [1, 3, 4]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -2420,6 +2521,9 @@ func _aspect_rows() -> void:
 		for pick in 2:
 			var a: Dictionary = Divine.aspect(Game.domain, st, pick)
 			var b := _button(row, "%s: %s" % [a["name"], a["text"]], func():
+				if Game.aspects.has(st):
+					_rebirth_modal(st, a["name"], _powers_panel)
+					return
 				if Game.pick_aspect(st, pick):
 					SfxBus.play("stage_up")
 					SfxBus.god(Game.domain, "aspect", a["id"])
@@ -2429,10 +2533,12 @@ func _aspect_rows() -> void:
 			b.add_theme_font_size_override("font_size", 21)
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			var picked: bool = Game.aspects.has(st) and int(Game.aspects[st]) == pick
-			b.disabled = Game.stage() < st or Game.aspects.has(st)
+			b.disabled = Game.stage() < st or picked or (Game.aspects.has(st) and Game.rebirths <= 0)
 			if picked:
 				b.add_theme_color_override("font_disabled_color", Color(1.0, 0.85, 0.4))
 				b.add_theme_stylebox_override("disabled", UiKit.style(Color(0.35, 0.25, 0.1, 0.9), 10, 8, Color(1.0, 0.8, 0.4)))
+			elif Game.aspects.has(st):
+				b.modulate = Color(0.75, 0.75, 0.75)
 			elif not b.disabled:
 				b.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
 

@@ -289,6 +289,37 @@ func _process(_d: float) -> bool:
 	_check(Lore.voice_key("ember", "aspect", "pyrelord") == "aspect_pyrelord" and \
 			Lore.voice_key("ember", "loss", "Flameborn") == "loss" and Lore.voice_key("ember", "march") == "march",
 			"a line without its own variant falls back to the general one")
+	# a sacked city wounds the god
+	g._reset()
+	g.tut = -1
+	g.clock = 500000.0
+	g.buildings["sanctum"] = 15
+	g.add({"faith": 60000})
+	var f0: int = g.faith_total
+	var st0: int = g.stage()
+	g.raid = {"lord": "lord0", "name": "X", "level": 3, "army": {"Templars": 500}, "arrive": g.clock}
+	g._auto_defend()
+	_check(not g.defence_result["won"] and g.is_wounded() and g.stage() == st0 and \
+			g.faith_total == f0 - int((f0 - UnitDefs.STAGE_FAITH[st0]) * 0.1), "sacked: the god is Wounded, a tenth of the way lost, no stage lost")
+	_check(g.power_state(Divine.POWERS.keys()[0]) == "wounded" and g.cast_power(Divine.POWERS.keys()[0]) != "", "no powers while Wounded")
+	f0 = g.faith_total
+	g.add({"faith": 1000})
+	var slow: int = g.faith_total - f0
+	g.clock = g.god_wounded + 1.0
+	f0 = g.faith_total
+	g.add({"faith": 1000})
+	_check(absf((g.faith_total - f0) - 2.0 * slow) <= 1.0, "Faith income halves for 8 hours")
+	# rivals measure themselves against your whole army
+	g.army["Knights"] = 300
+	var ra: Dictionary = g.raid_army(5, 1.2)
+	_check(absf(g.strength(ra) / g.strength(g.army) - 1.2) < 0.05 and g.raid_army(5, 0.0) == g.lord_army(5), "raid strength follows the army")
+	# picks hold; one Rite of Rebirth
+	var two: Array = UnitDefs.DOMAINS[g.domain]["bodies"]
+	g.body_picked = false
+	_check(g.set_god_body(two[1]) and not g.set_god_body(two[0]) and g.god_body == two[1], "the body pick holds")
+	g.aspects = {1: 0}
+	_check(g.rebirth(1) and int(g.aspects[1]) == 1 and not g.rebirth(2) and g.god_body == two[1], "one Rite of Rebirth an Age")
+	_check(not g.pick_aspect(1, 0), "the new pick holds")
 	# story beats
 	g._reset()
 	g.tut = -1

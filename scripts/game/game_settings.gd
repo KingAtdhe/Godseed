@@ -13,6 +13,10 @@ static var quality := "high"
 static var battery_saver := false
 static var notifications := false   # opt-in phone notifications (Notify)
 static var notify_asked := false   # the offer after the first long build was answered (Notify.offer)
+static var subtitles := true        # every god line has a subtitle (GDD Accessibility)
+static var reduce_motion := false   # no button springs, birds or weather
+static var haptics := true          # short vibrations: buttons, a new stage, an attack
+static var big_text := false        # the whole interface 15% larger
 static var _hooked := false
 
 
@@ -24,6 +28,10 @@ static func load_and_apply(tree: SceneTree) -> void:
 		quality = String(c.get_value("video", "quality", quality))
 		battery_saver = bool(c.get_value("video", "battery_saver", battery_saver))
 		notifications = bool(c.get_value("alerts", "notifications", notifications))
+		subtitles = bool(c.get_value("access", "subtitles", subtitles))
+		reduce_motion = bool(c.get_value("access", "reduce_motion", reduce_motion))
+		haptics = bool(c.get_value("access", "haptics", haptics))
+		big_text = bool(c.get_value("access", "big_text", big_text))
 		notify_asked = bool(c.get_value("alerts", "asked", notify_asked))
 	if not _hooked and tree != null:
 		_hooked = true
@@ -42,7 +50,17 @@ static func save() -> void:
 	c.set_value("video", "battery_saver", battery_saver)
 	c.set_value("alerts", "notifications", notifications)
 	c.set_value("alerts", "asked", notify_asked)
+	c.set_value("access", "subtitles", subtitles)
+	c.set_value("access", "reduce_motion", reduce_motion)
+	c.set_value("access", "haptics", haptics)
+	c.set_value("access", "big_text", big_text)
 	c.save(PATH)
+
+
+## A short vibration on phones, when the player has them on.
+static func buzz(ms: int) -> void:
+	if haptics and OS.has_feature("mobile"):
+		Input.vibrate_handheld(ms)
 
 
 static func _db(v: float) -> float:
@@ -57,6 +75,7 @@ static func apply() -> void:
 	if sfx != null and sfx.has_method("set_volumes"):
 		sfx.set_volumes(-8.0 + _db(music), -2.0 + _db(sound))
 	tree.root.scaling_3d_scale = 1.0 if quality == "high" else 0.75
+	tree.root.content_scale_factor = 1.15 if big_text else 1.0
 	Engine.max_fps = 30 if battery_saver else 60
 	for n in tree.root.find_children("*", "DirectionalLight3D", true, false):
 		_on_node_added(n)

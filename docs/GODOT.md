@@ -332,6 +332,18 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Tests**: `.github/workflows/notification-plugin.yml` runs the scheduler on an Android 14 emulator (see the workflow run for its result). Not tested on a real phone, and the game itself was not started on Android here.
 - **The offer** (GDD: ask after the first long build finishes): when a build of 15 minutes or more (`Notify.LONG_BUILD`) has finished, the city shows one card, "Shall we call you?" (`Notify.should_offer` / `offer`). The phone's own permission question comes only after "Yes, tell me". Asked once, never during the tutorial or in builds without the plugin; the switch in Settings stays. Checked in `rites_probe` and by screenshot with a stand-in for the plugin.
 
+## Rules and settings the GDD asked for (16 Dec 2026)
+
+Found by reading the GDD's Design tab against the code; one-player rules that were missing:
+- **Rival attacks have weight.** They were about 25 troops against 800 and never won. `Game.raid_army` grows the attackers to 35-80% of your whole army (at home and marching, weighed by tier), one in five to 90-140% from day 7. The red line says the odds against what is at home now (`raid_odds`), so troops out on marches leave the city open. The battlefield shows both armies at one common scale. `tests/probes/defence_probe.gd` (real battles, no input): attackers "weaker" or "a match" lose, "stronger" ones win. In the pacing simulation 1 of 50 attacks breaks through (its army is home at night); pacing unchanged.
+- **Wounded god**: a sacked city halves Faith income and locks powers for 8 hours and costs 10% of the Faith earned toward the next stage (never a stage).
+- **Picks hold**: the Awakened body could be swapped at will. Now the first choice holds (saves from before get one free choice), and one **Rite of Rebirth** an Age swaps one pick, body included.
+- **Three saved marches** in the attack panel (an empty one saves the troops picked, "Save" overwrites). Troop buttons step by 1/20 of the contingent, and Attack sits above the troop list.
+- **Settings**: subtitles (every voiced god line, on by default, `Sfx._subtitle`), vibration, larger text (interface x1.15), less motion (no button springs, birds or weather).
+- **Panels scroll** when taller than the screen (`UiKit.scroll_into`): with many troop types the top used to be cut off.
+- Screenshots: `tests/probes/access_shots.gd`. Vibration was not felt on a phone.
+- Still open from the GDD for one player: the interface in other languages, the first download under 150 MB (the APK is 530 MB), long-press for details.
+
 ## App icon (16 Dec 2026)
 
 - The Ember Seed on a night-blue glow, rendered from the game's own model: `tests/probes/app_icon_probe.gd` (cut-out render), then `tools/textures/app_icon.py`. Files in `art/ui/app_icon`: `icon.png` (512 px, project icon and store size), `icon_192.png`, and the two 432 px layers Android 8+ cuts to a circle or rounded square. Checked at 288 to 48 px in a round cut; not seen on a phone.

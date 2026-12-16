@@ -139,6 +139,11 @@ var stored := {}                  # building id -> output waiting to be collecte
 var wounded := {}
 var _heal_t := 0.0
 signal built(id: String)
+var god_wounded := 0.0            # clock until which the god is Wounded (the city was sacked)
+const WOUND_SECS := 8 * 3600.0
+var rebirths := 1                 # Rites of Rebirth left this season: each swaps one Aspect pick
+var body_picked := false          # the Awakened body was chosen (it holds, like every pick)
+var presets: Array = [{}, {}, {}] # saved marches: {units: {type: n}, hero: bool}
 var long_build_done := false       # a build of Notify.LONG_BUILD or more has finished: offer notifications (once)
 
 ## Season day (the GDD season is 60 days): one real day of play or time away.
@@ -230,7 +235,8 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"event_week", "event_points", "event_claimed",
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
-		"story_seen", "away_owed", "long_build_done"]
+		"story_seen", "away_owed", "long_build_done", "god_wounded", "rebirths",
+		"body_picked", "presets"]
 
 
 func _init() -> void:
@@ -278,6 +284,10 @@ func _reset() -> void:
 	buildings = Buildings.START.duplicate()
 	build_queue = []
 	long_build_done = false
+	god_wounded = 0.0
+	rebirths = 1
+	body_picked = false
+	presets = [{}, {}, {}]
 	research = {}
 	research_job = {}
 	stored = {}
@@ -396,7 +406,8 @@ func add(loot: Dictionary, src: String = "other") -> void:
 	var before := stage()
 	loot = loot.duplicate()
 	if int(loot.get("faith", 0)) > 0:
-		loot["faith"] = int(round(int(loot["faith"]) * bonus("faith")))
+		var k := bonus("faith") * (0.5 if is_wounded() and src not in ["mail", "gift"] else 1.0)
+		loot["faith"] = int(round(int(loot["faith"]) * k))
 	for r in RES:
 		resources[r] += int(loot.get(r, 0))
 		_book(src, r, int(loot.get(r, 0)))
@@ -686,7 +697,9 @@ func _tick_raids(_delta: float) -> void:
 				pool += ["lord7", "lord8", "lord9"]
 			var lord: String = pool[randi() % pool.size()]
 			var lv := lord_level("heart" if lord in ["lord7", "lord8", "lord9"] else "outer")
-			raid = {"lord": lord, "name": WorldGen.RIVAL_NAMES[int(lord.trim_prefix("lord"))], "level": lv, "army": lord_army(lv),
+			# most attacks are weaker than all your troops together, one in five is a match for them
+			var roll := randf_range(0.9, 1.4) if day >= 7 and randf() < 0.2 else randf_range(0.35, 0.8)
+			raid = {"lord": lord, "name": WorldGen.RIVAL_NAMES[int(lord.trim_prefix("lord"))], "level": lv, "army": raid_army(lv, roll),
 					"arrive": clock + warning_secs()}
 			raid_coming.emit(raid)
 			changed.emit()
@@ -695,6 +708,52 @@ func _tick_raids(_delta: float) -> void:
 			raid_arrived.emit(raid)   # the world map opens the battle (start_defence)
 		else:
 			_auto_defend()
+
+
+## Troops weighed by tier.
+static func strength(units: Dictionary) -> float:
+	var s := 0.0
+	for t in units:
+		if UnitDefs.TROOPS.has(t):
+			s += int(units[t]) * int(UnitDefs.TROOPS[t]["tier"])
+	return s
+
+
+## A rival's attack: lord_army(level), grown to `share` of your whole army (at home and marching) when that is more.
+func raid_army(lv: int, share: float) -> Dictionary:
+	var a := lord_army(lv)
+	var ours := strength(army)
+	for m in marches:
+		ours += strength(m["units"])
+	var k := ours * share / maxf(1.0, strength(a))
+	if k > 1.0:
+		for t in a:
+			a[t] = int(round(int(a[t]) * k))
+	return a
+
+
+## The attackers against the army at home now, in words: marches out leave the city open.
+func raid_odds() -> String:
+	var home := strength(army) * (1.3 if hero_home else 1.0) / wall_guard()
+	var r := strength(raid.get("army", {})) / maxf(1.0, home)
+	return "far weaker than your defence" if r < 0.5 else ("weaker than your defence" if r < 0.85 else \
+			("a match for your defence" if r < 1.1 else "stronger than your defence"))
+
+
+func is_wounded() -> bool:
+	return clock < god_wounded
+
+
+## The city was sacked (GDD "When things go wrong"): for 8 hours Faith income halves and powers are locked, and a
+## tenth of the Faith earned toward the next stage is gone. A stage is never lost.
+func _wound_god() -> int:
+	god_wounded = clock + WOUND_SECS
+	var st := stage()
+	var lost := 0
+	if st < 4:
+		lost = int((faith_total - UnitDefs.STAGE_FAITH[st]) * 0.1)
+		faith_total -= lost
+	return lost
 
 
 ## The defence battle (fought on the battlefield): your whole army at home, your god and champion if home,
@@ -746,6 +805,7 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 		note("defend")
 	else:
 		res["plunder"] = _plunder()
+		res["faith_lost"] = _wound_god()
 	pending_battle = {}
 	defence_result = res
 	send_mail("Defence report: %s" % res["lord"], ("Your city held against %s." if victory else \
@@ -777,7 +837,7 @@ func _auto_defend() -> void:
 		theirs += int(r["army"][t]) * int(UnitDefs.TROOPS[t]["tier"])
 	ours = ours / wall_guard() * (1.3 if hero_home else 1.0) * bonus("attack")
 	var won := ours >= theirs
-	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.4), 0.0, 0.6)
+	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.3), 0.0, 0.45)
 	var lost := {}
 	var room := hospital_room()
 	for t in TROOPS:
@@ -790,6 +850,8 @@ func _auto_defend() -> void:
 				wounded[t] = int(wounded.get(t, 0)) + w
 				room -= w
 	defence_result = {"won": won, "lord": r["name"], "lost": lost, "plunder": {} if won else _plunder(), "away": true}
+	if not won:
+		defence_result["faith_lost"] = _wound_god()
 	send_mail("Defence report: %s" % r["name"], ("While you were away, your city held against %s." if won else \
 			"While you were away, %s broke through and plundered your city.") % r["name"])
 	changed.emit()
@@ -1109,9 +1171,34 @@ func set_domain(dm: String) -> void:
 	changed.emit()
 
 
-func set_god_body(b: String) -> void:
+## Before Awakened the body is only a wish and changes freely; then the first choice holds (a Rite of Rebirth
+## swaps it). Returns false when it holds.
+func set_god_body(b: String) -> bool:
+	if stage() >= 2:
+		if body_picked:
+			return false
+		body_picked = true
 	god_body = b
 	changed.emit()
+	return true
+
+
+## Rite of Rebirth (GDD: one free a season): swaps one pick for the other of its pair. Stage 2 is the body.
+func rebirth(st: int) -> bool:
+	if rebirths <= 0 or stage() < st:
+		return false
+	if st == 2:
+		if not body_picked:
+			return false
+		var bodies: Array = UnitDefs.DOMAINS[domain]["bodies"]
+		god_body = bodies[1 - maxi(0, bodies.find(god_body))]
+	elif aspects.has(st):
+		aspects[st] = 1 - int(aspects[st])
+	else:
+		return false
+	rebirths -= 1
+	changed.emit()
+	return true
 
 
 ## Whose voice lines to play: the god's body once it is Awakened (a Seed or Sapling has none yet).
@@ -1808,6 +1895,8 @@ func army_mods(led_by: String = "") -> Dictionary:
 func power_state(id: String) -> String:
 	if stage() < int(Divine.POWERS[id]["stage"]):
 		return "locked"
+	if is_wounded():
+		return "wounded"
 	return "ready" if clock >= float(power_ready.get(id, 0.0)) else "wait"
 
 
@@ -1861,6 +1950,8 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 	match power_state(id):
 		"locked":
 			return "%s wakes at %s." % [p["name"], UnitDefs.STAGES[int(p["stage"])]]
+		"wounded":
+			return "Your god is Wounded and cannot cast."
 		"wait":
 			return "%s is recharging." % p["name"]
 	var secs := Divine.duration_secs(id)
