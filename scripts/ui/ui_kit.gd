@@ -162,8 +162,9 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 		GameSettings.notifications = not GameSettings.notifications
 		non.button_pressed = GameSettings.notifications
 		non.text = "On" if GameSettings.notifications else "Off"
-		if GameSettings.notifications and OS.get_name() == "Android":
-			OS.request_permission("android.permission.POST_NOTIFICATIONS")
+		GameSettings.notify_asked = true
+		if GameSettings.notifications:
+			Notify.turn_on()
 		GameSettings.save())
 	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. " +
 			"Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).", 22,

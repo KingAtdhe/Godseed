@@ -139,6 +139,7 @@ var stored := {}                  # building id -> output waiting to be collecte
 var wounded := {}
 var _heal_t := 0.0
 signal built(id: String)
+var long_build_done := false       # a build of Notify.LONG_BUILD or more has finished: offer notifications (once)
 
 ## Season day (the GDD season is 60 days): one real day of play or time away.
 var day := 1
@@ -229,7 +230,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"event_week", "event_points", "event_claimed",
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
-		"story_seen", "away_owed"]
+		"story_seen", "away_owed", "long_build_done"]
 
 
 func _init() -> void:
@@ -276,6 +277,7 @@ func _reset() -> void:
 	veil_marches = 0
 	buildings = Buildings.START.duplicate()
 	build_queue = []
+	long_build_done = false
 	research = {}
 	research_job = {}
 	stored = {}
@@ -2033,6 +2035,8 @@ func _tick_city(delta: float) -> void:
 			var before := stage()
 			buildings[j["id"]] = int(j["to"])
 			build_queue.erase(j)
+			if float(j.get("total", 0.0)) >= Notify.LONG_BUILD:
+				long_build_done = true
 			built.emit(j["id"])
 			changed.emit()
 			if stage() > before:

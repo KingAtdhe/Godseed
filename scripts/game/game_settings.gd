@@ -12,6 +12,7 @@ static var sound := 0.9
 static var quality := "high"
 static var battery_saver := false
 static var notifications := false   # opt-in phone notifications (Notify)
+static var notify_asked := false   # the offer after the first long build was answered (Notify.offer)
 static var _hooked := false
 
 
@@ -23,6 +24,7 @@ static func load_and_apply(tree: SceneTree) -> void:
 		quality = String(c.get_value("video", "quality", quality))
 		battery_saver = bool(c.get_value("video", "battery_saver", battery_saver))
 		notifications = bool(c.get_value("alerts", "notifications", notifications))
+		notify_asked = bool(c.get_value("alerts", "asked", notify_asked))
 	if not _hooked and tree != null:
 		_hooked = true
 		tree.node_added.connect(_on_node_added)
@@ -39,6 +41,7 @@ static func save() -> void:
 	c.set_value("video", "quality", quality)
 	c.set_value("video", "battery_saver", battery_saver)
 	c.set_value("alerts", "notifications", notifications)
+	c.set_value("alerts", "asked", notify_asked)
 	c.save(PATH)
 
 

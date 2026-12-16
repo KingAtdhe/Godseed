@@ -251,6 +251,20 @@ func _process(_d: float) -> bool:
 				func(_t): return int(Time.get_unix_time_from_system()) - 60))
 		log_cfg.save(Notify.LOG)
 	_check(total == Notify.PER_DAY, "five visits in a day still show 3 (%d)" % total)
+	# the offer: after the first long build, once
+	var asked: bool = GameSettings.notify_asked
+	GameSettings.notifications = false
+	GameSettings.notify_asked = false
+	g.tut = -1
+	g.build_queue = [{"id": "farm", "to": 2, "left": 1.0, "total": 300.0}]
+	g._tick_city(5.0)
+	_check(not Notify.should_offer(g), "a short build: no offer yet")
+	g.build_queue = [{"id": "farm", "to": 3, "left": 1.0, "total": 1800.0}]
+	g._tick_city(5.0)
+	_check(Notify.should_offer(g), "the first long build: notifications are offered")
+	GameSettings.notify_asked = true
+	_check(not Notify.should_offer(g), "offered once")
+	GameSettings.notify_asked = asked
 	GameSettings.notifications = was_on
 	Engine.unregister_singleton(Notify.PLUGIN)
 	fake.free()

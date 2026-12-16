@@ -55,6 +55,7 @@ func _ready() -> void:
 	Game.built.connect(_on_built)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	_on_changed()
+	_offer_notifications()   # the build finished while you were elsewhere
 
 
 # ------------------------------------------------------------------------------------------------------ world
@@ -805,6 +806,13 @@ func _on_built(id: String) -> void:
 	_show_toast("%s reached level %d." % [Buildings.DEFS[id]["name"], Game.level(id)])
 	if _panel.visible and _panel_id == id:
 		_open(id)
+	_offer_notifications()
+
+
+## After the first long build, once: shall the phone tell you about the next one?
+func _offer_notifications() -> void:
+	if Notify.should_offer(Game):
+		Notify.offer(_ui)
 
 
 func _on_changed() -> void:

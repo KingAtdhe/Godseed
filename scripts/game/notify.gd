@@ -7,6 +7,7 @@ class_name Notify
 
 const PLUGIN := "LocalNotification"
 const PER_DAY := 3
+const LONG_BUILD := 900.0   # a build worth leaving the game for: 15 minutes or more
 const LOG := "user://notify.cfg"   # unix times of the planned non-alerts, so the 3 a day hold over many visits
 
 
@@ -39,6 +40,41 @@ static func plan(g: Object, room: int = PER_DAY) -> Array:
 			if not n["alert"]:
 				normal += 1
 	return kept
+
+
+## Turns notifications on and asks for the Android 13+ permission (older phones need none).
+static func turn_on() -> void:
+	GameSettings.notifications = true
+	if OS.get_name() == "Android":
+		OS.request_permission("android.permission.POST_NOTIFICATIONS")
+
+
+## True when the player should be offered notifications: after the first long build (GDD Live ops), once, and only
+## in builds that can show them.
+static func should_offer(g: Object) -> bool:
+	return g.long_build_done and g.tut < 0 and not GameSettings.notify_asked and not GameSettings.notifications \
+			and Engine.has_singleton(PLUGIN)
+
+
+## The offer, as a card on `parent`. Returns its backdrop. The phone's own question comes only after a yes.
+static func offer(parent: Node) -> Control:
+	GameSettings.notify_asked = true
+	GameSettings.save()
+	var box := UiKit.modal(parent, "Shall we call you?", 900)
+	var t := UiKit.label(box, "Your builders work on while you are away. GODSEED can tell you when a long build, " +
+			"research or training is done, and when an attack is coming. At most 3 messages a day besides attacks. " +
+			"You can change this in Settings.", 27)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	UiKit.button(row, "Yes, tell me", func():
+		turn_on()
+		GameSettings.save()
+		UiKit.close_modal(box), 340, 76)
+	UiKit.button(row, "Not now", func(): UiKit.close_modal(box), 300, 76)
+	return box.get_meta("backdrop")
 
 
 static func deliver(g: Object) -> int:

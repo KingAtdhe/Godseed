@@ -330,7 +330,11 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Notify**: also announces an attack that sets out while the player is away (its time is known: `_raid_next`); "Save and exit" hands over the plan too; Continue and New realm clear it.
 - **At most 3 a day, over all visits**: the limit used to count per visit. `Notify.deliver` keeps the planned times in `user://notify.cfg` and only fills what is left of the last 24 h; attack alerts do not count (`rites_probe`, with a stand-in for the plugin). Store unix times in a ConfigFile as int: it rounds big floats like `var_to_str`.
 - **Tests**: `.github/workflows/notification-plugin.yml` runs the scheduler on an Android 14 emulator (see the workflow run for its result). Not tested on a real phone, and the game itself was not started on Android here.
-- **Open**: the GDD asks for the permission after the first long build finishes; today the player must find the switch in Settings.
+- **The offer** (GDD: ask after the first long build finishes): when a build of 15 minutes or more (`Notify.LONG_BUILD`) has finished, the city shows one card, "Shall we call you?" (`Notify.should_offer` / `offer`). The phone's own permission question comes only after "Yes, tell me". Asked once, never during the tutorial or in builds without the plugin; the switch in Settings stays. Checked in `rites_probe` and by screenshot with a stand-in for the plugin.
+
+## App icon (16 Dec 2026)
+
+- The Ember Seed on a night-blue glow, rendered from the game's own model: `tests/probes/app_icon_probe.gd` (cut-out render), then `tools/textures/app_icon.py`. Files in `art/ui/app_icon`: `icon.png` (512 px, project icon and store size), `icon_192.png`, and the two 432 px layers Android 8+ cuts to a circle or rounded square. Checked at 288 to 48 px in a round cut; not seen on a phone.
 
 ## Economy pass (16 Dec 2026)
 
