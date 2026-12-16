@@ -223,6 +223,24 @@ func _process(_d: float) -> bool:
 	g._raid_next = 407200.0
 	_check(Notify.plan(g).any(func(n): return n["alert"] and absf(float(n["at"]) - 7200.0) < 1.0),
 			"an attack that sets out while you are away is announced")
+	# god voices: every line has its file, every Aspect and body its lines
+	var missing := PackedStringArray()
+	for dm in Lore.GOD_VOICE:
+		for k in Lore.GOD_VOICE[dm]:
+			if not ResourceLoader.exists("res://audio/voice/%s_%s.ogg" % [dm, k]):
+				missing.append("%s_%s.ogg" % [dm, k])
+		for st in [1, 3, 4]:
+			for pick in 2:
+				if not Lore.GOD_VOICE[dm].has("aspect_" + Divine.aspect(dm, st, pick)["id"]):
+					missing.append("line for " + Divine.aspect(dm, st, pick)["id"])
+		for body in UnitDefs.DOMAINS[dm]["bodies"]:
+			for k in ["greet", "win", "march"]:
+				if not Lore.GOD_VOICE[dm].has("%s_%s" % [k, body.to_lower()]):
+					missing.append("%s line for %s" % [k, body])
+	_check(missing.is_empty(), "god voices complete " + ", ".join(missing))
+	_check(Lore.voice_key("ember", "aspect", "pyrelord") == "aspect_pyrelord" and \
+			Lore.voice_key("ember", "loss", "Flameborn") == "loss" and Lore.voice_key("ember", "march") == "march",
+			"a line without its own variant falls back to the general one")
 	# story beats
 	g._reset()
 	g.tut = -1

@@ -1112,6 +1112,11 @@ func set_god_body(b: String) -> void:
 	changed.emit()
 
 
+## Whose voice lines to play: the god's body once it is Awakened (a Seed or Sapling has none yet).
+func voice_body() -> String:
+	return god_body if stage() >= 2 else ""
+
+
 func god_name() -> String:
 	return UnitDefs.GODS[god_body]["name"]
 

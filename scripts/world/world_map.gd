@@ -1444,6 +1444,8 @@ func _heroes_panel() -> void:
 	for body in UnitDefs.DOMAINS[Game.domain]["bodies"]:
 		var b := _button(bodies, "Awakened: " + UnitDefs.GODS[body]["name"], func():
 			Game.set_god_body(body)
+			if Game.voice_body() != "":
+				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
 			_heroes_panel())
 		b.custom_minimum_size = Vector2(380, 84)
 		b.icon = Icons.portrait(body)
@@ -1791,7 +1793,7 @@ func _send(kind: String, s: Dictionary) -> void:
 		_show_toast("Choose some troops first.")
 		return
 	if m.get("hero", false):
-		SfxBus.god(Game.domain, "march")
+		SfxBus.god(Game.domain, "march", Game.voice_body())
 	if veiled:
 		Game.veil_marches -= 1
 	_close_panel()
@@ -2415,7 +2417,7 @@ func _aspect_rows() -> void:
 			var b := _button(row, "%s: %s" % [a["name"], a["text"]], func():
 				if Game.pick_aspect(st, pick):
 					SfxBus.play("stage_up")
-					SfxBus.god(Game.domain, "aspect")
+					SfxBus.god(Game.domain, "aspect", a["id"])
 					_show_toast("%s chosen." % a["name"])
 				_powers_panel())
 			b.custom_minimum_size = Vector2(470, 70)

@@ -68,8 +68,8 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 
 ## Game shell (13 Dec 2026)
 - **Title screen** (main scene `scenes/ui/Title.tscn`, `scripts/ui/title.gd`): the Godwell (an in-game render, `art/ui/title_bg.jpg`, rendered by `tests/probes/title_bg_shots.gd`) behind the GODSEED logo in Cinzel (SIL Open Font License, `art/ui/fonts`). Continue (with the save's day, stage and troops), New realm (asks before replacing a save), Settings, Quit. Android back quits here.
-- **Saving** (`Game.save_game` / `load_game`, `user://save.dat`, Godot var_to_str, written through a .tmp file): resources, army, Faith, god and champion, training, marches, sites, day. Saved every 20 s while playing, when the app goes to the background or closes, and from the menu. A battle left half-way is fought again on Continue (its march waits at the camp).
-- **Time away** (up to 8 h) is played on load in 1 s steps: training finishes, marches walk, gather and come home, lairs and fields come back, shrines pay Faith; a march that reaches a camp waits there and its battle opens on the map. The map then shows "Welcome back" with what came in. One season day = one real day (HUD "Day N").
+- **Saving** (`Game.save_game` / `load_game`, `user://save.dat`, binary `var_to_bytes`, written through a .tmp file): resources, army, Faith, god and champion, training, marches, sites, day. Saved every 20 s while playing, when the app goes to the background or closes, and from the menu. A battle left half-way is fought again on Continue (its march waits at the camp).
+- **Time away** (up to 3 days since 16 Dec 2026, see "Saving and time away, repaired") is played on load: training finishes, marches walk, gather and come home, lairs and fields come back, shrines pay Faith; a march that reaches a camp waits there and its battle opens on the map. The map then shows "Welcome back" with what came in. One season day = one real day (HUD "Day N").
 - **New realm**: fresh start plus a welcome card with four tips.
 - **Menu** (world map, also Android back): Resume, Settings, Save, Save and exit, and the developer buttons Battle test / Showcase.
 - **Settings** (`GameSettings`, `user://settings.cfg`, `UiKit.settings_modal`): music and sound volume, graphics High / Low (Low = 3D at 75% resolution, no shadows), battery saver (30 fps).
@@ -312,6 +312,24 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Return Gift** (GDD Comebacks): loading a save 3 days or more after it was written gives 3 one-hour and one
   eight-hour speed-up, 50 Ichor and resources, with a short catch-up note (`Game.return_gift`, shown once).
 
+## Saving and time away, repaired (16 Dec 2026)
+
+- **`shell_probe.gd` hung** because it was older than the tutorial: New realm opens the Intro scene now, and the probe waited for the world map for ever. It now walks through the Intro and the city, checks what it sees, prints SHELL PASS / FAIL and gives up with the name of the stage it is stuck in. The game itself did not hang, but checking it turned up three real bugs:
+- **Timestamps were rounded.** Saves were written with `var_to_str`, which keeps 6 digits of a float: the unix time in a save was up to 83 minutes off, so time away was lost or given for free at every Continue. Saves are now binary (`var_to_bytes`, exact); text saves from before still load.
+- **Only 8 hours away counted**, a leftover from the 10x prototype: a 20-hour build stood still overnight, the Temple never filled its 12 hours, and the season day fell behind. Now `MAX_AWAY` is 3 days (the GDD's Return Gift starts there), the calendar moves day by day while it is played, and steps get coarser with the length (`AWAY_STEPS`), so 3 days take 0.1 s on the build machine instead of 4 s.
+- **Time in the background was lost** when Android kept the app and resumed it: Godot does not count that time (measured: 8 s suspended, 0.14 s counted). `Game._resume` now plays it when the app comes back (`away_owed`, `settle_away`), reloads the open map or city and shows "Welcome back"; during a battle it waits until the map or the city opens. A glance away under a minute is played without the card.
+- **Checked** with `tests/probes/shell_probe.gd` (SHELL PASS, with screenshots), the new `tests/probes/save_probe.gd` (SAVE PASS, no graphics needed: round trip of every saved field, a 20 h build, two days, ten days, background, clock set back, broken / cut / old / foreign saves), rites, tutorial and pacing probes. The background case is simulated by sending Android's pause and resume messages to the game, not tried on a phone.
+
+## Phone notifications on Android (16 Dec 2026)
+
+- **Plugin** `addons/local_notification`: an own small Android library (Java, Godot plugin version 2, singleton `LocalNotification`) with `show(title, text, seconds, id, alert)` and `cancelAll()`. `Scheduler` keeps the plan in SharedPreferences and sets one alarm each; `Receiver` shows it, also with the game closed, and sets the alarms again after a restart of the phone. Two channels: "City news" and "Attacks" (high importance). Tapping opens the game. Permissions: POST_NOTIFICATIONS (asked when the player turns notifications on), RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM.
+- **Timing**: Android batches alarms, so city news can come late (up to an hour when the phone has been idle for long). Attack alerts are exact on Android 12 and 13; from 14 on they may come up to 10 minutes early instead, unless the player allows exact alarms in the phone's settings.
+- **Build**: `export_presets.cfg` now uses the Gradle build. The APK workflow installs Godot's Android template, builds the library (`tools/build_notification_plugin.sh`; the `.aar` is not committed), exports, and fails when the plugin, its receiver or the permission is missing from the APK.
+- **Without the plugin**: set `gradle_build/use_gradle_build=false` and the plain export works as before (checked: exported and signature verified); the plugin takes no part unless its library is built, and `Notify` then shows nothing. (With the library built, Godot asks for the Gradle build.)
+- **Notify**: also announces an attack that sets out while the player is away (its time is known: `_raid_next`); "Save and exit" hands over the plan too; Continue and New realm clear it.
+- **Tests**: `.github/workflows/notification-plugin.yml` runs the scheduler on an Android 14 emulator (see the workflow run for its result). Not tested on a real phone, and the game itself was not started on Android here.
+- **Open**: the GDD asks for the permission after the first long build finishes; today the player must find the switch in Settings.
+
 ## Economy pass (16 Dec 2026)
 
 - **Measured** with `tests/probes/pacing_sim.gd`, which now prints every resource each day and a ledger of where resources came from and went (`Game.ledger`, filled by `add(loot, src)` and `spend(cost, n, sink)`; not saved). Before: stocks grew without end (day 21: 770k Grain, 880k Timber, 500k Stone; day 56: 1.9M / 4.5M / 2.7M / 1.0M Ore), builders' timers were the only brake, and Faith was never spent.
@@ -324,7 +342,8 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - One voice per god (ElevenLabs v4, one take per line, audio tags such as [whispers] performed): Kharzul (Ember) "Grav", Merrowen (Tide) "Grizzy", Sylvara (Verdant) "Raven", Nocthis (Umbra) "Callum", Solenne (Aurum) "Kristen". The five intro-card lines (`audio/voice/god_<domain>.ogg`) were re-voiced so each god sounds the same everywhere.
 - 12 lines per god, `audio/voice/<domain>_<key>.ogg` (trimmed, mono, -16 LUFS): `greet_soft` (Seed and Sapling, whispered), `greet` (Awakened on), `win`, `loss`, `power`, `aspect`, `march`, `stage1`-`stage4` (the `Lore.STAGE_LINES`, whispered at Sapling, full voice by Ascendant). Text in `Lore.GOD_VOICE` / `STAGE_TAGS`; `Lore.subtitle()` drops the tags.
 - Played by `SfxBus.god(domain, key)` -> `Sfx.voice()`: one line at a time, music ducked 8 dB while the god speaks. Hooks: city entry (at most every 3 minutes, not in the tutorial), stage up (1.2 s after the chime), an Aspect pick, casting a power, sending a march with the god, the end of a battle (win / loss).
-- Next batches (GDD: 30-60 lines per body): lines per body and per Aspect, idle chatter, events and season beats.
+- **Second batch (16 Dec 2026)**: 12 more lines per god (60, same voices and processing): `aspect_<aspect id>` for each of the 30 Sapling / Exalted / Ascendant Aspects, and `greet_` / `win_` / `march_<body>` for each of the 10 Awakened bodies. `SfxBus.god(domain, key, variant)` picks through `Lore.voice_key`: an Aspect always has its own line, a body shares the moment with the general line about half the time (`Game.voice_body()`, from Awakened on). Choosing a body plays its greeting. 1,611 credits (half price through the connector). `rites_probe` checks that every line has its file; nobody has listened to the takes yet.
+- A body's set is now 21 lines (11 general, 6 Aspects, 3 of its own, the intro). Next batches toward 30-60: idle chatter in the city, events and season beats, loss and power lines per body.
 
 ## God growth and Aspect parts (15 Dec 2026)
 
@@ -352,8 +371,7 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Notifications** (`scripts/game/notify.gd`, `Notify`; Settings "Notifications", opt-in, asks for the Android
   permission): when the app goes to the background, `Notify.plan` lists builds, research and training that finish
   within a day (at most 3) plus an attack alert 5 minutes before a raid; `Notify.deliver` hands them to an Android
-  local-notification plugin (singleton `LocalNotification`). **The export has no such plugin yet** (it needs the
-  Gradle build in the workflow), so nothing shows on a phone until that is added; the planning is done and tested.
+  local-notification plugin (singleton `LocalNotification`), see "Phone notifications on Android".
 - Checked with `tests/probes/rites_probe.gd` (event calendar, milestones, mail, story beat, notification plan) and
   `tests/probes/season_shots.gd` (mail screen).
 

@@ -112,7 +112,8 @@ const STAGE_LINES := {
 ## God voice set, first batch (GDD: "a whisper at Seed that grows into full speech at Ascendant", "30-60 lines per god
 ## body"). One voice per domain; files audio/voice/<domain>_<key>.ogg (ElevenLabs v4, audio tags in brackets are
 ## performed, not shown). Keys: greet_soft (Seed / Sapling), greet (Awakened on), win, loss, power, aspect, march,
-## and stage1-4 (the STAGE_LINES). Played through SfxBus.god(domain, key).
+## and stage1-4 (the STAGE_LINES). Second batch: aspect_<aspect id> for each Aspect, and greet_ / win_ / march_<body>
+## for each Awakened body. Played through SfxBus.god(domain, key, variant).
 const GOD_VOICE := {
 	"ember": {
 		"greet_soft": "[whispers] ...Keeper... the fire... feed the fire...",
@@ -121,7 +122,19 @@ const GOD_VOICE := {
 		"loss": "[growls] We fall back. Remember their faces, Keeper. We come back hotter.",
 		"power": "[shouting] Feel the Burning Hand!",
 		"aspect": "Yes... I feel it in my coals. I am changing.",
-		"march": "Open the gates. Kharzul marches!"},
+		"march": "Open the gates. Kharzul marches!",
+		"aspect_warbrand": "[proud] A brand for every hand. Let them fear our fire!",
+		"aspect_forgeheart": "My heart is a forge now. It wastes nothing.",
+		"aspect_pyrelord": "[growls] Their walls will be my kindling.",
+		"aspect_ashcaller": "Every ash is a prayer, Keeper. I hear them all.",
+		"aspect_suneater": "[dramatically] I have swallowed a sun. Watch the sky fall!",
+		"aspect_worldsmith": "I broke the world once. Now I will hammer it whole.",
+		"greet_flameborn": "My blade is hot, Keeper. Point it at someone.",
+		"win_flameborn": "[laughs] My sword still glows! Who is next?",
+		"march_flameborn": "Follow the burning sword!",
+		"greet_kilnwalker": "[slowly] The kiln is lit. My fists are ready, Keeper.",
+		"win_kilnwalker": "[chuckles] They built it of stone. I have eaten harder stone.",
+		"march_kilnwalker": "[slowly] One step. One wall. Then the next."},
 	"tide": {
 		"greet_soft": "[whispers] ...little Keeper... can you hear the waves...?",
 		"greet": "[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.",
@@ -129,7 +142,19 @@ const GOD_VOICE := {
 		"loss": "[sighs] The tide goes out. It always comes back, darling.",
 		"power": "[excited] Rise, waters! Take them!",
 		"aspect": "[curious] Ooh, a new shape. I do love a change of current.",
-		"march": "Every road is a river if you walk it with me."},
+		"march": "Every road is a river if you walk it with me.",
+		"aspect_wavecaller": "[excited] The waves know your soldiers' names now. Run with them!",
+		"aspect_pearlkeeper": "[mischievously] Pearls, darling. The sea keeps the best things for us.",
+		"aspect_undertow": "[softly] Let them walk. I will pull at their ankles.",
+		"aspect_maelstrom": "Round and round in the fog. They will never find the way out.",
+		"aspect_deepcrown": "[dramatically] The deep has crowned me. Let the whole shore drown!",
+		"aspect_skyrender": "[laughs] Why stop at the sea? I have torn open the sky!",
+		"greet_leviathan": "[playfully] Mind my tail, Keeper. It goes all the way round your harbor.",
+		"win_leviathan": "[laughs] One coil, and they all went quiet.",
+		"march_leviathan": "Keep up, little ones. I swim fast, even on grass.",
+		"greet_tempest": "Can you smell the rain, Keeper? That is me, being patient.",
+		"win_tempest": "[excited] Did you hear that thunder? I was laughing!",
+		"march_tempest": "[excited] Storm's coming. Oh wait, it's us!"},
 	"verdant": {
 		"greet_soft": "[whispers] ...rest, Keeper... the roots are listening...",
 		"greet": "[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.",
@@ -137,7 +162,19 @@ const GOD_VOICE := {
 		"loss": "[softly] Fall back. A seed that waits is not a seed that loses.",
 		"power": "Roots, rise and hold!",
 		"aspect": "[warmly] New branches... I can shelter more of you now.",
-		"march": "Walk with me. The forest will keep us safe."},
+		"march": "Walk with me. The forest will keep us safe.",
+		"aspect_harvestheart": "[warmly] Every field will give a little more. Take only what you need.",
+		"aspect_beastfriend": "The horses trust you now, Keeper. Be worthy of it.",
+		"aspect_bloomward": "My thorns have learned to heal, as well as hurt.",
+		"aspect_wildbloom": "[softly] Let it grow wild. The wild is generous.",
+		"aspect_worldroot": "[dramatically] My roots have found the bones of the world. I will not be moved.",
+		"aspect_greencrown": "A crown of leaves. It is lighter than gold, and it lives.",
+		"greet_elderwood": "[slowly] A bird has nested on my shoulder. Speak softly, Keeper.",
+		"win_elderwood": "[slowly] The storm has passed. The old tree still stands.",
+		"march_elderwood": "[slowly] Make way. The forest is walking.",
+		"greet_huntmother": "The herd is restless, Keeper. There is Hollow on the wind.",
+		"win_huntmother": "The hunt is over. Thank the ones we took.",
+		"march_huntmother": "[whispers] Quiet now. We have their scent."},
 	"umbra": {
 		"greet_soft": "[whispers] ...I see you, Keeper... I see everything...",
 		"greet": "[softly] You came back. Good. I have secrets to share.",
@@ -145,7 +182,19 @@ const GOD_VOICE := {
 		"loss": "Let them think they won. Shadows are patient.",
 		"power": "[whispers] Darkness... take them.",
 		"aspect": "Another face beneath the hood. They will never know which one is mine.",
-		"march": "[softly] We move at dusk. Quietly, Keeper."},
+		"march": "[softly] We move at dusk. Quietly, Keeper.",
+		"aspect_gravekeeper": "[softly] Not all of your dead wish to stay dead. I left the door open.",
+		"aspect_whisperer": "[whispers] I told their watchmen a bedtime story. They are sleeping.",
+		"aspect_soulbinder": "[softly] I have tied their souls with a better knot.",
+		"aspect_nightveil": "Two armies beneath one veil. How crowded the dark has become.",
+		"aspect_endlessnight": "[dramatically] The sun asked to come back. I said no.",
+		"aspect_deathless": "Death came for your soldiers, Keeper. I sent her home.",
+		"greet_reaper": "My scythe is clean, Keeper. I dislike it clean.",
+		"win_reaper": "[chuckles] A fine harvest. And so early in the season.",
+		"march_reaper": "[softly] I only need to visit them once.",
+		"greet_wraithlord": "[softly] I sat on a throne once. This city is a better one.",
+		"win_wraithlord": "They bowed at the end. Everyone bows at the end.",
+		"march_wraithlord": "[whispers] They will see the king when it is too late."},
 	"aurum": {
 		"greet_soft": "[whispers] ...order... light... rise, Keeper...",
 		"greet": "Keeper. The law does not rest, and neither shall we.",
@@ -153,10 +202,31 @@ const GOD_VOICE := {
 		"loss": "We yield the field, not the law. We will return.",
 		"power": "[dramatically] By the light of Solenne: judgment!",
 		"aspect": "A new mantle of the law. I accept it.",
-		"march": "Forward, in good order. The sun goes with us."},
+		"march": "Forward, in good order. The sun goes with us.",
+		"aspect_magistrate": "Your soldiers will learn faster under a fair judge.",
+		"aspect_shieldbearer": "I have laid my hand upon every shield. They will hold.",
+		"aspect_arbiter": "The scales are mine now. Nothing will be weighed falsely.",
+		"aspect_bulwark": "[calm] Let them strike the sun. See how long their arms last.",
+		"aspect_dawnbringer": "[warmly] Judgment need not only burn. It can mend.",
+		"aspect_highsun": "[dramatically] It is noon, and noon casts no shadow to hide in!",
+		"greet_sunknight": "My armour is polished and my oath is kept. What are your orders, Keeper?",
+		"win_sunknight": "[proud] Well fought, all of you. Sheathe your swords with honour.",
+		"march_sunknight": "Shields up. I will walk in front.",
+		"greet_radiant": "[warmly] I saw your city from above, Keeper. It shines.",
+		"win_radiant": "[warmly] Look up, all of you. This light is yours.",
+		"march_radiant": "Follow my wings. Where they shine, the way is safe."},
 }
 ## How each stage line is spoken (index 1-4): a whisper at Sapling, full voice by Ascendant.
 const STAGE_TAGS := ["", "[whispers] ", "", "", "[dramatically] "]
+
+
+## Which voice line to play: the one for this body or Aspect (`variant`) when there is one. An Aspect always has its
+## own line; a body shares the moment with the god's general line, about half the time each.
+static func voice_key(domain: String, key: String, variant: String = "") -> String:
+	var own := "%s_%s" % [key, variant.to_lower()]
+	if variant == "" or not GOD_VOICE[domain].has(own):
+		return key
+	return own if key == "aspect" or randf() < 0.5 else key
 
 
 ## The line as subtitle (audio tags removed).

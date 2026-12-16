@@ -1,8 +1,8 @@
 @tool
 extends EditorPlugin
 ## Adds the LocalNotification Android library to Gradle builds. The library is built from ./android by
-## tools/build_notification_plugin.sh into ./bin (not committed). Without it, or without the Gradle build, the
-## export works as before and Notify finds no singleton, so nothing is shown.
+## tools/build_notification_plugin.sh into ./bin (not committed). Without it the export works as before (turn
+## gradle_build/use_gradle_build off) and Notify finds no singleton, so nothing is shown.
 
 const AAR := "local_notification/bin/LocalNotification.aar"   # relative to res://addons
 var _export: AndroidExport
@@ -22,11 +22,10 @@ class AndroidExport extends EditorExportPlugin:
 	func _get_name() -> String:
 		return "LocalNotification"
 
+	## Without the built library the plugin stays out of the way: Godot refuses a plain (not Gradle) Android export
+	## when any plugin supports Android.
 	func _supports_platform(platform: EditorExportPlatform) -> bool:
-		return platform is EditorExportPlatformAndroid
+		return platform is EditorExportPlatformAndroid and FileAccess.file_exists("res://addons/" + AAR)
 
 	func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
-		if not FileAccess.file_exists("res://addons/" + AAR):
-			push_warning("LocalNotification.aar is not built: this APK will show no notifications.")
-			return PackedStringArray()
 		return PackedStringArray([AAR])

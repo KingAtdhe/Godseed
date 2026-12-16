@@ -12,7 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Free disk space (the emulator needs 7.5 GB)
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: addons/local_notification   # not the gigabytes of art
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,6 +33,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          disk-size: 2048M
           disable-animations: true
           script: gradle -p addons/local_notification/android --no-daemon connectedDebugAndroidTest
       - name: Results
