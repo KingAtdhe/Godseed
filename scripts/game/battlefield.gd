@@ -212,6 +212,7 @@ func _grow_god(u: Unit) -> void:
 	if u == null:
 		return
 	u.scale *= GodLook.battle_scale(Game.stage())
+	u.bar_height = u.bar_height * GodLook.battle_scale(Game.stage()) + 0.25   # clear of hoods and crowns
 	GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
 	if Game.ascended.has(Game.god_body):
 		GodLook.gild(u)
@@ -604,8 +605,9 @@ func _command(p: Vector2) -> void:
 	var hit: Variant = cam.ground_at(p)
 	if hit == null:
 		return
-	_formation_move(hit as Vector3)
-	_marker(hit as Vector3, Color(0.45, 1.0, 0.45), 1.0)
+	var to := _on_field(hit as Vector3)   # a tap near the horizon lands far outside
+	_formation_move(to)
+	_marker(to, Color(0.45, 1.0, 0.45), 1.0)
 
 
 func _pick_unit(p: Vector2) -> Unit:
@@ -632,6 +634,11 @@ static func _dist_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	if ab.length_squared() > 0.0001:
 		t = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
+
+
+## The nearest spot on the battlefield (a little more than the camera can be moved over).
+static func _on_field(p: Vector3) -> Vector3:
+	return Vector3(clampf(p.x, -27.0, 27.0), 0.0, clampf(p.z, -30.0, 27.0))
 
 
 func _formation_move(point: Vector3) -> void:
@@ -663,7 +670,7 @@ func _formation_move(point: Vector3) -> void:
 		var col := i % cols
 		var in_row := mini(cols, movers.size() - row * cols)
 		var off := right * (col - (in_row - 1) * 0.5) * spacing - dir * row * spacing
-		movers[i].order_move(point + off)
+		movers[i].order_move(_on_field(point + off))
 
 
 func _marker(p: Vector3, c: Color, r: float) -> void:

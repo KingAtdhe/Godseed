@@ -332,6 +332,20 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **Tests**: `.github/workflows/notification-plugin.yml` runs the scheduler on an Android 14 emulator (see the workflow run for its result). Not tested on a real phone, and the game itself was not started on Android here.
 - **The offer** (GDD: ask after the first long build finishes): when a build of 15 minutes or more (`Notify.LONG_BUILD`) has finished, the city shows one card, "Shall we call you?" (`Notify.should_offer` / `offer`). The phone's own permission question comes only after "Yes, tell me". Asked once, never during the tutorial or in builds without the plugin; the switch in Settings stays. Checked in `rites_probe` and by screenshot with a stand-in for the plugin.
 
+## Play-test round (16 Dec 2026)
+
+Tools: `tests/probes/monkey_probe.gd` (a random player on the real buttons and map, for hours of realm time; reports script errors, impossible numbers, lost units, buttons off the screen), `clip_sheet.gd` (pose strips of every character, with the real death), `battle_film.gd` (a battle close up, frame by frame), `defence_probe.gd`. Found and fixed:
+- **Orders**: a tap near the horizon sent troops marching off the battlefield; orders now stay on the field.
+- **The Huntmother** stood, walked and fought backwards (`turn` in UnitDefs); the Trebuchet was mounted backwards too.
+- **Strikes went backwards**: beasts, Rotwings, floating Hollow and siege engines lunged away from their target (forward is -Z).
+- **Catapults and Trebuchets throw**: the arm is cut out of the one-piece model by position at load and hinged (`SiegeUnit.ARMS`).
+- **Riders** slid off the saddle and bent through the horse (`RiggedUnit._sit_still`); a dying horse fell on its own rider.
+- **Spears** hung before the face: upright at rest, free in a blow. Nerys's and Silas's staffs were upside down, Mira held her hook by the wrong end. Long weapons of the dead fall flat instead of standing in the air.
+- **Casters** walked a metre away from their shadow while casting. Dead beasts sank into the ground.
+- **Health bars** of big gods and engines cut through the body.
+- **Interface**: leftover window handlers from closed screens (an error for each), the march count pushed off the top bar by five-digit stocks (now 90.1k), two city labels on top of each other.
+- Not judged: how motion feels at full speed (checked in still frames), sound, a real phone.
+
 ## Rules and settings the GDD asked for (16 Dec 2026)
 
 Found by reading the GDD's Design tab against the code; one-player rules that were missing:

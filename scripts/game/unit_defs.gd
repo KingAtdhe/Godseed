@@ -80,9 +80,9 @@ const TROOPS := {
 	"Starshot": {"name": "Starshot Archers", "cls": "archers", "tier": 5, "sk": T + "troop_starshot/SK_Starshot.glb",
 			"shoot": "arrow", "weapons": [[T + "troop_starshot_bow/SM_StarshotBow.glb", "bow"]]},
 	"Ram": {"name": "Ram", "cls": "siege", "tier": 1, "scene": "Ram"},
-	"Catapult": {"name": "Catapults", "cls": "siege", "tier": 2, "sm": T + "troop_catapult/SM_Catapult.glb",
+	"Catapult": {"name": "Catapults", "cls": "siege", "tier": 2, "sm": T + "troop_catapult/SM_Catapult.glb", "arm": "catapult",
 			"scale": 0.75, "shoot": "boulder", "range": 12.0},
-	"Trebuchet": {"name": "Trebuchets", "cls": "siege", "tier": 3, "sm": T + "troop_trebuchet/SM_Trebuchet.glb",
+	"Trebuchet": {"name": "Trebuchets", "cls": "siege", "tier": 3, "sm": T + "troop_trebuchet/SM_Trebuchet.glb", "arm": "trebuchet", "turn": PI,
 			"scale": 0.7, "shoot": "boulder", "range": 15.0},
 	"SiegeTower": {"name": "Siege Towers", "cls": "siege", "tier": 4, "sm": T + "troop_siegetower/SM_Siegetower.glb",
 			"scale": 0.6, "melee": true},
@@ -204,7 +204,7 @@ const GODS := {
 	"Tempest": {"name": "Tempest", "sm": G + "god_tide_tempest/SM_TideTempest.glb", "float": "storm", "cast": true,
 			"weapons_static": [G + "god_tide_tempest_trident/SM_TideTempestTrident.glb"]},
 	"Elderwood": {"name": "Elderwood", "sk": G + "god_verdant_elderwood/SK_VerdantElderwood.glb"},
-	"Huntmother": {"name": "Huntmother", "sk": G + "god_verdant_huntmother/SK_VerdantHuntmother.glb", "beast": true},
+	"Huntmother": {"name": "Huntmother", "sk": G + "god_verdant_huntmother/SK_VerdantHuntmother.glb", "beast": true, "turn": PI, "bar": 3.3},
 	"Reaper": {"name": "Reaper", "sk": G + "god_umbra_reaper/SK_UmbraReaper.glb",
 			"weapons": [[G + "god_umbra_reaper_scythe/SM_UmbraReaperScythe.glb", "pole"]]},
 	"Wraithlord": {"name": "Wraithlord", "sk": G + "god_umbra_wraithlord/SK_UmbraWraithlord.glb",
@@ -476,6 +476,8 @@ static func _make_god(id: String) -> Unit:
 	u.display_name = d["name"]
 	u.unit_class = "hero"
 	u.max_hp = 650.0
+	if d.has("bar"):
+		u.bar_height = d["bar"]
 	u.defence = 50.0
 	u.damage = 48.0
 	u.radius = 0.9
@@ -493,6 +495,8 @@ static func _build(d: Dictionary) -> Unit:
 		su.model_scene = load(d["sm"])
 		su.float_style = d.get("float", "")
 		su.static_weapons = d.get("weapons_static", [])
+		su.arm = d.get("arm", "")
+		su.model_turn = d.get("turn", 0.0)
 		u = su
 	else:
 		var ru := RiggedUnit.new()
@@ -501,6 +505,7 @@ static func _build(d: Dictionary) -> Unit:
 		if d.has("mount"):
 			ru.mount_scene = load(d["mount"])
 		ru.beast = d.get("beast", false)
+		ru.turn = d.get("turn", 0.0)
 		u = ru
 	u.model_scale = d.get("scale", 1.0)
 	u.looping_states = PackedStringArray(["Idle", "Walk", "Run"])

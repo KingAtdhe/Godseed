@@ -12,6 +12,8 @@ var weapons: Array = []
 var mount_scene: PackedScene
 ## A four-legged god body with only a walk clip (the Huntmother).
 var beast := false
+## Extra turn of a model that was made facing backwards (the Huntmother fought rump first).
+var turn := 0.0
 
 var skel: Skeleton3D
 var horse: Node3D
@@ -43,6 +45,7 @@ func _prepare_model() -> void:
 	skel = Unit.find_skeleton(model)
 	if anim == null or skel == null:
 		return
+	model.rotation.y += turn
 	_make_in_place()
 	_alias_clips()
 	if horse:
@@ -81,6 +84,9 @@ func _alias_clips() -> void:
 			"Cheer": "cheer", "Cast": "cast"}
 	if horse:
 		map["Walk"] = "idle"   # the rider sits; the horse walks
+		for n in ["idle", "slash", "shoot", "cast", "hurt", "cheer"]:
+			if lib.has_animation(n):
+				_sit_still(lib.get_animation(n), lib.get_animation("idle") if lib.has_animation("idle") else null)
 	if beast:
 		# four-, six- and eight-legged rigs and serpents have one cycle (walk or march): it does for everything
 		var cyc: String = "walk" if lib.has_animation("walk") else lib.get_animation_list()[0]
@@ -98,6 +104,8 @@ func _alias_clips() -> void:
 		_slash_window = true
 		if not lib.has_animation("Attack"):
 			lib.add_animation("Attack", _window(lib, "slash", 0.6, 2.8))
+	if lib.has_animation("cast"):
+		_on_the_spot(lib.get_animation("cast"))
 	for st in map:
 		var clip: String = map[st]
 		if lib.has_animation(clip) and not lib.has_animation(st):
@@ -178,6 +186,39 @@ func _window(lib: AnimationLibrary, src: String, t0: float, t1: float) -> Animat
 	return out
 
 
+## The cast preset walks about a metre away and back: the caster left its own shadow. A quarter of that stays.
+static func _on_the_spot(a: Animation) -> void:
+	if a.has_meta("on_spot"):
+		return
+	a.set_meta("on_spot", true)
+	for ti in a.get_track_count():
+		if a.track_get_type(ti) != Animation.TYPE_POSITION_3D or not String(a.track_get_path(ti)).ends_with("Hips"):
+			continue
+		var p0: Vector3 = a.track_get_key_value(ti, 0)
+		for k in a.track_get_key_count(ti):
+			var v: Vector3 = a.track_get_key_value(ti, k)
+			a.track_set_key_value(ti, k, Vector3(p0.x + (v.x - p0.x) * 0.25, v.y, p0.z + (v.z - p0.z) * 0.25))
+
+
+## A rider's hips stay in the saddle, upright, in every clip but the fall (the clips were made for someone on foot:
+## they shift the hips about and bend from the waist down). The back, arms and head keep their motion.
+static func _sit_still(a: Animation, idle: Animation) -> void:
+	if a.has_meta("seated"):
+		return
+	a.set_meta("seated", true)
+	for ti in a.get_track_count():
+		var ty := a.track_get_type(ti)
+		if not String(a.track_get_path(ti)).ends_with("Hips") or ty not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+			continue
+		var src := idle if idle != null else a
+		var it := src.find_track(a.track_get_path(ti), ty)
+		if it < 0 or src.track_get_key_count(it) == 0:
+			continue
+		var v: Variant = src.track_get_key_value(it, 0)
+		for k in a.track_get_key_count(ti):
+			a.track_set_key_value(ti, k, v)
+
+
 func _model_height() -> float:
 	var top := 0.0
 	for i in skel.get_bone_count():
@@ -219,7 +260,9 @@ func _mount() -> void:
 	seat.model = model
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var want := 0.0 if state in ["Attack", "Cheer", "Cast", "Hit"] else 1.0
+	_carry = move_toward(_carry, want, delta * 6.0)
 	for u in _upright:
 		_keep_upright(u)
 	if horse == null:
@@ -236,32 +279,63 @@ func play(s: String, blend: float = -1.0) -> void:
 	super.play(s, blend)
 	if beast and s == "Attack" and model:
 		# one cycle for everything: the attack is the cycle sped up plus a lunge at the target
-		var tw := create_tween()
-		var base := model.position
-		tw.tween_property(model, "position", base + Vector3(0, 0, 0.9 * model_scale * 2.0), 0.18)
-		tw.tween_property(model, "position", base, 0.35)
+		if _lunge:
+			_lunge.kill()
+		_lunge = create_tween()
+		_lunge.tween_property(model, "position", model_offset + Vector3(0, 0, -0.9 * model_scale * 2.0), 0.18)   # forward is -Z
+		_lunge.tween_property(model, "position", model_offset, 0.35)
+
+
+var _lunge: Tween
 
 
 func _on_died() -> void:
+	if _lunge:
+		_lunge.kill()
+	for l in _long:
+		_drop(l[0], l[1])
 	if beast and model:
 		var tw := create_tween().set_parallel(true)
-		tw.tween_property(model, "rotation:z", PI * 0.5, 1.0).set_ease(Tween.EASE_IN)
-		tw.tween_property(model, "position:y", -0.4, 1.0)
+		tw.tween_property(model, "rotation:z", PI * 0.45, 1.0).set_ease(Tween.EASE_IN)
+		tw.tween_property(model, "position", model_offset + Vector3.UP * radius * 0.5, 1.0)   # it lies on its flank, not in the ground
 		if anim:
 			anim.speed_scale = 0.0
 		return
 	if horse == null:
 		return
-	# the horse goes down on its side, the rider falls off
+	# the horse goes down on its side, the rider falls off the other side
 	if seat:
 		seat.active = false
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(horse, "rotation:z", PI * 0.48, 0.9).set_ease(Tween.EASE_IN)
 	tw.tween_property(horse, "position:y", 0.3, 0.9)
-	tw.tween_property(model, "position", Vector3(0.9, 0.0, 0.0), 0.7).set_ease(Tween.EASE_IN)
+	tw.tween_property(model, "position", Vector3(-0.9, 0.0, 0.0), 0.7).set_ease(Tween.EASE_IN)
 
 
 # ------------------------------------------------------------------------------------------------------ weapons
+
+## Long weapons [node, measure]: they fall flat beside the body (in the dead hand they stood up in the air).
+var _long: Array = []
+
+
+func _drop(w: Node3D, info: Dictionary) -> void:
+	if not is_instance_valid(w) or not is_inside_tree():
+		return
+	w.reparent(self, true)
+	var s := w.scale
+	var flat := WeaponFit._frame(info["e"], info["thin"], Vector3(0.35, 0.0, -1.0), Vector3.UP)
+	var at := w.position
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(w, "quaternion", flat.get_rotation_quaternion(), 0.55).set_delay(0.25).set_ease(Tween.EASE_IN)
+	var mid: Vector3 = flat.scaled(s) * (info["centre"] as Vector3)
+	var side := 1.0 if at.x >= 0.0 else -1.0
+	var to := Vector3(side * (radius + 0.5), 0.06, 0.0) - mid
+	tw.tween_property(w, "position", to, 0.55).set_delay(0.25).set_ease(Tween.EASE_IN)
+
+
+## How far spears are raised upright (1: standing and walking; 0: as the hand turns them, in a blow).
+var _carry := 1.0
+
 
 func _keep_upright(u: Array) -> void:
 	var w: Node3D = u[0]
@@ -273,12 +347,19 @@ func _keep_upright(u: Array) -> void:
 	var e: Vector3 = info["e"]
 	var point: Vector3 = e if info["head_plus"] else -e
 	var up := Vector3.UP
-	if u[3] == "pole":
+	if u[3] in ["pole", "spear"]:
 		up = (Vector3.UP + global_basis.z * -0.12).normalized()   # a staff leans a little forward
 	var b := WeaponFit._frame(point, info["thin"], up, global_basis.x).scaled(Vector3.ONE * want)
-	var grip_local := WeaponFit.grip_point(info, u[3])
+	if u[3] == "spear" and _carry < 1.0:
+		var free: Basis = (att.global_transform * (u[6] as Transform3D)).basis
+		b = Basis(free.get_rotation_quaternion().slerp(b.get_rotation_quaternion(), _carry)).scaled(Vector3.ONE * want)
+	var grip_local := WeaponFit.grip_point(info, "pole" if u[3] == "spear" else u[3])
 	var hand: Vector3 = att.global_transform * u[4]
 	w.global_transform = Transform3D(b, hand - b * grip_local)
+
+
+## Weapons whose head is not their widest end (WeaponFit.measure takes the wider end for the head).
+const HEAD_AT_THIN_END := ["NerysStaff", "SilasStaff", "Mira"]
 
 
 func _attach_weapon(path: String, kind: String) -> void:
@@ -290,6 +371,9 @@ func _attach_weapon(path: String, kind: String) -> void:
 	if info.is_empty():
 		w.free()
 		return
+	for n in HEAD_AT_THIN_END:
+		if n in path:
+			info["head_plus"] = not info["head_plus"]
 	var bone_suffix := "RightHand"
 	match kind:
 		"bow", "held":
@@ -315,6 +399,10 @@ func _attach_weapon(path: String, kind: String) -> void:
 	var want := global_basis.get_scale().x * model_scale
 	var k := want / maxf(s_bone, 0.000001)   # weapon size in metres, whatever the armature scale is
 	w.transform = WeaponFit.grip_transform(info, kind, k, s_bone / maxf(want, 0.000001))
+	if kind in ["bow", "pole", "lance"]:
+		_long.append([w, info])
 	# bows, staves and lanterns stay upright whatever the wrist does (a bow held vertical, a staff planted)
 	if kind in ["bow", "held"] or (kind == "pole" and "staff" in path.to_lower()):
 		_upright.append([w, att, info, kind, WeaponFit.grip_offset * k, want])
+	elif kind == "pole":   # spears and halberds: upright at rest (the head hung before the face), free in a blow
+		_upright.append([w, att, info, "spear", WeaponFit.grip_offset * k, want, w.transform])

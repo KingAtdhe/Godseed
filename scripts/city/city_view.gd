@@ -788,6 +788,8 @@ func _update_label(id: String) -> void:
 		var open := why == "" or why == "Not enough resources" or why == "All builders busy"
 		l.text = "Build %s" % d["name"] if open else ""   # locked plots stay quiet (their card says why)
 		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
+	if id == "siegeworkshop":   # its long name ran into the Hospital's beside it
+		l.text = l.text.replace("Siege Workshop", "Siege\nWorkshop")
 	var b: Sprite3D = p["bubble"]
 	var cap := Buildings.storage(id, lv)
 	b.visible = cap > 0.0 and Game.ready_output(id) >= maxf(1.0, cap * 0.1)
@@ -834,7 +836,7 @@ func _offer_notifications() -> void:
 
 func _on_changed() -> void:
 	for r in Game.RES:
-		_res_labels[r].text = "%d" % Game.resources[r]
+		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
 	var rebuilt := false
 	for id in plots:
 		if int(_shown_levels.get(id, -1)) != Game.level(id):

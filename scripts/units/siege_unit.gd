@@ -8,16 +8,32 @@ extends Unit
 ##   storm   : the Tempest spins as a waterspout, bobbing in the air, and whirls faster when it strikes
 
 var float_style := ""
+## "catapult" / "trebuchet": the throwing arm is cut out of the one-piece model and hinged (ARMS).
+var arm := ""
+var model_turn := 0.0   # a model made facing backwards
+## The arm of each engine in model space (front +Z): hinge, how far it swings (rad), and which vertices belong to it.
+const ARMS := {
+	"catapult": {"hinge": Vector3(0, 1.2, 1.03), "swing": 1.1},
+	"trebuchet": {"hinge": Vector3(0, 2.97, -0.95), "swing": -0.95},
+}
+static var _cut := {}   # source mesh -> [frame mesh, arm mesh]
 var static_weapons: Array = []
 
 
 func _prepare_model() -> void:
 	model.name = "Model"
+	model.rotation.y += model_turn
 	for p in static_weapons:
 		if ResourceLoader.exists(p):
 			var w: Node3D = (load(p) as PackedScene).instantiate()
 			w.position = Vector3(1.3, 0.6, 0.3)
 			model.add_child(w)
+	if arm != "":
+		_hinge_arm()
+	var top := 0.0   # the health bar floats over the model, whatever its height
+	for m in model.find_children("*", "MeshInstance3D", true, false):
+		top = maxf(top, to_local((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb().end).y)
+	bar_height = maxf(bar_height, top + 0.3)
 	var ap := AnimationPlayer.new()
 	ap.name = "ProcAnim"
 	add_child(ap)
@@ -55,11 +71,63 @@ func _prepare_model() -> void:
 			lib.add_animation("Walk", _roll(0.8, base_y))
 			lib.add_animation("Attack", _lunge(1.4, base_y, -0.5) if ranged else _lunge(1.2, base_y, 0.9))
 			lib.add_animation("Hit", _sway(0.3, base_y, 0.0, 0.03))
+			if arm != "":   # up in a fifth of a second as the stone leaves, winched down again
+				var th := lib.get_animation("Attack")
+				var tr := th.add_track(Animation.TYPE_VALUE)
+				th.track_set_path(tr, NodePath("Model/Arm:rotation:x"))
+				var sw: float = ARMS[arm]["swing"]
+				for k in [[0.0, 0.0], [0.18, sw * 0.9], [0.26, sw], [0.45, sw * 0.96], [1.35, 0.0]]:
+					th.track_insert_key(tr, k[0], k[1])
 	lib.add_animation("Death", _topple(1.6, base_y))
 	ap.add_animation_library("", lib)
 	anim = ap
 	hit_time = 0.18 if ranged else 0.5
 	attack_cooldown = maxf(attack_cooldown, 3.0 if unit_class == "siege" else 2.0)
+
+
+static func _in_arm(kind: String, p: Vector3) -> bool:
+	if kind == "catapult":   # the bar and its bowl, behind the frame
+		return (p.z < -0.75 and p.y > 1.1) or (p.z < 0.3 and p.y > 1.42 and p.y < 2.0 and absf(p.x) < 0.3)
+	# the beam, the counterweight at one end, the sling ropes at the other
+	return (p.y > 2.6 and absf(p.z + 0.95) > 0.22) or (p.z < -1.7 and p.y > 1.25) or (p.z > 0.35 and p.y > 1.75) or (p.z > 1.05 and p.y > 0.9)
+
+
+func _hinge_arm() -> void:
+	var mi: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+	var rel := model.global_transform.affine_inverse() * mi.global_transform
+	if not _cut.has(mi.mesh):
+		var frame := ArrayMesh.new()
+		var bar := ArrayMesh.new()
+		for si in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var mine := PackedByteArray()
+			mine.resize(vs.size())
+			for i in vs.size():
+				mine[i] = 1 if _in_arm(arm, rel * vs[i]) else 0
+			var parts := [PackedInt32Array(), PackedInt32Array()]
+			for t in range(0, ix.size(), 3):
+				var w := 1 if mine[ix[t]] + mine[ix[t + 1]] + mine[ix[t + 2]] >= 2 else 0
+				parts[w].append_array([ix[t], ix[t + 1], ix[t + 2]])
+			for w in 2:
+				arr[Mesh.ARRAY_INDEX] = parts[w]
+				var to: ArrayMesh = bar if w == 1 else frame
+				to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				to.surface_set_material(to.get_surface_count() - 1, mi.mesh.surface_get_material(si))
+		_cut[mi.mesh] = [frame, bar]
+	var cut: Array = _cut[mi.mesh]
+	var hinge := Node3D.new()
+	hinge.name = "Arm"
+	hinge.position = ARMS[arm]["hinge"]
+	model.add_child(hinge)
+	var bm := MeshInstance3D.new()
+	bm.mesh = cut[1]
+	bm.transform = Transform3D(Basis.IDENTITY, -hinge.position) * rel
+	for i in mi.get_surface_override_material_count():
+		bm.set_surface_override_material(i, mi.get_surface_override_material(i))
+	hinge.add_child(bm)
+	mi.mesh = cut[0]
 
 
 func _track(a: Animation, prop: String, keys: Array) -> void:
@@ -85,13 +153,13 @@ func _roll(len: float, y: float) -> Animation:
 	return a
 
 
-## A throw (dir < 0: the frame kicks back as the arm fires) or a lunge (dir > 0: rolls / rears forward).
+## Forward is -Z. A throw (dir < 0: the frame kicks back as the arm fires) or a lunge (dir > 0: rolls / rears forward).
 func _lunge(len: float, y: float, dir: float) -> Animation:
 	var a := Animation.new()
 	a.length = len
 	var kick := 0.12 * signf(dir)
 	_track(a, "rotation:x", [[0.0, 0.0], [len * 0.14, -kick], [len * 0.45, kick * 0.3], [len, 0.0]])
-	_track(a, "position:z", [[0.0, 0.0], [len * 0.14, absf(dir) * 0.4 * signf(dir)], [len, 0.0]])
+	_track(a, "position:z", [[0.0, 0.0], [len * 0.14, -absf(dir) * 0.4 * signf(dir)], [len, 0.0]])
 	_track(a, "position:y", [[0.0, y], [len * 0.14, y + 0.08], [len, y]])
 	return a
 
@@ -124,7 +192,7 @@ func _dive(len: float, y: float) -> Animation:
 	var a := Animation.new()
 	a.length = len
 	_track(a, "position:y", [[0.0, y], [len * 0.35, y - 1.6], [len, y]])
-	_track(a, "position:z", [[0.0, 0.0], [len * 0.35, 1.2], [len, 0.0]])
+	_track(a, "position:z", [[0.0, 0.0], [len * 0.35, -1.2], [len, 0.0]])
 	_track(a, "rotation:x", [[0.0, 0.0], [len * 0.35, 0.5], [len, 0.0]])
 	return a
 

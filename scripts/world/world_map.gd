@@ -2124,8 +2124,8 @@ static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:
 
 func _refresh_hud() -> void:
 	for r in Game.RES:
-		_res_labels[r].text = "%d" % Game.resources[r]
-	_ichor_label.text = "%d" % Game.ichor
+		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
+	_ichor_label.text = UiKit.short(Game.ichor)
 	var gname := Game.god_name()
 	var hero := "%s: home" % gname
 	if not Game.hero_home:

@@ -235,8 +235,17 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 		panel.offset_top = -20.0
 		panel.offset_bottom = -20.0
 	box.minimum_size_changed.connect(func(): fit.call_deferred())
-	panel.get_viewport().size_changed.connect(fit)
+	var view := panel.get_viewport()
+	view.size_changed.connect(fit)
+	sc.tree_exiting.connect(func(): view.size_changed.disconnect(fit))   # the window outlives this screen
 	fit.call_deferred()
+
+
+## A stock for the top bar: "8450", "90.1k", "1.25M".
+static func short(n: int) -> String:
+	if absi(n) < 10000:
+		return str(n)
+	return "%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0)
 
 
 static func _bar(c: Color) -> StyleBoxFlat:
