@@ -40,6 +40,8 @@ var _planting := false
 
 ## When the god last greeted the Keeper on entering the city (ms; a greeting at most every 3 minutes).
 static var _greeted_ms := -1000000
+const CHATTER_EVERY := 100.0
+static var _last_idle := 0
 
 
 func _ready() -> void:
@@ -47,6 +49,11 @@ func _ready() -> void:
 	_build_world()
 	_build_city()
 	_build_hud()
+	var chat := Timer.new()   # the god talks to the Keeper now and then while the city is open
+	chat.wait_time = CHATTER_EVERY
+	chat.autostart = true
+	chat.timeout.connect(_chatter)
+	add_child(chat)
 	if Game.tut < 0 and Time.get_ticks_msec() - _greeted_ms > 180000:
 		_greeted_ms = Time.get_ticks_msec()
 		get_tree().create_timer(1.5).timeout.connect(func():
@@ -804,9 +811,19 @@ func _on_built(id: String) -> void:
 	SkillFX.burst(self, at + Vector3.UP * 4.0, Color(1.0, 0.85, 0.4), 2.5)
 	SfxBus.play("build_done")
 	_show_toast("%s reached level %d." % [Buildings.DEFS[id]["name"], Game.level(id)])
+	if Game.tut < 0 and Game.stage() >= 1 and randf() < 0.35:   # now and then, or it wears off
+		get_tree().create_timer(0.9).timeout.connect(func(): SfxBus.god(Game.domain, "built"))
 	if _panel.visible and _panel_id == id:
 		_open(id)
 	_offer_notifications()
+
+
+## One of the god's four idle lines, never the same twice in a row. A Seed only whispers its greeting.
+func _chatter() -> void:
+	if Game.tut >= 0 or Game.stage() < 1 or _panel.visible:
+		return
+	_last_idle = (_last_idle + randi_range(0, 2)) % 4 + 1
+	SfxBus.god(Game.domain, "idle%d" % _last_idle)
 
 
 ## After the first long build, once: shall the phone tell you about the next one?

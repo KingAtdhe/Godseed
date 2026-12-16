@@ -441,6 +441,9 @@ func _process(_delta: float) -> void:
 		if not _leaving and Game.season_result.is_empty():
 			var beat := Game.story_beat()
 			if beat != "":
+				var line: String = "age_" + Game.season_phase()["id"]   # the Awakening has none: the god is a Seed
+				if Lore.GOD_VOICE[Game.domain].has(line):
+					SfxBus.god(Game.domain, line)
 				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960)
 				_modal_text(box, beat, 28)
 				var cc := CenterContainer.new()
@@ -773,6 +776,7 @@ func _season_results() -> void:
 func _on_raid_coming(r: Dictionary) -> void:
 	_show_toast("%s is marching on your city! Bring your army home." % r["name"])
 	SfxBus.play("battle_start")
+	get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.god(Game.domain, "raid"))
 
 
 func _on_raid_arrived(_r: Dictionary) -> void:
@@ -789,6 +793,7 @@ func _on_raid_arrived(_r: Dictionary) -> void:
 func _defence_report() -> void:
 	var r: Dictionary = Game.defence_result
 	Game.defence_result = {}
+	SfxBus.god(Game.domain, "held" if r["won"] else "sacked")
 	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900)
 	_modal_text(box, "%s attacked%s and %s." % [r["lord"], " while you were away" if r.get("away", false) else "",
 			"was driven off" if r["won"] else "broke through"], 27)
