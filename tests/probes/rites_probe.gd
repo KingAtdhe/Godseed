@@ -5,6 +5,16 @@ extends SceneTree
 var fails := PackedStringArray()
 
 
+class FakePlugin extends Object:
+	var news := 0
+
+	func cancelAll() -> void:
+		news = 0
+
+	func show(_title: String, _text: String, _secs: int, _id: int, alert: bool) -> void:
+		news += 0 if alert else 1
+
+
 func _check(ok: bool, what: String) -> void:
 	print(("ok    " if ok else "FAIL  ") + what)
 	if not ok:
@@ -221,6 +231,30 @@ func _process(_d: float) -> bool:
 	g.raid = {}
 	g.clock = 400000.0
 	g._raid_next = 407200.0
+	# the 3 a day hold over several visits (a stand-in for the Android plugin)
+	var fake := FakePlugin.new()
+	Engine.register_singleton(Notify.PLUGIN, fake)
+	var was_on: bool = GameSettings.notifications
+	GameSettings.notifications = true
+	DirAccess.remove_absolute(Notify.LOG)
+	g.raid = {}
+	g.build_queue = []
+	g.research_job = {}
+	var total := 0
+	_check(Notify.plan(g).filter(func(n): return not n["alert"]).size() == 1, "one thing to announce (training)")
+	for visit in 5:
+		Notify.deliver(g)
+		total += fake.news
+		var log_cfg := ConfigFile.new()   # time passes: what was planned has been shown
+		log_cfg.load(Notify.LOG)
+		log_cfg.set_value("planned", "at", log_cfg.get_value("planned", "at").map(
+				func(_t): return int(Time.get_unix_time_from_system()) - 60))
+		log_cfg.save(Notify.LOG)
+	_check(total == Notify.PER_DAY, "five visits in a day still show 3 (%d)" % total)
+	GameSettings.notifications = was_on
+	Engine.unregister_singleton(Notify.PLUGIN)
+	fake.free()
+	DirAccess.remove_absolute(Notify.LOG)
 	_check(Notify.plan(g).any(func(n): return n["alert"] and absf(float(n["at"]) - 7200.0) < 1.0),
 			"an attack that sets out while you are away is announced")
 	# god voices: every line has its file, every Aspect and body its lines

@@ -1510,6 +1510,14 @@ func save_game() -> void:
 	var d := {"version": SAVE_VERSION, "time": Time.get_unix_time_from_system()}
 	for k in SAVED:
 		d[k] = get(k)
+	if pending_battle.get("defend", false):
+		# A defence is being fought: the whole home army stands in pending_battle, which is not saved. Save it back at
+		# home with the attackers a minute away: back within it you fight again, later your garrison has fought.
+		d["army"] = army.duplicate()
+		for t in pending_battle["player"]:
+			d["army"][t] = int(d["army"].get(t, 0)) + int(pending_battle["player"][t])
+		d["raid"] = {"lord": pending_battle["camp"], "name": pending_battle["lord_name"],
+				"level": pending_battle["level"], "army": pending_battle["enemy"].duplicate(), "arrive": clock + 60.0}
 	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
 		push_warning("save failed: %s" % FileAccess.get_open_error())

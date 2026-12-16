@@ -102,6 +102,25 @@ func _process(_d: float) -> bool:
 	var c: float = g.clock
 	g.settle_away()
 	_check(g.clock == c, "nothing is played twice")
+	# a defence battle on screen when the app closes (the whole army was lost before)
+	_realm(g)
+	g.clock = 400000.0
+	g.army["Militia"] = 60
+	var strong: int = g.army_size()
+	for late in [false, true]:
+		g.raid = {"lord": "lord0", "name": "Lord Hrafn", "level": 1, "army": {"Militia": 3}, "arrive": g.clock}
+		g.start_defence()
+		_check(g.army_size() == 0, "the home army stands in the defence")
+		g.save_game()
+		if late:
+			_backdate(600.0)
+		g.load_game()
+		if late:
+			_check(g.raid.is_empty() and g.defence_result.get("won", false) and g.army_size() > strong / 2,
+					"closed for 10 min: the garrison has fought (%d of %d left)" % [g.army_size(), strong])
+		else:
+			_check(g.army_size() == strong and g.raid.get("name", "") == "Lord Hrafn" and g.raid["army"] == {"Militia": 3},
+					"closed and reopened at once: army home, the same attack to fight again")
 	# 6. clock set back, broken and foreign saves
 	_realm(g)
 	g.save_game()

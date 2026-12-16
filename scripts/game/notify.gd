@@ -7,10 +7,11 @@ class_name Notify
 
 const PLUGIN := "LocalNotification"
 const PER_DAY := 3
+const LOG := "user://notify.cfg"   # unix times of the planned non-alerts, so the 3 a day hold over many visits
 
 
-## [{at (seconds from now), title, text, alert}] from Game's timers, soonest first, capped at PER_DAY non-alerts.
-static func plan(g: Object) -> Array:
+## [{at (seconds from now), title, text, alert}] from Game's timers, soonest first, capped at `room` non-alerts.
+static func plan(g: Object, room: int = PER_DAY) -> Array:
 	var out: Array = []
 	for j in g.build_queue:
 		out.append({"at": float(j["left"]) / g.bonus("build_speed"), "title": "Building done",
@@ -33,7 +34,7 @@ static func plan(g: Object) -> Array:
 	var kept: Array = []
 	var normal := 0
 	for n in out:
-		if n["alert"] or normal < PER_DAY:
+		if n["alert"] or normal < room:
 			kept.append(n)
 			if not n["alert"]:
 				normal += 1
@@ -45,11 +46,27 @@ static func deliver(g: Object) -> int:
 		return 0
 	var p := Engine.get_singleton(PLUGIN)
 	p.call("cancelAll")
-	var list := plan(g)
+	var now := Time.get_unix_time_from_system()
+	var shown := shown_lately(now)
+	var list := plan(g, PER_DAY - shown.size())
+	for n in list:
+		if not n["alert"]:
+			shown.append(int(now) + int(n["at"]))   # whole seconds: a ConfigFile rounds big floats
+	var c := ConfigFile.new()
+	c.set_value("planned", "at", shown)
+	c.save(LOG)
 	for i in list.size():
 		var n: Dictionary = list[i]
 		p.call("show", n["title"], n["text"], int(n["at"]), i + 1, bool(n["alert"]))
 	return list.size()
+
+
+## The planned non-alerts whose time came in the last 24 h. Those still to come were cancelled with the visit.
+static func shown_lately(now: float) -> Array:
+	var c := ConfigFile.new()
+	if c.load(LOG) != OK:
+		return []
+	return Array(c.get_value("planned", "at", [])).filter(func(t): return float(t) <= now and float(t) > now - 86400.0)
 
 
 static func cancel() -> void:

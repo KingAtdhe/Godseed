@@ -131,7 +131,14 @@ final class Scheduler {
                 wakeAround(am, n.at, pi);
             }
         } else {
-            am.setWindow(AlarmManager.RTC_WAKEUP, Math.max(now, n.at - EARLY_MS), EARLY_MS, pi);
+            // The window ends when the alert is due. Android widens windows under 10 minutes to 75% of the wait before
+            // them, so for a near alert the window takes 3/7 of the time left (75% of the other 4/7).
+            long early = Math.min(EARLY_MS, (n.at - now) * 3 / 7);
+            if (early > 0) {
+                am.setWindow(AlarmManager.RTC_WAKEUP, n.at - early, early, pi);
+            } else {
+                wakeAround(am, n.at, pi);   // overdue, as after a restart of the phone
+            }
         }
     }
 
