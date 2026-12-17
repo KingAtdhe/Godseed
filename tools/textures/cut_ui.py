@@ -301,7 +301,8 @@ def circle(cell, size, low):
 
 def umbra():
     """Umbra's circle came later, as its own picture (crescent moons, ravens, briars)."""
-    save(circle(src("umbra").convert("RGB"), 512, 70.0), "fx", "sprites", "circle_umbra.png")
+    im = src("umbra").convert("L").point(lambda v: int(255 * (v / 255.0) ** 0.62))   # as bright as the other four
+    save(circle(im.convert("RGB"), 512, 90.0), "fx", "sprites", "circle_umbra.png")
 
 
 def mats():

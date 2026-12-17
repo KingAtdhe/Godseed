@@ -115,8 +115,8 @@ func _build_world() -> void:
 	Look.sky_ambient(e, 0.75)
 	Look.grade(e, 1.08, 1.0, 1.0, 1.2)  # contrast, saturation, glow on lava, Seeds and crystals
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.62, 0.74, 0.86)
-	e.fog_density = 0.0005
+	e.fog_light_color = Color(0.46, 0.62, 0.78)
+	e.fog_density = 0.00028   # a breath of haze far out; more turned the whole-world view pale
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
@@ -130,8 +130,6 @@ func _build_world() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL  # one shadow pass: phones
 	add_child(sun)
 
-	var terrain := MeshInstance3D.new()
-	terrain.mesh = gen.build_mesh()
 	var tm := ShaderMaterial.new()
 	tm.shader = load("res://shaders/terrain.gdshader")
 	tm.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
@@ -144,8 +142,17 @@ func _build_world() -> void:
 	fn.seed = 7
 	fn.frequency = 0.012
 	mnoise.noise = fn
+	mnoise.generate_mipmaps = true
 	tm.set_shader_parameter("macro_noise", mnoise)
-	terrain.material_override = tm
+	tm.set_shader_parameter("soil", load("res://art/textures/T_Soil.png"))
+	tm.set_shader_parameter("high_quality", GameSettings.quality == "high")
+	var terrain := Node3D.new()
+	terrain.name = "Terrain"
+	for m in gen.build_chunks():
+		var mi := MeshInstance3D.new()
+		mi.mesh = m
+		mi.material_override = tm
+		terrain.add_child(mi)
 	add_child(terrain)
 
 	var sea := MeshInstance3D.new()
@@ -157,20 +164,30 @@ func _build_world() -> void:
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://shaders/water.gdshader")
 	wm.set_shader_parameter("surface", load("res://art/textures/T_Water.png"))
+	wm.set_shader_parameter("has_depth", true)
+	wm.set_shader_parameter("depth_map", gen.height_texture())
+	wm.set_shader_parameter("map_half", WorldGen.HALF.x)
 	sea.material_override = wm
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 
 	var marsh := MeshInstance3D.new()
 	var mp := CylinderMesh.new()  # a disc over the marsh sector, kept inside the coast
-	mp.top_radius = 42.0
-	mp.bottom_radius = 42.0
+	mp.top_radius = 38.0   # clear of the beach
+	mp.bottom_radius = 38.0
 	mp.height = 0.02
 	mp.radial_segments = 40
 	marsh.mesh = mp
 	var mm := ShaderMaterial.new()
 	mm.shader = wm.shader
-	mm.set_shader_parameter("deep_color", Color(0.2, 0.36, 0.32, 0.78))
+	mm.set_shader_parameter("has_depth", true)
+	mm.set_shader_parameter("depth_map", wm.get_shader_parameter("depth_map"))
+	mm.set_shader_parameter("map_half", WorldGen.HALF.x)
+	mm.set_shader_parameter("level", WorldGen.MARSH_POOL_Y)
+	mm.set_shader_parameter("deep_at", Vector2(0.0, 0.45))
+	mm.set_shader_parameter("foam_amount", 0.0)
+	mm.set_shader_parameter("shallow_color", Color(0.2, 0.25, 0.12, 0.55))
+	mm.set_shader_parameter("deep_color", Color(0.1, 0.17, 0.12, 0.93))
 	mm.set_shader_parameter("crest_color", Color(0.55, 0.7, 0.6, 1.0))
 	mm.set_shader_parameter("wave_scale", 0.15)
 	mm.set_shader_parameter("speed", 0.12)
@@ -178,8 +195,8 @@ func _build_world() -> void:
 	mm.set_shader_parameter("surface_tile", 9.0)
 	mm.set_shader_parameter("surface_amount", 0.75)
 	marsh.material_override = mm
-	var mc := WorldGen.polar(150.0, 120.0)
-	marsh.position = Vector3(mc.x, WorldGen.MARSH_Y, mc.y)
+	var mc := WorldGen.polar(150.0, 116.0)
+	marsh.position = Vector3(mc.x, WorldGen.MARSH_POOL_Y, mc.y)
 	marsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(marsh)
 
@@ -343,48 +360,100 @@ func _build_nature() -> void:
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
 	var spires: Array[Transform3D] = []
-	for i in 6500:
+	# ground dressing: [tufts, flowers, rocks], each [transforms, colours]
+	var dress := [[[], []], [[], []], [[], []]]
+	for i in 15000:
 		var x := rng.randf_range(-168, 168)
 		var z := rng.randf_range(-168, 168)
-		if Vector2(x, z).length() > WorldGen.ISLAND_R - 3.0:
+		var tree := i < 9000
+		if Vector2(x, z).length() > WorldGen.ISLAND_R + 2.0:
 			continue
 		var h := gen.height_at(x, z)
-		if h < 0.6 or gen.road_at(x, z) < 4.0 or _near_site(Vector2(x, z), 4.0):
+		var rd := gen.road_at(x, z)
+		if h < 0.6 or rd < (4.0 if tree else 3.0) or _near_site(Vector2(x, z), 4.0 if tree else 1.5):
 			continue
 		var core := gen.core_mask(x, z)
-		if core > 0.6:
-			if rng.randf() < 0.25 and h > WorldGen.LAVA_Y + 0.4:
+		if core > 0.3:
+			if i < 6500 and core > 0.6 and rng.randf() < 0.25 and h > WorldGen.LAVA_Y + 0.4:
 				var s := rng.randf_range(0.5, 1.4)
 				spires.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.6), s)), Vector3(x, h - 0.3, z)))
 			continue
 		var marsh := gen.marsh_mask(x, z)
-		if marsh > 0.5 and h < WorldGen.MARSH_Y + 0.1:
+		var forest := gen.biome_w(x, z, "forest")
+		var steppe := gen.biome_w(x, z, "steppe")
+		var sn := gen.snow_mask(x, z)
+		# 0..1, the heart of a wood .. open ground
+		var clump := gen._n_hill.get_noise_2d(x * 2.5 + 400.0, z * 2.5) * 0.5 + 0.5
+		if not tree:
+			_dress(rng, dress, Vector3(x, h, z), clump, marsh, steppe, forest, sn)
 			continue
-		# clumps: forests where the noise says so, sparse elsewhere; none on bare peaks
-		var dens := 0.35 + 0.65 * (gen._n_hill.get_noise_2d(x * 2.5, z * 2.5) * 0.5 + 0.5)
-		dens *= 1.0 + gen.biome_w(x, z, "forest") * 0.9 - gen.biome_w(x, z, "steppe") * 0.75
-		if h > 8.0 or rng.randf() > dens * 0.45:
+		if h > 8.0 or (marsh > 0.5 and h < WorldGen.MARSH_POOL_Y + 0.1):
+			continue
+		# woods with clearings between them: thick where the noise says so, a lone tree here and there elsewhere
+		var dens := 0.05 + 0.75 * smoothstep(0.52, 0.66, clump + forest * 0.1 - steppe * 0.06)
+		dens *= 1.0 - steppe * 0.6 - marsh * 0.25
+		if rng.randf() > dens:
 			continue
 		# pines in the forest, snow and marsh sectors, mostly oaks on open grass and steppe
-		var sn := gen.snow_mask(x, z)
-		var pine_p := 0.35 + gen.biome_w(x, z, "forest") * 0.5 + sn + marsh * 0.4 - gen.biome_w(x, z, "steppe") * 0.2
+		var pine_p := 0.35 + forest * 0.5 + sn + marsh * 0.4 - steppe * 0.2
 		var kind := 0 if rng.randf() < pine_p else 1
-		var s := rng.randf_range(0.8, 1.3) * (1.0 if kind == 0 else 0.9)
+		var s := rng.randf_range(0.8, 1.35) * (1.0 if kind == 0 else 0.9)
 		var tilt := Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.0, 0.06))
 		xf.append(Transform3D(tilt * Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.15, z)))
 		# leaf tint around white: a little darker and bluer in the marsh, warmer on the steppe
-		var tint := Color(1, 1, 1).lerp(Color(0.82, 0.9, 0.8), rng.randf())
+		var tint := Color(1, 1, 1).lerp(Color(0.8, 0.88, 0.78), rng.randf())
 		if marsh > 0.3:
 			tint = Color(0.72, 0.8, 0.72)
-		elif gen.biome_w(x, z, "steppe") > 0.4:
+		elif steppe > 0.4:
 			tint = tint * Color(1.05, 1.0, 0.85)
 		if kind == 1:
-			tint = tint * Color(0.84, 0.9, 0.78)   # the oak's painted leaves are brighter than the pine's
+			tint = tint * Color(0.86, 0.92, 0.82)   # the oak's painted leaves are brighter than the pine's
 		cols.append(tint)
 		kinds.append(kind)
 		snow.append(clampf((sn - 0.25) * 1.6, 0.0, 0.85))
 	add_child(MapProps.forest(xf, cols, kinds, snow))
 	add_child(MapProps.spires(spires))
+	add_child(MapProps.dressing(dress))
+
+
+## One spot of ground dressing: a group of tufts, reeds or flowers, or a few rocks, by the land it lies in.
+func _dress(rng: RandomNumberGenerator, dress: Array, at: Vector3, clump: float, marsh: float, steppe: float,
+		forest: float, sn: float) -> void:
+	var rock_p := 0.1 + sn * 0.12 + steppe * 0.08 + (0.3 if at.y > 4.5 else 0.0)
+	if rng.randf() < rock_p:
+		for q in rng.randi_range(1, 3):
+			var r := rng.randf_range(0.25, 0.8) * (1.25 if q == 0 else 0.6)
+			var p := at + Vector3(rng.randf_range(-1.4, 1.4), 0, rng.randf_range(-1.4, 1.4)) * float(mini(q, 1))
+			p.y = gen.height_at(p.x, p.z) - r * 0.15
+			dress[2][0].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)).scaled(
+					Vector3(r, r * rng.randf_range(0.6, 1.0), r * rng.randf_range(0.7, 1.2))), p))
+			var g := rng.randf_range(0.75, 1.0)
+			dress[2][1].append(Color(g, g, g).lerp(Color(1.5, 1.6, 1.75), clampf(sn * 0.8, 0.0, 0.8)).lerp(
+					Color(g * 1.05, g * 0.95, g * 0.75), steppe))
+		return
+	if at.y > 5.5 or sn > 0.35:
+		return
+	var col := Color(0.2, 0.34, 0.08)
+	var tall := 1.0
+	if marsh > 0.5:
+		col = Color(0.3, 0.33, 0.12)
+		tall = 1.5
+	elif steppe > 0.5:
+		col = Color(0.62, 0.45, 0.14)
+		tall = 1.15
+	elif forest > 0.5:
+		col = Color(0.12, 0.22, 0.06)
+	var bloom := marsh < 0.4 and steppe < 0.5 and forest < 0.5 and clump < 0.5 and rng.randf() < 0.3
+	var petal: Color = [Color(0.85, 0.82, 0.7), Color(0.85, 0.62, 0.12), Color(0.5, 0.35, 0.75)][rng.randi() % 3]
+	for q in rng.randi_range(2, 5):
+		var p := at + Vector3(rng.randf_range(-1.8, 1.8), 0, rng.randf_range(-1.8, 1.8))
+		if gen.road_at(p.x, p.z) < 2.8:
+			continue
+		p.y = gen.height_at(p.x, p.z) - 0.03
+		var s := rng.randf_range(0.75, 1.25)
+		var k := 1 if bloom else 0
+		dress[k][0].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * tall, s)), p))
+		dress[k][1].append(petal if bloom else col * rng.randf_range(0.8, 1.25))
 
 
 func _near_site(p: Vector2, pad: float) -> bool:
@@ -2471,7 +2540,8 @@ func _power_fx(id: String, at: Vector3) -> void:
 	var col: Color = UnitDefs.DOMAINS[Divine.POWERS[id]["domain"]]["col"]
 	SkillFX.burst(self, at + Vector3.UP * 2.0, col, 3.0)
 	# the god's own circle turns on the ground under it
-	SkillFX.ring(self, at, col, 17.0, 2.4, SkillFX.circle_of(Divine.POWERS[id]["domain"])).global_position.y = at.y + 0.5
+	var big: float = 12.5 if Divine.POWERS[id]["target"] != "" else 14.0   # just clear of a lair, or of your walls
+	SkillFX.ring(self, at, col, big, 2.4, SkillFX.circle_of(Divine.POWERS[id]["domain"])).global_position.y = at.y + 0.5
 	if id in ["cataclysm", "meteorbrand", "judgment"]:
 		ImpactFX.spawn(self, at + Vector3.UP * 0.5, "fire" if id != "judgment" else "hit", 3.5)
 	SfxBus.play("power_" + id)   # each power has its own sound (GDD Audio)

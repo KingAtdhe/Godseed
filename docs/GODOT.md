@@ -497,6 +497,16 @@ Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_def
 - **Measured** (`tests/probes/perf_probe.gd`, per frame): world zoomed out 465 draws / 0.74M triangles, at the city 677 / 0.29M, Godwell 491 / 0.72M, battle ~460 / 0.35M; texture memory world 104 MB, battle 145 MB (all textures capped at 1024 px by the import defaults). APK 371 MB (462 MB on 14 Dec 2026 after the graphics pass and art direction: city maps at 1024 px, tile normal maps, wall / tower / gatehouse / villager models).
 - **Android build**: `export_presets.cfg` (arm64, debug-signed, unused character and Hollow SM files excluded) and `.github/workflows/android-apk.yml`, which imports (`tools/import.sh`), exports and publishes the APK on the repo's `test-apk` release on every push to the branch. It no longer also uploads a build artifact: those filled the account's artifact quota and failed every build from 13 Dec evening to 14 Dec morning.
 
+## Art pass: the world map as one picture (17 Dec 2026)
+- **`tests/probes/art_audit.gd`**: the game without its HUD, as a stranger sees it. `SET=world|battle|city|fx`, `ONLY=w_grass,w_pass` (name prefixes), `QUALITY=low`. Look at its pictures before and after any change to shaders, light or placement.
+- **Terrain** (`WorldGen.build_chunks`, was `build_mesh`): a grid of ~48 m meshes instead of one, so only the ground in view is drawn; squares of deep sea floor are left out. `_pads()` paints worn ground round every site (earth round cities, fields and Passes, flagstones round shrines and ruins, dead ground round Hollow lairs). None of this is in the terrain cache, so `VERSION` did not move.
+- **`terrain.gdshader`**: roads take their detail from T_Soil (the road slice has wheel ruts that all run north-south: they striped every other road); one noise eats into the edges of roads, pads and beaches; zoomed out, each layer blends to a 4.3x larger repeat; meadows get sun-bleached stretches; the Godwell's glow follows the rock's pattern. `high_quality = false` (Low) drops the normal maps and the fine edge noise.
+- **`water.gdshader`**: reads the terrain heights as a texture (`WorldGen.height_texture`, half floats): turquoise shallows, deep blue outside, foam at the shore, opaque far out (the sea floor's square edge showed). The marsh pools use it with their own `level` (`MARSH_POOL_Y`, drawing only: walking still uses `MARSH_Y`).
+- **`MapProps.dressing`**: tufts, reeds, flowers and rocks as MultiMeshes per chunk, drawn within 105 m (`tuft.gdshader`: plain blades, no texture, no alpha). Low keeps only the rocks. The battlefield uses it too, instead of 70 separate rock meshes. Trees now stand in woods with clearings; far meshes from 72 m.
+- **Hollow crystals** (`MapProps._crystals`, `crystal.gdshader`): one mesh of six leaning, cut prisms instead of cones.
+- **Battle air**: each biome has its own fog colour at 0.0028 (a grey 0.006 washed every field out).
+- **Effects**: a god's circle on the map is painted, not added (added light vanished on sunlit grass), opens fast, stands, then fades, and is just wider than a lair; Umbra has her own (`circle_umbra.png`, `cut_ui.py umbra`). Fire Burst starts on a ring, not as one yellow ball. Banners carry a lozenge (the bar read as "no entry").
+
 ## Using a unit
 ```gdscript
 var u: Unit = preload("res://scenes/units/Militia.tscn").instantiate()

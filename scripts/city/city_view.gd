@@ -624,7 +624,7 @@ func _streets() -> void:
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
 	for t in tree_x:
-		cols.append(Color(0.46, 0.52, 0.4).lerp(Color(0.55, 0.5, 0.38), rng.randf() * 0.4))
+		cols.append(Color(0.62, 0.66, 0.56).lerp(Color(0.74, 0.62, 0.5), rng.randf() * 0.4))
 		kinds.append(1)
 		snow.append(0.0)
 	root.add_child(MapProps.forest(tree_x, cols, kinds, snow))

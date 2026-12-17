@@ -24,7 +24,9 @@ static func ring(parent: Node, pos: Vector3, col: Color, r: float = 3.0, dur: fl
 	f._turn = 0.9 if sprite.begins_with("circle") else 0.0
 	parent.add_child(f)
 	f.global_position = Vector3(pos.x, 0.06, pos.z)
-	f._mesh = UiSkin.decal(sprite, col, true)
+	# a god's circle is painted, not added: added light all but vanished over sunlit grass
+	var painted := sprite.begins_with("circle")
+	f._mesh = UiSkin.decal(sprite, Color(col.r, col.g, col.b) * 1.25 if painted else col, not painted)
 	f._mat = f._mesh.material_override
 	f.add_child(f._mesh)
 	return f
@@ -95,10 +97,12 @@ static func label(parent: Node, u: Node3D, text: String, col: Color, height: flo
 func _process(delta: float) -> void:
 	_life += delta
 	var u := clampf(_life / _dur, 0.0, 1.0)
-	var r := lerpf(0.4, _r, 1.0 - pow(1.0 - u, 2.0))
+	# a god's circle opens fast, stands and turns, then fades; the plain ring keeps racing outward
+	var grow := 1.0 - pow(1.0 - minf(u * 2.8, 1.0), 3.0) if _turn != 0.0 else 1.0 - pow(1.0 - u, 2.0)
+	var r := lerpf(0.4, _r, grow)
 	scale = Vector3(r, 1, r) * 1.2
 	if _turn != 0.0:
 		_mesh.rotation.y += _turn * delta
-	_mat.albedo_color.a = 1.0 - u
+	_mat.albedo_color.a = 1.0 - (u * u * u if _turn != 0.0 else u)
 	if u >= 1.0:
 		queue_free()
