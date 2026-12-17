@@ -26,6 +26,9 @@ var _calm := 0.0
 var _aim: Variant = null
 ## The burst is thrown at most this far.
 const CAST_REACH := 9.0
+## The player has this long to aim a ready Fire Burst before he throws it himself.
+const SELF_CAST := 4.0
+var _wait_t := 0.0
 
 
 func _ready() -> void:
@@ -117,6 +120,20 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if not ai_enabled or not alive or busy():
 		return
+	# left alone he throws the Fire Burst himself, a few seconds after it is ready, into the thick of them
+	if can_cast():
+		var near := 0
+		var e := find_enemy(CAST_REACH)
+		if e != null and not e.is_structure:
+			for n in get_tree().get_nodes_in_group("units"):
+				var o := n as Unit
+				if o and o.alive and o.team != team and o.global_position.distance_to(e.global_position) <= cast_radius:
+					near += 1
+		_wait_t = _wait_t + delta if near >= 2 else 0.0
+		if _wait_t >= SELF_CAST:
+			_wait_t = 0.0
+			cast_fire_at(e.global_position)
+			return
 	# put the sword away when the fight is over
 	if drawn and order == Order.NONE and find_enemy(aggro_range) == null:
 		_calm += delta

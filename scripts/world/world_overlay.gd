@@ -83,7 +83,7 @@ func _draw() -> void:
 				else:
 					text = "Depleted  %s" % _clock(st["respawn"])
 					col = Color(0.75, 0.75, 0.75)
-		if kind in ["lair", "pass", "shrine", "behemoth"] and st["alive"] and not Game.held(s["id"]):
+		if kind in Divine.HOLLOW_KINDS and st["alive"] and not Game.held(s["id"]):
 			var m := Game.site_mod(s["id"])
 			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
 				text += "  \u2193 cursed"

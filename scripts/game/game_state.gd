@@ -26,8 +26,12 @@ const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: s
 const FAITH_TICK := 3600.0
 
 
+const GATE_HOST := 12           # a Gate's and the Heart's guards: a Pass's, times this
+const HEART_HOST := 18
+
+
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
-## join at 3, Hollow Knights and Rotwings from 5, Dreamweavers from 9. Passes add a Pass Guardian, shrines a
+## join at 3, Hollow Knights and Rotwings from 5, Dreamweavers from 9. Passes and Gates add a Pass Guardian, shrines a
 ## Tidelord, the Behemoth lair is today's Behemoth with its Husk swarm. At most 10 of a kind appear.
 static func garrison(level: int, kind: String = "lair") -> Dictionary:
 	var g := {"Husk": mini(10, 2 + level)}
@@ -39,11 +43,14 @@ static func garrison(level: int, kind: String = "lair") -> Dictionary:
 	if level >= 9:
 		g["Dreamweaver"] = mini(6, (level - 7) / 2)
 		g["Husk"] = mini(10, level - 3)
-	if kind in ["pass", "shrine"]:  # fewer Hollow around a boss
+	if kind in ["pass", "shrine", "gate", "heart"]:  # fewer Hollow around a boss
 		for t in g:
 			g[t] = (int(g[t]) + 1) / 2
+	if kind in ["pass", "gate", "heart"] and level >= Season.GATE_LEVEL:   # a host holds the Godwell
+		for t in g:
+			g[t] = int(g[t]) * (GATE_HOST if level < Season.HEART_LEVEL else HEART_HOST)
 	match kind:
-		"pass":
+		"pass", "gate", "heart":
 			g["PassGuardian"] = 1
 		"shrine":
 			g["Tidelord"] = 1
@@ -82,13 +89,21 @@ static func lord_army(level: int) -> Dictionary:
 		a[row[2]] = maxi(1, k * 2 / 3)
 		a[row[1]] = maxi(0, k / 3)
 		a[row[3]] = 1 if level >= 4 and t == top - 1 else 0
+	for t in a:
+		a[t] = int(round(int(a[t]) * lord_host(level)))
 	return a
 
 
-## Plunder from a rival lord: resources and a little Faith.
+## Late in the Age a lord leads a real army: from level 4 on it grows faster than its level (level 10: x3.3).
+static func lord_host(level: int) -> float:
+	return 1.0 + pow(maxf(0.0, level - 4) / 3.4, 1.5)
+
+
+## Plunder from a rival lord: resources and a little Faith; a bigger army guards a richer city.
 static func lord_loot(level: int) -> Dictionary:
-	return {"grain": 600 + 300 * level, "timber": 500 + 250 * level, "stone": 200 + 120 * level, "ore": 60 * level,
-			"faith": 10 + 4 * level}
+	var k := sqrt(lord_host(level))
+	return {"grain": int((600 + 300 * level) * k), "timber": int((500 + 250 * level) * k),
+			"stone": int((200 + 120 * level) * k), "ore": int(60 * level * k), "faith": int((10 + 4 * level) * k)}
 
 
 ## Ruins (cleared by a champion's march): Sigils and Relics first, a little Faith.
@@ -611,7 +626,6 @@ func story_beat() -> String:
 
 # ------------------------------------------------------------------------------------------------- upkeep, slots, scouting
 
-const UPKEEP_PER_TIER := 2        # Grain an hour per troop and tier (GDD: troops eat Grain every hour)
 const SCOUT_FRESH := 3600.0
 const SCOUT_COST := {"grain": 50}
 
@@ -625,13 +639,13 @@ func march_slots() -> int:
 func upkeep() -> int:
 	var n := 0
 	for t in TROOPS:
-		n += int(army[t]) * int(UnitDefs.TROOPS[t]["tier"])
+		n += int(army[t]) * UnitDefs.upkeep(t)
 	for m in marches:
 		for t in m["units"]:
-			n += int(m["units"][t]) * int(UnitDefs.TROOPS[t]["tier"])
+			n += int(m["units"][t]) * UnitDefs.upkeep(t)
 	for t in wounded:
-		n += int(wounded[t]) * int(UnitDefs.TROOPS[t]["tier"])
-	return n * UPKEEP_PER_TIER
+		n += int(wounded[t]) * UnitDefs.upkeep(t)
+	return int(n * (0.85 if has_aspect("forgeheart") else 1.0))
 
 
 ## Out of Grain: training and healing stop; troops never desert.
@@ -688,10 +702,18 @@ func _tick_raids(_delta: float) -> void:
 	if tut >= 0 or clock < SHIELD_SECS or not pending_battle.is_empty():
 		return
 	if raid.is_empty():
+		var tide := Season.is_phase(day, "tide")
+		var gap: Array = Season.HORDE_GAP if tide else RAID_GAP
 		if _raid_next <= 0.0:
-			_raid_next = clock + randf_range(RAID_GAP[0], RAID_GAP[1])
+			_raid_next = clock + randf_range(gap[0], gap[1])
+		elif clock >= _raid_next and tide:
+			_raid_next = clock + randf_range(gap[0], gap[1])
+			raid = {"lord": "hollow", "name": Season.HORDE, "level": Season.HORDE_LEVEL, "army": horde(Season.horde_share(day)),
+					"arrive": clock + warning_secs()}
+			raid_coming.emit(raid)
+			changed.emit()
 		elif clock >= _raid_next:
-			_raid_next = clock + randf_range(RAID_GAP[0], RAID_GAP[1])
+			_raid_next = clock + randf_range(gap[0], gap[1])
 			var pool := ["lord0", "lord1", "lord2", "lord3", "lord4", "lord5", "lord6"]
 			if day >= Season.INNER_DAY:
 				pool += ["lord7", "lord8", "lord9"]
@@ -714,8 +736,7 @@ func _tick_raids(_delta: float) -> void:
 static func strength(units: Dictionary) -> float:
 	var s := 0.0
 	for t in units:
-		if UnitDefs.TROOPS.has(t):
-			s += int(units[t]) * int(UnitDefs.TROOPS[t]["tier"])
+		s += int(units[t]) * UnitDefs.weight(t)
 	return s
 
 
@@ -729,6 +750,20 @@ func raid_army(lv: int, share: float) -> Dictionary:
 	if k > 1.0:
 		for t in a:
 			a[t] = int(round(int(a[t]) * k))
+	return a
+
+
+## The Hollow Tide's horde against your city: `share` of your whole army's strength, at least a lair's worth.
+func horde(share: float) -> Dictionary:
+	var a := garrison(Season.HORDE_LEVEL)
+	var ours := strength(army)
+	for m in marches:
+		ours += strength(m["units"])
+	var k := maxf(1.0, ours * share / strength(a))
+	for t in a:
+		a[t] = int(round(int(a[t]) * k))
+	if Season.day_in_season(day) == 42:
+		a[UnitDefs.behemoth_today()] = 1
 	return a
 
 
@@ -789,6 +824,7 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 			if w > 0:
 				wounded[t] = int(wounded.get(t, 0)) + w
 				room -= w
+	last_battle = {"lost": lost, "at": clock}
 	if pending_battle["hero"] and not hero_alive:
 		hero_home = false
 		hero_recover = HERO_RECOVERY
@@ -797,9 +833,7 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 		add_champion_xp(led, Champions.battle_xp(int(pending_battle["level"]), victory))
 	var res := {"won": victory, "lord": pending_battle["lord_name"], "lost": lost, "plunder": {}}
 	if victory:
-		var reward := lord_loot(int(pending_battle["level"]))
-		for k in reward:
-			reward[k] = int(reward[k]) / 2
+		var reward := defence_reward(pending_battle["camp"], int(pending_battle["level"]))
 		add(reward, "defence")
 		res["reward"] = reward
 		note("defend")
@@ -811,6 +845,16 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 	send_mail("Defence report: %s" % res["lord"], ("Your city held against %s." if victory else \
 			"%s broke through and plundered your city.") % res["lord"])
 	changed.emit()
+
+
+## What a held city earns: half a lord's plunder; a horde of the Tide leaves Faith, Relics and Sigils.
+func defence_reward(lord: String, lv: int) -> Dictionary:
+	if lord == "hollow":
+		return Season.horde_reward(day)
+	var reward := lord_loot(lv)
+	for k in reward:
+		reward[k] = int(reward[k]) / 2
+	return reward
 
 
 ## A lost defence: a quarter of everything above what the Storehouse protects.
@@ -829,13 +873,8 @@ func _plunder() -> Dictionary:
 func _auto_defend() -> void:
 	var r := raid
 	raid = {}
-	var ours := 0.0
-	var theirs := 0.0
-	for t in TROOPS:
-		ours += int(army[t]) * int(UnitDefs.TROOPS[t]["tier"])
-	for t in r["army"]:
-		theirs += int(r["army"][t]) * int(UnitDefs.TROOPS[t]["tier"])
-	ours = ours / wall_guard() * (1.3 if hero_home else 1.0) * bonus("attack")
+	var theirs := strength(r["army"])
+	var ours := strength(army) / wall_guard() * (1.3 if hero_home else 1.0) * bonus("attack")
 	var won := ours >= theirs
 	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.3), 0.0, 0.45)
 	var lost := {}
@@ -852,6 +891,10 @@ func _auto_defend() -> void:
 	defence_result = {"won": won, "lord": r["name"], "lost": lost, "plunder": {} if won else _plunder(), "away": true}
 	if not won:
 		defence_result["faith_lost"] = _wound_god()
+	elif r["lord"] == "hollow":
+		defence_result["reward"] = defence_reward("hollow", int(r["level"]))
+		add(defence_result["reward"], "defence")
+		note("defend")
 	send_mail("Defence report: %s" % r["name"], ("While you were away, your city held against %s." if won else \
 			"While you were away, %s broke through and plundered your city.") % r["name"])
 	changed.emit()
@@ -878,7 +921,17 @@ func gates_held() -> int:
 
 func _tick_season(delta: float) -> void:
 	var ph := Season.phase(day)
-	if ph["id"] == "tide":
+	if ph["id"] == "shrinewars":
+		_tide_t += delta
+		if _tide_t >= Season.SHRINE_RAID_EVERY:
+			_tide_t = 0.0
+			if randf() < Season.SHRINE_RAID_CHANCE:
+				var mine: Array = sites.keys().filter(func(id): return String(id).begins_with("shrine") and sites[id].get("held", false))
+				if not mine.is_empty():
+					var gone: String = mine[randi() % mine.size()]
+					sites[gone]["held"] = false
+					site_lost.emit(gone, "%s took it." % Season.RIVALS[randi() % Season.RIVALS.size()]["name"])
+	elif ph["id"] == "tide":
 		_tide_t += delta
 		if _tide_t >= Season.TIDE_RAID_EVERY:
 			_tide_t = 0.0
@@ -1476,6 +1529,9 @@ func start_battle(m: Dictionary) -> void:
 		"champion": m.get("champion", ""), "second": m.get("second", ""),
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 	}
+	var am: Dictionary = pending_battle["army_mods"]
+	am["breach"] = minf(1.0, UnitDefs.breach(m["units"], float(am["siege_dmg"])) + \
+			(0.5 if m["hero"] and has_aspect("kilnwalker") else 0.0))
 	# Judgment knocks out part of the garrison (never the boss)
 	var ko: float = pending_battle["foe_mods"].get("knockout", 0.0)
 	if ko > 0.0:
@@ -1510,7 +1566,7 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 				wounded[t] = int(wounded.get(t, 0)) + w
 				room -= w
 		# Gravekeeper (and Deathless under Eclipse): part of the fallen walk home with the march
-		var back := (0.05 if has_aspect("gravekeeper") else 0.0) + \
+		var back := (0.15 if has_aspect("gravekeeper") else 0.0) + \
 				(0.2 if has_aspect("deathless") and has_effect("eclipse") else 0.0)
 		if back > 0.0:
 			for t in lost:
@@ -1806,29 +1862,30 @@ func effect_left(id: String) -> float:
 func bonus(key: String) -> float:
 	match key:
 		"attack":
-			return (1.0 + tech("drill") + tech("emberforged")) * (1.08 if has_aspect("warbrand") else 1.0) * (1.0 + 0.1 * pw("warfire") if has_effect("warfire") else 1.0) * \
+			return (1.0 + tech("drill") + tech("emberforged")) * (1.08 if has_aspect("warbrand") else 1.0) * (1.0 + 0.15 * pw("warfire") if has_effect("warfire") else 1.0) * \
 					(1.05 if has_aspect("radiant") else 1.0) * \
-					(1.05 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
+					(1.08 if has_aspect("greencrown") and has_effect("worldtree") else 1.0)
 		"defence":
-			return float(Season.AGES[age].get("defence", 1.0)) * (1.0 - tech("plate") - tech("shroud")) * (1.0 - 0.2 * pw("sunwardshield") if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
+			return float(Season.AGES[age].get("defence", 1.0)) * (1.0 - tech("plate") - tech("shroud")) * (1.0 - (0.25 if has_aspect("bulwark") else 0.2) * pw("sunwardshield") if has_effect("sunwardshield") else 1.0) * (0.9 if has_effect("worldsmith") else 1.0)
 		"regen":
-			return (0.01 * pw("thornwall") * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
+			return (0.008 * pw("thornwall") * (2.0 if has_aspect("bloomward") else 1.0) if has_effect("thornwall") else 0.0) + \
 					(0.005 * pw("worldtree") if has_effect("worldtree") else 0.0)
 		"march":
 			return (1.0 + lead_talent("march")) * (1.0 + tech("roads") + tech("currents")) * (1.1 if level("stormharbor") > 0 else 1.0) * \
-					(1.1 if has_aspect("wavecaller") else 1.0) * (1.0 + pw("stormroad") if has_effect("stormroad") else 1.0)
+					(1.15 if has_aspect("wavecaller") else 1.0) * (1.0 + pw("stormroad") if has_effect("stormroad") else 1.0)
 		"gather":
-			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + lead_talent("gather")) * (1.0 + tech("harvest")) * (1.12 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
-					(1.0 + 0.05 * pw("edict") if has_effect("edict") else 1.0) * \
+			return float(Season.AGES[age].get("gather", 1.0)) * (1.0 + lead_talent("gather")) * (1.0 + tech("harvest")) * (1.15 if has_aspect("pearlkeeper") else 1.0) * (1.1 if has_aspect("harvestheart") else 1.0) * \
+					(1.0 + 0.1 * pw("edict") if has_effect("edict") else 1.0) * \
 					(1.2 if has_aspect("wildbloom") and has_effect("overgrowth") else 1.0)
 		"train_speed":
-			return (1.08 if has_aspect("magistrate") else 1.0) * (1.0 + 0.05 * pw("edict") if has_effect("edict") else 1.0)
+			return (1.1 if has_aspect("magistrate") else 1.0) * (1.0 + 0.1 * pw("edict") if has_effect("edict") else 1.0)
 		"build_speed":
-			return 1.0 + tech("masonry") + tech("gildedlaw")
+			return (1.0 + tech("masonry") + tech("gildedlaw")) * (1.04 if has_aspect("magistrate") else 1.0) * \
+					(1.0 + 0.1 * pw("edict") if has_effect("edict") else 1.0)
 		"production":
-			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots"))
+			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots")) * (1.05 if has_aspect("harvestheart") else 1.0)
 		"faith":
-			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.0 + 0.1 * pw("worldtree") if has_effect("worldtree") else 1.0) * (1.05 if has_aspect("arbiter") and has_effect("edict") else 1.0)
+			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.0 + 0.1 * pw("worldtree") if has_effect("worldtree") else 1.0) * (1.08 if has_aspect("arbiter") and has_effect("edict") else 1.0)
 	return 1.0
 
 
@@ -1850,28 +1907,34 @@ func cost_of(t: String) -> Dictionary:
 	return c
 
 
-## What the powers do to the Hollow of a site in its next battle: def (defence x), hp (health x), dmg (damage x),
+## What the powers do to the Hollow of a site in its next battle: def (0.85 = they take 15% more damage), hp (health x), dmg (damage x),
 ## speed (movement x), unaware (s standing still), knockout (share removed before the battle).
 func site_mod(site_id: String) -> Dictionary:
 	var m := {"def": 1.0, "hp": 1.0, "dmg": 1.0, "speed": 1.0, "unaware": 0.0, "knockout": 0.0}
 	if has_effect("meteorbrand", site_id):
-		m["def"] *= 1.0 - 0.2 * pw("meteorbrand")
+		m["def"] *= 1.0 - 0.15 * pw("meteorbrand")
 		if has_aspect("pyrelord"):
 			m["hp"] *= 0.9
 	if has_effect("cataclysm", site_id):
-		m["hp"] *= 1.0 - 0.15 * pw("cataclysm")
+		m["hp"] *= 1.0 - (0.25 if has_aspect("suneater") else 0.18) * pw("cataclysm")
 	if has_effect("tidalsurge", site_id):
 		m["speed"] *= 1.0 - 0.5 * pw("tidalsurge")
+		m["dmg"] *= 1.0 - 0.1 * pw("tidalsurge")
+		if has_aspect("deepcrown"):
+			m["hp"] *= 0.9
 		if has_aspect("skyrender"):
 			m["dmg"] *= 0.85
 	if has_effect("eclipse", site_id):
-		m["dmg"] *= 1.0 - 0.15 * pw("eclipse")
+		m["dmg"] *= 1.0 - (0.2 if has_aspect("endlessnight") else 0.15) * pw("eclipse")
 	if has_effect("stormroad") and has_aspect("undertow"):
 		m["speed"] *= 0.7
+		m["dmg"] *= 0.9
 	if has_effect("judgment", site_id):
-		m["knockout"] = (0.13 if has_aspect("highsun") else 0.1) * pw("judgment")
+		m["knockout"] = (0.2 if has_aspect("highsun") else 0.1) * pw("judgment")
 	if has_effect("fogbank"):
-		m["unaware"] = 8.0 * pw("fogbank")
+		m["unaware"] = (12.0 if has_aspect("maelstrom") else 8.0) * pw("fogbank")
+	if has_effect("veilstep"):
+		m["unaware"] = (8.0 if has_aspect("nightveil") else 5.0) * pw("veilstep")
 	if has_aspect("whisperer"):
 		m["unaware"] = maxf(m["unaware"], 3.0)
 	return m
@@ -1883,7 +1946,8 @@ func army_mods(led_by: String = "") -> Dictionary:
 	return {"attack": bonus("attack") * (1.0 + cb["attack"]), "defence": bonus("defence") * (1.0 - cb["defence"]),
 			"regen": bonus("regen"),
 			"heal_now": 0.2 if has_aspect("dawnbringer") and not effects.filter(func(e): return e["id"] == "judgment").is_empty() else 0.0,
-			"cav_hp": 1.08 if has_aspect("beastfriend") else 1.0, "inf_def": 1.08 if has_aspect("shieldbearer") else 1.0,
+			"arc_dmg": 1.1 if has_aspect("wavecaller") else 1.0,
+			"cav_hp": 1.2 if has_aspect("beastfriend") else 1.0, "inf_def": 1.08 if has_aspect("shieldbearer") else 1.0,
 			"god_dmg": (1.15 if has_aspect("flameborn") or has_aspect("reaper") else 1.0),
 			"god_dmg_hollow": 1.15 if has_aspect("huntmother") else 1.0,
 			"god_def": 0.8 if has_aspect("elderwood") else (0.85 if has_aspect("sunknight") else 1.0),
@@ -1972,7 +2036,7 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 		"gravecall":
 			if last_battle.is_empty() or clock - float(last_battle["at"]) > 60.0 * 60.0 * Divine.DURATION_SCALE:
 				return "No battle ended in the last %d minutes." % int(60.0 * Divine.DURATION_SCALE)
-			var share := (0.15 if has_aspect("soulbinder") else 0.1) * pw("gravecall")
+			var share := (0.3 if has_aspect("soulbinder") else 0.2) * pw("gravecall")
 			var n := 0
 			for t in last_battle["lost"]:
 				var k := int(ceil(int(last_battle["lost"][t]) * share))

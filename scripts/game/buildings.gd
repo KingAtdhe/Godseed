@@ -59,7 +59,7 @@ const DEFS := {
 	"rallyhall": {"name": "Rally Hall", "group": "Military", "stage": 1, "model": "rallyhall/SM_CityRallyHall.glb",
 			"time": 0.6, "cost": {"timber": 220, "stone": 180}, "text": "Sets rally size. (Arrives with alliances.)"},
 	"siegeworkshop": {"name": "Siege Workshop", "group": "Military", "stage": 2, "model": "siegeworkshop/SM_CitySiegeWorkshop.glb",
-			"time": 0.65, "cost": {"timber": 320, "stone": 200}, "cls": "siege", "text": "Trains siege; +4% training speed a level."},
+			"time": 0.65, "cost": {"timber": 320, "stone": 200}, "cls": "siege", "text": "Trains siege; +4% training speed a level. With a tenth of a march in siege, the walls of Passes, Gates and rival cities fall."},
 	"forge": {"name": "Forge", "group": "Military", "stage": 2, "model": "forge/SM_CityForge.glb", "time": 0.65,
 			"cost": {"timber": 260, "stone": 260}, "text": "Makes champion gear from Relics. (Arrives with gear.)"},
 	"academy": {"name": "Academy", "group": "Knowledge", "stage": 0, "model": "academy/SM_CityAcademy.glb", "time": 0.7,

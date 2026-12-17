@@ -5,8 +5,17 @@ extends RefCounted
 ##   strike = a heavy blow (x3) on the target and half of that on enemies within 2.5 m of it
 ##   volley = hits up to 3 enemies near the target for x1.6
 ##   heal   = heals every ally within 8 m by 12% of their health
-##   guard  = allies within 8 m take 25% less damage for 4 s
-##   rally  = allies within 8 m deal 15% more damage for 4 s
+##   guard  = allies within 8 m take 34% less damage for 6 s
+##   rally  = allies within 8 m deal 28% more damage for 6 s
+## Heal, guard and rally x the champion's rarity (Unit.skill_power); it is in the damage of the other two already.
+
+const STRIKE := 3.0
+const SPLASH := 0.5
+const VOLLEY := 1.6
+const HEAL := 0.12
+const GUARD := 0.34
+const RALLY := 0.28
+const BUFF_SECS := 6.0
 
 
 static func fire(u: Unit, target: Unit) -> void:
@@ -14,19 +23,20 @@ static func fire(u: Unit, target: Unit) -> void:
 		return
 	var parent := u.get_parent()
 	var col := Color(1.0, 0.75, 0.3)
+	var pw := u.skill_power
 	match u.skill:
 		"strike":
-			var dmg := u.damage * 3.0
+			var dmg := u.damage * STRIKE
 			target.take_damage(dmg, u)
 			for e in _near(u, target.global_position, 2.5, true):
 				if e != target:
-					e.take_damage(dmg * 0.5, u)
+					e.take_damage(dmg * SPLASH, u)
 			ImpactFX.spawn(parent, target.global_position + Vector3.UP * 0.8, "hit", 2.2)
 			col = Color(1.0, 0.45, 0.2)
 		"volley":
 			var hit := 0
 			for e in _near(u, target.global_position, 4.0, true):
-				e.take_damage(u.damage * 1.6, u)
+				e.take_damage(u.damage * VOLLEY, u)
 				ImpactFX.spawn(parent, e.global_position + Vector3.UP * 0.9, "hit", 1.3)
 				hit += 1
 				if hit >= 3:
@@ -34,15 +44,15 @@ static func fire(u: Unit, target: Unit) -> void:
 			col = Color(0.55, 0.85, 1.0)
 		"heal":
 			for a in _near(u, u.global_position, 8.0, false):
-				a.heal(a.max_hp * 0.12)
+				a.heal(a.max_hp * HEAL * pw)
 			col = Color(0.5, 1.0, 0.55)
 		"guard":
 			for a in _near(u, u.global_position, 8.0, false):
-				a.buff(1.0, 0.75, 4.0)
+				a.buff(1.0, 1.0 - GUARD * pw, BUFF_SECS)
 			col = Color(0.95, 0.85, 0.4)
 		"rally":
 			for a in _near(u, u.global_position, 8.0, false):
-				a.buff(1.15, 1.0, 4.0)
+				a.buff(1.0 + RALLY * pw, 1.0, BUFF_SECS)
 			col = Color(1.0, 0.6, 0.85)
 	SkillFX.ring(parent, u.global_position, col, 8.0 if u.skill in ["heal", "guard", "rally"] else 3.0)
 	SkillFX.label(parent, u, u.skill_name, col)

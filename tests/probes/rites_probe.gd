@@ -334,6 +334,35 @@ func _process(_d: float) -> bool:
 	_check(Season.site_block("shrine", 0, 10) != "" and Season.site_block("gate", 0, 30) != "" and \
 			Season.site_block("gate", 0, 44) == "", "shrines day 15, Gates in Ascension")
 	print("  lord army lv 3: ", g.lord_army(3), "  lv 12: ", g.lord_army(12))
+	# Shrine Wars: the rivals come for held shrines; about half their tries succeed
+	g.day = 20
+	var took := 0
+	for k in 20:
+		g.site_state("shrine1")["held"] = true
+		g._tick_season(Season.SHRINE_RAID_EVERY + 1.0)
+		took += 0 if g.held("shrine1") else 1
+	_check(took > 3 and took < 17, "Shrine Wars: rivals took the shrine %d times in 20" % took)
+	g.site_state("shrine1")["held"] = false
+	# the Tide's hordes: bigger every day, weighed like troops; a held city is paid
+	g.day = 36
+	g.tut = -1
+	g.clock = 500000.0
+	g.army["Knights"] = 300
+	g._raid_next = g.clock - 1.0
+	g._tick_raids(1.0)
+	_check(g.raid.get("lord", "") == "hollow", "the Tide sends a horde: %s" % str(g.raid.get("army", {})))
+	var sh: float = g.strength(g.raid["army"]) / g.strength(g.army)
+	_check(absf(sh - Season.HORDE_SHARE[0]) < 0.05, "a first-day horde is %.2f of your strength" % sh)
+	var si: int = g.sigils
+	g._auto_defend()
+	_check(g.defence_result["won"] and g.sigils > si, "a horde driven off pays Sigils and Relics")
+	g.day = 42
+	_check(g.horde(1.0).has(UnitDefs.behemoth_today()), "the Behemoth walks with the last horde")
+	# walls and siege, hosts at the Gates, upkeep
+	_check(UnitDefs.breach({"Knights": 90, "Trebuchet": 10}) >= 1.0 and UnitDefs.breach({"Knights": 90}) == 0.0 and \
+			UnitDefs.walls("gate", 14) > 0.25 and UnitDefs.walls("lair", 12) == 0.0, "a tenth in siege breaks the walls")
+	_check(g.garrison(14, "gate") == g.garrison(14, "pass") and g.strength(g.garrison(14, "gate")) > 100.0, "the panel and the battle see the same Gate host")
+	g.defence_result = {}
 	g.day = 37
 	g.site_state("shrine2")["held"] = true
 	g._tick_season(Season.TIDE_RAID_EVERY + 1.0)
