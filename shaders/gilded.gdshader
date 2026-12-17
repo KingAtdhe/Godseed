@@ -10,7 +10,7 @@ varying float goldness;
 
 void vertex() {
 	at = VERTEX;
-	goldness = smoothstep(0.22, 0.4, COLOR.r - COLOR.b) * step(0.6, COLOR.g);
+	goldness = smoothstep(0.22, 0.4, COLOR.r - COLOR.b) * step(0.6, COLOR.g) * step(COLOR.r, 1.01);   // (a brightened plate is no gold text)
 }
 
 void fragment() {

@@ -135,4 +135,8 @@ func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
 
 static func _clock(t: float) -> String:
 	var s := maxi(0, ceili(t))
+	if s >= 86400:
+		return "%dd %02dh" % [s / 86400, (s % 86400) / 3600]
+	if s >= 3600:
+		return "%dh %02dm" % [s / 3600, (s % 3600) / 60]
 	return "%d:%02d" % [s / 60, s % 60]
