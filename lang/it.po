@@ -3027,7 +3027,7 @@ msgstr "Macchine titaniche"
 
 #: scripts/game/unit_defs.gd
 msgid "Ember Sapling"
-msgstr "Germoglio di Brace"
+msgstr "Germ. di Brace"
 
 #: scripts/game/unit_defs.gd
 msgid "Ashborn Berserkers"

@@ -3027,7 +3027,7 @@ msgstr "Máquinas titánicas"
 
 #: scripts/game/unit_defs.gd
 msgid "Ember Sapling"
-msgstr "Brote de Ascua"
+msgstr "Brote Ascua"
 
 #: scripts/game/unit_defs.gd
 msgid "Ashborn Berserkers"
