@@ -845,8 +845,8 @@ func _cast() -> void:
 	if hero.skill != "" and hero._skill_t <= 0.0:
 		var e := hero.find_enemy(12.0)
 		if e != null:
-			hero._skill_t = 10.0
-			ChampionSkill.fire(hero, e)
+			hero.order_attack(e)   # he goes for it and strikes as soon as he is in reach (Unit._use_skill)
+			SkillFX.ring(self, hero.global_position, Color(1.0, 0.75, 0.3), 2.0)
 
 
 func _start_aim() -> void:

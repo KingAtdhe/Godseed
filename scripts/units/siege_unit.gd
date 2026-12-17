@@ -8,6 +8,7 @@ extends Unit
 ##   storm   : the Tempest spins as a waterspout, bobbing in the air, and whirls faster when it strikes
 
 var float_style := ""
+const STRIKE := 0.5   # seconds into the Attack when a blow with the body lands
 ## "catapult" / "trebuchet": the throwing arm is cut out of the one-piece model and hinged (ARMS).
 var arm := ""
 var model_turn := 0.0   # a model made facing backwards
@@ -54,22 +55,22 @@ func _prepare_model() -> void:
 		"ghost":
 			lib.add_animation("Idle", _sway(3.0, base_y + 0.45, 0.3, 0.04))
 			lib.add_animation("Walk", _sway(2.0, base_y + 0.45, 0.35, 0.06))
-			lib.add_animation("Attack", _lunge(1.1, base_y + 0.45, 0.7))
+			lib.add_animation("Attack", _lunge(1.1, base_y + 0.45, 0.7) if ranged else _strike(1.2, base_y + 0.45, 0.9))
 			lib.add_animation("Hit", _sway(0.4, base_y + 0.45, 0.1, 0.1))
 		"sway":
 			lib.add_animation("Idle", _sway(3.4, base_y, 0.05, 0.03))
 			lib.add_animation("Walk", _sway(1.8, base_y, 0.15, 0.05))
-			lib.add_animation("Attack", _lunge(1.3, base_y, 0.9))
+			lib.add_animation("Attack", _strike(1.3, base_y, 1.2))
 			lib.add_animation("Hit", _sway(0.4, base_y, 0.05, 0.06))
 		"serpent":
 			lib.add_animation("Idle", _sway(2.6, base_y, 0.25, 0.05))
 			lib.add_animation("Walk", _sway(1.4, base_y, 0.35, 0.08))
-			lib.add_animation("Attack", _lunge(1.2, base_y, 0.8))
+			lib.add_animation("Attack", _strike(1.2, base_y, 1.2))
 			lib.add_animation("Hit", _sway(0.4, base_y, 0.1, 0.1))
 		_:
 			lib.add_animation("Idle", _sway(3.0, base_y, 0.0, 0.004))
 			lib.add_animation("Walk", _roll(0.8, base_y))
-			lib.add_animation("Attack", _lunge(1.4, base_y, -0.5) if ranged else _lunge(1.2, base_y, 0.9))
+			lib.add_animation("Attack", _lunge(1.4, base_y, -0.5) if ranged else _strike(1.2, base_y, 0.9))
 			lib.add_animation("Hit", _sway(0.3, base_y, 0.0, 0.03))
 			if arm != "":   # up in a fifth of a second as the stone leaves, winched down again
 				var th := lib.get_animation("Attack")
@@ -81,7 +82,7 @@ func _prepare_model() -> void:
 	lib.add_animation("Death", _topple(1.6, base_y))
 	ap.add_animation_library("", lib)
 	anim = ap
-	hit_time = 0.18 if ranged else 0.5
+	hit_time = 0.22 if ranged else STRIKE
 	attack_cooldown = maxf(attack_cooldown, 3.0 if unit_class == "siege" else 2.0)
 
 
@@ -153,6 +154,23 @@ func _roll(len: float, y: float) -> Animation:
 	return a
 
 
+## A blow with the whole body: rears back, comes down on the target at STRIKE, draws back.
+func _strike(len: float, y: float, reach: float) -> Animation:
+	var a := Animation.new()
+	a.length = len
+	_track(a, "rotation:x", [[0.0, 0.0], [STRIKE * 0.62, -0.14], [STRIKE, 0.12], [STRIKE + 0.12, 0.1], [len, 0.0]])
+	_track(a, "position:z", [[0.0, 0.0], [STRIKE * 0.62, reach * 0.35], [STRIKE, -reach], [STRIKE + 0.12, -reach * 0.95], [len, 0.0]])
+	_track(a, "position:y", [[0.0, y], [STRIKE * 0.62, y + 0.12], [STRIKE, y], [len, y]])
+	return a
+
+
+## An engine's stone leaves at the top of the arm.
+func _muzzle() -> Vector3:
+	if arm == "" or model == null:
+		return super._muzzle()
+	return model.global_transform * ((ARMS[arm]["hinge"] as Vector3) + Vector3.UP * 1.7)
+
+
 ## Forward is -Z. A throw (dir < 0: the frame kicks back as the arm fires) or a lunge (dir > 0: rolls / rears forward).
 func _lunge(len: float, y: float, dir: float) -> Animation:
 	var a := Animation.new()
@@ -191,9 +209,9 @@ func _flap(len: float, y: float, bob: float) -> Animation:
 func _dive(len: float, y: float) -> Animation:
 	var a := Animation.new()
 	a.length = len
-	_track(a, "position:y", [[0.0, y], [len * 0.35, y - 1.6], [len, y]])
-	_track(a, "position:z", [[0.0, 0.0], [len * 0.35, -1.2], [len, 0.0]])
-	_track(a, "rotation:x", [[0.0, 0.0], [len * 0.35, 0.5], [len, 0.0]])
+	_track(a, "position:y", [[0.0, y], [STRIKE, y - 1.6], [len, y]])
+	_track(a, "position:z", [[0.0, 0.0], [STRIKE * 0.5, 0.3], [STRIKE, -1.2], [len, 0.0]])
+	_track(a, "rotation:x", [[0.0, 0.0], [STRIKE * 0.5, -0.2], [STRIKE, 0.5], [len, 0.0]])
 	return a
 
 

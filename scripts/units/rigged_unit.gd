@@ -23,6 +23,7 @@ var _horse_spine := -1
 var _horse_skel: Skeleton3D
 var _spine_rest := Vector3.ZERO
 var _seat_y := 0.0
+var _horse_pace := 1.0
 var _natural_walk := 1.0
 ## Weapons kept upright in the world (bows, staves, lanterns): [node, attachment, info, kind, grip offset].
 var _upright: Array = []
@@ -47,18 +48,21 @@ func _prepare_model() -> void:
 		return
 	model.rotation.y += turn
 	_make_in_place()
-	_alias_clips()
 	if horse:
 		_mount()
+	_alias_clips()
 	for w in weapons:
 		_attach_weapon(w[0], w[1])
-	# blow timing from the clip: the swing lands a little before the middle, an arrow leaves at 60%
+	# blow timing from the clip (measured with tests/probes/motion_probe.gd)
 	var alen := clip_length("Attack")
 	if alen > 0.0:
 		var cd0 := attack_cooldown
 		hit_time = alen * (0.6 if attack_style != "slash" else 0.45)
-		if _slash_window:
-			hit_time = SLASH_HIT  # the arm's fastest move in the windowed swing
+		if beast:
+			alen /= BEAST_RATE
+			hit_time = BEAST_HIT
+		elif lib_meta("hit") > 0.0:
+			hit_time = lib_meta("hit")
 		attack_cooldown = maxf(attack_cooldown, alen + 0.25)
 		# UnitDefs set `damage` for the old cooldown: keep the damage per second the stats ask for
 		if cd0 > 0.0 and not is_equal_approx(cd0, attack_cooldown):
@@ -69,8 +73,43 @@ func _prepare_model() -> void:
 
 # ------------------------------------------------------------------------------------------------------ clips
 
-const SLASH_HIT := 1.5
-var _slash_window := false
+## The presets' blows: the slash window is furthest out 1.42 s in, the cast throws 1.3 s into its window.
+const SLASH_HIT := 1.42
+const CAST_HIT := 1.3
+## A beast has no attack clip: it rears back and lunges (`play`), its one cycle running at this speed meanwhile.
+const BEAST_RATE := 2.2
+const BEAST_HIT := 0.55
+## Ground speed (m/s) of the four-legged walk clips at 1x, measured at the hooves. Negative: the clip was made for
+## the other end of the animal and plays backwards. (Two-legged rigs: from the drift of the hips.)
+const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.8, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.35,
+		"VerdantHuntmother": -0.42, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.6}
+
+
+static func _pace_of(scene: PackedScene) -> float:
+	for k in PACE:
+		if scene != null and k in scene.resource_path:
+			return PACE[k]
+	return 1.0
+
+
+## Seconds into the Attack clip at which it lands (kept on the shared clip).
+func lib_meta(k: String) -> float:
+	return float(anim.get_animation("Attack").get_meta(k, 0.0)) if anim.has_animation("Attack") else 0.0
+
+
+## Which baked attack this unit fights with: bow, crossbow, thrust or "" (a preset clip).
+func _baked() -> String:
+	for w in weapons:
+		if w[1] in ["bow", "crossbow"] and attack_style == "shoot":
+			return w[1]
+		if w[1] == "lance" or (w[1] == "pole" and (horse != null or "spear" in String(w[0]).to_lower())):
+			return "thrust"
+	return ""
+
+
+func _add(lib: AnimationLibrary, st: String, a: Animation, hit: float) -> void:
+	a.set_meta("hit", hit)
+	lib.add_animation(st, a)
 
 
 func _alias_clips() -> void:
@@ -93,17 +132,26 @@ func _alias_clips() -> void:
 		for k in ["Idle", "Walk", "Attack", "Hit"]:
 			map[k] = cyc
 		map.erase("Death")
-	# the Tripo "shoot" preset runs forward and drops to a kneeling aim held for 9 s: the archers' Attack is a
-	# 1.3 s window of that kneeling aim, pinned in place
-	if atk == "shoot" and not lib.has_animation("Attack") and lib.get_animation("shoot").length > 4.0:
-		lib.add_animation("Attack", _window(lib, "shoot", 2.0, 3.3))
-	# the Tripo "slash" preset is 6.6 s: a wind-up, one swing (about 1.0-2.4 s, fastest at 2.1 s), then a long
-	# recovery and stillness. Played whole, melee troops struck once every 6.8 s, a third of their intended damage
-	# per second (balance probe, 14 Dec 2026). Their Attack is the 2.2 s window round the swing.
-	if atk == "slash" and not beast and lib.has_animation("slash") and lib.get_animation("slash").length > 4.0:
-		_slash_window = true
-		if not lib.has_animation("Attack"):
-			lib.add_animation("Attack", _window(lib, "slash", 0.6, 2.8))
+	var bake := _baked()
+	if bake != "" and lib.has_animation("idle") and not lib.has_animation("Attack"):
+		var pb := PoseBake.new(skel, model, lib.get_animation("idle"))
+		if pb.ok():
+			_add(lib, "Attack", pb.clip(bake, horse != null), PoseBake.THRUST if bake == "thrust" else PoseBake.LOOSE)
+			lib.add_animation("Ready", pb.ready_pose(bake, horse != null))
+	if not beast and not lib.has_animation("Attack") and lib.has_animation(atk) and lib.get_animation(atk).length > 4.0:
+		match atk:
+			# the "slash" preset is 6.6 s: a wind-up, one swing, a long stillness. Played whole, melee troops struck
+			# once every 6.8 s (balance probe, 14 Dec 2026). The Attack is the 2.2 s window round the swing.
+			"slash": _add(lib, "Attack", _window(lib, "slash", 0.6, 2.8), SLASH_HIT)
+			# the "cast" preset is 5.4 s; the throw is out at 2.7 s
+			"cast": _add(lib, "Attack", _window(lib, "cast", 1.4, 3.8), CAST_HIT)
+			"shoot": _add(lib, "Attack", _window(lib, "shoot", 7.4, 8.7), PoseBake.LOOSE)
+	# a champion's call (heal, guard, rally): the caster's throw, or the weapon raised high
+	if not lib.has_animation("Skill"):
+		if lib.has_animation("cast"):
+			_add(lib, "Skill", _window(lib, "cast", 1.4, 3.8), CAST_HIT)
+		elif lib.has_animation("cheer"):
+			_add(lib, "Skill", _window(lib, "cheer", 0.9, 2.2), 0.45)
 	if lib.has_animation("cast"):
 		_on_the_spot(lib.get_animation("cast"))
 	for st in map:
@@ -111,10 +159,12 @@ func _alias_clips() -> void:
 		if lib.has_animation(clip) and not lib.has_animation(st):
 			lib.add_animation(st, lib.get_animation(clip))
 	if beast:
-		clip_speed["Idle"] = 0.12
-		clip_speed["Attack"] = 2.2
+		var pace := _pace_of(model_scene)
+		clip_speed["Idle"] = 0.12 * signf(pace)
+		clip_speed["Attack"] = BEAST_RATE * signf(pace)
+		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 2.4)
 	elif not horse:
-		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.4, 2.5)
+		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.5)
 
 
 ## The Tripo walk/run presets carry the hips forward; the unit moves itself, so remove that drift (shared
@@ -136,8 +186,10 @@ func _make_in_place() -> void:
 			var p0: Vector3 = a.track_get_key_value(ti, 0)
 			var p1: Vector3 = a.track_get_key_value(ti, nk - 1)
 			var drift := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
-			if n == "walk":
-				_natural_walk = drift.length() * sk_scale / maxf(a.length, 0.01)
+			if n == "walk":   # kept on the shared clip: the second unit of a type finds the drift already gone
+				if not a.has_meta("in_place"):
+					a.set_meta("drift", drift.length() / maxf(a.length, 0.01))
+				_natural_walk = float(a.get_meta("drift", 0.0)) * sk_scale
 			if a.has_meta("in_place"):
 				continue
 			var t0 := a.track_get_key_time(ti, 0)
@@ -168,7 +220,7 @@ func _window(lib: AnimationLibrary, src: String, t0: float, t1: float) -> Animat
 			var it := idle.find_track(path, ty)
 			if it >= 0 and idle.track_get_key_count(it) > 0:
 				rest = idle.track_get_key_value(it, 0)
-		var steps := 20
+		var steps := int((t1 - t0) * 20.0)
 		for k in steps + 1:
 			var t := t0 + (t1 - t0) * k / steps
 			var v: Variant
@@ -231,6 +283,7 @@ func _model_height() -> float:
 
 func _mount() -> void:
 	horse_anim = Unit._find_anim(horse)
+	_horse_pace = absf(_pace_of(mount_scene))
 	_horse_skel = Unit.find_skeleton(horse)
 	if horse_anim:
 		for n in horse_anim.get_animation_list():
@@ -261,32 +314,108 @@ func _mount() -> void:
 
 
 func _process(delta: float) -> void:
-	var want := 0.0 if state in ["Attack", "Cheer", "Cast", "Hit"] else 1.0
+	var want := 0.0 if state in ["Attack", "Ready"] else 1.0
 	_carry = move_toward(_carry, want, delta * 6.0)
 	for u in _upright:
 		_keep_upright(u)
+	if _nock:
+		_hold_arrow()
 	if horse == null:
 		return
 	if horse_anim:
-		horse_anim.speed_scale = clampf(move_speed / 1.5, 0.6, 2.0) if alive and is_moving_state() else 0.0
+		horse_anim.speed_scale = clampf(move_speed / _horse_pace, 0.6, 2.6) if alive and is_moving_state() else 0.0
 	if _horse_spine >= 0 and alive:
 		var g := _horse_skel.global_transform * _horse_skel.get_bone_global_pose(_horse_spine)
 		var now := to_local(g.origin)
 		model.position = Vector3(_spine_rest.x, _seat_y + (now.y - _spine_rest.y), _spine_rest.z)
 
 
+## Between two blows archers and spears stay in their stance.
+func _idle_state() -> String:
+	return "Ready" if order == Order.ATTACK and has_state("Ready") else "Idle"
+
+
 func play(s: String, blend: float = -1.0) -> void:
 	super.play(s, blend)
 	if beast and s == "Attack" and model:
-		# one cycle for everything: the attack is the cycle sped up plus a lunge at the target
+		# one cycle for everything: the attack is the cycle sped up, the beast rears back and lunges (there at BEAST_HIT)
 		if _lunge:
 			_lunge.kill()
+		var k := model_scale
+		var rear := 0.16 * cos(model.rotation.y)
 		_lunge = create_tween()
-		_lunge.tween_property(model, "position", model_offset + Vector3(0, 0, -0.9 * model_scale * 2.0), 0.18)   # forward is -Z
-		_lunge.tween_property(model, "position", model_offset, 0.35)
+		_lunge.tween_property(model, "position", model_offset + Vector3(0, 0, 0.5 * k), 0.36).set_trans(Tween.TRANS_SINE)
+		_lunge.parallel().tween_property(model, "rotation:x", rear, 0.36).set_trans(Tween.TRANS_SINE)
+		_lunge.tween_property(model, "position", model_offset + Vector3(0, 0, -1.8 * k), BEAST_HIT - 0.36).set_ease(Tween.EASE_IN)   # forward is -Z
+		_lunge.parallel().tween_property(model, "rotation:x", -rear * 0.5, BEAST_HIT - 0.36)
+		_lunge.tween_interval(0.08)
+		_lunge.tween_property(model, "position", model_offset, 0.45).set_trans(Tween.TRANS_SINE)
+		_lunge.parallel().tween_property(model, "rotation:x", 0.0, 0.45)
+
+
+## The arrow on the string (or the bolt in its groove) until it flies.
+var _nock: MeshInstance3D
+
+
+func _make_arrow() -> void:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.014
+	c.bottom_radius = 0.014
+	c.height = 0.75 if projectile_kind == "arrow" else 0.45
+	c.radial_segments = 4
+	c.rings = 1
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.62, 0.5, 0.36)
+	m.roughness = 1.0
+	c.material = m
+	_nock = MeshInstance3D.new()
+	_nock.mesh = c
+	_nock.rotation.x = -PI * 0.5
+	_nock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nock.visible = false
+	add_child(_nock)
+
+
+func _hold_arrow() -> void:
+	var t := anim.current_animation_position if state == "Attack" and anim.is_playing() else 99.0
+	_nock.visible = alive and t > 0.15 and t < hit_time
+	if _nock.visible:
+		_nock.position = to_local(_hand_at("RightHand")) + Vector3(0, 0, -0.36 if projectile_kind == "arrow" else -0.3)
+
+
+func _hand_at(bone: String) -> Vector3:
+	var b := skel.find_bone("mixamorig_" + bone)
+	return skel.global_transform * skel.get_bone_global_pose(b).origin if b >= 0 else global_position + Vector3.UP * 1.2
+
+
+## What a shooter sends leaves from its hand.
+func _muzzle() -> Vector3:
+	if skel == null:
+		return super._muzzle()
+	return _hand_at("RightHand") - global_basis.z.normalized() * 0.35
 
 
 var _lunge: Tween
+
+
+## Lays the dead on the ground: the fall was made for an average body, so a floating wraith ended up in the air and the
+## big stone and wood bodies half in the earth. Only clear misses are moved, over the length of the fall.
+func _settle() -> void:
+	if beast or horse != null or skel == null or not anim.has_animation("Death"):
+		return
+	var a := anim.get_animation("Death")
+	if not a.has_meta("low"):
+		var now := anim.current_animation_position
+		anim.seek(a.length * 0.999, true)
+		var low := INF
+		for i in skel.get_bone_count():
+			low = minf(low, to_local(skel.global_transform * skel.get_bone_global_pose(i).origin).y)
+		anim.seek(now, true)
+		a.set_meta("low", low)
+	var off: float = a.get_meta("low")
+	var by := 0.08 - off if off > 0.18 else (-0.5 * off if off < -0.15 else 0.0)
+	if by != 0.0:
+		create_tween().tween_property(model, "position:y", model.position.y + by, a.length * 0.7)
 
 
 func _on_died() -> void:
@@ -294,6 +423,7 @@ func _on_died() -> void:
 		_lunge.kill()
 	for l in _long:
 		_drop(l[0], l[1])
+	_settle()
 	if beast and model:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(model, "rotation:z", PI * 0.45, 1.0).set_ease(Tween.EASE_IN)
@@ -345,17 +475,38 @@ func _keep_upright(u: Array) -> void:
 	if not is_instance_valid(w) or not alive:
 		return
 	var e: Vector3 = info["e"]
+	var kind: String = u[3]
 	var point: Vector3 = e if info["head_plus"] else -e
+	if kind == "lance" and not info.get("head_set", false):
+		point = e if float(info["guard_t"]) < 0.5 else -e
+	var fwd := -global_basis.z.normalized()
 	var up := Vector3.UP
-	if u[3] in ["pole", "spear"]:
-		up = (Vector3.UP + global_basis.z * -0.12).normalized()   # a staff leans a little forward
-	var b := WeaponFit._frame(point, info["thin"], up, global_basis.x).scaled(Vector3.ONE * want)
-	if u[3] == "spear" and _carry < 1.0:
-		var free: Basis = (att.global_transform * (u[6] as Transform3D)).basis
-		b = Basis(free.get_rotation_quaternion().slerp(b.get_rotation_quaternion(), _carry)).scaled(Vector3.ONE * want)
-	var grip_local := WeaponFit.grip_point(info, "pole" if u[3] == "spear" else u[3])
+	var side := global_basis.x
+	match kind:
+		"pole", "spear": up = (Vector3.UP - fwd * 0.12).normalized()   # a staff leans a little
+		"lance": up = (Vector3.UP * 0.55 + fwd).normalized()           # a lance rides point up, ahead
+		"bow": side *= u[7]                                             # the string towards the archer
+	var b := WeaponFit._frame(point, info["thin"], up, side).scaled(Vector3.ONE * want)
+	var free: Transform3D = u[6]
+	if kind in ["spear", "lance"] and _carry < 1.0:
+		var aim := WeaponFit._frame(point, info["thin"], (fwd - Vector3.UP * 0.04).normalized(), side) if _thrusts \
+				else (att.global_transform * free).basis
+		b = Basis(aim.get_rotation_quaternion().slerp(b.get_rotation_quaternion(), _carry)).scaled(Vector3.ONE * want)
+	elif kind == "crossbow":   # in the hand at rest, level at the target when it shoots
+		var level := WeaponFit._frame(point, info["thin"], fwd, Vector3.UP)
+		var held := (att.global_transform * free).basis
+		b = Basis(level.get_rotation_quaternion().slerp(held.get_rotation_quaternion(), _carry)).scaled(Vector3.ONE * want)
+	var grip_local: Vector3 = free.affine_inverse() * (u[4] as Vector3)
 	var hand: Vector3 = att.global_transform * u[4]
 	w.global_transform = Transform3D(b, hand - b * grip_local)
+	if kind == "bow":   # the hand closes on the grip, not on the middle between grip and string
+		w.global_position -= fwd * (info["size"] as Vector3).dot(info["mid"]) * 0.32 * want
+
+
+## Spears and lances stab (PoseBake); halberds and scythes swing freely in the hand.
+var _thrusts := false
+## Bows modelled with the string on the far side.
+const STRING_FIRST := ["BowmenBow", "LongbowsLongbow", "StarshotBow", "SelaBow", "MorvaneBow"]
 
 
 ## Weapons whose head is not their widest end (WeaponFit.measure takes the wider end for the head).
@@ -401,8 +552,18 @@ func _attach_weapon(path: String, kind: String) -> void:
 	w.transform = WeaponFit.grip_transform(info, kind, k, s_bone / maxf(want, 0.000001))
 	if kind in ["bow", "pole", "lance"]:
 		_long.append([w, info])
-	# bows, staves and lanterns stay upright whatever the wrist does (a bow held vertical, a staff planted)
-	if kind in ["bow", "held"] or (kind == "pole" and "staff" in path.to_lower()):
-		_upright.append([w, att, info, kind, WeaponFit.grip_offset * k, want])
-	elif kind == "pole":   # spears and halberds: upright at rest (the head hung before the face), free in a blow
-		_upright.append([w, att, info, "spear", WeaponFit.grip_offset * k, want, w.transform])
+	# bows, staves and lanterns stay upright whatever the wrist does (a bow held vertical, a staff planted); spears
+	# and halberds are upright at rest (the head hung before the face) and level or free in a blow
+	var as_kind := kind
+	if kind == "pole" and not "staff" in path.to_lower():
+		as_kind = "lance" if horse else "spear"
+		info["head_set"] = horse != null   # its head is its wide end; a true lance has its guard there
+	if as_kind in ["bow", "held", "pole", "spear", "lance", "crossbow"]:
+		var flip := 1.0
+		for n in STRING_FIRST:
+			if n in path:
+				flip = -1.0
+		_upright.append([w, att, info, as_kind, WeaponFit.grip_offset * k, want, w.transform, flip])
+	_thrusts = _thrusts or (_baked() == "thrust" and as_kind in ["spear", "lance"])
+	if kind in ["bow", "crossbow"] and _nock == null and projectile_kind in ["arrow", "bolt"]:
+		_make_arrow()

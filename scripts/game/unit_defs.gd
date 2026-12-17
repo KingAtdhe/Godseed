@@ -79,7 +79,7 @@ const TROOPS := {
 	"Paragons": {"name": "Paragons", "cls": "cavalry", "tier": 5,
 			"sk": T + "troop_paragons_rider/SK_ParagonsRider.glb",
 			"mount": T + "troop_paragons_horse/SK_ParagonsHorse.glb",
-			"weapons": [[T + "troop_paragons_lance/SM_ParagonsLance.glb", "lance"]]},
+			"weapons": [[T + "troop_paragons_lance/SM_ParagonsLance.glb", "pole"]]},
 	"Slinger": {"name": "Slinger", "cls": "archers", "tier": 1, "scene": "Slinger"},
 	"Bowmen": {"name": "Bowmen", "cls": "archers", "tier": 2, "sk": T + "troop_bowmen/SK_Bowmen.glb", "shoot": "arrow",
 			"weapons": [[T + "troop_bowmen_bow/SM_BowmenBow.glb", "bow"],
@@ -107,7 +107,7 @@ const TROOPS := {
 	"Stormriders": {"name": "Stormriders", "cls": "cavalry", "tier": 5, "elite": "tide",
 			"sk": T + "elite_stormriders_rider/SK_EliteStormridersRider.glb",
 			"mount": T + "elite_stormriders_mount/SK_EliteStormridersMount.glb", "trait": "swift",
-			"weapons": [[T + "elite_stormriders_trident/SM_EliteStormridersTrident.glb", "lance"]]},
+			"weapons": [[T + "elite_stormriders_trident/SM_EliteStormridersTrident.glb", "pole"]]},
 	"Rootbreaker": {"name": "Rootbreaker Treants", "cls": "siege", "tier": 5, "elite": "verdant",
 			"sk": T + "elite_rootbreaker/SK_EliteRootbreaker.glb", "trait": "regrow", "full": true, "mul": {"atk": 1.7, "def": 2.2, "hp": 1.6}, "scale": 0.8},
 	"Veil": {"name": "Veil Archers", "cls": "archers", "tier": 5, "elite": "umbra", "sk": T + "elite_veil/SK_EliteVeil.glb",
@@ -561,7 +561,7 @@ static func _build(d: Dictionary) -> Unit:
 		ru.turn = d.get("turn", 0.0)
 		u = ru
 	u.model_scale = d.get("scale", 1.0)
-	u.looping_states = PackedStringArray(["Idle", "Walk", "Run"])
+	u.looping_states = PackedStringArray(["Idle", "Ready", "Walk", "Run"])
 	var shoot: String = d.get("shoot", "")
 	if shoot != "" or d.get("cast", false):
 		u.ranged = true
