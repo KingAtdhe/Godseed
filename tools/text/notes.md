@@ -1,6 +1,6 @@
 # Strings for translation
 
-`python3 tools/text/strings.py` writes this file: the notes below (from `tools/text/notes.md`) and then every player-facing string with its file and line. Nothing in the game is marked for translation yet (no `tr()`), so the list is the work to do.
+`python3 tools/text/strings.py` writes this file: the notes below (from `tools/text/notes.md`) and then every player-facing string with its file and line. Since 17 Dec 2026 the game is translated (docs/GODOT.md "Languages"): the translations are in `lang/*.po`, and `tools/text/lang.py` keeps them up to date. The list below of sentences that break was worked through then; keep it as a warning for new texts.
 
 ## Terms to keep the same everywhere
 

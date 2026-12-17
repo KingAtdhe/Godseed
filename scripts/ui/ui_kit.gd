@@ -44,6 +44,26 @@ static func label(parent: Node, text: String, size: int = 26, col: Color = Color
 	return l
 
 
+## Other languages need more room than English: sets the label's letters small enough for one line of `room` units, down
+## to 65% of their size. English keeps its size.
+static func shrink(l: Label, room: float) -> void:
+	if not l.has_meta("letters"):
+		l.set_meta("letters", l.get_theme_font_size("font_size"))
+	var full: int = l.get_meta("letters")
+	var want := full
+	if Lang.code != "en" and room > 1.0:
+		var need := l.get_theme_font("font").get_string_size(l.atr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
+		if need > room:
+			want = maxi(int(full * 0.65), int(floorf(full * room / need)))
+	if want != l.get_theme_font_size("font_size"):
+		l.add_theme_font_size_override("font_size", want)
+
+
+## Keeps a label with a fixed width (clip_text) readable whole, whatever its text and size become.
+static func fit(l: Label) -> void:
+	l.draw.connect(func(): shrink.call_deferred(l, l.size.x))
+
+
 ## A picture kept in proportion in a `size` square.
 static func picture(t: Texture2D, size: float) -> TextureRect:
 	var r := TextureRect.new()

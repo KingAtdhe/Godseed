@@ -4559,7 +4559,7 @@ msgstr "%s: %s  (ausgespäht)"
 
 #: scripts/world/world_map.gd
 msgid "%s: about %d-%d. Scout it to see exactly what is there."
-msgstr "%s: etwa %d-%d. Späh sie aus, um genau zu sehen, was dort ist."
+msgstr "%s: etwa %d-%d. Späh es aus, um genau zu sehen, was dort ist."
 
 #: scripts/world/world_map.gd
 msgid "Scout (%d Grain)"
@@ -5631,11 +5631,11 @@ msgstr "5 min"
 
 #: words.txt
 msgid "1 hour"
-msgstr "1 Std."
+msgstr "1 h"
 
 #: words.txt
 msgid "8 hours"
-msgstr "8 Std."
+msgstr "8 h"
 
 #: words.txt
 msgid "Ichor"

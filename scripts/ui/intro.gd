@@ -48,6 +48,7 @@ func _ready() -> void:
 	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_line.add_theme_constant_override("outline_size", 10)
 	_skip = UiKit.button(self, "Skip", _to_cards, 200, 70)
+	_skip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_skip.anchor_left = 1.0
 	_skip.anchor_right = 1.0
 	_skip.anchor_top = 1.0
@@ -188,7 +189,7 @@ func _card(parent: Control, dm: String) -> Button:
 	b.add_child(v)
 	var pic := TextureRect.new()
 	pic.texture = Icons.portrait(d["bodies"][0])
-	pic.custom_minimum_size = Vector2(0, 290 if not GameSettings.big_text else 150)
+	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else 150)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE

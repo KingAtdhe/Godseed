@@ -32,6 +32,6 @@ func _draw() -> void:
 		var bg := Color(0.1, 0.2, 0.42, 0.85)
 		if l.text.contains("→"):
 			bg = Color(0.45, 0.27, 0.06, 0.9)
-		elif l.text.begins_with("Build "):
+		elif Lang.en(l.text).begins_with("Build "):
 			bg = Color(0.14, 0.26, 0.1, 0.8)
 		UiSkin.plaque(self, font, p, l.text, l.modulate, bg, fs)

@@ -12,7 +12,7 @@ var sig0 := 0
 
 
 func _find(n: Node, text: String) -> Button:
-	if n is Button and (n as Button).text == text and (n as Button).is_visible_in_tree() and not (n as Button).disabled:
+	if n is Button and Lang.en((n as Button).text) == text and (n as Button).is_visible_in_tree() and not (n as Button).disabled:
 		return n
 	for c in n.get_children():
 		var r := _find(c, text)

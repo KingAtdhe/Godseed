@@ -1415,7 +1415,7 @@ func _open_march(id: int) -> void:
 	if m.get("champion", "") != "":
 		who = m["champion"] + ", " + who
 	if m["hero"]:
-		who = Game.god_name() + ", " + who
+		who = Lang.t(Game.god_name()) + ", " + who
 	_text(who)
 	if not m["loot"].is_empty():
 		_text(Lang.f("Carrying: %s", _loot_text(m["loot"])))
@@ -1510,6 +1510,7 @@ func _troop_row(parent: Control, t: String, width: float) -> void:
 	var nm := UiKit.label(col, Lang.f("T%d  %s", [int(UnitDefs.TROOPS[t]["tier"]), Game.TROOP_NAME[t]]), 24, Color(1.0, 0.95, 0.85) if ok else Color(0.68, 0.66, 0.62))
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UiKit.fit(nm)
 	var cost := HBoxContainer.new()
 	cost.add_theme_constant_override("separation", 4)
 	col.add_child(cost)
@@ -1881,7 +1882,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			info.text = Lang.f("Sending %d / %d   carries %d of %d", [total, Game.march_cap(), mini(c, need), need])
 		else:
 			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
-			info.text = Lang.f("Sending %d / %d troops%s%s%s", [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
+			info.text = Lang.f("Sending %d / %d troops%s%s%s", [total, Game.march_cap(), (" + " + Lang.t(Game.god_name())) if _send_hero else "",
 					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
 					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else ""), "\n" + wl if wl != "" else ""])
 	if kind == "attack" and Game.hero_home:
@@ -1932,6 +1933,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		var nm := UiKit.label(col, Game.TROOP_NAME[t], 21, Color(1.0, 0.95, 0.85))
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		UiKit.fit(nm)
 		counts[t] = UiKit.label(col, "", 24)
 		for dir in [-1, 1]:
 			var b := UiKit.small_button(cell, "-" if dir < 0 else "+", func():
@@ -2232,6 +2234,7 @@ func _build_hud() -> void:
 	_army_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_army_label.clip_text = true
 	_army_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UiKit.fit(_army_label)
 	_army_label.add_theme_font_size_override("font_size", 23 if not GameSettings.big_text else 19)
 	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	hb.add_child(_army_label)

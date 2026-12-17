@@ -49,7 +49,7 @@ static func roll(day: int, stage: int, built: Dictionary) -> Array:
 static func text(r: Dictionary) -> String:
 	var d: Dictionary = POOL[r["id"]]
 	if int(r["goal"]) == 1 and d.has("one"):
-		return d["one"]
+		return Lang.t(d["one"])
 	return Lang.f(d["text"], int(r["goal"]))
 
 

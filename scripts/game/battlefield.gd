@@ -1078,7 +1078,7 @@ func _add_button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(200, 96)  # thumb-sized
-	b.add_theme_font_size_override("font_size", 30)
+	b.add_theme_font_size_override("font_size", 30 if Lang.code == "en" else 26)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)

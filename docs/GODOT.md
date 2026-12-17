@@ -394,7 +394,7 @@ Found by reading the GDD's Design tab against the code; one-player rules that we
 - **Settings**: subtitles (every voiced god line, on by default, `Sfx._subtitle`), vibration, larger text (interface x1.15), less motion (no button springs, birds or weather).
 - **Panels scroll** when taller than the screen (`UiKit.scroll_into`): with many troop types the top used to be cut off.
 - Screenshots: `tests/probes/access_shots.gd`. Vibration was not felt on a phone.
-- Still open from the GDD for one player: the interface in other languages, the first download under 150 MB (about 176 MB, see "Download size"), long-press for details.
+- Still open from the GDD for one player: the first download under 150 MB (about 176 MB, see "Download size"), long-press for details.
 
 ## App icon (16 Dec 2026)
 
@@ -623,6 +623,15 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
 - **Translation**: `tools/text/strings.py` writes `tools/text/strings.md`: every player-facing string with file and line, marked plural / name / glue / order / voiced, and the sentences that will break.
 - **Check**: `tests/probes/text_probe.gd` switches powers on and off and compares Game with the number in the text, and checks that every voiced line has its recording (`DUMP=file` writes every effect value, to compare two versions); `tests/probes/text_shots.gd` takes the pictures.
 - **Found, not changed**: in a Hollow hunt every loss is already wounded, and Gravekeeper / Deathless add 15-20% of the same troops on top, so a hunt can return more troops than were sent.
+
+## Languages (17 Dec 2026, localization)
+English plus German, French, Spanish, Italian and Portuguese (Brazil): the GDD's launch list ("German, French, Spanish, Italian, Portuguese and Polish") without Polish. **All of it is machine-made; no native speaker has read it.** Voices stay English, their lines are subtitles.
+- **How it works.** English text is the key. `lang/<code>.po` holds the translations (`lang/godseed.pot` is the empty template for a translator's tool), read by `Lang` (`scripts/ui/lang.gd`): only the language in use is loaded. It follows the phone; Settings has a Language choice, kept in `GameSettings.language` ("" = automatic). `GODSEED_LANG=de` in front of any probe or game start forces one. When the settings card closes after a change, the scene is loaded again, so texts with numbers follow too.
+- **Writing a new text.** A whole text goes to a Label or Button in plain English: the control translates it. With a number or a name in it: `Lang.f("%s reached level %d.", [name, 5])`; names and resource ids given to it are translated too. Plurals stand in the text: `"%d [march|marches]"`. Draw calls and string sums need `Lang.t()`. Never glue parts of a sentence. Texts kept in the save (mail) use `Lang.k()` and are read with `Lang.show()`, so a letter follows the language; letters from older saves stay in English. Raw English may be kept and compared everywhere else: `button.text == "Attack"` works in every language, and `Lang.en(text)` gives the English of a text with numbers (button pictures, the tutorial pointer and the probes use it).
+- **After changing texts:** `python3 tools/text/lang.py` brings the files up to date and lists what is missing; `--check` fails on a wrong placeholder, plural, line break or end space; `--todo de` prints what is untranslated, `--merge de file.json` puts translations in. Words the scan can't see are in `tools/text/words.txt`; terms and rules in `lang/glossary.md`.
+- **Fit.** `UiKit.fit(label)` keeps a label with a fixed width whole by smaller letters (not in English), `UiKit.shrink(label, room)` does it once. `tests/probes/lang_shots.gd` opens about 108 screens, panels and cards in `GODSEED_LANG` (with `BIG=1` in larger text) and lists every text that is cut or off the screen; `GODSEED_LANG=eo` is a pseudo-language, 40% longer, that shows texts without a translation as UNKNOWN. `tests/probes/lang_probe.gd`: placeholders, plurals, kept letters, letters of both fonts, the saved choice.
+- **Fonts.** Cinzel and the engine's body font (Open Sans) have every letter of these five languages and of Polish and Turkish (only the capital ẞ is missing in Cinzel, and nothing uses it). Cyrillic, Greek: the body font has them, Cinzel does not. Arabic, Hebrew, Chinese, Japanese and Korean need a font of their own (2-10 MB each) and right-to-left layout: a later step.
+- **Adding a language:** a name in `Lang.NAMES`, the code in `LANGS` in `tools/text/lang.py`, run it, translate. Polish needs three plural forms (`[one|few|many]`); `Lang` and the check know that.
 
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.

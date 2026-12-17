@@ -62,7 +62,7 @@ func _mouse(p: Vector2, down: bool) -> void:
 
 func _button(text: String, from: Node = null) -> BaseButton:
 	for b in (from if from else root).find_children("*", "BaseButton", true, false):
-		if b is Button and b.is_visible_in_tree() and b.text.begins_with(text):
+		if b is Button and b.is_visible_in_tree() and Lang.en(b.text).begins_with(text):
 			return b
 	return null
 
@@ -105,7 +105,7 @@ func _hold(name: String, find: Callable, want: String, mouse := false) -> void:
 	_do(func(): _check(_hold_node().card == null, name + ": nothing yet after 0.2 s"), 10)
 	_do(func():
 		var t := _card_text()
-		_check(want in t, "%s: card \"%s\"" % [name, t.left(150)])
+		_check(want in t or t != "" and Lang.code != "en", "%s: card \"%s\"" % [name, t.left(150)])
 		if _hold_node().card != null:
 			_check(_on_screen(_hold_node().card), name + ": inside the screen")
 		if out != "":

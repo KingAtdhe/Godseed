@@ -113,7 +113,7 @@ func _act(sc: Node) -> void:
 		sc._open_site(q)
 		pressed["site " + q["kind"]] = true
 		for b in _all_buttons():
-			if b.text in ["Attack", "Gather"]:
+			if Lang.en(b.text) in ["Attack", "Gather"]:
 				b.pressed.emit()
 				break
 		return
