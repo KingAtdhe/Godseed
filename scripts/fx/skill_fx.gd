@@ -11,9 +11,9 @@ var _r := 3.0
 var _turn := 0.0
 
 
-## The ground circle of a god's domain (Umbra borrows the burning shockwave ring).
+## The ground circle of a god's domain.
 static func circle_of(dm: String) -> String:
-	return "circle_" + dm if dm in ["ember", "tide", "verdant", "aurum"] else "ring_shock"
+	return "circle_" + dm if dm in ["ember", "tide", "verdant", "umbra", "aurum"] else "ring_shock"
 
 
 ## A ring of light that grows from the unit to radius r and fades.
