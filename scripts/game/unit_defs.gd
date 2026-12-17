@@ -21,6 +21,8 @@ const BASE := {   # GDD "Base stats at T1"
 const TIER_STAT := [1.0, 1.6, 2.6, 4.2, 6.5]
 ## Defence grows slower than health and attack, or high-tier infantry would shrug off the archers meant to beat it.
 const TIER_DEF := [1.0, 1.5, 2.2, 3.1, 4.2]
+## What a troop counts for next to infantry of its tier when armies are weighed (measured: truth_probe.gd).
+const CLASS_WORTH := {"infantry": 1.0, "cavalry": 1.0, "archers": 1.0, "siege": 0.6}
 const TIER_COST := [1.0, 1.8, 3.2, 5.5, 9.0]
 const TIER_TIME := [1.0, 1.5, 2.2, 3.3, 5.0]
 const STAGES := ["Seed", "Sapling", "Awakened", "Exalted", "Ascendant"]
@@ -30,9 +32,10 @@ const STAGE_FAITH := [0, 2000, 20000, 120000, 450000]
 const GOD_GROWTH := [1.0, 1.0, 1.25, 2.0, 3.2]
 ## A rarer champion costs more Sigils and is stronger: health, damage and skill x this.
 const RARITY := {"Rare": 1.0, "Epic": 1.2, "Legendary": 1.4}
-## A camp battle shows at most 10 of a type. Each one shown carries the others of its type: health and damage
-## x (sent / shown) ^ CROWD, so a bigger march is a stronger one, with diminishing returns.
-const CROWD := 0.5
+## Two armies share a field of at most 2 x LINE troops (and their leaders). Each one shown carries the others of its
+## type: health and damage x sent / shown, so an army of any size fights with its whole strength. Leaders (your god
+## and champions, the boss of a host) grow with the army around them: x troops / LINE (never less than 1).
+const LINE := 21
 ## Grain an hour a troop eats, by tier.
 const UPKEEP := [2, 3, 5, 7, 10]
 const BEATS := {"infantry": "cavalry", "cavalry": "archers", "archers": "infantry"}
@@ -323,11 +326,67 @@ static func cost(id: String) -> Dictionary:
 	return out
 
 
+static func is_boss(id: String) -> bool:
+	return HOLLOW.get(id, {}).get("boss", false)
+
+
+## Troops of an army, its boss apart.
+static func head_count(units: Dictionary) -> int:
+	var n := 0
+	for t in units:
+		if not is_boss(t):
+			n += int(units[t])
+	return n
+
+
+## What the leaders of an army of this size are multiplied by.
+static func lead_carry(units: Dictionary) -> float:
+	return maxf(1.0, float(head_count(units)) / LINE)
+
+
+## Who of an army stands on the field when there is room for `room`: every type in its share, at least one of each.
+static func lineup(units: Dictionary, room: int) -> Dictionary:
+	var out := {}
+	var n := head_count(units)
+	var rest: Array = []
+	var used := 0
+	for t in units:
+		var c := int(units[t])
+		if c <= 0:
+			continue
+		if n <= room or is_boss(t):
+			out[t] = c
+			continue
+		var want := float(c) * room / n
+		out[t] = maxi(1, int(want))
+		used += out[t]
+		rest.append([want - out[t], t])
+	if n <= room:
+		return out
+	rest.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var i := 0
+	while used < room and i < rest.size():   # the largest remainders first
+		out[rest[i][1]] += 1
+		used += 1
+		i += 1
+	return out
+
+
+## Room on the field for an army against another: half of it, and what the other leaves free.
+static func room_for(units: Dictionary, against: Dictionary) -> int:
+	return 2 * LINE - mini(LINE, head_count(against))
+
+
 ## What a unit counts for when armies are weighed (raid odds, defences fought without you).
 static func weight(id: String) -> float:
 	if TROOPS.has(id):
-		return float(TROOPS[id]["tier"])
+		return TIER_STAT[int(TROOPS[id]["tier"]) - 1] * float(CLASS_WORTH[TROOPS[id]["cls"]])
 	return float(HOLLOW[id]["weight"]) if HOLLOW.has(id) else 0.0
+
+
+## What the Hollow's level makes of their weight (the same curve as scale_hollow; level 9 = 1).
+static func level_worth(level: int) -> float:
+	return 0.55 + 0.05 * level
 
 
 static func upkeep(id: String) -> int:

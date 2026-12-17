@@ -15,7 +15,6 @@ const TAP_TIME := 0.45
 const PICK_PX := 52.0      # how close a tap must be to a unit to pick it
 const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
 const WORLD := "res://scenes/world/WorldMap.tscn"
-const MAX_PER_TYPE := 10   # a camp battle shows at most this many of one troop type (casualties scale back up)
 
 ## Seconds before the red warband marches on the player's army.
 @export var enemy_attack_at: float = 35.0
@@ -260,6 +259,7 @@ func _spawn(id: String, team: int, pos: Vector3) -> Unit:
 	if team >= 0:
 		var k: float = _crowd[team].get(id, 1.0)
 		u.max_hp *= k
+		u.hp = u.max_hp
 		u.damage *= k
 	return _spawn_unit(u, team, pos)
 
@@ -303,65 +303,121 @@ func _spawn_camp_battle() -> void:
 			decor = MapProps.lair(int(camp["level"]), 3)
 			decor.position = Vector3(0, 0, -21)
 	add_child(decor)
-	var mine: Dictionary = camp["player"]
+	var mine: Dictionary = camp["player"].duplicate()
+	var foes: Dictionary = camp["enemy"].duplicate()
 	for t in Game.TROOPS:
-		var n := int(mine.get(t, 0))
-		_sent[t] = n
-		_spawned[t] = mini(n, MAX_PER_TYPE)
-	var foes: Dictionary = camp["enemy"]
-	if camp.get("defend", false):   # two whole armies: both shown at one scale, so the odds stay true
-		var most := 1
-		for d in [mine, foes]:
-			for t in d:
-				most = maxi(most, int(d[t]))
-		var k := minf(1.0, float(MAX_PER_TYPE) / most)
-		foes = foes.duplicate()
-		for d in [_spawned, foes]:
-			for t in d:
-				var n := int(_sent[t]) if is_same(d, _spawned) else int(d[t])
-				d[t] = maxi(1, int(round(n * k))) if n > 0 else 0
-	else:
-		var show := {}   # at most MAX_PER_TYPE of each type; every one shown carries the rest (UnitDefs.CROWD)
-		for t in foes:
-			show[t] = mini(int(foes[t]), MAX_PER_TYPE)
-		_crowd = [_crowd_of(mine, _spawned), _crowd_of(foes, show)]
-		foes = show
-	if camp["hero"]:
+		_sent[t] = int(mine.get(t, 0))
+	_left = camp.get("left", {})
+	var lead0 := UnitDefs.lead_carry(mine)     # leaders stay as strong as the battle began
+	var lead1 := UnitDefs.lead_carry(foes)
+	if not _left.is_empty():   # the app was closed in the middle of this battle: those still standing fight on
+		mine = _standing(_left["mine"], mine)
+		foes = _standing(_left["foes"], foes)
+	_spawned = UnitDefs.lineup(mine, UnitDefs.room_for(mine, foes))
+	var show := UnitDefs.lineup(foes, UnitDefs.room_for(foes, mine))
+	_crowd = [_crowd_of(mine, _spawned, lead0), _crowd_of(foes, show, lead1)]
+	foes = show
+	if camp["hero"] and _stands("hero"):
 		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
 		_grow_god(hero)
-	if camp.get("champion", "") != "":
+		_lead(hero, lead0)
+	if camp.get("champion", "") != "" and _stands("champ"):
 		champ = _spawn(camp["champion"], 0, Vector3(2.4, 0, 7.0))
 		if champ:  # level, stars, gear and Kinship (Champions)
 			var pw: Dictionary = Game.champ_power(camp["champion"])
-			champ.max_hp *= float(pw["hp"])
-			champ.hp = champ.max_hp
-			champ.damage *= float(pw["dmg"])
+			_lead(champ, lead0, pw)
 			if Game.champs.has(camp["champion"]):
 				champ.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["champion"]])
-	if camp.get("second", "") != "":   # the second champion: its own strength, no march bonus
+	if camp.get("second", "") != "" and _stands("second"):   # the second champion: its own strength, no march bonus
 		var c2 := _spawn(camp["second"], 0, Vector3(-2.4, 0, 7.0))
 		if c2:
 			var pw2: Dictionary = Game.champ_power(camp["second"])
-			c2.max_hp *= float(pw2["hp"])
-			c2.hp = c2.max_hp
-			c2.damage *= float(pw2["dmg"])
+			_lead(c2, lead0, pw2)
+			champ2 = c2
 			c2.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["second"]])
 	_army(0, _spawned)
 	_army(1, foes)
 	for u in _units(0) + _units(1):   # nothing to ram on the field: Rams fight with the rest
 		u.siege_only = false
 	_apply_divine()
+	if not _left.is_empty():
+		_wear(hero, "hero")
+		_wear(champ, "champ")
+		_wear(champ2, "second")
+		for u in _units(0, true) + _units(1, true):
+			var was: Array = _left["mine" if u.team == 0 else "foes"].get(u.get_meta("type", ""), [1, 1.0])
+			if u != hero and u != champ and u != champ2:
+				u.hp = maxf(1.0, u.max_hp * float(was[1]))
+		_check_end.call_deferred()   # it may have been decided already
+	Game.battle_state = _state
 
 
-var _crowd: Array = [{}, {}]   # team -> {type: health and damage x this}
+var champ2: Unit
+var _left := {}                # what was left of a battle the app was closed in (_state)
+var _crowd: Array = [{}, {}]   # team -> {type: health and damage x this; how many each one shown stands for}
 
 
-static func _crowd_of(sent: Dictionary, shown: Dictionary) -> Dictionary:
+static func _crowd_of(sent: Dictionary, shown: Dictionary, lead: float) -> Dictionary:
 	var out := {}
 	for t in sent:
 		if int(shown.get(t, 0)) > 0:
-			out[t] = pow(float(sent[t]) / int(shown[t]), UnitDefs.CROWD)
+			out[t] = lead if UnitDefs.is_boss(t) else float(sent[t]) / int(shown[t])
 	return out
+
+
+## A leader's own strength (a champion's level, stars and gear) and what the size of the army adds.
+func _lead(u: Unit, carry: float, power := {"hp": 1.0, "dmg": 1.0}) -> void:
+	u.max_hp *= float(power["hp"]) * carry
+	u.hp = u.max_hp
+	u.damage *= float(power["dmg"]) * carry
+	if u.get("cast_damage") != null:
+		u.set("cast_damage", float(u.get("cast_damage")) * carry)
+
+
+## Who still stands of `all` ({type: [how many, their share of health]}).
+static func _standing(left: Dictionary, all: Dictionary) -> Dictionary:
+	var out := {}
+	for t in all:
+		out[t] = mini(int(all[t]), int(left.get(t, [0, 0.0])[0]))
+	return out
+
+
+func _stands(who: String) -> bool:
+	return _left.is_empty() or float(_left.get(who, 1.0)) > 0.0
+
+
+func _wear(u: Unit, who: String) -> void:
+	if is_instance_valid(u):
+		u.hp = maxf(1.0, u.max_hp * float(_left.get(who, 1.0)))
+
+
+## The battle as it stands, for the save: how many of each type still fight and their share of health.
+func _state() -> Dictionary:
+	var out := {"mine": {}, "foes": {}}
+	var sum := [{}, {}]
+	for u in _units(0, true) + _units(1, true):
+		if u == hero or u == champ or u == champ2:
+			continue
+		var t: String = u.get_meta("type", "")
+		var s: Array = sum[u.team].get(t, [0, 0.0])
+		sum[u.team][t] = [s[0] + 1, s[1] + u.hp / u.max_hp]
+	for team in 2:
+		for t in sum[team]:
+			var n: int = sum[team][t][0]
+			var each: float = 1.0 if UnitDefs.is_boss(t) else float(_crowd[team].get(t, 1.0))
+			out["mine" if team == 0 else "foes"][t] = [maxi(1, int(round(n * each))), float(sum[team][t][1]) / n]
+	for k in [["hero", hero], ["champ", champ], ["second", champ2]]:
+		out[k[0]] = k[1].hp / k[1].max_hp if is_instance_valid(k[1]) and k[1].alive else 0.0
+	return out
+
+
+## Troops still fighting on a side, with those the ones shown stand for.
+func _heads(team: int) -> int:
+	var n := 0.0
+	for u in _units(team, true):
+		var t: String = u.get_meta("type", "")
+		n += 1.0 if UnitDefs.is_boss(t) or camp.is_empty() else float(_crowd[team].get(t, 1.0))
+	return int(round(n))
 
 
 ## Lays out an army by class: infantry in front, archers behind, cavalry on the flanks, siege at the back.
@@ -412,16 +468,10 @@ func _return_to_map() -> void:
 	if camp.is_empty():
 		get_tree().change_scene_to_file(WORLD)
 		return
-	var alive := {}
-	for u in _units(0, true):
-		var t: String = u.get_meta("type", "")
-		alive[t] = int(alive.get(t, 0)) + 1
 	var survivors := {}
-	for t in Game.TROOPS:
-		var sp := int(_spawned.get(t, 0))
-		if sp > 0:
-			# a field that showed 10 of 25 militia: losses scale to the whole contingent
-			survivors[t] = int(round(float(_sent[t]) * int(alive.get(t, 0)) / sp))
+	var st := _state()
+	for t in st["mine"]:
+		survivors[t] = mini(int(_sent.get(t, 0)), int(st["mine"][t][0]))
 	var hero_alive := is_instance_valid(hero) and hero.alive
 	Game.finish_battle(_won, survivors, hero_alive)
 	get_tree().change_scene_to_file(WORLD)
@@ -528,8 +578,8 @@ func _process(delta: float) -> void:
 			Lang.t("They march!") if time >= enemy_attack_at else Lang.f("They march in %ds", ceili(enemy_attack_at - time))])
 	else:
 		_info.text = Lang.f("%s   |   Your army %d   |   %s %d" if camp.get("site_kind", "") == "defend" else "%s   |   Your march %d   |   %s %d", [camp.get("name", "Hollow"),
-				_units(0, true).size(), {"city": "Defenders", "defend": "Attackers"}.get(camp.get("site_kind", ""), "Hollow"),
-				_units(1, true).size()])
+				_heads(0), {"city": "Defenders", "defend": "Attackers"}.get(camp.get("site_kind", ""), "Hollow"),
+				_heads(1)])
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")
 		_cast_btn.disabled = not hero.call("can_cast")
