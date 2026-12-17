@@ -55,6 +55,7 @@ func _process(_d: float) -> bool:
 			_ok(_press(root, "Plant the "), "the seed is planted")
 		300:
 			_ok(g.domain == next, "the new god is %s (scene %s, tut %d, champion %s)" % [g.domain, current_scene.name, g.tut, g.champion])
+			_ok((int(g.army["EmberSapling"]) > 0) == (next == "ember"), "an Ember Sapling only in Ember's army")
 			change_scene_to_file("res://scenes/city/City.tscn")
 		340:
 			_ok(current_scene.name == "City", "the new city opens")

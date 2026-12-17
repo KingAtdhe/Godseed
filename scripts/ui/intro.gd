@@ -228,6 +228,9 @@ func _select(dm: String, speak: bool) -> void:
 func _plant_seed() -> void:
 	SfxBus.voice("")
 	Game.set_domain(_pick)
+	if _pick != "ember":   # the starting Ember Sapling belongs to Ember's army only
+		Game.army["Militia"] += int(Game.army["EmberSapling"])
+		Game.army["EmberSapling"] = 0
 	if Game.tut >= 0:   # a new realm: the domain's first champion (a new Age keeps the champions you have)
 		Game.champion = Tutorial.first_champion(_pick)
 		Game.champs = {Game.champion: Champions.new_entry()}
