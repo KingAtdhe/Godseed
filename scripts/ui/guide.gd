@@ -97,7 +97,7 @@ func _draw() -> void:
 	if at == Vector2.INF or vs.x < 400.0 or vs.y < 400.0:
 		return
 	# off screen: a pointer on the edge, turned towards the target
-	var m := 90.0
+	var m := 90.0 if _ctrl == null else 10.0   # a button low on the screen is still on the screen
 	var inside := Rect2(m, m + 90.0, vs.x - 2.0 * m, vs.y - 2.0 * m - 90.0)
 	if not inside.has_point(at):
 		var c := vs * 0.5

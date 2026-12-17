@@ -81,6 +81,13 @@ func _on_screen(c: Control) -> bool:
 
 ## Holds a finger on what `find` returns: `want` must be on the card and the button must not fire.
 func _hold(name: String, find: Callable, want: String, mouse := false) -> void:
+	_do(func():   # with larger text it may be further down the panel
+		var c: Control = find.call()
+		var sc := c.get_parent() if c != null else null
+		while sc != null and not sc is ScrollContainer:
+			sc = sc.get_parent()
+		if sc != null:
+			(sc as ScrollContainer).ensure_control_visible(c), 3)
 	_do(func():
 		var c: Control = find.call()
 		if c == null:
