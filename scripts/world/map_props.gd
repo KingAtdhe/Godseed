@@ -178,7 +178,8 @@ static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3
 
 
 ## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~20% of the triangles, no textures of
-## its own: it wears the near model's material).
+## its own: it wears the near model's material). No margins: they are a dead band in which a model that was hidden
+## stays hidden, so a camera that jumped to ~95 m saw neither mesh (whole Pass fortresses and lairs missing).
 const FAR_AT := 95.0
 
 
@@ -195,12 +196,10 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		return
 	for m in near:
 		(m as MeshInstance3D).visibility_range_end = at
-		(m as MeshInstance3D).visibility_range_end_margin = 6.0
 	var fm := MeshInstance3D.new()
 	fm.mesh = far_mesh
 	fm.material_override = mat
 	fm.visibility_range_begin = at
-	fm.visibility_range_begin_margin = 6.0
 	# the far mesh sits where the near one does inside the GLB
 	var xf := Transform3D.IDENTITY
 	var p: Node = nm
@@ -209,6 +208,9 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		p = p.get_parent()
 	fm.transform = xf
 	n.add_child(fm)
+
+
+const SMOKE_FAR := 130.0   # smoke and small flames are not drawn beyond this
 
 
 static var _far_meshes := {}
@@ -245,8 +247,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
 	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
-	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6)
-	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6)
+	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
+	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
 	# the great hall at the back of the square, facing the gate
 	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
@@ -286,7 +288,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		_banner(root, b, tc, 3.6)
 	_finish(root)
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
-	_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember")
+	_far_cull(_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember"), 220.0)
 	return root
 
 
@@ -296,7 +298,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 static func camp(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	_model(root, "war_camp", "WarCamp", Vector3(0, -0.15, 0))
-	Life.smoke(root, Vector3(1.5, 1.2, 0.5), 1.4)  # the camp fire
+	Life.smoke(root, Vector3(1.5, 1.2, 0.5), 1.4).visibility_range_end = SMOKE_FAR  # the camp fire
 	_begin()
 	for i in mini(level, 3):
 		_banner(root, Vector3(-1.2 + i * 1.2, 0, -4.4), RED, 3.2 + level * 0.3)
@@ -307,6 +309,7 @@ static func camp(level: int, rng_seed: int) -> Node3D:
 	f.emit_radius = 0.25
 	f.with_light = false
 	f.position = Vector3(0, 0.6, 0)
+	f.visibility_range_end = SMOKE_FAR
 	root.add_child(f)
 	return root
 
@@ -396,7 +399,7 @@ static func ruin(rng_seed: int) -> Node3D:
 
 ## Trees (SM_TreePine, SM_TreeOak) as MultiMeshes, split into a grid of chunks so the ones off screen are
 ## culled. kinds: 0 pine, 1 oak. cols tint the leaves, snow (0..1) whitens their tops.
-const TREE_CHUNK := 48.0
+const TREE_CHUNK := 64.0
 const TREE_FAR_AT := 72.0      # metres from the chunk where the trees switch to their far meshes
 
 
@@ -460,11 +463,9 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 			mmi.material_override = parts[k][1]
 			if lod == 0 and far_mesh != null:
 				mmi.visibility_range_end = TREE_FAR_AT
-				mmi.visibility_range_end_margin = 8.0
 			else:
 				mmi.visibility_range_begin = TREE_FAR_AT if far_mesh != null else 0.0
-				mmi.visibility_range_begin_margin = 8.0
-				mmi.visibility_range_end = 250.0   # zoomed right out the trees are specks: skip them
+				mmi.visibility_range_end = 205.0   # zoomed right out the trees are specks: skip them
 				mmi.visibility_range_end_margin = 20.0
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mmi)
@@ -474,7 +475,8 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 ## Small things on the ground of the world map, so the land between the sites is not one bare carpet: grass tufts and
 ## reeds, flowers, rocks. lists = [[transforms, colours] for tufts, flowers, rocks]. One MultiMesh per kind and chunk,
 ## drawn only up close (DRESS_FAR); Low quality keeps the rocks.
-const DRESS_FAR := 105.0
+const DRESS_FAR := 115.0
+const DRESS_CHUNK := 80.0
 
 
 static func dressing(lists: Array) -> Node3D:
@@ -497,13 +499,13 @@ static func dressing(lists: Array) -> Node3D:
 		var chunks := {}
 		for i in xf.size():
 			var o: Vector3 = xf[i].origin
-			var key := Vector2i(floori(o.x / TREE_CHUNK), floori(o.z / TREE_CHUNK))
+			var key := Vector2i(floori(o.x / DRESS_CHUNK), floori(o.z / DRESS_CHUNK))
 			if not chunks.has(key):
 				chunks[key] = []
 			chunks[key].append(i)
 		for key in chunks:
 			var ids: Array = chunks[key]
-			var centre := Vector3((key.x + 0.5) * TREE_CHUNK, 0.0, (key.y + 0.5) * TREE_CHUNK)
+			var centre := Vector3((key.x + 0.5) * DRESS_CHUNK, 0.0, (key.y + 0.5) * DRESS_CHUNK)
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true
@@ -519,7 +521,7 @@ static func dressing(lists: Array) -> Node3D:
 			mmi.position = centre
 			mmi.material_override = rock if k == 2 else leaf
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = DRESS_FAR
+			mmi.visibility_range_end = DRESS_FAR if k != 1 else 80.0   # flowers are specks beyond
 			mmi.visibility_range_end_margin = 8.0
 			root.add_child(mmi)
 	return root
@@ -589,22 +591,27 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.render_priority = 1   # over the sea, which is see-through too and has the same centre
 	m.albedo_texture = UiSkin.fx("smoke")
 	m.albedo_color = Color(1, 1, 1, 0.85)
+	var mm := MultiMesh.new()   # every puff in one draw (they were 88)
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = count * 4
 	for i in count:
 		var a := rng.randf() * TAU
 		var rr := rng.randf_range(188.0, 228.0)
 		var p := Vector3(cos(a) * rr, rng.randf_range(12, 26), sin(a) * rr)
 		for k in 4:
-			var q := QuadMesh.new()
 			var s := rng.randf_range(14.0, 26.0)
-			q.size = Vector2(s, s * 0.7)
-			var mi := MeshInstance3D.new()
-			mi.mesh = q
-			mi.material_override = m
-			mi.position = p + Vector3(rng.randf_range(-9, 9), rng.randf_range(-2, 3), rng.randf_range(-5, 5))
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(mi)
+			mm.set_instance_transform(i * 4 + k, Transform3D(Basis.from_scale(Vector3(s, s * 0.7, s)),
+					p + Vector3(rng.randf_range(-9, 9), rng.randf_range(-2, 3), rng.randf_range(-5, 5))))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mmi)
 	return root
 
 
@@ -685,6 +692,7 @@ static func shrine() -> Node3D:
 	f.emit_radius = 0.2
 	f.with_light = false
 	f.position = Vector3(0, 2.65, 0)
+	f.visibility_range_end = SMOKE_FAR
 	root.add_child(f)
 	return root
 

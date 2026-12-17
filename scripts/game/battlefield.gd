@@ -125,7 +125,7 @@ func _dress(biome: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var lists := [[[], []], [[], []], [[], []]]
-	var rock: Color = {"ember": Color(0.36, 0.32, 0.31), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74)}.get(
+	var rock: Color = {"ember": Color(0.11, 0.09, 0.085), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74)}.get(
 			biome, Color(0.82, 0.84, 0.78))
 	var blade: Color = {"steppe": Color(0.5, 0.37, 0.13), "marsh": Color(0.24, 0.27, 0.1)}.get(biome, Color(0.14, 0.26, 0.06))
 	for i in 620:

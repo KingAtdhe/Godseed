@@ -646,11 +646,11 @@ func _normal(i: int, j: int) -> Vector3:
 const LAYERS := ["grass", "forest", "marsh", "steppe", "snow", "sand", "rock", "basalt", "road", "paving"]
 
 
-## The terrain as a grid of meshes (CHUNK quads a side, ~48 m), so a phone draws only the ground it sees. Squares of
+## The terrain as a grid of meshes (CHUNK quads a side, ~96 m), so a phone draws only the ground it sees. Squares of
 ## deep sea floor are left out: the water is opaque there.
 ## CUSTOM0 = weights of grass, forest, marsh, steppe; CUSTOM1 = snow, sand, rock, basalt;
 ## COLOR = (road, paving, sea-floor depth, lava glow). The weights of the ten layers add up to 1.
-const CHUNK := 30
+const CHUNK := 60
 
 
 func build_chunks() -> Array[ArrayMesh]:

@@ -152,6 +152,8 @@ func _build_world() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = m
 		mi.material_override = tm
+		if m.get_aabb().end.y < 5.0:   # flat land throws no shadow worth a draw
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		terrain.add_child(mi)
 	add_child(terrain)
 
@@ -184,10 +186,10 @@ func _build_world() -> void:
 	mm.set_shader_parameter("depth_map", wm.get_shader_parameter("depth_map"))
 	mm.set_shader_parameter("map_half", WorldGen.HALF.x)
 	mm.set_shader_parameter("level", WorldGen.MARSH_POOL_Y)
-	mm.set_shader_parameter("deep_at", Vector2(0.0, 0.45))
+	mm.set_shader_parameter("deep_at", Vector2(0.0, 0.22))
 	mm.set_shader_parameter("foam_amount", 0.0)
-	mm.set_shader_parameter("shallow_color", Color(0.2, 0.25, 0.12, 0.55))
-	mm.set_shader_parameter("deep_color", Color(0.1, 0.17, 0.12, 0.93))
+	mm.set_shader_parameter("shallow_color", Color(0.17, 0.27, 0.17, 0.72))
+	mm.set_shader_parameter("deep_color", Color(0.07, 0.19, 0.17, 0.95))
 	mm.set_shader_parameter("crest_color", Color(0.55, 0.7, 0.6, 1.0))
 	mm.set_shader_parameter("wave_scale", 0.15)
 	mm.set_shader_parameter("speed", 0.12)
