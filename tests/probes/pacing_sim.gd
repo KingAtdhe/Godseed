@@ -3,8 +3,11 @@ extends SceneTree
 ## player would (five sessions a day), and the result is compared with the GDD's pacing targets:
 ##   Sapling day 2, Awakened day 7, Exalted day 21, Ascendant day 35, Sanctum 25 by day 56.
 ## Battles are resolved by an army-strength estimate (no battlefield), so numbers are approximate.
+## The player casts the god's powers, raises the champion, races for the Gates, and every day's work is counted
+## ("todo" rows), so empty days show.
 ## godot --headless --path . -s tests/probes/pacing_sim.gd        (SESSIONS=5 DAYS=56 STEP=5)
-const TARGET := {1: 2, 2: 7, 3: 21, 4: 35}
+##   DOMAIN=ember|tide|verdant|umbra|aurum|all   PICKS=0000 (Aspect A or B at Sapling, Awakened, Exalted, Ascendant)
+##   QUIET=1: only the summary line
 var g: Node
 var gen: WorldGen
 var step := 5.0
@@ -12,8 +15,15 @@ var sessions := 5
 var days := 56
 var reached := {}
 var unreachable := {}
-var log_rows := PackedStringArray()
-var stats := {"hunts": 0, "lost": 0, "gathers": 0, "lords": 0, "ruins": 0, "passes": 0, "raids": 0, "raids_lost": 0}
+const STATS := {"hunts": 0, "lost": 0, "gathers": 0, "lords": 0, "ruins": 0, "passes": 0, "raids": 0, "raids_lost": 0,
+		"casts": 0, "gates": 0, "behemoths": 0, "stars": 0, "gear": 0, "builds": 0, "research": 0, "ranks": 0, "recruits": 0}
+var stats := STATS.duplicate()
+var day0 := {}             # stats when the day began
+var idle_s := 0.0          # seconds today with no build running
+var picks := "0000"
+var domains: Array = []
+var quiet := false
+var defs: Dictionary = (load("res://scripts/game/unit_defs.gd") as Script).get_script_constant_map()   # runs on older rules too
 
 
 ## Resources in and out by source since the start, in thousands.
@@ -46,17 +56,38 @@ func _strength(units: Dictionary, lv: int, hollow: bool, hero: bool, champ: Stri
 	var hp := 0.0
 	var dps := 0.0
 	for t in units:
+		if int(units[t]) <= 0:
+			continue
 		var p := _hollow_power(t, lv) if hollow else _troop_power(t)
-		hp += p.x * int(units[t])
-		dps += p.y * int(units[t])
+		# the battlefield shows at most 10 of a type; from 17 Dec 2026 each shown one carries the rest (square root)
+		var n := float(units[t])
+		var shown := minf(n, 10.0)
+		if defs.has("CROWD"):
+			n = shown * pow(n / shown, defs["CROWD"])
+		hp += p.x * n
+		dps += p.y * n
 	if hero:
-		hp += 1500.0
-		dps += 40.0
+		var k := 1.0
+		if defs.has("GOD_GROWTH"):
+			k = defs["GOD_GROWTH"][g.stage()]
+		hp += 1500.0 * k
+		dps += 40.0 * k
 	if champ != "":
 		var pw: Dictionary = g.champ_power(champ)
 		hp += 520.0 * float(pw["hp"])
 		dps += 15.0 * float(pw["dmg"])
 	return sqrt(hp * dps)
+
+
+## Walls the march's siege did not break make the defenders this much stronger.
+func _walls(kind: String, lv: int, breach: float) -> float:
+	return 1.0 / sqrt(1.0 - UnitDefs.walls(kind, lv) * (1.0 - breach))
+
+
+## What the site's powers leave of its defenders.
+func _cursed(m: Dictionary) -> float:
+	return sqrt(float(m["hp"]) * float(m["dmg"]) * (1.0 - float(m["knockout"])) * \
+			(1.0 - float(m["unaware"]) / 60.0) * (1.0 + 0.5 * (1.0 - float(m["def"])) * -1.0))
 
 
 ## The march reached its camp: fight it out by strength.
@@ -67,21 +98,27 @@ func _resolve(m: Dictionary) -> void:
 	var mods: Dictionary = pb["army_mods"]
 	var ours := _strength(pb["player"], 1, false, pb["hero"], pb.get("champion", "")) * \
 			sqrt(float(mods.get("attack", 1.0)) / float(mods.get("defence", 1.0)))
-	var theirs := _strength(pb["enemy"], int(pb["level"]), hollow, false, "")
+	var theirs := _strength(pb["enemy"], int(pb["level"]), hollow, false, "") * _cursed(pb["foe_mods"])
+	if pb["army_mods"].has("breach"):
+		theirs *= _walls(pb["site_kind"], int(pb["level"]), float(pb["army_mods"]["breach"]))
 	var won := ours >= theirs
 	var loss := clampf(pow(theirs / maxf(ours, 1.0), 2.0) * (0.6 if won else 1.0), 0.0, 1.0)
 	var surv := {}
 	for t in pb["player"]:
 		surv[t] = int(round(int(pb["player"][t]) * (1.0 - loss)))
 	match pb.get("site_kind", "lair"):
-		"lair", "behemoth":
+		"lair":
 			stats["hunts"] += 1
+		"behemoth":
+			stats["behemoths"] += 1
 		"city":
 			stats["lords"] += 1
 		"ruin":
 			stats["ruins"] += 1
-		"pass", "shrine", "gate", "heart":
+		"pass", "shrine":
 			stats["passes"] += 1
+		"gate", "heart":
+			stats["gates"] += 1
 	if not won:
 		stats["lost"] += 1
 	g.finish_battle(won, surv, won or not pb["hero"])
@@ -98,6 +135,9 @@ func _route(s: Dictionary) -> PackedVector2Array:
 
 ## An active player's session: collect, claim, build, research, train, send marches.
 func _session() -> void:
+	for id in Divine.ORDER[g.domain]:   # powers without a target; the rest when a march goes out
+		if Divine.POWERS[id]["target"] == "" and id != "veilstep" and g.power_state(id) == "ready" and g.cast_power(id) == "":
+			stats["casts"] += 1
 	g.collect_all()
 	for i in g.rites_today().size():
 		g.claim_rite(i)
@@ -105,10 +145,14 @@ func _session() -> void:
 	for i in Events.MILESTONES.size():
 		g.claim_event(i)
 	for st in [1, 3, 4]:
-		g.pick_aspect(st, 0)
+		g.pick_aspect(st, int(picks[st - 1]))
+	if g.stage() >= 2 and not g.body_picked:
+		g.set_god_body(UnitDefs.DOMAINS[g.domain]["bodies"][int(picks[1])])
+	_champions()
 	# builds: the Sanctum first, then the lowest useful building
 	var order := ["sanctum", "farm", "lumbercamp", "quarry", "mine", "temple", "barracks", "archeryrange", "warcamp",
-			"hospital", "academy", "storehouse", "walls", "watchtower", "stables", "forge", "rallyhall", "market"]
+			"hospital", "academy", "storehouse", "walls", "watchtower", "stables", "siegeworkshop", "forge", "greatforge",
+			"stormharbor", "groveofbeasts", "ossuary", "hall_of_law", "rallyhall", "market", "embassy"]
 	var guard := 0
 	while g.build_queue.size() < g.builders() and guard < 20:
 		guard += 1
@@ -124,6 +168,7 @@ func _session() -> void:
 					best = id
 		if best == "" or g.start_build(best) != "":
 			break
+		stats["builds"] += 1
 	# speed up the Sanctum with what the player has (an active player does)
 	for j in g.build_queue:
 		if j["id"] == "sanctum":
@@ -134,20 +179,33 @@ func _session() -> void:
 		for id in Buildings.RESEARCH_ORDER:
 			if g.research_block(id) == "":
 				g.start_research(id)
+				stats["research"] += 1
 				break
 	# train: the best unlocked infantry and archers, keeping a Grain reserve for upkeep
 	var room: int = g.march_cap() * g.march_slots() - g.army_size() - g.training.size()
 	var best_inf := "Militia"
 	var best_arc := "Slinger"
+	var best_cav := ""
+	var best_sie := ""
 	for t in g.TROOPS:
 		if g.unlocked(t) and not UnitDefs.TROOPS[t].has("elite") and not UnitDefs.TROOPS[t].get("special", false):
 			if UnitDefs.TROOPS[t]["cls"] == "infantry" and UnitDefs.TROOPS[t]["tier"] > UnitDefs.TROOPS[best_inf]["tier"]:
 				best_inf = t
 			if UnitDefs.TROOPS[t]["cls"] == "archers" and UnitDefs.TROOPS[t]["tier"] > UnitDefs.TROOPS[best_arc]["tier"]:
 				best_arc = t
+			if UnitDefs.TROOPS[t]["cls"] == "cavalry" and (best_cav == "" or UnitDefs.TROOPS[t]["tier"] > UnitDefs.TROOPS[best_cav]["tier"]):
+				best_cav = t
+			if UnitDefs.TROOPS[t]["cls"] == "siege" and (best_sie == "" or UnitDefs.TROOPS[t]["tier"] > UnitDefs.TROOPS[best_sie]["tier"]):
+				best_sie = t
+	var el: String = UnitDefs.DOMAINS[g.domain]["elite"]
+	var mix := [best_inf, best_arc, best_inf, best_cav if best_cav != "" else best_inf, best_arc, best_inf, best_inf,
+			best_cav if best_cav != "" else best_arc, best_arc, best_sie if best_sie != "" else best_inf]
+	if g.unlocked(el):
+		mix[0] = el
+		mix[6] = el
 	var n := 0
 	while room > 0 and n < 200 and int(g.resources["grain"]) > g.upkeep() * 6:
-		var t := best_inf if n % 3 != 2 else best_arc
+		var t: String = mix[n % mix.size()]
 		if g.train(t, 1) == 0:
 			break
 		room -= 1
@@ -159,9 +217,36 @@ func _session() -> void:
 			cheapest = id
 	if cheapest != "":
 		g.buy_rank(cheapest)
-		stats["ranks"] = int(stats.get("ranks", 0)) + 1
+		stats["ranks"] += 1
 	# marches: gather with a third, hunt with the rest
 	_send_marches()
+
+
+## Sigils into the lead's stars, then into a second champion; Relics into the lead's gear; talents into the Field.
+func _champions() -> void:
+	var c: Dictionary = g.champs[g.champion]
+	if g.star_up(g.champion) == "":
+		stats["stars"] += 1
+	for s in Champions.SLOTS:
+		if g.forge_gear(g.champion, s) == "":
+			stats["gear"] += 1
+	for t in ["vanguard", "bulwark", "warlord", "swiftblade", "steward", "forager", "stalwart", "mender"]:
+		while Champions.talent_points(c) > 0 and g.learn_talent(g.champion, t) == "":
+			pass
+	if int(c["stars"]) >= 5:
+		for id in UnitDefs.CHAMPION_ORDER:
+			if UnitDefs.CHAMPIONS[id]["domain"] == g.domain and g.recruit(id) == "":
+				stats["recruits"] += 1
+				if g.second == "":
+					g.set_second(id)
+		if g.second != "":
+			if g.star_up(g.second) == "":
+				stats["stars"] += 1
+
+
+func _cast_on(id: String, s: Dictionary) -> void:
+	if g.power_state(id) == "ready" and g.cast_power(id, s, [s["id"]]) == "":
+		stats["casts"] += 1
 
 
 func _send_marches() -> void:
@@ -181,13 +266,22 @@ func _send_marches() -> void:
 		var left := cap if not gather else mini(cap, g.army_size() / 3)
 		var order: Array = g.TROOPS.duplicate()
 		order.reverse()
-		for t in order:
-			if left <= 0:
-				break
-			var k := mini(left, int(mine.get(t, 0)))
-			if k > 0:
-				units[t] = k
-				left -= k
+		# the two best tiers, every type of them, a few of each in turn: mixed marches fight best
+		var top := 0
+		for t in mine:
+			top = maxi(top, int(UnitDefs.TROOPS[t]["tier"]))
+		var gave := true
+		while left > 0 and gave:
+			gave = false
+			for t in order:
+				var tier := int(UnitDefs.TROOPS[t]["tier"])
+				if left <= 0 or tier < top - 1 and g.army_size() > 60 or (UnitDefs.TROOPS[t]["cls"] == "siege" and int(units.get(t, 0)) > cap / 10):
+					continue
+				var k := mini(mini(left, 3), int(mine.get(t, 0)) - int(units.get(t, 0)))
+				if k > 0:
+					units[t] = int(units.get(t, 0)) + k
+					left -= k
+					gave = true
 		var my := _strength(units, 1, false, g.hero_home and not gather, g.champion if g.champion_home and not gather else "")
 		for s in gen.sites:
 			if unreachable.has(s["id"]) or g.marches.any(func(m): return m["target"] == s["id"]):
@@ -197,22 +291,26 @@ func _send_marches() -> void:
 			var v := -1.0
 			if gather and kind == "node" and st["alive"]:
 				v = 1000.0 - (s["pos"] as Vector2).distance_to(home) * 0.5 + (300.0 if s["res"] == "grain" and g.starving() else 0.0)
-			elif not gather and st["alive"] and kind in ["lair", "ruin", "city", "pass", "shrine", "behemoth"]:
+			elif not gather and st["alive"] and kind in ["lair", "ruin", "city", "pass", "shrine", "behemoth", "gate", "heart"]:
 				if kind == "city" and s["team"] == 0:
 					continue
-				if kind in ["pass", "shrine"] and (g.held(s["id"]) or Season.site_block(kind, int(s.get("tier", 0)), g.day) != ""):
+				if kind in ["pass", "shrine", "gate", "heart"] and (g.held(s["id"]) or Season.site_block(kind, int(s.get("tier", 0)), g.day) != ""):
+					continue
+				if kind == "heart" and g.gates_held() < 2:
 					continue
 				if kind == "ruin" and not g.champion_home:
 					continue
 				var lv: int = g.lord_level(WorldGen.ring_of(s["pos"])) if kind == "city" else int(s.get("level", 1))
 				var foe: Dictionary = g.lord_army(lv) if kind == "city" else g.garrison(lv, kind)
 				var their := _strength(foe, lv, kind != "city", false, "")
+				if defs.has("CROWD"):
+					their *= _walls(kind, lv, UnitDefs.breach(units))
 				if my < their * 1.25:
 					if OS.get_environment("DEBUG") != "" and kind == "lair" and lv <= 2:
 						print("  skip lair lv%d my %.0f their %.0f units %s" % [lv, my, their, units])
 					continue
 				var faith: float = {"lair": 15 + 10 * lv, "ruin": 10 * lv + 60, "city": 10 + 4 * lv, "behemoth": 400,
-						"pass": 300, "shrine": 300}[kind]
+						"pass": 300, "shrine": 300, "gate": 900, "heart": 1200}[kind]
 				v = faith - (s["pos"] as Vector2).distance_to(home) * 0.3
 			if v > best_v:
 				best_v = v
@@ -233,6 +331,12 @@ func _send_marches() -> void:
 				"tier": best.get("tier", 0)}
 		if best["kind"] == "node":
 			stats["gathers"] += 1
+			if g.domain == "verdant":
+				_cast_on("overgrowth", best)
+		elif best["kind"] in ["lair", "pass", "shrine", "behemoth"]:
+			for id in Divine.ORDER[g.domain]:
+				if Divine.POWERS[id]["target"] == "hollow":
+					_cast_on(id, best)
 		var m: Dictionary = g.send_march("gather" if gather else "attack", best["id"], units,
 				g.hero_home and not gather, path, info)
 		if m.is_empty():
@@ -243,10 +347,16 @@ func _initialize() -> void:
 	step = float(OS.get_environment("STEP")) if OS.get_environment("STEP") != "" else 5.0
 	sessions = int(OS.get_environment("SESSIONS")) if OS.get_environment("SESSIONS") != "" else 5
 	days = int(OS.get_environment("DAYS")) if OS.get_environment("DAYS") != "" else 56
+	picks = OS.get_environment("PICKS") if OS.get_environment("PICKS") != "" else "0000"
+	quiet = OS.get_environment("QUIET") != ""
+	var dm := OS.get_environment("DOMAIN")
+	domains = UnitDefs.DOMAIN_ORDER.duplicate() if dm == "all" else ([dm] if dm != "" else ["ember"])
 
 
 func _step() -> void:
 	g._process(step)
+	if g.build_queue.is_empty():
+		idle_s += step
 	if not g.defence_result.is_empty():
 		if not g.defence_result["won"]:
 			stats["raids_lost"] += 1
@@ -255,19 +365,45 @@ func _step() -> void:
 
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
+	if gen == null:
+		g.battle_ready.connect(_resolve)
+		g.raid_coming.connect(func(_r): stats["raids"] += 1)
+	var dm: String = domains.pop_front()
+	_play(dm)
+	return domains.is_empty()
+
+
+func _say(t: String) -> void:
+	if not quiet:
+		print(t)
+
+
+func _play(dm: String) -> void:
+	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 1)
 	g._reset()
+	g.ledger = {}
 	g.tut = -1
 	g.playing = false
+	g.set_domain(dm)
+	g.champion = Tutorial.first_champion(dm)
+	g.champs = {g.champion: Champions.new_entry()}
+	g.army["EmberSapling"] = 1 if dm == "ember" else 0
+	stats = STATS.duplicate()
+	day0 = STATS.duplicate()
+	reached = {}
+	unreachable = {}
 	gen = WorldGen.new()
-	g.battle_ready.connect(_resolve)
-	g.raid_coming.connect(func(_r): stats["raids"] += 1)
 	var day_secs: float = g.DAY_LENGTH
 	var session_at: Array = []
 	for k in sessions:   # waking hours 8:00-23:00
 		session_at.append(8.0 * 3600.0 + k * 15.0 * 3600.0 / maxf(1, sessions - 1))
 	var t0 := Time.get_ticks_msec()
+	var sanctum25 := 0
+	var faith_day := 0
+	print("\n===== %s, picks %s =====" % [dm, picks])
 	for d in days:
 		var t := 0.0
+		idle_s = 0.0
 		for sa in session_at:
 			while t < float(sa):
 				_step()
@@ -282,19 +418,28 @@ func _process(_d: float) -> bool:
 		for s in range(1, st + 1):
 			if not reached.has(s):
 				reached[s] = d + 1
+		if sanctum25 == 0 and g.level("sanctum") >= 25:
+			sanctum25 = d + 1
 		if d + 1 in [7, 14, 21, 28, 35, 42, 49, 56]:
-			print("        attacks so far: %d, lost %d" % [stats["raids"], stats["raids_lost"]])
-		log_rows.append("day %2d  %-9s faith %6d  sanctum %2d  army %4d  wounded %3d  grain %6d  upkeep %4d/h  ichor %4d  champ lv %d" % [
+			_say("        attacks so far: %d, lost %d" % [stats["raids"], stats["raids_lost"]])
+		_say("day %2d  %-9s faith %6d  sanctum %2d  army %4d  wounded %3d  grain %6d  upkeep %4d/h  ichor %4d  champ lv %d" % [
 				d + 1, UnitDefs.STAGES[st], g.faith_total, g.level("sanctum"), g.army_size(),
 				g.wounded.values().reduce(func(a, b): return a + b, 0), g.resources["grain"], g.upkeep(), g.ichor,
 				int(g.champs[g.champion]["lv"])])
-		print(log_rows[log_rows.size() - 1])
-		if d + 1 in [3, 7, 14, 21, 35, 56]:
+		var did := PackedStringArray()
+		for k in STATS:
+			if int(stats[k]) > int(day0[k]):
+				did.append("%s %d" % [k, int(stats[k]) - int(day0[k])])
+		day0 = stats.duplicate()
+		_say("        todo day %2d %-12s +%d Faith, no build running %2.0f h | %s" % [d + 1, Season.phase(d + 1)["name"],
+				g.faith_total - faith_day, idle_s / 3600.0, ", ".join(did)])
+		faith_day = g.faith_total
+		if d + 1 in [3, 7, 14, 21, 35, 56] and not quiet:
 			_ledger(d + 1)
-		print("        res G %7d  T %7d  S %7d  O %7d  F %6d  | buildings sum %d" % [g.resources["grain"], g.resources["timber"],
+		_say("        res G %7d  T %7d  S %7d  O %7d  F %6d  | buildings sum %d" % [g.resources["grain"], g.resources["timber"],
 				g.resources["stone"], g.resources["ore"], g.resources["faith"], g.buildings.values().reduce(func(a, b): return a + b, 0)])
-	print("\nsimulated %d days in %d s; stats %s" % [days, (Time.get_ticks_msec() - t0) / 1000, stats])
-	for s in TARGET:
-		print("%-10s target day %2d   reached %s" % [UnitDefs.STAGES[s], TARGET[s], str(reached.get(s, "never"))])
-	print("Sanctum at the end: %d (target 25)" % g.level("sanctum"))
-	return true
+	print("simulated %d days in %d s; stats %s" % [days, (Time.get_ticks_msec() - t0) / 1000, stats])
+	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [
+			dm, picks, reached.get(1, "-"), reached.get(2, "-"), reached.get(3, "-"), reached.get(4, "-"),
+			sanctum25 if sanctum25 > 0 else "-", g.level("sanctum"), g.faith_total / 1000, stats["raids"], stats["raids_lost"],
+			int(g.dominion["you"]), int(g.dominion["r0"])])

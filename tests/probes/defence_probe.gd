@@ -1,5 +1,6 @@
 extends SceneTree
 ## Plays city defences on the real battlefield without any input and prints who wins (not shipped):
+## HORDE=1: the Hollow Tide's horde instead of a lord, with an Ascendant army.
 ## ROLLS=0.6,1.0,1.4 WALLS=15 godot --headless --path . --fixed-fps 30 -s tests/probes/defence_probe.gd
 var rolls: PackedStringArray
 var i := -1
@@ -46,6 +47,14 @@ func _next() -> bool:
 	g.army.merge({"Knights": 60, "Templars": 60, "Longbows": 60, "Arbalests": 40, "Shieldwardens": 60, "Trebuchet": 12}, true)
 	var lv: int = g.lord_level("outer")
 	g.raid = {"lord": "lord0", "name": "Lord Hrafn", "level": lv, "army": g.raid_army(lv, float(rolls[i])), "arrive": g.clock}
+	if OS.get_environment("HORDE") != "":
+		g.day = 38
+		g.faith_total = 480000
+		g.buildings["sanctum"] = 21
+		for t in g.TROOPS:
+			g.army[t] = 0
+		g.army.merge({"Templars": 120, "Arbalests": 90, "DreadRiders": 70, "SiegeTower": 20, "Godguard": 120, "Starshot": 80, "Paragons": 60}, true)
+		g.raid = {"lord": "hollow", "name": Season.HORDE, "level": Season.HORDE_LEVEL, "army": g.horde(float(rolls[i])), "arrive": g.clock}
 	print("level %d, odds: %s, %s" % [lv, g.raid_odds(), g.raid["army"]])
 	g.start_defence()
 	change_scene_to_file("res://scenes/game/Battlefield.tscn")

@@ -9,10 +9,11 @@ const PHASES := [
 	{"id": "awakening", "name": "Awakening", "from": 1, "to": 14,
 			"text": "Expand, grow your seed and meet your neighbours. The Outer Passes open on day 5."},
 	{"id": "shrinewars", "name": "Shrine Wars", "from": 15, "to": 35,
-			"text": "The inner Passes and the shrines open. Take land and hold it."},
+			"text": "The inner Passes and the shrines open. Take land and hold it: the rival alliances try for your " +
+			"shrines twice a day."},
 	{"id": "tide", "name": "The Hollow Tide", "from": 36, "to": 42,
-			"text": "The Hollow swarm every ring: lairs come back stronger and faster, and they try to take back " +
-			"the Passes and shrines you hold."},
+			"text": "The Hollow swarm every ring: lairs come back stronger and faster, they take back Passes and " +
+			"shrines, and every day a bigger horde marches on your city."},
 	{"id": "ascension", "name": "Ascension", "from": 43, "to": 54,
 			"text": "The Godwell's Gates open. Each Gate earns 1 Dominion a minute; the Heart 6, for whoever also " +
 			"holds 2 Gates. The most Dominion at the end wins the Age."},
@@ -26,6 +27,15 @@ const HEART_LEVEL := 18
 const TIDE_LEVEL_UP := 2          # lair levels during the Tide
 const TIDE_RESPAWN := 0.4         # lair respawn time during the Tide
 const TIDE_RAID_EVERY := 8 * 3600.0
+## Shrine Wars: the rival alliances come for the shrines you hold; half their tries succeed, so there is land to
+## win back until the Tide.
+const SHRINE_RAID_EVERY := 12 * 3600.0
+const SHRINE_RAID_CHANCE := 0.5
+## The Hollow Tide marches on your city too: one horde about every day, stronger each day of the week.
+const HORDE := "The Hollow Tide"
+const HORDE_GAP := [16 * 3600.0, 24 * 3600.0]
+const HORDE_SHARE := [0.8, 2.0]      # of your whole army's strength, first day .. last day
+const HORDE_LEVEL := 10
 const GATE_RAID_EVERY := 6 * 3600.0
 const GATE_RAID_CHANCE := 0.3
 
@@ -53,6 +63,16 @@ const REWARDS := [
 	{"title": "Exalted", "ichor": 400},
 	{"title": "Steadfast", "ichor": 200},
 ]
+
+
+## The horde of a Tide day: every kind of the Hollow; on the last day today's Behemoth walks with them.
+static func horde_share(day: int) -> float:
+	return lerpf(HORDE_SHARE[0], HORDE_SHARE[1], clampf((day_in_season(day) - 36) / 6.0, 0.0, 1.0))
+
+
+static func horde_reward(day: int) -> Dictionary:
+	var d := clampi(day_in_season(day) - 35, 1, 7)
+	return {"faith": 1000 + 250 * d, "relics": 10 + 2 * d, "sigils": 6 + d, "ichor": 20, "h1": 1}
 
 
 static func day_in_season(day: int) -> int:

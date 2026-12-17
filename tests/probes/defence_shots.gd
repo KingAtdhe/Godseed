@@ -1,6 +1,7 @@
 extends SceneTree
 ## City defence (not shipped): a rival lord's raid is announced on the world map, arrives, the defence battle is
 ## fought in front of your city, and the report shows. Screenshots of each.
+## HORDE=1: a horde of the Hollow Tide on day 40 instead.
 ## SHOT_DIR=out xvfb-run -a godot --path . --resolution 1600x900 --fixed-fps 30 -s tests/probes/defence_shots.gd
 var out := OS.get_environment("SHOT_DIR")
 var f := 0
@@ -24,6 +25,12 @@ func _physics_process(_d: float) -> bool:
 		game.buildings["walls"] = 8
 		for t in ["Militia", "Spearmen", "Slinger", "Bowmen", "Outrider"]:
 			game.army[t] = 10
+		if OS.get_environment("HORDE") != "":
+			game.day = 40
+			game.faith_total = 480000
+			game.buildings["sanctum"] = 21
+			for t in ["Templars", "Arbalests", "DreadRiders", "Godguard", "Starshot"]:
+				game.army[t] = 60
 		change_scene_to_file("res://scenes/world/WorldMap.tscn")
 		phase = "raid"
 		wait = 60

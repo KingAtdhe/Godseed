@@ -216,6 +216,12 @@ func _spawn_armies() -> void:
 func _grow_god(u: Unit) -> void:
 	if u == null:
 		return
+	var k: float = UnitDefs.GOD_GROWTH[Game.stage()]
+	u.max_hp *= k
+	u.hp = u.max_hp
+	u.damage *= k
+	if u.get("cast_damage") != null:
+		u.set("cast_damage", float(u.get("cast_damage")) * k)
 	u.scale *= GodLook.battle_scale(Game.stage())
 	u.bar_height = u.bar_height * GodLook.battle_scale(Game.stage()) + 0.25   # clear of hoods and crowns
 	GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
@@ -230,6 +236,10 @@ func _spawn(id: String, team: int, pos: Vector3) -> Unit:
 		return null
 	if UnitDefs.HOLLOW.has(id) and not camp.is_empty():
 		UnitDefs.scale_hollow(u, int(camp.get("level", 1)))
+	if team >= 0:
+		var k: float = _crowd[team].get(id, 1.0)
+		u.max_hp *= k
+		u.damage *= k
 	return _spawn_unit(u, team, pos)
 
 
@@ -289,6 +299,12 @@ func _spawn_camp_battle() -> void:
 			for t in d:
 				var n := int(_sent[t]) if is_same(d, _spawned) else int(d[t])
 				d[t] = maxi(1, int(round(n * k))) if n > 0 else 0
+	else:
+		var show := {}   # at most MAX_PER_TYPE of each type; every one shown carries the rest (UnitDefs.CROWD)
+		for t in foes:
+			show[t] = mini(int(foes[t]), MAX_PER_TYPE)
+		_crowd = [_crowd_of(mine, _spawned), _crowd_of(foes, show)]
+		foes = show
 	if camp["hero"]:
 		hero = _spawn(Game.god_body, 0, Vector3(0, 0, 6.5))
 		_grow_god(hero)
@@ -311,7 +327,20 @@ func _spawn_camp_battle() -> void:
 			c2.skill_every = 10.0 / Champions.skill_rate(Game.champs[camp["second"]])
 	_army(0, _spawned)
 	_army(1, foes)
+	for u in _units(0) + _units(1):   # nothing to ram on the field: Rams fight with the rest
+		u.siege_only = false
 	_apply_divine()
+
+
+var _crowd: Array = [{}, {}]   # team -> {type: health and damage x this}
+
+
+static func _crowd_of(sent: Dictionary, shown: Dictionary) -> Dictionary:
+	var out := {}
+	for t in sent:
+		if int(shown.get(t, 0)) > 0:
+			out[t] = pow(float(sent[t]) / int(shown[t]), UnitDefs.CROWD)
+	return out
 
 
 ## Lays out an army by class: infantry in front, archers behind, cavalry on the flanks, siege at the back.
@@ -512,7 +541,7 @@ func _hear_crowd() -> void:
 
 func _physics_process(delta: float) -> void:
 	# the rival warband marches: idle troops go for the nearest of ours
-	if over or time < enemy_attack_at:
+	if over or time < enemy_attack_at or _dazed and _unaware > 0.0:
 		return
 	_ai_tick -= delta
 	if _ai_tick > 0.0:
@@ -522,8 +551,13 @@ func _physics_process(delta: float) -> void:
 	var mine := _units(0)
 	if mine.is_empty():
 		return
-	for u in _units(1, true):
-		if u.order != Unit.Order.NONE or u.busy():
+	_charge(_units(1, true), mine)
+
+
+## Every idle troop of `who` goes for the nearest of `mine`.
+func _charge(who: Array[Unit], mine: Array[Unit]) -> void:
+	for u in who:
+		if u.order != Unit.Order.NONE or u.busy() or not u.ai_enabled:
 			continue
 		var best: Unit = null
 		var best_d := INF
@@ -855,6 +889,9 @@ func _seed_train(t: String) -> void:
 func _on_unit_damaged(u: Unit, amount: float) -> void:
 	if amount <= 0.0:
 		return
+	if u == hero and _god_hidden > 0.0:
+		hero.hide_for(_god_hidden)
+		_god_hidden = 0.0
 	if u.is_structure:
 		SfxBus.play_at("hit_structure", u.global_position)
 	else:
@@ -1012,7 +1049,7 @@ func _apply_divine() -> void:
 	var am: Dictionary = camp.get("army_mods", {})
 	var fm: Dictionary = camp.get("foe_mods", {})
 	_regen = float(am.get("regen", 0.0))
-	_unaware = float(fm.get("unaware", 0.0))
+	_unaware = 0.0 if camp.get("defend", false) else float(fm.get("unaware", 0.0))
 	for u in _units(0):
 		u.damage *= float(am.get("attack", 1.0))
 		_scale_taken(u, float(am.get("defence", 1.0)))
@@ -1023,19 +1060,24 @@ func _apply_divine() -> void:
 			u.hp = u.max_hp
 		elif u.unit_class == "infantry":
 			_scale_taken(u, 1.0 / float(am.get("inf_def", 1.0)))
+		elif u.unit_class == "archers":
+			u.damage *= float(am.get("arc_dmg", 1.0))
+		u.move_speed *= float(am.get("pace", 1.0))
 	if is_instance_valid(hero):
-		hero.damage *= float(am.get("god_dmg", 1.0)) * float(am.get("god_dmg_hollow", 1.0))
+		hero.damage *= float(am.get("god_dmg", 1.0)) * (float(am.get("god_dmg_hollow", 1.0)) if _foes_hollow() else 1.0)
 		_scale_taken(hero, float(am.get("god_def", 1.0)))
-		if float(am.get("god_hidden", 0.0)) > 0.0:
-			hero.buff(1.0, 0.0, float(am["god_hidden"]))
+		_god_hidden = float(am.get("god_hidden", 0.0))
+	var wall := UnitDefs.walls(camp.get("site_kind", ""), int(camp.get("level", 1)))
+	var broke := float(am.get("breach", 0.0))
+	if wall > 0.0:
+		for u in _units(1):
+			_scale_taken(u, 1.0 - wall * (1.0 - broke))
 	for u in _units(1):
-		u.defence = u.defence * float(fm.get("def", 1.0))
+		_scale_taken(u, 2.0 - float(fm.get("def", 1.0)))
 		u.max_hp *= float(fm.get("hp", 1.0))
 		u.hp = u.max_hp
 		u.damage *= float(fm.get("dmg", 1.0))
 		u.move_speed *= float(fm.get("speed", 1.0))
-		if _unaware > 0.0:
-			u.ai_enabled = false
 	if float(am.get("heal_now", 0.0)) > 0.0:
 		_heal_once = float(am["heal_now"])
 	var notes := PackedStringArray()
@@ -1046,33 +1088,83 @@ func _apply_divine() -> void:
 	if _regen > 0.0:
 		notes.append("regen %.1f%%/s" % (_regen * 100.0))
 	if _unaware > 0.0:
-		notes.append("the Hollow are unaware")
+		notes.append("the Hollow can't strike back for the first %d s of the fight" % int(_unaware))
+	if wall > 0.0 and broke >= 1.0:
+		notes.append("your siege breaks their walls")
+	elif wall > 0.0:
+		notes.append("their walls keep off %d%% of your damage%s" % [int(round(wall * (1.0 - broke) * 100.0)),
+				"" if broke > 0.0 else ": bring siege"])
 	if not notes.is_empty():
 		_banner_note("Divine favour: " + ", ".join(notes))
 
 
 var _heal_once := 0.0
+var _god_hidden := 0.0    # Wraithlord: from the first blow he takes, this many seconds without harm
+var _start_hp := [0.0, 0.0]
+var _ambush_t := 0.0
+var _contact_t := 0.0
+var _dazed := false
+
+
+func _foes_hollow() -> bool:
+	for t in camp.get("enemy", {}):
+		if UnitDefs.HOLLOW.has(t):
+			return true
+	return false
+
+
+## The lines meet: a quarter of the enemy has somebody of yours in reach, or near enough to it.
+func _in_contact() -> bool:
+	_contact_t -= get_process_delta_time()
+	if _contact_t > 0.0:
+		return false
+	_contact_t = 0.3
+	var foes := _units(1, true)
+	var at := 0
+	for u in foes:
+		if u.order == Unit.Order.ATTACK and is_instance_valid(u.target) and u.edge_distance(u.target) <= u.attack_range + 1.0:
+			at += 1
+	return at * 4 >= foes.size() and at > 0
+
+
+func _health(team: int) -> float:
+	var hp := 0.0
+	for u in _units(team):
+		hp += u.hp
+	return hp
 
 
 ## Damage taken x k for a unit (through its defence: taken = 100 / (100 + defence)).
 func _scale_taken(u: Unit, k: float) -> void:
 	if absf(k - 1.0) < 0.001:
 		return
-	u.defence = maxf(0.0, (100.0 + u.defence) / k - 100.0)
+	u.defence = maxf(-60.0, (100.0 + u.defence) / k - 100.0)
 
 
 func _divine_tick(delta: float) -> void:
 	if camp.is_empty() or over:
 		return
-	if _unaware > 0.0 and time >= _unaware:
-		_unaware = 0.0
-		for u in _units(1):
-			u.ai_enabled = true
+	if _start_hp[0] <= 0.0:
+		_start_hp = [_health(0), _health(1)]
+	if _unaware > 0.0 and (_dazed or _in_contact()):
+		# the Hollow come on blind: as the lines meet they stand lost for `_unaware` seconds and your army strikes first
+		if not _dazed:
+			_dazed = true
+			for u in _units(1):
+				u.ai_enabled = false
+		_unaware -= delta
+		_ambush_t -= delta
+		if _ambush_t <= 0.0:
+			_ambush_t = 1.0
+			_charge(_units(0, true), _units(1))
+		if _unaware <= 0.0:
+			for u in _units(1):
+				u.ai_enabled = true
 	_regen_t += delta
 	if _regen_t < 1.0:
 		return
 	_regen_t -= 1.0
-	if _heal_once > 0.0 and time > 6.0:
+	if _heal_once > 0.0 and _health(0) < float(_start_hp[0]) * 0.7:   # once the army is hurt
 		for u in _units(0):
 			u.heal(u.max_hp * _heal_once)
 		_heal_once = 0.0

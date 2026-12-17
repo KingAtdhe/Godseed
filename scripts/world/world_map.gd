@@ -2473,7 +2473,7 @@ func _cast_on(s: Dictionary) -> void:
 	var p: Dictionary = Divine.POWERS[id]
 	var ok := not s.is_empty()
 	if ok and p["target"] == "hollow":
-		ok = s["kind"] in ["lair", "pass", "shrine", "behemoth"] and Game.site_state(s["id"])["alive"] \
+		ok = s["kind"] in Divine.HOLLOW_KINDS and Game.site_state(s["id"])["alive"] \
 				and not Game.held(s["id"])
 	elif ok and p["target"] == "node":
 		ok = s["kind"] == "node"
@@ -2489,7 +2489,7 @@ func _cast_on(s: Dictionary) -> void:
 		elif id == "tidalsurge" and Game.has_aspect("deepcrown"):
 			tiles = 2.5
 		for o in gen.sites:
-			if o["id"] != s["id"] and o["kind"] in ["lair", "pass", "shrine", "behemoth"] \
+			if o["id"] != s["id"] and o["kind"] in Divine.HOLLOW_KINDS \
 					and o["pos"].distance_to(s["pos"]) <= tiles * Divine.TILE + float(o["r"]):
 				area.append(o["id"])
 	var why := Game.cast_power(id, s, area)

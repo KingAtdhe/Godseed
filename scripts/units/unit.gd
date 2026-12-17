@@ -57,13 +57,21 @@ enum Order { NONE, MOVE, ATTACK }
 @export var unit_class: String = "infantry"
 ## Damage taken is scaled by 100 / (100 + defence) (GDD combat formula).
 @export var defence: float = 0.0
-## Elite trait: berserk (more damage as health falls), phalanx (takes 15% less), swift, veiled, full_strength.
+## Elite trait: berserk (more damage as health falls), phalanx and veiled (take less), swift,
+## regrow (mends itself).
 @export var elite_trait: String = ""
 ## Siege units deal this share of their damage to troops (the Rootbreaker Treants fight at full strength).
 @export var siege_vs_troops: float = 0.5
 ## Champion / god active skill (strike, volley, heal, guard, rally) and its name; fires on round 5, then every 10 s.
 @export var skill: String = ""
 @export var skill_name: String = ""
+## Strength of the skill (a champion's rarity).
+@export var skill_power: float = 1.0
+## The elites' traits: share of damage taken, the Ashborn's rage at death's door, the Treants' mending a second.
+const TRAIT_TAKEN := {"phalanx": 0.85, "veiled": 0.7}
+const TRAIT_DEALT := {"swift": 1.2}
+const BERSERK := 0.5
+const REGROW := 0.01
 ## Dreamweavers: enemies within 6 m deal 10% less damage while they stay near.
 @export var weaken_aura: bool = false
 ## Projectile for ranged units: stone, arrow, bolt, boulder, spark.
@@ -320,12 +328,17 @@ func stop() -> void:
 	target = null
 
 
+var _hidden_t := 0.0   # > 0: nothing harms this unit (the Wraithlord fades)
+
+
+func hide_for(secs: float) -> void:
+	_hidden_t = secs
+
+
 func take_damage(amount: float, attacker: Unit = null) -> void:
-	if not alive:
+	if not alive or _hidden_t > 0.0:
 		return
-	amount *= 100.0 / (100.0 + defence) * guard_mult
-	if elite_trait == "phalanx":
-		amount *= 0.85
+	amount *= 100.0 / (100.0 + defence) * guard_mult * float(TRAIT_TAKEN.get(elite_trait, 1.0))
 	hp = maxf(0.0, hp - amount)
 	damaged.emit(self, amount)
 	_flash()
@@ -343,7 +356,7 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 		_rally(attacker)
 
 
-## Idle allies within 6 m join a unit that is attacked (so a squad answers archers together, not one by one).
+## Idle allies within 9 m join a unit that is attacked (so a squad answers archers together, not one by one).
 ## Never pulls a unit off an order the player gave.
 func _rally(attacker: Unit) -> void:
 	for n in get_tree().get_nodes_in_group("units"):
@@ -352,7 +365,7 @@ func _rally(attacker: Unit) -> void:
 			continue
 		if u.order != Order.NONE or not u.can_attack() or u.siege_only:
 			continue
-		if u.global_position.distance_squared_to(global_position) < 36.0:
+		if u.global_position.distance_squared_to(global_position) < 81.0:
 			u.order_attack(attacker)
 
 
@@ -421,6 +434,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	weak_t = maxf(0.0, weak_t - delta)
+	_hidden_t = maxf(0.0, _hidden_t - delta)
+	if elite_trait == "regrow" and hp < max_hp:   # the Rootbreakers mend themselves
+		hp = minf(max_hp, hp + max_hp * REGROW * delta)
 	if weaken_aura:
 		_aura_t -= delta
 		if _aura_t <= 0.0:
@@ -564,7 +580,8 @@ func blow_damage(t: Unit) -> float:
 	if unit_class == "siege" and not t.is_structure and siege_vs_troops > 0.5:
 		dmg *= siege_vs_troops / 0.5
 	if elite_trait == "berserk":
-		dmg *= 1.0 + 0.3 * (1.0 - hp / max_hp)
+		dmg *= 1.0 + BERSERK * (1.0 - hp / max_hp)
+	dmg *= float(TRAIT_DEALT.get(elite_trait, 1.0))
 	if weak_t > 0.0:
 		dmg *= 0.9
 	return dmg * damage_mult
