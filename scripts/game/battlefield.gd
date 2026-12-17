@@ -520,22 +520,21 @@ func _process(delta: float) -> void:
 	time += delta
 	_divine_tick(delta)
 	if camp.is_empty():
-		_info.text = "Ember host %d   |   Rival warband %d   |   %s" % [
+		_info.text = Lang.f("Ember host %d   |   Rival warband %d   |   %s", [
 			_units(0, true).size(), _units(1, true).size(),
-			"They march!" if time >= enemy_attack_at else "They march in %ds" % ceili(enemy_attack_at - time)]
+			Lang.t("They march!") if time >= enemy_attack_at else Lang.f("They march in %ds", ceili(enemy_attack_at - time))])
 	else:
-		_info.text = "%s   |   Your %s %d   |   %s %d" % [camp.get("name", "Hollow"),
-				"army" if camp.get("site_kind", "") == "defend" else "march",
+		_info.text = Lang.f("%s   |   Your army %d   |   %s %d" if camp.get("site_kind", "") == "defend" else "%s   |   Your march %d   |   %s %d", [camp.get("name", "Hollow"),
 				_units(0, true).size(), {"city": "Defenders", "defend": "Attackers"}.get(camp.get("site_kind", ""), "Hollow"),
-				_units(1, true).size()]
+				_units(1, true).size()])
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")
 		_cast_btn.disabled = not hero.call("can_cast")
-		_cast_btn.text = ("Aim: drag" if _aiming else "Fire Burst") if left <= 0.0 else "Fire Burst %ds" % ceili(left)
+		_cast_btn.text = ("Aim: drag" if _aiming else "Fire Burst") if left <= 0.0 else Lang.f("Fire Burst %ds", ceili(left))
 	elif is_instance_valid(hero) and hero.alive and hero.skill != "":
 		var left2: float = maxf(0.0, hero._skill_t)
 		_cast_btn.disabled = left2 > 0.0
-		_cast_btn.text = hero.skill_name if left2 <= 0.0 else "%s %ds" % [hero.skill_name, ceili(left2)]
+		_cast_btn.text = hero.skill_name if left2 <= 0.0 else Lang.f("%s %ds", [hero.skill_name, ceili(left2)])
 	else:
 		_cast_btn.disabled = true
 		_cast_btn.text = "Fire Burst"
@@ -927,8 +926,8 @@ func _update_sel_label() -> void:
 		counts[s.display_name] = counts.get(s.display_name, 0) + 1
 	var parts := PackedStringArray()
 	for k in counts:
-		parts.append("%d %s" % [counts[k], k])
-	_sel_label.text = "Selected: " + ", ".join(parts)
+		parts.append(Lang.count(counts[k], k))
+	_sel_label.text = Lang.f("Selected: %s", ", ".join(parts))
 
 
 # ------------------------------------------------------------------------------------------------------ HUD
@@ -1011,7 +1010,7 @@ func _build_hud() -> void:
 			b.custom_minimum_size = Vector2(150, 100)
 			b.focus_mode = Control.FOCUS_NONE
 			b.add_theme_font_size_override("font_size", 18)
-			b.text = Game.TROOP_NAME[t] + "\n" + _short_cost(Game.COST[t])
+			b.text = Lang.t(Game.TROOP_NAME[t]) + "\n" + _short_cost(Game.COST[t])
 			var ic := Icons.troop(t)
 			if ic:
 				b.icon = ic
@@ -1041,22 +1040,22 @@ static func _short_cost(c: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for r in Game.RES:
 		if int(c.get(r, 0)) > 0:
-			parts.append("%d%s" % [c[r], r.substr(0, 1).to_upper()])
+			parts.append("%d%s" % [c[r], Lang.cap(r).left(1)])
 	return " ".join(parts)
 
 
 ## Long press on the god's button: what it does, from the god on the field.
 func _power_card() -> Dictionary:
 	if not is_instance_valid(hero):
-		return {"title": "Your god", "lines": ["Your god is not in this battle."]}
-	var out := {"title": hero.skill_name if hero.skill != "" else "Fire Burst", "sub": hero.display_name,
-			"icon": Icons.portrait(String(hero.get_meta("type", Game.god_body))), "bad": "" if hero.alive else "Your god has fallen."}
+		return {"title": Lang.t("Your god"), "lines": [Lang.t("Your god is not in this battle.")]}
+	var out := {"title": hero.skill_name if hero.skill != "" else Lang.t("Fire Burst"), "sub": hero.display_name,
+			"icon": Icons.portrait(String(hero.get_meta("type", Game.god_body))), "bad": "" if hero.alive else Lang.t("Your god has fallen.")}
 	if hero.has_method("cast_fire_at"):
-		out["stats"] = [["Damage", Details.num(float(hero.get("cast_damage")))], ["Width", "%s m" % Details.num(2.0 * float(hero.get("cast_radius")))],
-				["Reach", "%s m" % Details.num(float(hero.get("CAST_REACH")))], ["Recharge", "%s s" % Details.num(float(hero.get("cast_cooldown")))]]
-		out["lines"] = ["Burns every enemy inside the circle. Tap the button, drag the circle over them, let go."]
+		out["stats"] = [["Damage", Details.num(float(hero.get("cast_damage")))], ["Width", Lang.f("%s m", Details.num(2.0 * float(hero.get("cast_radius"))))],
+				["Reach", Lang.f("%s m", Details.num(float(hero.get("CAST_REACH"))))], ["Recharge", Lang.f("%s s", Details.num(float(hero.get("cast_cooldown"))))]]
+		out["lines"] = [Lang.t("Burns every enemy inside the circle. Tap the button, drag the circle over them, let go.")]
 	else:
-		out["lines"] = [Details._first_up(Details.skill_text(hero.skill, hero.skill_power)), "Your god also uses it alone when it is ready; the button fires it early."]
+		out["lines"] = [Details._first_up(Details.skill_text(hero.skill, hero.skill_power)), Lang.t("Your god also uses it alone when it is ready; the button fires it early.")]
 	return out
 
 
@@ -1071,8 +1070,8 @@ func _selection_card() -> Dictionary:
 			return Details.troop(id)
 		if kinds.size() == 1 and UnitDefs.CHAMPIONS.has(id):
 			return Details.champion(id)
-	return {"title": "Orders", "icon": Icons.res("ui_banner"), "lines": ["Tap a unit to select it, again for all of its kind.",
-			"Then tap the ground to move there, or an enemy to attack it.", "Without orders your troops fight on their own."]}
+	return {"title": Lang.t("Orders"), "icon": Icons.res("ui_banner"), "lines": [Lang.t("Tap a unit to select it, again for all of its kind."),
+			Lang.t("Then tap the ground to move there, or an enemy to attack it."), Lang.t("Without orders your troops fight on their own.")]}
 
 
 func _add_button(parent: Control, text: String, cb: Callable) -> Button:
@@ -1133,17 +1132,17 @@ func _apply_divine() -> void:
 	if float(am.get("heal_now", 0.0)) > 0.0:
 		_heal_once = float(am["heal_now"])
 	var notes := PackedStringArray()
-	for k in [["attack", "attack"], ["defence", "damage taken"]]:
+	for k in [["attack", "attack %+d%%"], ["defence", "damage taken %+d%%"]]:
 		var v := float(am.get(k[0], 1.0))
 		if absf(v - 1.0) > 0.001:
-			notes.append("%s %+d%%" % [k[1], int(round((v - 1.0) * 100.0))])
+			notes.append(Lang.f(k[1], int(round((v - 1.0) * 100.0))))
 	if _regen > 0.0:
-		notes.append("%.1f%% health back a second" % (_regen * 100.0))
+		notes.append(Lang.f("%.1f%% health back a second", (_regen * 100.0)))
 	if _unaware > 0.0:
-		notes.append("nobody can strike back for the first %d s" % int(_unaware))
+		notes.append(Lang.f("nobody can strike back for the first %d s", int(_unaware)))
 	var said := PackedStringArray()
 	if not notes.is_empty():
-		said.append("Your army: " + ", ".join(notes) + ".")
+		said.append(Lang.f("Your army: %s.", ", ".join(notes)))
 	if wall > 0.0:
 		said.append(Details.walls_line(camp["site_kind"], int(camp.get("level", 1)), broke))
 	if not said.is_empty():

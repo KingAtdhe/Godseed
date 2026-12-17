@@ -17,6 +17,7 @@ static var subtitles := true        # every god line has a subtitle (GDD Accessi
 static var reduce_motion := false   # no button springs, birds or weather
 static var haptics := true          # short vibrations: buttons, a new stage, an attack
 static var big_text := false        # the whole interface 15% larger
+static var language := ""          # "" = the phone's, or one of Lang.NAMES
 static var _hooked := false
 
 
@@ -32,7 +33,9 @@ static func load_and_apply(tree: SceneTree) -> void:
 		reduce_motion = bool(c.get_value("access", "reduce_motion", reduce_motion))
 		haptics = bool(c.get_value("access", "haptics", haptics))
 		big_text = bool(c.get_value("access", "big_text", big_text))
+		language = String(c.get_value("access", "language", language))
 		notify_asked = bool(c.get_value("alerts", "asked", notify_asked))
+	Lang.use(OS.get_environment("GODSEED_LANG") if OS.has_environment("GODSEED_LANG") else language)
 	if not _hooked and tree != null:
 		_hooked = true
 		tree.node_added.connect(_on_node_added)
@@ -55,6 +58,7 @@ static func save() -> void:
 	c.set_value("access", "reduce_motion", reduce_motion)
 	c.set_value("access", "haptics", haptics)
 	c.set_value("access", "big_text", big_text)
+	c.set_value("access", "language", language)
 	c.save(PATH)
 
 

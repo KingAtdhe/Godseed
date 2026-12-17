@@ -46,7 +46,7 @@ static func window(unix: float) -> Dictionary:
 
 ## The event in words, with its points.
 static func text(id: String) -> String:
-	return String(EVENTS[id]["text"]).format(EVENTS[id]["points"])
+	return Lang.f(EVENTS[id]["text"], EVENTS[id]["points"])
 
 
 static func behemoth_raid(unix: float) -> bool:

@@ -1,0 +1,136 @@
+# Texts that the code builds or reads from ids, so the scan can't see them. One a line.
+# "=text" is the same in every language (names, signs); "-text" is found by the scan but never shown.
+grain
+timber
+stone
+ore
+faith
+infantry
+cavalry
+archers
+siege
+special
+Battle-hardened
+Sun-Eater
+World-Root
+World-Tree
+Emerald
+Violet
+ and 
+%s: %s
+=Deutsch
+=Italiano
+=English
+-build:
+-home
+-spent other
+-spent training
+-spent power ranks
+-spent building
+-spent research
+-spent healing
+-city production
+-Ui
+-Sfx
+-Ambient
+-Voice
+-Forge:
+-Reset talents
+-Begin the next
+-See the Daily
+-Star up
+-The Maker dreamed
+Width
+Reach
+Recharge
+Lost
+Income
+Health
+Defence
+Carries
+Eats
+Stars
+Damage
+You
+Level
+Special
+going
+gathering
+returning
+fighting
+none
+empty
+God & champion
+Powers & Aspects
+Powers
+Codex
+Ember Seed
+Tide Seed
+Verdant Seed
+Umbra Seed
+Aurum Seed
+%d,000
+“%s”
+%s. %s
+Ascended of the Age of Plenty
+Ascended of the Age of Ash
+Ascended of the Age of Storms
+Ascended of the Age of Iron
+Ascended of the Age of the Hunt
+Exalted of the Age of Plenty
+Exalted of the Age of Ash
+Exalted of the Age of Storms
+Exalted of the Age of Iron
+Exalted of the Age of the Hunt
+Steadfast of the Age of Plenty
+Steadfast of the Age of Ash
+Steadfast of the Age of Storms
+Steadfast of the Age of Iron
+Steadfast of the Age of the Hunt
+=Kael
+=Dorran
+=Mira
+=Ysra
+=Toma
+=Odrin
+=Nerys
+=Bram
+=Kaya
+=Lio
+=Kael Ashbrand
+=Dorran Slagfist
+=Mira Cinderhook
+=Ysra Embertongue
+=Toma Hearthkeeper
+=Odrin Saltblade
+=Nerys Stormcall
+=Bram Tidewarden
+=Kaya Driftwind
+=Lio Wavecutter
+=Oona Briarheart
+=Fenn Wildhorn
+=Sela Thornweave
+=Hale Barkhide
+=Pip Mossfoot
+=Vesper Shade
+=Silas Gravewhisper
+=Edda Nightwick
+=Corin Bonelantern
+=Seraphine Dawnspear
+=Tavian Goldhelm
+=Iria Sunquill
+=Aldric Brightshield
+=Benedikt Lawbringer
+=Umbra
+=Aurum
+=GODSEED
+=+%d %s
+=%s:%s
+“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”
+5 min
+1 hour
+8 hours
+-%s of the %s
+-“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it 
+-world map: generate %d ms, terrain+water %d ms, sites %d ms, nature %d ms, hud %d ms
+Ichor

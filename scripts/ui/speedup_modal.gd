@@ -3,7 +3,7 @@ class_name SpeedupModal
 
 ## Speed up a timer ("build:<id>", "research", "training"): speed-up items, or finish now with Ichor.
 static func open(parent: Node, target: String, what: String) -> void:
-	var box := UiKit.modal(parent, "Speed up: " + what, 820)
+	var box := UiKit.modal(parent, Lang.f("Speed up: %s", what), 820)
 	var info := UiKit.label(box, "", 28)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var rows := VBoxContainer.new()
@@ -17,7 +17,7 @@ static func open(parent: Node, target: String, what: String) -> void:
 		if left <= 0.0:
 			UiKit.close_modal(box)
 			return
-		info.text = "%s left   ·   you have %d Ichor" % [WorldOverlay._clock(left), Game.ichor]
+		info.text = Lang.f("%s left   ·   you have %d Ichor", [WorldOverlay._clock(left), Game.ichor])
 		for k in Game.SPEEDUPS:
 			var row := HBoxContainer.new()
 			row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -29,7 +29,7 @@ static func open(parent: Node, target: String, what: String) -> void:
 			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			row.add_child(ic)
-			var l := UiKit.label(row, "%s speed-up   x%d" % [Game.SPEEDUP_NAME[k], int(Game.speedups.get(k, 0))], 26)
+			var l := UiKit.label(row, Lang.f("%s speed-up   x%d", [Game.SPEEDUP_NAME[k], int(Game.speedups.get(k, 0))]), 26)
 			l.custom_minimum_size = Vector2(360, 0)
 			var b := UiKit.button(row, "Use", func():
 				SfxBus.play("speedup" if Game.use_speedup(target, k) else "error")
@@ -39,7 +39,7 @@ static func open(parent: Node, target: String, what: String) -> void:
 		frow.alignment = BoxContainer.ALIGNMENT_CENTER
 		rows.add_child(frow)
 		var cost := Game.ichor_cost(target)
-		var fb := UiKit.button(frow, "Finish now: %d Ichor" % cost, func():
+		var fb := UiKit.button(frow, Lang.f("Finish now: %d Ichor", cost), func():
 			var why := Game.finish_with_ichor(target)
 			if why != "":
 				SfxBus.play("error")

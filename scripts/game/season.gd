@@ -89,7 +89,7 @@ static func phase(day: int) -> Dictionary:
 
 ## A phase in words (its numbers come from the constants above).
 static func phase_text(p: Dictionary) -> String:
-	return String(p["text"]).format({"pass_day": OUTER_PASS_DAY, "up": TIDE_LEVEL_UP, "shrine_h": int(SHRINE_RAID_EVERY / 3600.0),
+	return Lang.f(p["text"], {"pass_day": OUTER_PASS_DAY, "up": TIDE_LEVEL_UP, "shrine_h": int(SHRINE_RAID_EVERY / 3600.0),
 			"tide_h": int(TIDE_RAID_EVERY / 3600.0)})
 
 
@@ -98,10 +98,13 @@ static func is_phase(day: int, id: String) -> bool:
 
 
 ## How the Age ended, for you: won, or lost to the rival with the most Dominion.
+const VERDICT := ["", "The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come.",
+		"Second of four. The Godwell went to: %s.", "Third of four. The Godwell went to: %s.",
+		"Last of four. The Godwell went to: %s."]
+
+
 static func verdict(winner: String, rank: int) -> String:
-	return ["", "The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come.",
-			"Second of four. The Godwell went to: %s.", "Third of four. The Godwell went to: %s.",
-			"Last of four. The Godwell went to: %s."][rank].replace("%s", winner)
+	return Lang.f(VERDICT[rank], winner)
 
 
 static func age_for(season: int) -> String:
@@ -114,10 +117,10 @@ static func site_block(kind: String, tier: int, day: int) -> String:
 		"pass":
 			var open_day := OUTER_PASS_DAY if tier == 1 else INNER_DAY
 			if day < open_day:
-				return "This Pass opens on day %d of the Age." % open_day
+				return Lang.f("This Pass opens on day %d of the Age.", open_day)
 		"shrine":
 			if day < INNER_DAY:
-				return "The shrines open on day %d (Shrine Wars)." % INNER_DAY
+				return Lang.f("The shrines open on day %d (Shrine Wars).", INNER_DAY)
 		"gate", "heart":
 			if not is_phase(day, "ascension"):
 				return "Opens in Ascension (days 43-54)."

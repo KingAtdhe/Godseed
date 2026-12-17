@@ -50,7 +50,7 @@ static func text(r: Dictionary) -> String:
 	var d: Dictionary = POOL[r["id"]]
 	if int(r["goal"]) == 1 and d.has("one"):
 		return d["one"]
-	return d["text"] % int(r["goal"])
+	return Lang.f(d["text"], int(r["goal"]))
 
 
 ## What one Rite pays at `stage`: Faith grows with the god, resources with the city.

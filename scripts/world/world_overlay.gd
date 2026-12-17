@@ -40,33 +40,33 @@ func _draw() -> void:
 		var bg := Color(0, 0, 0, 0.55)
 		match kind:
 			"city":
-				text = s["name"]
+				text = Lang.t(s["name"])
 				bg = Color(0.1, 0.25, 0.6, 0.8) if s["team"] == 0 else Color(0.45, 0.08, 0.06, 0.75)
 			"heart":
-				text = "The Heart"
+				text = Lang.t("The Heart")
 				col = Color(1.0, 0.8, 0.4)
 			"gate":
-				text = "Gate"
+				text = Lang.t("Gate")
 				col = Color(1.0, 0.75, 0.45)
 			"ruin":
-				text = "Ruins"
+				text = Lang.t("Ruins")
 				col = Color(0.85, 0.85, 0.8)
 			"pass":
 				if Game.held(s["id"]):
-					text = "%s  (yours)" % s["name"]
+					text = Lang.f("%s  (yours)", s["name"])
 					bg = Color(0.1, 0.25, 0.6, 0.8)
 				else:
-					text = "%s  Guardian Lv %d" % [s["name"], s["level"]]
+					text = Lang.f("%s  Guardian Lv %d", [s["name"], s["level"]])
 					bg = Color(0.08, 0.3, 0.36, 0.8)
 			"shrine":
-				text = "Shrine  (yours)" if Game.held(s["id"]) else "Shrine"
+				text = Lang.t("Shrine  (yours)" if Game.held(s["id"]) else "Shrine")
 				bg = Color(0.1, 0.25, 0.6, 0.8) if Game.held(s["id"]) else Color(0.4, 0.32, 0.08, 0.8)
 			"lair":
 				if st["alive"]:
-					text = "Hollow  Lv %d" % s["level"]
+					text = Lang.f("Hollow  Lv %d", s["level"])
 					bg = Color(0.08, 0.3, 0.36, 0.8)
 				else:
-					text = "Cleared  %s" % _clock(st["respawn"])
+					text = Lang.f("Cleared  %s", _clock(st["respawn"]))
 					col = Color(0.8, 0.8, 0.8)
 			"behemoth":
 				if st["alive"]:
@@ -74,19 +74,19 @@ func _draw() -> void:
 					bg = Color(0.45, 0.1, 0.35, 0.85)
 					col = Color(1.0, 0.85, 1.0)
 				else:
-					text = "Behemoth slain  %s" % _clock(st["respawn"])
+					text = Lang.f("Behemoth slain  %s", _clock(st["respawn"]))
 					col = Color(0.8, 0.8, 0.8)
 			"node":
 				if st["alive"]:
-					text = "%s Lv%d  %d" % [String(s["res"]).capitalize(), s["level"], int(st["amount"])]
+					text = Lang.f("%s Lv%d  %d", [Lang.cap(s["res"]), s["level"], int(st["amount"])])
 					col = Game.RES_COL[s["res"]].lightened(0.35)
 				else:
-					text = "Depleted  %s" % _clock(st["respawn"])
+					text = Lang.f("Depleted  %s", _clock(st["respawn"]))
 					col = Color(0.75, 0.75, 0.75)
 		if kind in Divine.HOLLOW_KINDS and st["alive"] and not Game.held(s["id"]):
 			var m := Game.site_mod(s["id"])
 			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
-				text += "  \u2193 cursed"
+				text += "  \u2193 " + Lang.t("cursed")
 				col = Color(1.0, 0.75, 0.45)
 		_label(p, text, col, bg, int(22 * zoom_k))
 	for id in world.march_views:
@@ -136,7 +136,7 @@ func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
 static func _clock(t: float) -> String:
 	var s := maxi(0, ceili(t))
 	if s >= 86400:
-		return "%dd %02dh" % [s / 86400, (s % 86400) / 3600]
+		return Lang.f("%dd %02dh", [s / 86400, (s % 86400) / 3600])
 	if s >= 3600:
-		return "%dh %02dm" % [s / 3600, (s % 3600) / 60]
+		return Lang.f("%dh %02dm", [s / 3600, (s % 3600) / 60])
 	return "%d:%02d" % [s / 60, s % 60]

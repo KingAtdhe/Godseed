@@ -201,7 +201,7 @@ func _card(parent: Control, dm: String) -> Button:
 	var pitch := UiKit.label(v, Tutorial.PITCH[dm], 21, Color(0.82, 0.8, 0.75))
 	pitch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var q := UiKit.label(v, "“%s”" % Tutorial.VOICE[dm], 21, Color(1.0, 0.85, 0.55))
+	var q := UiKit.label(v, Lang.f("“%s”", Tutorial.VOICE[dm]), 21, Color(1.0, 0.85, 0.55))
 	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for l in [name_l, god_l, pitch, q]:
@@ -219,7 +219,7 @@ func _select(dm: String, speak: bool) -> void:
 		(_cards[k].get_node("Frame") as Panel).add_theme_stylebox_override("panel",
 				UiSkin.panel("panel_grand" if k == dm else "panel", 10.0, true))
 	_plant.disabled = false
-	_plant.text = "Plant the %s seed" % UnitDefs.DOMAINS[dm]["name"]
+	_plant.text = Lang.f("Plant the %s seed", UnitDefs.DOMAINS[dm]["name"])
 	if speak:
 		SfxBus.voice("god_" + dm)
 	SfxBus.play("click")

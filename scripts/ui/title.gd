@@ -102,15 +102,15 @@ func _notification(what: int) -> void:
 
 
 func _continue() -> void:
-	_go(func(): return Game.load_game(), "Waking your realm…")
+	_go(func(): return Game.load_game(), Lang.t("Waking your realm…"))
 
 
 func _ask_new() -> void:
 	if not Game.has_save():
-		_go(func(): Game.new_game(); return true, "Planting the Godseed…", INTRO)
+		_go(func(): Game.new_game(); return true, Lang.t("Planting the Godseed…"), INTRO)
 		return
 	var box := UiKit.modal(self, "Start a new realm?", 900)
-	var t := UiKit.label(box, "Your current realm (%s) will be lost." % Game.save_summary(), 28)
+	var t := UiKit.label(box, Lang.f("Your current realm (%s) will be lost.", Game.save_summary()), 28)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -118,7 +118,7 @@ func _ask_new() -> void:
 	box.add_child(row)
 	UiKit.button(row, "New realm", func():
 		UiKit.close_modal(box)
-		_go(func(): Game.new_game(); return true, "Planting the Godseed…", INTRO), 300, 76)
+		_go(func(): Game.new_game(); return true, Lang.t("Planting the Godseed…"), INTRO), 300, 76)
 	UiKit.button(row, "Keep mine", func(): UiKit.close_modal(box), 300, 76)
 
 

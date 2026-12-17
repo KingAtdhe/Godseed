@@ -131,7 +131,7 @@ static func duration_secs(id: String) -> float:
 
 static func aspect(domain: String, stage: int, pick: int) -> Dictionary:
 	var a: Dictionary = ASPECTS[domain][stage][pick].duplicate()
-	a["text"] = _fill(a["text"], a["amt"], 1.0).replace("{mins}", _n(WORLDSMITH_MINS * DURATION_SCALE))
+	a["text"] = _fill(Lang.t(a["text"]), a["amt"], 1.0).replace("{mins}", _n(WORLDSMITH_MINS * DURATION_SCALE))
 	return a
 
 
@@ -150,14 +150,14 @@ static var _amt := {}
 ## What a power does, in words, at an effect scale `k` (Game.pw: 1.0 at rank 1, 1.4 at rank 5).
 static func power_text(id: String, k: float = 1.0) -> String:
 	var p: Dictionary = POWERS[id]
-	return _fill(p["text"], p["amt"], k).replace("{area}", _n(float(p.get("area", 0)))).replace("{mins}",
+	return _fill(Lang.t(p["text"]), p["amt"], k).replace("{area}", Lang.num(_n(float(p.get("area", 0))))).replace("{mins}",
 			_n(float(p["mins"]) * DURATION_SCALE)).replace("{window}", _n(GRAVE_MINS * DURATION_SCALE))
 
 
 static func _fill(t: String, amt: Array, k: float) -> String:
 	for i in amt.size():
 		var v: float = float(amt[i]) * k
-		t = t.replace("{%d%%}" % i, _n(v * 100.0)).replace("{%dx}" % i, _n(1.0 + v)).replace("{%d}" % i, _n(v))
+		t = t.replace("{%d%%}" % i, Lang.num(_n(v * 100.0))).replace("{%dx}" % i, Lang.num(_n(1.0 + v))).replace("{%d}" % i, Lang.num(_n(v)))
 	return t
 
 
