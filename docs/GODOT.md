@@ -380,7 +380,7 @@ Found by reading the GDD's Design tab against the code; one-player rules that we
 - **Settings**: subtitles (every voiced god line, on by default, `Sfx._subtitle`), vibration, larger text (interface x1.15), less motion (no button springs, birds or weather).
 - **Panels scroll** when taller than the screen (`UiKit.scroll_into`): with many troop types the top used to be cut off.
 - Screenshots: `tests/probes/access_shots.gd`. Vibration was not felt on a phone.
-- Still open from the GDD for one player: the interface in other languages, the first download under 150 MB (the APK is 530 MB), long-press for details.
+- Still open from the GDD for one player: the interface in other languages, the first download under 150 MB (about 176 MB, see "Download size"), long-press for details.
 
 ## App icon (16 Dec 2026)
 
@@ -619,6 +619,23 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
 - **Battle air**: each biome has its own fog colour at 0.0028 (a grey 0.006 washed every field out).
 - **Effects**: a god's circle on the map is painted, not added (added light vanished on sunlit grass), opens fast, stands, then fades, and is just wider than a lair; Umbra has her own (`circle_umbra.png`, `cut_ui.py umbra`). Fire Burst starts on a ring, not as one yellow ball. Banners carry a lozenge (the bar read as "no entry").
 - **Measured**: `perf_probe.gd` with the HUD, before -> after: world whole 763 -> 787 draws, home 1,444 -> 1,387, Godwell 1,188 -> 1,208, battle 657 -> 615, city 587 -> 574; triangles whole 0.76 -> 0.72M, home 0.31 -> 0.30M, Godwell 0.74 -> 0.73M, battle 0.41 -> 0.46M. Without the HUD (`art_audit`), whole 268 -> 188 draws, far views 10-15% fewer, middle views level. The "Phone performance" figures (465 / 677 / 491 / 460) are from before the painted skin: the world map was already well over them at the start of this pass.
+
+## Download size (17 Dec 2026)
+APK 546 MB -> about 176 MB (worked out from a full `--export-pack` plus the engine library; the GitHub build gives the real number). The GDD's 150 is not reached.
+
+| Download, MB | Before | After | How |
+|---|---|---|---|
+| Textures | 353 | 79 | size by use, ASTC 8x8 for the phone, unused files out, UI as WebP 0.9 |
+| Models and animations | 90 | 50 | animation keys thinned, numbers rounded, clips nothing plays removed |
+| Sound | 21.5 | 18.6 | 5 domain themes and 17 effects were stored at 192 kHz, now 44.1 kHz |
+| Engine library | 72 | 22 | packed in the APK (`compress_native_libraries`) |
+
+- **`tools/slim_import.gd`** (run by `SLIM=1 tools/import.sh`, which the workflow does; not needed on a computer). It rewrites Godot's import output in `.godot/imported`, never the art, and fixes the `.md5` files so Godot keeps the result. Why not import settings: the settings of GLB textures cannot be committed (see `tools/import.sh`), and the importer has no ASTC 8x8. `SIZES` is the table to change: path, colour, normal, ORM and glow size. A new model kind falls under the last line (512 px). `-- check` lists what is not slimmed.
+- **Textures**: only the phone's file (etc2) changes; the editor and the probes keep the PC one. City buildings, world sites, gods, horses, siege engines and bosses keep 1024 px colour maps; foot troops and champions get 512 (a unit is about 190 pixels per metre at the closest battle zoom). ASTC 8x8 also halves the phone's texture memory against ETC2. `SLIM_FORMAT=etc2` goes back to ETC2 at the same sizes (roughly 65 MB more).
+- **Animations**: 74 rigs compared with the originals: at most 0.5 degrees off (fingers 1.5). `slash` and `shoot` keep keys only around the window `RiggedUnit` cuts out; if those windows move, change `WINDOWS`. `run` is dropped (nothing plays it).
+- **Measuring**: `tools/apk_report.py <apk or exported .zip> [--top 30]`; the workflow prints it and warns above 150 MB. `tests/probes/size_shots.gd` shoots units, city and world at the closest zooms (sheet `docs/godot_shots/apk_size_sheet.jpg`, before left, after right).
+- **Not checked**: a phone. The software renderer here has no ASTC and unpacks it, so the pictures are right but the phone's own ASTC path was only read in Godot's source.
+- **To get under 150** (not built): keep engine, UI, map, city buildings, Militia to T2, Hollow and the player's first god in the app (about 110 MB) and fetch the rest (Grand buildings, champions, the other domains' gods, voices and themes, T3 to T5, Behemoths: about 65 MB) as one or two `.pck` files after the first start, with `ProjectSettings.load_resource_pack`, or as Play Asset Delivery packs. Needs a host, a progress bar, stand-ins until it lands, and `ResourceLoader.exists` guards.
 
 ## Using a unit
 ```gdscript
