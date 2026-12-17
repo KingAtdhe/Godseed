@@ -119,6 +119,7 @@ func _fill(only: String) -> void:
 		var t3 := {"Shieldwardens": 80, "Longbows": 60, "Knights": 50, "Trebuchet": 10}
 		for k in [["Gate", 14, "gate"], ["Heart", 18, "heart"], ["Pass 10", 10, "pass"], ["Behemoth", 12, "behemoth"], ["lair 12", 12, "lair"]]:
 			for a in [["T3", t3, 2], ["T4", t4, 3], ["T5", full, 4]]:
+				BEH = game.BEHEMOTH_HOST[a[2]]
 				_row("%s v %s march of %d with god and champion" % [k[0], a[0], a[1].values().reduce(func(x, y): return x + y, 0)],
 						{"p": a[1], "e": _garrison(k[1], k[2]), "level": float(k[1]), "kind": k[2], "stage": a[2], "body": "Flameborn",
 						"champ": "Kael", "lv": 10 + 15 * (a[2] - 1), "stars": 3})
@@ -150,9 +151,10 @@ func _fill(only: String) -> void:
 
 
 func _garrison(lv: int, kind: String) -> Dictionary:
-	return game.garrison(lv, kind)
+	return game.garrison(lv, kind, BEH)
 
 
+var BEH := 1.0
 const BENCH3 := 14.0
 const BENCH5 := 48.0
 const BENCH5X := 60.0

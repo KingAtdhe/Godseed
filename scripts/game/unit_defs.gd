@@ -22,14 +22,16 @@ const TIER_STAT := [1.0, 1.6, 2.6, 4.2, 6.5]
 ## Defence grows slower than health and attack, or high-tier infantry would shrug off the archers meant to beat it.
 const TIER_DEF := [1.0, 1.5, 2.2, 3.1, 4.2]
 ## What a troop counts for next to infantry of its tier when armies are weighed (measured: truth_probe.gd).
-const CLASS_WORTH := {"infantry": 1.0, "cavalry": 1.0, "archers": 1.0, "siege": 0.6}
+const CLASS_WORTH := {"infantry": 0.95, "cavalry": 1.0, "archers": 1.1, "siege": 0.6}
 const TIER_COST := [1.0, 1.8, 3.2, 5.5, 9.0]
 const TIER_TIME := [1.0, 1.5, 2.2, 3.3, 5.0]
 const STAGES := ["Seed", "Sapling", "Awakened", "Exalted", "Ascendant"]
 ## Faith earned (lifetime) to reach each stage: the GDD's (real time since 15 Dec 2026).
 const STAGE_FAITH := [0, 2000, 20000, 120000, 450000]
 ## A god grows with its stage: health and damage x this (Seed .. Ascendant).
-const GOD_GROWTH := [1.0, 1.0, 1.25, 2.0, 3.2]
+const GOD_GROWTH := [1.0, 1.0, 1.25, 2.2, 3.7]
+## Every god body is x this: since the motion pass a blow finds its target more often (17 Dec 2026).
+const GOD_BASE := 0.87
 ## A rarer champion costs more Sigils and is stronger: health, damage and skill x this.
 const RARITY := {"Rare": 1.0, "Epic": 1.2, "Legendary": 1.4}
 ## Two armies share a field of at most 2 x LINE troops (and their leaders). Each one shown carries the others of its
@@ -243,31 +245,31 @@ const SAPLINGS := {
 ## their Tripo clips; the others float or fly with procedural animation. Stats are battle numbers.
 const H := "res://art/hollow/"
 const HOLLOW := {
-	"Husk": {"name": "Husks", "weight": 0.65, "cls": "infantry", "sk": H + "hollow_husk/SK_HollowHusk.glb",
+	"Husk": {"name": "Husks", "weight": 0.7, "cls": "infantry", "sk": H + "hollow_husk/SK_HollowHusk.glb",
 			"hp": 110.0, "dmg": 13.0, "def": 8.0, "speed": 1.1},
-	"Stonegrub": {"name": "Stonegrubs", "weight": 1.4, "cls": "infantry", "sk": H + "hollow_stonegrub/SK_HollowStonegrub.glb",
+	"Stonegrub": {"name": "Stonegrubs", "weight": 1.5, "cls": "infantry", "sk": H + "hollow_stonegrub/SK_HollowStonegrub.glb",
 			"beast": true, "scale": 0.8, "hp": 330.0, "dmg": 18.0, "def": 32.0, "speed": 0.55, "radius": 0.9},
-	"Rotwing": {"bar": 3.7, "name": "Rotwings", "weight": 1.1, "cls": "cavalry", "sm": H + "hollow_rotwing/SM_HollowRotwing.glb", "float": "wing",
+	"Rotwing": {"bar": 3.7, "name": "Rotwings", "weight": 1.25, "cls": "cavalry", "sm": H + "hollow_rotwing/SM_HollowRotwing.glb", "float": "wing",
 			"scale": 0.75, "hp": 160.0, "dmg": 28.0, "def": 10.0, "speed": 2.2, "radius": 0.9},
-	"HollowKnight": {"name": "Hollow Knights", "weight": 2.8, "cls": "infantry", "sk": H + "hollow_knight/SK_HollowKnight.glb",
+	"HollowKnight": {"name": "Hollow Knights", "weight": 3.6, "cls": "infantry", "sk": H + "hollow_knight/SK_HollowKnight.glb",
 			"weapons": [[H + "hollow_knight_greatsword/SM_HollowKnightGreatsword.glb", "blade"]],
 			"hp": 480.0, "dmg": 40.0, "def": 70.0, "speed": 0.9, "radius": 0.6},
-	"Dreamweaver": {"bar": 3.0, "name": "Dreamweavers", "weight": 1.55, "cls": "archers", "sm": H + "hollow_dreamweaver/SM_HollowDreamweaver.glb",
+	"Dreamweaver": {"bar": 3.0, "name": "Dreamweavers", "weight": 2.3, "cls": "archers", "sm": H + "hollow_dreamweaver/SM_HollowDreamweaver.glb",
 			"float": "ghost", "cast": true, "aura": true, "hp": 260.0, "dmg": 30.0, "def": 25.0, "speed": 0.9},
-	"PassGuardian": {"bar": 4.2, "name": "Pass Guardian", "weight": 8.0, "cls": "hero", "sk": H + "hollow_passguardian/SK_HollowPassGuardian.glb",
+	"PassGuardian": {"bar": 4.2, "name": "Pass Guardian", "weight": 11.0, "cls": "hero", "sk": H + "hollow_passguardian/SK_HollowPassGuardian.glb",
 			"boss": true, "scale": 0.55, "hp": 1400.0, "dmg": 70.0, "def": 60.0, "speed": 0.6, "radius": 1.8},
-	"Tidelord": {"bar": 4.3, "name": "Tidelord", "weight": 8.0, "cls": "hero", "sm": H + "hollow_tidelord/SM_HollowTidelord.glb", "float": "ghost",
+	"Tidelord": {"bar": 4.3, "name": "Tidelord", "weight": 11.0, "cls": "hero", "sm": H + "hollow_tidelord/SM_HollowTidelord.glb", "float": "ghost",
 			"boss": true, "scale": 0.55, "hp": 1300.0, "dmg": 60.0, "def": 50.0, "speed": 0.7, "radius": 1.6},
-	"Ashmaw": {"bar": 3.5, "name": "Ashmaw", "weight": 30.0, "cls": "hero", "sk": H + "behemoth_ashmaw/SK_BehemothAshmaw.glb", "beast": true,
-			"boss": true, "scale": 0.45, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
-	"DrownedChoir": {"bar": 3.9, "name": "the Drowned Choir", "weight": 30.0, "cls": "hero", "sk": H + "behemoth_drownedchoir/SK_BehemothDrownedChoir.glb",
-			"beast": true, "boss": true, "scale": 0.4, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
-	"Rotroot": {"bar": 4.8, "name": "Rotroot", "weight": 30.0, "cls": "hero", "sm": H + "behemoth_rotroot/SM_BehemothRotroot.glb", "float": "sway",
-			"boss": true, "scale": 0.5, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.6, "radius": 2.6},
-	"BoneBell": {"bar": 4.1, "name": "the Bone Bell", "weight": 30.0, "cls": "hero", "sk": H + "behemoth_bonebell/SK_BehemothBoneBell.glb", "beast": true,
-			"boss": true, "scale": 0.45, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
-	"GildedTyrant": {"bar": 5.4, "name": "the Gilded Tyrant", "weight": 30.0, "cls": "hero", "sk": H + "behemoth_gildedtyrant/SK_BehemothGildedTyrant.glb",
-			"boss": true, "scale": 0.5, "hp": 6000.0, "dmg": 120.0, "def": 90.0, "speed": 0.7, "radius": 2.2},
+	"Ashmaw": {"bar": 3.5, "name": "Ashmaw", "weight": 62.0, "cls": "hero", "sk": H + "behemoth_ashmaw/SK_BehemothAshmaw.glb", "beast": true,
+			"boss": true, "scale": 0.45, "hp": 13000.0, "dmg": 160.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"DrownedChoir": {"bar": 3.9, "name": "the Drowned Choir", "weight": 62.0, "cls": "hero", "sk": H + "behemoth_drownedchoir/SK_BehemothDrownedChoir.glb",
+			"beast": true, "boss": true, "scale": 0.4, "hp": 13000.0, "dmg": 160.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"Rotroot": {"bar": 4.8, "name": "Rotroot", "weight": 62.0, "cls": "hero", "sm": H + "behemoth_rotroot/SM_BehemothRotroot.glb", "float": "sway",
+			"boss": true, "scale": 0.5, "hp": 13000.0, "dmg": 160.0, "def": 90.0, "speed": 0.6, "radius": 2.6},
+	"BoneBell": {"bar": 4.1, "name": "the Bone Bell", "weight": 62.0, "cls": "hero", "sk": H + "behemoth_bonebell/SK_BehemothBoneBell.glb", "beast": true,
+			"boss": true, "scale": 0.45, "hp": 13000.0, "dmg": 160.0, "def": 90.0, "speed": 0.8, "radius": 2.6},
+	"GildedTyrant": {"bar": 5.4, "name": "the Gilded Tyrant", "weight": 62.0, "cls": "hero", "sk": H + "behemoth_gildedtyrant/SK_BehemothGildedTyrant.glb",
+			"boss": true, "scale": 0.5, "hp": 13000.0, "dmg": 160.0, "def": 90.0, "speed": 0.7, "radius": 2.2},
 }
 const BEHEMOTHS := ["Ashmaw", "DrownedChoir", "Rotroot", "BoneBell", "GildedTyrant"]
 
@@ -535,9 +537,9 @@ static func _make_champion(id: String) -> Unit:
 	u.display_name = d["name"]
 	u.unit_class = "hero"
 	var rare: float = RARITY[d["rarity"]]
-	u.max_hp = 520.0 * rare
+	u.max_hp = 450.0 * rare
 	u.defence = 40.0
-	u.damage = (30.0 if not u.ranged else 22.0) * rare
+	u.damage = (26.0 if not u.ranged else 19.0) * rare
 	u.skill_power = rare
 	u.aggro_range = 9.0
 	u.radius = 0.5
@@ -577,21 +579,21 @@ static func _make_god(id: String) -> Unit:
 	var d: Dictionary = GODS[id]
 	if d.has("scene"):
 		var s := _scene(d["scene"])
-		s.max_hp *= float(d.get("hp", 1.0))
-		s.damage *= float(d.get("dmg", 1.0))
+		s.max_hp *= GOD_BASE * float(d.get("hp", 1.0))
+		s.damage *= GOD_BASE * float(d.get("dmg", 1.0))
 		if s.get("cast_damage") != null:   # the Fire Burst too
-			s.set("cast_damage", float(s.get("cast_damage")) * float(d.get("dmg", 1.0)))
+			s.set("cast_damage", float(s.get("cast_damage")) * GOD_BASE * float(d.get("dmg", 1.0)))
 		return s
 	var spec := d.duplicate()
 	spec["scale"] = d.get("scale", 0.55)
 	var u := _build(spec)
 	u.display_name = d["name"]
 	u.unit_class = "hero"
-	u.max_hp = 650.0 * float(d.get("hp", 1.0))
+	u.max_hp = 650.0 * GOD_BASE * float(d.get("hp", 1.0))
 	if d.has("bar"):
 		u.bar_height = d["bar"]
 	u.defence = 50.0
-	u.damage = 48.0 * float(d.get("dmg", 1.0))
+	u.damage = 48.0 * GOD_BASE * float(d.get("dmg", 1.0))
 	u.radius = 0.9
 	u.aggro_range = 9.0
 	u.skill = "strike"

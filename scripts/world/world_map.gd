@@ -1404,7 +1404,7 @@ func _open_site(s: Dictionary) -> void:
 				_text(Lang.t("The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.") +
 						(" " + Lang.t("The weekend's Behemoth Raid: half as much loot again.") if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
-				_text(Lang.f("Hollow: %s", _units_text(Game.garrison(s["level"], "behemoth"))) + "\n" +
+				_text(Lang.f("Hollow: %s", _units_text(Game.guards(s["level"], "behemoth"))) + "\n" +
 						Lang.f("Loot: %s", _loot_text(Game.loot(s["level"], "behemoth"))))
 				_send_rows("attack", s)
 		"node":

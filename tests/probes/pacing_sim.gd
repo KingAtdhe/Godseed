@@ -23,7 +23,6 @@ var idle_s := 0.0          # seconds today with no build running
 var picks := "0000"
 var domains: Array = []
 var quiet := false
-var defs: Dictionary = (load("res://scripts/game/unit_defs.gd") as Script).get_script_constant_map()   # runs on older rules too
 
 
 ## Resources in and out by source since the start, in thousands.
@@ -37,46 +36,8 @@ func _ledger(day: int) -> void:
 				row.get("stone", 0) / 1000.0, row.get("ore", 0) / 1000.0, row.get("faith", 0) / 1000.0])
 
 
-func _troop_power(t: String) -> Vector2:  # (hp, dps) of one troop
-	var d: Dictionary = UnitDefs.TROOPS[t]
-	var b: Dictionary = UnitDefs.BASE[d["cls"]]
-	var m: float = UnitDefs.TIER_STAT[int(d["tier"]) - 1]
-	return Vector2(b["hp"] * UnitDefs.HP_SCALE * m, b["atk"] * UnitDefs.DPS_SCALE * m)
-
-
-func _hollow_power(t: String, lv: int) -> Vector2:
-	if UnitDefs.TROOPS.has(t):
-		return _troop_power(t)
-	var d: Dictionary = UnitDefs.HOLLOW[t]
-	var k := 0.55 + 0.05 * lv
-	return Vector2(float(d["hp"]) * k, float(d["dmg"]) * k / 2.0)
-
-
-func _strength(units: Dictionary, lv: int, hollow: bool, hero: bool, champ: String) -> float:
-	var hp := 0.0
-	var dps := 0.0
-	for t in units:
-		if int(units[t]) <= 0:
-			continue
-		var p := _hollow_power(t, lv) if hollow else _troop_power(t)
-		# the battlefield shows at most 10 of a type; from 17 Dec 2026 each shown one carries the rest (square root)
-		var n := float(units[t])
-		var shown := minf(n, 10.0)
-		if defs.has("CROWD"):
-			n = shown * pow(n / shown, defs["CROWD"])
-		hp += p.x * n
-		dps += p.y * n
-	if hero:
-		var k := 1.0
-		if defs.has("GOD_GROWTH"):
-			k = defs["GOD_GROWTH"][g.stage()]
-		hp += 1500.0 * k
-		dps += 40.0 * k
-	if champ != "":
-		var pw: Dictionary = g.champ_power(champ)
-		hp += 520.0 * float(pw["hp"])
-		dps += 15.0 * float(pw["dmg"])
-	return sqrt(hp * dps)
+func _strength(units: Dictionary, lv: int, _hollow: bool, hero: bool, champ: String) -> float:
+	return g.strength(units, lv) * (1.0 + (g.GOD_WORTH[g.stage()] if hero else 0.0) + (g.CHAMPION_WORTH if champ != "" else 0.0))
 
 
 ## Walls the march's siege did not break make the defenders this much stronger.
@@ -301,9 +262,9 @@ func _send_marches() -> void:
 				if kind == "ruin" and not g.champion_home:
 					continue
 				var lv: int = g.lord_level(WorldGen.ring_of(s["pos"])) if kind == "city" else int(s.get("level", 1))
-				var foe: Dictionary = g.lord_army(lv) if kind == "city" else g.garrison(lv, kind)
+				var foe: Dictionary = g.lord_army(lv) if kind == "city" else g.guards(lv, kind)
 				var their := _strength(foe, lv, kind != "city", false, "")
-				if defs.has("CROWD"):
+				if true:
 					their *= _walls(kind, lv, UnitDefs.breach(units))
 				if my < their * 1.25:
 					if OS.get_environment("DEBUG") != "" and kind == "lair" and lv <= 2:

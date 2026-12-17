@@ -26,14 +26,21 @@ const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: s
 const FAITH_TICK := 3600.0
 
 
-const GATE_HOST := 10           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 15
+const GATE_HOST := 22           # a Gate's and the Heart's guards: a Pass's, times this
+const HEART_HOST := 25
+## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
+const BEHEMOTH_HOST := [1.0, 1.0, 4.5, 11.0, 15.0]
+
+
+## What guards a place of the map now.
+func guards(level: int, kind: String) -> Dictionary:
+	return garrison(level, kind, BEHEMOTH_HOST[stage()] if kind == "behemoth" else 1.0)
 
 
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
 ## join at 3, Hollow Knights and Rotwings from 5, Dreamweavers from 9. Passes and Gates add a Pass Guardian, shrines a
 ## Tidelord, the Behemoth lair is today's Behemoth with its Husk swarm. At most 10 of a kind appear.
-static func garrison(level: int, kind: String = "lair") -> Dictionary:
+static func garrison(level: int, kind: String = "lair", host: float = 1.0) -> Dictionary:
 	var g := {"Husk": mini(10, 2 + level)}
 	if level >= 3:
 		g["Stonegrub"] = mini(6, (level - 1) / 2)
@@ -55,7 +62,7 @@ static func garrison(level: int, kind: String = "lair") -> Dictionary:
 		"shrine":
 			g["Tidelord"] = 1
 		"behemoth":
-			g = {UnitDefs.behemoth_today(): 1, "Husk": 10, "Rotwing": 4, "HollowKnight": 3}
+			g = {UnitDefs.behemoth_today(): 1, "Husk": int(10 * host), "Rotwing": int(4 * host), "HollowKnight": int(3 * host)}
 	return g
 
 
@@ -753,8 +760,8 @@ func defence_strength(units: Dictionary = army) -> float:
 
 
 ## What your god (by stage) and your champion add to the army they fight with, as a share of it (truth_probe.gd).
-const GOD_WORTH := [0.2, 0.2, 0.2, 0.2, 0.2]
-const CHAMPION_WORTH := 0.2
+const GOD_WORTH := [0.15, 0.15, 0.15, 0.15, 0.15]
+const CHAMPION_WORTH := 0.15
 
 
 ## A rival's attack: lord_army(level), grown to `share` of your whole army (at home and marching) when that is more.
@@ -1612,7 +1619,7 @@ func start_battle(m: Dictionary) -> void:
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
 		"tier": m["info"].get("tier", 1),
 		"player": m["units"].duplicate(), "hero": m["hero"],
-		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else garrison(level, m["info"].get("site_kind", "lair")),
+		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else guards(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""), "second": m.get("second", ""),
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 		"left": _left_of(m.get("fought", {}), m["units"]),
