@@ -67,7 +67,7 @@ folder. The textures are embedded in the GLBs. Blender and FBX import are off in
 - **Checked** (`tests/probes/hollow_shots.gd`, `world_probe.gd`): the world probe still takes Lv 2 lair, Outer Pass Lv 6, Inner Pass Lv 10 and a shrine; a T3 army beats a Lv 10 lair with 24 of 26 left; a T4 army of 34 beats the Behemoth Ashmaw with 7 left after 151 s.
 
 ## Game shell (13 Dec 2026)
-- **Title screen** (main scene `scenes/ui/Title.tscn`, `scripts/ui/title.gd`): the Godwell (an in-game render, `art/ui/title_bg.jpg`, rendered by `tests/probes/title_bg_shots.gd`) behind the GODSEED logo in Cinzel (SIL Open Font License, `art/ui/fonts`). Continue (with the save's day, stage and troops), New realm (asks before replacing a save), Settings, Quit. Android back quits here.
+- **Title screen** (main scene `scenes/ui/Title.tscn`, `scripts/ui/title.gd`): a painting of the Godseed on its altar behind the painted GODSEED logo (see "Painted skin"). Continue (with the save's day, stage and troops), New realm (asks before replacing a save), Settings, Quit. Android back quits here.
 - **Saving** (`Game.save_game` / `load_game`, `user://save.dat`, binary `var_to_bytes`, written through a .tmp file): resources, army, Faith, god and champion, training, marches, sites, day. Saved every 20 s while playing, when the app goes to the background or closes, and from the menu. A battle left half-way is fought again on Continue (its march waits at the camp).
 - **Time away** (up to 3 days since 16 Dec 2026, see "Saving and time away, repaired") is played on load: training finishes, marches walk, gather and come home, lairs and fields come back, shrines pay Faith; a march that reaches a camp waits there and its battle opens on the map. The map then shows "Welcome back" with what came in. One season day = one real day (HUD "Day N").
 - **New realm**: fresh start plus a welcome card with four tips.
@@ -331,6 +331,22 @@ GDD "Seasons and endgame", for one player (`scripts/game/season.gd`, `Season`; `
 - **At most 3 a day, over all visits**: the limit used to count per visit. `Notify.deliver` keeps the planned times in `user://notify.cfg` and only fills what is left of the last 24 h; attack alerts do not count (`rites_probe`, with a stand-in for the plugin). Store unix times in a ConfigFile as int: it rounds big floats like `var_to_str`.
 - **Tests**: `.github/workflows/notification-plugin.yml` runs the scheduler on an Android 14 emulator (see the workflow run for its result). Not tested on a real phone, and the game itself was not started on Android here.
 - **The offer** (GDD: ask after the first long build finishes): when a build of 15 minutes or more (`Notify.LONG_BUILD`) has finished, the city shows one card, "Shall we call you?" (`Notify.should_offer` / `offer`). The phone's own permission question comes only after "Yes, tell me". Asked once, never during the tutorial or in builds without the plugin; the switch in Settings stays. Checked in `rites_probe` and by screenshot with a stand-in for the plugin.
+
+## Painted skin (17 Dec 2026)
+
+Everything code draws now has a painted texture, made on ElevenLabs (16 sheets, 1,339 credits; `tools/textures/source/ui/*.webp`, generation ids in `source/elevenlabs.json`). `tools/textures/cut_ui.py [skin|icons|scenes|fx|mats]` cuts them into the game's files.
+
+- **`UiSkin`** (`scripts/ui/ui_skin.gd`; not `Skin`, Godot has a class of that name) hands them out: `tex` (art/ui/skin), `scene` (art/ui/scenes), `fx` (art/fx/sprites), plus builders: `panel`, `topbar`, `plate`, `bar`, `parchment`, `header`, `plaque`, `backed`, `gild`, `decal`. A missing picture falls back to the old plain drawing for most UI parts.
+- **`PlateBox`** (`plate_box.gd`) is a StyleBox whose end ornaments keep their shape at any button size; tall, square and portrait buttons use a nine-patch tile.
+- **Every button** gets its plate from the theme, and `UiKit._dress` adds an icon from the start of its text (`BUTTON_ICONS`) and the padding that clears the ornaments. `set_meta("bare", true)` opts out.
+- **Gold-leaf lettering**: `shaders/gilded.gdshader` changes only gold-coloured text, so one material works on whole buttons and labels.
+- **Panels** carry a painted strip with their title (`_title(text, head)`, `UiSkin.header`, `UiKit.modal(..., head)`); letters and Codex pages are ink on parchment. City building names are plaques drawn by `CityOverlay`, like the world map's.
+- **Title, opening and god cards**: a title painting and logo, one painting per line of the opening, a hall behind each god. Victory and defeat have a painted band.
+- **Effects**: flames, smoke, dust, sparks, snow, mist and sparkles are painted sprites; selection, move, target and shockwave rings are ground decals; Fire Burst aims with the Ember circle and a cast power turns the domain's circle on the map (Umbra has no circle of its own and uses the shockwave ring).
+- **Surfaces**: sea, marsh and lava shaders mix in painted tiles; banners are woven cloth, the Sanctum plaza is mosaic on paving, the Godwell spires are obsidian, empty plots are soil, crates are timber, arrows and boulders are textured. Tiles in art/textures: T_Gold, T_BasaltSlab, T_Parchment, T_Cloth, T_Paving, T_Obsidian, T_Water, T_Lava, T_MarshWater, T_Bark, T_Timber, T_Soil, T_Mosaic.
+- **Bug found on the way**: glowing `MapProps.tmat` materials added their tint to the texture, so Hollow crystals were flat cyan and spires flat grey; they now multiply.
+- Import settings matter: the project default compresses textures in blocks, which spoils UI art, so `art/ui/skin` and `art/ui/icons` are committed as lossless and `art/ui/scenes` as WebP.
+- Pictures of every screen: `tests/probes/skin_shots.gd` (`ONLY=title|world|city|guide|fight|battle`, `BIG=1`, `LOW=1`).
 
 ## Play-test round (16 Dec 2026)
 

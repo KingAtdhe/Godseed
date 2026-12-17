@@ -46,8 +46,8 @@ func _ready() -> void:
 	pm.gravity = Vector3(0, 0.8, 0)  # hot air rises
 	pm.damping_min = 0.4
 	pm.damping_max = 0.8
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
+	pm.angle_min = -20.0   # painted tongues of flame: they stand up
+	pm.angle_max = 20.0
 	pm.scale_min = 0.6
 	pm.scale_max = 1.0
 
@@ -77,10 +77,10 @@ func _ready() -> void:
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true  # ramp colours are authored in sRGB; without this they render washed out
-	mat.albedo_texture = _soft_dot()
+	mat.albedo_texture = UiSkin.fx("flame")
 	mat.no_depth_test = false
 	var quad := QuadMesh.new()
-	quad.size = Vector2(flame_size, flame_size * 1.3)
+	quad.size = Vector2(flame_size, flame_size) * 2.0   # the flame fills about half its picture
 	quad.material = mat
 	draw_pass_1 = quad
 

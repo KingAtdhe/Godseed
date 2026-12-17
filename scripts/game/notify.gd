@@ -60,7 +60,7 @@ static func should_offer(g: Object) -> bool:
 static func offer(parent: Node) -> Control:
 	GameSettings.notify_asked = true
 	GameSettings.save()
-	var box := UiKit.modal(parent, "Shall we call you?", 900)
+	var box := UiKit.modal(parent, "Shall we call you?", 900, "mail")
 	var t := UiKit.label(box, "Your builders work on while you are away. GODSEED can tell you when a long build, " +
 			"research or training is done, and when an attack is coming. At most 3 messages a day besides attacks. " +
 			"You can change this in Settings.", 27)

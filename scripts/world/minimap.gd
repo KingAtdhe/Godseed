@@ -58,7 +58,6 @@ func _process(_d: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-4, -4), Vector2(SIZE + 8, SIZE + 8)), Color(0.08, 0.07, 0.07, 0.85))
 	draw_texture_rect(_tex, Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)), false)
 	for s in world.gen.sites:
 		var m := _to_map(s["pos"])
@@ -82,7 +81,15 @@ func _draw() -> void:
 	var cam: RTSCamera = world.cam
 	var f := _to_map(Vector2(cam.focus.x, cam.focus.z))
 	var r := cam.distance * 0.75 / (HALF * 2.0) * SIZE
-	draw_rect(Rect2(f - Vector2(r * 1.6, r), Vector2(r * 3.2, r * 2.0)), Color(1, 1, 1, 0.9), false, 2.0)
+	var view := Rect2(f - Vector2(r * 1.6, r), Vector2(r * 3.2, r * 2.0)).intersection(Rect2(0, 0, SIZE, SIZE))
+	if view.has_area():
+		draw_rect(view, Color(1, 1, 1, 0.9), false, 2.0)
+	# the gilt frame: its moulding runs 12..35 px in from the edges of the 300 px picture
+	var fr := UiSkin.tex("map_frame")
+	if fr:
+		draw_texture_rect(fr, Rect2(-28, -28, SIZE + 56, SIZE + 56), false)
+	else:
+		draw_rect(Rect2(-4, -4, SIZE + 8, SIZE + 8), Color(0.08, 0.07, 0.07), false, 4.0)
 
 
 func _gui_input(e: InputEvent) -> void:

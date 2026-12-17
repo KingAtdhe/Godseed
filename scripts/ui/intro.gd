@@ -29,12 +29,12 @@ func _ready() -> void:
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(black)
 	_bg = TextureRect.new()
-	_bg.texture = load("res://art/ui/title_bg.jpg")
+	_bg.texture = UiSkin.scene("intro1")
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.pivot_offset = Vector2(960, 540)
-	_bg.modulate = Color(0.35, 0.3, 0.32, 0.0)
+	_bg.modulate = Color(0.85, 0.83, 0.85, 0.0)
 	add_child(_bg)
 	_line = UiKit.label(self, "", 48, Color(1.0, 0.93, 0.8), true)
 	_line.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -42,9 +42,10 @@ func _ready() -> void:
 	_line.anchor_right = 1.0
 	_line.offset_left = 60
 	_line.offset_right = -60
-	_line.offset_top = -260
+	_line.offset_top = -280
 	_line.offset_bottom = -150
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_line.add_theme_constant_override("outline_size", 10)
 	_skip = UiKit.button(self, "Skip", _to_cards, 200, 70)
@@ -68,7 +69,12 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _fall:
 		var total := LINE_TIME * FALL.size() + 1.5
-		_bg.modulate.a = clampf(_t / 2.0, 0.0, 1.0) * clampf((total - _t) / 1.2, 0.0, 1.0)
+		# one painting per line; each comes up from black and sinks back before the next
+		var scene_i := mini(int(_t / LINE_TIME), FALL.size() - 1)
+		_bg.texture = UiSkin.scene("intro%d" % (scene_i + 1))
+		var st := _t - scene_i * LINE_TIME
+		var ends := total if scene_i == FALL.size() - 1 else (scene_i + 1) * LINE_TIME
+		_bg.modulate.a = clampf(st / (2.0 if scene_i == 0 else 0.7), 0.0, 1.0) * clampf((ends - _t) / 0.7, 0.0, 1.0)
 		_bg.scale = Vector2.ONE * (1.0 + 0.05 * _t / total)
 		var i := int(_t / LINE_TIME)
 		if i < FALL.size():
@@ -97,9 +103,13 @@ func _draw() -> void:
 		draw_circle(tail, 16.0 - k, Color(col, 0.35 * (1.0 - k / 14.0)))
 	draw_circle(p, 34.0, Color(col, 0.25))
 	draw_circle(p, 16.0, Color(1.0, 0.95, 0.8))
+	var star := 150.0 + 20.0 * sin(_t * 9.0)
+	draw_texture_rect(UiSkin.fx("sparkle"), Rect2(p - Vector2.ONE * star, Vector2.ONE * star * 2.0), false, Color(1.0, 0.9, 0.6))
 	if _seed_y >= 1.0:
 		var flash := clampf(1.0 - (_t - LINE_TIME * (FALL.size() - 1) - LINE_TIME * 0.8) / 1.2, 0.0, 1.0)
-		draw_circle(p, 120.0 + 300.0 * (1.0 - flash), Color(1.0, 0.85, 0.5, 0.5 * flash))
+		var rr := 200.0 + 500.0 * (1.0 - flash)
+		draw_texture_rect(UiSkin.fx("rays"), Rect2(p - Vector2(rr, rr * 1.7), Vector2(rr, rr) * 2.0), false, Color(1.0, 0.85, 0.5, flash))
+		draw_texture_rect(UiSkin.fx("ring_shock"), Rect2(p - Vector2(rr, rr * 0.4), Vector2(rr, rr * 0.4) * 2.0), false, Color(1.0, 0.8, 0.45, 0.8 * flash))
 
 
 ## Choose a domain: five cards. The pick can be changed for free until the seed becomes a Sapling.
@@ -109,7 +119,8 @@ func _to_cards() -> void:
 	_fall = false
 	_skip.queue_free()
 	_line.queue_free()
-	_bg.modulate = Color(0.45, 0.4, 0.42, 1.0)
+	_bg.texture = UiSkin.scene("intro3")
+	_bg.modulate = Color(0.4, 0.36, 0.38, 1.0)
 	_bg.scale = Vector2.ONE * 1.05
 	var col := VBoxContainer.new()
 	col.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -141,24 +152,45 @@ func _to_cards() -> void:
 func _card(parent: Control, dm: String) -> Button:
 	var d: Dictionary = UnitDefs.DOMAINS[dm]
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(330, 0)
+	b.custom_minimum_size = Vector2(240, 0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
+	b.set_meta("bare", true)
 	b.pressed.connect(func(): _select(dm, true))
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	parent.add_child(b)
+	# the god's own hall behind the card, its frame on top (leaf corners on the one you picked)
+	var hall := TextureRect.new()
+	hall.texture = UiSkin.scene("card_" + dm)
+	hall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	hall.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hall.offset_left = 6   # inside the frame's outer edge
+	hall.offset_top = 6
+	hall.offset_right = -6
+	hall.offset_bottom = -6
+	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(hall)
+	var frame := Panel.new()
+	frame.name = "Frame"
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(frame)
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 16
-	v.offset_right = -16
-	v.offset_top = 18
-	v.offset_bottom = -18
+	v.offset_left = 30
+	v.offset_right = -30
+	v.offset_top = 34
+	v.offset_bottom = -30
 	v.add_theme_constant_override("separation", 10)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var pic := TextureRect.new()
 	pic.texture = Icons.portrait(d["bodies"][0])
-	pic.custom_minimum_size = Vector2(0, 300)
+	pic.custom_minimum_size = Vector2(0, 290 if not GameSettings.big_text else 150)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -176,6 +208,8 @@ func _card(parent: Control, dm: String) -> Button:
 	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for l in [name_l, god_l, pitch, q]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_constant_override("outline_size", 8)
+		l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.85))
 	return b
 
 
@@ -183,7 +217,9 @@ func _select(dm: String, speak: bool) -> void:
 	_pick = dm
 	for k in _cards:
 		(_cards[k] as Button).button_pressed = k == dm
-		(_cards[k] as Button).modulate = Color.WHITE if k == dm else Color(0.7, 0.7, 0.7)
+		(_cards[k] as Button).modulate = Color.WHITE if k == dm else Color(0.62, 0.62, 0.62)
+		(_cards[k].get_node("Frame") as Panel).add_theme_stylebox_override("panel",
+				UiSkin.panel("panel_grand" if k == dm else "panel", 10.0, true))
 	_plant.disabled = false
 	_plant.text = "Plant the %s seed" % UnitDefs.DOMAINS[dm]["name"]
 	var path := Tutorial.voice_path(dm)

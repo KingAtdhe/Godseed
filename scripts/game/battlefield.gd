@@ -407,6 +407,7 @@ func _end(won: bool) -> void:
 		_return_btn.text = "Return to map"
 		_return_btn.custom_minimum_size = Vector2(320, 96)
 	_banner.text = "VICTORY" if won else "DEFEAT"
+	_end_art(won)
 	SfxBus.music("")
 	SfxBus.play("victory" if won else "defeat")
 	get_tree().create_timer(1.6).timeout.connect(func(): SfxBus.god(Game.domain, "win" if won else "loss", Game.voice_body()))
@@ -416,6 +417,48 @@ func _end(won: bool) -> void:
 				u.play("Cheer")
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
 	_banner.visible = true
+
+
+## A painted band across the middle of the screen behind the VICTORY / DEFEAT lettering, with a gold rail above and
+## below; it unrolls from the centre line.
+func _end_art(won: bool) -> void:
+	var pic := UiSkin.scene("head_victory" if won else "head_defeat")
+	if pic == null:
+		return
+	var band := TextureRect.new()
+	band.texture = pic
+	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	band.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	band.anchor_right = 1.0
+	band.anchor_top = 0.5
+	band.anchor_bottom = 0.5
+	band.offset_top = -150
+	band.offset_bottom = 150
+	band.modulate = Color(0.85, 0.85, 0.85, 0.0)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.get_parent().add_child(band)
+	_banner.get_parent().move_child(band, _banner.get_index())
+	for edge in [0.0, 1.0]:
+		var rail := NinePatchRect.new()
+		rail.texture = UiSkin.tex("bar_gold")
+		rail.patch_margin_left = 20
+		rail.patch_margin_right = 20
+		rail.anchor_right = 1.0
+		rail.anchor_top = edge
+		rail.anchor_bottom = edge
+		rail.offset_left = -30
+		rail.offset_right = 30
+		rail.offset_top = -7
+		rail.offset_bottom = 7
+		rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		band.add_child(rail)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(band, "modulate:a", 1.0, 0.4)
+	if not GameSettings.reduce_motion:
+		band.offset_top = -8
+		band.offset_bottom = 8
+		tw.tween_property(band, "offset_top", -150.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(band, "offset_bottom", 150.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # ------------------------------------------------------------------------------------------------------ game loop
@@ -674,24 +717,13 @@ func _formation_move(point: Vector3) -> void:
 
 
 func _marker(p: Vector3, c: Color, r: float) -> void:
-	var m := MeshInstance3D.new()
-	var t := TorusMesh.new()
-	t.inner_radius = r * 0.85
-	t.outer_radius = r
-	t.rings = 24
-	t.ring_segments = 4
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = c
-	t.material = mat
-	m.mesh = t
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := UiSkin.decal("ring_move", c)
+	var mat: StandardMaterial3D = m.material_override
 	add_child(m)
 	m.global_position = Vector3(p.x, 0.05, p.z)
-	m.scale = Vector3(1.4, 0.05, 1.4)
+	m.scale = Vector3(r, 1, r) * 1.8
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(m, "scale", Vector3(0.4, 0.05, 0.4), 0.45)
+	tw.tween_property(m, "scale", Vector3(r, 1, r) * 0.8, 0.45)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
 	tw.chain().tween_callback(m.queue_free)
 
@@ -750,22 +782,10 @@ func _start_aim() -> void:
 	_aiming = true
 	_touches.clear()
 	if _aim_ring == null:
-		_aim_ring = MeshInstance3D.new()
-		var t := TorusMesh.new()
+		# the god's own circle on the ground where the burst will land
 		var r: float = hero.get("cast_radius") if hero.get("cast_radius") != null else 4.5
-		t.inner_radius = r * 0.9
-		t.outer_radius = r
-		t.rings = 40
-		t.ring_segments = 4
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.albedo_color = Color(1.0, 0.5, 0.15, 0.9)
-		t.material = m
-		_aim_ring.mesh = t
-		_aim_ring.scale = Vector3(1, 0.05, 1)
-		_aim_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_aim_ring = UiSkin.decal(SkillFX.circle_of(Game.domain), Color(1.0, 0.38, 0.08, 0.95))
+		_aim_ring.scale = Vector3(r, 1, r)
 		add_child(_aim_ring)
 	_aim_point = hero.global_position - hero.global_transform.basis.z * 5.0
 	_aim_ring.global_position = Vector3(_aim_point.x, 0.06, _aim_point.z)
@@ -852,14 +872,16 @@ func _build_hud() -> void:
 	_info.add_theme_font_size_override("font_size", 28)
 	_info.add_theme_color_override("font_outline_color", Color.BLACK)
 	_info.add_theme_constant_override("outline_size", 6)
+	UiSkin.backed(_info, 30.0, 8.0)
 	ui.add_child(_info)
 
 	_sel_label = Label.new()
-	_sel_label.position = Vector2(24, 58)
+	_sel_label.position = Vector2(24, 74)
 	_sel_label.add_theme_font_size_override("font_size", 26)
 	_sel_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 	_sel_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_sel_label.add_theme_constant_override("outline_size", 6)
+	UiSkin.backed(_sel_label, 30.0, 8.0)
 	ui.add_child(_sel_label)
 	_update_sel_label()
 
@@ -929,7 +951,9 @@ func _build_hud() -> void:
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.add_theme_font_size_override("font_size", 120)
 	_banner.add_theme_color_override("font_outline_color", Color.BLACK)
-	_banner.add_theme_constant_override("outline_size", 14)
+	_banner.add_theme_constant_override("outline_size", 18)
+	_banner.add_theme_font_override("font", UiKit.display_font(900))
+	UiSkin.gild(_banner)
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
 	ui.add_child(_banner)
@@ -1046,7 +1070,8 @@ func _banner_note(t: String) -> void:
 	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	l.add_theme_constant_override("outline_size", 6)
-	l.position = Vector2(24, 96)
+	l.position = Vector2(24, 132)
+	UiSkin.backed(l, 30.0, 8.0)
 	_info.get_parent().add_child(l)
 	var tw := create_tween()
 	tw.tween_interval(6.0)

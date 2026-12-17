@@ -63,7 +63,7 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 	var b := BoxMesh.new()
 	b.size = Vector3(0.05, 1.2, 0.9)
 	flag.mesh = b
-	flag.material_override = MapProps.mat(MapProps.BLUE, 0.7)
+	flag.material_override = MapProps.tmat("T_Cloth", 0.5, MapProps.BLUE.lightened(0.12))
 	flag.position = Vector3(0, 3.5, 0.48)
 	_banner.add_child(flag)
 	_build_route(m)

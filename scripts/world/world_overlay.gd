@@ -100,9 +100,16 @@ func _draw() -> void:
 		var p := cam.unproject_position(a)
 		var r := 22.0
 		var ring := Color(1.0, 0.45, 0.3) if m["kind"] == "attack" else Color(0.45, 0.85, 1.0)
-		draw_circle(p, r + 3.0, Color(0, 0, 0, 0.6))
-		draw_circle(p, r, Color(0.12, 0.3, 0.7))
-		draw_arc(p, r + 1.5, 0, TAU, 32, ring, 3.0)
+		# a gold medal over the march: red face for an attack, blue for the rest, the troop count on it
+		var face := UiSkin.tex("medal_face")
+		if face:
+			var big := Rect2(p - Vector2.ONE * (r + 8.0), Vector2.ONE * (r + 8.0) * 2.0)
+			draw_texture_rect(face, big, false, Color(0.62, 0.16, 0.12) if m["kind"] == "attack" else Color(0.14, 0.34, 0.75))
+			draw_texture_rect(UiSkin.tex("medal_rim"), big, false, Color(1.25, 1.2, 1.1))
+		else:
+			draw_circle(p, r + 3.0, Color(0, 0, 0, 0.6))
+			draw_circle(p, r, Color(0.12, 0.3, 0.7))
+			draw_arc(p, r + 1.5, 0, TAU, 32, ring, 3.0)
 		var n := str(Game.march_units(m))
 		var fs := 22
 		var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -110,18 +117,20 @@ func _draw() -> void:
 		if m["phase"] == "work" and m["work_total"] > 0.0:
 			var f: float = 1.0 - m["work"] / m["work_total"]
 			var br := Rect2(p + Vector2(-34, r + 8), Vector2(68, 9))
-			draw_rect(br, Color(0, 0, 0, 0.7))
-			draw_rect(Rect2(br.position, Vector2(68 * f, 9)), Color(0.45, 0.9, 0.45))
+			if UiSkin.tex("bar"):
+				PlateBox.plate(get_canvas_item(), br.grow(4.0), UiSkin.tex("bar"), 22.0)
+				if f > 0.0:
+					PlateBox.plate(get_canvas_item(), Rect2(br.position, Vector2(68 * f, 9)), UiSkin.tex("bar_white"), 16.0, Color(0.45, 0.9, 0.45))
+			else:
+				draw_rect(br, Color(0, 0, 0, 0.7))
+				draw_rect(Rect2(br.position, Vector2(68 * f, 9)), Color(0.45, 0.9, 0.45))
 		if world.selected_march == id:
-			draw_arc(p, r + 8.0, 0, TAU, 32, Color(0.6, 1.0, 0.6), 3.0)
+			draw_texture_rect(UiSkin.fx("ring_select"), Rect2(p - Vector2.ONE * (r + 26.0), Vector2.ONE * (r + 26.0) * 2.0),
+					false, Color(0.6, 1.0, 0.6))
 
 
 func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var r := Rect2(p - Vector2(size.x * 0.5 + 10, size.y * 0.5 + 4), Vector2(size.x + 20, size.y + 8))
-	draw_rect(r, bg)
-	draw_string(font, Vector2(r.position.x + 10, r.position.y + 4 + fs * 0.92), text, HORIZONTAL_ALIGNMENT_LEFT,
-			-1, fs, col)
+	UiSkin.plaque(self, font, p, text, col, bg, fs)
 
 
 static func _clock(t: float) -> String:

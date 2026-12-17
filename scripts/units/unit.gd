@@ -258,20 +258,9 @@ func setup_battle(t: int) -> void:
 	hp = max_hp
 	alive = true
 	add_to_group("units")
-	_ring = MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = radius * 0.86
-	tm.outer_radius = radius * 1.1
-	tm.rings = 24
-	tm.ring_segments = 4
-	_ring_mat = StandardMaterial3D.new()
-	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = _ring_mat
-	_ring.mesh = tm
-	_ring.scale = Vector3(1, 0.05, 1)  # flat on the ground
+	_ring = UiSkin.decal("ring_select", Color.WHITE)
+	_ring_mat = _ring.material_override
 	_ring.position.y = 0.03
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
 	_update_ring()
 
@@ -287,10 +276,10 @@ func _update_ring() -> void:
 	var c := team_color()
 	if selected:
 		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0)
-		_ring.scale = Vector3(1.12, 0.05, 1.12)
+		_ring.scale = Vector3(1.65, 1, 1.65) * radius
 	else:
 		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.85)
-		_ring.scale = Vector3(1, 0.05, 1)
+		_ring.scale = Vector3(1.4, 1, 1.4) * radius
 	_ring.visible = alive
 
 

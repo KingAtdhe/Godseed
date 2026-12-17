@@ -233,30 +233,16 @@ static func _bone(skel: Skeleton3D, names: Array) -> int:
 	return -1
 
 
-static var _mote_tex: GradientTexture2D
-
-
-## A soft round mote that keeps its colour on bright ground (mixed, unshaded, a hot centre).
+## A small painted star that keeps its colour on bright ground (mixed, unshaded).
 static func _mote(size: float) -> QuadMesh:
-	if _mote_tex == null:
-		_mote_tex = GradientTexture2D.new()
-		var g := Gradient.new()
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)])
-		g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-		_mote_tex.gradient = g
-		_mote_tex.fill = GradientTexture2D.FILL_RADIAL
-		_mote_tex.fill_from = Vector2(0.5, 0.5)
-		_mote_tex.fill_to = Vector2(1.0, 0.5)
-		_mote_tex.width = 64
-		_mote_tex.height = 64
 	var q := QuadMesh.new()
-	q.size = Vector2(size, size)
+	q.size = Vector2(size, size) * 2.2
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = _mote_tex
+	m.albedo_texture = UiSkin.fx("sparkle")
 	m.disable_receive_shadows = true
 	q.material = m
 	return q

@@ -5,6 +5,7 @@ render_mode cull_disabled, shadows_disabled;
 
 uniform vec3 colour : source_color = vec3(0.71, 0.28, 0.18);
 uniform float width = 1.3;
+uniform sampler2D weave : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
 
 varying float v_free;
 
@@ -22,6 +23,7 @@ void fragment() {
 	c = mix(c, c * 0.55, clamp(hem, 0.0, 1.0));
 	float band = smoothstep(0.42, 0.45, UV.y) * smoothstep(0.58, 0.55, UV.y) * smoothstep(0.15, 0.25, UV.x) * smoothstep(0.85, 0.75, UV.x);
 	c = mix(c, vec3(1.0, 0.82, 0.45), band * 0.85);
+	c *= 0.45 + 0.8 * texture(weave, UV * vec2(2.0, 3.0)).g;
 	ALBEDO = c * (0.85 + 0.15 * v_free);
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.35);

@@ -16,19 +16,11 @@ var _t := 0.0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # the pointer's gold leaf
 	_panel = PanelContainer.new()
 	_panel.position = Vector2(0, 170)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.06, 0.04, 0.9)
-	sb.border_color = UiKit.GOLD
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.content_margin_left = 26
-	sb.content_margin_right = 26
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 14
-	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.add_theme_stylebox_override("panel", UiSkin.plate("plaque", 56.0, 18.0))
 	add_child(_panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -120,11 +112,17 @@ func _draw() -> void:
 		return
 	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 	var col := Color(1.0, 0.82, 0.3, 0.55 + 0.4 * pulse)
-	draw_arc(at, rad + 10.0 * pulse, 0.0, TAU, 48, col, 6.0, true)
-	draw_arc(at, rad + 24.0 + 10.0 * pulse, 0.0, TAU, 48, Color(col, col.a * 0.4), 3.0, true)
+	var rr := (rad + 16.0 + 10.0 * pulse) * 1.3
+	draw_set_transform(at, _t * 0.5)
+	draw_texture_rect(UiSkin.fx("ring_target"), Rect2(-Vector2.ONE * rr, Vector2.ONE * rr * 2.0), false, col.lightened(0.25))
+	draw_set_transform(Vector2.ZERO)
 	# an arrow dropping onto the target from above
 	var tip := at - Vector2(0, rad + 18.0 + 14.0 * pulse)
 	var pts := PackedVector2Array([tip, tip + Vector2(-26, -34), tip + Vector2(-10, -34), tip + Vector2(-10, -74),
 			tip + Vector2(10, -74), tip + Vector2(10, -34), tip + Vector2(26, -34)])
-	draw_colored_polygon(pts, Color(1.0, 0.82, 0.3, 0.95))
+	var gold := UiSkin._load("res://art/textures/T_Gold.png")
+	var uv := PackedVector2Array()
+	for q in pts:
+		uv.append((q - tip) / 110.0)
+	draw_colored_polygon(pts, Color(1.15, 1.0, 0.7, 0.97) if gold else Color(1.0, 0.82, 0.3, 0.95), uv, gold)
 	draw_polyline(pts + PackedVector2Array([tip]), Color(0.25, 0.12, 0.02), 3.0, true)

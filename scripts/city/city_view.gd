@@ -414,7 +414,7 @@ func _make_plot(id: String) -> void:
 			pc.radial_segments = 40
 			pz.mesh = pc
 			pz.position.y = 0.15 + 0.3 * step
-			pz.material_override = MapProps.tmat("T_Cobblestone", 2.5, Color(0.97, 0.92, 0.84))
+			pz.material_override = MapProps.tmat("T_Mosaic" if step == 1 else "T_Paving", 11.0 if step == 1 else 5.0, Color(0.9, 0.86, 0.8))
 			root.add_child(pz)
 	elif lv <= 0:
 		var base := MeshInstance3D.new()
@@ -488,6 +488,7 @@ func _make_plot(id: String) -> void:
 	l.font_size = 48
 	l.outline_size = 14
 	l.position = Vector3(0, (20.0 if id == "sanctum" else 13.0), 0)
+	l.visible = false   # CityOverlay draws its text on a plaque
 	root.add_child(l)
 	p["label"] = l
 	var bubble := Sprite3D.new()
@@ -524,6 +525,7 @@ var _mood_stage := -1   # sampled street centre lines (houses and trees keep cle
 ## inside a built yard. The plot root's +Z faces the Sanctum (models face +Z). One merged mesh per material.
 func _yard(root: Node3D, id: String, r: float, built: bool) -> void:
 	var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.85, 0.74, 0.62))
+	var crate := MapProps.tmat("T_Timber", 1.6, Color(1.0, 0.92, 0.82))
 	var hay := MapProps.tmat("T_Steppe", 1.0, Color(1.0, 0.9, 0.62))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id + "yard")
@@ -549,8 +551,8 @@ func _yard(root: Node3D, id: String, r: float, built: bool) -> void:
 			var a := rng.randf_range(0.6, TAU - 0.6)   # away from the gate side
 			var at := Vector3(sin(a), 0, cos(a)) * (r - 1.1)
 			if rng.randf() < 0.55:
-				MapProps._box(root, Vector3(0.8, 0.8, 0.8), wood, at + Vector3(0, 0.4, 0), rng.randf() * TAU)
-				MapProps._box(root, Vector3(0.55, 0.55, 0.55), wood, at + Vector3(0.45, 1.07, 0.15), rng.randf() * TAU)
+				MapProps._box(root, Vector3(0.8, 0.8, 0.8), crate, at + Vector3(0, 0.4, 0), rng.randf() * TAU)
+				MapProps._box(root, Vector3(0.55, 0.55, 0.55), crate, at + Vector3(0.45, 1.07, 0.15), rng.randf() * TAU)
 			else:
 				MapProps._cyl(root, 0.55, 0.55, 0.85, hay, at + Vector3(0, 0.42, 0), 10, Vector2(PI / 2, 0), rng.randf() * TAU)
 	MapProps._finish(root)
@@ -788,8 +790,6 @@ func _update_label(id: String) -> void:
 		var open := why == "" or why == "Not enough resources" or why == "All builders busy"
 		l.text = "Build %s" % d["name"] if open else ""   # locked plots stay quiet (their card says why)
 		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
-	if id == "siegeworkshop":   # its long name ran into the Hospital's beside it
-		l.text = l.text.replace("Siege Workshop", "Siege\nWorkshop")
 	var b: Sprite3D = p["bubble"]
 	var cap := Buildings.storage(id, lv)
 	b.visible = cap > 0.0 and Game.ready_output(id) >= maxf(1.0, cap * 0.1)
@@ -1019,8 +1019,12 @@ func _collect(id: String) -> void:
 func _build_hud() -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
+	var names := CityOverlay.new()
+	names.plots = plots
+	names.cam = cam
+	_ui.add_child(names)
 	var top := PanelContainer.new()
-	top.add_theme_stylebox_override("panel", UiKit.style(Color(0.08, 0.07, 0.07, 0.85), 8, 0))
+	top.add_theme_stylebox_override("panel", UiSkin.topbar())
 	top.anchor_right = 1.0
 	_ui.add_child(top)
 	_blockers.append(top)
@@ -1040,17 +1044,19 @@ func _build_hud() -> void:
 		var l := UiKit.label(box, "0", 28, Game.RES_COL[r].lightened(0.3))
 		_res_labels[r] = l
 	_status = Label.new()
-	_status.position = Vector2(20, 70)
+	_status.position = Vector2(16, 72)
 	_status.add_theme_font_size_override("font_size", 24)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
 	_status.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.add_theme_constant_override("outline_size", 6)
+	UiSkin.backed(_status, 30.0, 8.0)
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_status)
 	var nav := VBoxContainer.new()
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -300
+	nav.offset_left = -316
+	nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	nav.offset_right = -16
 	nav.offset_top = 80
 	nav.add_theme_constant_override("separation", 12)
@@ -1075,7 +1081,7 @@ func _build_hud() -> void:
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.offset_top = -20
 	_panel.offset_bottom = -20
-	_panel.add_theme_stylebox_override("panel", UiKit.style(Color(0.1, 0.09, 0.09, 0.92), 18, 14, Color(0.75, 0.6, 0.35, 0.6)))
+	_panel.add_theme_stylebox_override("panel", UiSkin.panel())
 	_panel.visible = false
 	_ui.add_child(_panel)
 	_blockers.append(_panel)
@@ -1092,6 +1098,8 @@ func _build_hud() -> void:
 	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.modulate.a = 0.0
+	UiSkin.backed(_toast, 60.0, 14.0)
 	_ui.add_child(_toast)
 	if Game.tut >= 0:
 		_guide = Guide.new()
@@ -1173,12 +1181,20 @@ func _effect(id: String, lv: int) -> String:
 	return ""
 
 
+## The painted strip over each building's card (UiSkin.header).
+const HEADS := {"sanctum": "powers", "temple": "gods", "academy": "library", "hospital": "rites", "walls": "pass",
+	"watchtower": "pass", "farm": "fields", "lumbercamp": "fields", "quarry": "fields", "mine": "fields", "market": "event",
+	"barracks": "yard", "archeryrange": "yard", "stables": "yard", "siegeworkshop": "yard", "forge": "yard",
+	"warcamp": "war", "rallyhall": "war", "embassy": "mail", "greatforge": "gods", "stormharbor": "gods",
+	"groveofbeasts": "gods", "ossuary": "gods"}
+
+
 func _open(id: String) -> void:
 	_clear()
 	_panel_id = id
 	var d: Dictionary = Buildings.DEFS[id]
 	var lv := Game.level(id)
-	UiKit.label(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], 38, UiKit.GOLD, true)
+	UiSkin.header(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], HEADS.get(id, "city"), 38)
 	_line(d["text"], 24, Color(0.85, 0.82, 0.76))
 	var now := _effect(id, lv)
 	if now != "":

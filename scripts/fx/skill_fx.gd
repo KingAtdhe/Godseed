@@ -8,30 +8,26 @@ var _dur := 0.8
 var _mesh: MeshInstance3D
 var _mat: StandardMaterial3D
 var _r := 3.0
+var _turn := 0.0
+
+
+## The ground circle of a god's domain (Umbra borrows the burning shockwave ring).
+static func circle_of(dm: String) -> String:
+	return "circle_" + dm if dm in ["ember", "tide", "verdant", "aurum"] else "ring_shock"
 
 
 ## A ring of light that grows from the unit to radius r and fades.
-static func ring(parent: Node, pos: Vector3, col: Color, r: float = 3.0, dur: float = 0.8) -> void:
+static func ring(parent: Node, pos: Vector3, col: Color, r: float = 3.0, dur: float = 0.8, sprite: String = "ring_shock") -> SkillFX:
 	var f := SkillFX.new()
 	f._r = r
 	f._dur = dur
+	f._turn = 0.9 if sprite.begins_with("circle") else 0.0
 	parent.add_child(f)
 	f.global_position = Vector3(pos.x, 0.06, pos.z)
-	var t := TorusMesh.new()
-	t.inner_radius = 0.82
-	t.outer_radius = 1.0
-	t.rings = 32
-	t.ring_segments = 4
-	f._mat = StandardMaterial3D.new()
-	f._mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	f._mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	f._mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	f._mat.albedo_color = col
-	t.material = f._mat
-	f._mesh = MeshInstance3D.new()
-	f._mesh.mesh = t
-	f._mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f._mesh = UiSkin.decal(sprite, col, true)
+	f._mat = f._mesh.material_override
 	f.add_child(f._mesh)
+	return f
 
 
 ## Glowing motes that rise from a point (captures, level-ups, a Seed growing).
@@ -59,14 +55,14 @@ static func burst(parent: Node, pos: Vector3, col: Color, size: float = 1.0) -> 
 	pm.color_ramp = gt
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(0.35, 0.35) * size
+	q.size = Vector2(0.6, 0.6) * size   # the sparkle's core is small inside its picture
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = FireCrown._soft_dot()
+	m.albedo_texture = UiSkin.fx("sparkle")
 	q.material = m
 	p.draw_pass_1 = q
 	parent.add_child(p)
@@ -100,7 +96,9 @@ func _process(delta: float) -> void:
 	_life += delta
 	var u := clampf(_life / _dur, 0.0, 1.0)
 	var r := lerpf(0.4, _r, 1.0 - pow(1.0 - u, 2.0))
-	scale = Vector3(r, 0.06, r)
+	scale = Vector3(r, 1, r) * 1.2
+	if _turn != 0.0:
+		_mesh.rotation.y += _turn * delta
 	_mat.albedo_color.a = 1.0 - u
 	if u >= 1.0:
 		queue_free()

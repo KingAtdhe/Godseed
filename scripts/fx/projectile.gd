@@ -45,7 +45,8 @@ func _ready() -> void:
 			c.height = 0.75 if kind == "arrow" else 0.45
 			c.radial_segments = 5
 			c.rings = 1
-			mat.albedo_color = Color(0.45, 0.33, 0.2)
+			mat.albedo_texture = load("res://art/textures/T_Bark.png")
+			mat.albedo_color = Color(1.1, 1.0, 0.85)
 			c.material = mat
 			m.mesh = c
 			m.rotation.x = PI * 0.5  # along -Z, the way it flies (look_at below)
@@ -55,7 +56,8 @@ func _ready() -> void:
 			s.height = 0.56
 			s.radial_segments = 8
 			s.rings = 5
-			mat.albedo_color = Color(0.45, 0.43, 0.4)
+			mat.albedo_texture = load("res://art/textures/T_Rock.png")
+			mat.albedo_color = Color(0.9, 0.87, 0.82)
 			s.material = mat
 			m.mesh = s
 		"spark":
@@ -71,13 +73,20 @@ func _ready() -> void:
 			mat.emission_energy_multiplier = 3.0
 			s.material = mat
 			m.mesh = s
+			var star := Sprite3D.new()   # a painted sparkle round the bright core
+			star.texture = UiSkin.fx("sparkle")
+			star.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			star.modulate = Color(0.65, 0.9, 1.0)
+			star.pixel_size = 1.3 / maxf(1.0, star.texture.get_width())
+			add_child(star)
 		_:
 			var s := SphereMesh.new()
 			s.radius = 0.05
 			s.height = 0.09
 			s.radial_segments = 8
 			s.rings = 4
-			mat.albedo_color = Color(0.42, 0.4, 0.36)
+			mat.albedo_texture = load("res://art/textures/T_Rock.png")
+			mat.albedo_color = Color(0.85, 0.82, 0.76)
 			s.material = mat
 			m.mesh = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

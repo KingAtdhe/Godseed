@@ -28,7 +28,7 @@ const LOOKS := {
 			"c": "T_Marsh", "tc": Color(0.88, 0.76, 0.6), "amount_b": 0.26, "amount_c": 0.12, "sat": 0.74,
 			"macro": Color(1.0, 0.94, 0.78)},
 	# an empty city plot: packed dirt with mud and loose stones, small repeats (it is only 12 m across)
-	"plot": {"a": "T_Steppe", "ta": Color(0.6, 0.52, 0.42), "b": "T_Marsh", "tb": Color(0.95, 0.82, 0.66),
+	"plot": {"a": "T_Soil", "ta": Color(1.15, 1.1, 1.05), "b": "T_Marsh", "tb": Color(0.95, 0.82, 0.66),
 			"c": "T_Cobblestone", "tc": Color(0.8, 0.76, 0.7), "amount_b": 0.3, "amount_c": 0.34, "sat": 0.5,
 			"macro": Color(1.0, 0.95, 0.88), "tile_a": 6.0, "tile_b": 5.0, "tile_c": 3.0, "mask": 9.0},
 }

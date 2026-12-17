@@ -1,5 +1,5 @@
 extends Control
-## Title screen (main scene): the Godwell behind the GODSEED logo; Continue (the saved realm, with time away played
+## Title screen (main scene): the painted altar of the Godseed and the logo; Continue (the saved realm, with time away played
 ## on load), New realm (asks first when a save exists), Settings, Quit.
 
 const WORLD := "res://scenes/world/WorldMap.tscn"
@@ -13,7 +13,7 @@ var _t := 0.0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg = TextureRect.new()
-	_bg.texture = load("res://art/ui/title_bg.jpg")
+	_bg.texture = UiSkin.scene("title")
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -37,16 +37,17 @@ func _ready() -> void:
 	col.anchor_top = 0.0
 	col.anchor_bottom = 1.0
 	col.offset_left = 120
-	col.offset_top = 90
+	col.offset_top = 50
 	col.offset_bottom = -60
 	col.add_theme_constant_override("separation", 14)
 	add_child(col)
-	var logo := UiKit.label(col, "GODSEED", 150, UiKit.GOLD)
-	logo.add_theme_font_override("font", UiKit.display_font(900))
-	logo.add_theme_color_override("font_outline_color", Color(0.18, 0.08, 0.02))
-	logo.add_theme_constant_override("outline_size", 18)
-	logo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-	logo.add_theme_constant_override("shadow_offset_y", 8)
+	var logo := TextureRect.new()
+	logo.texture = UiSkin.tex("logo")
+	logo.custom_minimum_size = Vector2(920, 212)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(logo)
 	var sub := UiKit.label(col, "Plant a god. Take the Godwell.", 38, Color(1.0, 0.93, 0.8))
 	sub.add_theme_font_override("font", UiKit.display_font(500))
 	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -57,6 +58,7 @@ func _ready() -> void:
 
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 16)
+	_menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_menu)
 	if Game.has_save() and Game.save_summary() != "":
 		UiKit.button(_menu, "Continue", _continue)
@@ -78,7 +80,7 @@ func _ready() -> void:
 	_loading.offset_right = -60
 	_loading.offset_bottom = -40
 	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var ver := UiKit.label(self, "Prototype build · Season 1", 20, Color(0.8, 0.78, 0.72, 0.7))
+	var ver := UiKit.label(self, "Prototype build · Season 1", 20, Color(0.95, 0.92, 0.85))
 	ver.anchor_left = 1.0
 	ver.anchor_right = 1.0
 	ver.offset_left = -420

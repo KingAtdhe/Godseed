@@ -33,7 +33,7 @@ func _ready() -> void:
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true  # ramp colours are authored in sRGB; without this they render washed out
-	mat.albedo_texture = FireCrown._soft_dot()
+	mat.albedo_texture = UiSkin.fx({"hit": "sparkle", "fire": "flame"}.get(kind, "smoke"))
 	var quad := QuadMesh.new()
 	var ramp := Gradient.new()
 	var light_col := Color.BLACK
@@ -52,7 +52,7 @@ func _ready() -> void:
 			pm.scale_min = 0.5
 			pm.scale_max = 1.0
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			quad.size = Vector2(0.1, 0.1) * size
+			quad.size = Vector2(0.2, 0.2) * size
 			ramp.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
 			ramp.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
 			light_col = Color(1.0, 0.6, 0.25)
@@ -74,7 +74,7 @@ func _ready() -> void:
 			pm.scale_min = 0.7
 			pm.scale_max = 1.3
 			_grow_curve(pm, 0.5, 1.6)
-			quad.size = Vector2(0.35, 0.35) * size * (0.6 if small else 1.0)
+			quad.size = Vector2(0.5, 0.5) * size * (0.6 if small else 1.0)
 			ramp.set_color(0, Color(0.4, 0.33, 0.24, 0.8))
 			ramp.set_color(1, Color(0.36, 0.31, 0.24, 0.0))
 		"fire":
@@ -91,20 +91,24 @@ func _ready() -> void:
 			pm.initial_velocity_min = size * 1.0 / lifetime
 			pm.initial_velocity_max = size * 1.25 / lifetime
 			pm.gravity = Vector3(0, 1.5, 0)
-			pm.angle_min = -180.0
-			pm.angle_max = 180.0
+			pm.angle_min = -18.0   # tongues of flame stand up
+			pm.angle_max = 18.0
 			pm.scale_min = 0.7
 			pm.scale_max = 1.2
 			_grow_curve(pm, 0.6, 1.4)
 			# normal blending: additive flames wash out to cream on the light steppe ground
-			quad.size = Vector2(0.6, 0.8)
-			ramp.set_color(0, Color(1.0, 0.85, 0.35, 0.95))
+			quad.size = Vector2(1.3, 1.5)
+			ramp.set_color(0, Color(1.0, 0.9, 0.5, 0.95))
 			ramp.set_color(1, Color(0.18, 0.16, 0.15, 0.0))   # ends as thin smoke
 			ramp.add_point(0.25, Color(1.0, 0.5, 0.06, 0.9))
 			ramp.add_point(0.55, Color(0.85, 0.18, 0.02, 0.7))
 			ramp.add_point(0.8, Color(0.3, 0.12, 0.06, 0.35))
 			light_col = Color(1.0, 0.45, 0.1)
 
+	if kind in ["hit", "dust", "fire"]:
+		_flash()
+	if kind == "fire":
+		mat.albedo_color = Color(2.1, 1.9, 1.6)   # hot enough to glow over bright ground
 	var ramp_tex := GradientTexture1D.new()
 	ramp_tex.gradient = ramp
 	pm.color_ramp = ramp_tex
@@ -126,6 +130,36 @@ func _ready() -> void:
 
 	emitting = true
 	get_tree().create_timer(lifetime + 0.5).timeout.connect(queue_free)
+
+
+## One painted picture at the heart of the blow: a star of sparks, a kick of earth, a scorched ring.
+func _flash() -> void:
+	if GameSettings.quality != "high":
+		return
+	if kind == "fire":
+		var d := UiSkin.decal("ring_shock", Color(1.0, 0.5, 0.15, 0.9), true)
+		d.position.y = 0.05
+		d.scale = Vector3(0.5, 1, 0.5)
+		add_child(d)
+		var tf := create_tween().set_parallel(true)
+		tf.tween_property(d, "scale", Vector3(size, 1, size) * 1.25, lifetime * 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tf.tween_property(d.material_override, "albedo_color:a", 0.0, lifetime)
+		return
+	var s := Sprite3D.new()
+	s.texture = UiSkin.fx("sparks" if kind == "hit" else "dust")
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.shaded = false
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.pixel_size = (0.9 if kind == "hit" else 1.5) * size / maxf(1.0, s.texture.get_width())
+	s.modulate = Color(1.0, 0.82, 0.5, 0.9) if kind == "hit" else Color(0.5, 0.42, 0.32, 0.75)
+	if kind == "hit":
+		s.rotation.z = randf() * TAU
+	else:
+		s.position.y = 0.35 * size
+	add_child(s)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(s, "scale", Vector3.ONE * 1.6, lifetime * 0.5)
+	tw.tween_property(s, "modulate:a", 0.0, lifetime * 0.5)
 
 
 static func _grow_curve(pm: ParticleProcessMaterial, a: float, b: float) -> void:

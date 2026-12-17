@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctkxf88nfg26i"
-path="res://.godot/imported/title_bg.jpg-111f486146584d37958018bc02aeaa91.ctex"
+uid="uid://dos2w7jrgxmkt"
+path="res://.godot/imported/bar_blue.png-ac1c3b48c3fba9149ed061d648272929.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/title_bg.jpg"
-dest_files=["res://.godot/imported/title_bg.jpg-111f486146584d37958018bc02aeaa91.ctex"]
+source_file="res://art/ui/skin/bar_blue.png"
+dest_files=["res://.godot/imported/bar_blue.png-ac1c3b48c3fba9149ed061d648272929.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

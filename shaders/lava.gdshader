@@ -7,6 +7,9 @@ uniform vec3 warm : source_color = vec3(0.95, 0.22, 0.02);
 uniform vec3 crust : source_color = vec3(0.25, 0.05, 0.02);
 uniform float energy = 1.15;  // was 1.5: with glow on it clipped to flat orange
 
+uniform sampler2D surface : source_color, filter_linear_mipmap, repeat_enable, hint_default_black;
+uniform float surface_tile = 9.0;
+
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
@@ -22,5 +25,9 @@ void fragment() {
 	float cracks = smoothstep(0.42, 0.8, n);
 	vec3 c = mix(crust, warm, cracks);
 	c = mix(c, hot, smoothstep(0.7, 0.95, n));
+	// painted crust plates drifting on the flow; the cracks between them pulse
+	vec3 p = texture(surface, w / surface_tile + vec2(t * 0.25, t * 0.15) + vec2(n) * 0.08).rgb;
+	float heat = smoothstep(0.25, 0.8, p.r);
+	c = mix(p * mix(0.8, 1.35, n), c, 0.25) + hot * heat * (0.15 + 0.2 * n);
 	ALBEDO = c * energy;
 }

@@ -20,7 +20,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "art
 STRENGTH = {
     "T_Grass": 2.0, "T_Steppe": 2.0, "T_Snow": 3.0, "T_Marsh": 2.2, "T_Ash": 2.6, "T_Cobblestone": 3.2,
     "T_StoneWall": 3.2, "T_RoofTiles": 2.6, "T_WoodPlanks": 2.0, "T_Rock": 3.0, "T_HollowCrystal": 1.6,
-    "T_Basalt": 3.0,
+    "T_Basalt": 3.0, "T_Cloth": 1.2, "T_Obsidian": 1.6, "T_Soil": 1.8, "T_Mosaic": 1.2, "T_Gold": 1.4,
 }
 BLUR = {"T_Grass": 1.0, "T_Steppe": 1.0, "T_Snow": 2.0}
 
@@ -93,9 +93,14 @@ def _fft_up(grid: np.ndarray, size: int) -> np.ndarray:
 
 
 if __name__ == "__main__":
+    only = sys.argv[1:]   # tile names, or nothing for all
     srcs = [p for p in sorted(glob.glob(os.path.join(ROOT, "T_*.png")))
             if not p.endswith("_N.png") and "GroundNoise" not in p]
+    if only:
+        srcs = [p for p in srcs if os.path.splitext(os.path.basename(p))[0] in only]
     for p in srcs:
         print("normal", os.path.relpath(normal_map(p)))
+    if only:
+        sys.exit(0)
     print("noise", os.path.relpath(ground_noise()))
     sys.exit(0)

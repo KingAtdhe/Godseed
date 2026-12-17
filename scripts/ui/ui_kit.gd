@@ -38,6 +38,7 @@ static func label(parent: Node, text: String, size: int = 26, col: Color = Color
 	l.add_theme_color_override("font_color", col)
 	if display:
 		l.add_theme_font_override("font", display_font(700))
+		UiSkin.gild(l)
 	parent.add_child(l)
 	return l
 
@@ -54,10 +55,6 @@ static func button(parent: Node, text: String, cb: Callable, width: int = 420, h
 	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
 	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.47, 0.42))
-	b.add_theme_stylebox_override("normal", style(Color(0.12, 0.1, 0.09, 0.88), 12, 12, Color(0.75, 0.6, 0.35, 0.8)))
-	b.add_theme_stylebox_override("hover", style(Color(0.2, 0.16, 0.12, 0.92), 12, 12, Color(1.0, 0.8, 0.45)))
-	b.add_theme_stylebox_override("pressed", style(Color(0.32, 0.22, 0.12, 0.95), 12, 12, Color(1.0, 0.85, 0.5)))
-	b.add_theme_stylebox_override("disabled", style(Color(0.1, 0.1, 0.1, 0.6), 12, 12, Color(0.35, 0.33, 0.3)))
 	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -65,8 +62,8 @@ static func button(parent: Node, text: String, cb: Callable, width: int = 420, h
 
 
 ## A centred dark card on a dimmed full-screen backdrop (taps on the backdrop are swallowed). Returns the card's
-## VBox; free `backdrop` (the returned VBox's get_meta("backdrop")) to close it.
-static func modal(parent: Node, title: String, width: int = 860) -> VBoxContainer:
+## VBox; `head` names a header painting; free `backdrop` (the returned VBox's get_meta("backdrop")) to close it.
+static func modal(parent: Node, title: String, width: int = 860, head: String = "") -> VBoxContainer:
 	var back := ColorRect.new()
 	back.color = Color(0, 0, 0, 0.55)
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -77,13 +74,16 @@ static func modal(parent: Node, title: String, width: int = 860) -> VBoxContaine
 	back.add_child(center)
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(width, 0)
-	card.add_theme_stylebox_override("panel", style(INK, 28, 16, Color(0.75, 0.6, 0.35, 0.7)))
+	card.add_theme_stylebox_override("panel", UiSkin.panel("panel_grand", 48.0))
 	center.add_child(card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	card.add_child(box)
-	var t := label(box, title, 44, GOLD, true)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if head != "":   # a painted strip carries the title (UiSkin.scene "head_<name>")
+		UiSkin.header(box, title, head, 42, 150.0)
+	else:
+		var t := label(box, title, 44, GOLD, true)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.set_meta("backdrop", back)
 	return box
 
@@ -97,6 +97,8 @@ static func close_modal(box: Control) -> void:
 ## The settings card: music and sound sliders, graphics quality, battery saver. Changes apply and save at once.
 static func settings_modal(parent: Control) -> VBoxContainer:
 	var box := modal(parent, "Settings")
+	if GameSettings.big_text:
+		box.add_theme_constant_override("separation", 10)
 	for row in [["Music", "music"], ["Sound effects", "sound"]]:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 24)
@@ -110,11 +112,11 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 		s.value = GameSettings.music if row[1] == "music" else GameSettings.sound
 		s.custom_minimum_size = Vector2(440, 60)
 		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		s.add_theme_icon_override("grabber", _dot(28, GOLD))
-		s.add_theme_icon_override("grabber_highlight", _dot(32, Color(1, 0.95, 0.8)))
-		s.add_theme_stylebox_override("slider", _bar(Color(0.3, 0.27, 0.24)))
-		s.add_theme_stylebox_override("grabber_area", _bar(Color(0.85, 0.65, 0.3)))
-		s.add_theme_stylebox_override("grabber_area_highlight", _bar(Color(0.95, 0.75, 0.4)))
+		for g in ["grabber", "grabber_highlight"]:
+			s.add_theme_icon_override(g, UiSkin.tex("knob") if UiSkin.tex("knob") else _dot(30, GOLD))
+		s.add_theme_stylebox_override("slider", _slot("bar"))
+		s.add_theme_stylebox_override("grabber_area", _slot("bar_gold"))
+		s.add_theme_stylebox_override("grabber_area_highlight", _slot("bar_gold"))
 		var key: String = row[1]
 		s.value_changed.connect(func(v: float):
 			if key == "music":
@@ -207,10 +209,6 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 	b.custom_minimum_size = Vector2(200, 68)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 28)
-	b.add_theme_stylebox_override("normal", style(Color(0.18, 0.16, 0.15), 10, 10))
-	b.add_theme_stylebox_override("hover", style(Color(0.24, 0.2, 0.17), 10, 10))
-	b.add_theme_stylebox_override("pressed", style(Color(0.55, 0.38, 0.16), 10, 10, GOLD))
-	b.add_theme_stylebox_override("hover_pressed", style(Color(0.6, 0.42, 0.18), 10, 10, GOLD))
 	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -248,12 +246,11 @@ static func short(n: int) -> String:
 	return "%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0)
 
 
-static func _bar(c: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = c
-	s.set_corner_radius_all(6)
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
+## A slider's groove or its filled part.
+static func _slot(name: String) -> StyleBox:
+	var s := UiSkin.bar(name)
+	s.content_margin_top = 10
+	s.content_margin_bottom = 10
 	return s
 
 
@@ -268,52 +265,48 @@ static func _dot(d: int, c: Color) -> Texture2D:
 
 
 # ---------------------------------------------------------------------------------- art direction: the game theme
-## Stone-and-gold skin for every control that sets no style of its own (HUD buttons, panels, bars, sliders,
-## scrolls): warm dark stone #2A2320, a thin gold rim #C9A45C, a soft drop shadow, Cinzel on buttons.
-## GameSettings sets it on the root window at start, so every scene inherits it.
+## The painted skin for every control that sets no style of its own (HUD buttons, panels, bars, sliders, scrolls):
+## dark leather and stone plates with gold rims (UiSkin, PlateBox), Cinzel in gold leaf on buttons. GameSettings merges
+## it into the default theme at start, so every scene has it.
 const STONE := Color(0.165, 0.137, 0.125, 0.92)
 const RIM := Color(0.79, 0.64, 0.36)
 static var _theme: Theme
-
-
-static func _stone(c: Color, rim: Color, pad: int = 12, radius: int = 10, shadow: bool = true) -> StyleBoxFlat:
-	var s := style(c, pad, radius, rim)
-	s.set_border_width_all(2)
-	s.border_width_bottom = 3     # a heavier lower edge reads as a carved, raised plate
-	if shadow:
-		s.shadow_color = Color(0, 0, 0, 0.35)
-		s.shadow_size = 4
-		s.shadow_offset = Vector2(0, 2)
-	s.anti_aliasing = true
-	return s
 
 
 static func game_theme() -> Theme:
 	if _theme != null:
 		return _theme
 	var t := Theme.new()
-	t.set_stylebox("normal", "Button", _stone(STONE, Color(RIM, 0.75)))
-	t.set_stylebox("hover", "Button", _stone(Color(0.23, 0.18, 0.14, 0.95), RIM))
-	t.set_stylebox("pressed", "Button", _stone(Color(0.36, 0.25, 0.13, 0.97), Color(1.0, 0.85, 0.5), 12, 10, false))
-	t.set_stylebox("disabled", "Button", _stone(Color(0.12, 0.11, 0.1, 0.7), Color(0.36, 0.33, 0.3), 12, 10, false))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_color("font_color", "Button", GOLD)
-	t.set_color("font_hover_color", "Button", Color(1, 0.95, 0.8))
-	t.set_color("font_pressed_color", "Button", Color.WHITE)
-	t.set_color("font_disabled_color", "Button", Color(0.5, 0.47, 0.42))
-	t.set_color("font_outline_color", "Button", Color(0, 0, 0, 0.6))
-	t.set_constant("outline_size", "Button", 2)
-	t.set_font("font", "Button", display_font(700))
-	t.set_stylebox("panel", "PanelContainer", _stone(INK, Color(RIM, 0.65), 18, 14))
-	t.set_stylebox("panel", "Panel", _stone(INK, Color(RIM, 0.65), 18, 14))
-	var bg := _stone(Color(0.08, 0.07, 0.06, 0.85), Color(RIM, 0.5), 2, 6, false)
-	var fill := style(Color(0.85, 0.62, 0.26), 2, 6)
-	t.set_stylebox("background", "ProgressBar", bg)
-	t.set_stylebox("fill", "ProgressBar", fill)
+	for type in ["Button", "OptionButton", "CheckButton"]:
+		t.set_stylebox("normal", type, UiSkin.plate("button"))
+		t.set_stylebox("hover", type, UiSkin.plate("button", 26.0, 10.0, Color(1.22, 1.18, 1.1)))
+		t.set_stylebox("pressed", type, UiSkin.plate("button_pressed"))
+		t.set_stylebox("hover_pressed", type, UiSkin.plate("button_pressed", 26.0, 10.0, Color(1.1, 1.08, 1.05)))
+		t.set_stylebox("disabled", type, UiSkin.plate("button_disabled", 26.0, 10.0, Color(0.8, 0.8, 0.82)))
+		t.set_stylebox("focus", type, StyleBoxEmpty.new())
+		t.set_color("font_color", type, GOLD)
+		t.set_color("font_hover_color", type, Color(1, 0.95, 0.8))
+		t.set_color("font_pressed_color", type, Color.WHITE)
+		t.set_color("font_hover_pressed_color", type, Color.WHITE)
+		t.set_color("font_disabled_color", type, Color(0.66, 0.65, 0.62))
+		t.set_color("font_outline_color", type, Color(0.04, 0.02, 0.01, 0.85))
+		t.set_constant("outline_size", type, 5)
+		t.set_constant("h_separation", type, 10)
+		t.set_font("font", type, display_font(700))
+	for state in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:   # a switch, not a push button
+		t.set_stylebox(state, "CheckButton", UiSkin.plate("plaque", 34.0, 10.0))
+	t.set_stylebox("panel", "PanelContainer", UiSkin.panel())
+	t.set_stylebox("panel", "Panel", UiSkin.panel())
+	t.set_stylebox("panel", "PopupMenu", UiSkin.panel("panel", 22.0))
+	t.set_stylebox("hover", "PopupMenu", UiSkin.plate("tab", 10.0, 4.0))
+	t.set_font_size("font_size", "PopupMenu", 24)
+	t.set_constant("v_separation", "PopupMenu", 18)
+	t.set_stylebox("background", "ProgressBar", UiSkin.bar("bar"))
+	t.set_stylebox("fill", "ProgressBar", UiSkin.bar("bar_gold"))
 	t.set_color("font_color", "ProgressBar", Color.WHITE)
-	t.set_stylebox("slider", "HSlider", bg)
-	t.set_stylebox("grabber_area", "HSlider", fill)
-	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
+	t.set_stylebox("slider", "HSlider", _slot("bar"))
+	t.set_stylebox("grabber_area", "HSlider", _slot("bar_gold"))
+	t.set_stylebox("grabber_area_highlight", "HSlider", _slot("bar_gold"))
 	t.set_stylebox("scroll", "VScrollBar", style(Color(0, 0, 0, 0.25), 2, 6))
 	t.set_stylebox("grabber", "VScrollBar", style(Color(RIM, 0.7), 2, 6))
 	t.set_stylebox("grabber_highlight", "VScrollBar", style(RIM, 2, 6))
@@ -335,7 +328,8 @@ static func press_juice(b: BaseButton) -> void:
 			break
 		up = up.get_parent()
 	if b is Button:
-		_body_font_if_long.call_deferred(b)
+		UiSkin.gild(b)
+		_dress.call_deferred(b)   # once its text and size are set
 	b.button_down.connect(func():
 		GameSettings.buzz(12)
 		if GameSettings.reduce_motion:
@@ -348,6 +342,44 @@ static func press_juice(b: BaseButton) -> void:
 			return
 		var tw := b.create_tween()
 		tw.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+## What a button does, as a picture: the start of its text -> art/ui/icons. The first match wins.
+const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["Enter city", "ui_city"], ["World map", "ui_map"], ["Whole map", "ui_map"],
+	["Daily Rites", "ui_rites"], ["See the Daily", "ui_rites"], ["Mail", "ui_mail"], ["Weekly event", "ui_event"],
+	["Season", "ui_season"], ["God & champion", "ui_god"], ["Powers", "ui_powers"], ["Godwell", "ui_godwell"],
+	["Menu", "ui_menu"], ["Settings", "ui_menu"], ["Research", "ui_codex"], ["Codex", "ui_codex"],
+	["Attack", "ui_attack"], ["Battle test", "ui_attack"], ["Gather", "ui_gather"], ["Collect", "ui_gather"],
+	["Scout", "ui_scout"], ["Follow", "ui_scout"], ["Train champion", "ui_star"], ["Train", "ui_train"],
+	["Build", "ui_build"], ["Upgrade", "ui_build"], ["Forge:", "ui_relic"], ["Exalted", "ui_lock"], ["Ascendant", "ui_lock"], ["Wounded", "ui_wounded"], ["Speed up", "speedup"], ["Finish now", "ichor"],
+	["Retreat", "ui_march"], ["Recall", "ui_march"], ["Select all", "ui_banner"], ["Fire Burst", "ui_powers"],
+	["Cast", "ui_powers"], ["Claim", "ui_check"], ["Star up", "ui_sigil"], ["Continue", "ui_crown"],
+	["New realm", "ui_godwell"], ["Reset talents", "ichor"], ["Yes, tell me", "ui_horn"], ["Begin the next", "ui_season"],
+	["Save and exit", "ui_march"], ["Resume", "ui_banner"]]
+
+
+static func _dress(b: Button) -> void:
+	if not is_instance_valid(b) or b.has_meta("bare"):
+		return
+	_body_font_if_long(b)
+	if b is CheckButton:
+		return
+	if b.icon != null:   # a portrait: the plain square plate, the picture gets the room
+		UiSkin.clear_ends(b, 0.0, true)
+		return
+	if b.text in ["+", "-"]:
+		b.add_theme_font_override("font", ThemeDB.fallback_font)
+		b.add_theme_font_size_override("font_size", 38)
+		UiSkin.clear_ends(b, 0.0, true)
+		return
+	if not b is OptionButton:
+		for e in BUTTON_ICONS:
+			if b.text.begins_with(e[0]):
+				b.icon = Icons.res(e[1])
+				if not b.has_theme_constant_override("icon_max_width"):
+					b.add_theme_constant_override("icon_max_width", clampi(int(b.get_theme_font_size("font_size") * 1.6), 28, 46))
+				break
+	UiSkin.clear_ends(b, b.custom_minimum_size.y)
 
 
 ## Cinzel is for titles and short buttons; a button carrying a sentence or two lines reads better in the body sans.

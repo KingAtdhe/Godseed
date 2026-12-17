@@ -70,7 +70,9 @@ static func tmat(tex_name: String, tile: float = 4.0, tint: Color = Color.WHITE,
 		m.emission_enabled = true
 		m.emission_texture = t
 		m.emission = tint
-		m.emission_energy_multiplier = emit
+		# multiply: the default adds the tint to the texture, which drowned the crystals' facets in flat colour
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.emission_energy_multiplier = emit * 2.0
 	_mats[key] = m
 	return m
 
@@ -139,7 +141,7 @@ static func _rock(parent: Node3D, m: Material, pos: Vector3, rot_y: float, scl: 
 
 static func _banner(parent: Node3D, pos: Vector3, team_col: Color, h: float = 3.0) -> void:
 	_cyl(parent, 0.06, 0.07, h, tmat("T_WoodPlanks", 1.0), pos + Vector3(0, h * 0.5, 0), 6)
-	_box(parent, Vector3(0.05, 1.1, 0.75), mat(team_col, 0.7), pos + Vector3(0, h - 0.65, 0.4))
+	_box(parent, Vector3(0.05, 1.1, 0.75), tmat("T_Cloth", 0.5, team_col.lightened(0.12)), pos + Vector3(0, h - 0.65, 0.4))
 
 
 static var _scenes := {}
@@ -347,8 +349,8 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 	_model(root, "sanctum", "Sanctum", Vector3(0, -0.05, 0), S)
 	_begin()
 	# solid stone flights down to the four roads (each step reaches the ground, no floating slabs)
-	var stone := tmat("T_StoneWall", 3.0, Color(1.0, 0.92, 0.86))
-	var edge := tmat("T_StoneWall", 3.0, Color(0.78, 0.72, 0.68))
+	var stone := tmat("T_Paving", 4.0, Color(0.66, 0.57, 0.52))
+	var edge := tmat("T_BasaltSlab", 3.0, Color(1.2, 1.1, 1.05))
 	var drop := plateau_h - ground_h
 	for k in 4:
 		var a := k * PI * 0.5
@@ -486,7 +488,7 @@ static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: 
 		mm.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = tmat("T_Basalt", 3.0, tint, emit)
+	mmi.material_override = tmat("T_Obsidian", 4.0, tint.lightened(0.15), emit * 1.5)
 	root.add_child(mmi)
 	return root
 
@@ -500,7 +502,7 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.albedo_texture = FireCrown._soft_dot()
+	m.albedo_texture = UiSkin.fx("smoke")
 	m.albedo_color = Color(1, 1, 1, 0.85)
 	for i in count:
 		var a := rng.randf() * TAU

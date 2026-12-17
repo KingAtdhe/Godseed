@@ -12,28 +12,12 @@ const BANNER := preload("res://shaders/banner.gdshader")
 const BIRDS := preload("res://shaders/birds.gdshader")
 
 static var _smoke_draw: QuadMesh
-static var _soft_tex: GradientTexture2D
-
 
 static func high() -> bool:
 	return GameSettings.quality == "high" and not GameSettings.reduce_motion
 
 
-static func _soft() -> GradientTexture2D:
-	if _soft_tex == null:
-		_soft_tex = GradientTexture2D.new()
-		var g := Gradient.new()
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-		_soft_tex.gradient = g
-		_soft_tex.fill = GradientTexture2D.FILL_RADIAL
-		_soft_tex.fill_from = Vector2(0.5, 0.5)
-		_soft_tex.fill_to = Vector2(1.0, 0.5)
-		_soft_tex.width = 64
-		_soft_tex.height = 64
-	return _soft_tex
-
-
-static func _particle_quad(size: float, emissive: bool = false) -> QuadMesh:
+static func _particle_quad(size: float, emissive: bool = false, sprite: String = "smoke") -> QuadMesh:
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size)
 	var m := StandardMaterial3D.new()
@@ -42,7 +26,7 @@ static func _particle_quad(size: float, emissive: bool = false) -> QuadMesh:
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if emissive else BaseMaterial3D.BLEND_MODE_MIX
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = _soft()
+	m.albedo_texture = UiSkin.fx(sprite)
 	m.disable_receive_shadows = true
 	q.material = m
 	return q
@@ -83,11 +67,13 @@ static func smoke(parent: Node3D, at: Vector3, scale: float = 1.0) -> GPUParticl
 	pm.scale_min = 0.8 * scale
 	pm.scale_max = 1.3 * scale
 	pm.scale_curve = _grow(0.5, 2.4)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
 	pm.color_ramp = _ramp(PackedColorArray([Color(0.7, 0.67, 0.64, 0.0), Color(0.72, 0.69, 0.66, 0.42),
 			Color(0.8, 0.78, 0.76, 0.0)]), PackedFloat32Array([0.0, 0.18, 1.0]))
 	p.process_material = pm
 	if _smoke_draw == null:
-		_smoke_draw = _particle_quad(1.2)
+		_smoke_draw = _particle_quad(1.5)
 	p.draw_pass_1 = _smoke_draw
 	p.visibility_aabb = AABB(Vector3(-4, -1, -4) * scale, Vector3(8, 14, 8) * scale)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -124,6 +110,7 @@ static func banner(parent: Node3D, at: Vector3, colour: Color, h: float = 4.0, y
 	m.shader = BANNER
 	m.set_shader_parameter("colour", colour)
 	m.set_shader_parameter("width", h * 0.32)
+	m.set_shader_parameter("weave", load("res://art/textures/T_Cloth.png"))
 	cloth.material_override = m
 	cloth.position = Vector3(h * 0.16 + 0.06, h - h * 0.27, 0)
 	cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -178,6 +165,7 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(size * 0.5, 0.5, size * 0.5)
 	var emissive := false
+	var sprite := "ember"
 	var quad := 0.12
 	match biome:
 		"snow":
@@ -192,7 +180,10 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			pm.turbulence_noise_strength = 0.6
 			pm.color = Color(1, 1, 1, 0.95)
 			pm.emission_box_extents = Vector3(size * 0.32, 6.0, size * 0.32)
-			quad = 0.16
+			quad = 0.24
+			sprite = "snow"
+			pm.angle_min = -180.0
+			pm.angle_max = 180.0
 			p.position = centre + Vector3(0, 9, 0)
 		"ember":
 			p.amount = 160
@@ -207,7 +198,7 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			pm.color_ramp = _ramp(PackedColorArray([Color(1.0, 0.5, 0.1, 0.0), Color(1.0, 0.55, 0.15, 1.0),
 					Color(1.0, 0.3, 0.05, 0.0)]), PackedFloat32Array([0.0, 0.15, 1.0]))
 			emissive = true
-			quad = 0.2
+			quad = 0.34
 			p.position = centre + Vector3(0, 0.3, 0)
 		"marsh":
 			p.amount = 40
@@ -221,7 +212,8 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			pm.scale_max = 1.6
 			pm.color_ramp = _ramp(PackedColorArray([Color(0.8, 0.86, 0.82, 0.0), Color(0.82, 0.88, 0.84, 0.28),
 					Color(0.8, 0.86, 0.82, 0.0)]), PackedFloat32Array([0.0, 0.5, 1.0]))
-			quad = 4.5
+			quad = 5.0
+			sprite = "smoke2"
 			p.position = centre + Vector3(0, 2.6, 0)  # high enough that the tilted puffs never cut into the ground
 		_:  # grass and steppe: pollen / dust motes in the light
 			p.amount = 70
@@ -237,11 +229,11 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			var c := Color(1.0, 0.95, 0.75) if biome == "grass" else Color(0.95, 0.85, 0.65)
 			pm.color_ramp = _ramp(PackedColorArray([Color(c, 0.0), Color(c, 0.75), Color(c, 0.0)]),
 					PackedFloat32Array([0.0, 0.5, 1.0]))
-			quad = 0.09
+			quad = 0.17
 			p.position = centre + Vector3(0, 1.5, 0)
 	p.preprocess = p.lifetime
 	p.process_material = pm
-	p.draw_pass_1 = _particle_quad(quad, emissive)
+	p.draw_pass_1 = _particle_quad(quad, emissive, sprite)
 	p.visibility_aabb = AABB(Vector3(-size * 0.6, -12, -size * 0.6), Vector3(size * 1.2, 26, size * 1.2))
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(p)

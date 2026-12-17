@@ -156,6 +156,7 @@ func _build_world() -> void:
 	sea.mesh = sp
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://shaders/water.gdshader")
+	wm.set_shader_parameter("surface", load("res://art/textures/T_Water.png"))
 	sea.material_override = wm
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
@@ -173,6 +174,9 @@ func _build_world() -> void:
 	mm.set_shader_parameter("crest_color", Color(0.55, 0.7, 0.6, 1.0))
 	mm.set_shader_parameter("wave_scale", 0.15)
 	mm.set_shader_parameter("speed", 0.12)
+	mm.set_shader_parameter("surface", load("res://art/textures/T_MarshWater.png"))
+	mm.set_shader_parameter("surface_tile", 9.0)
+	mm.set_shader_parameter("surface_amount", 0.75)
 	marsh.material_override = mm
 	var mc := WorldGen.polar(150.0, 120.0)
 	marsh.position = Vector3(mc.x, WorldGen.MARSH_Y, mc.y)
@@ -188,6 +192,7 @@ func _build_world() -> void:
 	lava.mesh = lp
 	var lm := ShaderMaterial.new()
 	lm.shader = load("res://shaders/lava.gdshader")
+	lm.set_shader_parameter("surface", load("res://art/textures/T_Lava.png"))
 	lava.material_override = lm
 	lava.position = Vector3(0, WorldGen.LAVA_Y, 0)
 	lava.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -444,7 +449,7 @@ func _process(_delta: float) -> void:
 				var line: String = "age_" + Game.season_phase()["id"]   # the Awakening has none: the god is a Seed
 				if Lore.GOD_VOICE[Game.domain].has(line):
 					SfxBus.god(Game.domain, line)
-				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960)
+				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960, "season")
 				_modal_text(box, beat, 28)
 				var cc := CenterContainer.new()
 				box.add_child(cc)
@@ -526,7 +531,7 @@ func _mail_panel(open_id: int = -1) -> void:
 	_clear_panel()
 	_panel_site = "mail"
 	selected_march = -1
-	_title("Mail  ·  %d" % Game.mail.size())
+	_title("Mail  ·  %d" % Game.mail.size(), "mail")
 	if Game.mail.is_empty():
 		_text("Nothing yet. Reports, rewards and the Age's story arrive here.")
 	var shown := 0
@@ -548,8 +553,7 @@ func _mail_panel(open_id: int = -1) -> void:
 	for m in Game.mail:
 		if int(m["id"]) != open_id:
 			continue
-		_title(m["title"])
-		_text(m["text"])
+		_page(m["title"], m["text"])
 		if not m["loot"].is_empty():
 			var row2 := HBoxContainer.new()
 			row2.add_theme_constant_override("separation", 12)
@@ -583,7 +587,7 @@ func _event_panel() -> void:
 	var ev: Dictionary = Events.EVENTS[Game.event_today()]
 	_event_shown = int(Game.event_points) * 10 + Game.event_claimed.size()
 	var left := maxf(0.0, float(Game.event_window()["ends"]) - Time.get_unix_time_from_system())
-	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)])
+	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)], "event")
 	_text("%s Ends in %d h %02d m. Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival " % [
 			ev["text"], int(left) / 3600, (int(left) % 3600) / 60] + "(Fri), War Rite and the Behemoth Raid (Sat-Sun).")
 	for i in Events.MILESTONES.size():
@@ -622,7 +626,7 @@ func _event_panel() -> void:
 
 
 func _return_gift_modal() -> void:
-	var box := _modal("Welcome back, Keeper", 900)
+	var box := _modal("Welcome back, Keeper", 900, "rites")
 	_modal_text(box, "Your god kept a gift for your return: %s." % _loot_text(Game.return_gift), 27)
 	_modal_text(box, "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.", 25)
 	Game.return_gift = {}
@@ -640,7 +644,7 @@ func _season_panel() -> void:
 	selected_march = -1
 	var ph := Game.season_phase()
 	_title("Age %d: %s  ·  day %d of %d" % [Game.season, Season.AGES[Game.age]["name"], Season.day_in_season(Game.day),
-			Season.LENGTH])
+			Season.LENGTH], "season")
 	_text("This Age's rule: %s." % Season.AGES[Game.age]["text"])
 	for p in Season.PHASES:
 		var l := Label.new()
@@ -664,8 +668,10 @@ func _season_panel() -> void:
 		_text("Pantheon:  " + "   ·   ".join(pl))
 	_text("Keeper level %d (from all the Faith you have ever earned). Titles: %s" % [Game.keeper_level(),
 			", ".join(Game.titles) if not Game.titles.is_empty() else "none yet"])
-	var brow := HBoxContainer.new()
-	brow.add_theme_constant_override("separation", 8)
+	var brow := HFlowContainer.new()
+	brow.custom_minimum_size = Vector2(1000, 0)
+	brow.add_theme_constant_override("h_separation", 8)
+	brow.add_theme_constant_override("v_separation", 8)
 	_panel_box.add_child(brow)
 	UiKit.label(brow, "Banners:", 22, UiKit.GOLD).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for bn in Game.BANNERS:
@@ -691,7 +697,7 @@ func _season_panel() -> void:
 func _codex_panel(page: String) -> void:
 	_clear_panel()
 	_panel_site = "codex"
-	_title("Codex  ·  %d of %d pages" % [Game.codex.size(), Lore.PAGES.size()])
+	_title("Codex  ·  %d of %d pages" % [Game.codex.size(), Lore.PAGES.size()], "library")
 	for g in Lore.GROUPS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -728,8 +734,7 @@ func _codex_panel(page: String) -> void:
 			flow.add_child(ll)
 	if page != "":
 		var pd: Dictionary = Lore.PAGES[page]
-		_title(pd["title"])
-		_text(pd["text"])
+		_page(pd["title"], pd["text"])
 	else:
 		_text("Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, " +
 				"break through a Pass.")
@@ -753,7 +758,7 @@ func _season_results() -> void:
 		return
 	_results_shown = true
 	var r: Dictionary = Game.season_result
-	var box := _modal("The Age of %s ends" % Season.AGES[Game.age]["name"].trim_prefix("Age of "), 1000)
+	var box := _modal("The Age of %s ends" % Season.AGES[Game.age]["name"].trim_prefix("Age of "), 1000, "season")
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
 		lines.append("%d.  %s  -  %d Dominion" % [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])])
@@ -795,7 +800,7 @@ func _defence_report() -> void:
 	var r: Dictionary = Game.defence_result
 	Game.defence_result = {}
 	SfxBus.god(Game.domain, "held" if r["won"] else "sacked")
-	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900)
+	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900, "victory" if r["won"] else "defeat")
 	_modal_text(box, "%s attacked%s and %s." % [r["lord"], " while you were away" if r.get("away", false) else "",
 			"was driven off" if r["won"] else "broke through"], 27)
 	var lines := PackedStringArray()
@@ -837,7 +842,7 @@ func _rites_panel() -> void:
 	_panel_site = "rites"
 	selected_march = -1
 	_rites_shown = _rites_key()
-	_title("Daily Rites  -  day %d" % Game.day)
+	_title("Daily Rites  -  day %d" % Game.day, "rites")
 	_text("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
 			"the next day (in %dh %02dm)." % [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60])
 	var list := Game.rites_today()
@@ -932,7 +937,7 @@ func _scout(s: Dictionary) -> void:
 
 func _champion_joins() -> void:
 	var c: Dictionary = UnitDefs.CHAMPIONS[Game.champion]
-	var box := _modal("A champion joins you", 960)
+	var box := _modal("A champion joins you", 960, "gods")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
@@ -961,7 +966,7 @@ func _champion_joins() -> void:
 
 func _first_faith() -> void:
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
-	var box := _modal("%s speaks" % dm["god"].split(",")[0], 1000)
+	var box := _modal("%s speaks" % dm["god"].split(",")[0], 1000, "gods")
 	_modal_text(box, "\u201c%s\u201d" % Tutorial.VOICE[Game.domain], 32)
 	var path := Tutorial.voice_path(Game.domain)
 	if ResourceLoader.exists(path):
@@ -980,7 +985,7 @@ func _first_faith() -> void:
 
 
 func _realm_is_yours() -> void:
-	var box := _modal("Your realm is yours", 1000)
+	var box := _modal("Your realm is yours", 1000, "city")
 	_modal_text(box, "You planted a god, raised a city, won your first battle and sent out gatherers.", 28)
 	_modal_text(box, "\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; " +
 			"output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands (shrines from day 15).\n" +
@@ -1037,7 +1042,7 @@ func _on_stage_up(st: int) -> void:
 		return
 	# the god speaks (a short scene for every new stage)
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
-	var box := _modal("Your god becomes %s" % UnitDefs.STAGES[st], 1000)
+	var box := _modal("Your god becomes %s" % UnitDefs.STAGES[st], 1000, "powers")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
@@ -1207,7 +1212,7 @@ func _open_site(s: Dictionary) -> void:
 				_city_panel()
 			else:
 				var lv := Game.lord_level(WorldGen.ring_of(s["pos"]))
-				_title("%s  ·  level %d" % [s["name"], lv])
+				_title("%s  ·  level %d" % [s["name"], lv], "war")
 				if not st["alive"]:
 					_text("Beaten. %s is rebuilding: back in %s." % [s["name"], WorldOverlay._clock(st["respawn"])])
 				else:
@@ -1217,7 +1222,7 @@ func _open_site(s: Dictionary) -> void:
 					_send_rows("attack", s)
 		"heart", "gate":
 			var heart: bool = s["kind"] == "heart"
-			_title("The Heart of the Godwell" if heart else "Gate of the Godwell")
+			_title("The Heart of the Godwell" if heart else "Gate of the Godwell", "pass")
 			_text(("Whoever holds the Heart and 2 Gates earns 6 Dominion a minute." if heart else \
 					"Each Gate earns its holder 1 Dominion a minute.") + " The most Dominion when Ascension ends wins the Age.")
 			var why := Season.site_block(s["kind"], 0, Game.day)
@@ -1231,7 +1236,7 @@ func _open_site(s: Dictionary) -> void:
 				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
 				_send_rows("attack", s)
 		"ruin":
-			_title(site_label(s))
+			_title(site_label(s), "ruins")
 			if not st["alive"]:
 				_text("Searched. Hollow creep back into these ruins in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
@@ -1245,7 +1250,7 @@ func _open_site(s: Dictionary) -> void:
 					_send_rows("attack", s)
 		"pass":
 			var into := "Heartlands" if s["tier"] == 1 else "Shrine ring"
-			_title(site_label(s))
+			_title(site_label(s), "pass")
 			if Game.held(s["id"]):
 				_text("Your alliance holds this Pass. Your marches can go through into the %s." % into)
 			else:
@@ -1257,7 +1262,7 @@ func _open_site(s: Dictionary) -> void:
 				else:
 					_send_rows("attack", s)
 		"shrine":
-			_title("Shrine")
+			_title("Shrine", "ruins")
 			if Game.held(s["id"]):
 				_text("You hold this shrine: +%d Faith an hour." % Game.SHRINE_FAITH)
 			else:
@@ -1269,7 +1274,7 @@ func _open_site(s: Dictionary) -> void:
 				else:
 					_send_rows("attack", s)
 		"lair":
-			_title(site_label(s))
+			_title(site_label(s), "lair")
 			if not st["alive"]:
 				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
@@ -1277,7 +1282,7 @@ func _open_site(s: Dictionary) -> void:
 				_text("Loot: %s" % _loot_text(Game.loot(s["level"])))
 				_send_rows("attack", s)
 		"behemoth":
-			_title(site_label(s))
+			_title(site_label(s), "lair")
 			if not st["alive"]:
 				_text("Slain. Another Behemoth rises from the Hollow in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
@@ -1288,7 +1293,7 @@ func _open_site(s: Dictionary) -> void:
 						_loot_text(Game.loot(s["level"], "behemoth"))])
 				_send_rows("attack", s)
 		"node":
-			_title(site_label(s))
+			_title(site_label(s), "fields")
 			if not st["alive"]:
 				_text("Depleted. It grows back in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
@@ -1307,7 +1312,7 @@ func _open_march(id: int) -> void:
 	var s := gen.site(m["target"])
 	var where := site_label(s)
 	var what := {"out": "Marching to", "work": "Gathering at", "back": "Returning from", "battle": "Fighting at"}
-	_title("%s %s" % [what.get(m["phase"], ""), where])
+	_title("%s %s" % [what.get(m["phase"], ""), where], "war")
 	var who := _units_text(m["units"])
 	if m.get("champion", "") != "":
 		who = m["champion"] + ", " + who
@@ -1332,7 +1337,7 @@ var _train_class := "infantry"
 
 
 func _city_panel() -> void:
-	_title("Your city  -  %s stage" % Game.stage_name())
+	_title("Your city  -  %s stage" % Game.stage_name(), "city")
 	var er := HBoxContainer.new()
 	er.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(er)
@@ -1365,8 +1370,8 @@ func _city_panel() -> void:
 		var b := _button(tabs, c.capitalize(), func():
 			_train_class = c
 			_open_site(gen.site("home")))
-		b.custom_minimum_size = Vector2(170, 64)
-		b.add_theme_font_size_override("font_size", 22)
+		b.custom_minimum_size = Vector2(190, 64)
+		b.add_theme_font_size_override("font_size", 20)
 		var ic := Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
 		if ic:
 			b.icon = ic
@@ -1429,7 +1434,7 @@ func _heroes_panel() -> void:
 	_clear_panel()
 	_panel_site = ""
 	selected_march = -1
-	_title("Your god and champion")
+	_title("Your god and champion", "gods")
 	_text("%s, %s. Stage: %s (%d Faith earned%s)." % [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
 			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else ", next at %d" % \
 			UnitDefs.STAGE_FAITH[Game.stage() + 1]])
@@ -1460,7 +1465,8 @@ func _heroes_panel() -> void:
 			if Game.voice_body() != "":
 				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
 			_heroes_panel())
-		b.custom_minimum_size = Vector2(380, 84)
+		b.custom_minimum_size = Vector2(400, 96)
+		b.add_theme_font_size_override("font_size", 22)
 		b.icon = Icons.portrait(body)
 		b.expand_icon = true
 		if body == Game.god_body:
@@ -1599,7 +1605,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	var cd: Dictionary = UnitDefs.CHAMPIONS[id]
 	var c: Dictionary = Game.champs[id]
 	_title("%s  ·  level %d  ·  %s" % [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
-			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))])
+			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))], "gods")
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	_panel_box.add_child(tabs)
@@ -1898,9 +1904,15 @@ func _clear_panel() -> void:
 		_panel_box.remove_child(c)
 
 
-func _title(t: String) -> void:
+## A panel's title; `head` puts it on a painted strip (UiSkin.header).
+func _title(t: String, head: String = "") -> void:
+	if head != "":
+		UiSkin.header(_panel_box, t, head)
+		return
 	var l := Label.new()
 	l.text = t
+	l.add_theme_font_override("font", UiKit.display_font(700))
+	UiSkin.gild(l)
 	l.add_theme_font_size_override("font_size", 34)
 	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
 	_panel_box.add_child(l)
@@ -1913,6 +1925,17 @@ func _text(t: String) -> void:
 	l.custom_minimum_size = Vector2(900, 0)
 	l.add_theme_font_size_override("font_size", 25)
 	_panel_box.add_child(l)
+
+
+## A letter or a Codex page: dark ink on parchment.
+func _page(title: String, text: String) -> void:
+	var col := VBoxContainer.new()
+	UiSkin.parchment(_panel_box).add_child(col)
+	for e in [[title, 30, Color(0.34, 0.1, 0.05), true], [text, 24, Color(0.16, 0.1, 0.06), false]]:
+		var l := UiKit.label(col, e[0], e[1], e[2], e[3])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(900, 0)
+		l.add_theme_constant_override("outline_size", 0)
 
 
 func _button(parent: Control, text: String, cb: Callable) -> Button:
@@ -1979,11 +2002,11 @@ func _build_hud() -> void:
 	var top := PanelContainer.new()
 	top.anchor_right = 1.0
 	top.offset_bottom = 64
-	top.add_theme_stylebox_override("panel", _style(Color(0.08, 0.07, 0.07, 0.78)))
+	top.add_theme_stylebox_override("panel", UiSkin.topbar())
 	ui.add_child(top)
 	_blockers.append(top)
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 34 if not GameSettings.big_text else 20)
+	hb.add_theme_constant_override("separation", 26 if not GameSettings.big_text else 14)
 	top.add_child(hb)
 	var pad := Control.new()
 	pad.custom_minimum_size = Vector2(8, 0)
@@ -2018,7 +2041,10 @@ func _build_hud() -> void:
 	_ichor_label.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
 	ib.add_child(_ichor_label)
 	_army_label = Label.new()
-	_army_label.add_theme_font_size_override("font_size", 26 if not GameSettings.big_text else 21)
+	_army_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_army_label.clip_text = true
+	_army_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_army_label.add_theme_font_size_override("font_size", 23 if not GameSettings.big_text else 19)
 	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	hb.add_child(_army_label)
 
@@ -2026,7 +2052,8 @@ func _build_hud() -> void:
 	var nav := VBoxContainer.new()
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -296
+	nav.offset_left = -306
+	nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	nav.offset_right = -16
 	nav.offset_top = 80
 	nav.add_theme_constant_override("separation", 12)
@@ -2073,7 +2100,7 @@ func _build_hud() -> void:
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.offset_top = -20
 	_panel.offset_bottom = -20
-	_panel.add_theme_stylebox_override("panel", _style(Color(0.1, 0.09, 0.09, 0.9), 18))
+	_panel.add_theme_stylebox_override("panel", UiSkin.panel())
 	_panel.visible = false
 	ui.add_child(_panel)
 	_blockers.append(_panel)
@@ -2086,8 +2113,8 @@ func _build_hud() -> void:
 	mini.world = self
 	mini.anchor_top = 1.0
 	mini.anchor_bottom = 1.0
-	mini.offset_left = 16
-	mini.offset_top = -Minimap.SIZE - 16
+	mini.offset_left = 44   # room for its frame
+	mini.offset_top = -Minimap.SIZE - 44
 	ui.add_child(mini)
 	ui.move_child(mini, _panel.get_index())   # open panels cover it
 	_blockers.append(mini)
@@ -2102,24 +2129,17 @@ func _build_hud() -> void:
 	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.modulate.a = 0.0
+	UiSkin.backed(_toast, 60.0, 14.0)
 	ui.add_child(_toast)
 
 
 func _nav_button(parent: Control, text: String, cb: Callable) -> void:
 	var b := _button(parent, text, cb)
-	b.custom_minimum_size = Vector2(280, 64)
-	b.add_theme_font_size_override("font_size", 22)  # Cinzel runs wide
-
-
-static func _style(c: Color, pad: int = 10) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = c
-	s.set_corner_radius_all(10)
-	s.content_margin_left = pad + 6
-	s.content_margin_right = pad + 6
-	s.content_margin_top = pad
-	s.content_margin_bottom = pad
-	return s
+	b.custom_minimum_size = Vector2(290, 64)
+	b.add_theme_font_size_override("font_size", 20)  # Cinzel runs wide
+	b.add_theme_constant_override("icon_max_width", 46)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
 func _refresh_hud() -> void:
@@ -2220,13 +2240,13 @@ var _modal_parent: Control
 
 
 ## A modal card over the map (UiKit.modal); its backdrop keeps taps off the map while it is open.
-func _modal(title: String, width: int = 860) -> VBoxContainer:
+func _modal(title: String, width: int = 860, head: String = "") -> VBoxContainer:
 	if _modal_parent == null:
 		_modal_parent = Control.new()
 		_modal_parent.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_modal_parent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_toast.get_parent().add_child(_modal_parent)
-	var box := UiKit.modal(_modal_parent, title, width)
+	var box := UiKit.modal(_modal_parent, title, width, head)
 	_blockers.append(box.get_meta("backdrop"))
 	return box
 
@@ -2276,7 +2296,7 @@ func _open_menu() -> void:
 
 
 func _welcome() -> void:
-	var box := _modal("Your Godseed has sprouted", 1000)
+	var box := _modal("Your Godseed has sprouted", 1000, "city")
 	_modal_text(box, "%s planted you on the island's edge. Grow the seed with Faith until a god walks beside your " \
 			% UnitDefs.DOMAINS[Game.domain]["god"] + "army, break the Hollow's hold on the Passes and reach the Godwell.")
 	_modal_text(box, "\u2022  Tap your city to train troops.\n\u2022  Tap a field to send gatherers, a Hollow lair to " +
@@ -2291,7 +2311,7 @@ func _away_panel(r: Dictionary) -> void:
 	var secs := int(r.get("secs", 0))
 	var h := secs / 3600
 	var away := ("%d h %d min" % [h, (secs % 3600) / 60]) if h > 0 else ("%d min" % (secs / 60))
-	var box := _modal("Welcome back", 900)
+	var box := _modal("Welcome back", 900, "city")
 	_modal_text(box, "You were away %s%s." % [away, " (your realm then slept; time away counts up to 3 days)" if secs >= Game.MAX_AWAY - 1 else ""])
 	var lines := PackedStringArray()
 	var res: Dictionary = r.get("resources", {})
@@ -2322,7 +2342,7 @@ func _powers_panel() -> void:
 	_panel_site = "powers"
 	selected_march = -1
 	var dm: String = Game.domain
-	_title("Divine powers of %s" % UnitDefs.DOMAINS[dm]["god"])
+	_title("Divine powers of %s" % UnitDefs.DOMAINS[dm]["god"], "powers")
 	_text("Your god's three powers wake at Sapling, Exalted and Ascendant. Each Aspect you pick can change one.")
 	for id in Divine.ORDER[dm]:
 		var p: Dictionary = Divine.POWERS[id]
@@ -2450,6 +2470,8 @@ func _power_fx(id: String, at: Vector3) -> void:
 	SfxBus.god(Game.domain, "power")
 	var col: Color = UnitDefs.DOMAINS[Divine.POWERS[id]["domain"]]["col"]
 	SkillFX.burst(self, at + Vector3.UP * 2.0, col, 3.0)
+	# the god's own circle turns on the ground under it
+	SkillFX.ring(self, at, col, 17.0, 2.4, SkillFX.circle_of(Divine.POWERS[id]["domain"])).global_position.y = at.y + 0.5
 	if id in ["cataclysm", "meteorbrand", "judgment"]:
 		ImpactFX.spawn(self, at + Vector3.UP * 0.5, "fire" if id != "judgment" else "hit", 3.5)
 	SfxBus.play("power_" + id)   # each power has its own sound (GDD Audio)
@@ -2485,7 +2507,7 @@ func _rebirth_modal(st: int, to: String, then: Callable) -> void:
 	if Game.rebirths <= 0:
 		_show_toast("The pick holds: the Rite of Rebirth is used for this Age.")
 		return
-	var box := _modal("Rite of Rebirth", 860)
+	var box := _modal("Rite of Rebirth", 860, "gods")
 	_modal_text(box, "Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds." % [
 			UnitDefs.STAGES[st], to, Game.rebirths])
 	var row := HBoxContainer.new()
@@ -2536,7 +2558,7 @@ func _aspect_rows() -> void:
 			b.disabled = Game.stage() < st or picked or (Game.aspects.has(st) and Game.rebirths <= 0)
 			if picked:
 				b.add_theme_color_override("font_disabled_color", Color(1.0, 0.85, 0.4))
-				b.add_theme_stylebox_override("disabled", UiKit.style(Color(0.35, 0.25, 0.1, 0.9), 10, 8, Color(1.0, 0.8, 0.4)))
+				b.add_theme_stylebox_override("disabled", UiSkin.plate("tab", 20.0, 10.0))
 			elif Game.aspects.has(st):
 				b.modulate = Color(0.75, 0.75, 0.75)
 			elif not b.disabled:
