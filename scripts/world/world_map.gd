@@ -81,6 +81,9 @@ func _ready() -> void:
 	# a march reached its camp while another scene was open
 	for m in Game.marches:
 		if m["phase"] == "battle":
+			if Game.fight_over(m):   # the march before it finished the job
+				m["phase"] = "back"
+				continue
 			_on_battle_ready(m)
 			break
 	if Game.has_meta("open_city_panel"):  # "Train" from a building in the city

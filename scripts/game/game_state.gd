@@ -814,17 +814,12 @@ func start_defence() -> void:
 func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> void:
 	var sent: Dictionary = pending_battle["player"]
 	var lost := {}
-	var room := hospital_room()
 	for t in sent:
 		var kept := mini(int(sent[t]), int(survivors.get(t, 0)))
 		army[t] = int(army[t]) + kept
 		if int(sent[t]) > kept:
 			lost[t] = int(sent[t]) - kept
-			var w := mini(room, lost[t])   # defending your city: every loss is wounded while the Hospital has room
-			if w > 0:
-				wounded[t] = int(wounded.get(t, 0)) + w
-				room -= w
-	last_battle = {"lost": lost, "at": clock}
+	_settle_losses(lost, "defend")
 	if pending_battle["hero"] and not hero_alive:
 		hero_home = false
 		hero_recover = HERO_RECOVERY
@@ -895,16 +890,12 @@ func _auto_defend() -> void:
 	var won := ours >= theirs
 	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.3), 0.0, 0.45)
 	var lost := {}
-	var room := hospital_room()
 	for t in TROOPS:
 		var n := int(round(int(army[t]) * share))
 		if n > 0:
 			army[t] = int(army[t]) - n
 			lost[t] = n
-			var w := mini(room, n)
-			if w > 0:
-				wounded[t] = int(wounded.get(t, 0)) + w
-				room -= w
+	_settle_losses(lost, "defend")
 	defence_result = {"won": won, "lord": r["name"], "lost": lost, "plunder": {} if won else _plunder(), "away": true}
 	if not won:
 		defence_result["faith_lost"] = _wound_god()
@@ -1488,6 +1479,10 @@ func _arrive(m: Dictionary) -> void:
 		m["phase"] = "back"  # somebody else got there first / it respawns later
 		march_arrived.emit(m)
 		return
+	if fight_over(m):
+		m["phase"] = "back"  # another march of yours took it
+		march_arrived.emit(m)
+		return
 	if m["kind"] == "scout":
 		scouted[m["target"]] = clock + SCOUT_FRESH
 		m["phase"] = "back"
@@ -1513,6 +1508,13 @@ func _arrive(m: Dictionary) -> void:
 		m["phase"] = "battle"
 		battle_ready.emit(m)
 	march_arrived.emit(m)
+
+
+## Is there nothing left to fight where this march stands? (Another march of yours cleared or took the place first:
+## two that arrive while you are away both wait for their battle.)
+func fight_over(m: Dictionary) -> bool:
+	var s := site_state(m["target"])
+	return m["kind"] == "attack" and (not s["alive"] or s.get("held", false))
 
 
 func _home(m: Dictionary) -> void:
@@ -1581,6 +1583,33 @@ func breach(units: Dictionary, with_god: bool) -> float:
 	return minf(1.0, UnitDefs.breach(units, 1.05 if level("greatforge") > 0 else 1.0) + (av("kilnwalker") if with_god else 0.0))
 
 
+## Where the fallen of a battle go. Each of them goes to one place only, so no battle gives back more than was sent:
+## first those who walk home with the march (Gravekeeper, and Deathless under Eclipse; returned, the caller adds them),
+## then the Hospital, and the rest are dead. GDD "Losses and healing": in Hollow hunts every loss is wounded; defending
+## your city, every loss while the Hospital has room; in field battles (Passes, shrines, the Godwell, rival lords) 60%,
+## while it has room.
+func _settle_losses(lost: Dictionary, kind: String) -> Dictionary:
+	var back := 0.0 if kind == "defend" else av("gravekeeper") + (av("deathless") if has_effect("eclipse") else 0.0)
+	var walk := {}
+	var dead := {}
+	var room := hospital_room()
+	for t in lost:
+		var n := int(lost[t])
+		var up := mini(n, int(round(n * back)))
+		if up > 0:
+			walk[t] = up
+		var w := n - up
+		if kind not in ["lair", "ruin", "behemoth"]:
+			w = mini(w, mini(room, n if kind == "defend" else int(round(n * 0.6))))
+		if w > 0:
+			wounded[t] = int(wounded.get(t, 0)) + w
+			room = maxi(0, room - w)
+		if n - up - w > 0:
+			dead[t] = n - up - w
+	last_battle = {"lost": lost, "dead": dead, "at": clock}
+	return walk
+
+
 ## Called by the battle when it ends. survivors: troops of ours still alive by type.
 func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> void:
 	if pending_battle.get("defend", false):
@@ -1595,21 +1624,9 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			if int(m["units"][t]) > kept[t]:
 				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
-		last_battle = {"lost": lost, "at": clock}
-		# GDD "Losses and healing": in Hollow hunts every loss is wounded; in field battles (Passes, shrines, the
-		# Godwell, rival lords) 60% are, while the Hospital has room
-		var hunt: bool = pending_battle.get("site_kind", "lair") in ["lair", "ruin", "behemoth"]
-		var room := hospital_room()
-		for t in lost:
-			var w: int = int(lost[t]) if hunt else mini(room, int(round(lost[t] * 0.6)))
-			if w > 0:
-				wounded[t] = int(wounded.get(t, 0)) + w
-				room -= w
-		# Gravekeeper (and Deathless under Eclipse): part of the fallen walk home with the march
-		var back := av("gravekeeper") + (av("deathless") if has_effect("eclipse") else 0.0)
-		if back > 0.0:
-			for t in lost:
-				m["units"][t] += int(round(lost[t] * back))
+		var walk := _settle_losses(lost, pending_battle.get("site_kind", "lair"))
+		for t in walk:
+			m["units"][t] += walk[t]
 		if m["hero"] and not hero_alive:
 			m["hero_down"] = true
 		if victory:
@@ -2094,7 +2111,15 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 			var share := av_or("soulbinder", "gravecall")
 			var n := 0
 			for t in last_battle["lost"]:
+				# the dead rise first; where too few died, the wounded get up from their beds
 				var k := int(ceil(int(last_battle["lost"][t]) * share))
+				var up := mini(k, int(last_battle.get("dead", last_battle["lost"]).get(t, 0)))
+				var beds := mini(k - up, int(wounded.get(t, 0)))
+				if beds > 0:
+					wounded[t] -= beds
+					if wounded[t] <= 0:
+						wounded.erase(t)
+				k = up + beds
 				army[t] += k
 				n += k
 			if n == 0:
