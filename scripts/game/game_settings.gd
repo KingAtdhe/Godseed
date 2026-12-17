@@ -39,6 +39,7 @@ static func load_and_apply(tree: SceneTree) -> void:
 		# art direction: stone-and-gold skin for every control. Merged into the default theme (not set on the root
 		# window) because HUDs sit under CanvasLayers, which stop theme inheritance.
 		ThemeDB.get_default_theme().merge_with(UiKit.game_theme())
+		tree.root.add_child.call_deferred(HoldCard.new())   # long-press for details, over every scene
 	apply()
 
 

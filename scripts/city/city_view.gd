@@ -1035,13 +1035,14 @@ func _build_hud() -> void:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 6)
 		hb.add_child(box)
+		HoldCard.on(box, Details.resource.bind(r))
 		var ic := TextureRect.new()
 		ic.texture = Icons.res(r)
 		ic.custom_minimum_size = Vector2(40, 40)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		box.add_child(ic)
-		var l := UiKit.label(box, "0", 28, Game.RES_COL[r].lightened(0.3))
+		var l := UiKit.label(box, "0", 28)
 		_res_labels[r] = l
 	_status = Label.new()
 	_status.position = Vector2(16, 72)
@@ -1050,8 +1051,10 @@ func _build_hud() -> void:
 	_status.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.add_theme_constant_override("outline_size", 6)
 	UiSkin.backed(_status, 30.0, 8.0)
-	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)
+	_blockers.append(_status)
 	var nav := VBoxContainer.new()
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
@@ -1145,10 +1148,15 @@ func _close() -> void:
 	_panel_id = ""
 
 
+## The widest a card may be and leave the buttons on the right alone.
+func _room() -> float:
+	return clampf(_panel.get_viewport_rect().size.x - 2.0 * 340.0 - 78.0, 720.0, 1212.0)
+
+
 func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
 	var l := UiKit.label(_panel_box, t, size, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(960, 0)
+	l.custom_minimum_size = Vector2(minf(960.0, _room()), 0)
 	return l
 
 
@@ -1194,7 +1202,7 @@ func _open(id: String) -> void:
 	_panel_id = id
 	var d: Dictionary = Buildings.DEFS[id]
 	var lv := Game.level(id)
-	UiSkin.header(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], HEADS.get(id, "city"), 38)
+	UiKit.close_x(UiSkin.header(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], HEADS.get(id, "city"), 38), _close)
 	_line(d["text"], 24, Color(0.85, 0.82, 0.76))
 	var now := _effect(id, lv)
 	if now != "":
@@ -1207,14 +1215,14 @@ func _open(id: String) -> void:
 		UiKit.button(row, "Collect", func():
 			_collect(id)
 			_open(id), 220, 64)
-	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 14)
-	_panel_box.add_child(trow)
-	var timer := UiKit.label(trow, _timer_text(id), 26, Color(1.0, 0.85, 0.45))
-	timer.name = "Timer"
-	timer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not _job(id).is_empty():
-		UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 200, 56)
+		var trow := HBoxContainer.new()
+		trow.add_theme_constant_override("separation", 14)
+		_panel_box.add_child(trow)
+		var timer := UiKit.label(trow, _timer_text(id), 26, Color(1.0, 0.85, 0.45))
+		timer.name = "Timer"
+		timer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 240, 60)
 	var why := Game.build_block(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
@@ -1234,6 +1242,7 @@ func _open(id: String) -> void:
 				SfxBus.play("train")
 				_open(id), 300, 76)
 		b.disabled = why != ""
+		HoldCard.on(row2, Details.building.bind(id, _effect))
 		if why != "":
 			UiKit.label(row2, why, 24, Color(1.0, 0.6, 0.5)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if d.has("cls") and lv > 0:
@@ -1244,9 +1253,6 @@ func _open(id: String) -> void:
 		_research_rows()
 	if id == "hospital" and not Game.wounded.is_empty():
 		_line("Healing: " + _wounded_text(), 24, Color(0.75, 0.95, 0.75))
-	var close := HBoxContainer.new()
-	_panel_box.add_child(close)
-	UiKit.button(close, "Close", _close, 220, 64)
 	_panel.visible = true
 
 
@@ -1258,7 +1264,7 @@ func _wounded_text() -> String:
 
 
 func _research_rows() -> void:
-	_line("Research (one at a time; levels 1-5, capped by stage and Academy level):", 24, UiKit.GOLD)
+	_line("Research (one at a time; every level adds as much again; stage and Academy cap them):", 24, UiKit.GOLD)
 	if not Game.research_job.is_empty():
 		UiKit.button(_panel_box, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 340, 56)
 	var grid := GridContainer.new()
@@ -1273,7 +1279,7 @@ func _research_rows() -> void:
 		var lv := int(Game.research.get(id, 0))
 		var why := Game.research_block(id)
 		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
-		var txt := "%s %d/5  ·  %s" % [r["name"], lv, r["text"]]
+		var txt := "%s %d/5  ·  %s" % [r["name"], lv, r["text"].trim_suffix(" a level")]
 		if running:
 			txt += "\nresearching → %d" % int(Game.research_job["to"])
 		elif lv < 5:
@@ -1281,12 +1287,16 @@ func _research_rows() -> void:
 					WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))]
 		var b := Button.new()
 		b.text = txt
-		b.custom_minimum_size = Vector2(600, 80)
+		b.custom_minimum_size = Vector2(floorf((_room() - 12.0) / 2.0), 80 if _room() >= 1080.0 else 112)
+		b.set_meta("bare", true)   # the square-cornered plate: two or three lines of plain text
+		UiSkin.clear_ends(b, 0.0, true)
+		b.add_theme_font_override("font", ThemeDB.fallback_font)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 21)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = why != ""
-		b.tooltip_text = why
+		HoldCard.on(b, Details.research.bind(id))
 		b.pressed.connect(func():
 			var w := Game.start_research(id)
 			if w != "":

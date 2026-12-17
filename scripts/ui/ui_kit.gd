@@ -5,6 +5,7 @@ extends RefCounted
 
 const GOLD := Color(1.0, 0.85, 0.55)
 const INK := Color(0.1, 0.09, 0.09, 0.92)
+const THUMB := 60.0        # the smallest control, in canvas units
 static var _display: Font
 
 
@@ -41,6 +42,41 @@ static func label(parent: Node, text: String, size: int = 26, col: Color = Color
 		UiSkin.gild(l)
 	parent.add_child(l)
 	return l
+
+
+## A picture kept in proportion in a `size` square.
+static func picture(t: Texture2D, size: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = t
+	r.custom_minimum_size = Vector2(size, size)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return r
+
+
+## A small square-cornered button for rows (Train 5, +, Claim): the plain plate leaves the whole width to the text.
+static func small_button(parent: Node, text: String, cb: Callable, size: Vector2 = Vector2(110, 64), font: int = 22) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = size
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_meta("bare", true)
+	b.add_theme_font_size_override("font_size", font)
+	UiSkin.clear_ends(b, 0.0, true)
+	b.pressed.connect(func(): SfxBus.play("click"))
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+## The X at the right end of a panel's title strip (`title` = what UiSkin.header returned).
+static func close_x(title: Control, cb: Callable) -> void:
+	var b := small_button(title.get_parent(), "\u00d7", cb, Vector2(84, 76), 52)
+	b.name = "X"
+	b.add_theme_font_override("font", ThemeDB.fallback_font)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## A big menu button (gold-edged, dark), with the click sound.
@@ -327,6 +363,7 @@ static func press_juice(b: BaseButton) -> void:
 			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			break
 		up = up.get_parent()
+	b.custom_minimum_size = b.custom_minimum_size.max(Vector2(THUMB, THUMB))   # every control fits a thumb
 	if b is Button:
 		UiSkin.gild(b)
 		_dress.call_deferred(b)   # once its text and size are set
@@ -359,7 +396,10 @@ const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["En
 
 
 static func _dress(b: Button) -> void:
-	if not is_instance_valid(b) or b.has_meta("bare"):
+	if not is_instance_valid(b):
+		return
+	b.custom_minimum_size = b.custom_minimum_size.max(Vector2(THUMB, THUMB))   # (sizes are set after adding it)
+	if b.has_meta("bare"):
 		return
 	_body_font_if_long(b)
 	if b is CheckButton:

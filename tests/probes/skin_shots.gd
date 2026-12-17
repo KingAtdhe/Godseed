@@ -39,6 +39,7 @@ func _setup() -> void:
 	g.god_body = UnitDefs.DOMAINS["ember"]["bodies"][0]
 	for t in {"Knights": 60, "Templars": 45, "Longbows": 80, "Spearmen": 120}:
 		g.army[t] = {"Knights": 60, "Templars": 45, "Longbows": 80, "Spearmen": 120}[t]
+	g.build_queue = [{"id": "farm", "to": 9, "left": 5000.0, "total": 9000.0}]
 	g.codex = Lore.PAGES.keys().slice(0, 6)
 	g.send_mail("Letter from the Keeper", "The Hollow stir in the east. Hold the Pass until the moon turns, and the shrine will remember your name.", {"grain": 300})
 	g.story_seen = ["1:shrinewars"]
@@ -57,11 +58,27 @@ func _setup() -> void:
 		_add(func(): _site("node"), 3, "site_node")
 		_add(func(): _site("pass"), 3, "site_pass")
 		_add(func(): _site("city"), 3, "home")
+		_add(func():
+			current_scene._train_class = "special"
+			_site("city"), 3, "home_special")
+		_add(func():
+			var had: Dictionary = g.army.duplicate()
+			for t in g.TROOPS:   # every kind of troop at home: the longest attack panel
+				g.army[t] = maxi(int(g.army[t]), 25) if not UnitDefs.TROOPS[t].has("elite") or UnitDefs.TROOPS[t]["elite"] == "ember" else 0
+			_site("ruin")
+			g.army = had, 3, "site_full_army")
+		_add(func(): _site("gate"), 3, "site_gate")
+		_add(func(): load("res://scripts/ui/speedup_modal.gd").open(current_scene._hud, "build:farm", "Farm"), 3, "speedup")
+		_add(func(): current_scene._hud.get_child(-1).queue_free(), 1, "speedup_end")
 		for p in ["rites", "mail", "event", "season", "heroes", "powers"]:
 			_add(func(): current_scene.call("_%s_panel" % p), 3, "panel_" + p)
 		_add(func(): current_scene._mail_panel(int(g.mail[0]["id"])), 3, "panel_letter")
 		_add(func(): current_scene._codex_panel(g.codex[0]), 3, "panel_codex")
 		_add(func(): current_scene._champion_panel(g.champion), 3, "panel_champion")
+		_add(func():
+			g.champs[g.champion]["lv"] = 14
+			current_scene._champion_panel(g.champion, "talents"), 3, "panel_talents")
+		_add(func(): current_scene._codex_panel(""), 3, "panel_codex_list")
 		_add(func():
 			current_scene._close_panel()
 			current_scene._open_menu(), 3, "menu")
@@ -78,6 +95,8 @@ func _setup() -> void:
 		_add(func(): _go("res://scenes/city/City.tscn"), 12, "city")
 		_add(func(): current_scene._open("barracks"), 3, "card_barracks")
 		_add(func(): current_scene._open("academy"), 3, "card_academy")
+		_add(func(): current_scene._open("sanctum"), 3, "card_sanctum")
+		_add(func(): current_scene._open("farm"), 3, "card_farm")
 		_add(func():
 			current_scene._close()
 			current_scene._show_toast("Collected 480 grain")

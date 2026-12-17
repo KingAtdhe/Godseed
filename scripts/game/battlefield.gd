@@ -51,7 +51,7 @@ var _aiming := false
 var _aim_ring: MeshInstance3D
 var _aim_point := Vector3.ZERO
 ## Training at your Seed (the sandbox): tap the Seed to open the bar.
-var _seed_bar: HBoxContainer
+var _seed_bar: HFlowContainer
 var _seed_spawned := 0
 
 
@@ -902,6 +902,9 @@ func _build_hud() -> void:
 	_add_button(bar, "Clear", _clear_selection)
 	_cast_btn = _add_button(bar, "Fire Burst", _cast)
 	_cast_btn.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
+	HoldCard.on(_cast_btn, _power_card)
+	_sel_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	HoldCard.on(_sel_label, _selection_card)
 	if camp.is_empty():
 		_add_button(bar, "Restart", func(): get_tree().reload_current_scene())
 		_add_button(bar, "World map", func(): get_tree().change_scene_to_file(WORLD))
@@ -913,17 +916,17 @@ func _build_hud() -> void:
 			g.show_line("Your army fights on its own. Your god's power button helps when it is ready.")
 
 	if camp.is_empty():
-		_seed_bar = HBoxContainer.new()
-		_seed_bar.anchor_left = 0.0
+		_seed_bar = HFlowContainer.new()   # every unlocked troop: wraps to as many rows as it needs
 		_seed_bar.anchor_right = 1.0
 		_seed_bar.anchor_top = 1.0
 		_seed_bar.anchor_bottom = 1.0
 		_seed_bar.offset_left = 24
 		_seed_bar.offset_right = -24
-		_seed_bar.offset_top = -250
 		_seed_bar.offset_bottom = -140
-		_seed_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-		_seed_bar.add_theme_constant_override("separation", 10)
+		_seed_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_seed_bar.alignment = FlowContainer.ALIGNMENT_CENTER
+		_seed_bar.add_theme_constant_override("h_separation", 10)
+		_seed_bar.add_theme_constant_override("v_separation", 8)
 		_seed_bar.visible = false
 		ui.add_child(_seed_bar)
 		for t in Game.TROOPS:
@@ -942,6 +945,7 @@ func _build_hud() -> void:
 				b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.pressed.connect(_seed_train.bind(t))
+			HoldCard.on(b, Details.troop.bind(t))
 			_seed_bar.add_child(b)
 			_buttons.append(b)
 
@@ -965,6 +969,36 @@ static func _short_cost(c: Dictionary) -> String:
 		if int(c.get(r, 0)) > 0:
 			parts.append("%d%s" % [c[r], r.substr(0, 1).to_upper()])
 	return " ".join(parts)
+
+
+## Long press on the god's button: what it does, from the god on the field.
+func _power_card() -> Dictionary:
+	if not is_instance_valid(hero):
+		return {"title": "Your god", "lines": ["Your god is not in this battle."]}
+	var out := {"title": hero.skill_name if hero.skill != "" else "Fire Burst", "sub": hero.display_name,
+			"icon": Icons.portrait(String(hero.get_meta("type", Game.god_body))), "bad": "" if hero.alive else "Your god has fallen."}
+	if hero.has_method("cast_fire_at"):
+		out["stats"] = [["Damage", Details.num(float(hero.get("cast_damage")))], ["Width", "%s m" % Details.num(2.0 * float(hero.get("cast_radius")))],
+				["Reach", "%s m" % Details.num(float(hero.get("CAST_REACH")))], ["Recharge", "%s s" % Details.num(float(hero.get("cast_cooldown")))]]
+		out["lines"] = ["Burns every enemy inside the circle. Tap the button, drag the circle over them, let go."]
+	else:
+		out["lines"] = [Details.SKILL.get(hero.skill, ""), "Your god also uses it alone when it is ready; the button fires it early."]
+	return out
+
+
+## Long press on the selection line: the troop you picked, or what is in the selection.
+func _selection_card() -> Dictionary:
+	var kinds := {}
+	for u in selection:
+		if is_instance_valid(u):
+			kinds[String(u.get_meta("type", ""))] = u
+	for id in kinds:
+		if kinds.size() == 1 and UnitDefs.TROOPS.has(id):
+			return Details.troop(id)
+		if kinds.size() == 1 and UnitDefs.CHAMPIONS.has(id):
+			return Details.champion(id)
+	return {"title": "Orders", "icon": Icons.res("ui_banner"), "lines": ["Tap a unit to select it, again for all of its kind.",
+			"Then tap the ground to move there, or an enemy to attack it.", "Without orders your troops fight on their own."]}
 
 
 func _add_button(parent: Control, text: String, cb: Callable) -> Button:
