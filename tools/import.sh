@@ -11,6 +11,7 @@
 set -u
 GODOT="${GODOT:-godot}"
 cd "$(dirname "$0")/.."
+shopt -s nullglob   # no match = nothing to move (the literal pattern used to cause a second import)
 moved=()
 for imp in art/city/*/SM_*_T_*.png.import; do
 	png="${imp%.import}"
