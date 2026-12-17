@@ -19,6 +19,7 @@ const PASSIVES := {
 	3: {"name": "Iron Will", "text": "+5% defence for the whole march", "defence": 0.05},
 	5: {"name": "Legend", "text": "the skill fires twice as often", "skill_rate": 2.0},
 }
+const KINSHIP := 0.1              # a champion of your god's domain: health and damage
 const SLOTS := ["weapon", "armor", "charm"]
 const SLOT_NAME := {"weapon": "Weapon", "armor": "Armour", "charm": "Charm"}
 const SLOT_TEXT := {"weapon": "+8% champion damage a tier", "armor": "+10% champion health a tier",
@@ -83,7 +84,7 @@ static func forge_needed(t: int) -> int:
 
 ## Health and damage multipliers for the champion unit.
 static func power(c: Dictionary, kin: bool) -> Dictionary:
-	var base := (1.0 + 0.02 * (int(c["lv"]) - 1)) * (1.0 + 0.1 * (int(c["stars"]) - 1)) * (1.1 if kin else 1.0)
+	var base := (1.0 + 0.02 * (int(c["lv"]) - 1)) * (1.0 + 0.1 * (int(c["stars"]) - 1)) * (1.0 + KINSHIP if kin else 1.0)
 	return {"hp": base * (1.0 + 0.1 * int(c["gear"]["armor"])),
 			"dmg": base * (1.0 + 0.08 * int(c["gear"]["weapon"])) * (1.0 + talent(c, "dmg"))}
 

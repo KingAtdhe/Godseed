@@ -5,28 +5,84 @@ class_name Details
 
 const CLASS_NAME := {"infantry": "Infantry", "cavalry": "Cavalry", "archers": "Archers", "siege": "Siege"}
 const RES_TEXT := {
-	"grain": "Feeds your troops; pays for troops, healing and research.",
-	"timber": "Pays for buildings, archers and siege engines.",
-	"stone": "Pays for buildings and cavalry.",
-	"ore": "Pays for troops of tier 3 and up, high building levels and champion gear.",
+	"grain": "Every troop eats it. Also pays for troops, healing and research.",
+	"timber": "Pays for buildings, research, infantry, archers and siege.",
+	"stone": "Pays for buildings, cavalry and siege.",
+	"ore": "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear.",
 	"faith": "Grows your god: all the Faith you ever earn counts toward the next stage. Also buys elites and power ranks."}
 const RES_FROM := {
-	"grain": "Grain fields on the map, loot from the Hollow.",
-	"timber": "Timber forests on the map, loot from the Hollow.",
-	"stone": "Stone quarries on the map, loot from the Hollow.",
-	"ore": "Ore mines on the map, loot from strong lairs.",
-	"faith": "Shrines you hold, Hollow hunts, Daily Rites."}
-const TRAIT := {
-	"berserk": "Trait: strikes harder the more it is hurt.",
-	"swift": "Trait: rides faster than other cavalry.",
-	"full_strength": "Trait: siege that fights troops at full strength.",
-	"phalanx": "Trait: takes less damage behind its shields."}
-const SKILL := {
-	"strike": "A heavy blow on the target and the enemies beside it.",
-	"volley": "Strikes several enemies near the target at once.",
-	"heal": "Heals every ally around.",
-	"guard": "Allies around take less damage for a few seconds.",
-	"rally": "Allies around deal more damage for a few seconds."}
+	"grain": "Grain fields on the map, loot from lairs and lords.",
+	"timber": "Timber forests on the map, loot from lairs and lords.",
+	"stone": "Stone quarries on the map, loot from lairs and lords.",
+	"ore": "Ore mines on the map, loot from lairs of level 4 and up.",
+	"faith": "Shrines you hold, Hollow hunts, places you take, Daily Rites."}
+
+
+## An elite's trait in words, from the numbers the battle uses.
+static func trait_text(t: String) -> String:
+	match t:
+		"berserk":
+			return "Trait: the more it bleeds the harder it strikes, up to %d%% more damage." % _pc(Unit.BERSERK)
+		"swift":
+			return "Trait: lightning in every blow, %d%% more damage, and faster than other riders." % _pc(Unit.TRAIT_DEALT["swift"] - 1.0)
+		"regrow":
+			return "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second." % _pc(Unit.REGROW)
+		"phalanx":
+			return "Trait: locked shields take %d%% less damage." % _pc(1.0 - Unit.TRAIT_TAKEN["phalanx"])
+		"veiled":
+			return "Trait: hard to see and harder to hit, %d%% less damage taken." % _pc(1.0 - Unit.TRAIT_TAKEN["veiled"])
+	return ""
+
+
+## What an active skill does at a champion's strength (its rarity; gods 1.0).
+static func skill_text(kind: String, pw := 1.0) -> String:
+	var secs := int(ChampionSkill.BUFF_SECS)
+	match kind:
+		"strike":
+			return "a blow of x%s damage, and half of it on every enemy beside the target." % num(ChampionSkill.STRIKE)
+		"volley":
+			return "hits up to 3 enemies near the target for x%s damage each." % num(ChampionSkill.VOLLEY)
+		"heal":
+			return "heals every ally nearby by %d%% of their health." % _pc(ChampionSkill.HEAL * pw)
+		"guard":
+			return "allies nearby take %d%% less damage for %d s." % [_pc(ChampionSkill.GUARD * pw), secs]
+		"rally":
+			return "allies nearby deal %d%% more damage for %d s." % [_pc(ChampionSkill.RALLY * pw), secs]
+	return ""
+
+
+static func _pc(v: float) -> int:
+	return int(round(v * 100.0))
+
+
+## Walls as the sender of a march meets them ("" when the place has none). `broke` = the share this march breaks.
+static func walls_line(kind: String, level: int, broke: float) -> String:
+	var w := UnitDefs.walls(kind, level)
+	if w <= 0.0:
+		return ""
+	if broke >= 1.0:
+		return "Their walls fall to your siege."
+	if broke <= 0.0:
+		return "Walls stop %d%% of your damage: bring siege." % _pc(w)
+	return "Walls still stop %d%% of your damage (%d%% without siege)." % [_pc(w * (1.0 - broke)), _pc(w)]
+
+
+static func walls(kind: String, level: int) -> Dictionary:
+	var w := UnitDefs.walls(kind, level)
+	if w <= 0.0:
+		return {"title": "Your march", "icon": Icons.res("ui_march"), "lines": ["The troops picked below. The War Camp sets how many fit."]}
+	return {"title": "Walls", "icon": Icons.res("ui_defend"), "stats": [["Stop", "%d%% of your damage" % _pc(w)]],
+			"lines": ["Passes, Gates, the Heart and the cities of lords have walls. They grow with the level.",
+			"Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier.",
+			"More than that is wasted: siege is weak against the troops behind the wall."]}
+
+
+## How a god's strength in battle grows: "x1.25 Awakened, x2 Exalted, x3.2 Ascendant".
+static func god_growth() -> String:
+	var parts := PackedStringArray()
+	for st in range(2, UnitDefs.STAGES.size()):
+		parts.append("x%s %s" % [Divine._n(UnitDefs.GOD_GROWTH[st]) if st != 2 else "%.2f" % UnitDefs.GOD_GROWTH[st], UnitDefs.STAGES[st]])
+	return ", ".join(parts)
 
 
 static func num(v: float) -> String:
@@ -103,7 +159,7 @@ static func ichor() -> Dictionary:
 		sp.append("%d x %s" % [int(Game.speedups.get(k, 0)), Game.SPEEDUP_NAME[k]])
 	return {"title": "Ichor", "icon": Icons.res("ichor"), "stats": [["In stock", Game.ichor],
 			["Left this week", "%d min" % Game.ichor_week_left()]],
-			"lines": ["The blood of broken gods: finishes builds, research and training at once, up to a limit each week.",
+			"lines": ["The blood of broken gods. 1 Ichor finishes 1 minute of building, research or training, up to %d hours a week." % (Game.ICHOR_WEEK_MINS / 60),
 			"Comes from Daily Rites, the weekly event and the end of an Age.", "Your speed-ups: " + ", ".join(sp) + "."]}
 
 
@@ -111,7 +167,7 @@ static func ichor() -> Dictionary:
 static func realm() -> Dictionary:
 	var ph := Game.season_phase()
 	var god := "at home" if Game.hero_home else ("recovering, %s" % span(Game.hero_recover) if Game.hero_recover > 0.0 else "with a march")
-	var lines: Array = ["%s. %s" % [ph["name"], ph["text"]],
+	var lines: Array = ["%s. %s" % [ph["name"], Season.phase_text(ph)],
 			"At home: " + (troops(Game.army) if Game.army_size() > 0 else "no troops") + "."]
 	if not Game.wounded.is_empty():
 		lines.append("Wounded: " + troops(Game.wounded) + ".")
@@ -129,11 +185,15 @@ static func wounded_god() -> String:
 static func raid() -> Dictionary:
 	if Game.raid.is_empty():
 		return {}
-	return {"title": "%s attacks" % Game.raid["name"], "icon": Icons.res("ui_defend"),
-			"stats": [["Arrives in", span(float(Game.raid["arrive"]) - Game.clock)], ["Their city", "level %d" % int(Game.raid["level"])]],
+	var tide: bool = Game.raid["lord"] == "hollow"
+	var stats := [["Arrives in", span(float(Game.raid["arrive"]) - Game.clock)]]
+	if not tide:
+		stats.append(["Their city", "level %d" % int(Game.raid["level"])])
+	return {"title": "%s attacks" % Game.raid["name"], "icon": Icons.res("ui_defend"), "stats": stats,
 			"bad": "They are %s." % Game.raid_odds(),
-			"lines": ["Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive.",
-			"If the city falls they plunder what the Storehouse does not protect and your god is Wounded."]}
+			"lines": ["A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils." if tide else "",
+			"Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive.",
+			"If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours." % int(Game.WOUND_SECS / 3600.0)]}
 
 
 ## The powers at work (the line under the top bar).
@@ -144,9 +204,9 @@ static func effects() -> Dictionary:
 		if seen.has(e["id"]) or not Divine.POWERS.has(e["id"]):
 			continue
 		seen[e["id"]] = true
-		lines.append("%s, %s left: %s" % [Divine.POWERS[e["id"]]["name"], span(Game.effect_left(e["id"])), Divine.POWERS[e["id"]]["text"]])
+		lines.append("%s, %s left: %s" % [Divine.POWERS[e["id"]]["name"], span(Game.effect_left(e["id"])), Divine.power_text(e["id"], Game.pw(e["id"]))])
 	if Game.veil_marches > 0:
-		lines.append("%s: %s" % [Divine.POWERS["veilstep"]["name"], Divine.POWERS["veilstep"]["text"]])
+		lines.append("%s: %s" % [Divine.POWERS["veilstep"]["name"], Divine.power_text("veilstep", Game.pw("veilstep"))])
 	if lines.is_empty() and not Game.is_wounded():
 		return {}
 	return {"title": "At work now", "icon": Icons.res("ui_powers"), "lines": lines, "bad": wounded_god()}
@@ -165,7 +225,7 @@ static func city() -> Dictionary:
 	if not Game.training.is_empty():
 		lines.append("%d troops in training, all done in %s." % [Game.training.size(), span(Game.timer_left("training"))])
 	if not Game.wounded.is_empty():
-		lines.append("Wounded, healing one by one for Grain: " + troops(Game.wounded) + ".")
+		lines.append("Wounded, healing one by one: " + troops(Game.wounded) + ".")
 	return {"title": "Your city", "sub": "%s stage, day %d" % [Game.stage_name(), Game.day], "icon": Icons.res("ui_city"),
 			"stats": [["Sanctum", "level %d of %d" % [Game.level("sanctum"), Game.sanctum_cap()]],
 			["Builders", "%d of %d busy" % [Game.build_queue.size(), Game.builders()]],
@@ -214,7 +274,7 @@ static func unlock_text(t: String) -> String:
 
 
 ## "20% more against cavalry" from the counter table.
-static func _against(cls: String, better: bool) -> String:
+static func _against(cls: String, better: bool, full := false) -> String:
 	var base := UnitDefs.counter(cls, "hero", false)
 	var parts := PackedStringArray()
 	for other in UnitDefs.CLASSES:
@@ -224,9 +284,9 @@ static func _against(cls: String, better: bool) -> String:
 			parts.append("%s (%d%% more damage)" % [CLASS_NAME[other].to_lower(), int(round((mine - 1.0) * 100.0))])
 		elif not better and theirs > 1.01:
 			parts.append("%s (they deal %d%% more)" % [CLASS_NAME[other].to_lower(), int(round((theirs - 1.0) * 100.0))])
-	if better and UnitDefs.counter(cls, "hero", true) > 1.01:
-		parts.append("walls and Seeds (x%s)" % num(UnitDefs.counter(cls, "hero", true)))
-	if not better and base < 0.99:
+	if better and cls == "siege":
+		parts.append("walls (a tenth of a march in siege breaks them)")
+	if not better and base < 0.99 and not full:
 		parts.append("troops of every kind (x%s damage)" % num(base))
 	return ", ".join(parts)
 
@@ -243,10 +303,10 @@ static func troop(t: String) -> Dictionary:
 		stats = stats.slice(4)
 	var pace := Game.bonus("train_speed") * Game.class_speed(t)
 	var strong := _against(cls, true)
-	var weak := _against(cls, false)
+	var weak := _against(cls, false, d.get("full", false))
 	return {"title": d["name"], "sub": "%s %s" % [tier_name(t), CLASS_NAME[cls].to_lower()], "icon": Icons.troop(t), "stats": stats,
 			"good": "Strong against " + strong + "." if strong != "" else "", "bad": "Weak against " + weak + "." if weak != "" else "",
-			"lines": [TRAIT.get(d.get("trait", ""), ""),
+			"lines": [trait_text(d.get("trait", "")),
 			"Cost: %s; %s s to train." % [amounts(cost), num(float(cost["time"]) / pace)],
 			"" if Game.unlocked(t) else "Locked. Opens at: %s%s" % [unlock_text(t), _stage_needs(t)]]}
 
@@ -266,7 +326,10 @@ static func champion(id: String) -> Dictionary:
 	var own: bool = Game.champs.has(id)
 	var kin: bool = cd["domain"] == Game.domain
 	var out := {"title": cd["name"], "sub": "%s, %s" % [cd["rarity"], UnitDefs.DOMAINS[cd["domain"]]["name"]], "icon": Icons.portrait(id),
-			"lines": ["%s: %s" % [cd["skill_name"], SKILL.get(cd["skill"], "")]]}
+			"lines": ["%s: %s" % [cd["skill_name"], skill_text(cd["skill"], UnitDefs.RARITY[cd["rarity"]])],
+			"Uses it after 5 s of fighting, then every %s s." % num(10.0 / (Champions.skill_rate(Game.champs[id]) if own else 1.0)),
+			"" if cd["rarity"] == "Rare" else "%s: %d%% more health, damage and skill than a Rare champion." % [cd["rarity"],
+			_pc(UnitDefs.RARITY[cd["rarity"]] - 1.0)]]}
 	if own:
 		var c: Dictionary = Game.champs[id]
 		var pw := Game.champ_power(id)
@@ -280,7 +343,7 @@ static func champion(id: String) -> Dictionary:
 	else:
 		out["stats"] = [["Recruit for", "%d Sigils" % Champions.RECRUIT[cd["rarity"]]], ["You have", "%d" % Game.sigils]]
 	if kin:
-		out["good"] = "Kinship: shares your god's domain and fights harder."
+		out["good"] = "Kinship: of your god's domain, so +%d%% health and damage." % _pc(Champions.KINSHIP)
 	return out
 
 
@@ -288,7 +351,8 @@ static func god_body(body: String) -> Dictionary:
 	var bodies: Array = UnitDefs.DOMAINS[Game.domain]["bodies"]
 	var a := Divine.aspect(Game.domain, 2, maxi(0, bodies.find(body)))
 	return {"title": UnitDefs.GODS[body]["name"], "sub": "Awakened body of %s" % UnitDefs.DOMAINS[Game.domain]["god"],
-			"icon": Icons.portrait(body), "lines": [_first_up(a["text"]) + ".",
+			"icon": Icons.portrait(body), "stats": [["Strength now", "x%s" % str(UnitDefs.GOD_GROWTH[Game.stage()])]],
+			"lines": [_first_up(a["text"]) + ".", "Health and damage grow with the stage: %s." % god_growth(),
 			"You pick one body for the Age. Only the Rite of Rebirth swaps it (%d left)." % Game.rebirths]}
 
 
@@ -299,15 +363,15 @@ static func domain(dm: String) -> Dictionary:
 		names.append(Divine.POWERS[p]["name"])
 	return {"title": d["name"], "sub": d["god"], "icon": Icons.domain(dm), "lines": [Tutorial.PITCH[dm],
 			"Powers: " + ", ".join(names) + ". Elite troop: " + UnitDefs.TROOPS[d["elite"]]["name"] + ".",
-			"You can change your god until the seed becomes a Sapling."]}
+			"You can change your god for free until the seed becomes a Sapling."]}
 
 
 static func power(id: String) -> Dictionary:
 	var p: Dictionary = Divine.POWERS[id]
 	var rk := Game.power_rank(id)
-	var dur := Divine.duration_secs(id)
+	var dur := Game.power_secs(id)
 	var stats := [["Wakes at", UnitDefs.STAGES[int(p["stage"])]], ["Rank", "%d (effect x%.1f)" % [rk, Game.pw(id)]],
-			["Recharges in", span(Divine.recharge_secs(id, Game.has_aspect("tempest")) * (1.0 - 0.1 * (rk - 1)))]]
+			["Recharges in", span(Game.power_recharge(id))]]
 	if dur > 0.0:
 		stats.append(["Lasts", span(dur)])
 	var state := ""
@@ -316,7 +380,7 @@ static func power(id: String) -> Dictionary:
 		"locked": state = "Asleep until your god is %s." % UnitDefs.STAGES[int(p["stage"])]
 		"wounded": state = wounded_god()
 	return {"title": p["name"], "sub": "Divine power of " + UnitDefs.DOMAINS[p["domain"]]["name"], "icon": Icons.power(id), "stats": stats,
-			"bad": state, "lines": [p["text"], {"hollow": "Cast it, then tap a Hollow lair, Pass or shrine.",
+			"bad": state, "lines": [Divine.power_text(id, Game.pw(id)), {"hollow": "Cast it, then tap a place the Hollow hold.",
 			"node": "Cast it, then tap a resource field."}.get(p["target"], "Works for your whole realm at once.")]}
 
 
@@ -411,7 +475,7 @@ static func research(id: String) -> Dictionary:
 	var lv := int(Game.research.get(id, 0))
 	var lines: Array = [r["text"] + "."]
 	if lv < 5:
-		lines.append("Level %d: %s, %s." % [lv + 1, amounts(Buildings.research_cost(lv + 1)),
+		lines.append("Level %d costs %s and takes %s." % [lv + 1, amounts(Buildings.research_cost(lv + 1)),
 				span(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))])
 	return {"title": r["name"], "sub": "%s research, level %d of 5" % [r["tree"], lv], "icon": Icons.res("ui_codex"), "lines": lines,
 			"bad": Game.research_block(id)}

@@ -6,14 +6,14 @@ class_name Events
 ## Also the Return Gift for a player back after 3 days or more (GDD "Comebacks").
 
 const EVENTS := {
-	"builders": {"name": "Builder's Rite", "text": "Points for every build, upgrade and research started.",
+	"builders": {"name": "Builder's Rite", "text": "{build} points for every build or upgrade you start, {research} for a research.",
 			"points": {"build": 15, "research": 20}},
-	"hunters": {"name": "Hunter's Rite", "text": "Points for every Hollow lair, ruin and Behemoth beaten.",
+	"hunters": {"name": "Hunter's Rite", "text": "{hunt} points for every lair, ruin or Behemoth you beat, {capture} for a Pass or shrine.",
 			"points": {"hunt": 12, "capture": 25}},
-	"festival": {"name": "Faith Festival", "text": "Points for the Faith you earn today (1 per 10 Faith).",
+	"festival": {"name": "Faith Festival", "text": "1 point for every 10 Faith you earn today.",
 			"points": {"faith": 0.1}},
-	"war": {"name": "War Rite", "text": "Points for battles won: rival lords, your city's defence, Passes and shrines, " +
-			"and the weekend's Behemoth Raid.", "points": {"hunt": 4, "capture": 30, "lord_win": 25, "defend": 40,
+	"war": {"name": "War Rite", "text": "{defend} points for a city defended, {capture} for a Pass or shrine, {lord_win} for a rival lord. " +
+			"The Behemoth pays half as much loot again.", "points": {"hunt": 4, "capture": 30, "lord_win": 25, "defend": 40,
 			"champion_win": 6}},
 }
 ## weekday (0 = Sunday .. 6 = Saturday) -> [event, days since the event started]
@@ -42,6 +42,11 @@ static func window(unix: float) -> Dictionary:
 	var start: int = day - int(w[1])
 	var ends: float = (start + int(LENGTH[w[0]])) * 86400.0 - bias
 	return {"id": w[0], "key": "%s@%d" % [w[0], start], "ends": ends}
+
+
+## The event in words, with its points.
+static func text(id: String) -> String:
+	return String(EVENTS[id]["text"]).format(EVENTS[id]["points"])
 
 
 static func behemoth_raid(unix: float) -> bool:

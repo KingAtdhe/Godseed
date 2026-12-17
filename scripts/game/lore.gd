@@ -8,7 +8,7 @@ const GROUPS := ["The myth", "The gods", "The Hollow", "Ruin tablets"]
 const PAGES := {
 	"maker": {"group": "The myth", "title": "Vael the Maker",
 			"text": "Before the gods we know, there was one. The world of Vael was his body: the mountains his bones, " +
-			"the rivers his veins, the island his open hand. He made the five younger gods to tend it."},
+			"the rivers his veins, the island his open hand. Five younger gods served him, and he gave them the world to tend."},
 	"sundering": {"group": "The myth", "title": "The Sundering",
 			"text": "The five grew hungry for the Maker's power and killed him together. Then they turned on each " +
 			"other. Their war burned for a hundred years, and when it ended, none of them was left alive."},
@@ -16,47 +16,47 @@ const PAGES := {
 			"text": "As each god died, its power hardened into seeds that scattered over the land and slept. " +
 			"A thousand years later they are waking, and each one chooses a ruler to carry it."},
 	"keepers": {"group": "The myth", "title": "The Age of Keepers",
-			"text": "Those the seeds choose are called Keepers. A Keeper whose god drinks from the Godwell becomes the " +
-			"new Maker for one Age. Then the Godwell sleeps, and the race begins again."},
+			"text": "Those the seeds choose are called Keepers. When a Keeper's god drinks from the Godwell, that Keeper is " +
+			"the Maker for one Age. Then the Godwell sleeps, the gods are seeds again, and the race starts over."},
 	"godwell": {"group": "The myth", "title": "The Godwell",
 			"text": "The Maker's heart sank into the earth at the centre of the island and became the Godwell. Six " +
-			"Gates ring it. Whoever holds the Heart when Ascension ends shapes the next Age."},
+			"Gates ring it. It answers the one who holds Gates and Heart the longest, not the one who grabs them last."},
 	"god_ember": {"group": "The gods", "title": "Kharzul, the Burning Hand",
-			"text": "The smith of the five, who forged the others' weapons and then turned them on their makers. " +
+			"text": "The smith of the five. He made the others' weapons, and the knife that killed the Maker. " +
 			"His seed is warm to the touch and hums like a bellows. He rewards those who strike first."},
 	"god_tide": {"group": "The gods", "title": "Merrowen, the Drowned Crown",
 			"text": "Queen of every shore, she drowned in her own flood on the last day of the war. Her seed is cold " +
-			"and salt-bright. Her Keepers travel fast and fight from far away."},
+			"and tastes of salt. Her Keepers arrive early and strike from far away."},
 	"god_verdant": {"group": "The gods", "title": "Sylvara, Mother of Roots",
 			"text": "She grew the forests over the Maker's bones and wept when they burned. Her seed sprouts wherever " +
 			"it rests. Her Keepers heal, harvest and outlast."},
 	"god_umbra": {"group": "The gods", "title": "Nocthis, the Last Whisper",
 			"text": "The keeper of secrets, who knew the Maker could die before anyone else. His seed casts no " +
-			"shadow. His Keepers ambush, scout and call back the fallen."},
+			"shadow. His Keepers strike from the dark and call back the fallen."},
 	"god_aurum": {"group": "The gods", "title": "Solenne, the Lawgiver",
 			"text": "She wrote the laws the others broke, and she was the last to fall. Her seed shines like noon. " +
 			"Her Keepers hold the line and lift everyone around them."},
 	"hollow": {"group": "The Hollow", "title": "The Hollow",
 			"text": "When the Maker died, his dreams rotted into the Hollow: husks of stone and shadow that hunger " +
-			"for divine power. Growing gods draw them, and once an Age they rise as the Hollow Tide."},
+			"for divine power. Growing gods draw them, and once an Age they rise all together: the Hollow Tide."},
 	"Husk": {"group": "The Hollow", "title": "Husks",
-			"text": "The commonest Hollow: a shell of stone with nothing inside but hunger. Alone they are weak; they " +
-			"are never alone."},
+			"text": "A shell of stone with nothing inside but hunger. One Husk is weak. There is never one Husk."},
 	"Stonegrub": {"group": "The Hollow", "title": "Stonegrubs",
-			"text": "Slow burrowers that eat through rock and carry the stone in their bellies. Beat one and its " +
-			"hoard is yours."},
+			"text": "Slow burrowers that eat through rock and carry the stone in their bellies. Beat one and " +
+			"the stone is yours."},
 	"Rotwing": {"group": "The Hollow", "title": "Rotwings",
 			"text": "Fliers of the Heartlands that dive on archers first. Some say they were the Maker's dreams of " +
 			"birds."},
 	"HollowKnight": {"group": "The Hollow", "title": "Hollow Knights",
 			"text": "Armour with no one inside, still keeping the oaths of a war a thousand years old."},
 	"Dreamweaver": {"group": "The Hollow", "title": "Dreamweavers",
-			"text": "They hang back and spin the other Hollow back together. Kill them first."},
+			"text": "They hang back and hum, and the soldiers who hear it swing as if half asleep. Kill them first."},
 	"PassGuardian": {"group": "The Hollow", "title": "The Pass Guardians",
-			"text": "Giants grown into the mountain walls, set to hold the Passes. Nobody set them there; the " +
-			"Maker dreamed that the inner lands should stay closed."},
-	"Tidelord": {"group": "The Hollow", "title": "The Tidelord",
-			"text": "The shrine-keeper of the inner ring, wearing the drowned crowns of every Keeper it has beaten."},
+			"text": "Giants grown into the mountain walls. Nobody posted them at the Passes. The Maker once dreamed " +
+			"that the inner lands stayed closed, and they are still dreaming it for him."},
+	"Tidelord": {"group": "The Hollow", "title": "The Tidelords",
+			"text": "They squat in the old shrines and wear the crowns of the Keepers they have beaten. There are a lot of " +
+			"crowns."},
 	"Ashmaw": {"group": "The Hollow", "title": "Ashmaw, Behemoth",
 			"text": "A furnace that walks. It ate a forge-city of Kharzul's and has burned ever since."},
 	"DrownedChoir": {"group": "The Hollow", "title": "The Drowned Choir, Behemoth",
@@ -66,7 +66,7 @@ const PAGES := {
 	"BoneBell": {"group": "The Hollow", "title": "The Bone Bell, Behemoth",
 			"text": "Each time it tolls, something that was dead remembers how to move."},
 	"GildedTyrant": {"group": "The Hollow", "title": "The Gilded Tyrant, Behemoth",
-			"text": "A statue of Solenne that the Hollow filled. It still hands down judgements; none of them fair."},
+			"text": "A statue of Solenne that the Hollow filled. It still hands down judgements. It has never found anyone innocent."},
 	"tablet1": {"group": "Ruin tablets", "title": "First tablet: the oath",
 			"text": "“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it " +
 			"first.”"},
@@ -111,7 +111,8 @@ const STAGE_LINES := {
 
 ## God voice set, first batch (GDD: "a whisper at Seed that grows into full speech at Ascendant", "30-60 lines per god
 ## body"). One voice per domain; files audio/voice/<domain>_<key>.ogg (ElevenLabs v4, audio tags in brackets are
-## performed, not shown). Keys: greet_soft (Seed / Sapling), greet (Awakened on), win, loss, power, aspect, march,
+## performed, not shown). Every line here and in STAGE_LINES is recorded: change a word and the subtitle no longer
+## matches the voice; note lines to re-record in docs/GODOT.md instead. Keys: greet_soft (Seed / Sapling), greet (Awakened on), win, loss, power, aspect, march,
 ## and stage1-4 (the STAGE_LINES). Second batch: aspect_<aspect id> for each Aspect, and greet_ / win_ / march_<body>
 ## for each Awakened body. Played through SfxBus.god(domain, key, variant).
 const GOD_VOICE := {

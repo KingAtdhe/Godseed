@@ -1,0 +1,153 @@
+extends SceneTree
+## Do the texts tell the truth? Switches every Aspect and power on and off and compares what Game does with the
+## numbers the player reads; checks that no placeholder is left open and that every voice line has its recording.
+## godot --headless --path . -s tests/probes/text_probe.gd   (DUMP=file writes every effect value, to compare two
+## versions of the rules)
+var g: Node
+var fails := 0
+var checks := 0
+const BONUS := ["attack", "defence", "regen", "march", "gather", "train_speed", "build_speed", "production", "faith"]
+
+
+func _ok(c: bool, what: String) -> void:
+	checks += 1
+	if not c:
+		fails += 1
+		print("FAIL ", what)
+
+
+func _state() -> Dictionary:
+	var d := {}
+	for k in BONUS:
+		d[k] = g.bonus(k)
+	d.merge(g.site_mod("x"))
+	d["army"] = g.army_mods("")
+	d["upkeep"] = g.upkeep()
+	d["cost"] = g.cost_of("Templars")
+	return d
+
+
+func _cast(dm: String, rank: int) -> void:
+	g.effects = []
+	for p in Divine.ORDER[dm]:
+		g.ranks[p] = rank
+		g.effects.append({"id": p, "until": g.clock + 900.0, "site": "x", "sites": ["x"]})
+
+
+func _dump(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	for dm in UnitDefs.DOMAIN_ORDER:
+		g.domain = dm
+		for body in UnitDefs.DOMAINS[dm]["bodies"]:
+			g.god_body = body
+			for a in [0, 1]:
+				g.aspects = {1: a, 3: a, 4: a}
+				for rank in [1, 3]:
+					for on in [false, true]:
+						g.ranks = {}
+						_cast(dm, rank)
+						if not on:
+							g.effects = []
+						f.store_line("%s %s %d %d %s %s" % [dm, body, a, rank, on, JSON.stringify(_state())])
+	f.close()
+
+
+func _pct(t: String, i := 0) -> float:   # the i-th number in a text
+	var r := RegEx.create_from_string("[0-9]+([.][0-9]+)?")
+	var m := r.search_all(t)
+	return float(m[i].get_string()) if i < m.size() else -1.0
+
+
+func _open_text(t: String, what: String) -> void:
+	_ok(t != "" and not t.contains("{") and not t.contains("%d") and not t.contains("%s"), "%s: %s" % [what, t])
+
+
+## One power or Aspect on against off: the value Game gives must be the number in the text.
+func _same(what: String, got: float, want: float) -> void:
+	_ok(absf(got - want) < 0.051, "%s: the game does %.2f, the text says %.2f" % [what, got, want])
+
+
+func _on(p: String, f: Callable) -> Array:
+	g.effects = []
+	var a: float = f.call()
+	g.effects = [{"id": p, "until": g.clock + 900.0, "site": "x", "sites": ["x"]}]
+	var b: float = f.call()
+	g.effects = []
+	return [a, b]
+
+
+func _check() -> void:
+	g.aspects = {}
+	g.ranks = {}
+	var rise := func(v: Array) -> float: return (v[1] / v[0] - 1.0) * 100.0
+	var drop := func(v: Array) -> float: return (1.0 - v[1] / v[0]) * 100.0
+	var foe := func(k: String) -> Callable: return func(): return g.site_mod("x")[k]
+	var own := func(k: String) -> Callable: return func(): return g.bonus(k)
+	var body := {"ember": "Kilnwalker", "tide": "Tempest", "verdant": "Elderwood", "umbra": "Wraithlord", "aurum": "Sunknight"}
+	for rank in [1, 4]:
+		for row in [["ember", "warfire", own.call("attack"), rise, 0], ["ember", "meteorbrand", foe.call("def"), drop, 0],
+				["ember", "cataclysm", foe.call("hp"), drop, 1], ["tide", "tidalsurge", foe.call("speed"), drop, 0],
+				["tide", "tidalsurge", foe.call("dmg"), drop, 1], ["verdant", "worldtree", own.call("faith"), rise, 0],
+				["umbra", "eclipse", foe.call("dmg"), drop, 1], ["aurum", "sunwardshield", own.call("defence"), drop, 0],
+				["aurum", "edict", own.call("gather"), rise, 0], ["aurum", "edict", own.call("build_speed"), rise, 0]]:
+			g.domain = row[0]
+			g.god_body = body[row[0]]
+			g.ranks = {row[1]: rank}
+			_same("%s rank %d" % [row[1], rank], row[3].call(_on(row[1], row[2])), _pct(Divine.power_text(row[1], g.pw(row[1])), row[4]))
+	for p in Divine.POWERS:
+		_open_text(Divine.power_text(p, 1.3), p)
+	for dm in Divine.ASPECTS:
+		for st in Divine.ASPECTS[dm]:
+			for k in 2:
+				_open_text(Divine.aspect(dm, st, k)["text"], dm)
+	for t in Champions.TALENTS:
+		var td: Dictionary = Champions.TALENTS[t]
+		_same(t, _pct(td["text"]), td["per"] / 60.0 if td["key"] == "warning" else td["per"] * 100.0)
+	for t in Buildings.RESEARCH:
+		var r: Dictionary = Buildings.RESEARCH[t]
+		_same(t, _pct(r["text"]), r["per"] if r["per"] >= 1.0 else r["per"] * 100.0)
+	g.buildings["walls"] = Buildings.MAX_LEVEL
+	_same("walls", _pct(Buildings.DEFS["walls"]["text"], 1), (1.0 - g.wall_guard()) * 100.0)
+	for e in Events.EVENTS:
+		_open_text(Events.text(e), e)
+	for p in Season.PHASES:
+		_open_text(Season.phase_text(p), p["id"])
+	for rank in [1, 2, 3, 4]:
+		_open_text(Season.verdict("The Thornbound", rank), "verdict")
+	for t in UnitDefs.TROOPS:   # every elite trait has its line
+		if UnitDefs.TROOPS[t].has("trait"):
+			_open_text(load("res://scripts/ui/details.gd").trait_text(UnitDefs.TROOPS[t]["trait"]), t)
+	for c in UnitDefs.CHAMPIONS:
+		_open_text(load("res://scripts/ui/details.gd").skill_text(UnitDefs.CHAMPIONS[c]["skill"], 1.4), c)
+	# voice: a recording for every line, a line for every recording
+	for dm in Lore.GOD_VOICE:
+		for k in Lore.GOD_VOICE[dm]:
+			_ok(ResourceLoader.exists("res://audio/voice/%s_%s.ogg" % [dm, k]), "no recording: %s_%s" % [dm, k])
+		for st in [1, 2, 3, 4]:
+			_ok(ResourceLoader.exists("res://audio/voice/%s_stage%d.ogg" % [dm, st]), "no recording: %s_stage%d" % [dm, st])
+		_ok(ResourceLoader.exists(Tutorial.voice_path(dm)), "no recording: god_" + dm)
+	# what changed this round in Game's letters
+	g.mail = []
+	g.day = 20
+	g.sites = {"shrine0": {"alive": true, "held": true}, "pass1_0": {"alive": true, "held": true}}
+	g._lost("shrine0", "The Thornbound")
+	g._lost("pass1_0", Season.HORDE)
+	_ok(g.mail.size() == 1 and g.mail[0]["text"].count("taken by") == 2, "one Land lost letter a day")
+	_ok(g.breach({"Knights": 18, "Trebuchet": 2}, false) >= 1.0 and g.breach({"Knights": 20}, false) == 0.0, "breach")
+
+
+func _initialize() -> void:
+	await process_frame
+	g = root.get_node("Game")
+	g._reset()
+	g.playing = false
+	g.faith_total = 500000
+	g.buildings["sanctum"] = 25
+	g.army["Templars"] = 100
+	g.clock = 1000.0
+	if OS.get_environment("DUMP") != "":
+		_dump(OS.get_environment("DUMP"))
+	if has_method("_check"):
+		call("_check")
+	print("text probe: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails else 0)

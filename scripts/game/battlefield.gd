@@ -1056,7 +1056,7 @@ func _power_card() -> Dictionary:
 				["Reach", "%s m" % Details.num(float(hero.get("CAST_REACH")))], ["Recharge", "%s s" % Details.num(float(hero.get("cast_cooldown")))]]
 		out["lines"] = ["Burns every enemy inside the circle. Tap the button, drag the circle over them, let go."]
 	else:
-		out["lines"] = [Details.SKILL.get(hero.skill, ""), "Your god also uses it alone when it is ready; the button fires it early."]
+		out["lines"] = [Details._first_up(Details.skill_text(hero.skill, hero.skill_power)), "Your god also uses it alone when it is ready; the button fires it early."]
 	return out
 
 
@@ -1133,21 +1133,21 @@ func _apply_divine() -> void:
 	if float(am.get("heal_now", 0.0)) > 0.0:
 		_heal_once = float(am["heal_now"])
 	var notes := PackedStringArray()
-	for k in [["attack", "attack"], ["defence", "shielded"]]:
+	for k in [["attack", "attack"], ["defence", "damage taken"]]:
 		var v := float(am.get(k[0], 1.0))
 		if absf(v - 1.0) > 0.001:
-			notes.append("%s %+d%%" % [k[1], int(round((v - 1.0) * 100.0)) if k[0] == "attack" else int(round((1.0 - v) * 100.0))])
+			notes.append("%s %+d%%" % [k[1], int(round((v - 1.0) * 100.0))])
 	if _regen > 0.0:
-		notes.append("regen %.1f%%/s" % (_regen * 100.0))
+		notes.append("%.1f%% health back a second" % (_regen * 100.0))
 	if _unaware > 0.0:
-		notes.append("the Hollow can't strike back for the first %d s of the fight" % int(_unaware))
-	if wall > 0.0 and broke >= 1.0:
-		notes.append("your siege breaks their walls")
-	elif wall > 0.0:
-		notes.append("their walls keep off %d%% of your damage%s" % [int(round(wall * (1.0 - broke) * 100.0)),
-				"" if broke > 0.0 else ": bring siege"])
+		notes.append("nobody can strike back for the first %d s" % int(_unaware))
+	var said := PackedStringArray()
 	if not notes.is_empty():
-		_banner_note("Divine favour: " + ", ".join(notes))
+		said.append("Your army: " + ", ".join(notes) + ".")
+	if wall > 0.0:
+		said.append(Details.walls_line(camp["site_kind"], int(camp.get("level", 1)), broke))
+	if not said.is_empty():
+		_banner_note("  ".join(said))
 
 
 var _heal_once := 0.0
