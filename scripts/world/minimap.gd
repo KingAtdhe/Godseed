@@ -11,6 +11,8 @@ const HALF := 180.0
 var world: Node3D        # WorldMap
 var _tex: ImageTexture
 var _dragging := false
+var _t := 0.0
+var _seen := Vector3.INF     # the camera at the last drawing
 
 
 func _ready() -> void:
@@ -53,37 +55,50 @@ func _to_world(m: Vector2) -> Vector2:
 	return m / SIZE * HALF * 2.0 - Vector2(HALF, HALF)
 
 
-func _process(_d: float) -> void:
-	queue_redraw()
+## Drawn again when the camera moves, and five times a second for the marches.
+func _process(d: float) -> void:
+	_t -= d
+	var now := Vector3(world.cam.focus.x, world.cam.distance, world.cam.focus.z)
+	if _t <= 0.0 or now != _seen:
+		_t = 0.2
+		_seen = now
+		queue_redraw()
 
 
 func _draw() -> void:
 	draw_texture_rect(_tex, Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)), false)
+	var b := QuadBatch.new(get_canvas_item())   # every dot and the view in one mesh
 	for s in world.gen.sites:
 		var m := _to_map(s["pos"])
 		match s["kind"]:
 			"city":
-				draw_circle(m, 6.0 if s["team"] == 0 else 4.0, Color(0.3, 0.6, 1.0) if s["team"] == 0 else Color(0.9, 0.25, 0.2))
+				b.dot(m, 6.0 if s["team"] == 0 else 4.0, Color(0.3, 0.6, 1.0) if s["team"] == 0 else Color(0.9, 0.25, 0.2))
 			"pass":
-				draw_rect(Rect2(m - Vector2(3.5, 3.5), Vector2(7, 7)), Color(0.5, 1.0, 0.5) if Game.held(s["id"]) else Color(0.6, 0.85, 1.0))
+				b.box(Rect2(m - Vector2(3.5, 3.5), Vector2(7, 7)), Color(0.5, 1.0, 0.5) if Game.held(s["id"]) else Color(0.6, 0.85, 1.0))
 			"shrine":
-				draw_circle(m, 3.5, Color(0.5, 1.0, 0.5) if Game.held(s["id"]) else Color(1.0, 0.85, 0.35))
+				b.dot(m, 3.5, Color(0.5, 1.0, 0.5) if Game.held(s["id"]) else Color(1.0, 0.85, 0.35))
 			"heart":
-				draw_circle(m, 5.0, Color(1.0, 0.55, 0.15))
+				b.dot(m, 5.0, Color(1.0, 0.55, 0.15))
 			"behemoth":
 				if Game.site_state(s["id"])["alive"]:
-					draw_circle(m, 4.5, Color(0.85, 0.3, 0.9))
+					b.dot(m, 4.5, Color(0.85, 0.3, 0.9))
 	for mm in Game.marches:
 		var p := _to_map(Game.march_pos(mm))
-		draw_circle(p, 4.0, Color.WHITE)
-		draw_circle(p, 2.5, Color(0.3, 0.6, 1.0))
+		b.dot(p, 4.0, Color.WHITE)
+		b.dot(p, 2.5, Color(0.3, 0.6, 1.0))
 	# camera view: roughly the ground the camera sees around its focus
 	var cam: RTSCamera = world.cam
 	var f := _to_map(Vector2(cam.focus.x, cam.focus.z))
 	var r := cam.distance * 0.75 / (HALF * 2.0) * SIZE
 	var view := Rect2(f - Vector2(r * 1.6, r), Vector2(r * 3.2, r * 2.0)).intersection(Rect2(0, 0, SIZE, SIZE))
 	if view.has_area():
-		draw_rect(view, Color(1, 1, 1, 0.9), false, 2.0)
+		var ink := Color(1, 1, 1, 0.9)
+		var o := view.grow(1.0)
+		b.box(Rect2(o.position, Vector2(o.size.x, 2)), ink)
+		b.box(Rect2(o.position.x, o.end.y - 2, o.size.x, 2), ink)
+		b.box(Rect2(o.position.x, o.position.y + 2, 2, o.size.y - 4), ink)
+		b.box(Rect2(o.end.x - 2, o.position.y + 2, 2, o.size.y - 4), ink)
+	b.flush()
 	# the gilt frame: its moulding runs 12..35 px in from the edges of the 300 px picture
 	var fr := UiSkin.tex("map_frame")
 	if fr:

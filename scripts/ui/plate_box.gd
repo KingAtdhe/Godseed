@@ -41,18 +41,8 @@ func _draw(ci: RID, rect: Rect2) -> void:
 	plate(ci, rect, tex, cap, tint)
 
 
-## The three pieces, for anything that draws itself (map plaques, health bars).
+## The three pieces as one mesh (QuadBatch), for anything that draws itself.
 static func plate(ci: RID, rect: Rect2, t: Texture2D, cap_px: float, col: Color = Color.WHITE) -> void:
-	var ts := t.get_size()
-	var c := minf(cap_px * rect.size.y / ts.y, rect.size.x * 0.5)
-	var x0 := rect.position.x
-	var x1 := rect.end.x
-	var y := rect.position.y
-	var h := rect.size.y
-	var rid := t.get_rid()
-	RenderingServer.canvas_item_add_texture_rect_region(ci, Rect2(x0, y, c, h), rid, Rect2(0, 0, cap_px, ts.y), col)
-	if x1 - x0 > 2.0 * c:
-		RenderingServer.canvas_item_add_texture_rect_region(ci, Rect2(x0 + c, y, x1 - x0 - 2.0 * c, h), rid,
-				Rect2(cap_px, 0, ts.x - 2.0 * cap_px, ts.y), col)
-	RenderingServer.canvas_item_add_texture_rect_region(ci, Rect2(x1 - c, y, c, h), rid,
-			Rect2(ts.x - cap_px, 0, cap_px, ts.y), col)
+	var g := QuadBatch.plate_quads(rect, t.get_size(), cap_px)
+	RenderingServer.canvas_item_add_triangle_array(ci, QuadBatch.quad_index(g[0].size() / 4), g[0], PackedColorArray([col]),
+			g[1], PackedInt32Array(), PackedFloat32Array(), t.get_rid())

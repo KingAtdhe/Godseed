@@ -93,6 +93,9 @@ static func apply() -> void:
 static func _on_node_added(n: Node) -> void:
 	if n is BaseButton:
 		UiKit.press_juice(n)
+		FastText.hook(n)
+	elif n is Label:
+		FastText.hook(n)
 	elif n is DirectionalLight3D:
 		if not n.has_meta("shadow_wanted"):
 			n.set_meta("shadow_wanted", (n as DirectionalLight3D).shadow_enabled)

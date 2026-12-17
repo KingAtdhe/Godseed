@@ -191,19 +191,21 @@ static func backed(l: Label, pad_x: float = 34.0, pad_y: float = 10.0) -> void:
 	l.add_theme_stylebox_override("normal", plate("plaque", pad_x, pad_y))
 
 
-## Draws a name plaque centred on `p` from a control's _draw: a stone face tinted `bg`, a gold rim, the text on it.
-static func plaque(c: Control, font: Font, p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+## Adds a name plaque centred on `p` to a control's batch: a stone face tinted `bg`, a gold rim, the text on it.
+static func plaque(b: QuadBatch, font: Font, p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
+	var line := FastText.line(font, text, fs)
+	var size := line.size
 	var r := Rect2(p - Vector2(size.x * 0.5 + 10, size.y * 0.5 + 4), Vector2(size.x + 20, size.y + 8))
 	var face := tex("plaque_face")
 	if face:
 		var pr := r.grow_individual(12, 4, 12, 4)
-		PlateBox.plate(c.get_canvas_item(), pr, face, 56.0, Color(bg.lightened(0.12), maxf(bg.a, 0.8)))
-		PlateBox.plate(c.get_canvas_item(), pr, tex("plaque_rim"), 56.0)
+		b.claim(pr)
+		b.plate(pr, face, 56.0, Color(bg.lightened(0.12), maxf(bg.a, 0.8)))
+		b.plate(pr, tex("plaque_rim"), 56.0)
 	else:
-		c.draw_rect(r, bg)
-	c.draw_string(font, Vector2(r.position.x + 10, r.position.y + 4 + fs * 0.92), text, HORIZONTAL_ALIGNMENT_LEFT,
-			-1, fs, col)
+		b.claim(r)
+		b.box(r, bg)
+	line.draw(b, Vector2(r.position.x + 10, r.position.y + 4 + fs * 0.92), col)
 
 
 # ---------------------------------------------------------------------------------------------------- 3D
