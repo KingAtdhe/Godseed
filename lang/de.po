@@ -727,11 +727,11 @@ msgstr "Talisman"
 
 #: scripts/game/champions.gd
 msgid "+8% champion damage a tier"
-msgstr "+8 % Championschaden je Rang"
+msgstr "+8 % Schaden des Champions je Rang"
 
 #: scripts/game/champions.gd
 msgid "+10% champion health a tier"
-msgstr "+10 % Championleben je Rang"
+msgstr "+10 % Leben des Champions je Rang"
 
 #: scripts/game/champions.gd
 msgid "+2% attack for the whole march a tier"
@@ -787,7 +787,7 @@ msgstr "Kriegsherr"
 
 #: scripts/game/champions.gd
 msgid "+4% champion damage"
-msgstr "+4 % Championschaden"
+msgstr "+4 % Schaden des Champions"
 
 #: scripts/game/champions.gd
 msgid "Swift Blade"

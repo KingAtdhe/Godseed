@@ -189,7 +189,7 @@ func _card(parent: Control, dm: String) -> Button:
 	b.add_child(v)
 	var pic := TextureRect.new()
 	pic.texture = Icons.portrait(d["bodies"][0])
-	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else 150)
+	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else (150 if Lang.code == "en" else 80))
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -199,10 +199,11 @@ func _card(parent: Control, dm: String) -> Button:
 	var god_l := UiKit.label(v, d["god"], 22, Color(1.0, 0.93, 0.8))
 	god_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	god_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var pitch := UiKit.label(v, Tutorial.PITCH[dm], 21, Color(0.82, 0.8, 0.75))
+	var small := 21 if Lang.code == "en" or not GameSettings.big_text else 18   # longer words, the same card
+	var pitch := UiKit.label(v, Tutorial.PITCH[dm], small, Color(0.82, 0.8, 0.75))
 	pitch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var q := UiKit.label(v, Lang.f("“%s”", Tutorial.VOICE[dm]), 21, Color(1.0, 0.85, 0.55))
+	var q := UiKit.label(v, Lang.f("“%s”", Tutorial.VOICE[dm]), small, Color(1.0, 0.85, 0.55))
 	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for l in [name_l, god_l, pitch, q]:
