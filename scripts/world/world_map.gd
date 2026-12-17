@@ -68,6 +68,7 @@ func _ready() -> void:
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
 	_go_home()
+	_listen()
 	_refresh_hud()
 	# sites captured in the battle that just ended
 	for fx in Game.pending_fx:
@@ -405,7 +406,17 @@ func site_top(s: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------------------------------------------ loop
 
+## The bed of the place under the camera: its biome, or the sea at the coast and beyond.
+func _listen() -> void:
+	var p := Vector2(cam.focus.x, cam.focus.z)
+	SfxBus.ambient("coast" if p.length() > WorldGen.ISLAND_R * 0.9 else gen.biome_at(p))
+
+
 func _process(_delta: float) -> void:
+	_listen_t -= _delta
+	if _listen_t <= 0.0:
+		_listen_t = 1.0
+		_listen()
 	# march views follow Game.marches
 	for m in Game.marches:
 		if not march_views.has(m["id"]):
@@ -563,7 +574,7 @@ func _mail_panel(open_id: int = -1) -> void:
 			var cb := _button(row2, "Claimed" if m["claimed"] else "Claim", func():
 				var got := Game.claim_mail(int(m["id"]))
 				if not got.is_empty():
-					SfxBus.play("capture")
+					SfxBus.play("claim")
 					_show_toast("Claimed: " + _loot_text(got))
 				_mail_panel(int(m["id"])))
 			cb.disabled = m["claimed"]
@@ -614,7 +625,7 @@ func _event_panel() -> void:
 		var b := _button(row, "Claimed" if got else "Claim", func():
 			var r := Game.claim_event(i)
 			if not r.is_empty():
-				SfxBus.play("capture")
+				SfxBus.play("claim")
 				_show_toast("Event reward: " + _loot_text(r))
 			_event_panel())
 		b.custom_minimum_size = Vector2(170, 56)
@@ -627,6 +638,7 @@ func _event_panel() -> void:
 
 func _return_gift_modal() -> void:
 	var box := _modal("Welcome back, Keeper", 900, "rites")
+	SfxBus.play("claim")
 	_modal_text(box, "Your god kept a gift for your return: %s." % _loot_text(Game.return_gift), 27)
 	_modal_text(box, "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.", 25)
 	Game.return_gift = {}
@@ -747,6 +759,7 @@ func _codex_panel(page: String) -> void:
 
 
 func _on_codex(id: String) -> void:
+	SfxBus.play("research")
 	_show_toast("New Codex page: %s" % Lore.PAGES[id]["title"])
 
 
@@ -758,6 +771,7 @@ func _season_results() -> void:
 		return
 	_results_shown = true
 	var r: Dictionary = Game.season_result
+	SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
 	var box := _modal("The Age of %s ends" % Season.AGES[Game.age]["name"].trim_prefix("Age of "), 1000, "season")
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
@@ -780,7 +794,7 @@ func _season_results() -> void:
 
 func _on_raid_coming(r: Dictionary) -> void:
 	_show_toast("%s is marching on your city! Bring your army home." % r["name"])
-	SfxBus.play("battle_start")
+	SfxBus.play("alarm")
 	GameSettings.buzz(120)
 	get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.god(Game.domain, "raid"))
 
@@ -791,6 +805,7 @@ func _on_raid_arrived(_r: Dictionary) -> void:
 	_leaving = true
 	Game.start_defence()
 	_go_home()
+	SfxBus.play("alarm")
 	_show_toast("%s is at your gates. Defend!" % Game.pending_battle["lord_name"])
 	get_tree().create_timer(1.2).timeout.connect(func(): get_tree().change_scene_to_file(BATTLE))
 
@@ -824,7 +839,7 @@ func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
 	if not s.is_empty():
 		_show_toast("%s lost. %s" % [site_label(s), why])
-		SfxBus.play("defeat")
+		SfxBus.play("site_lost")
 
 
 # ------------------------------------------------------------------------------------------------------ daily rites
@@ -870,7 +885,7 @@ func _rites_panel() -> void:
 		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
 			var got := Game.claim_rite(i)
 			if not got.is_empty():
-				SfxBus.play("capture")
+				SfxBus.play("claim")
 				_show_toast("Rite done: " + _loot_text(got))
 			_rites_panel())
 		b.custom_minimum_size = Vector2(170, 60)
@@ -920,24 +935,26 @@ func _army_line(s: Dictionary, comp: Dictionary, label: String) -> void:
 
 func _scout(s: Dictionary) -> void:
 	if Game.marches.size() >= Game.march_slots():
-		_show_toast("All %d march slots are busy." % Game.march_slots())
+		_refuse("All %d march slots are busy." % Game.march_slots())
 		return
 	var path := _route_from_home(gen.approach(s))
 	if path.size() < 2:
-		_show_toast("No way there yet.")
+		_refuse("No way there yet.")
 		return
 	if not Game.spend(Game.SCOUT_COST):
-		_show_toast("Not enough Grain.")
+		_refuse("Not enough Grain.")
 		return
 	Game.send_march("scout", s["id"], {}, false, path, {"level": s.get("level", 1), "site_kind": s["kind"],
 			"name": site_label(s)})
 	_close_panel()
+	SfxBus.play("hooves")
 	_show_toast("Scouts sent. A report lasts an hour.")
 
 
 func _champion_joins() -> void:
 	var c: Dictionary = UnitDefs.CHAMPIONS[Game.champion]
 	var box := _modal("A champion joins you", 960, "gods")
+	SfxBus.play("champion")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
@@ -968,12 +985,7 @@ func _first_faith() -> void:
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
 	var box := _modal("%s speaks" % dm["god"].split(",")[0], 1000, "gods")
 	_modal_text(box, "\u201c%s\u201d" % Tutorial.VOICE[Game.domain], 32)
-	var path := Tutorial.voice_path(Game.domain)
-	if ResourceLoader.exists(path):
-		var ap := AudioStreamPlayer.new()
-		ap.stream = load(path)
-		box.add_child(ap)
-		ap.play()
+	SfxBus.voice("god_" + Game.domain)   # through the mixer, so the music steps back and the sliders count
 	_modal_text(box, "Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: " % \
 			Game.tut_faith + "at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops " % \
 			UnitDefs.STAGE_FAITH[1] + "and its first Aspect.", 26)
@@ -986,6 +998,7 @@ func _first_faith() -> void:
 
 func _realm_is_yours() -> void:
 	var box := _modal("Your realm is yours", 1000, "city")
+	SfxBus.play("victory")
 	_modal_text(box, "You planted a god, raised a city, won your first battle and sent out gatherers.", 28)
 	_modal_text(box, "\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; " +
 			"output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands (shrines from day 15).\n" +
@@ -1083,6 +1096,7 @@ func _on_battle_ready(m: Dictionary) -> void:
 	_leaving = true
 	var s := gen.site(m["target"])
 	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
+	SfxBus.play("order_attack")
 	_show_toast("Your army reached the %s. To battle!" % site_label(s))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		Game.start_battle(m)
@@ -1091,6 +1105,7 @@ func _on_battle_ready(m: Dictionary) -> void:
 
 func _on_march_home(m: Dictionary) -> void:
 	var t := _loot_text(m["loot"])
+	SfxBus.play("march_home")
 	_show_toast("March home. " + ("+" + t.replace(", ", "  +") if t != "" else "Nothing gained."))
 
 
@@ -1169,6 +1184,12 @@ func _over_ui(p: Vector2) -> bool:
 	return false
 
 
+## What a place answers when it is tapped.
+const SITE_SOUND := {"grain": "tap_farm", "timber": "tap_lumber", "stone": "tap_quarry", "ore": "tap_quarry",
+		"faith": "tap_temple", "city": "tap_store", "shrine": "tap_temple", "heart": "tap_temple", "gate": "tap_temple",
+		"lair": "hollow_attack", "pass": "hollow_attack", "behemoth": "roar", "ruin": "tap_quarry"}
+
+
 func _tap(p: Vector2) -> void:
 	# marches first (they sit on top of everything)
 	for id in march_views:
@@ -1196,6 +1217,7 @@ func _tap(p: Vector2) -> void:
 	if best.is_empty():
 		_close_panel()
 	else:
+		SfxBus.play(SITE_SOUND.get(best["res"] if best["kind"] == "node" else best["kind"], "select"))
 		_open_site(best)
 
 
@@ -1327,6 +1349,7 @@ func _open_march(id: int) -> void:
 	if m["phase"] in ["out", "work"]:
 		_button(row, "Recall", func():
 			Game.recall(m)
+			SfxBus.play("order_move")
 			_close_panel())
 	_button(row, "Follow", func(): cam.look_at_point(Vector3(Game.march_pos(m).x, 0, Game.march_pos(m).y)))
 	_button(row, "Close", _close_panel)
@@ -1504,8 +1527,7 @@ func _heroes_panel() -> void:
 					if Game.second == c and Game.second_home:
 						Game.second = ""
 				else:
-					_show_toast("Your champion is away with a march.")
-				SfxBus.play("click")
+					_refuse("Your champion is away with a march.")
 				_heroes_panel()
 			else:
 				var why := Game.recruit(c)
@@ -1513,7 +1535,7 @@ func _heroes_panel() -> void:
 					SfxBus.play("error")
 					_show_toast(why)
 				else:
-					SfxBus.play("stage_up")
+					SfxBus.play("champion")
 					_show_toast("%s joins you." % cd["name"])
 					_heroes_panel())
 		grid.add_child(b)
@@ -1540,7 +1562,7 @@ func _heroes_panel() -> void:
 	ob.item_selected.connect(func(i):
 		var why := Game.set_second(ob.get_item_metadata(i))
 		if why != "":
-			_show_toast(why)
+			_refuse(why)
 		_heroes_panel())
 	row.add_child(ob)
 	_button(row, "Train champion", func(): _champion_panel(Game.champion))
@@ -1573,7 +1595,7 @@ func _talent_rows(id: String) -> void:
 			var rk := int(c.get("talents", {}).get(t, 0))
 			var b := _button(row, "%s %d/%d\n%s" % [td["name"], rk, Champions.TALENT_MAX, td["text"]], func():
 				var why := Game.learn_talent(id, t)
-				SfxBus.play("error" if why != "" else "click")
+				SfxBus.play("error" if why != "" else "claim")
 				if why != "":
 					_show_toast(why)
 				_champion_panel(id, "talents"))
@@ -1662,7 +1684,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 			var cost := Champions.gear_cost(t + 1)
 			var b := _button(row, "Forge: %d Relics, %d Ore" % [cost["relics"], cost["ore"]], func():
 				var why := Game.forge_gear(id, slot)
-				SfxBus.play("error" if why != "" else "train")
+				SfxBus.play("error" if why != "" else "forge")
 				if why != "":
 					_show_toast(why)
 				_champion_panel(id))
@@ -1765,7 +1787,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			for k in _send_counts:
 				sent += int(_send_counts[k])
 			if sent >= Game.march_cap():
-				_show_toast("A march holds %d troops (War Camp %d)." % [Game.march_cap(), Game.level("warcamp")])
+				_refuse("A march holds %d troops (War Camp %d)." % [Game.march_cap(), Game.level("warcamp")])
 				return
 			_send_counts[t] = mini(Game.army[t], int(_send_counts[t]) + mini(by, Game.march_cap() - sent))
 			count.text = "%d / %d" % [_send_counts[t], Game.army[t]]
@@ -1825,10 +1847,11 @@ func _preset_row(filled: Callable) -> void:
 						units[t] = int(_send_counts[t])
 				save.button_pressed = false
 				if units.is_empty():
-					_show_toast("Pick some troops first, then save them.")
+					_refuse("Pick some troops first, then save them.")
 					return
 				Game.presets[i] = {"units": units, "hero": _send_hero}
 				ref[0].text = name_of.call(i)
+				SfxBus.play("research")
 				_show_toast("March %d saved." % (i + 1))
 				return
 			var room := Game.march_cap()
@@ -1845,7 +1868,7 @@ func _preset_row(filled: Callable) -> void:
 
 func _send(kind: String, s: Dictionary) -> void:
 	if Game.marches.size() >= Game.march_slots():
-		_show_toast("All %d march slots are busy (more at higher stages)." % Game.march_slots())
+		_refuse("All %d march slots are busy (more at higher stages)." % Game.march_slots())
 		return
 	var units := {}
 	for t in Game.TROOPS:
@@ -1863,20 +1886,21 @@ func _send(kind: String, s: Dictionary) -> void:
 				gen.set_pass_open(ps["id"], false)
 		veiled = path.size() >= 2
 	if path.size() < 2:
-		_show_toast("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
+		_refuse("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
 				else "No way through to there.")
 		return
 	var info := {"level": Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
 			"site_kind": s["kind"], "name": site_label(s), "tier": s.get("tier", 0)}
 	var m := Game.send_march(kind, s["id"], units, kind == "attack" and _send_hero, path, info)
 	if m.is_empty():
-		_show_toast("Choose some troops first.")
+		_refuse("Choose some troops first.")
 		return
 	if m.get("hero", false):
 		SfxBus.god(Game.domain, "march", Game.voice_body())
 	if veiled:
 		Game.veil_marches -= 1
 	_close_panel()
+	SfxBus.play("march_out")
 	_show_toast("March sent, veiled: it slips through the Passes." if veiled else "March sent.")
 
 
@@ -1893,12 +1917,16 @@ func _route_from_home(to: Vector2) -> PackedVector2Array:
 
 
 func _close_panel() -> void:
+	if _panel.visible:
+		SfxBus.play("panel_close")
 	_panel.visible = false
 	_panel_site = ""
 	selected_march = -1
 
 
 func _clear_panel() -> void:
+	if not _panel.visible:   # opening, not a refresh
+		SfxBus.play("panel_open")
 	for c in _panel_box.get_children():
 		c.queue_free()
 		_panel_box.remove_child(c)
@@ -2226,6 +2254,12 @@ func _update_march_list() -> void:
 	_refresh_hud()
 
 
+## Something that cannot be done now: the reason, with the sound of a no.
+func _refuse(t: String) -> void:
+	SfxBus.play("error")
+	_show_toast(t)
+
+
 func _show_toast(t: String) -> void:
 	_toast.text = t
 	_toast.modulate.a = 1.0
@@ -2237,6 +2271,7 @@ func _show_toast(t: String) -> void:
 # ------------------------------------------------------------------------------------------------------ menus
 
 var _modal_parent: Control
+var _listen_t := 1.0
 
 
 ## A modal card over the map (UiKit.modal); its backdrop keeps taps off the map while it is open.
@@ -2281,6 +2316,7 @@ func _open_menu() -> void:
 	UiKit.button(col, "Save", func():
 		Game.save_game()
 		UiKit.close_modal(box)
+		SfxBus.play("research")
 		_show_toast("Realm saved."), 560)
 	UiKit.button(col, "Save and exit", func():
 		Game.save_game()
@@ -2402,7 +2438,7 @@ func _powers_panel() -> void:
 					SfxBus.play("stage_up")
 					_show_toast("%s rises to rank %d." % [p["name"], Game.power_rank(id)])
 				else:
-					_show_toast(w)
+					_refuse(w)
 				_powers_panel())
 			rb.add_theme_font_size_override("font_size", 21)
 			rb.disabled = why != ""
@@ -2418,7 +2454,7 @@ func _cast(id: String) -> void:
 	if p["target"] == "":
 		var why := Game.cast_power(id)
 		if why != "":
-			_show_toast(why)
+			_refuse(why)
 			return
 		_power_fx(id, site_nodes["home"].global_position)
 		_show_toast("%s!" % p["name"])
@@ -2426,6 +2462,7 @@ func _cast(id: String) -> void:
 		return
 	_targeting = id
 	_close_panel()
+	SfxBus.play("select")
 	_show_toast("Tap %s for %s." % ["a Hollow lair, Pass or shrine" if p["target"] == "hollow" else "a resource field",
 			p["name"]])
 
@@ -2441,7 +2478,7 @@ func _cast_on(s: Dictionary) -> void:
 	elif ok and p["target"] == "node":
 		ok = s["kind"] == "node"
 	if not ok:
-		_show_toast("%s needs %s. Cast again from Divine powers." % [p["name"],
+		_refuse("%s needs %s. Cast again from Divine powers." % [p["name"],
 				"a Hollow site" if p["target"] == "hollow" else "a resource field"])
 		return
 	var area: Array = [s["id"]]
@@ -2457,7 +2494,7 @@ func _cast_on(s: Dictionary) -> void:
 				area.append(o["id"])
 	var why := Game.cast_power(id, s, area)
 	if why != "":
-		_show_toast(why)
+		_refuse(why)
 		return
 	for sid in area:
 		if site_nodes.has(sid):
@@ -2505,7 +2542,7 @@ func _update_effects_line() -> void:
 ## Asks before a Rite of Rebirth swaps the pick of stage `st` for `to`.
 func _rebirth_modal(st: int, to: String, then: Callable) -> void:
 	if Game.rebirths <= 0:
-		_show_toast("The pick holds: the Rite of Rebirth is used for this Age.")
+		_refuse("The pick holds: the Rite of Rebirth is used for this Age.")
 		return
 	var box := _modal("Rite of Rebirth", 860, "gods")
 	_modal_text(box, "Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds." % [

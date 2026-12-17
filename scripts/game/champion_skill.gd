@@ -46,7 +46,7 @@ static func fire(u: Unit, target: Unit) -> void:
 			col = Color(1.0, 0.6, 0.85)
 	SkillFX.ring(parent, u.global_position, col, 8.0 if u.skill in ["heal", "guard", "rally"] else 3.0)
 	SkillFX.label(parent, u, u.skill_name, col)
-	SfxBus.play_at("skill", u.global_position)
+	SfxBus.play_at("skill_" + u.skill, u.global_position)
 
 
 ## Living units of the other side (enemies = true) or the same side within r of p, nearest first.

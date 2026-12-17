@@ -85,12 +85,14 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 		var t := label(box, title, 44, GOLD, true)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.set_meta("backdrop", back)
+	SfxBus.play("panel_open")
 	return box
 
 
 static func close_modal(box: Control) -> void:
 	var back: Node = box.get_meta("backdrop")
 	if is_instance_valid(back):
+		SfxBus.play("panel_close")
 		back.queue_free()
 
 
@@ -125,6 +127,8 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 				GameSettings.sound = v
 			GameSettings.apply()
 			GameSettings.save())
+		if key == "sound":   # hear the new level when the finger lifts
+			s.drag_ended.connect(func(_c): SfxBus.play("collect"))
 		hb.add_child(s)
 	var q := HBoxContainer.new()
 	q.add_theme_constant_override("separation", 24)
@@ -330,6 +334,9 @@ static func press_juice(b: BaseButton) -> void:
 	if b is Button:
 		UiSkin.gild(b)
 		_dress.call_deferred(b)   # once its text and size are set
+	b.pressed.connect(func(): SfxBus.play("click"))   # every button answers (a second click in the same moment is dropped)
+	if b is OptionButton:
+		b.item_selected.connect(func(_i): SfxBus.play("click"))
 	b.button_down.connect(func():
 		GameSettings.buzz(12)
 		if GameSettings.reduce_motion:

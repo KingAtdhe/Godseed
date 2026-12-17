@@ -1,0 +1,283 @@
+{
+ "model": "eleven_text_to_sound_v3",
+ "date": "2026-12-17",
+ "flow": "yhIvIft8Jqxr8voOJoor",
+ "files": {
+  "ambient/battle": {
+   "id": "IxQa4x6BZ0K9h7S8Hy9o",
+   "prompt": "Seamless loop of a large medieval battle heard from a hill: blurred roar of many men shouting without words, dull clash of metal, marching feet. Even level, background bed, no single loud hits, no mus",
+   "sec": 10,
+   "credits": 16.7
+  },
+  "ambient/city": {
+   "id": "3xI4BC1qFz7lslKXPg54",
+   "prompt": "Seamless ambient loop of a small medieval hill town by day: distant hammering on wood, faint market murmur without words, a few birds, light breeze, a far cart. Calm, quiet, no music, no speech.",
+   "sec": 12,
+   "credits": 20
+  },
+  "ambient/coast": {
+   "id": "FpszIhQOTHTOfNkJLftu",
+   "prompt": "Seamless ambient loop of a calm sea coast: slow small waves on sand, a few distant gulls. Quiet, natural, no music, no voices.",
+   "sec": 10,
+   "credits": 16.7
+  },
+  "ambient/ember": {
+   "id": "zR45K2AdVMpCFz1qHPyc",
+   "prompt": "Seamless ambient loop of a volcanic field: slow bubbling lava, crackling embers, deep earth rumble, hot wind. Quiet, steady, no explosions, no music, no voices.",
+   "sec": 9,
+   "credits": 15
+  },
+  "ambient/forest": {
+   "id": "SmRJrhTGqfqvmGLnnXTA",
+   "prompt": "Seamless ambient loop of a deep old forest: wind in high leaves, a creaking trunk, an owl and a distant woodpecker. Quiet, natural, no music, no voices.",
+   "sec": 9,
+   "credits": 15
+  },
+  "ambient/grass": {
+   "id": "ov2nNNLagdwbdS1n4tJx",
+   "prompt": "Seamless ambient loop of a green meadow: light breeze in grass, a few songbirds, soft insects. Quiet, natural, no music, no voices.",
+   "sec": 10,
+   "credits": 16.7
+  },
+  "ambient/marsh": {
+   "id": "545vBSR6SGNYOyDzE7KF",
+   "prompt": "Seamless ambient loop of a misty marsh: slow water lapping, bubbles, frogs far away, reeds and insects. Quiet, eerie, natural, no music, no voices.",
+   "sec": 9,
+   "credits": 15
+  },
+  "ambient/snow": {
+   "id": "SjLuWj3tas3JXXvcU1Aa",
+   "prompt": "Seamless ambient loop of a snowfield in the mountains: cold steady wind, faint whistling gusts, drifting snow. Quiet, natural, no music, no voices.",
+   "sec": 9,
+   "credits": 15
+  },
+  "ambient/steppe": {
+   "id": "kBASk5P6A8npxKWIkoa0",
+   "prompt": "Seamless ambient loop of a dry open steppe: warm wind through tall dry grass, crickets, a far hawk. Quiet, wide, natural, no music, no voices.",
+   "sec": 9,
+   "credits": 15
+  },
+  "sfx/alarm": {
+   "id": "xHTx8nJQAuxLehJQaH6A",
+   "prompt": "Alarm bell on a city watchtower, struck fast and urgent, attackers are coming, iron bell",
+   "sec": 3,
+   "credits": 5
+  },
+  "sfx/build_done": {
+   "id": "zcjgd1XQ0Asclaj1pBg8",
+   "prompt": "A building is finished: one last hammer knock, then a bright warm bell chime rings out with a small cheer far away, proud, short",
+   "sec": 1.76,
+   "credits": 3
+  },
+  "sfx/build_start": {
+   "id": "QpIDdd3LThQbJRcBPiAM",
+   "prompt": "Building work begins: three hammer blows on timber and a short saw stroke, close, dry",
+   "sec": 1.48,
+   "credits": 2.5
+  },
+  "sfx/champion": {
+   "id": "X9nCQTjZ5dKGtMhVCSo9",
+   "prompt": "A legendary champion joins: sword planted in the ground, short proud brass swell with a drum hit",
+   "sec": 2.2,
+   "credits": 3.7
+  },
+  "sfx/claim": {
+   "id": "ynRxokDQ5y0m5NsCnDjQ",
+   "prompt": "Treasure chest opens with a bright golden shimmer, reward claimed, short and happy",
+   "sec": 1.2,
+   "credits": 2
+  },
+  "sfx/collect": {
+   "id": "15l6xy6nopWPmQ4h8jcX",
+   "prompt": "A handful of coins and grain poured into a wooden chest, short and satisfying, game resource collected",
+   "sec": 1,
+   "credits": 1.7
+  },
+  "sfx/forge": {
+   "id": "Jf4M1cwzi03OFVza3WPy",
+   "prompt": "Blacksmith hammer strikes an anvil twice, bright ringing steel, short",
+   "sec": 1.28,
+   "credits": 2.2
+  },
+  "sfx/god_fall": {
+   "id": "u1NdbGSDHgQHwrubY4Uw",
+   "prompt": "A giant god falls to the ground: descending divine groan, light shattering, deep earth shake, no words",
+   "sec": 2.48,
+   "credits": 4.2
+  },
+  "sfx/hit_shield": {
+   "id": "aghWWRbVJibQd0UEvJxt",
+   "prompt": "Blade strikes a wooden shield, one dull woody knock with a little metal, dry, close",
+   "sec": 0.48,
+   "credits": 1
+  },
+  "sfx/hollow_attack": {
+   "id": "ajeDqxX2qk5MqX4xb31p",
+   "prompt": "Undead creature lunges: short hollow rasping snarl with a claw swipe, dry, close, game monster attack",
+   "sec": 0.8,
+   "credits": 1.3
+  },
+  "sfx/hollow_death": {
+   "id": "d2ibzz0jQJh8gUV5eAqI",
+   "prompt": "Undead creature collapses: a hollow dying exhale, dry bones and dust falling, short",
+   "sec": 1.2,
+   "credits": 2
+  },
+  "sfx/hooves": {
+   "id": "RWr3kcT64rKKWjRHT0IA",
+   "prompt": "War horses gallop past on dry earth, hooves and tack, short burst",
+   "sec": 1.6,
+   "credits": 2.7
+  },
+  "sfx/march_home": {
+   "id": "Myn43SVxK72crANtQOHD",
+   "prompt": "Wooden town gate creaks open and a light welcoming horn sounds twice, an army comes home, warm",
+   "sec": 1.76,
+   "credits": 3.0
+  },
+  "sfx/march_out": {
+   "id": "w1aJxncPEYhHd8v1WgmG",
+   "prompt": "An army sets out: one low war horn note with marching boots and armour under it, epic, short",
+   "sec": 2,
+   "credits": 3.3
+  },
+  "sfx/order_attack": {
+   "id": "rG0ypiT3z2offeR4ag0u",
+   "prompt": "Sword drawn fast from a metal scabbard with a short ring, attack order, close",
+   "sec": 0.8,
+   "credits": 1.3
+  },
+  "sfx/order_move": {
+   "id": "HYEF6wVQwoa1RTSXVplt",
+   "prompt": "Two quick taps on a small war drum, march order, dry and short",
+   "sec": 0.6802494331065759,
+   "credits": 1.2
+  },
+  "sfx/panel_close": {
+   "id": "HeqdkQe8Z3u8Rmfecc1A",
+   "prompt": "Small leather book closed softly, one dull muted thump, close and dry, game menu closing",
+   "sec": 0.48,
+   "credits": 1
+  },
+  "sfx/panel_open": {
+   "id": "v4o7V8Ilnzh4VnMvz81E",
+   "prompt": "Parchment scroll unrolled quickly, one short soft rustle, close and clean, game menu opening",
+   "sec": 0.6,
+   "credits": 1
+  },
+  "sfx/research": {
+   "id": "OTU84Yf87WnJzRIfFMDL",
+   "prompt": "Feather quill writing on parchment, then a page turned, close and quiet, study begins",
+   "sec": 1.28,
+   "credits": 2.2
+  },
+  "sfx/roar": {
+   "id": "cr7V8i2UdRdGD179DB5E",
+   "prompt": "Huge beast roars once, deep and chesty, far field echo, boss monster",
+   "sec": 2,
+   "credits": 3.3
+  },
+  "sfx/seed_root": {
+   "id": "yLocdrVMl1MC1mpZNMnc",
+   "prompt": "A divine seed takes root: deep earth rumble, stone temple rising from the ground, roots growing, warm magic swell",
+   "sec": 3.48,
+   "credits": 5.8
+  },
+  "sfx/select": {
+   "id": "V39UR0w5CFIVrn3JxNHd",
+   "prompt": "A soldier snaps to attention: one short armour and leather clink, close, dry, game unit selected",
+   "sec": 0.48,
+   "credits": 1
+  },
+  "sfx/site_lost": {
+   "id": "OLqPYFc1EW01afPWxTEI",
+   "prompt": "A banner is torn down: cloth rips, a pole snaps, one low sad drum, an outpost is lost",
+   "sec": 1.76,
+   "credits": 3.0
+  },
+  "sfx/skill_guard": {
+   "id": "36lchFjDf72iInMzHjXQ",
+   "prompt": "Shield wall locks together: heavy wood and iron shields slam into place, then a low protective hum, game skill",
+   "sec": 1.28,
+   "credits": 2.2
+  },
+  "sfx/skill_heal": {
+   "id": "iCxgwPBSs6icb3lvagSQ",
+   "prompt": "Healing magic: warm soft rising glow with gentle chimes and a breath of wind, game skill, no melody",
+   "sec": 1.48,
+   "credits": 2.5
+  },
+  "sfx/skill_rally": {
+   "id": "jRtMFHVWmVR2PMroFVeJ",
+   "prompt": "Short rallying war horn blast with a group of soldiers answering in one wordless shout, game skill",
+   "sec": 1.6,
+   "credits": 2.7
+  },
+  "sfx/skill_strike": {
+   "id": "uBP8rZ2V4Eym6u5tQATa",
+   "prompt": "One massive heroic sword blow: fast heavy whoosh and a deep crushing metal impact, game skill",
+   "sec": 1.08,
+   "credits": 1.8
+  },
+  "sfx/skill_volley": {
+   "id": "ZcDTxyyeWuFY2kQzvdiX",
+   "prompt": "Three magic arrows released in quick succession, sharp airy whooshes with a light crystal shimmer, game skill",
+   "sec": 1.08,
+   "credits": 1.8
+  },
+  "sfx/speedup": {
+   "id": "3US0hjOO56L5AZDpqT0h",
+   "prompt": "Magic hourglass rushes forward: fast sand whoosh with a rising shimmer, time skipped, short",
+   "sec": 1,
+   "credits": 1.7
+  },
+  "sfx/swing_spear": {
+   "id": "fVRL8L9vqMdjsjBJMnub",
+   "prompt": "Spear thrust through the air, one quick light whoosh, dry, close",
+   "sec": 0.48,
+   "credits": 1
+  },
+  "sfx/tap_barracks": {
+   "id": "6VGwwWYAP4e8ezAiokCX",
+   "prompt": "Barracks yard: two wooden training swords knock together and a boot stamps, short",
+   "sec": 1,
+   "credits": 1.7
+  },
+  "sfx/tap_farm": {
+   "id": "gQUzdmbEdhsFSlwVm3YR",
+   "prompt": "Farm: a hen clucks and a scythe cuts wheat, short and quiet",
+   "sec": 1.2,
+   "credits": 2
+  },
+  "sfx/tap_lumber": {
+   "id": "J5LH7BY94G5AB6nh606l",
+   "prompt": "Lumber camp: one axe chop into a log and a wooden creak, short",
+   "sec": 1,
+   "credits": 1.7
+  },
+  "sfx/tap_quarry": {
+   "id": "nyl1oJT3RVCesseIEMG6",
+   "prompt": "Quarry: an iron pick strikes rock twice and small stones fall, short",
+   "sec": 1.08,
+   "credits": 1.8
+  },
+  "sfx/tap_stables": {
+   "id": "thgfKpl1ZR3FxVTwSJ92",
+   "prompt": "Stable: a horse snorts and stamps one hoof on straw, short",
+   "sec": 1.2,
+   "credits": 2
+  },
+  "sfx/tap_store": {
+   "id": "XIeWxXQtx4jtQ9WoyUNc",
+   "prompt": "Heavy wooden storehouse door opens with an iron latch, crates shift, short",
+   "sec": 1.08,
+   "credits": 1.8
+  },
+  "sfx/tap_temple": {
+   "id": "Ue6fULPfRN0Kia4nKYjk",
+   "prompt": "Temple: one soft bronze bell with a hushed stone hall echo, sacred, quiet",
+   "sec": 1.76,
+   "credits": 3.0
+  }
+ }
+}

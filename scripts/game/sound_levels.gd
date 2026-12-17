@@ -1,0 +1,78 @@
+class_name SoundLevels
+extends RefCounted
+## Gain in dB for every sound file, written by tools/audio/levels.py from measured loudness. Do not edit by hand.
+
+const GAIN := {
+	"music": {
+		"battle": -0.4, "theme_aurum": -0.5, "theme_ember": -0.3, "theme_tide": -1.0, "theme_umbra": -0.9,
+		"theme_verdant": 0.0, "world": 0.1,
+	},
+	"ambient": {
+		"battle": 2.1, "city": -0.9, "coast": -2.8, "ember": -1.9, "forest": -2.9, "grass": -1.9, "marsh": -1.8,
+		"snow": -1.8, "steppe": -1.9,
+	},
+	"sfx": {
+		"alarm": -2.0, "arrow_hit": -0.7, "battle_start": -1.9, "boulder": -3.4, "bow": -3.1, "build_done": -1.0,
+		"build_start": 0.4, "capture": -3.3, "catapult": -5.1, "champion": 0.6, "claim": -3.0, "click": -0.7,
+		"collapse": -6.0, "collect": -5.9, "crossbow": -0.6, "death": -3.7, "defeat": -0.2, "error": -6.8,
+		"fire_burst": -2.3, "forge": -1.8, "god_fall": 2.0, "hit": -0.1, "hit_light": -4.4, "hit_shield": -1.2,
+		"hit_structure": -4.2, "hollow_attack": -4.5, "hollow_death": -1.2, "hooves": 0.0, "mail": -6.7, "march_home": -4.9,
+		"march_out": -3.8, "order_attack": -5.0, "order_move": -4.2, "panel_close": 0.0, "panel_open": -6.3,
+		"power_cataclysm": -2.7, "power_eclipse": -3.0, "power_edict": -1.2, "power_fogbank": -0.7, "power_gravecall": -1.3,
+		"power_judgment": -0.2, "power_meteorbrand": -2.5, "power_overgrowth": -1.5, "power_stormroad": -0.1,
+		"power_sunwardshield": 2.5, "power_thornwall": -1.3, "power_tidalsurge": -3.6, "power_veilstep": -2.0,
+		"power_warfire": 1.0, "power_worldtree": -2.4, "ram": -3.9, "research": -4.2, "roar": -2.0, "seed_root": 2.2,
+		"select": -0.6, "site_lost": -1.4, "skill_guard": 1.7, "skill_heal": -2.7, "skill_rally": -1.7, "skill_strike": -0.5,
+		"skill_volley": -1.9, "sling": -5.3, "speedup": -2.1, "spell": -4.8, "stage_up": 1.3, "swing": -6.8,
+		"swing_spear": 0.3, "tap_barracks": 0.2, "tap_farm": -3.0, "tap_lumber": -0.7, "tap_quarry": 0.1,
+		"tap_stables": -5.3, "tap_store": -1.3, "tap_temple": -6.8, "train": -1.4, "victory": -2.5,
+	},
+	"voice": {
+		"aurum_age_ascension": -0.3, "aurum_age_interregnum": 0.1, "aurum_age_shrinewars": 0.0, "aurum_age_tide": -0.5,
+		"aurum_aspect": -0.5, "aurum_aspect_arbiter": 0.5, "aurum_aspect_bulwark": 0.8, "aurum_aspect_dawnbringer": -1.4,
+		"aurum_aspect_highsun": -0.4, "aurum_aspect_magistrate": 1.2, "aurum_aspect_shieldbearer": 0.3, "aurum_built": 0.0,
+		"aurum_greet": -0.8, "aurum_greet_radiant": -0.4, "aurum_greet_soft": -0.9, "aurum_greet_sunknight": 0.5,
+		"aurum_held": 1.9, "aurum_idle1": 0.1, "aurum_idle2": 0.4, "aurum_idle3": 0.3, "aurum_idle4": 0.3,
+		"aurum_loss": -0.0, "aurum_march": -0.0, "aurum_march_radiant": 0.2, "aurum_march_sunknight": 0.5,
+		"aurum_power": -0.5, "aurum_raid": 0.1, "aurum_sacked": 0.1, "aurum_stage1": 4.1, "aurum_stage2": -0.2,
+		"aurum_stage3": 0.8, "aurum_stage4": -0.1, "aurum_win": 1.3, "aurum_win_radiant": 1.5, "aurum_win_sunknight": -0.2,
+		"ember_age_ascension": 0.4, "ember_age_interregnum": 0.6, "ember_age_shrinewars": 0.2, "ember_age_tide": 0.6,
+		"ember_aspect": 0.4, "ember_aspect_ashcaller": 0.6, "ember_aspect_forgeheart": 0.4, "ember_aspect_pyrelord": 0.4,
+		"ember_aspect_suneater": -0.4, "ember_aspect_warbrand": 0.1, "ember_aspect_worldsmith": 1.4, "ember_built": 0.1,
+		"ember_greet": 0.2, "ember_greet_flameborn": 0.3, "ember_greet_kilnwalker": 0.7, "ember_greet_soft": 1.4,
+		"ember_held": -0.2, "ember_idle1": 1.7, "ember_idle2": 0.3, "ember_idle3": 0.6, "ember_idle4": -0.5,
+		"ember_loss": 1.6, "ember_march": 0.3, "ember_march_flameborn": 1.9, "ember_march_kilnwalker": -0.3,
+		"ember_power": 0.3, "ember_raid": 0.5, "ember_sacked": -0.0, "ember_stage1": 1.6, "ember_stage2": 0.3,
+		"ember_stage3": -0.7, "ember_stage4": 0.6, "ember_win": 0.3, "ember_win_flameborn": 0.2, "ember_win_kilnwalker": 1.3,
+		"god_aurum": 0.0, "god_ember": 0.9, "god_tide": 0.6, "god_umbra": -0.2, "god_verdant": 3.4,
+		"tide_age_ascension": 0.3, "tide_age_interregnum": 0.2, "tide_age_shrinewars": 0.1, "tide_age_tide": 0.9,
+		"tide_aspect": 0.6, "tide_aspect_deepcrown": -0.6, "tide_aspect_maelstrom": 0.9, "tide_aspect_pearlkeeper": 1.9,
+		"tide_aspect_skyrender": -0.8, "tide_aspect_undertow": 1.7, "tide_aspect_wavecaller": -0.1, "tide_built": 0.1,
+		"tide_greet": 1.1, "tide_greet_leviathan": 0.7, "tide_greet_soft": 2.1, "tide_greet_tempest": 0.7, "tide_held": 0.2,
+		"tide_idle1": 3.6, "tide_idle2": 0.2, "tide_idle3": 0.2, "tide_idle4": -0.0, "tide_loss": 1.3, "tide_march": -0.1,
+		"tide_march_leviathan": 0.1, "tide_march_tempest": 2.2, "tide_power": 2.0, "tide_raid": 0.0, "tide_sacked": 0.6,
+		"tide_stage1": -0.0, "tide_stage2": 1.5, "tide_stage3": 1.0, "tide_stage4": -0.3, "tide_win": 0.2,
+		"tide_win_leviathan": 1.8, "tide_win_tempest": 1.7, "umbra_age_ascension": 0.6, "umbra_age_interregnum": 0.3,
+		"umbra_age_shrinewars": 0.2, "umbra_age_tide": 0.6, "umbra_aspect": 0.9, "umbra_aspect_deathless": 0.6,
+		"umbra_aspect_endlessnight": 0.3, "umbra_aspect_gravekeeper": -0.1, "umbra_aspect_nightveil": 0.6,
+		"umbra_aspect_soulbinder": 3.4, "umbra_aspect_whisperer": 0.4, "umbra_built": 0.4, "umbra_greet": -1.0,
+		"umbra_greet_reaper": 1.1, "umbra_greet_soft": 0.6, "umbra_greet_wraithlord": 0.1, "umbra_held": 0.6,
+		"umbra_idle1": 0.7, "umbra_idle2": 0.1, "umbra_idle3": 0.1, "umbra_idle4": 0.3, "umbra_loss": 1.2,
+		"umbra_march": 3.8, "umbra_march_reaper": 2.7, "umbra_march_wraithlord": 4.0, "umbra_power": 0.8, "umbra_raid": 0.4,
+		"umbra_sacked": 0.1, "umbra_stage1": 0.8, "umbra_stage2": -0.0, "umbra_stage3": 1.4, "umbra_stage4": 1.6,
+		"umbra_win": 0.8, "umbra_win_reaper": 1.0, "umbra_win_wraithlord": 1.1, "verdant_age_ascension": 1.1,
+		"verdant_age_interregnum": 0.2, "verdant_age_shrinewars": 0.2, "verdant_age_tide": 0.3, "verdant_aspect": 0.4,
+		"verdant_aspect_beastfriend": 1.3, "verdant_aspect_bloomward": 0.7, "verdant_aspect_greencrown": 0.5,
+		"verdant_aspect_harvestheart": -0.6, "verdant_aspect_wildbloom": -0.4, "verdant_aspect_worldroot": 0.8,
+		"verdant_built": 0.1, "verdant_greet": 0.6, "verdant_greet_elderwood": 0.4, "verdant_greet_huntmother": 1.2,
+		"verdant_greet_soft": 0.7, "verdant_held": 0.3, "verdant_idle1": -0.3, "verdant_idle2": 0.3, "verdant_idle3": 0.0,
+		"verdant_idle4": 0.2, "verdant_loss": -0.1, "verdant_march": 3.3, "verdant_march_elderwood": 0.2,
+		"verdant_march_huntmother": 1.7, "verdant_power": 1.6, "verdant_raid": 0.7, "verdant_sacked": -0.6,
+		"verdant_stage1": 1.7, "verdant_stage2": 3.4, "verdant_stage3": 0.9, "verdant_stage4": 0.3, "verdant_win": -0.4,
+		"verdant_win_elderwood": 0.2, "verdant_win_huntmother": 0.7,
+	},
+}
+
+
+static func gain(kind: String, n: String) -> float:
+	return float(GAIN[kind].get(n, 0.0))

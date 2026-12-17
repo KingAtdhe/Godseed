@@ -61,6 +61,10 @@ func _ready() -> void:
 	Game.changed.connect(_on_changed)
 	Game.built.connect(_on_built)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
+	SfxBus.ambient("city")
+	Game.mail_came.connect(func(_m): SfxBus.play("mail"))
+	Game.march_home.connect(func(_m): SfxBus.play("march_home"))
+	Game.raid_coming.connect(_on_raid_coming)
 	_on_changed()
 	_offer_notifications()   # the build finished while you were elsewhere
 
@@ -328,7 +332,7 @@ func _plant() -> void:
 	root.position.y = -16.0
 	var tw := create_tween()
 	tw.tween_property(root, "position:y", 0.0, 2.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	SfxBus.play("stage_up")
+	SfxBus.play("seed_root")
 	for k in 3:
 		get_tree().create_timer(0.5 * k).timeout.connect(func():
 			SkillFX.burst(self, Vector3(0, 2.0 + 4.0 * k, 0), UnitDefs.DOMAINS[Game.domain]["col"], 3.0))
@@ -820,6 +824,13 @@ func _on_built(id: String) -> void:
 	_offer_notifications()
 
 
+## An attack sets out while you are in the city: the watchtower's bell (the world map shows the rest).
+func _on_raid_coming(r: Dictionary) -> void:
+	SfxBus.play("alarm")
+	GameSettings.buzz(120)
+	_show_toast("%s is marching on your city!" % r["name"])
+
+
 ## One of the god's four idle lines, never the same twice in a row. A Seed only whispers its greeting.
 func _chatter() -> void:
 	if Game.tut >= 0 or Game.stage() < 1 or _panel.visible:
@@ -972,6 +983,14 @@ func _pinch_distance() -> float:
 	return (pts[0] as Vector2).distance_to(pts[1]) if pts.size() >= 2 else 0.0
 
 
+## What a building answers when it is tapped (the others: a storehouse door).
+const TAP_SOUND := {"farm": "tap_farm", "lumbercamp": "tap_lumber", "quarry": "tap_quarry", "mine": "tap_quarry",
+		"temple": "tap_temple", "sanctum": "tap_temple", "barracks": "tap_barracks", "archeryrange": "bow",
+		"warcamp": "tap_barracks", "rallyhall": "tap_barracks", "stables": "tap_stables", "siegeworkshop": "build_start",
+		"forge": "forge", "academy": "research", "greatforge": "forge",
+		"groveofbeasts": "tap_stables", "ossuary": "hollow_death", "hall_of_law": "tap_temple", "stormharbor": "tap_store"}
+
+
 func _tap(p: Vector2) -> void:
 	if Game.tut == Tutorial.PLANT:
 		var gp0: Variant = cam.ground_at(p)
@@ -1001,6 +1020,7 @@ func _tap(p: Vector2) -> void:
 	if best == "":
 		_close()
 	else:
+		SfxBus.play(TAP_SOUND.get(best, "tap_store"))
 		_open(best)
 
 
@@ -1008,7 +1028,7 @@ func _collect(id: String) -> void:
 	var got := Game.collect(id)
 	if got.is_empty():
 		return
-	SfxBus.play("click")
+	SfxBus.play("collect")
 	var r: String = got.keys()[0]
 	_show_toast("+%d %s" % [got[r], r])
 	SkillFX.burst(self, plots[id]["node"].global_position + Vector3.UP * 12.0, Game.RES_COL[r], 1.2)
@@ -1067,9 +1087,10 @@ func _build_hud() -> void:
 	UiKit.button(nav, "Collect all", func():
 		var got := Game.collect_all()
 		if got.is_empty():
+			SfxBus.play("error")
 			_show_toast("Nothing to collect yet.")
 		else:
-			SfxBus.play("click")
+			SfxBus.play("collect")
 			_show_toast("Collected " + _res_text(got)), 284, 72)
 	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
 	_panel = PanelContainer.new()
@@ -1135,12 +1156,16 @@ static func _res_text(c: Dictionary) -> String:
 # ------------------------------------------------------------------------------------------------------ cards
 
 func _clear() -> void:
+	if not _panel.visible:   # opening, not a refresh
+		SfxBus.play("panel_open")
 	for c in _panel_box.get_children():
 		_panel_box.remove_child(c)
 		c.queue_free()
 
 
 func _close() -> void:
+	if _panel.visible:
+		SfxBus.play("panel_close")
 	_panel.visible = false
 	_panel_id = ""
 
@@ -1231,7 +1256,7 @@ func _open(id: String) -> void:
 				SfxBus.play("error")
 				_show_toast(r)
 			else:
-				SfxBus.play("train")
+				SfxBus.play("build_start")
 				_open(id), 300, 76)
 		b.disabled = why != ""
 		if why != "":
@@ -1290,8 +1315,9 @@ func _research_rows() -> void:
 		b.pressed.connect(func():
 			var w := Game.start_research(id)
 			if w != "":
+				SfxBus.play("error")
 				_show_toast(w)
 			else:
-				SfxBus.play("train")
+				SfxBus.play("research")
 			_open("academy"))
 		grid.add_child(b)

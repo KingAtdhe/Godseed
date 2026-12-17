@@ -15,7 +15,6 @@ var _line: Label
 var _t := 0.0
 var _fall := true
 var _seed_y := -0.1
-var _voice: AudioStreamPlayer
 var _pick := ""
 var _cards := {}
 var _plant: Button
@@ -57,9 +56,8 @@ func _ready() -> void:
 	_skip.offset_top = -110
 	_skip.offset_right = -40
 	_skip.offset_bottom = -40
-	_voice = AudioStreamPlayer.new()
-	add_child(_voice)
 	SfxBus.music("world")
+	SfxBus.ambient("")
 	if Game.has_meta("skip_fall"):  # a new Age: straight to choosing a god
 		Game.remove_meta("skip_fall")
 		_to_cards.call_deferred()
@@ -222,14 +220,13 @@ func _select(dm: String, speak: bool) -> void:
 				UiSkin.panel("panel_grand" if k == dm else "panel", 10.0, true))
 	_plant.disabled = false
 	_plant.text = "Plant the %s seed" % UnitDefs.DOMAINS[dm]["name"]
-	var path := Tutorial.voice_path(dm)
-	if speak and ResourceLoader.exists(path):
-		_voice.stream = load(path)
-		_voice.play()
+	if speak:
+		SfxBus.voice("god_" + dm)
 	SfxBus.play("click")
 
 
 func _plant_seed() -> void:
+	SfxBus.voice("")
 	Game.set_domain(_pick)
 	if Game.tut >= 0:   # a new realm: the domain's first champion (a new Age keeps the champions you have)
 		Game.champion = Tutorial.first_champion(_pick)

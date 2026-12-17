@@ -295,6 +295,8 @@ func order_move(p: Vector3) -> void:
 	if not can_move():
 		return
 	order = Order.MOVE
+	if unit_class == "cavalry":
+		SfxBus.play_at("hooves", global_position)
 	move_point = Vector3(p.x, 0, p.z)
 	target = null
 	_stuck_t = 0.0
@@ -304,6 +306,8 @@ func order_move(p: Vector3) -> void:
 func order_attack(u: Unit) -> void:
 	if not can_attack() or u == null or not u.alive or u.team == team:
 		return
+	if unit_class == "cavalry" and order != Order.ATTACK:
+		SfxBus.play_at("hooves", global_position)
 	if target != u:
 		_chase_t = 0.0
 		_chase_best = INF
@@ -392,7 +396,9 @@ func die() -> void:
 		_ring.visible = false
 	if has_state("Death"):
 		play("Death", 0.1)
-	SfxBus.play_at("collapse" if is_structure else "death", global_position, -2.0)
+	var t := String(get_meta("type", ""))
+	SfxBus.play_at("collapse" if is_structure else ("god_fall" if UnitDefs.GODS.has(t) else \
+			("hollow_death" if UnitDefs.HOLLOW.has(t) else "death")), global_position)
 	_on_died()
 	died.emit(self)
 	if not is_structure:
@@ -526,7 +532,9 @@ func _start_attack() -> void:
 	var t := target
 	var snd := {"stone": "sling", "arrow": "bow", "bolt": "crossbow", "boulder": "catapult", "spark": "spell"}
 	SfxBus.play_at(snd.get(projectile_kind, "bow") if ranged else ("ram" if unit_class == "siege" else "swing"),
-			global_position, -3.0)
+			global_position)
+	if UnitDefs.HOLLOW.has(get_meta("type", "")):
+		SfxBus.play_at("hollow_attack", global_position, -2.0)
 	play_action("Attack", [[hit_time, _deliver_hit.bind(t)]])
 
 
