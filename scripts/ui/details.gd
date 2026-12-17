@@ -237,7 +237,7 @@ static func troop(t: String) -> Dictionary:
 	var s := UnitDefs.troop_stats(t)
 	var cost := Game.cost_of(t)
 	var stats := [["Attack", num(s["atk"])], ["Health", num(s["hp"])], ["Defence", num(s["def"])], ["Speed", "%.2f" % s["speed"]],
-			["Carries", UnitDefs.carry(t)], ["Eats", "%d Grain an hour" % (int(d["tier"]) * Game.UPKEEP_PER_TIER)],
+			["Carries", UnitDefs.carry(t)], ["Eats", "%d Grain an hour" % UnitDefs.upkeep(t)],
 			["At home", int(Game.army.get(t, 0))], ["Wounded", int(Game.wounded.get(t, 0))]]
 	if d.get("special", false):   # its numbers are its own, not the class table's
 		stats = stats.slice(4)

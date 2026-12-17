@@ -109,14 +109,14 @@ static func bar(name: String) -> StyleBox:
 static var _wide := {}
 
 static func clear_ends(b: Button, h: float, tile: bool = false) -> void:
-	var pad := 12.0 if tile else 8.0 + 44.0 * clampf(h, 40.0, 110.0) / 104.0
+	var pad := 20.0 if tile and b.icon == null and b.text.length() > 3 else 12.0 if tile else 8.0 + 44.0 * clampf(h, 40.0, 110.0) / 104.0
 	for e in [["normal", "button", Color.WHITE], ["hover", "button", Color(1.22, 1.18, 1.1)],
 			["pressed", "button_pressed", Color.WHITE], ["disabled", "button_disabled", Color(0.8, 0.8, 0.82)]]:
 		if b.has_theme_stylebox_override(e[0]):
 			continue
 		var k := "%s%d%s" % [e[0], int(pad), tile]
 		if not _wide.has(k):
-			_wide[k] = plate(e[1], pad, 10.0, e[2])
+			_wide[k] = plate(e[1], pad, 13.0 if tile else 10.0, e[2])
 			if tile and _wide[k] is PlateBox:
 				(_wide[k] as PlateBox).always_tall = true
 		b.add_theme_stylebox_override(e[0], _wide[k])
