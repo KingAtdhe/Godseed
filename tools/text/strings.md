@@ -1135,7 +1135,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 50 | `allies nearby deal %d%% more damage for %d s.` | order |
 | 64 | `Their walls fall to your siege.` |  |
 | 66 | `Walls stop %d%% of your damage: bring siege.` |  |
-| 67 | `Walls still stop %d%% of your damage (%d%% without siege).` | order |
+| 67 | `Walls still stop %d%% (%d%% with no siege).` | order |
 | 73 | `Your march` |  |
 | 73 | `The troops picked below. The War Camp sets how many fit.` |  |
 | 74 | `Walls` |  |
@@ -1637,98 +1637,98 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 1859 | `No troops at home. Train some in your city.` |  |
 | 1860 | `Attack` |  |
 | 1860 | `Gather` |  |
-| 1883 | `Clear` |  |
-| 1883 | `Fill` |  |
-| 1885 | `Sending %d / %d   carries %d of %d` | order |
-| 1888 | `Sending %d / %d troops%s%s%s` | plural, name, order |
-| 1893 | `%s leads` | name |
-| 1914 | `Clear` |  |
-| 1946 | `A march holds %d troops (War Camp %d).` | plural, order |
-| 1959 | `Save` |  |
-| 1963 | `Save a march` |  |
-| 1964 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
-| 1969 | `March %d: %s` | name, order |
-| 1981 | `Pick some troops first, then save them.` |  |
-| 1986 | `March %d saved.` |  |
-| 2001 | `All %d march slots are busy (more at higher stages).` | plural |
-| 2019 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
-| 2020 | `No way through to there.` |  |
-| 2026 | `Choose some troops first.` |  |
-| 2034 | `March sent, veiled: it slips through the Passes.` |  |
-| 2034 | `March sent.` |  |
-| 2152 | `no troops` | glue |
-| 2161 | `%d Sigils` |  |
-| 2163 | `%d Relics` |  |
-| 2165 | `%d Ichor` |  |
-| 2168 | `%d x %s speed-up` | name, order |
-| 2257 | `My city` |  |
-| 2258 | `Daily Rites` |  |
-| 2260 | `Mail` |  |
-| 2262 | `Weekly event` |  |
-| 2264 | `Season` |  |
-| 2267 | `Godwell` |  |
-| 2268 | `Whole map` |  |
-| 2271 | `Menu` |  |
-| 2347 | `%s: home` | name |
-| 2349 | `%s: recovering %s` | name, order |
-| 2350 | `%s: marching` | name |
-| 2351 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
-| 2358 | `Daily Rites (%d)` |  |
-| 2358 | `Daily Rites` |  |
-| 2364 | `Mail (%d)` |  |
-| 2364 | `Mail` |  |
-| 2368 | `Weekly event (%d)` |  |
-| 2368 | `Weekly event` |  |
-| 2477 | `Menu` |  |
-| 2482 | `Resume` |  |
-| 2483 | `Settings` |  |
-| 2486 | `Save` |  |
-| 2490 | `Realm saved.` |  |
-| 2491 | `Save and exit` |  |
-| 2500 | `Battle test` |  |
-| 2501 | `Showcase` |  |
-| 2507 | `%d h %d min` | order |
-| 2507 | `%d min` |  |
-| 2508 | `Welcome back` |  |
-| 2509 | `You were away %s%s.` | name, order |
-| 2509 | ` (your realm then slept; time away counts up to 3 days)` | glue |
-| 2513 | `Brought home: ` | glue |
-| 2516 | `Troops trained or back home: ` | glue |
-| 2519 | `Waiting in your city: ` | glue |
-| 2519 | ` (Enter city to collect)` | glue |
-| 2521 | `Your realm kept watch. Nothing new.` |  |
-| 2525 | `Continue` |  |
-| 2539 | `Divine powers` |  |
-| 2540 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
-| 2558 | `  (rank %d)` | glue |
-| 2559 | `lasts %s, ` | name, glue |
-| 2559 | `recharges %s` | name, glue |
-| 2565 | `  (Target: a Hollow site.)` | glue |
-| 2566 | `  (Target: a resource field.)` | glue |
-| 2570 | `Cast` |  |
-| 2579 | `Wounded` |  |
-| 2586 | `Active` |  |
-| 2592 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
-| 2597 | `%s rises to rank %d.` | name, order |
-| 2621 | `Tap %s for %s.` | name, order |
-| 2621 | `a place the Hollow hold` | glue |
-| 2621 | `a resource field` | glue |
-| 2636 | `%s needs %s. Cast again from Divine powers.` | name, order |
-| 2637 | `a Hollow site` | glue |
-| 2637 | `a resource field` | glue |
-| 2658 | `%s on %s%s!` | name, order |
-| 2658 | ` and %d more` | glue |
-| 2694 | `Your god is Wounded %s` | name |
-| 2696 | `Veilstep: %d march%s` | name, order |
-| 2703 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
-| 2705 | `Rite of Rebirth` |  |
-| 2706 | `Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds.` | name, order |
-| 2712 | `Change` |  |
-| 2721 | `Keep it` |  |
-| 2726 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion). ` | glue |
-| 2727 | `Rite of Rebirth: %d left to swap a pick.` |  |
-| 2727 | `The Rite of Rebirth is used.` |  |
-| 2744 | `%s chosen.` | name |
+| 1884 | `Clear` |  |
+| 1884 | `Fill` |  |
+| 1886 | `Sending %d / %d   carries %d of %d` | order |
+| 1889 | `Sending %d / %d troops%s%s%s` | plural, name, order |
+| 1894 | `%s leads` | name |
+| 1915 | `Clear` |  |
+| 1947 | `A march holds %d troops (War Camp %d).` | plural, order |
+| 1960 | `Save` |  |
+| 1964 | `Save a march` |  |
+| 1965 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
+| 1970 | `March %d: %s` | name, order |
+| 1982 | `Pick some troops first, then save them.` |  |
+| 1987 | `March %d saved.` |  |
+| 2002 | `All %d march slots are busy (more at higher stages).` | plural |
+| 2020 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
+| 2021 | `No way through to there.` |  |
+| 2027 | `Choose some troops first.` |  |
+| 2035 | `March sent, veiled: it slips through the Passes.` |  |
+| 2035 | `March sent.` |  |
+| 2153 | `no troops` | glue |
+| 2162 | `%d Sigils` |  |
+| 2164 | `%d Relics` |  |
+| 2166 | `%d Ichor` |  |
+| 2169 | `%d x %s speed-up` | name, order |
+| 2258 | `My city` |  |
+| 2259 | `Daily Rites` |  |
+| 2261 | `Mail` |  |
+| 2263 | `Weekly event` |  |
+| 2265 | `Season` |  |
+| 2268 | `Godwell` |  |
+| 2269 | `Whole map` |  |
+| 2272 | `Menu` |  |
+| 2348 | `%s: home` | name |
+| 2350 | `%s: recovering %s` | name, order |
+| 2351 | `%s: marching` | name |
+| 2352 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
+| 2359 | `Daily Rites (%d)` |  |
+| 2359 | `Daily Rites` |  |
+| 2365 | `Mail (%d)` |  |
+| 2365 | `Mail` |  |
+| 2369 | `Weekly event (%d)` |  |
+| 2369 | `Weekly event` |  |
+| 2478 | `Menu` |  |
+| 2483 | `Resume` |  |
+| 2484 | `Settings` |  |
+| 2487 | `Save` |  |
+| 2491 | `Realm saved.` |  |
+| 2492 | `Save and exit` |  |
+| 2501 | `Battle test` |  |
+| 2502 | `Showcase` |  |
+| 2508 | `%d h %d min` | order |
+| 2508 | `%d min` |  |
+| 2509 | `Welcome back` |  |
+| 2510 | `You were away %s%s.` | name, order |
+| 2510 | ` (your realm then slept; time away counts up to 3 days)` | glue |
+| 2514 | `Brought home: ` | glue |
+| 2517 | `Troops trained or back home: ` | glue |
+| 2520 | `Waiting in your city: ` | glue |
+| 2520 | ` (Enter city to collect)` | glue |
+| 2522 | `Your realm kept watch. Nothing new.` |  |
+| 2526 | `Continue` |  |
+| 2540 | `Divine powers` |  |
+| 2541 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
+| 2559 | `  (rank %d)` | glue |
+| 2560 | `lasts %s, ` | name, glue |
+| 2560 | `recharges %s` | name, glue |
+| 2566 | `  (Target: a Hollow site.)` | glue |
+| 2567 | `  (Target: a resource field.)` | glue |
+| 2571 | `Cast` |  |
+| 2580 | `Wounded` |  |
+| 2587 | `Active` |  |
+| 2593 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
+| 2598 | `%s rises to rank %d.` | name, order |
+| 2622 | `Tap %s for %s.` | name, order |
+| 2622 | `a place the Hollow hold` | glue |
+| 2622 | `a resource field` | glue |
+| 2637 | `%s needs %s. Cast again from Divine powers.` | name, order |
+| 2638 | `a Hollow site` | glue |
+| 2638 | `a resource field` | glue |
+| 2659 | `%s on %s%s!` | name, order |
+| 2659 | ` and %d more` | glue |
+| 2695 | `Your god is Wounded %s` | name |
+| 2697 | `Veilstep: %d march%s` | name, order |
+| 2704 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
+| 2706 | `Rite of Rebirth` |  |
+| 2707 | `Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds.` | name, order |
+| 2713 | `Change` |  |
+| 2722 | `Keep it` |  |
+| 2727 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion). ` | glue |
+| 2728 | `Rite of Rebirth: %d left to swap a pick.` |  |
+| 2728 | `The Rite of Rebirth is used.` |  |
+| 2745 | `%s chosen.` | name |
 
 ### scripts/world/world_overlay.gd
 

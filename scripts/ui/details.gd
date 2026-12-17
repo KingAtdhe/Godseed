@@ -64,7 +64,7 @@ static func walls_line(kind: String, level: int, broke: float) -> String:
 		return "Their walls fall to your siege."
 	if broke <= 0.0:
 		return "Walls stop %d%% of your damage: bring siege." % _pc(w)
-	return "Walls still stop %d%% of your damage (%d%% without siege)." % [_pc(w * (1.0 - broke)), _pc(w)]
+	return "Walls still stop %d%% (%d%% with no siege)." % [_pc(w * (1.0 - broke)), _pc(w)]
 
 
 static func walls(kind: String, level: int) -> Dictionary:

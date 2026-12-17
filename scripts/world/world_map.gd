@@ -1858,6 +1858,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
 		_text("No troops at home. Train some in your city.")
 	_button(go, "Attack" if kind == "attack" else "Gather", func(): _send(kind, s)).custom_minimum_size = Vector2(240, 72)
+	(go.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER   # the text beside it can be 4 lines tall
 	var info := UiKit.label(go, "", 25, Color(0.8, 0.9, 1.0))
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
