@@ -37,12 +37,15 @@ var _blockers: Array[Control] = []
 var _send_counts := {}
 var _send_hero := false
 var _leaving := false
+static var _island: WorldGen   # the island never changes: made once, kept while battles and the city are open
 
 
 func _ready() -> void:
 	Game.settle_away()
 	var t0 := Time.get_ticks_msec()
-	gen = WorldGen.new()
+	if _island == null:
+		_island = WorldGen.new()
+	gen = _island
 	var t1 := Time.get_ticks_msec()
 	_build_world()
 	var t2 := Time.get_ticks_msec()
@@ -258,8 +261,7 @@ func _build_sites() -> void:
 			"pass":
 				n = MapProps.pass_fortress(s["tier"])
 				n.rotation.y = outward
-				if Game.held(s["id"]):
-					gen.set_pass_open(s["id"], true)
+				gen.set_pass_open(s["id"], Game.held(s["id"]))
 			"shrine":
 				n = MapProps.shrine()
 			"lair":
@@ -907,6 +909,7 @@ func _defence_report() -> void:
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
 	if not s.is_empty():
+		gen.set_pass_open(id, false)   # only Passes have a way to shut
 		_show_toast("%s lost. %s" % [site_label(s), why])
 		SfxBus.play("site_lost")
 
