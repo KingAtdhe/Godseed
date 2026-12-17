@@ -1,6 +1,7 @@
 extends SceneTree
 ## Pose strips of every character (not shipped): for each unit a row of frames of Idle, Walk, Attack, Hit / cast and
 ## Death, lit like a battle, with the ground. GROUP=troops|champions|gods|hollow SHOT_DIR=out
+## PLAN="shoot@2.0,Attack@0.8,Death@1.0" = raw clip or state names at seconds into the clip; VIEW=side|front|back|top
 ## xvfb-run -a godot --path . --resolution 300x300 -s tests/probes/clip_sheet.gd
 var jobs: Array = []
 var ids: Array = []
@@ -80,10 +81,17 @@ func _process(_d: float) -> bool:
 		for q in [["Idle", 0.1], [mv, 0.0], [mv, 0.25], [mv, 0.5], [mv, 0.75], [atk, 0.06 if early else 0.2], [atk, 0.16 if early else 0.45], [atk, 0.6 if early else 0.7],
 				["Death", 0.5], ["Death", 1.0]]:
 			plan.append(q)
+		if OS.get_environment("PLAN") != "":
+			plan = []
+			for q in OS.get_environment("PLAN").split(","):
+				plan.append([q.get_slice("@", 0), float(q.get_slice("@", 1)), "s"])
 		print(ids[i], "  ", st)
 		strip = Image.create(300 * plan.size(), 300, false, Image.FORMAT_RGB8)
 		var h := maxf(u.bar_height, 1.6) * (1.6 if early else 1.0)
 		cam.look_at_from_position(Vector3(h * 1.6, h * 1.15, -h * 2.3), Vector3(0, h * 0.45, 0))
+		var views := {"side": Vector3(2.9, 0.6, 0), "front": Vector3(0, 0.6, -2.9), "back": Vector3(0, 0.8, 2.9), "top": Vector3(0.01, 3.3, 0.3)}
+		if views.has(OS.get_environment("VIEW")):
+			cam.look_at_from_position(views[OS.get_environment("VIEW")] * h, Vector3(0, h * 0.45, 0))
 		k = 0
 		wait = 2
 		return false
@@ -101,7 +109,7 @@ func _process(_d: float) -> bool:
 		return false
 	if u.has_state(p[0]):
 		u.play(p[0], 0.0)
-		u.anim.seek(u.clip_length(p[0]) * float(p[1]) * 0.999, true)
+		u.anim.seek(float(p[1]) if p.size() > 2 else u.clip_length(p[0]) * float(p[1]) * 0.999, true)
 		u.anim.pause()
 	k += 1
 	wait = 3

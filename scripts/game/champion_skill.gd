@@ -21,23 +21,32 @@ const BUFF_SECS := 6.0
 static func fire(u: Unit, target: Unit) -> void:
 	if not is_instance_valid(u) or not u.alive:
 		return
+	if u.skill in ["strike", "volley"] and (not is_instance_valid(target) or not target.alive):   # it fell during the swing
+		target = u.find_enemy(u.attack_range + 2.0)
+		if target == null:
+			return
 	var parent := u.get_parent()
 	var col := Color(1.0, 0.75, 0.3)
 	var pw := u.skill_power
+	var at := u.global_position   # where the ring opens: a blow where it lands, a call round the caller
 	match u.skill:
 		"strike":
 			var dmg := u.damage * STRIKE
+			at = target.global_position
 			target.take_damage(dmg, u)
-			for e in _near(u, target.global_position, 2.5, true):
+			for e in _near(u, at, 2.5, true):
 				if e != target:
 					e.take_damage(dmg * SPLASH, u)
-			ImpactFX.spawn(parent, target.global_position + Vector3.UP * 0.8, "hit", 2.2)
+			ImpactFX.spawn(parent, at + Vector3.UP * 0.8, "hit", 2.2)
 			col = Color(1.0, 0.45, 0.2)
 		"volley":
 			var hit := 0
 			for e in _near(u, target.global_position, 4.0, true):
-				e.take_damage(u.damage * VOLLEY, u)
-				ImpactFX.spawn(parent, e.global_position + Vector3.UP * 0.9, "hit", 1.3)
+				if u.ranged:   # a missile for each of them, and it hurts when it arrives
+					Projectile.launch(parent, u._muzzle(), e, u.damage * VOLLEY, u, u.projectile_kind)
+				else:
+					e.take_damage(u.damage * VOLLEY, u)
+					ImpactFX.spawn(parent, e.global_position + Vector3.UP * 0.9, "hit", 1.3)
 				hit += 1
 				if hit >= 3:
 					break
@@ -54,7 +63,7 @@ static func fire(u: Unit, target: Unit) -> void:
 			for a in _near(u, u.global_position, 8.0, false):
 				a.buff(1.0 + RALLY * pw, 1.0, BUFF_SECS)
 			col = Color(1.0, 0.6, 0.85)
-	SkillFX.ring(parent, u.global_position, col, 8.0 if u.skill in ["heal", "guard", "rally"] else 3.0)
+	SkillFX.ring(parent, at, col, 8.0 if u.skill in ["heal", "guard", "rally"] else 3.0)
 	SkillFX.label(parent, u, u.skill_name, col)
 	SfxBus.play_at("skill_" + u.skill, u.global_position)
 

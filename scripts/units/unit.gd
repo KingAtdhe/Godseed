@@ -111,6 +111,7 @@ var _chase_t := 0.0
 var _chase_best := INF
 ## Playback speed per state (rigged units match their walk cycle to their ground speed).
 var clip_speed := {}
+var _speed0 := 0.0   # ground speed the walk was matched to
 ## Timed buffs from champion skills: damage_mult / guard_mult and the time they run out.
 var damage_mult := 1.0
 var guard_mult := 1.0
@@ -123,6 +124,7 @@ var _aura_t := 0.0
 
 
 func _ready() -> void:
+	_speed0 = move_speed
 	if model_scene:
 		model = model_scene.instantiate()
 		model.rotation.y = PI  # the assets face glTF +Z; Godot's forward is -Z
@@ -170,7 +172,10 @@ func play(s: String, blend: float = -1.0) -> void:
 		push_warning("%s: no clip %s%s" % [name, clip_prefix, s])
 		return
 	state = s
-	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend, clip_speed.get(s, 1.0))
+	var rate: float = clip_speed.get(s, 1.0)
+	if is_moving_state() and _speed0 > 0.0:   # powers and Aspects change the pace after the clip was matched to it
+		rate *= move_speed / _speed0
+	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend, rate)
 
 
 ## Plays a looping state only if it is not already playing (no restart every frame).
@@ -328,6 +333,7 @@ func stop() -> void:
 	target = null
 
 
+var _call_t := 0.0     # until this unit may call for help again
 var _hidden_t := 0.0   # > 0: nothing harms this unit (the Wraithlord fades)
 
 
@@ -349,6 +355,11 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 		if has_state("Hit") and not busy():
 			play_action("Hit")
 		return
+	# under arrows the idle come to help, also when this one is already riding at the archers
+	if ai_enabled and order == Order.ATTACK and attacker != null and is_instance_valid(attacker) and attacker.alive \
+			and attacker.ranged and _call_t <= 0.0:
+		_call_t = 1.0
+		_rally(attacker)
 	# retaliate when idle (never pulled off an order the player gave)
 	if ai_enabled and order == Order.NONE and attacker != null and is_instance_valid(attacker) and attacker.alive \
 			and can_attack() and not siege_only:
@@ -357,7 +368,8 @@ func take_damage(amount: float, attacker: Unit = null) -> void:
 
 
 ## Idle allies within 9 m join a unit that is attacked (so a squad answers archers together, not one by one).
-## Never pulls a unit off an order the player gave.
+## Idle cavalry comes from 20 m when it is archers who shoot: a battle line has a wing of horsemen on either side,
+## and they used to watch each pair ridden down in turn. Never pulls a unit off an order the player gave.
 func _rally(attacker: Unit) -> void:
 	for n in get_tree().get_nodes_in_group("units"):
 		var u := n as Unit
@@ -365,7 +377,8 @@ func _rally(attacker: Unit) -> void:
 			continue
 		if u.order != Order.NONE or not u.can_attack() or u.siege_only:
 			continue
-		if u.global_position.distance_squared_to(global_position) < 81.0:
+		var reach := 20.0 if attacker.ranged and u.unit_class == "cavalry" else 9.0
+		if u.global_position.distance_squared_to(global_position) < reach * reach:
 			u.order_attack(attacker)
 
 
@@ -434,6 +447,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	weak_t = maxf(0.0, weak_t - delta)
+	_call_t = maxf(0.0, _call_t - delta)
 	_hidden_t = maxf(0.0, _hidden_t - delta)
 	if elite_trait == "regrow" and hp < max_hp:   # the Rootbreakers mend themselves
 		hp = minf(max_hp, hp + max_hp * REGROW * delta)
@@ -452,9 +466,8 @@ func _physics_process(delta: float) -> void:
 			guard_mult = 1.0
 	if skill != "":
 		_skill_t -= delta
-		if _skill_t <= 0.0 and order == Order.ATTACK and target != null and is_instance_valid(target) and target.alive:
-			_skill_t = skill_every
-			ChampionSkill.fire(self, target)
+		if _skill_t <= 0.0 and order == Order.ATTACK and not busy() and target != null and is_instance_valid(target) and target.alive:
+			_use_skill(target)
 	if busy():
 		_tick_action(delta)
 		_face_target(delta)
@@ -475,6 +488,32 @@ func _physics_process(delta: float) -> void:
 	_separate(delta)
 
 
+## A champion's or god's skill with its motion: blows and volleys are the attack itself (they need the target in
+## reach), calls are the "Skill" clip. The effect comes when the blow lands or the arm is up.
+func _use_skill(t: Unit) -> void:
+	if skill in ["strike", "volley"]:
+		if edge_distance(t) > attack_range or not _facing(t.global_position) or not _ready_to_attack():
+			return
+		_skill_t = skill_every
+		_cooldown = attack_cooldown
+		play_action("Attack", [[hit_time, func():
+			_deliver_hit(t)
+			if ranged and skill == "strike" and is_instance_valid(t):   # the blow falls where and when the arrow does
+				var tw := create_tween()
+				tw.tween_interval(_muzzle().distance_to(t.global_position) / float(Projectile.SPEED.get(projectile_kind, 16.0)))
+				tw.tween_callback(func(): ChampionSkill.fire(self, t))
+			else:
+				ChampionSkill.fire(self, t)]])
+		return
+	if edge_distance(t) > maxf(attack_range, 6.0):
+		return
+	_skill_t = skill_every
+	if has_state("Skill"):
+		play_action("Skill", [[float(anim.get_animation(clip_prefix + "Skill").get_meta("hit", 0.5)), ChampionSkill.fire.bind(self, t)]])
+	else:
+		ChampionSkill.fire(self, t)
+
+
 func _tick_action(delta: float) -> void:
 	_action_t += delta
 	while not _events.is_empty() and _action_t >= _events[0][0]:
@@ -492,7 +531,7 @@ func _tick_move(delta: float) -> void:
 		stop()
 		return
 	# give up when pushed around near the spot (another unit stands on it)
-	if dist > _last_dist - 0.01 * delta:
+	if dist > _last_dist - 0.2 * move_speed * delta:
 		_stuck_t += delta
 	else:
 		_stuck_t = 0.0
@@ -500,12 +539,22 @@ func _tick_move(delta: float) -> void:
 	if _stuck_t > 1.0 and dist < 2.0:
 		stop()
 		return
+	# the way is barred by a fight: join it (a god sent into the enemy line walked on the spot behind his own troops
+	# for the whole battle and never struck)
+	if _stuck_t > 1.5 and can_attack() and not siege_only:
+		var e := find_enemy(aggro_range)
+		if e:
+			order_attack(e)
+			return
 	_step_towards(move_point, delta)
 
 
 func _tick_attack(delta: float) -> void:
 	if target == null or not is_instance_valid(target) or not target.alive:
 		stop()
+		var next := _next_foe()
+		if next:
+			order_attack(next)
 		return
 	var gap := edge_distance(target)
 	if gap <= attack_range:
@@ -513,7 +562,10 @@ func _tick_attack(delta: float) -> void:
 		_chase_best = INF
 		_face(target.global_position, delta)
 		if _cooldown <= 0.0 and _facing(target.global_position) and _ready_to_attack():
-			_start_attack()
+			if skill in ["strike", "volley"] and _skill_t <= 0.0:   # a ready blow comes first
+				_use_skill(target)
+			if not busy():
+				_start_attack()
 		elif not busy():
 			loop(_idle_state())
 		return
@@ -530,6 +582,24 @@ func _tick_attack(delta: float) -> void:
 			if e != null and e != target and edge_distance(e) < gap:
 				target = e
 	_step_towards(target.global_position, delta)
+
+
+## The next one to fight when a foe has fallen: the nearest in aggro range, or the nearest within 14 m that is itself
+## fighting. Without the second, cavalry that had ridden down one archer stood still under the arrows of the rest
+## (archers shoot from 8.5 m, cavalry looks 7 m far) until each of them was hit again.
+const PURSUE := 14.0
+
+func _next_foe() -> Unit:
+	var e := find_enemy(aggro_range)
+	if e != null or siege_only or ranged:
+		return e
+	var best := PURSUE
+	for n in get_tree().get_nodes_in_group("units"):
+		var o := n as Unit
+		if o and o.alive and o.team != team and o.order == Order.ATTACK and edge_distance(o) < best:
+			best = edge_distance(o)
+			e = o
+	return e
 
 
 ## True when the unit faces p closely enough to strike (slow turners must finish turning first).
@@ -559,8 +629,7 @@ func _deliver_hit(t: Unit) -> void:
 		return
 	var dmg := blow_damage(t)
 	if ranged:
-		var from := global_position + Vector3.UP * minf(1.75, bar_height * 0.75) - global_transform.basis.z * 0.3
-		Projectile.launch(get_parent(), from, t, dmg, self, projectile_kind)
+		Projectile.launch(get_parent(), _muzzle(), t, dmg, self, projectile_kind)
 		return
 	if edge_distance(t) > attack_range + 0.8:  # it got away during the swing
 		return
@@ -571,6 +640,11 @@ func _deliver_hit(t: Unit) -> void:
 	if away.length() > 0.01:
 		hit_at += away.normalized() * t.radius * 0.6
 	ImpactFX.spawn(get_parent(), hit_at, "dust" if t.is_structure else "hit")
+
+
+## Where a missile leaves this unit.
+func _muzzle() -> Vector3:
+	return global_position + Vector3.UP * minf(1.75, bar_height * 0.75) - global_transform.basis.z * 0.3
 
 
 ## Damage of one blow on t: base damage, structure multiplier, class counters, siege rules, buffs and traits.

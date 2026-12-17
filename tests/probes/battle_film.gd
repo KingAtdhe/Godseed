@@ -1,5 +1,6 @@
 extends SceneTree
 ## Films a camp battle close up, a picture every half second (not shipped): glitches in motion show side by side.
+## DIST=9 closer (17), FROM=600 first frame (150)
 ## STAGE=2 DOMAIN=verdant BODY=Huntmother KIND=lair SHOT_DIR=out xvfb-run -a godot --path . --resolution 960x540 --fixed-fps 30 -s tests/probes/battle_film.gd
 var f := 0
 var g: Node
@@ -42,9 +43,9 @@ func _physics_process(_d: float) -> bool:
 			mid += u.global_position
 			c += 1
 		if c > 0:
-			b.cam.distance = 17.0
+			b.cam.distance = float(OS.get_environment("DIST")) if OS.get_environment("DIST") != "" else 17.0
 			b.cam.look_at_point(mid / c)
-	if f > 150 and f % 20 == 0 and n < 24:
+	if f > (int(OS.get_environment("FROM")) if OS.get_environment("FROM") != "" else 150) and f % 20 == 0 and n < 24:
 		root.get_texture().get_image().save_png("%s/film_%02d.png" % [OS.get_environment("SHOT_DIR"), n])
 		n += 1
 	return n >= 24
