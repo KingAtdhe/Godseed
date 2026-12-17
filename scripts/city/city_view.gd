@@ -1116,7 +1116,7 @@ func _build_hud() -> void:
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
 	_toast.anchor_right = 0.5
-	_toast.offset_top = 120
+	_toast.offset_top = 132
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_font_size_override("font_size", 32)

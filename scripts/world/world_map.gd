@@ -37,12 +37,15 @@ var _blockers: Array[Control] = []
 var _send_counts := {}
 var _send_hero := false
 var _leaving := false
+static var _island: WorldGen   # the island never changes: made once, kept while battles and the city are open
 
 
 func _ready() -> void:
 	Game.settle_away()
 	var t0 := Time.get_ticks_msec()
-	gen = WorldGen.new()
+	if _island == null:
+		_island = WorldGen.new()
+	gen = _island
 	var t1 := Time.get_ticks_msec()
 	_build_world()
 	var t2 := Time.get_ticks_msec()
@@ -81,6 +84,9 @@ func _ready() -> void:
 	# a march reached its camp while another scene was open
 	for m in Game.marches:
 		if m["phase"] == "battle":
+			if Game.fight_over(m):   # the march before it finished the job
+				m["phase"] = "back"
+				continue
 			_on_battle_ready(m)
 			break
 	if Game.has_meta("open_city_panel"):  # "Train" from a building in the city
@@ -255,8 +261,7 @@ func _build_sites() -> void:
 			"pass":
 				n = MapProps.pass_fortress(s["tier"])
 				n.rotation.y = outward
-				if Game.held(s["id"]):
-					gen.set_pass_open(s["id"], true)
+				gen.set_pass_open(s["id"], Game.held(s["id"]))
 			"shrine":
 				n = MapProps.shrine()
 			"lair":
@@ -513,10 +518,15 @@ func _process(_delta: float) -> void:
 	if not Game.raid.is_empty():
 		_raid_label.text = Lang.f("\u26A0 %s attacks your city in %s, %s", [Game.raid["name"],
 				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock)), Game.raid_odds()])
-		_march_box.position.y = 116
 	else:
 		_raid_label.text = ""
-		_march_box.position.y = 80
+	# the left column, one under the other: active powers, the attack on its way, your marches
+	var y := 72.0
+	for l in [_effects_label, _raid_label]:
+		if l != null and l.text != "":
+			l.position.y = y
+			y += 36.0
+	_march_box.position.y = y + 8.0
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
 		_season_results()
 	_story_t -= _delta
@@ -904,6 +914,7 @@ func _defence_report() -> void:
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
 	if not s.is_empty():
+		gen.set_pass_open(id, false)   # only Passes have a way to shut
 		_show_toast(Lang.f("%s lost. %s", [site_label(s), why]))
 		SfxBus.play("site_lost")
 
@@ -2318,7 +2329,7 @@ func _build_hud() -> void:
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
 	_toast.anchor_right = 0.5
-	_toast.offset_top = 84
+	_toast.offset_top = 132   # under the god's subtitle
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_font_size_override("font_size", 30)
@@ -2492,6 +2503,8 @@ func _open_menu() -> void:
 		Notify.deliver(Game)
 		Game.playing = false
 		get_tree().change_scene_to_file("res://scenes/ui/Title.tscn"), 560)
+	if not OS.has_feature("editor"):   # test screens are for the workshop, not for players
+		return
 	var dev := HBoxContainer.new()
 	dev.alignment = BoxContainer.ALIGNMENT_CENTER
 	dev.add_theme_constant_override("separation", 14)

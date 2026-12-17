@@ -72,9 +72,12 @@ func _ready() -> void:
 		if u.max_hp >= 1000.0 and not u.is_structure and UnitDefs.HOLLOW.has(u.get_meta("type", "")):
 			get_tree().create_timer(1.4).timeout.connect(func(): SfxBus.play("roar"))
 			break
-	cam.distance = 30.0
-	cam.zoom_by(30.0 / 22.0)
-	cam.look_at_point(Vector3(0, 0, 2.5))
+	# the siege row stands 12 m back: further out when there is one, or it starts under the buttons
+	var siege := _units(0).any(func(u): return u.unit_class == "siege")
+	var far := 35.0 if siege else 30.0
+	cam.distance = far
+	cam.zoom_by(far / 22.0)
+	cam.look_at_point(Vector3(0, 0, 4.5 if siege else 2.5))
 
 
 # ------------------------------------------------------------------------------------------------------ the world

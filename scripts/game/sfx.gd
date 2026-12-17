@@ -140,21 +140,25 @@ func _subtitle(n: String) -> void:
 		layer.layer = 90
 		add_child(layer)
 		_sub = Label.new()
-		_sub.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		_sub.offset_left = 320
-		_sub.offset_right = -320
-		_sub.offset_top = 118
-		_sub.offset_bottom = 170
+		# a plaque right under the top bar: above the cards and the toasts
+		_sub.anchor_left = 0.5
+		_sub.anchor_right = 0.5
+		_sub.offset_top = 62
+		_sub.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_sub.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		UiSkin.backed(_sub, 44.0, 10.0)
 		_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_sub.add_theme_font_size_override("font_size", 32)
+		_sub.add_theme_font_size_override("font_size", 25)
 		_sub.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
 		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		_sub.add_theme_constant_override("outline_size", 12)
 		layer.add_child(_sub)
 	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])])
+	var w := _sub.get_theme_font("font").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 100.0
+	_sub.custom_minimum_size.x = minf(w, 1150.0)
+	_sub.reset_size()
 	_sub.modulate.a = 1.0
 	_sub.visible = true
 

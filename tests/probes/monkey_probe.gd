@@ -1,6 +1,8 @@
 extends SceneTree
 ## A player that presses real buttons and taps the map at random, for a long time (not shipped). Looks for script
 ## errors (grep the output), impossible numbers, buttons off the screen, scenes it cannot leave and leaked nodes.
+## Also: troops appearing out of a battle, the app closed at any moment (save, load), objects and memory growing.
+## GOD=umbra (else by seed), LOW=1 low graphics, BIG=1 larger text, --resolution 2400x1080 for a 20:9 phone.
 ## SEED=1 MINUTES=20 STAGE=0..4 godot --headless --path . --fixed-fps 30 -s tests/probes/monkey_probe.gd
 ## With SHOT_DIR and xvfb-run it also saves a picture every 20 s of play.
 var rng := RandomNumberGenerator.new()
@@ -15,6 +17,7 @@ var last_scene := ""
 var scene_f := 0
 var lost := {}
 var nodes_at := {}
+var troops_in := -1
 
 
 func _bad(what: String) -> void:
@@ -56,6 +59,16 @@ func _setup() -> void:
 	if st > 0:
 		g.domain = UnitDefs.DOMAIN_ORDER[int(OS.get_environment("SEED")) % 5]
 		g.god_body = UnitDefs.DOMAINS[g.domain]["bodies"][rng.randi() % 2]
+	var dm := OS.get_environment("GOD")
+	if dm != "":
+		g.set_domain(dm)
+		g.god_body = UnitDefs.DOMAINS[dm]["bodies"][rng.randi() % 2]
+	if OS.get_environment("LOW") != "":
+		GameSettings.quality = "low"
+	if OS.get_environment("BIG") != "":
+		GameSettings.big_text = true
+	GameSettings.apply()
+	print("  %s, %s, stage %d" % [g.domain, g.god_body, g.stage()])
 	g.raid_coming.connect(func(_r): print("  raid"))
 
 
@@ -73,13 +86,19 @@ func _physics_process(_d: float) -> bool:
 	if sc == null:
 		return false
 	if sc.name != last_scene:
+		var n := _troops()
+		if sc.name == "Battlefield":
+			troops_in = n
+		elif last_scene == "Battlefield" and troops_in >= 0 and n > troops_in:
+			_bad("a battle made troops: %d before, %d after" % [troops_in, n])
 		last_scene = sc.name
 		scene_f = f
 		visits[last_scene] = int(visits.get(last_scene, 0)) + 1
 		if f - int(nodes_at.get("_f", 0)) > 900:
 			nodes_at["_f"] = f
-			print("  f%d in %s, nodes %d, orphans %d, day %d" % [f, last_scene, get_node_count(),
-					Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), g.day])
+			print("  f%d in %s, nodes %d, orphans %d, objects %d, resources %d, %.0f MB, day %d" % [f, last_scene, get_node_count(),
+					Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
+					Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), OS.get_static_memory_usage() / 1048576.0, g.day])
 	if f % 90 == 0:   # time flies: a minute and a half of realm time every 3 s
 		if sc.name != "Battlefield":
 			for i in 60:
@@ -90,14 +109,54 @@ func _physics_process(_d: float) -> bool:
 		root.get_texture().get_image().save_png("%s/monkey_%s_%05d_%s.png" % [out, OS.get_environment("SEED"), f, sc.name])
 	if f % 6 == 0:
 		_act(sc)
+	if f % 601 == 0 and rng.randf() < 0.25 and sc.name in ["WorldMap", "City", "Battlefield"] and g.season_result.is_empty():
+		_close_app(sc)
+		return false
 	if sc.name == "Battlefield" and f - scene_f > 30 * 300:
 		_bad("battle still running after 5 minutes")
 		sc._return_to_map()
 	if f > minutes * 1800:
 		var rare: Array = pressed.keys()
 		print("DONE seed %s visits %s, %d kinds of button, bad %d" % [OS.get_environment("SEED"), visits, rare.size(), seen.size()])
+		print("  moved: ", rare.filter(func(x): return String(x).begins_with("  moved") or String(x).begins_with("closed")))
 		return true
 	return false
+
+
+## Everyone: at home, marching, wounded, in training, defending the city.
+func _troops() -> int:
+	var n: int = g.training.size()
+	var all: Array = [g.army, g.wounded]
+	if g.pending_battle.get("defend", false):
+		all.append(g.pending_battle["player"])
+	for m in g.marches:
+		all.append(m["units"])
+	for d in all:
+		for t in d:
+			n += int(d[t])
+	return n
+
+
+## The phone kills the app here; the player opens it again. Nothing may be lost or won by it.
+func _close_app(sc: Node) -> void:
+	var n := _troops()
+	var gone := {}
+	for k in g.SAVED:
+		gone[k] = var_to_str(g.get(k))
+	var defending: bool = g.pending_battle.get("defend", false)
+	g._notification(MainLoop.NOTIFICATION_APPLICATION_PAUSED)
+	if not g.load_game():
+		_bad("the save of %s does not load" % sc.name)
+		return
+	pressed["closed in " + sc.name] = true
+	if _troops() != n:
+		_bad("closed in %s: %d troops, %d after" % [sc.name, n, _troops()])
+	for k in g.SAVED:
+		if gone[k] != var_to_str(g.get(k)) and k not in ["clock", "_day_t", "_faith_t", "_upkeep_t", "_heal_t", "stored", "away_owed"] \
+				and not (defending and k in ["army", "raid"]):
+			pressed["  moved by closing: " + k] = true
+	troops_in = -1
+	change_scene_to_file("res://scenes/world/WorldMap.tscn")
 
 
 func _act(sc: Node) -> void:
