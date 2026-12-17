@@ -26,8 +26,8 @@ const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: s
 const FAITH_TICK := 3600.0
 
 
-const GATE_HOST := 12           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 18
+const GATE_HOST := 10           # a Gate's and the Heart's guards: a Pass's, times this
+const HEART_HOST := 15
 
 
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs

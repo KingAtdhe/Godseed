@@ -490,6 +490,109 @@ Rival lords attack your city (one player; `Game.raid`, `_tick_raids`, `start_def
   script loading in `-s` probes.
 - Checked with `tests/probes/rites_probe.gd` (upkeep, slots, scouting, healing, hunt wounds, Keeper level).
 
+## Balance of the five gods and the late game (17 Dec 2026)
+
+Measured with `tests/probes/gods_probe.gd` (real battles, one thing changed at a time, 3 jittered runs; `ONLY=`, `MATCH=`, `SEEDS=`) and `pacing_sim.gd` (`DOMAIN=all`, `PICKS=0000` = Aspect A/B per stage; it now casts powers, raises the champion, sends siege and mixed marches, takes Gates, and prints each day's work as "todo" rows). Margin = our health left after a win, minus theirs after a loss; on the tier 3 bench attack x1.1 is about +0.1, x1.4 about +0.27. Noise is about 0.05 to 0.1. Defence is now per tier (`TIER_DEF`), so "before" and "after" margins are compared within a column, not across.
+
+**Broken or worthless before, and what changed**
+
+| What | Before | Now |
+|---|---|---|
+| Rootbreaker Treants | far worse than the troop they replace (-0.34 against +0.05) | own share of the class numbers (`mul`), mend 1% a second |
+| Stormriders, Veil Archers | their traits did nothing | +20% damage; 30% less damage taken |
+| Ashborn | up to +30% as they fall | up to +50% |
+| A god in battle | same strength at every stage, lost among tier 5 troops | `GOD_GROWTH` x1 / 1 / 1.25 / 2 / 3.2 |
+| God bodies | casters (Tempest, Radiant) twice as good as the rest | hp / dmg per body in `GODS`; a Fire Burst left unused for 4 s is thrown by the Flameborn himself |
+| Champion rarity | price only | `RARITY` x1 / 1.2 / 1.4 on health, damage, skill |
+| Guard and rally skills | 25% / 15% for 4 s, weakest | 34% / 28% for 6 s |
+| Siege | useless (no walls anywhere) | Passes, Gates, Heart and lords' cities have walls (3% + 2% a level, at most 35% less damage); a tenth of the march in siege breaks them. The Kilnwalker breaks half |
+| Big marches | only 10 of a type fought, the rest were only losses | each one shown carries the rest (`CROWD`, square root), on both sides |
+| Upkeep by tier | 2 4 6 8 10: tier 2 lost to tier 1 | 2 3 5 7 10: each tier beats the one below at equal upkeep |
+| Archers against infantry | lost from tier 4 | `TIER_DEF` 1 / 1.5 / 2.2 / 3.1 / 4.2 (was 1 / 1.6 / 2.6 / 4.2 / 6.5) |
+| Fogbank, Whisperer, Wraithlord, Dawnbringer | ran out before the armies met | count from contact; Dawnbringer heals when the army falls under 70% health |
+| Gates | a level 14 lair, no challenge for tier 5; the panel showed a Guardian the battle did not have | a host (10 Passes' worth, the Heart 15) with its Guardian |
+| Lords late in the Age | about 60 troops against 250 | `lord_host` (level 10 x3.3), plunder grows with its square root |
+| Powers with a target | not castable on Gates, the Heart, ruins | `Divine.HOLLOW_KINDS` |
+
+**Aspects and powers** (texts in `divine.gd` are the rules): Forgeheart 15% less upkeep; Pearlkeeper 15%; Wavecaller 15% march and +10% archers; Tempest 15%; Undertow and Tidal Surge also weaken the Hollow by 10%; Deepcrown drowns 10%; Maelstrom 12 s; Harvestheart adds 5% production; Beastfriend 20%; Green Crown 8%; Gravekeeper 15%; Grave Call 20%, Soulbinder 30%; Veilstep hides your marches for 5 s of the fight (Nightveil 8 s); Endless Night 20%; Magistrate 10% training and 4% building; Edict 10% and building too; Arbiter 8%; Bulwark 25%; Highsun 20%; Sun-Eater 25%. Meteor Brand: 15% more damage taken (defence -20% did nothing to Husks). Warfire 15%, Cataclysm 18%. Thornwall 0.8% a second (was 1%: the only right pick).
+
+**Results**
+
+Pacing (all five gods; before, the same player: Ascendant on day 37 for every god measured):
+
+| God | Sapling | Awakened | Exalted | Ascendant | Sanctum at the end | Faith | Dominion, you v best rival |
+|---|---|---|---|---|---|---|---|
+| Ember | 2 | 6 | 18 | 37 | 24 | 894k | 71k v 98k |
+| Tide | 2 | 6 | 18 | 37 | 24 | 893k | 122k v 56k |
+| Verdant | 2 | 6 | 18 | 36 | 24 | 964k | 149k v 35k |
+| Umbra | 2 | 6 | 18 | 37 | 24 | 891k | 85k v 87k |
+| Aurum | 2 | 6 | 18 | 36 | 24 | 943k | 150k v 35k |
+
+The B picks (1111) land on the same days. The Sanctum ends at 24, before and after these changes, where the older simulation reached 25 on day 55: this player also pays for the siege workshop, the domain building and gear. Dominion was about 165k v 25k for everyone; now who holds the Godwell is open (the same god gets 70k in one run and 119k in another: it is luck, not the god). No attack out of 52-54 got through (1 in 52 before, for four of the gods measured).
+
+God bodies (Awakened, tier 3 bench, no god -0.01; Ascendant, tier 5 bench, no god +0.26) before -> now:
+
+| Body | Awakened | Ascendant |
+|---|---|---|
+| no god | +0.09 -> -0.01 | +0.17 -> +0.26 |
+| Flameborn | +0.15 -> +0.28 | +0.18 -> +0.41 |
+| Kilnwalker | +0.21 -> +0.31 | +0.23 -> +0.50 |
+| Leviathan | +0.20 -> +0.25 | +0.22 -> +0.51 |
+| Tempest | +0.29 -> +0.26 | +0.20 -> +0.47 |
+| Elderwood | +0.21 -> +0.28 | +0.18 -> +0.49 |
+| Huntmother | +0.14 -> +0.24 | +0.23 -> +0.50 |
+| Reaper | +0.19 -> +0.32 | +0.24 -> +0.50 |
+| Wraithlord | +0.21 -> +0.31 | +0.23 -> +0.50 |
+| Sunknight | +0.21 -> +0.31 | +0.19 -> +0.49 |
+| Radiant | +0.34 -> +0.30 | +0.31 -> +0.47 |
+
+Saplings: all five +0.62 to +0.64 (none +0.63): equal, and too small to matter in an 18-troop fight.
+
+Elites in place of their tier 5 troop (none +0.15): Ashborn +0.22, Stormriders, Rootbreaker and Sunguard +0.24, Veil +0.23. Before (none +0.05): +0.17, +0.04, -0.34, +0.17, +0.05.
+
+Champions at level 20 without Kinship (none -0.01):
+
+| Skill | Rare | Epic | Legendary |
+|---|---|---|---|
+| strike | Corin +0.28 | Mira, Vesper +0.28 | Kael, Odrin, Morvane +0.35 |
+| volley | Ysra +0.23 | Nerys +0.32, Sela +0.30, Fenn +0.24 | |
+| heal | Toma +0.24 | Silas +0.32 | Oona +0.34 |
+| guard | Lio, Hale, Aldric +0.28, Pip +0.26 | Dorran, Bram, Tavian +0.35 | Seraphine +0.39 |
+| rally | Edda, Benedikt +0.27, Kaya +0.20 | Iria +0.28 | |
+
+Before, all guards +0.17 and all strikes +0.32 whatever the rarity. At level 60 with a whole tier 5 march against the Heart (alone +0.30): Kael +0.52, Nerys +0.49, Oona +0.62, Seraphine +0.61.
+
+Aspects at Ascendant with all the god's powers up (none of the three picked: Ember +0.48, Tide +0.47, Verdant +0.45, Umbra +0.44, Aurum +0.53), A / B; "map" = no battle effect by design:
+
+| God | Sapling | Exalted | Ascendant |
+|---|---|---|---|
+| Ember | Warbrand +0.50 / Forgeheart map | Pyrelord +0.54 / Ashcaller map | Sun-Eater +0.53 / Worldsmith +0.54 |
+| Tide | Wavecaller +0.50 / Pearlkeeper map | Undertow +0.57 / Maelstrom +0.58 | Deepcrown +0.54 / Skyrender +0.58 |
+| Verdant | Harvestheart map / Beastfriend +0.47 | Bloomward +0.57 / Wildbloom map | World-Root map / Green Crown +0.51 |
+| Umbra | Gravekeeper map / Whisperer +0.44 (hidden under Veilstep here) | Soulbinder map / Nightveil +0.46 | Endless Night +0.50 / Deathless map |
+| Aurum | Magistrate map / Shieldbearer +0.57 | Arbiter map / Bulwark +0.56 | Dawnbringer +0.60 / Highsun +0.57 |
+
+Powers (none +0.10, first row of each god wakes at Sapling, then Exalted, Ascendant): Meteor Brand +0.21, Warfire +0.21, Cataclysm +0.24; Stormroad map, Fogbank +0.23, Tidal Surge +0.22; Overgrowth map, Thornwall +0.18, World-Tree +0.15 and Faith; Veilstep +0.14 and the Passes, Grave Call (troops back), Eclipse +0.20; Sunward Shield +0.23, Edict map, Judgment +0.22.
+
+Triangle, equal cost, tier 1 to 5: infantry beat cavalry +0.55 to +0.65; archers beat infantry +0.51, +0.47, +0.29, +0.18, +0.07 (tier 5 before: -0.15); cavalry beat archers when they charge, -0.25, +0.18, +0.01, +0.17, +0.38 over both sides. Equal upkeep, a tier against the one below: +0.18 to +0.52 everywhere (tier 2 before: -0.11 to -0.32).
+
+Siege: 18 tier 3 troops against a level 14 Pass -0.39, with two Trebuchets more 0.00, with four more troops instead -0.12; against a lord's city -0.04, +0.37, +0.28; against a lair siege adds nothing. Four siege among 18 is too many.
+
+Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 +0.47, tier 5 +0.78; Heart, tier 4 -0.35, tier 5 +0.57 (hosts of 12 and 18 Passes; they are 10 and 15 now); level 12 lair and Behemoth +0.75 to +0.99; a level 16 lord against tier 5 -0.01.
+
+**What there is to do, by phase** (simulation, 5 sessions a day; hunts, gathering, the Behemoth, Rites, powers and one rival attack a day go on through the whole Age):
+
+| Days | New work | Gap found |
+|---|---|---|
+| 1-14 Awakening | buildings, research, outer Passes (5), first champions and stars | none |
+| 15-21 | inner Passes and shrines | none |
+| 22-35 | one or two buildings a session | **worst gap**: every shrine taken by day 18 and nobody came for them. Now the rival alliances try twice a day and succeed half the time |
+| 36-42 Hollow Tide | Passes and shrines to win back, Ascendant, power ranks | nothing new to fight. Now a horde marches on the city about every day, 0.8 to 2.0 of your army's strength (`Season.HORDE_SHARE`), the Behemoth with the last one; a held city earns Faith, Relics, Sigils |
+| 43-54 Ascension | Gates and the Heart, retaken about 7 times a day; war losses to replace | Gates were a walkover: hosts (above). Research ends about day 47 and the champion is level 60 about day 45 |
+| 55-56 Interregnum | results, the next Age can begin at once | little to do, by design |
+
+**Known limits**: the simulation weighs battles by strength. A horde of 1.4 or 2.0 looks the same on the battlefield (10 of a kind at most, and every type of yours shows at least one), so big hordes are easier fought by hand than their odds say. Cavalry still lose to archers when they are left standing under fire.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

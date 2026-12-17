@@ -520,6 +520,8 @@ static func _make_god(id: String) -> Unit:
 		var s := _scene(d["scene"])
 		s.max_hp *= float(d.get("hp", 1.0))
 		s.damage *= float(d.get("dmg", 1.0))
+		if s.get("cast_damage") != null:   # the Fire Burst too
+			s.set("cast_damage", float(s.get("cast_damage")) * float(d.get("dmg", 1.0)))
 		return s
 	var spec := d.duplicate()
 	spec["scale"] = d.get("scale", 0.55)
