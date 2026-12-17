@@ -531,7 +531,7 @@ func _tick_move(delta: float) -> void:
 		stop()
 		return
 	# give up when pushed around near the spot (another unit stands on it)
-	if dist > _last_dist - 0.01 * delta:
+	if dist > _last_dist - 0.2 * move_speed * delta:
 		_stuck_t += delta
 	else:
 		_stuck_t = 0.0
@@ -539,6 +539,13 @@ func _tick_move(delta: float) -> void:
 	if _stuck_t > 1.0 and dist < 2.0:
 		stop()
 		return
+	# the way is barred by a fight: join it (a god sent into the enemy line walked on the spot behind his own troops
+	# for the whole battle and never struck)
+	if _stuck_t > 1.5 and can_attack() and not siege_only:
+		var e := find_enemy(aggro_range)
+		if e:
+			order_attack(e)
+			return
 	_step_towards(move_point, delta)
 
 
@@ -555,7 +562,10 @@ func _tick_attack(delta: float) -> void:
 		_chase_best = INF
 		_face(target.global_position, delta)
 		if _cooldown <= 0.0 and _facing(target.global_position) and _ready_to_attack():
-			_start_attack()
+			if skill in ["strike", "volley"] and _skill_t <= 0.0:   # a ready blow comes first
+				_use_skill(target)
+			if not busy():
+				_start_attack()
 		elif not busy():
 			loop(_idle_state())
 		return

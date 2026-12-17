@@ -370,6 +370,20 @@ Tools: `tests/probes/monkey_probe.gd` (a random player on the real buttons and m
 - **Interface**: leftover window handlers from closed screens (an error for each), the march count pushed off the top bar by five-digit stocks (now 90.1k), two city labels on top of each other.
 - Not judged: how motion feels at full speed (checked in still frames), sound, a real phone.
 
+## Motion pass: blows, steps, skills (17 Dec 2026)
+
+Tools: `motion_probe.gd` (headless numbers for every unit: hit time against the furthest point of the weapon or hand, foot speed against ground speed, height of the dead), `skill_film.gd` (five pictures of every champion's skill, god's blow and Sapling's attack; `GROUP=gods`), `clip_sheet.gd` with `PLAN="Attack@0.7,Death@1"` and `VIEW=side`, `battle_film.gd` with `DIST` and `FROM`.
+- **Walks**: only the first unit of each rigged type walked at the right speed. The clips are shared and the hips' drift is removed once, so every later one measured no drift and played its walk at 2.5x. The drift is now kept on the clip. Horses run at their own measured pace (`RiggedUnit.PACE`); the Huntmother, Stonegrub and Ashmaw walked backwards (their clips play in reverse now). Paces from powers and Aspects change the steps too.
+- **Shots** (`PoseBake`): the Tripo "shoot" clip aims 115 degrees away from the target. Archers now stand side on, draw and loose at 0.78 s with an arrow on the string; crossbows are shouldered and kick. Five of seven bows were held string first. Missiles leave from the hand, or from the top of an engine's arm.
+- **Thrusts** (`PoseBake`): spears and lances stab, level, out at 0.75 s (they were swung over the head); halberds, axes and swords keep the swing, its hit moved from 1.50 to 1.42 s. The Paragons' lance and the Stormriders' trident were held by the wrong end.
+- **Between blows** archers and spears hold their stance ("Ready"), so they do not bob up and down.
+- **Casts** are a 2.4 s window (throw at 1.3 s) instead of the 5.4 s preset. Beasts rear and lunge (0.55 s), bodies without a skeleton strike at 0.5 s: hit and pose together. Damage per second is unchanged (`_prepare_model` rescales it).
+- **Skills** had no motion and struck a target at any distance. Blows and volleys are now the attack itself, in reach; heals, guards and rallies raise the weapon or throw ("Skill"); rings open where the blow lands; volleys send a missile to each target. The god's button sends him at the nearest enemy and he strikes when he reaches it.
+- **The dead**: floating or sunken bodies are set on the ground (`_settle`).
+- **Standing under fire**: idle cavalry within 20 m answer archers, also when the one hit is already fighting; a unit whose foe has fallen goes on to the next one in the fight within 14 m. A unit sent into a melee that blocks its way joins it after 1.5 s (a god could walk on the spot all battle).
+- **Balance after it**: the tier 1 and 2 triangle holds from both sides (before, Outriders lost to Slingers when they stood idle); lairs Lv 1 to 11 won with 27 or 28 of 30; champions +0.27 to +0.41 and god bodies +0.31 to +0.41 on the old bench (army alone -0.03).
+- Left: at most 10 of a type are drawn (each carries the rest, `CROWD`); the Umbra Sapling's tiny steps still slide; the Knights' horse and the Huntmother have short steps and slide a little; not seen at full speed on a phone.
+
 ## Rules and settings the GDD asked for (16 Dec 2026)
 
 Found by reading the GDD's Design tab against the code; one-player rules that were missing:
