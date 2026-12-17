@@ -9,14 +9,14 @@ enum { PLANT, FARM, BARRACKS, TRAIN, CHAMPION, HUNT, MARCHING, FAITH, GATHER, DO
 const TRAIN_N := 5          # Militia the player trains (instantly)
 const LINES := {
 	PLANT: "Tap the Seed to plant your Godseed.",
-	FARM: "Build a Farm. Grain feeds your army.",
+	FARM: "Build a Farm. Every soldier eats Grain.",
 	BARRACKS: "Build a Barracks to train infantry.",
 	TRAIN: "Open the Barracks and train %d Militia." % TRAIN_N,
 	CHAMPION: "A champion has come to fight for your god.",
-	HUNT: "A Hollow lair lies next to your city. Tap it and attack.",
+	HUNT: "The Hollow nest next to your city. Tap their lair and attack.",
 	MARCHING: "Your army is marching. The battle opens when it arrives.",
-	FAITH: "Victory! The Hollow's Faith feeds your seed.",
-	GATHER: "Tap a field and send gatherers. Resources keep your city growing.",
+	FAITH: "Victory! Your seed drinks the Faith you won.",
+	GATHER: "Tap a field and send gatherers to bring its harvest home.",
 }
 ## The scene each step happens in (the Guide tells the player where to go otherwise).
 const WHERE := {PLANT: "city", FARM: "city", BARRACKS: "city", TRAIN: "city", CHAMPION: "world", HUNT: "world",
@@ -31,11 +31,11 @@ const VOICE := {
 	"aurum": "Order is a crown. Kneel, and rise with me.",
 }
 const PITCH := {
-	"ember": "Fire and forge. Heavy infantry and burning powers.",
-	"tide": "Sea and storm. Fast marches and powers that strike from afar.",
-	"verdant": "Root and beast. Tough troops that heal and grow.",
-	"umbra": "Shadow and death. Raise the fallen and slip past the guard.",
-	"aurum": "Law and light. Shields, order and holy strength.",
+	"ember": "Fire and forge. Troops that hit hard and powers that burn.",
+	"tide": "Sea and storm. Marches that arrive early and fogs that hide them.",
+	"verdant": "Root and beast. Full fields, and troops that heal as they fight.",
+	"umbra": "Shadow and death. Raise the fallen and slip past guarded Passes.",
+	"aurum": "Law and light. Shielded troops and a city that builds faster.",
 }
 
 

@@ -5,8 +5,8 @@ extends Control
 
 const CITY := "res://scenes/city/City.tscn"
 const FALL := [
-	"The world of Vael was once the body of the Maker, the first god.",
-	"Five younger gods killed him for his power, then each other. Their power hardened into seeds.",
+	"The world of Vael was once a body: the body of the Maker, the first god.",
+	"The five gods who served him killed him, then each other. Their power hardened into seeds.",
 	"A thousand years later, the seeds are waking. One has chosen you.",
 ]
 const LINE_TIME := 5.6

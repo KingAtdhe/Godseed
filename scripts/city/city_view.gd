@@ -1206,11 +1206,19 @@ func _effect(id: String, lv: int) -> String:
 		"warcamp":
 			return "%d troops per march" % (30 + 10 * lv + int(Game.tech("logistics")))
 		"hospital":
-			return "holds %d wounded" % (15 * lv)
+			return "%d beds, heals %d%% faster" % [15 * lv, 10 * lv]
+		"watchtower":
+			return "%d minutes of warning" % (10 + 5 * lv)
+		"storehouse":
+			return "keeps %d of each resource safe" % (1000 + 1500 * lv)
+		"academy":
+			return "research up to level %d" % mini(5, (lv + 1) / 2)
+		"forge":
+			return "gear up to tier %d" % mini(5, (lv + 2) / 3)
 		"barracks", "archeryrange", "stables", "siegeworkshop":
 			return "+%d%% training speed" % (4 * (lv - 1))
 		"walls":
-			return "walls %.1f m high" % (3.0 + 0.12 * lv)
+			return "defenders take %d%% less damage" % mini(50, 2 * lv)
 	return ""
 
 
@@ -1289,7 +1297,7 @@ func _wounded_text() -> String:
 
 
 func _research_rows() -> void:
-	_line("Research (one at a time; every level adds as much again; stage and Academy cap them):", 24, UiKit.GOLD)
+	_line("Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit.", 24, UiKit.GOLD)
 	if not Game.research_job.is_empty():
 		UiKit.button(_panel_box, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 340, 56)
 	var grid := GridContainer.new()

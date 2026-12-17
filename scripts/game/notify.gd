@@ -28,7 +28,7 @@ static func plan(g: Object, room: int = PER_DAY) -> Array:
 				"text": "%s is about to reach your city." % g.raid["name"], "alert": true})
 	elif g.tut < 0 and g._raid_next > g.clock:  # the next attack sets out while the player is away
 		out.append({"at": maxf(g._raid_next, g.SHIELD_SECS) - g.clock, "title": "Attack coming!",
-				"text": "A rival lord marches on your city. He arrives in %d minutes." % int(g.warning_secs() / 60.0),
+				"text": "A rival army marches on your city. It arrives in %d minutes." % int(g.warning_secs() / 60.0),
 				"alert": true})
 	out = out.filter(func(n): return float(n["at"]) > 30.0 and float(n["at"]) < 86400.0)
 	out.sort_custom(func(a, b): return float(a["at"]) < float(b["at"]))

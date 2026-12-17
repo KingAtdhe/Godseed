@@ -89,7 +89,6 @@ func _ready() -> void:
 		_open_site(gen.site("home"))
 	if Game.new_realm:
 		Game.new_realm = false
-		_welcome()
 	elif not Game.away_report.is_empty():
 		_away_panel(Game.away_report)
 		Game.away_report = {}
@@ -531,6 +530,7 @@ func _process(_delta: float) -> void:
 					SfxBus.god(Game.domain, line)
 				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960, "season")
 				_modal_text(box, beat, 28)
+				_modal_text(box, Season.phase_text(Game.season_phase()), 24)
 				var cc := CenterContainer.new()
 				box.add_child(cc)
 				UiKit.button(cc, "Onward", func(): UiKit.close_modal(box), 320, 80)
@@ -669,7 +669,7 @@ func _event_panel() -> void:
 	var left := maxf(0.0, float(Game.event_window()["ends"]) - Time.get_unix_time_from_system())
 	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)], "event")
 	_text("%s Ends in %d h %02d m. Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival " % [
-			ev["text"], int(left) / 3600, (int(left) % 3600) / 60] + "(Fri), War Rite and the Behemoth Raid (Sat-Sun).")
+			Events.text(Game.event_today()), int(left) / 3600, (int(left) % 3600) / 60] + "(Fri), War Rite and the Behemoth Raid (Sat-Sun).")
 	for i in Events.MILESTONES.size():
 		var ms: Dictionary = Events.MILESTONES[i]
 		var row := _row(16)
@@ -728,7 +728,7 @@ func _season_panel() -> void:
 		var l := Label.new()
 		var now: bool = p["id"] == ph["id"]
 		l.text = "%s  Days %d-%d  %s%s" % ["\u25B6" if now else "  ", p["from"], p["to"], p["name"],
-				": " + p["text"] if int(p["to"]) >= Season.day_in_season(Game.day) else " (over)"]
+				": " + Season.phase_text(p) if int(p["to"]) >= Season.day_in_season(Game.day) else " (over)"]
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(_w, 0)
 		l.add_theme_font_size_override("font_size", 23)
@@ -739,6 +739,8 @@ func _season_panel() -> void:
 		for i in Season.RIVALS.size():
 			rows.append("%s: %d" % [Season.RIVALS[i]["name"], int(Game.dominion["r%d" % i])])
 		_text("Dominion:  " + "   ·   ".join(rows))
+		if ph["id"] == "ascension":
+			_text("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates." % int(ph["to"]))
 	if not Game.pantheon.is_empty():
 		var pl := PackedStringArray()
 		for e in Game.pantheon:
@@ -841,8 +843,8 @@ func _season_results() -> void:
 	for i in r["ranks"].size():
 		lines.append("%d.  %s  -  %d Dominion" % [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])])
 	_modal_text(box, "\n".join(lines), 28)
-	_modal_text(box, "You finished %s. Reward: the title %s and %d Ichor (in your mail). %s is recorded in your Pantheon." % [
-			["first", "second", "third", "fourth"][int(r["rank"]) - 1], Game.titles[Game.titles.size() - 1],
+	_modal_text(box, "%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon." % [
+			Season.verdict(r["ranks"][0][0], int(r["rank"])), Game.titles[Game.titles.size() - 1],
 			int(r["reward"]["ichor"]), Game.god_name()], 26)
 	_modal_text(box, "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, " % [
 			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]] +
@@ -880,16 +882,16 @@ func _defence_report() -> void:
 	Game.defence_result = {}
 	SfxBus.god(Game.domain, "held" if r["won"] else "sacked")
 	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900, "victory" if r["won"] else "defeat")
-	_modal_text(box, "%s attacked%s and %s." % [r["lord"], " while you were away" if r.get("away", false) else "",
-			"was driven off" if r["won"] else "broke through"], 27)
+	_modal_text(box, (("%s attacked while you were away. Your city held." if r["won"] else "%s attacked while you were away and broke through.") if r.get("away", false) \
+			else ("%s attacked. Your city held." if r["won"] else "%s attacked and broke through.")) % r["lord"], 27)
 	var lines := PackedStringArray()
 	if not r.get("lost", {}).is_empty():
 		lines.append("Losses: " + _units_text(r["lost"]) + " (wounded go to the Hospital while it has room)")
 	if not r.get("plunder", {}).is_empty():
 		lines.append("Plundered: " + _loot_text(r["plunder"]) + ". A bigger Storehouse protects more.")
 	if not r["won"]:
-		lines.append("Your god is Wounded for 8 hours: half the Faith, no powers%s." % (
-				", and %d Faith toward its next stage is lost" % int(r["faith_lost"]) if int(r.get("faith_lost", 0)) > 0 else ""))
+		lines.append("Your god is Wounded for %d hours: half the Faith, no powers%s." % [int(Game.WOUND_SECS / 3600.0),
+				", and %d Faith toward its next stage is lost" % int(r["faith_lost"]) if int(r.get("faith_lost", 0)) > 0 else ""])
 	if not r.get("reward", {}).is_empty():
 		lines.append("Spoils: " + _loot_text(r["reward"]))
 	if not lines.is_empty():
@@ -1031,8 +1033,8 @@ func _champion_joins() -> void:
 	UiKit.label(v, c["name"], 40, UiKit.GOLD, true)
 	UiKit.label(v, "%s champion of %s" % [c["rarity"], UnitDefs.DOMAINS[c["domain"]]["name"]], 26,
 			UnitDefs.DOMAINS[c["domain"]]["col"])
-	var t := UiKit.label(v, "Skill: %s. Your champion leads every attack and fires the skill on their own. " % \
-			c.get("skill_name", c["skill"]) + "A champion of your god's domain fights harder (Kinship).", 24)
+	var t := UiKit.label(v, "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)." % [
+			c["skill_name"], Details.skill_text(c["skill"], UnitDefs.RARITY[c["rarity"]]), int(round(Champions.KINSHIP * 100.0))], 24)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cc := CenterContainer.new()
 	box.add_child(cc)
@@ -1062,7 +1064,7 @@ func _realm_is_yours() -> void:
 	SfxBus.play("victory")
 	_modal_text(box, "You planted a god, raised a city, won your first battle and sent out gatherers.", 28)
 	_modal_text(box, "\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; " +
-			"output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands (shrines from day 15).\n" +
+			"output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n" +
 			"\u2022  Hold your finger on anything (a resource, a troop, a button) to read about it.\n" +
 			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
 	var gift := {"ichor": 100, "m5": 3, "h1": 1}
@@ -1145,7 +1147,10 @@ func _on_stage_up(st: int) -> void:
 		mem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var who := UiKit.label(v, "- " + dm["god"], 24, dm["col"])
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var t := UiKit.label(v, "New troops unlock, and your god chooses an Aspect (Powers & Aspects).", 24)
+	var more: float = UnitDefs.GOD_GROWTH[st] / UnitDefs.GOD_GROWTH[st - 1]
+	var t := UiKit.label(v, ("New troops open. Choose an Aspect in Powers & Aspects." if st != 2 else \
+			"New troops open. Choose your god's body in God & champion.") + \
+			("\nIn battle your god now has x%s the health and damage it had." % ("%.2f" % more).trim_suffix("0").trim_suffix("0").trim_suffix(".") if more > 1.01 else ""), 24)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cc := CenterContainer.new()
 	box.add_child(cc)
@@ -1159,7 +1164,7 @@ func _on_battle_ready(m: Dictionary) -> void:
 	var s := gen.site(m["target"])
 	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
 	SfxBus.play("order_attack")
-	_show_toast("Your army reached the %s. To battle!" % site_label(s))
+	_show_toast("Your army has arrived: %s. To battle!" % site_label(s))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		Game.start_battle(m)
 		get_tree().change_scene_to_file(BATTLE))
@@ -1300,7 +1305,7 @@ func _open_site(s: Dictionary) -> void:
 				if not st["alive"]:
 					_text("Beaten. %s is rebuilding: back in %s." % [s["name"], WorldOverlay._clock(st["respawn"])])
 				else:
-					_text("A rival lord, run by the game. Beat the army at the gate to plunder the city.")
+					_text("A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.")
 					_army_line(s, Game.lord_army(lv), "Army")
 					_text("Plunder: %s" % _loot_text(Game.lord_loot(lv)))
 					_send_rows("attack", s)
@@ -1308,10 +1313,14 @@ func _open_site(s: Dictionary) -> void:
 			var heart: bool = s["kind"] == "heart"
 			_title("The Heart of the Godwell" if heart else "Gate of the Godwell", "pass")
 			_text(("Whoever holds the Heart and 2 Gates earns 6 Dominion a minute." if heart else \
-					"Each Gate earns its holder 1 Dominion a minute.") + " The most Dominion when Ascension ends wins the Age.")
+					"Each Gate earns its holder 1 Dominion a minute.") + " The most Dominion when Ascension ends wins the Age, yours or a rival's.")
+			if not Game.held(s["id"]):
+				_text("A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.")
 			var why := Season.site_block(s["kind"], 0, Game.day)
 			if Game.held(s["id"]):
-				_text("You hold it. The rival alliances will try to storm it.")
+				_text("You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s" % [
+						int(Season.GATE_RAID_EVERY / 3600.0), int(Season.GATE_RAID_CHANCE * 100.0),
+						" Below 2 Gates you lose it." if heart else ""])
 			elif why != "":
 				_text(why)
 			elif heart and Game.gates_held() < 2:
@@ -1324,8 +1333,8 @@ func _open_site(s: Dictionary) -> void:
 			if not st["alive"]:
 				_text("Searched. Hollow creep back into these ruins in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
-				_text("Old shrines of the broken gods, guarded by the Hollow. A march led by your champion can search " +
-						"them for Sigils and Relics.")
+				_text("What is left of the gods' old houses. A march led by your champion can search them for Sigils and " +
+						"Relics.")
 				_army_line(s, Game.garrison(s["level"]), "Hollow")
 				_text("Loot: %s" % _loot_text(Game.ruin_loot(s["level"])))
 				if Game.champion == "" or not Game.champion_home:
@@ -1336,9 +1345,10 @@ func _open_site(s: Dictionary) -> void:
 			var into := "Heartlands" if s["tier"] == 1 else "Shrine ring"
 			_title(site_label(s), "pass")
 			if Game.held(s["id"]):
-				_text("Your alliance holds this Pass. Your marches can go through into the %s." % into)
+				_text("You hold this Pass. Your marches can go through into the %s.%s" % [into,
+						" The Hollow Tide may take it back." if Game.day < 43 else ""])
 			else:
-				_text("A Hollow Guardian holds the way into the %s. Capture the Pass to open it for your marches." % into)
+				_text("A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through." % into)
 				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
 				var why := Season.site_block("pass", int(s["tier"]), Game.day)
 				if why != "":
@@ -1348,9 +1358,12 @@ func _open_site(s: Dictionary) -> void:
 		"shrine":
 			_title("Shrine", "ruins")
 			if Game.held(s["id"]):
-				_text("You hold this shrine: +%d Faith an hour." % Game.SHRINE_FAITH)
+				_text("You hold this shrine: %d Faith an hour.%s" % [Game.SHRINE_FAITH, {
+						"shrinewars": " Every %d hours a rival alliance comes for one of your shrines, and half the time it wins." % int(Season.SHRINE_RAID_EVERY / 3600.0),
+						"tide": " Every %d hours the Hollow take back one of your Passes or shrines." % int(Season.TIDE_RAID_EVERY / 3600.0)
+						}.get(Game.season_phase()["id"], "")])
 			else:
-				_text("The Hollow guard it. Take it and it pays you Faith for the rest of the Age.")
+				_text("The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too." % Game.SHRINE_FAITH)
 				_army_line(s, Game.garrison(s["level"], "shrine"), "Guardians")
 				var why2 := Season.site_block("shrine", 0, Game.day)
 				if why2 != "":
@@ -1362,15 +1375,19 @@ func _open_site(s: Dictionary) -> void:
 			if not st["alive"]:
 				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
-				_army_line(s, Game.garrison(s["level"]), "Hollow")
-				_text("Loot: %s" % _loot_text(Game.loot(s["level"])))
+				var lv3: int = s["level"]
+				if Game.season_phase()["id"] == "tide":   # as start_battle does
+					lv3 += Season.TIDE_LEVEL_UP
+					_text("The Hollow Tide: this lair fights as level %d, and pays for it." % lv3)
+				_army_line(s, Game.garrison(lv3), "Hollow")
+				_text("Loot: %s" % _loot_text(Game.loot(lv3)))
 				_send_rows("attack", s)
 		"behemoth":
 			_title(site_label(s), "lair")
 			if not st["alive"]:
 				_text("Slain. Another Behemoth rises from the Hollow in %s." % WorldOverlay._clock(st["respawn"]))
 			else:
-				_text("A raid boss of the Hollow; a different one wakes each day. Bring your strongest army and your God." +
+				_text("The biggest of the Hollow, and a different one each day. Bring your strongest army and your god." +
 						(" The weekend's Behemoth Raid: half as much loot again." if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
 				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"], "behemoth")),
@@ -1841,10 +1858,14 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
 		_text("No troops at home. Train some in your city.")
 	_button(go, "Attack" if kind == "attack" else "Gather", func(): _send(kind, s)).custom_minimum_size = Vector2(240, 72)
+	(go.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER   # the text beside it can be 4 lines tall
 	var info := UiKit.label(go, "", 25, Color(0.8, 0.9, 1.0))
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var wall_lv: int = Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else int(s.get("level", 1))
+	if kind == "attack":
+		HoldCard.on(info, Details.walls.bind(s["kind"], wall_lv))
 	var counts := {}   # type -> its count label
 	var hero_box := []
 	var clear_box := []
@@ -1864,9 +1885,10 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		if kind == "gather":
 			info.text = "Sending %d / %d   carries %d of %d" % [total, Game.march_cap(), mini(c, need), need]
 		else:
-			info.text = "Sending %d / %d troops%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
+			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
+			info.text = "Sending %d / %d troops%s%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
 					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
-					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else "")]
+					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else ""), "\n" + wl if wl != "" else ""]
 	if kind == "attack" and Game.hero_home:
 		var hb := CheckButton.new()
 		hb.text = "%s leads" % Game.god_name()
@@ -2480,18 +2502,6 @@ func _open_menu() -> void:
 	_button(dev, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
 
 
-func _welcome() -> void:
-	var box := _modal("Your Godseed has sprouted", 1000, "city")
-	_modal_text(box, "%s planted you on the island's edge. Grow the seed with Faith until a god walks beside your " \
-			% UnitDefs.DOMAINS[Game.domain]["god"] + "army, break the Hollow's hold on the Passes and reach the Godwell.")
-	_modal_text(box, "\u2022  Tap your city to train troops.\n\u2022  Tap a field to send gatherers, a Hollow lair to " +
-			"attack it (lairs give Faith).\n\u2022  Take an Outer Pass to open the Heartlands, then the shrines.\n" +
-			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
-	var c := CenterContainer.new()
-	box.add_child(c)
-	UiKit.button(c, "Begin", func(): UiKit.close_modal(box), 320, 80)
-
-
 func _away_panel(r: Dictionary) -> void:
 	var secs := int(r.get("secs", 0))
 	var h := secs / 3600
@@ -2544,17 +2554,16 @@ func _powers_panel() -> void:
 		row.add_child(col)
 		var st := Game.power_state(id)
 		var head := Label.new()
-		var dur := Divine.duration_secs(id)
+		var dur := Game.power_secs(id)
 		var rk := Game.power_rank(id)
 		head.text = "%s%s   %s" % [p["name"], "  (rank %d)" % rk if rk > 1 else "",
-				("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + "recharges %s" % WorldOverlay._clock(
-				Divine.recharge_secs(id, Game.has_aspect("tempest")) * (1.0 - 0.1 * (rk - 1)))]
+				("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + "recharges %s" % WorldOverlay._clock(Game.power_recharge(id))]
 		head.add_theme_font_size_override("font_size", 28)
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
 		col.add_child(head)
 		var tx := Label.new()
-		tx.text = p["text"] + ("  (Target: a Hollow site.)" if p["target"] == "hollow" else \
+		tx.text = Divine.power_text(id, Game.pw(id)) + ("  (Target: a Hollow site.)" if p["target"] == "hollow" else \
 				("  (Target: a resource field.)" if p["target"] == "node" else ""))
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tx.add_theme_font_size_override("font_size", 23)
@@ -2610,7 +2619,7 @@ func _cast(id: String) -> void:
 	_targeting = id
 	_close_panel()
 	SfxBus.play("select")
-	_show_toast("Tap %s for %s." % ["a Hollow lair, Pass or shrine" if p["target"] == "hollow" else "a resource field",
+	_show_toast("Tap %s for %s." % ["a place the Hollow hold" if p["target"] == "hollow" else "a resource field",
 			p["name"]])
 
 

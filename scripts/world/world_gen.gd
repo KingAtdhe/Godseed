@@ -39,8 +39,8 @@ const SECTORS := [
 	{"ang": 330.0, "biome": "forest"},
 	{"ang": 30.0, "biome": "grass"},
 ]
-const RIVAL_NAMES := ["Lord Hrafn", "Lady Vesna", "Lord Oren", "Lady Mirel", "Lord Tavik", "Lady Ilse", "Lord Bram",
-		"Lady Sefa", "Lord Corvin", "Lady Wren"]
+const RIVAL_NAMES := ["Lord Hrafn", "Lady Vesna", "Lord Oren", "Lady Mirel", "Lord Tavik", "Lady Ilse", "Lord Aurek",
+		"Lady Sefa", "Lord Yorvan", "Lady Wren"]
 
 var nx := 0
 var nz := 0
