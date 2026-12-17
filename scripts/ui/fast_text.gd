@@ -12,7 +12,7 @@ extends RefCounted
 
 static var on := not OS.has_environment("GODSEED_PLAIN_TEXT")
 static var _glyphs := {}       # font RID -> {size, outline, glyph packed in an int -> [texture, uv corners, rect]}
-static var _fonts := {}        # font RID -> {size -> [snap shift, steps]}
+static var _fonts := {}        # font RID -> {size -> [subpixel steps, snapped to whole pixels]}
 static var _oversampling := 0.0
 static var _lines := {}        # for `line`: text, size, outline -> Line
 
@@ -20,7 +20,7 @@ static var _lines := {}        # for `line`: text, size, outline -> Line
 static func hook(c: Control) -> void:
 	if c.has_meta("fast_text"):
 		return
-	c.set_meta("fast_text", true)
+	c.set_meta("fast_text", false)   # true while it is drawn here (hud_draws.gd lists the others)
 	if c is Label:
 		c.draw.connect(_label.bind(c))
 	elif c.get_class() == "Button":   # (OptionButton and CheckButton draw more on top)
@@ -55,8 +55,10 @@ static func _put(into: Dictionary, font: RID, size: int, outline: int, at: Vecto
 			steps = 4
 		elif sp == TextServer.SUBPIXEL_POSITIONING_ONE_HALF or (auto and size <= TextServer.SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE):
 			steps = 2
-		_fonts[font][size] = steps
-	var steps: int = _fonts[font][size]
+		# letters sit on whole pixels only while the window is not scaled (font oversampling 1)
+		_fonts[font][size] = [steps, ts.font_get_scale(font, size) == 1.0]
+	var steps: int = _fonts[font][size][0]
+	var snap: bool = _fonts[font][size][1]
 	if steps > 1:   # a letter between two pixels has its own picture
 		at.x += 0.5 / steps
 		index |= int(floorf(steps * at.x) - steps * floorf(at.x)) << 27
@@ -77,7 +79,7 @@ static func _put(into: Dictionary, font: RID, size: int, outline: int, at: Vecto
 		return
 	if not into.has(g[0]):
 		into[g[0]] = [PackedVector2Array(), PackedVector2Array()]
-	into[g[0]][0].append_array(QuadBatch.corners(Rect2(at.floor() + g[2].position, g[2].size)))
+	into[g[0]][0].append_array(QuadBatch.corners(Rect2((at.floor() if snap else at) + g[2].position, g[2].size)))
 	into[g[0]][1].append_array(g[1])
 
 
@@ -227,6 +229,7 @@ static func _label(l: Label) -> void:
 	ts.free_rid(shaped)
 	if not fine:
 		return
+	l.set_meta("fast_text", true)
 	var ci := l.get_canvas_item()
 	RenderingServer.canvas_item_clear(ci)
 	RenderingServer.canvas_item_set_clip(ci, l.clip_text or l.clip_contents)
@@ -236,8 +239,8 @@ static func _label(l: Label) -> void:
 
 
 static func _button(b: Button) -> void:
-	if not on or b.text == "" or b.is_layout_rtl() or b.expand_icon or b.text.contains("\t") \
-			or b.vertical_icon_alignment != VERTICAL_ALIGNMENT_CENTER or b.icon_alignment == HORIZONTAL_ALIGNMENT_CENTER \
+	if not on or b.text == "" or b.is_layout_rtl() or b.text.contains("\t") \
+			or b.vertical_icon_alignment == VERTICAL_ALIGNMENT_FILL or b.icon_alignment == HORIZONTAL_ALIGNMENT_FILL \
 			or b.alignment == HORIZONTAL_ALIGNMENT_FILL or b.get_theme_constant("align_to_largest_stylebox") != 0:
 		return
 	_fresh()
@@ -268,30 +271,53 @@ static func _button(b: Button) -> void:
 	var left := style.get_margin(SIDE_LEFT)
 	var top := style.get_margin(SIDE_TOP)
 	var whole := b.size - Vector2(left + style.get_margin(SIDE_RIGHT), top + style.get_margin(SIDE_BOTTOM))
-	var room := whole.x
-	var icon := b.icon
-	var icon_at := Rect2()
-	if icon != null:
-		var s := icon.get_size()
-		var most := b.get_theme_constant("icon_max_width")
-		if most > 0 and s.x > most:
-			s = Vector2(most, s.y * most / s.x)
-		s = s.round()
-		icon_at = Rect2(Vector2(left if b.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT else left + whole.x - s.x,
-				(whole.y - s.y) / 2.0 + top).floor(), s)
-		room -= s.x + maxi(0, b.get_theme_constant("h_separation"))
 	var para := TextParagraph.new()
 	para.break_flags = _BREAK[b.autowrap_mode] | TextServer.BREAK_TRIM_EDGE_SPACES
 	para.add_string(b.atr(b.text), b.get_theme_font("font"), b.get_theme_font_size("font_size"), b.language)
 	para.text_overrun_behavior = b.text_overrun_behavior
 	para.alignment = b.alignment
-	var wide := ceilf(maxf(1.0, room))
+	var room := whole      # what the icon leaves for the text
+	var icon := b.icon
+	var icon_at := Rect2()
+	var gap := maxi(0, b.get_theme_constant("h_separation"))
+	if icon != null:
+		var s := icon.get_size()
+		if b.expand_icon:
+			var most := whole
+			var cut := b.clip_text or b.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING \
+					or b.autowrap_mode != TextServer.AUTOWRAP_OFF
+			if not cut and b.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER and para.get_size().x > 0.0:
+				most.x -= para.get_size().x + gap
+			if b.vertical_icon_alignment != VERTICAL_ALIGNMENT_CENTER:
+				most.y -= para.get_size().y
+			s = Vector2(s.x * most.y / s.y, most.y) if s.x * most.y / s.y <= most.x else Vector2(most.x, s.y * most.x / s.x)
+		var widest := b.get_theme_constant("icon_max_width")
+		if widest > 0 and s.x > widest:
+			s = Vector2(widest, s.y * widest / s.x)
+		s = s.round()
+		icon_at.size = s
+		match b.icon_alignment:
+			HORIZONTAL_ALIGNMENT_LEFT: icon_at.position.x = left
+			HORIZONTAL_ALIGNMENT_CENTER: icon_at.position.x = left + (whole.x - s.x) / 2.0
+			HORIZONTAL_ALIGNMENT_RIGHT: icon_at.position.x = left + whole.x - s.x
+		match b.vertical_icon_alignment:
+			VERTICAL_ALIGNMENT_TOP: icon_at.position.y = top
+			VERTICAL_ALIGNMENT_CENTER: icon_at.position.y = top + (whole.y - s.y) / 2.0
+			VERTICAL_ALIGNMENT_BOTTOM: icon_at.position.y = top + whole.y - s.y
+		icon_at.position = icon_at.position.floor()
+		if b.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+			room.x -= s.x + gap
+		if b.vertical_icon_alignment != VERTICAL_ALIGNMENT_CENTER:
+			room.y -= s.y
+	var wide := ceilf(maxf(1.0, room.x))
 	para.width = wide
-	var at := Vector2(left, (whole.y - para.get_size().y) / 2.0 + top)
+	var at := Vector2(left, (room.y - para.get_size().y) / 2.0 + top)
 	if b.alignment == HORIZONTAL_ALIGNMENT_CENTER:
-		at.x += (room - wide) / 2.0
+		at.x += (room.x - wide) / 2.0
 	if icon != null and b.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT:
-		at.x += whole.x - room
+		at.x += whole.x - room.x
+	if icon != null and b.vertical_icon_alignment == VERTICAL_ALIGNMENT_TOP:
+		at.y += whole.y - room.y
 	var outline := b.get_theme_constant("outline_size")
 	var rim_col := b.get_theme_color("font_outline_color")
 	if rim_col.a <= 0.0:
@@ -310,6 +336,7 @@ static func _button(b: Button) -> void:
 		if not _line(para.get_line_rid(i), Vector2(x, y), outline, face, rim, maxf(0.0, at.x - x) + wide):
 			return
 		y += para.get_line_descent(i)
+	b.set_meta("fast_text", true)
 	var ci := b.get_canvas_item()
 	RenderingServer.canvas_item_clear(ci)
 	RenderingServer.canvas_item_set_clip(ci, b.clip_contents)

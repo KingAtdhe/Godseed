@@ -3,6 +3,8 @@ extends SceneTree
 ## still; each part of the HUD is hidden in turn and the difference printed. SCENE=world|battle|city.
 ## COMPARE=1: shoots the same standing screens with Godot's own text and with FastText and counts differing pixels
 ## (SHOT_DIR keeps the pictures). GODSEED_PLAIN_TEXT=1 measures with Godot's text.
+## SWITCH=1: turns "Larger text" on, resizes the window and changes the language while a panel is open, and compares what
+## stands there (not redrawn by hand) with Godot's own drawing after each.
 ## timeout 300 xvfb-run -a godot --path . --resolution 1920x1080 --fixed-fps 30 -s tests/probes/hud_draws.gd
 var f := 0
 var sc := OS.get_environment("SCENE")
@@ -94,6 +96,8 @@ func _process(_d: float) -> bool:
 	if f < 90:
 		return false
 	w = current_scene
+	if OS.get_environment("SWITCH") == "1":
+		return _switch()
 	if OS.get_environment("COMPARE") == "1":
 		return _compare()
 	if f == 90:
@@ -120,7 +124,65 @@ func _process(_d: float) -> bool:
 	return false
 
 
+func _differ(a: Image, b: Image) -> Array:
+	var da := a.get_data()
+	var db := b.get_data()
+	var bad := 0
+	var most := 0
+	var bpp := 3 if a.get_format() == Image.FORMAT_RGB8 else 4
+	if da != db:
+		for i in range(0, da.size(), bpp):
+			var d := maxi(absi(da[i] - db[i]), maxi(absi(da[i + 1] - db[i + 1]), absi(da[i + 2] - db[i + 2])))
+			if d > 2:
+				bad += 1
+				most = maxi(most, d)
+	return [bad, most]
+
+
+func _switch() -> bool:
+	var what := ["larger text", "window 2400x1080", "window 1280x720", "normal text", "German"]
+	var k := (f - 90) / 20
+	if k >= what.size():
+		print("SWITCH worst %d differing pixels" % worst)
+		return true
+	match (f - 90) % 20:
+		0:
+			root.disable_3d = true
+			paused = false
+			FastText.on = not OS.has_environment("GODSEED_PLAIN_TEXT")
+			if k == 0:
+				_open("city")
+		4:
+			match k:
+				0, 3:
+					root.get_node("Game")   # (as the settings card does)
+					GameSettings.big_text = k == 0
+					GameSettings.apply()
+				1: DisplayServer.window_set_size(Vector2i(2400, 1080))
+				2: DisplayServer.window_set_size(Vector2i(1280, 720))
+				4: Lang.use("de")
+		12:
+			paused = true
+		14:
+			pics["fast"] = root.get_texture().get_image()
+			FastText.on = false
+			_redraw_all()
+		17:
+			var b := root.get_texture().get_image()
+			var d := _differ(pics["fast"], b)
+			worst = maxi(worst, d[0])
+			print("%-18s %s: %d pixels differ, most %d/255" % [what[k], b.get_size(), d[0], d[1]])
+			if out != "":
+				pics["fast"].save_png("%s/switch_%d_fast.png" % [out, k])
+				b.save_png("%s/switch_%d_plain.png" % [out, k])
+			FastText.on = not OS.has_environment("GODSEED_PLAIN_TEXT")
+			_redraw_all()
+	return false
+
+
 func _compare() -> bool:
+	if f == 90 and w.get_node_or_null("/root/HoldCard") != null:   # nothing under the mouse
+		Input.warp_mouse(Vector2(2, 1060))
 	var k := (f - 90) / 14
 	if sc in ["battle", "city"]:
 		panels = [""]
@@ -129,6 +191,7 @@ func _compare() -> bool:
 		return true
 	match (f - 90) % 14:
 		0:
+			root.disable_3d = true   # grass, water and smoke never stand still
 			paused = false
 			if sc in ["", "world"]:
 				_open(panels[k])
@@ -144,18 +207,14 @@ func _compare() -> bool:
 		12:
 			var a: Image = pics["plain"]
 			var b := root.get_texture().get_image()
-			var da := a.get_data()
-			var db := b.get_data()
-			var bad := 0
-			var most := 0
-			var bpp := 3 if a.get_format() == Image.FORMAT_RGB8 else 4
-			if da != db:
-				for i in range(0, da.size(), bpp):
-					var d := maxi(absi(da[i] - db[i]), maxi(absi(da[i + 1] - db[i + 1]), absi(da[i + 2] - db[i + 2])))
-					if d > 2:
-						bad += 1
-						most = maxi(most, d)
+			var d := _differ(a, b)
+			var bad: int = d[0]
+			var most: int = d[1]
 			worst = maxi(worst, bad)
+			for c in root.find_children("*", "Control", true, false):
+				if (c is Label or c is Button) and c.is_visible_in_tree() and c.text != "" and c.has_meta("fast_text") \
+						and not c.get_meta("fast_text"):
+					print("    left to Godot: ", c.get_class(), " ", c.text.left(40))
 			print("%-10s plain %5d draws, fast %5d; %d pixels differ, most %d/255" % [panels[k] if panels[k] else "hud", pics["n"], _draws(), bad, most])
 			if out != "":
 				a.save_png("%s/%s_%s_plain.png" % [out, sc if sc else "world", panels[k]])
