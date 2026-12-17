@@ -82,14 +82,15 @@ func _ready() -> void:
 			lifetime = 0.8
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 			pm.emission_ring_axis = Vector3(0, 1, 0)
-			pm.emission_ring_radius = 0.4
-			pm.emission_ring_inner_radius = 0.2
+			# born on a ring already: seventy flames starting in one spot were a single yellow ball
+			pm.emission_ring_radius = maxf(0.4, size * 0.4)
+			pm.emission_ring_inner_radius = pm.emission_ring_radius * 0.35
 			pm.emission_ring_height = 0.1
 			pm.direction = Vector3(1, 0, 0)
 			pm.spread = 180.0
 			pm.flatness = 1.0  # stays on the ground plane
-			pm.initial_velocity_min = size * 1.0 / lifetime
-			pm.initial_velocity_max = size * 1.25 / lifetime
+			pm.initial_velocity_min = size * 0.45 / lifetime
+			pm.initial_velocity_max = size * 0.85 / lifetime
 			pm.gravity = Vector3(0, 1.5, 0)
 			pm.angle_min = -18.0   # tongues of flame stand up
 			pm.angle_max = 18.0
@@ -108,7 +109,7 @@ func _ready() -> void:
 	if kind in ["hit", "dust", "fire"]:
 		_flash()
 	if kind == "fire":
-		mat.albedo_color = Color(2.1, 1.9, 1.6)   # hot enough to glow over bright ground
+		mat.albedo_color = Color(1.6, 1.4, 1.2)   # hot enough to glow over bright ground
 	var ramp_tex := GradientTexture1D.new()
 	ramp_tex.gradient = ramp
 	pm.color_ramp = ramp_tex

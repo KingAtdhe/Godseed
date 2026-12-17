@@ -90,8 +90,10 @@ func _build_world() -> void:
 	Look.sky_ambient(e, 0.7)
 	Look.grade(e, 1.1, 1.0)  # contrast, saturation, glow on lava cracks / fire crown / fire burst
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.5, 0.56, 0.6)
-	e.fog_density = 0.006
+	# each land has its own air; thin, so the troops keep their colours (a grey 0.006 washed out every field)
+	e.fog_light_color = {"snow": Color(0.66, 0.74, 0.86), "marsh": Color(0.42, 0.5, 0.42), "ember": Color(0.42, 0.24, 0.17),
+			"steppe": Color(0.74, 0.66, 0.5)}.get(camp.get("biome", "steppe"), Color(0.56, 0.66, 0.66))
+	e.fog_density = 0.0028
 	env.environment = e
 	add_child(env)
 	Look.vignette(self)
@@ -115,31 +117,47 @@ func _build_world() -> void:
 	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)
 	_edges(biome)  # pollen, dust, snow, mist or embers drifting over the field
 
-	# scattered rocks for scale and a sense of motion while panning
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var rock_mat := MapProps.tmat("T_Basalt" if biome == "ember" else "T_Rock", 1.5)
-	for i in 70:
-		var p := Vector3(rng.randf_range(-45, 45), 0, rng.randf_range(-45, 45))
-		if absf(p.x) < 12.0 and absf(p.z) < 24.0:
-			continue  # keep the battle lane clear
-		var r := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		var size := rng.randf_range(0.3, 1.4)
-		s.radius = size
-		s.height = size * 1.2
-		s.radial_segments = 7
-		s.rings = 4
-		s.material = rock_mat
-		r.mesh = s
-		r.position = p
-		r.scale = Vector3(1.0, rng.randf_range(0.35, 0.7), rng.randf_range(0.7, 1.3))
-		r.rotation.y = rng.randf() * TAU
-		add_child(r)
+	_dress(biome)
 
 	cam = RTSCamera.new()
 	cam.bounds = Rect2(-25, -28, 50, 52)
 	add_child(cam)
+
+
+## Rocks for scale and a sense of motion while panning, and tufts, reeds and flowers thickening toward the edges; the
+## battle lane stays clear. A few MultiMeshes (MapProps.dressing).
+func _dress(biome: String) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var lists := [[[], []], [[], []], [[], []]]
+	var rock: Color = {"ember": Color(0.11, 0.09, 0.085), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74)}.get(
+			biome, Color(0.82, 0.84, 0.78))
+	var blade: Color = {"steppe": Color(0.5, 0.37, 0.13), "marsh": Color(0.24, 0.27, 0.1)}.get(biome, Color(0.14, 0.26, 0.06))
+	for i in 620:
+		var p := Vector3(rng.randf_range(-48, 48), 0, rng.randf_range(-48, 48))
+		# 0 on the lane, 1 at the edge
+		var out := clampf(maxf((absf(p.x) - 13.0) / 12.0, (absf(p.z) - 22.0) / 10.0), 0.0, 1.0)
+		if out <= 0.0 or rng.randf() > 0.25 + out * 0.75:
+			continue
+		if i < 110:   # an outcrop: one big stone and its chips
+			var big := rng.randf_range(0.4, 1.5) * (0.6 + 0.6 * out)
+			for q in rng.randi_range(1, 4):
+				var r := big * (1.0 if q == 0 else rng.randf_range(0.2, 0.45))
+				var at := p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * big * (0.0 if q == 0 else 1.5)
+				lists[2][0].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.25, 0.25), rng.randf() * TAU, 0)).scaled(
+						Vector3(r, r * rng.randf_range(0.5, 0.85), r * rng.randf_range(0.7, 1.3))), at))
+				lists[2][1].append(rock * rng.randf_range(0.8, 1.1))
+		elif not biome in ["snow", "ember"]:
+			var bloom := biome == "grass" and rng.randf() < 0.16
+			var petal: Color = [Color(0.85, 0.82, 0.7), Color(0.85, 0.62, 0.12), Color(0.5, 0.35, 0.75)][rng.randi() % 3]
+			for q in rng.randi_range(2, 6):
+				var s := rng.randf_range(0.7, 1.15)
+				var at := p + Vector3(rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-1.5, 1.5))
+				var k := 1 if bloom else 0
+				lists[k][0].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(
+						Vector3(s, s * (1.5 if biome == "marsh" else 1.0), s)), at))
+				lists[k][1].append(petal if bloom else blade * rng.randf_range(0.8, 1.3))
+	add_child(MapProps.dressing(lists))
 
 
 ## Dressed field edges (art direction step 5): trees by biome round the battlefield, the fighting area left clear.

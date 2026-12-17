@@ -4,7 +4,7 @@ shader_type spatial;
 // Keep the default depth_draw: with depth_draw_never the disc did not draw at all in the battle scene.
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled;
 
-uniform float strength = 0.95;
+uniform float strength = 0.75;
 
 void fragment() {
 	float d = length(UV - 0.5) * 2.0;

@@ -23,6 +23,7 @@ const HEART_H := 5.5
 const GATE_R := 21.0                   # ring of the six Gates
 const LAVA_Y := 0.9
 const MARSH_Y := 0.28
+const MARSH_POOL_Y := 0.62               # where the marsh water is drawn: ankle-deep pools over the low ground
 const CELL := 3.2                      # walk grid cell (m)
 const PASS1_ANG := 30.0                # Outer wall passes at 30 + 60k degrees
 const PASS2_ANG := 0.0                 # inner wall passes at 60k degrees (routes zig-zag inward)
@@ -645,22 +646,24 @@ func _normal(i: int, j: int) -> Vector3:
 const LAYERS := ["grass", "forest", "marsh", "steppe", "snow", "sand", "rock", "basalt", "road", "paving"]
 
 
-## The terrain as one ArrayMesh.
+## The terrain as a grid of meshes (CHUNK quads a side, ~96 m), so a phone draws only the ground it sees. Squares of
+## deep sea floor are left out: the water is opaque there.
 ## CUSTOM0 = weights of grass, forest, marsh, steppe; CUSTOM1 = snow, sand, rock, basalt;
 ## COLOR = (road, paving, sea-floor depth, lava glow). The weights of the ten layers add up to 1.
-func build_mesh() -> ArrayMesh:
+const CHUNK := 60
+
+
+func build_chunks() -> Array[ArrayMesh]:
 	var n := nx * nz
-	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
 	var c0 := PackedFloat32Array()
 	var c1 := PackedFloat32Array()
-	var idx := PackedInt32Array()
-	verts.resize(n)
 	norms.resize(n)
 	cols.resize(n)
 	c0.resize(n * 4)
 	c1.resize(n * 4)
+	var pads := _pads()
 	for j in nz:
 		var z := -HALF.y + j * STEP
 		for i in nx:
@@ -668,41 +671,98 @@ func build_mesh() -> ArrayMesh:
 			var k := j * nx + i
 			var h := heights[k]
 			var nrm := _normal(i, j)
-			verts[k] = Vector3(x, h, z)
 			norms[k] = nrm
 			var w := _weights(x, z, h, nrm.y, k)
+			_over(w, 8, pads[0][k])
+			_over(w, 9, pads[1][k])
+			_over(w, 2, pads[2][k])
 			for q in 4:
 				c0[k * 4 + q] = w[q]
 				c1[k * 4 + q] = w[4 + q]
 			cols[k] = Color(w[8], w[9], w[10], glow[k])
-	idx.resize((nx - 1) * (nz - 1) * 6)
-	var t := 0
-	for j in nz - 1:
-		for i in nx - 1:
-			var a := j * nx + i
-			var b := a + 1
-			var c := a + nx
-			var d := c + 1
-			idx[t] = a
-			idx[t + 1] = b
-			idx[t + 2] = c
-			idx[t + 3] = b
-			idx[t + 4] = d
-			idx[t + 5] = c
-			t += 6
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = verts
-	arr[Mesh.ARRAY_NORMAL] = norms
-	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_CUSTOM0] = c0
-	arr[Mesh.ARRAY_CUSTOM1] = c1
-	arr[Mesh.ARRAY_INDEX] = idx
+	var out: Array[ArrayMesh] = []
 	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
 			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
-	return m
+	for cj in range(0, nz - 1, CHUNK):
+		for ci in range(0, nx - 1, CHUNK):
+			var w := mini(CHUNK, nx - 1 - ci)
+			var d := mini(CHUNK, nz - 1 - cj)
+			var top := -INF
+			var verts := PackedVector3Array()
+			var ns := PackedVector3Array()
+			var cs := PackedColorArray()
+			var a0 := PackedFloat32Array()
+			var a1 := PackedFloat32Array()
+			for j in d + 1:
+				var k0 := (cj + j) * nx + ci
+				for i in w + 1:
+					var h := heights[k0 + i]
+					top = maxf(top, h)
+					verts.append(Vector3(-HALF.x + (ci + i) * STEP, h, -HALF.y + (cj + j) * STEP))
+				ns.append_array(norms.slice(k0, k0 + w + 1))
+				cs.append_array(cols.slice(k0, k0 + w + 1))
+				a0.append_array(c0.slice(k0 * 4, (k0 + w + 1) * 4))
+				a1.append_array(c1.slice(k0 * 4, (k0 + w + 1) * 4))
+			if top < -4.5:
+				continue
+			var idx := PackedInt32Array()
+			idx.resize(w * d * 6)
+			var t := 0
+			for j in d:
+				for i in w:
+					var a := j * (w + 1) + i
+					var c := a + w + 1
+					idx[t] = a
+					idx[t + 1] = a + 1
+					idx[t + 2] = c
+					idx[t + 3] = a + 1
+					idx[t + 4] = c + 1
+					idx[t + 5] = c
+					t += 6
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = verts
+			arr[Mesh.ARRAY_NORMAL] = ns
+			arr[Mesh.ARRAY_COLOR] = cs
+			arr[Mesh.ARRAY_CUSTOM0] = a0
+			arr[Mesh.ARRAY_CUSTOM1] = a1
+			arr[Mesh.ARRAY_INDEX] = idx
+			var m := ArrayMesh.new()
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt)
+			out.append(m)
+	return out
+
+
+## Worn ground round the sites, per vertex: [trodden earth, loose flagstones, the Hollow's dead ground].
+func _pads() -> Array:
+	var out := []
+	for q in 3:
+		var a := PackedFloat32Array()
+		a.resize(nx * nz)
+		out.append(a)
+	var kinds := {"city": [0, 1.5, 0.66], "node": [0, 1.5, 0.62], "pass": [0, 0.0, 0.6], "ruin": [1, 2.0, 0.5], "shrine": [1, 1.5, 0.55],
+			"lair": [2, 3.5, 1.0], "behemoth": [2, 7.0, 1.0]}
+	for s in sites:
+		if not kinds.has(s["kind"]):
+			continue
+		var kd: Array = kinds[s["kind"]]
+		var p: Vector2 = s["pos"]
+		var rad: float = float(s["r"]) + float(kd[1])
+		var a: PackedFloat32Array = out[kd[0]]
+		for j in range(maxi(0, int((p.y - rad - 4.0 + HALF.y) / STEP)), mini(nz, int((p.y + rad + 4.0 + HALF.y) / STEP) + 2)):
+			for i in range(maxi(0, int((p.x - rad - 4.0 + HALF.x) / STEP)), mini(nx, int((p.x + rad + 4.0 + HALF.x) / STEP) + 2)):
+				var d := Vector2(-HALF.x + i * STEP, -HALF.y + j * STEP).distance_to(p)
+				var k := j * nx + i
+				a[k] = maxf(a[k], (1.0 - _ss(rad - 3.5, rad + 2.5, d)) * float(kd[2]))
+		out[kd[0]] = a
+	return out
+
+
+## The terrain heights as a texture, for the sea's depth colours and foam.
+func height_texture() -> ImageTexture:
+	var img := Image.create_from_data(nx, nz, false, Image.FORMAT_RF, heights.to_byte_array())
+	img.convert(Image.FORMAT_RH)   # half floats filter on every phone
+	return ImageTexture.create_from_image(img)
 
 
 ## Paint layer `i` over the others with coverage `a` (like a brush stroke: everything below fades by 1 - a).
@@ -728,9 +788,9 @@ func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32A
 	if sn > 0.0:
 		_over(w, 4, sn * clampf(0.55 + (h - 3.0) * 0.15 + (n - 0.5) * 0.4, 0.0, 1.0))
 	var land := _island(x, z)
-	if h < 0.55 and land < 0.07:
-		_over(w, 5, clampf((0.55 - h) * 3.0 + 0.6, 0.0, 1.0))
-		if h < -1.0:
+	if h < 1.3:   # beaches and river banks (a smooth fade: a hard limit drew the coast as saw teeth)
+		_over(w, 5, (1.0 - _ss(0.35, 1.3, h)) * (1.0 - bw[1][k] * _ss(0.05, 0.1, land)) * (1.0 - core_mask(x, z)))
+		if h < -1.0 and land < 0.07:
 			w[10] = clampf((-h - 1.0) / 4.0, 0.0, 1.0)
 	_over(w, 7, core_mask(x, z))
 	var r := Vector2(x, z).length()
@@ -745,7 +805,7 @@ func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32A
 		_over(w, 9, 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
 	var rd := road_d[k]
 	if rd < 4.0:
-		_over(w, 8, 1.0 - _ss(2.0, 3.6, rd))
+		_over(w, 8, 1.0 - _ss(0.9, 3.9, rd))
 	return w
 
 

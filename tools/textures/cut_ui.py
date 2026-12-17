@@ -286,11 +286,23 @@ def fx():
     for r in range(2):
         for c in range(4):
             cell = im.crop((int(c * cw), int(r * ch), int((c + 1) * cw), int((r + 1) * ch)))
-            g = np.asarray(cell.convert("L")).astype(np.float32)
-            ys, xs = np.where(g > 60)
-            cx, cy = (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2
-            half = int(max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 * 1.05) + 2
-            save(glow(square_at(cell, cx, cy, half), 256 if r == 0 else 512, 255.0 if r == 0 else 70.0), "fx", "sprites", names[r][c] + ".png")
+            save(circle(cell, 256 if r == 0 else 512, 255.0 if r == 0 else 70.0), "fx", "sprites", names[r][c] + ".png")
+    umbra()
+
+
+def circle(cell, size, low):
+    """One ring or ground circle: cropped square round its own bright lines, then turned into a sprite."""
+    g = np.asarray(cell.convert("L")).astype(np.float32)
+    ys, xs = np.where(g > 60)
+    cx, cy = (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2
+    half = int(max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 * 1.05) + 2
+    return glow(square_at(cell, cx, cy, half), size, low)
+
+
+def umbra():
+    """Umbra's circle came later, as its own picture (crescent moons, ravens, briars)."""
+    im = src("umbra").convert("L").point(lambda v: int(255 * (v / 255.0) ** 0.62))   # as bright as the other four
+    save(circle(im.convert("RGB"), 512, 90.0), "fx", "sprites", "circle_umbra.png")
 
 
 def mats():
@@ -309,7 +321,7 @@ def mats():
             save(t, "textures", "T_%s.png" % names[r][c])
 
 
-PARTS = {"skin": skin, "icons": icons, "scenes": scenes, "fx": fx, "mats": mats}
+PARTS = {"skin": skin, "icons": icons, "scenes": scenes, "fx": fx, "umbra": umbra, "mats": mats}
 if __name__ == "__main__":
     for k in sys.argv[1:] or PARTS:
         PARTS[k]()

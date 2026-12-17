@@ -6,6 +6,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap;
 uniform float sway = 0.05;
 uniform float normal_depth = 0.5;   // the low tree meshes are far from the generator mesh: keep the baked normals soft
+uniform float calm = 0.0;   // the oak's painted leaves are a neon yellow-green: takes them down to a summer green
 
 varying float snow;
 
@@ -19,7 +20,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = texture(albedo_tex, UV).rgb * COLOR.rgb;
+	vec3 c = texture(albedo_tex, UV).rgb;
+	float leaf = calm * smoothstep(0.02, 0.2, c.g - c.b);
+	c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.72) * vec3(0.74, 0.84, 0.62), leaf) * COLOR.rgb;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float s = snow * smoothstep(0.15, 0.7, wn.y);
 	ALBEDO = mix(c, vec3(0.88, 0.92, 0.95), s);

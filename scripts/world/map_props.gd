@@ -178,7 +178,8 @@ static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3
 
 
 ## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~20% of the triangles, no textures of
-## its own: it wears the near model's material).
+## its own: it wears the near model's material). No margins: they are a dead band in which a model that was hidden
+## stays hidden, so a camera that jumped to ~95 m saw neither mesh (whole Pass fortresses and lairs missing).
 const FAR_AT := 95.0
 
 
@@ -195,12 +196,10 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		return
 	for m in near:
 		(m as MeshInstance3D).visibility_range_end = at
-		(m as MeshInstance3D).visibility_range_end_margin = 6.0
 	var fm := MeshInstance3D.new()
 	fm.mesh = far_mesh
 	fm.material_override = mat
 	fm.visibility_range_begin = at
-	fm.visibility_range_begin_margin = 6.0
 	# the far mesh sits where the near one does inside the GLB
 	var xf := Transform3D.IDENTITY
 	var p: Node = nm
@@ -209,6 +208,9 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		p = p.get_parent()
 	fm.transform = xf
 	n.add_child(fm)
+
+
+const SMOKE_FAR := 130.0   # smoke and small flames are not drawn beyond this
 
 
 static var _far_meshes := {}
@@ -245,8 +247,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
 	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
-	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6)
-	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6)
+	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
+	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
 	# the great hall at the back of the square, facing the gate
 	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
@@ -286,7 +288,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		_banner(root, b, tc, 3.6)
 	_finish(root)
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
-	_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember")
+	_far_cull(_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember"), 220.0)
 	return root
 
 
@@ -296,7 +298,7 @@ static func city(team: int, rng_seed: int) -> Node3D:
 static func camp(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	_model(root, "war_camp", "WarCamp", Vector3(0, -0.15, 0))
-	Life.smoke(root, Vector3(1.5, 1.2, 0.5), 1.4)  # the camp fire
+	Life.smoke(root, Vector3(1.5, 1.2, 0.5), 1.4).visibility_range_end = SMOKE_FAR  # the camp fire
 	_begin()
 	for i in mini(level, 3):
 		_banner(root, Vector3(-1.2 + i * 1.2, 0, -4.4), RED, 3.2 + level * 0.3)
@@ -307,6 +309,7 @@ static func camp(level: int, rng_seed: int) -> Node3D:
 	f.emit_radius = 0.25
 	f.with_light = false
 	f.position = Vector3(0, 0.6, 0)
+	f.visibility_range_end = SMOKE_FAR
 	root.add_child(f)
 	return root
 
@@ -396,7 +399,8 @@ static func ruin(rng_seed: int) -> Node3D:
 
 ## Trees (SM_TreePine, SM_TreeOak) as MultiMeshes, split into a grid of chunks so the ones off screen are
 ## culled. kinds: 0 pine, 1 oak. cols tint the leaves, snow (0..1) whitens their tops.
-const TREE_CHUNK := 48.0
+const TREE_CHUNK := 64.0
+const TREE_FAR_AT := 72.0      # metres from the chunk where the trees switch to their far meshes
 
 
 static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: PackedByteArray,
@@ -417,6 +421,7 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 		sm.set_shader_parameter("albedo_tex", src.albedo_texture)
 		sm.set_shader_parameter("normal_tex", src.normal_texture)
 		sm.set_shader_parameter("orm_tex", src.roughness_texture)
+		sm.set_shader_parameter("calm", float(k))
 		var xf: Transform3D = Transform3D.IDENTITY
 		var n: Node = mi
 		while n != inst and n is Node3D:
@@ -457,16 +462,100 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 			mmi.position = centre
 			mmi.material_override = parts[k][1]
 			if lod == 0 and far_mesh != null:
-				mmi.visibility_range_end = 85.0
-				mmi.visibility_range_end_margin = 8.0
+				mmi.visibility_range_end = TREE_FAR_AT
 			else:
-				mmi.visibility_range_begin = 85.0 if far_mesh != null else 0.0
-				mmi.visibility_range_begin_margin = 8.0
-				mmi.visibility_range_end = 250.0   # zoomed right out the trees are specks: skip them
+				mmi.visibility_range_begin = TREE_FAR_AT if far_mesh != null else 0.0
+				mmi.visibility_range_end = 205.0   # zoomed right out the trees are specks: skip them
 				mmi.visibility_range_end_margin = 20.0
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mmi)
 	return root
+
+
+## Small things on the ground of the world map, so the land between the sites is not one bare carpet: grass tufts and
+## reeds, flowers, rocks. lists = [[transforms, colours] for tufts, flowers, rocks]. One MultiMesh per kind and chunk,
+## drawn only up close (DRESS_FAR); Low quality keeps the rocks.
+const DRESS_FAR := 115.0
+const DRESS_CHUNK := 80.0
+
+
+static func dressing(lists: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Dressing"
+	var leaf := ShaderMaterial.new()
+	leaf.shader = load("res://shaders/tuft.gdshader")
+	var rock := tmat("T_Rock", 1.6).duplicate() as StandardMaterial3D
+	rock.vertex_color_use_as_albedo = true
+	var boulder := SphereMesh.new()
+	boulder.radius = 1.0
+	boulder.height = 1.5
+	boulder.radial_segments = 6
+	boulder.rings = 3
+	var meshes: Array[Mesh] = [_tuft(false), _tuft(true), boulder]
+	for k in 3:
+		if k < 2 and GameSettings.quality != "high":
+			continue
+		var xf: Array = lists[k][0]
+		var chunks := {}
+		for i in xf.size():
+			var o: Vector3 = xf[i].origin
+			var key := Vector2i(floori(o.x / DRESS_CHUNK), floori(o.z / DRESS_CHUNK))
+			if not chunks.has(key):
+				chunks[key] = []
+			chunks[key].append(i)
+		for key in chunks:
+			var ids: Array = chunks[key]
+			var centre := Vector3((key.x + 0.5) * DRESS_CHUNK, 0.0, (key.y + 0.5) * DRESS_CHUNK)
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = meshes[k]
+			mm.instance_count = ids.size()
+			for j in ids.size():
+				var t: Transform3D = xf[ids[j]]
+				t.origin -= centre
+				mm.set_instance_transform(j, t)
+				mm.set_instance_color(j, lists[k][1][ids[j]])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.position = centre
+			mmi.material_override = rock if k == 2 else leaf
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = DRESS_FAR if k != 1 else 80.0   # flowers are specks beyond
+			mmi.visibility_range_end_margin = 8.0
+			root.add_child(mmi)
+	return root
+
+
+## A tuft of 9 blades (one triangle each), dark at the root; flowers = green stems with a small star on top.
+static func _tuft(flower: bool) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in (5 if flower else 9):
+		var a := TAU * i / (5.0 if flower else 9.0) + rng.randf() * 0.5
+		var out := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-out.z, 0, out.x)
+		var foot := out * rng.randf_range(0.05, 0.3)
+		if flower:
+			# the star: two crossed triangles facing up, on an invisible stem (seen from above, the stem hides anyway)
+			var c := foot * 1.6 + Vector3.UP * rng.randf_range(0.18, 0.34)
+			st.set_color(Color.WHITE)
+			for f in [1.0, -1.0]:
+				st.add_vertex(c + out * 0.13 * f)
+				st.add_vertex(c + (side * 0.11 - out * 0.07) * f)
+				st.add_vertex(c + (-side * 0.11 - out * 0.07) * f)
+			continue
+		var h := rng.randf_range(0.45, 0.85)
+		var w := rng.randf_range(0.07, 0.11)
+		st.set_color(Color(0.5, 0.5, 0.5))
+		st.add_vertex(foot - side * w)
+		st.add_vertex(foot + side * w)
+		st.set_color(Color(1.0, 1.0, 0.9))
+		st.add_vertex(foot + out * rng.randf_range(0.15, 0.42) + Vector3.UP * h)
+	return st.commit()
 
 
 ## Black basalt spires with glowing tips for the Ember lands.
@@ -502,26 +591,80 @@ static func clouds(count: int, rng_seed: int) -> Node3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.render_priority = 1   # over the sea, which is see-through too and has the same centre
 	m.albedo_texture = UiSkin.fx("smoke")
 	m.albedo_color = Color(1, 1, 1, 0.85)
+	var mm := MultiMesh.new()   # every puff in one draw (they were 88)
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = count * 4
 	for i in count:
 		var a := rng.randf() * TAU
 		var rr := rng.randf_range(188.0, 228.0)
 		var p := Vector3(cos(a) * rr, rng.randf_range(12, 26), sin(a) * rr)
 		for k in 4:
-			var q := QuadMesh.new()
 			var s := rng.randf_range(14.0, 26.0)
-			q.size = Vector2(s, s * 0.7)
-			var mi := MeshInstance3D.new()
-			mi.mesh = q
-			mi.material_override = m
-			mi.position = p + Vector3(rng.randf_range(-9, 9), rng.randf_range(-2, 3), rng.randf_range(-5, 5))
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(mi)
+			mm.set_instance_transform(i * 4 + k, Transform3D(Basis.from_scale(Vector3(s, s * 0.7, s)),
+					p + Vector3(rng.randf_range(-9, 9), rng.randf_range(-2, 3), rng.randf_range(-5, 5))))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mmi)
 	return root
 
 
 # -------------------------------------------------------------------------------------------- design-doc map pieces
+
+static var _crystal_mat: ShaderMaterial
+static var _crystal_mesh: ArrayMesh
+
+
+## Hollow crystal growths: six-sided prisms with cut tips, leaning out of one root, dark at the foot and bright at the
+## tip. One mesh; scale it to its height in metres.
+static func _crystals(parent: Node3D, pos: Vector3, h: float, rot_y: float, lean: Vector2 = Vector2.ZERO) -> void:
+	if _crystal_mat == null:
+		_crystal_mat = ShaderMaterial.new()
+		_crystal_mat.shader = load("res://shaders/crystal.gdshader")
+	if _crystal_mesh == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 9
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)
+		for i in 6:
+			var tall := 1.0 if i == 0 else rng.randf_range(0.34, 0.72)
+			var rad := tall * (0.15 if i == 0 else rng.randf_range(0.13, 0.19))
+			var a := TAU * i / 5.0 + rng.randf_range(-0.3, 0.3)
+			var up := (Vector3.UP + Vector3(cos(a), 0, sin(a)) * (0.08 if i == 0 else rng.randf_range(0.35, 0.75))).normalized()
+			var foot := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else 0.1) - up * 0.12
+			var sx := up.cross(Vector3.FORWARD).normalized()
+			var sz := sx.cross(up)
+			var rings := []
+			for lv in 2:
+				var ring := []
+				for q in 6:
+					var b := TAU * q / 6.0
+					var rr: float = rad * ([0.8, 1.0][lv] as float)
+					# the shoulder is cut at a slant, so no two tips match
+					var y: float = 0.0 if lv == 0 else tall * (0.74 + 0.1 * cos(b + i))
+					ring.append(foot + up * y + (sx * cos(b) + sz * sin(b)) * rr)
+				rings.append(ring)
+			var tip := foot + up * tall + sx * rad * 0.3
+			var dark := Color(0, 0, 0)
+			var mid := Color(0.55, 0.55, 0.55)
+			var lit := Color(1, 1, 1)
+			for q in 6:
+				var n := (q + 1) % 6
+				for v in [[rings[0][q], dark], [rings[1][q], mid], [rings[1][n], mid], [rings[0][q], dark], [rings[1][n], mid],
+						[rings[0][n], dark], [rings[1][q], mid], [tip, lit], [rings[1][n], mid]]:
+					st.set_color(v[1])
+					st.add_vertex(v[0])
+		st.generate_normals()
+		_crystal_mesh = st.commit()
+	_mesh(parent, _crystal_mesh, _crystal_mat, pos, rot_y, Vector3.ONE * h, lean)
+
 
 ## A Pass fortress (SM_PassFortress): a wall across the mountain notch with a gatehouse. Local +X runs along the
 ## wall, local +Z faces outward (toward the rim). The Hollow crystals ("hollow" child) show while the Hollow hold it.
@@ -532,11 +675,9 @@ static func pass_fortress(tier: int) -> Node3D:
 	hollow.name = "hollow"
 	root.add_child(hollow)
 	_begin()
-	var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.35, 0.3)
-	for i in 5:
-		var h := 1.5 + (i % 3) * 0.8 + tier * 0.2
-		_cyl(hollow, 0.0, h * 0.25, h, cyan, Vector3(-4.0 + i * 2.0, 1.2 + h * 0.4, 6.4), 6,
-				Vector2(0.25 * sin(i * 2.1), 0.3 * cos(i * 1.7)), i * 1.3)
+	for i in 4:
+		var h := 2.2 + (i % 2) * 1.1 + tier * 0.3
+		_crystals(hollow, Vector3(-4.6 + i * 3.1, 0.7, 6.2 + 0.7 * sin(i * 2.4)), h, i * 1.3)
 	_finish(hollow)
 	return root
 
@@ -551,6 +692,7 @@ static func shrine() -> Node3D:
 	f.emit_radius = 0.2
 	f.with_light = false
 	f.position = Vector3(0, 2.65, 0)
+	f.visibility_range_end = SMOKE_FAR
 	root.add_child(f)
 	return root
 
@@ -570,12 +712,10 @@ static func behemoth(id: String) -> Node3D:
 	var root := Node3D.new()
 	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.6, 0), 1.45, 0.6)
 	_begin()
-	var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.4, 0.3)
-	for i in 9:
-		var a := TAU * i / 9.0
-		var h := 2.4 + 1.2 * float(i % 3)
-		_cyl(root, 0.0, h * 0.28, h, cyan, Vector3(cos(a), 0, sin(a)) * 10.5 + Vector3(0, h * 0.4, 0), 6,
-				Vector2(0.25 * cos(a), 0.25 * sin(a)), a)
+	for i in 7:
+		var a := TAU * i / 7.0 + 0.2 * sin(i * 3.7)
+		var h := 2.2 + 1.3 * float((i * 2) % 3)
+		_crystals(root, Vector3(cos(a), 0, sin(a)) * (10.2 + 0.8 * sin(i * 5.1)) + Vector3(0, -0.2, 0), h, i * 2.1)
 	_finish(root)
 	var d: Dictionary = UnitDefs.HOLLOW[id]
 	var path: String = d.get("sk", d.get("sm", ""))
@@ -601,11 +741,9 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.45, 0), 1.0, rng.randf() * TAU)
 	if level > 2:
 		_begin()
-		var cyan := tmat("T_HollowCrystal", 1.5, Color(0.45, 0.78, 1.0), 0.35, 0.3)
-		for i in level - 2:
+		for i in mini(level - 2, 6):
 			var a := rng.randf() * TAU
-			var h := rng.randf_range(1.0, 2.0)
-			_cyl(root, 0.0, h * 0.3, h, cyan, Vector3(cos(a), 0, sin(a)) * 7.0 + Vector3(0, h * 0.4, 0),
-					6, Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), rng.randf() * TAU)
+			_crystals(root, Vector3(cos(a), 0, sin(a)) * 6.6 + Vector3(0, -0.15, 0), rng.randf_range(1.4, 2.6),
+					rng.randf() * TAU)
 		_finish(root)
 	return root
