@@ -523,9 +523,15 @@ func _process(_delta: float) -> void:
 	# the left column, one under the other: active powers, the attack on its way, your marches
 	var y := 72.0
 	for l in [_effects_label, _raid_label]:
-		if l != null and l.text != "":
-			l.position.y = y
-			y += 36.0
+		if l == null:
+			continue
+		if not l.has_theme_stylebox_override("normal"):
+			UiSkin.backed(l, 28.0, 8.0)
+		l.visible = l.text != ""
+		if l.visible:
+			l.reset_size()
+			l.position = Vector2(16, y)
+			y += l.size.y + 6.0
 	_march_box.position.y = y + 8.0
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
 		_season_results()
@@ -2329,7 +2335,7 @@ func _build_hud() -> void:
 	_toast = Label.new()
 	_toast.anchor_left = 0.5
 	_toast.anchor_right = 0.5
-	_toast.offset_top = 132   # under the god's subtitle
+	_toast.offset_top = 184   # under the god's subtitle and the attack line
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_font_size_override("font_size", 30)

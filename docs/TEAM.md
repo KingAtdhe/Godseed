@@ -14,5 +14,18 @@ Ten roles, each with its own instructions in `.claude/agents/<role>.md`. The pro
 | gameplay-designer | The five gods, champions and late game measured and balanced | No trap pick, no only pick; 56 days still paced | done, merged 17 Dec |
 | animator | Every character's motion, blow timing, deaths | Pose strips and films clean | done, merged 17 Dec |
 | writer | Every description matches the rules; story gaps | No wrong number or rule in any text | done, merged 17 Dec |
-| localization | Languages from the GDD | Every screen translated, nothing cut off | working |
-| qa-tester | Play the merged game to break it, every god and stage | No open serious bug | working |
+| localization | Languages from the GDD | Every screen translated, nothing cut off | done, merged 17 Dec |
+| qa-tester | Play the merged game to break it, every god and stage | No open serious bug | done, merged 17 Dec |
+
+## Next jobs (after round 1 to 4)
+
+| Role | Job |
+|---|---|
+| technical-artist | Interface draw calls on the world map (about 500 a frame, Godot 4.3 draws each letter by itself): measure Godot 4.4, or cache still text as pictures |
+| build-engineer | From 181 MB to under 150: first download with the engine, map, city and first god; the rest after the first start |
+| gameplay-designer | Big hordes fight the same as small ones; Sanctum ends at 24; losing battles replay after closing the app |
+| sound-designer | Re-record tide_raid, ember_raid, ember_aspect_pyrelord; an "Age lost" line per god |
+| localization | Polish; native readers for German, French, Spanish, Italian, Portuguese |
+| animator | Sliding feet of the Saplings, the Bone Bell, the Huntmother and the Knights' horse |
+
+Each worktree needs its own save folder: set XDG_DATA_HOME.

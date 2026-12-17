@@ -157,8 +157,11 @@ func _subtitle(n: String) -> void:
 		layer.add_child(_sub)
 	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])])
 	var w := _sub.get_theme_font("font").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 100.0
-	_sub.custom_minimum_size.x = minf(w, 1150.0)
-	_sub.reset_size()
+	w = minf(w, 1150.0)
+	_sub.custom_minimum_size.x = w
+	_sub.offset_left = -w * 0.5
+	_sub.offset_right = w * 0.5
+	_sub.offset_bottom = _sub.offset_top   # as high as its text needs
 	_sub.modulate.a = 1.0
 	_sub.visible = true
 
