@@ -67,6 +67,11 @@ func _ready() -> void:
 		_spawn_camp_battle()
 	SfxBus.music("battle")
 	SfxBus.play("battle_start")
+	SfxBus.ambient(camp.get("biome", "steppe"))
+	for u in _units(1):
+		if u.max_hp >= 1000.0 and not u.is_structure and UnitDefs.HOLLOW.has(u.get_meta("type", "")):
+			get_tree().create_timer(1.4).timeout.connect(func(): SfxBus.play("roar"))
+			break
 	cam.distance = 30.0
 	cam.zoom_by(30.0 / 22.0)
 	cam.look_at_point(Vector3(0, 0, 2.5))
@@ -409,6 +414,7 @@ func _end(won: bool) -> void:
 	_banner.text = "VICTORY" if won else "DEFEAT"
 	_end_art(won)
 	SfxBus.music("")
+	SfxBus.crowd(0.0)
 	SfxBus.play("victory" if won else "defeat")
 	get_tree().create_timer(1.6).timeout.connect(func(): SfxBus.god(Game.domain, "win" if won else "loss", Game.voice_body()))
 	if won:
@@ -495,6 +501,15 @@ func _process(delta: float) -> void:
 var _ai_tick := 0.0
 
 
+## The roar under the blows grows with the number of units in the fight.
+func _hear_crowd() -> void:
+	var n := 0
+	for u in _units(0, true) + _units(1, true):
+		if u.order == Unit.Order.ATTACK:
+			n += 1
+	SfxBus.crowd(clampf(n / 30.0, 0.0, 1.0))
+
+
 func _physics_process(delta: float) -> void:
 	# the rival warband marches: idle troops go for the nearest of ours
 	if over or time < enemy_attack_at:
@@ -503,6 +518,7 @@ func _physics_process(delta: float) -> void:
 	if _ai_tick > 0.0:
 		return
 	_ai_tick = 2.0
+	_hear_crowd()
 	var mine := _units(0)
 	if mine.is_empty():
 		return
@@ -623,6 +639,7 @@ func _tap(p: Vector2, additive: bool) -> void:
 		SfxBus.play("click")
 		return
 	if u != null and u.team == 0:
+		SfxBus.play("select")
 		if additive:
 			_set_selected(u, not u.selected)
 		elif selection.size() == 1 and selection[0] == u:
@@ -643,6 +660,7 @@ func _command(p: Vector2) -> void:
 	if u != null and u.team != 0:
 		for s in selection:
 			s.order_attack(u)
+		SfxBus.play("order_attack")
 		_marker(u.global_position, Color(1.0, 0.3, 0.2), u.radius + 0.4)
 		return
 	var hit: Variant = cam.ground_at(p)
@@ -650,6 +668,7 @@ func _command(p: Vector2) -> void:
 		return
 	var to := _on_field(hit as Vector3)   # a tap near the horizon lands far outside
 	_formation_move(to)
+	SfxBus.play("order_move")
 	_marker(to, Color(0.45, 1.0, 0.45), 1.0)
 
 

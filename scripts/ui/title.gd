@@ -88,6 +88,7 @@ func _ready() -> void:
 	ver.offset_top = 24
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	SfxBus.music("world")
+	SfxBus.ambient("coast")
 
 
 func _process(delta: float) -> void:

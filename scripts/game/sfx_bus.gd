@@ -27,6 +27,19 @@ static func music(n: String, fade: float = 1.5) -> void:
 		s.music(n, fade)
 
 
+## The bed of a place ("city", a biome, "coast"; "" = none) and the roar of a battle (0..1).
+static func ambient(n: String, fade: float = 2.5) -> void:
+	var s := _sfx()
+	if s:
+		s.ambient(n, fade)
+
+
+static func crowd(level: float) -> void:
+	var s := _sfx()
+	if s:
+		s.crowd(level)
+
+
 static func voice(n: String) -> void:
 	var s := _sfx()
 	if s:

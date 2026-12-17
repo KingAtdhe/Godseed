@@ -21,7 +21,7 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/game/icons.gd` | `Icons`: resource / class / domain / power icons (art/ui/icons) and unit portraits (art/ui/portraits) |
 | `scripts/fx/skill_fx.gd` | `SkillFX`: ground rings, rising motes, floating text (skills, captures, stage-ups, training) |
 | `scripts/world/minimap.gd` | `Minimap`: the island painted once, live dots, camera box, tap to look |
-| `audio/sfx`, `audio/music` | 41 ElevenLabs sound effects (ogg, trimmed and level-matched), two music loops (world, battle) and five domain themes (`theme_<domain>`) |
+| `audio/sfx`, `audio/music`, `audio/ambient`, `audio/voice` | 76 sound effects, two music loops (world, battle) and five domain themes, nine place beds, 180 god lines (all ElevenLabs). Levels: `scripts/game/sound_levels.gd`, written by `tools/audio/levels.py`. See "The mix" |
 | `scripts/units/hero_flameborn.gd` | Flameborn: fire crown on the head and flare during Cast; `sword_drawn()` |
 | `scripts/fx/fire_crown.gd` | `FireCrown`: GPU particles + flickering light, built in code |
 | `scripts/units/ember_sapling.gd` | Ember Sapling: live flames on its three buds (BoneAttachment3D on crown / branch tips), flare on Cast, burn out on Death |
@@ -634,3 +634,17 @@ Claude checked the project with the official Godot 4.3 Linux build (SHA-512 matc
   - An Inner Pass then opens the shrines, and a captured shrine pays Faith.
 - **`tests/probes/world_shots.gd`:** world map screenshots.
 - **Not checked:** a real phone (touch feel, frame rate). Software rendering says nothing about phone performance.
+
+## The mix (17 Dec 2026, sound designer)
+
+Nobody listened to any of this: levels, seams and voice counts are measured, words are checked by transcription.
+
+- **Levels**: files keep their own loudness; `SoundLevels.GAIN` (generated, do not edit) brings each to the level of its kind. Targets: music -17 LUFS, voices -16 (whispers -19), beds -26, effects by their loudest 400 ms from -24 (panels) over -20.5 (blows) to -15 (alarm, powers, victory). The settings' base levels come on top (music -8 dB, the rest -2 dB). **After adding or changing a sound run `python3 tools/audio/levels.py`**, then `tools/import.sh`.
+- **Tools** (`tools/audio/`, need numpy, scipy, soundfile, pyloudnorm, ffmpeg): `measure.py` (table of every file, or `--wav <recording>`), `levels.py`, `process_new.py <folder>` (raw takes -> game files: silence cut, spikes held, beds re-cut to about 25 s from their own pieces), `loop_music.py` (finds two alike places and closes the loop), `source/elevenlabs.json` (generation ids and prompts).
+- **Loops**: the five themes and the battle music had a fade at both ends, so the music died for up to 10 s every loop. They now loop inside the body of the piece (themes 57-75 s, battle 135 s).
+- **Buses** (made by `Sfx` at start): Music, Ambient, Battle (3D), Ui, Voice -> Master with a limiter at -1 dB. The sliders move the buses, so they reach everything at once; give any new `AudioStreamPlayer` one of these buses, or better use `SfxBus`.
+- **Limits** (`Sfx.LIMITS`, `FAMILY`): at most 16 sounds in 3D, 11 of them common blows; per family a number of copies and a gap (swings 3 / 70 ms, impacts 3 / 60 ms, deaths 2 / 140 ms, hooves 1 / 2.5 s). Each copy is 2.5 dB quieter than the one before; pitch +-7%; swing and hit pick one of two recordings. Skills, deaths and powers take a blow's place when all voices are busy.
+- **God lines** lower music and beds by 8 dB and the battle by 6. The app in the background stops every player and goes on afterwards.
+- **Beds**: `SfxBus.ambient(name)`: city, grass, forest, snow, marsh, steppe, ember, coast. The map follows the biome under the camera (once a second), a battle uses its biome, and `SfxBus.crowd(0..1)` adds the roar of a fight by the number of units attacking.
+- **No silent button**: `UiKit.press_juice` gives every button its click (a second click in the same moment is dropped). Panels, refusals (`_refuse`), collecting, claiming, building, research, forging, speeding up, marches out and home, an alarm for raids (now in the city too), places and buildings when tapped, selecting and ordering units, cavalry, the Hollow, bosses, a falling god and the five champion skills have their own sounds.
+- **Probes**: `sound_probe.gd` (a battle of 40 in real time: sounds a second, voices at once; `WAV=` records the mix; then the rules), `silence_probe.gd` (every name has a file, a level and a user; every button clicks).

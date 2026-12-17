@@ -1,60 +1,125 @@
 extends Node
-## Autoload "Sfx": music and sound effects. Sounds live in res://audio/sfx/<name>.ogg (or .mp3/.wav) and music in
-## res://audio/music/<name>.ogg; a name with no file is simply silent, so code can call sounds before they exist.
+## Autoload "Sfx": music, ambience, sound effects and god voices. Files: res://audio/{music,ambient,sfx,voice}/<name>.ogg
+## (.mp3 and .wav work too); a name with no file is simply silent, so code can call sounds before they exist.
 ##   Sfx.play("click")                     a UI / 2D sound
-##   Sfx.play_at("sword", position)        a 3D sound in the battle (heard from the camera)
+##   Sfx.play_at("swing", position)        a 3D sound in the battle (heard from the camera)
 ##   Sfx.music("battle")                   cross-fades to a looping music track ("" = silence)
-## A sound played many times at once (a whole line attacking) is limited to MAX_SAME voices.
+##   Sfx.ambient("forest")                 cross-fades to a looping bed of the place ("" = silence)
+##   Sfx.crowd(0.7)                        the roar of a battle under its single blows, 0..1
+##   Sfx.voice("ember_win")                a god line, one at a time; everything else steps back ("" = stop)
+## Every sound is brought to its level by SoundLevels.GAIN (measured, see tools/audio/levels.py). Buses: Music, Ambient,
+## Battle, Ui, Voice, all into Master, where a limiter stops a pile of sounds from clipping. The settings sliders move
+## the buses, so whatever plays on them follows at once.
 
 const SFX_DIR := "res://audio/sfx/"
 const MUSIC_DIR := "res://audio/music/"
+const AMBIENT_DIR := "res://audio/ambient/"
 const VOICE_DIR := "res://audio/voice/"
-const MAX_SAME := 3
-const POOL := 16
+
+const POOL := 8          # 2D voices
+const POOL_3D := 16      # 3D voices
+const FILL_MAX := 11     # of them for the common blows: the rest stays free for skills, deaths and powers
+
+## How often one sound may sound: [copies at once, ms between two starts]. A family (see FAMILY) counts as one sound.
+const LIMIT_2D := [2, 60]
+const LIMIT_3D := [2, 80]
+const LIMITS := {
+	"swings": [3, 70], "impacts": [3, 60], "shots": [3, 60], "hollow_attack": [2, 250], "hit_structure": [2, 120],
+	"deaths": [2, 140], "hooves": [1, 2500], "roar": [1, 4000], "ram": [1, 300], "catapult": [2, 200], "boulder": [2, 150],
+}
+const FAMILY := {
+	"swing": "swings", "swing_spear": "swings", "hit": "impacts", "hit_shield": "impacts", "hit_light": "impacts",
+	"arrow_hit": "impacts", "bow": "shots", "crossbow": "shots", "sling": "shots", "spell": "shots",
+	"death": "deaths", "hollow_death": "deaths",
+}
+const FILL := ["swings", "impacts", "shots", "hit_structure", "hollow_attack"]   # common blows: first to go when it is busy
+const VARIANTS := {"swing": ["swing", "swing_spear"], "hit": ["hit", "hit_shield"]}   # one of these at random
+const COPY_DB := -2.5    # each copy already sounding makes the next one this much quieter
+
+## How far each bus steps back while a god speaks (dB).
+const DUCK := {"Music": -8.0, "Ambient": -8.0, "Battle": -6.0}
+const BUSES := ["Music", "Ambient", "Battle", "Ui", "Voice"]
 
 var music_volume_db := -8.0
 var sfx_volume_db := -2.0
 var muted := false
+var refused := 0         # sounds held back by the limits (for probes)
 
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _pool3d: Array[AudioStreamPlayer3D] = []
-var _music_a: AudioStreamPlayer
-var _music_b: AudioStreamPlayer
-var _music_name := ""
-var _recent := {}   # name -> [ms of the last plays]
+var _last_start := {}    # family -> ms of its last start
+var _music := {}         # a looping layer: players a and b, the current one, its name, the fades
+var _ambient := {}
+var _crowd: AudioStreamPlayer
+var _crowd_tw: Tween
 var _voice: AudioStreamPlayer
-var _duck := 0.0    # music is lowered while the god speaks
+var _duck := 0.0         # 0 = full level, 1 = stepped back for the god's voice
+var _duck_tw: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b in BUSES:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var lim := AudioEffectHardLimiter.new()
+		lim.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, lim)
 	for i in POOL:
-		var p := AudioStreamPlayer.new()
+		_pool.append(_player("Ui"))
+	for i in POOL_3D:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = &"Battle"
+		p.unit_size = 25.0             # full level at 25 m: the camera stands 8 to 45 m away, so zooming in brings the fight closer
+		p.max_distance = 110.0
+		p.max_db = 2.0
+		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		p.attenuation_filter_cutoff_hz = 20500.0   # no muffling with distance: cheaper, and phone speakers need the highs
 		add_child(p)
-		_pool.append(p)
-	_music_a = AudioStreamPlayer.new()
-	_music_b = AudioStreamPlayer.new()
-	add_child(_music_a)
-	add_child(_music_b)
-	_voice = AudioStreamPlayer.new()
-	add_child(_voice)
+		_pool3d.append(p)
+	_music = _layer("Music")
+	_ambient = _layer("Ambient")
+	_crowd = _player("Ambient")
+	_voice = _player("Voice")
 	_voice.finished.connect(func():
 		_set_duck(0.0)
 		_hide_subtitle())
+	_apply_volumes()
 
 
-## A god line (res://audio/voice/<name>.ogg): one at a time (a new line cuts the old one), music ducked 8 dB.
+func _player(bus: StringName) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = bus
+	add_child(p)
+	return p
+
+
+func _layer(bus: StringName) -> Dictionary:
+	return {"a": _player(bus), "b": _player(bus), "cur": null, "name": "", "in": null, "out": null}
+
+
+# ------------------------------------------------------------------------------------------------------ god voices
+
+## A god line (res://audio/voice/<name>.ogg): one at a time (a new line cuts the old one), the rest ducked. "" stops it.
 func voice(n: String) -> void:
+	if n == "":
+		_voice.stop()
+		_set_duck(0.0)
+		_hide_subtitle()
+		return
 	if muted:
 		return
 	var s := _stream(VOICE_DIR, n)
 	if s == null:
 		return
 	_voice.stream = s
-	_voice.volume_db = sfx_volume_db + 2.0
+	_voice.volume_db = SoundLevels.gain("voice", n)
 	_voice.play()
-	_set_duck(-8.0)
+	_set_duck(1.0)
 	_subtitle(n)
 
 
@@ -105,13 +170,18 @@ func _hide_subtitle() -> void:
 	_sub_tween.tween_callback(func(): _sub.visible = false)
 
 
-func _set_duck(db: float) -> void:
-	var d := db - _duck
-	_duck = db
-	for p in [_music_a, _music_b]:
-		if p.playing:
-			p.volume_db += d
+func _set_duck(to: float) -> void:
+	if _duck_tw != null:
+		_duck_tw.kill()
+	if is_equal_approx(_duck, to):
+		return
+	_duck_tw = create_tween()
+	_duck_tw.tween_method(func(v: float):
+		_duck = v
+		_apply_volumes(), _duck, to, 0.15 if to > _duck else 0.7)
 
+
+# ------------------------------------------------------------------------------------------------------ files
 
 func _stream(dir: String, n: String) -> AudioStream:
 	var key := dir + n
@@ -126,101 +196,199 @@ func _stream(dir: String, n: String) -> AudioStream:
 	return s
 
 
-func _allowed(n: String) -> bool:
+# ------------------------------------------------------------------------------------------------------ effects
+
+## May another copy of this sound start? Returns the copies already sounding, or -1 for no. A crowd of equal sounds
+## in one instant is only louder, not richer: the limits keep a battle a battle and not a roar.
+func _room(fam: String, pool: Array, default: Array) -> int:
+	var lim: Array = LIMITS.get(fam, default)
 	var now := Time.get_ticks_msec()
-	var arr: Array = _recent.get(n, [])
-	arr = arr.filter(func(t): return now - t < 120)
-	if arr.size() >= MAX_SAME:
-		_recent[n] = arr
-		return false
-	arr.append(now)
-	_recent[n] = arr
-	return true
+	if now - int(_last_start.get(fam, -100000)) < int(lim[1]):
+		refused += 1
+		return -1
+	var same := 0
+	for p in pool:
+		if p.playing and p.get_meta("fam", "") == fam:
+			same += 1
+	if same >= int(lim[0]):
+		refused += 1
+		return -1
+	_last_start[fam] = now
+	return same
 
 
 func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 	if muted:
 		return
 	var s := _stream(SFX_DIR, n)
-	if s == null or not _allowed(n):
+	if s == null:
 		return
-	for p in _pool:
-		if not p.playing:
-			p.stream = s
-			p.volume_db = sfx_volume_db + vol_db
-			p.pitch_scale = pitch
-			p.play()
-			return
+	var same := _room(n, _pool, LIMIT_2D)
+	if same < 0:
+		return
+	var p := _free_voice(_pool, false)
+	if p == null:
+		return
+	p.stream = s
+	p.volume_db = SoundLevels.gain("sfx", n) + vol_db + same * COPY_DB
+	p.pitch_scale = pitch * randf_range(0.985, 1.015)
+	p.set_meta("fam", n)
+	p.play()
 
 
-## A sound at a point in the 3D scene. Battles have their camera far up, so distance attenuation is gentle.
+## A sound at a point in the 3D scene, a little different every time (pitch, level and, for blows, the recording).
 func play_at(n: String, pos: Vector3, vol_db: float = 0.0) -> void:
 	if muted:
 		return
-	var s := _stream(SFX_DIR, n)
-	if s == null or not _allowed(n):
+	var take: String = VARIANTS[n].pick_random() if VARIANTS.has(n) else n
+	var s := _stream(SFX_DIR, take)
+	if s == null:
 		return
-	var tree := get_tree()
-	if tree == null or tree.current_scene == null or not (tree.current_scene is Node3D):
+	if get_viewport().get_camera_3d() == null:
 		play(n, vol_db)
 		return
-	var p: AudioStreamPlayer3D = null
-	for q in _pool3d:
-		if is_instance_valid(q) and not q.playing and q.is_inside_tree() and q.get_parent() == tree.current_scene:
-			p = q
-			break
-	if p == null:
-		_pool3d = _pool3d.filter(func(q): return is_instance_valid(q))
-		if _pool3d.size() >= POOL:
+	var fam: String = FAMILY.get(n, n)
+	var fill := fam in FILL
+	if fill:
+		var busy := 0
+		for p in _pool3d:
+			if p.playing and p.get_meta("fam", "") in FILL:
+				busy += 1
+		if busy >= FILL_MAX:
+			refused += 1
 			return
-		p = AudioStreamPlayer3D.new()
-		p.unit_size = 25.0
-		p.max_distance = 140.0
-		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-		tree.current_scene.add_child(p)
-		_pool3d.append(p)
+	var same := _room(fam, _pool3d, LIMIT_3D)
+	if same < 0:
+		return
+	var p: AudioStreamPlayer3D = _free_voice(_pool3d, not fill)
+	if p == null:
+		refused += 1
+		return
 	p.stream = s
-	p.volume_db = sfx_volume_db + vol_db
-	p.pitch_scale = randf_range(0.94, 1.06)
+	p.volume_db = SoundLevels.gain("sfx", take) + vol_db + same * COPY_DB + randf_range(-1.5, 0.5)
+	p.pitch_scale = randf_range(0.93, 1.07)
+	p.set_meta("fam", fam)
 	p.global_position = pos
 	p.play()
 
 
+## A player that is not busy; an important sound may take the place of a common blow.
+func _free_voice(pool: Array, take_fill: bool) -> Node:
+	for p in pool:
+		if not p.playing:
+			return p
+	if take_fill:
+		for p in pool:
+			if p.get_meta("fam", "") in FILL:
+				return p
+	return null
+
+
+# ------------------------------------------------------------------------------------------------------ music and beds
+
 func music(n: String, fade: float = 1.5) -> void:
-	if n == _music_name:
-		return
-	_music_name = n
 	var s: AudioStream = _stream(MUSIC_DIR, n) if n != "" else null
 	if s == null and n.begins_with("theme_"):   # a domain without its own theme plays the shared one
 		s = _stream(MUSIC_DIR, "world")
-	var old := _music_a if _music_a.playing else null
-	var nxt := _music_b if old == _music_a else _music_a
-	if old != null:
-		var tw := create_tween()
-		tw.tween_property(old, "volume_db", -60.0, fade)
-		tw.tween_callback(old.stop)
-	if s == null or muted:
+	_cross(_music, n, s, SoundLevels.gain("music", n), fade)
+
+
+## The bed of a place: city, grass, forest, snow, marsh, steppe, ember, coast.
+func ambient(n: String, fade: float = 2.5) -> void:
+	_cross(_ambient, n, _stream(AMBIENT_DIR, n) if n != "" else null, SoundLevels.gain("ambient", n), fade)
+	if n == "":
+		crowd(0.0)
+
+
+func _cross(l: Dictionary, n: String, s: AudioStream, gain: float, fade: float) -> void:
+	if n == l["name"]:
 		return
-	if s is AudioStreamOggVorbis:
-		(s as AudioStreamOggVorbis).loop = true
-	elif s is AudioStreamMP3:
-		(s as AudioStreamMP3).loop = true
+	l["name"] = n
+	for k in ["out", "in"]:
+		if l[k] != null:
+			(l[k] as Tween).kill()
+			l[k] = null
+	var old: AudioStreamPlayer = l["cur"]
+	var nxt: AudioStreamPlayer = l["b"] if old == l["a"] else l["a"]
+	nxt.stop()
+	l["cur"] = null
+	if old != null and old.playing:
+		var out := create_tween()
+		out.tween_method(_fade.bind(old), db_to_linear(old.volume_db), 0.0, fade)
+		out.tween_callback(old.stop)
+		l["out"] = out
+	if s == null:
+		return
+	_loop(s)
 	nxt.stream = s
 	nxt.volume_db = -60.0
 	nxt.play()
-	create_tween().tween_property(nxt, "volume_db", music_volume_db, fade)
+	l["cur"] = nxt
+	var up := create_tween()
+	up.tween_method(_fade.bind(nxt), 0.0, db_to_linear(gain), fade)
+	l["in"] = up
 
 
-## Called by GameSettings: base volumes for music and sounds (dB).
+static func _fade(v: float, p: AudioStreamPlayer) -> void:
+	p.volume_db = linear_to_db(maxf(v, 0.001))
+
+
+static func _loop(s: AudioStream) -> void:
+	if s is AudioStreamOggVorbis or s is AudioStreamMP3:
+		s.set("loop", true)
+
+
+## The far roar of many fighters, 0 (none) .. 1 (a whole line engaged).
+func crowd(level: float) -> void:
+	if level <= 0.0 and not _crowd.playing:
+		return
+	if not _crowd.playing:
+		var s := _stream(AMBIENT_DIR, "battle")
+		if s == null or muted:
+			return
+		_loop(s)
+		_crowd.stream = s
+		_crowd.volume_db = -60.0
+		_crowd.play()
+	if _crowd_tw != null:
+		_crowd_tw.kill()
+	_crowd_tw = create_tween()
+	_crowd_tw.tween_method(_fade.bind(_crowd), db_to_linear(_crowd.volume_db),
+			db_to_linear(SoundLevels.gain("ambient", "battle")) * clampf(level, 0.0, 1.0), 1.2)
+	if level <= 0.0:
+		_crowd_tw.tween_callback(_crowd.stop)
+
+
+# ------------------------------------------------------------------------------------------------------ levels
+
+## Called by GameSettings: base volumes for music and for everything else (dB).
 func set_volumes(music_db: float, sfx_db: float) -> void:
 	music_volume_db = music_db
 	sfx_volume_db = sfx_db
-	for p in [_music_a, _music_b]:
-		if p != null and p.playing and p.volume_db > -59.0:
-			p.volume_db = music_db
+	_apply_volumes()
+
+
+func _apply_volumes() -> void:
+	for b in BUSES:
+		var i := AudioServer.get_bus_index(b)
+		if i < 0:
+			continue
+		var base := music_volume_db if b == "Music" else sfx_volume_db
+		AudioServer.set_bus_volume_db(i, base + float(DUCK.get(b, 0.0)) * _duck)
+		AudioServer.set_bus_mute(i, muted or base < -60.0)
 
 
 func set_muted(on: bool) -> void:
 	muted = on
-	_music_a.stream_paused = on
-	_music_b.stream_paused = on
+	_apply_volumes()
+
+
+## The app goes to the background (a call, the home button): everything stops where it is and goes on afterwards.
+## Godot's Android player does this too; this covers every platform, and a headset that keeps the app's sound open.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_APPLICATION_RESUMED:
+		return
+	var away := what == NOTIFICATION_APPLICATION_PAUSED
+	for c in get_children():
+		if c is AudioStreamPlayer or c is AudioStreamPlayer3D:
+			c.stream_paused = away

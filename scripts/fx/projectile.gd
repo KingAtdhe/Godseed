@@ -129,8 +129,9 @@ func _arrive() -> void:
 		ImpactFX.spawn(get_parent(), Vector3(global_position.x, 0.2, global_position.z), "dust", 1.6)
 		SfxBus.play_at("boulder", global_position)
 	else:
+		# the sound of the missile first: the plain blow of the damage behind it is then dropped (Sfx limits)
+		SfxBus.play_at("arrow_hit" if kind in ["arrow", "bolt"] else "hit_light", global_position)
 		if target != null and is_instance_valid(target) and target.alive:
 			target.take_damage(damage, by)
 		ImpactFX.spawn(get_parent(), global_position, "stone" if kind != "spark" else "hit")
-		SfxBus.play_at("arrow_hit" if kind in ["arrow", "bolt"] else "hit_light", global_position)
 	queue_free()

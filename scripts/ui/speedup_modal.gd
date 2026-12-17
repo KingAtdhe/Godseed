@@ -32,7 +32,7 @@ static func open(parent: Node, target: String, what: String) -> void:
 			var l := UiKit.label(row, "%s speed-up   x%d" % [Game.SPEEDUP_NAME[k], int(Game.speedups.get(k, 0))], 26)
 			l.custom_minimum_size = Vector2(360, 0)
 			var b := UiKit.button(row, "Use", func():
-				Game.use_speedup(target, k)
+				SfxBus.play("speedup" if Game.use_speedup(target, k) else "error")
 				refresh.call(), 160, 60)
 			b.disabled = int(Game.speedups.get(k, 0)) <= 0
 		var frow := HBoxContainer.new()
@@ -45,7 +45,7 @@ static func open(parent: Node, target: String, what: String) -> void:
 				SfxBus.play("error")
 				info.text = why
 			else:
-				SfxBus.play("train")
+				SfxBus.play("speedup")
 				refresh.call(), 460, 70)
 		fb.disabled = cost > Game.ichor or cost > Game.ichor_week_left()
 	refresh.call()
