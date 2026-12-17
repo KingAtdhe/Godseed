@@ -1,6 +1,6 @@
 # Strings for translation
 
-`python3 tools/text/strings.py` writes this file: the notes below (from `tools/text/notes.md`) and then every player-facing string with its file and line. Nothing in the game is marked for translation yet (no `tr()`), so the list is the work to do.
+`python3 tools/text/strings.py` writes this file: the notes below (from `tools/text/notes.md`) and then every player-facing string with its file and line. Since 17 Dec 2026 the game is translated (docs/GODOT.md "Languages"): the translations are in `lang/*.po`, and `tools/text/lang.py` keeps them up to date. The list below of sentences that break was worked through then; keep it as a warning for new texts.
 
 ## Terms to keep the same everywhere
 
@@ -40,7 +40,7 @@ Lines to re-record when there is credit, because the rules moved on since they w
 
 ## Every string
 
-Made by `tools/text/strings.py` (run it again after changing texts): 1587 strings. Marks: see the script's head.
+Made by `tools/text/strings.py` (run it again after changing texts): 1596 strings. Marks: see the script's head.
 
 ### scripts/city/city_view.gd
 
@@ -48,6 +48,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 |---|---|---|
 | 342 | `The Godseed takes root.` |  |
 | 353 | `Open the world map to go on.` |  |
+| 794 | `All builders busy` |  |
 | 795 | `Build %s` | name |
 | 819 | `%s reached level %d.` | name, order |
 | 831 | `%s is marching on your city!` | name |
@@ -55,37 +56,37 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 902 | `Builders %d/%d` | order |
 | 908 | `Research: %s %d  %s` | name, order |
 | 914 | `Wounded %d` |  |
-| 1088 | `World map` |  |
-| 1090 | `Collect all` |  |
-| 1094 | `Nothing to collect yet.` |  |
-| 1097 | `Collected ` | glue |
-| 1098 | `Research` |  |
-| 1191 | `Upgrading to %d: %s left` | name, order |
-| 1201 | `%d %s a minute, holds %d` | name, order |
-| 1205 | `other buildings up to level %d` |  |
-| 1207 | `%d troops per march` | plural |
-| 1209 | `%d beds, heals %d%% faster` | plural, order |
-| 1211 | `%d minutes of warning` | plural |
-| 1213 | `keeps %d of each resource safe` |  |
-| 1215 | `research up to level %d` |  |
-| 1217 | `gear up to tier %d` |  |
-| 1219 | `+%d%% training speed` |  |
-| 1221 | `defenders take %d%% less damage` |  |
-| 1238 | `  ·  level %d` | glue |
-| 1242 | `Now: ` | glue |
-| 1247 | `Ready: %d %s` | name, order |
-| 1248 | `Collect` |  |
-| 1258 | `Speed up` |  |
-| 1258 | `build:` | glue |
-| 1262 | `Level %d%s:  %s   ·   %s` | name, order |
-| 1269 | `Build` |  |
-| 1269 | `Upgrade` |  |
-| 1282 | `Train` |  |
-| 1288 | `Healing: ` | glue |
-| 1300 | `Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit.` |  |
-| 1302 | `Speed up research` |  |
-| 1302 | `Research` |  |
-| 1315 | ` a level` | glue |
+| 1089 | `World map` |  |
+| 1091 | `Collect all` |  |
+| 1095 | `Nothing to collect yet.` |  |
+| 1098 | `Collected %s` | name |
+| 1099 | `Research` |  |
+| 1192 | `Upgrading to %d: %s left` | name, order |
+| 1202 | `%d %s a minute, holds %d` | name, order |
+| 1206 | `other buildings up to level %d` |  |
+| 1208 | `%d troops per march` | plural |
+| 1210 | `%d beds, heals %d%% faster` | plural, order |
+| 1212 | `%d minutes of warning` | plural |
+| 1214 | `keeps %d of each resource safe` |  |
+| 1216 | `research up to level %d` |  |
+| 1218 | `gear up to tier %d` |  |
+| 1220 | `+%d%% training speed` |  |
+| 1222 | `defenders take %d%% less damage` |  |
+| 1239 | `%s  ·  level %d` | name, order |
+| 1243 | `Now: %s` | name |
+| 1248 | `Ready: %d %s` | name, order |
+| 1249 | `Collect` |  |
+| 1259 | `Speed up` |  |
+| 1259 | `build:` | glue |
+| 1263 | `Level %d (%s):  %s   ·   %s` | name, order |
+| 1263 | `Level %d%s:  %s   ·   %s` | name, order |
+| 1270 | `Build` |  |
+| 1270 | `Upgrade` |  |
+| 1283 | `Train` |  |
+| 1289 | `Healing: %s` | name |
+| 1301 | `Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit.` |  |
+| 1303 | `Speed up research` |  |
+| 1303 | `Research` |  |
 
 ### scripts/game/battlefield.gd
 
@@ -95,38 +96,40 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 523 | `Ember host %d   \|   Rival warband %d   \|   %s` | name, order |
 | 525 | `They march!` |  |
 | 525 | `They march in %ds` |  |
-| 527 | `%s   \|   Your %s %d   \|   %s %d` | name, order |
+| 527 | `%s   \|   Your army %d   \|   %s %d` | name, order |
+| 527 | `%s   \|   Your march %d   \|   %s %d` | name, order |
 | 527 | `Hollow` |  |
-| 529 | `Defenders` |  |
-| 529 | `Attackers` |  |
-| 529 | `Hollow` |  |
-| 534 | `Aim: drag` |  |
-| 534 | `Fire Burst` |  |
-| 534 | `Fire Burst %ds` |  |
-| 541 | `Fire Burst` |  |
-| 923 | `Tap a unit to select it` |  |
-| 931 | `Selected: ` | glue |
-| 975 | `Select all` |  |
-| 976 | `Clear` |  |
-| 977 | `Fire Burst` |  |
-| 983 | `Restart` |  |
-| 984 | `World map` |  |
-| 986 | `Retreat` |  |
-| 990 | `Your army fights on its own. Your god's power button helps when it is ready.` |  |
-| 1051 | `Your god` |  |
-| 1051 | `Your god is not in this battle.` |  |
-| 1052 | `Fire Burst` |  |
-| 1053 | `Your god has fallen.` |  |
-| 1057 | `Burns every enemy inside the circle. Tap the button, drag the circle over them, let go.` |  |
-| 1059 | `Your god also uses it alone when it is ready; the button fires it early.` |  |
-| 1074 | `Orders` |  |
-| 1074 | `Tap a unit to select it, again for all of its kind.` |  |
-| 1075 | `Then tap the ground to move there, or an enemy to attack it.` |  |
-| 1075 | `Without orders your troops fight on their own.` |  |
-| 1136 | `damage taken` |  |
-| 1141 | `%.1f%% health back a second` |  |
-| 1143 | `nobody can strike back for the first %d s` |  |
-| 1146 | `Your army: ` | glue |
+| 528 | `Defenders` |  |
+| 528 | `Attackers` |  |
+| 528 | `Hollow` |  |
+| 533 | `Aim: drag` |  |
+| 533 | `Fire Burst` |  |
+| 533 | `Fire Burst %ds` |  |
+| 540 | `Fire Burst` |  |
+| 922 | `Tap a unit to select it` |  |
+| 930 | `Selected: %s` | name |
+| 974 | `Select all` |  |
+| 975 | `Clear` |  |
+| 976 | `Fire Burst` |  |
+| 982 | `Restart` |  |
+| 983 | `World map` |  |
+| 985 | `Retreat` |  |
+| 989 | `Your army fights on its own. Your god's power button helps when it is ready.` |  |
+| 1050 | `Your god` |  |
+| 1050 | `Your god is not in this battle.` |  |
+| 1051 | `Fire Burst` |  |
+| 1052 | `Your god has fallen.` |  |
+| 1056 | `Burns every enemy inside the circle. Tap the button, drag the circle over them, let go.` |  |
+| 1058 | `Your god also uses it alone when it is ready; the button fires it early.` |  |
+| 1073 | `Orders` |  |
+| 1073 | `Tap a unit to select it, again for all of its kind.` |  |
+| 1074 | `Then tap the ground to move there, or an enemy to attack it.` |  |
+| 1074 | `Without orders your troops fight on their own.` |  |
+| 1135 | `attack %+d%%` |  |
+| 1135 | `damage taken %+d%%` |  |
+| 1140 | `%.1f%% health back a second` |  |
+| 1142 | `nobody can strike back for the first %d s` |  |
+| 1145 | `Your army: %s.` | name |
 
 ### scripts/game/buildings.gd
 
@@ -209,46 +212,46 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 83 | `Aurum only. Makes your help to allies worth more. It does nothing yet: it waits for alliances.` |  |
 | 138 | `Harvest Lore` |  |
 | 138 | `Economy` |  |
-| 138 | `+5% gathering a level` |  |
+| 138 | `+5% gathering` |  |
 | 139 | `Masonry` |  |
 | 139 | `Economy` |  |
-| 139 | `+5% building and research speed a level` |  |
+| 139 | `+5% building and research speed` |  |
 | 140 | `Husbandry` |  |
 | 140 | `Economy` |  |
-| 140 | `+5% city production a level` |  |
+| 140 | `+5% city production` |  |
 | 141 | `Drill` |  |
 | 141 | `Military` |  |
-| 141 | `+3% troop attack a level` |  |
+| 141 | `+3% troop attack` |  |
 | 142 | `Plate Armour` |  |
 | 142 | `Military` |  |
-| 142 | `3% less damage taken a level` |  |
+| 142 | `3% less damage taken` |  |
 | 143 | `Logistics` |  |
 | 143 | `Military` |  |
-| 143 | `+5 troops per march a level` |  |
+| 143 | `+5 troops per march` |  |
 | 144 | `Roads` |  |
 | 144 | `Military` |  |
-| 144 | `+4% march speed a level` |  |
+| 144 | `+4% march speed` |  |
 | 145 | `Devotion` |  |
 | 145 | `Divinity` |  |
-| 145 | `+4% Faith a level` |  |
+| 145 | `+4% Faith` |  |
 | 146 | `Litany` |  |
 | 146 | `Divinity` |  |
-| 146 | `Divine powers recharge 4% faster a level` |  |
+| 146 | `Divine powers recharge 4% faster` |  |
 | 147 | `Emberforged` |  |
 | 147 | `Domain` |  |
-| 147 | `+2% troop attack a level` |  |
+| 147 | `+2% troop attack` |  |
 | 148 | `Currents` |  |
 | 148 | `Domain` |  |
-| 148 | `+4% march speed a level` |  |
+| 148 | `+4% march speed` |  |
 | 149 | `Deep Roots` |  |
 | 149 | `Domain` |  |
-| 149 | `+4% city production a level` |  |
+| 149 | `+4% city production` |  |
 | 150 | `Shroud` |  |
 | 150 | `Domain` |  |
-| 150 | `3% less damage taken a level` |  |
+| 150 | `3% less damage taken` |  |
 | 151 | `Gilded Law` |  |
 | 151 | `Domain` |  |
-| 151 | `+4% building speed a level` |  |
+| 151 | `+4% building speed` |  |
 
 ### scripts/game/champions.gd
 
@@ -454,10 +457,10 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 990 | `Taken by: %s.` | name |
 | 995 | `%s  -  taken by: %s` | name, order |
 | 1002 | `Land lost` |  |
-| 1002 | `What was taken from you today. March back and take it again.\n%s` | name |
+| 1002 | `What was taken from you today. March back and take it again.` |  |
 | 1019 | `%s of the %s` | name, order |
 | 1020 | `The %s ends` | name |
-| 1020 | `%s\nYour title: %s.` | name, order |
+| 1020 | `Your title: %s.` | name |
 | 1064 | `Choose another champion than your lead.` |  |
 | 1066 | `Your second champion is away with a march.` |  |
 | 1075 | `Recruit first.` |  |
@@ -466,10 +469,10 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 1090 | `Nothing to reset.` |  |
 | 1092 | `Needs %d Ichor.` |  |
 | 1120 | `Already in your service.` |  |
-| 1123 | `Needs %d Sigils.` |  |
+| 1123 | `Needs %d [Sigil\|Sigils].` |  |
 | 1134 | `Recruit first.` |  |
 | 1136 | `Five stars.` |  |
-| 1139 | `Needs %d Sigils.` |  |
+| 1139 | `Needs %d [Sigil\|Sigils].` |  |
 | 1149 | `Recruit first.` |  |
 | 1152 | `Highest tier.` |  |
 | 1154 | `Needs Forge level %d.` |  |
@@ -850,38 +853,38 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 62 | `Exalted` |  |
 | 63 | `Exalted` |  |
 | 64 | `Steadfast` |  |
-| 102 | `The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come.` |  |
-| 103 | `Second of four. The Godwell went to: %s.` | name |
-| 103 | `Third of four. The Godwell went to: %s.` | name |
-| 104 | `Last of four. The Godwell went to: %s.` | name |
-| 117 | `This Pass opens on day %d of the Age.` |  |
-| 120 | `The shrines open on day %d (Shrine Wars).` |  |
-| 123 | `Opens in Ascension (days 43-54).` |  |
-| 129 | `The Age of Plenty. The fields of Vael wake heavy with grain, and every seed on the island stirs at once. Fill your granaries, Keeper. A hungry army never reached the Godwell.` |  |
-| 130 | `The inner Passes crack open. Beyond them the old shrines are glowing, and the rival alliances race for them with full granaries behind them.` |  |
-| 131 | `The Hollow smell the harvest. They pour out of the earth to take back what the living have grown. Hold what you have.` |  |
-| 132 | `The Godwell's Gates stand open. The Maker's heart beats under the island, and it will answer the god who holds its Gates the longest.` |  |
-| 133 | `The Age of Plenty ends. The winner's god drinks from the Godwell, and the fields fall quiet until the next sowing.` |  |
-| 135 | `The Age of Ash. Grey rain falls on the old battlefields, and the seeds drink it like wine. Faith runs hotter this Age.` |  |
-| 136 | `The shrines burn through the ash like beacons. Every Keeper on the island can see them, and so can every rival.` |  |
-| 137 | `The ash wakes the Hollow too. They rise from the cinders in their thousands.` |  |
-| 138 | `The Gates open through a curtain of smoke. Whoever holds the Heart will decide whether the next Age is fire or flower.` |  |
-| 139 | `The ash settles. The Godwell has its Maker, and the island breathes again.` |  |
-| 141 | `The Age of Storms. Lightning walks the coasts, and the gods' powers come back faster in the charged air.` |  |
-| 142 | `Storms batter the mountain walls until the inner Passes give way. The shrines hum with thunder.` |  |
-| 143 | `The Hollow ride the storm surge inland. Every ring floods with them.` |  |
-| 144 | `The eye of the storm sits over the Godwell. Six Gates, one Heart, and every rival alliance on the march.` |  |
-| 145 | `The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds.` |  |
-| 147 | `The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill.` |  |
-| 148 | `Iron columns march through the inner Passes. Taking a shrine is the easy part this Age. Keep it.` |  |
-| 149 | `The Hollow break on iron walls, and come again, and break again. Some walls will not hold.` |  |
-| 150 | `Shield to shield, the alliances close on the Godwell. Nobody here knows how to step back.` |  |
-| 151 | `The iron cools. The Pantheon remembers who held.` |  |
-| 153 | `The Age of the Hunt. The Hollow breed fast this Age, and every lair fills again before the blood is dry. Good hunting means fast-growing gods.` |  |
-| 154 | `The Heartlands teem with Hollow, and the shrines lie behind them. The best hunters will get there first.` |  |
-| 155 | `All Age you have hunted the Hollow. Now they have learned the way to your city.` |  |
-| 156 | `The Godwell calls the greatest hunt of all: six Gates and the Heart, against every rival on the island.` |  |
-| 157 | `The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink.` |  |
+| 101 | `The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come.` |  |
+| 102 | `Second of four. The Godwell went to: %s.` | name |
+| 102 | `Third of four. The Godwell went to: %s.` | name |
+| 103 | `Last of four. The Godwell went to: %s.` | name |
+| 120 | `This Pass opens on day %d of the Age.` |  |
+| 123 | `The shrines open on day %d (Shrine Wars).` |  |
+| 126 | `Opens in Ascension (days 43-54).` |  |
+| 132 | `The Age of Plenty. The fields of Vael wake heavy with grain, and every seed on the island stirs at once. Fill your granaries, Keeper. A hungry army never reached the Godwell.` |  |
+| 133 | `The inner Passes crack open. Beyond them the old shrines are glowing, and the rival alliances race for them with full granaries behind them.` |  |
+| 134 | `The Hollow smell the harvest. They pour out of the earth to take back what the living have grown. Hold what you have.` |  |
+| 135 | `The Godwell's Gates stand open. The Maker's heart beats under the island, and it will answer the god who holds its Gates the longest.` |  |
+| 136 | `The Age of Plenty ends. The winner's god drinks from the Godwell, and the fields fall quiet until the next sowing.` |  |
+| 138 | `The Age of Ash. Grey rain falls on the old battlefields, and the seeds drink it like wine. Faith runs hotter this Age.` |  |
+| 139 | `The shrines burn through the ash like beacons. Every Keeper on the island can see them, and so can every rival.` |  |
+| 140 | `The ash wakes the Hollow too. They rise from the cinders in their thousands.` |  |
+| 141 | `The Gates open through a curtain of smoke. Whoever holds the Heart will decide whether the next Age is fire or flower.` |  |
+| 142 | `The ash settles. The Godwell has its Maker, and the island breathes again.` |  |
+| 144 | `The Age of Storms. Lightning walks the coasts, and the gods' powers come back faster in the charged air.` |  |
+| 145 | `Storms batter the mountain walls until the inner Passes give way. The shrines hum with thunder.` |  |
+| 146 | `The Hollow ride the storm surge inland. Every ring floods with them.` |  |
+| 147 | `The eye of the storm sits over the Godwell. Six Gates, one Heart, and every rival alliance on the march.` |  |
+| 148 | `The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds.` |  |
+| 150 | `The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill.` |  |
+| 151 | `Iron columns march through the inner Passes. Taking a shrine is the easy part this Age. Keep it.` |  |
+| 152 | `The Hollow break on iron walls, and come again, and break again. Some walls will not hold.` |  |
+| 153 | `Shield to shield, the alliances close on the Godwell. Nobody here knows how to step back.` |  |
+| 154 | `The iron cools. The Pantheon remembers who held.` |  |
+| 156 | `The Age of the Hunt. The Hollow breed fast this Age, and every lair fills again before the blood is dry. Good hunting means fast-growing gods.` |  |
+| 157 | `The Heartlands teem with Hollow, and the shrines lie behind them. The best hunters will get there first.` |  |
+| 158 | `All Age you have hunted the Hollow. Now they have learned the way to your city.` |  |
+| 159 | `The Godwell calls the greatest hunt of all: six Gates and the Heart, against every rival on the island.` |  |
+| 160 | `The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink.` |  |
 
 ### scripts/game/sfx.gd
 
@@ -1144,7 +1147,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 75 | `Passes, Gates, the Heart and the cities of lords have walls. They grow with the level.` |  |
 | 76 | `Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier.` |  |
 | 77 | `More than that is wasted: siege is weak against the troops behind the wall.` |  |
-| 106 | `%d x %s speed-up` | name, order |
+| 101 | `%d Ichor` |  |
+| 106 | `%d x %s [1$speed-up\|speed-ups]` | name, order |
 | 134 | `a %s (not built)` | name |
 | 138 | `In stock` |  |
 | 138 | `+%s an hour` | name |
@@ -1156,8 +1160,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 145 | `Earned ever` |  |
 | 146 | `Next stage at` |  |
 | 148 | `To collect` |  |
-| 149 | `Comes from: ` | glue |
-| 151 | `%d shrines held pay %d an hour of it.` | plural, order |
+| 149 | `Comes from: %s. %s` | name, order |
+| 151 | `%d [shrine held pays\|shrines held pay] %d an hour of it.` | order |
 | 153 | `Out of Grain: training and healing have stopped.` |  |
 | 160 | `Ichor` |  |
 | 160 | `In stock` |  |
@@ -1165,13 +1169,13 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 161 | `%d min` |  |
 | 162 | `The blood of broken gods. 1 Ichor finishes 1 minute of building, research or training, up to %d hours a week.` |  |
 | 163 | `Comes from Daily Rites, the weekly event and the end of an Age.` |  |
-| 163 | `Your speed-ups: ` | glue |
-| 169 | `at home` | glue |
+| 163 | `Your speed-ups: %s.` | name |
+| 169 | `at home` |  |
 | 169 | `recovering, %s` | name |
-| 169 | `with a march` | glue |
-| 171 | `At home: ` | glue |
-| 171 | `no troops` | glue |
-| 173 | `Wounded: ` | glue |
+| 169 | `with a march` |  |
+| 171 | `At home: %s.` | name |
+| 171 | `no troops` |  |
+| 173 | `Wounded: %s.` | name |
 | 174 | `Day %d of %d` | order |
 | 176 | `Stage` |  |
 | 176 | `Marches` |  |
@@ -1194,8 +1198,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 219 | `build:` | glue |
 | 221 | `No builder at work: tap a building to raise it.` |  |
 | 223 | `Research %s %d is done in %s.` | name, order |
-| 226 | `%d troops in training, all done in %s.` | plural, name, order |
-| 228 | `Wounded, healing one by one: ` | glue |
+| 226 | `%d [troop\|troops] in training, all done in %s.` | name, order |
+| 228 | `Wounded, healing one by one: %s.` | name |
 | 229 | `Your city` |  |
 | 229 | `%s stage, day %d` | name, order |
 | 230 | `Sanctum` |  |
@@ -1204,8 +1208,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 231 | `%d of %d busy` | order |
 | 232 | `Beds free` |  |
 | 232 | `Troops home` |  |
-| 241 | `Carrying: ` | glue |
-| 248 | `Led by ` | glue |
+| 241 | `Carrying: %s` | name |
+| 248 | `Led by %s.` | name |
 | 249 | `Attack march` |  |
 | 249 | `Gatherers` |  |
 | 249 | `Scout` |  |
@@ -1225,8 +1229,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 290 | `troops of every kind (x%s damage)` | name |
 | 300 | `%d Grain an hour` |  |
 | 301 | `At home` |  |
-| 308 | `Strong against ` | glue |
-| 308 | `Weak against ` | glue |
+| 308 | `Strong against %s.` | name |
+| 308 | `Weak against %s.` | name |
 | 310 | `Cost: %s; %s s to train.` | name, order |
 | 311 | `Locked. Opens at: %s%s` | name, order |
 | 319 | ` (%s Faith earned, Sanctum %d).` | name, glue, order |
@@ -1236,15 +1240,13 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 337 | `%d of %d` | order |
 | 342 | `The march gets +%d%% attack, +%d%% defence.` | order |
 | 344 | `Recruit for` |  |
-| 344 | `%d Sigils` |  |
 | 344 | `You have` |  |
 | 346 | `Kinship: of your god's domain, so +%d%% health and damage.` |  |
 | 353 | `Awakened body of %s` | name |
 | 354 | `Strength now` |  |
 | 355 | `Health and damage grow with the stage: %s.` | name |
 | 356 | `You pick one body for the Age. Only the Rite of Rebirth swaps it (%d left).` |  |
-| 365 | `Powers: ` | glue |
-| 365 | `. Elite troop: ` | glue |
+| 365 | `Powers: %s. Elite troop: %s.` | name, order |
 | 366 | `You can change your god for free until the seed becomes a Sapling.` |  |
 | 373 | `Wakes at` |  |
 | 373 | `%d (effect x%.1f)` | order |
@@ -1252,7 +1254,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 376 | `Lasts` |  |
 | 379 | `Ready again in %s.` | name |
 | 380 | `Asleep until your god is %s.` | name |
-| 382 | `Divine power of ` | glue |
+| 382 | `Divine power of %s` | name |
 | 383 | `Cast it, then tap a place the Hollow hold.` |  |
 | 384 | `Cast it, then tap a resource field.` |  |
 | 384 | `Works for your whole realm at once.` |  |
@@ -1282,8 +1284,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 428 | `The colour of the cloth over your city and on your marches. Looks only.` |  |
 | 429 | `Keeper levels come from all the Faith you ever earn.` |  |
 | 437 | `Saved march %d` |  |
-| 438 | `with your god` | glue |
-| 438 | `without your god` | glue |
+| 438 | `with your god` |  |
+| 438 | `without your god` |  |
 | 438 | `Empty` |  |
 | 439 | `Pick troops below, then tap here to save them.` |  |
 | 440 | `Tap to pick these troops from the ones at home. To replace it, switch Save on and tap it.` |  |
@@ -1294,9 +1296,10 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 464 | `Level %d: %s.` | name, order |
 | 466 | `Missing %s.` | name |
 | 468 | `The highest level.` |  |
+| 476 | `%s a level.` | name |
 | 478 | `Level %d costs %s and takes %s.` | plural, name, order |
 | 480 | `%s research, level %d of 5` | name, order |
-| 485 | `Pays: ` | glue |
+| 485 | `Pays: %s.` | name |
 
 ### scripts/ui/intro.gd
 
@@ -1306,16 +1309,35 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 9 | `The five gods who served him killed him, then each other. Their power hardened into seeds.` |  |
 | 10 | `A thousand years later, the seeds are waking. One has chosen you.` |  |
 | 50 | `Skip` |  |
-| 131 | `Choose your god` |  |
-| 133 | `You can change your mind for free until your seed becomes a Sapling.` |  |
-| 145 | `Plant this seed` |  |
-| 222 | `Plant the %s seed` | name |
+| 132 | `Choose your god` |  |
+| 134 | `You can change your mind for free until your seed becomes a Sapling.` |  |
+| 146 | `Plant this seed` |  |
+| 223 | `Plant the %s seed` | name |
+
+### scripts/ui/lang.gd
+
+| Line | String | Marks |
+|---|---|---|
+| 16 | `English` |  |
+| 16 | `Deutsch` |  |
+| 16 | `Italiano` |  |
+| 21 | `Husk` |  |
+| 21 | `Stonegrub` |  |
+| 21 | `Rotwing` |  |
+| 21 | `Hollow Knight` |  |
+| 23 | `Dread Rider` |  |
+| 24 | `Starshot Archer` |  |
+| 25 | `Siege Tower` |  |
+| 25 | `Titan Engine` |  |
+| 26 | `Ashborn Berserker` |  |
+| 26 | `Rootbreaker Treant` |  |
+| 27 | `Veil Archer` |  |
 
 ### scripts/ui/speedup_modal.gd
 
 | Line | String | Marks |
 |---|---|---|
-| 6 | `Speed up: ` | glue |
+| 6 | `Speed up: %s` | name |
 | 20 | `%s left   ·   you have %d Ichor` | name, order |
 | 32 | `%s speed-up   x%d` | name, order |
 | 34 | `Use` |  |
@@ -1345,45 +1367,47 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 
 | Line | String | Marks |
 |---|---|---|
-| 137 | `Settings` |  |
-| 140 | `Sound effects` |  |
-| 172 | `Graphics` |  |
-| 175 | `High` |  |
-| 181 | `Low` |  |
-| 190 | `Battery saver` |  |
-| 192 | `Off` |  |
-| 195 | `Off` |  |
-| 201 | `Notifications` |  |
-| 203 | `On` |  |
-| 203 | `Off` |  |
-| 206 | `On` |  |
-| 206 | `Off` |  |
-| 216 | `Subtitles` |  |
-| 217 | `Vibration` |  |
-| 218 | `Larger text` |  |
-| 219 | `Less motion` |  |
-| 220 | `Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).` |  |
-| 226 | `Done` |  |
-| 234 | `On` |  |
-| 234 | `Off` |  |
-| 237 | `On` |  |
-| 237 | `Off` |  |
-| 393 | `Daily Rites` |  |
-| 393 | `See the Daily` |  |
-| 393 | `Weekly event` |  |
-| 396 | `Battle test` |  |
-| 397 | `Train champion` |  |
-| 398 | `Forge:` |  |
-| 398 | `Speed up` |  |
-| 398 | `Finish now` |  |
-| 399 | `Select all` |  |
-| 399 | `Fire Burst` |  |
-| 400 | `Star up` |  |
-| 401 | `New realm` |  |
-| 401 | `Reset talents` |  |
-| 401 | `Yes, tell me` |  |
-| 401 | `Begin the next` |  |
-| 402 | `Save and exit` |  |
+| 157 | `Settings` |  |
+| 160 | `Sound effects` |  |
+| 192 | `Graphics` |  |
+| 195 | `High` |  |
+| 201 | `Low` |  |
+| 210 | `Battery saver` |  |
+| 212 | `Off` |  |
+| 215 | `Off` |  |
+| 221 | `Notifications` |  |
+| 223 | `On` |  |
+| 223 | `Off` |  |
+| 226 | `On` |  |
+| 226 | `Off` |  |
+| 236 | `Subtitles` |  |
+| 237 | `Vibration` |  |
+| 238 | `Larger text` |  |
+| 239 | `Less motion` |  |
+| 241 | `Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).` |  |
+| 247 | `Done` |  |
+| 256 | `Language` |  |
+| 263 | `Automatic (%s)` | name |
+| 286 | `On` |  |
+| 286 | `Off` |  |
+| 289 | `On` |  |
+| 289 | `Off` |  |
+| 445 | `Daily Rites` |  |
+| 445 | `See the Daily` |  |
+| 445 | `Weekly event` |  |
+| 448 | `Battle test` |  |
+| 449 | `Train champion` |  |
+| 450 | `Forge:` |  |
+| 450 | `Speed up` |  |
+| 450 | `Finish now` |  |
+| 451 | `Select all` |  |
+| 451 | `Fire Burst` |  |
+| 452 | `Star up` |  |
+| 453 | `New realm` |  |
+| 453 | `Reset talents` |  |
+| 453 | `Yes, tell me` |  |
+| 453 | `Begin the next` |  |
+| 454 | `Save and exit` |  |
 
 ### scripts/world/world_gen.gd
 
@@ -1421,9 +1445,8 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 15 | `Timber forest` |  |
 | 15 | `Stone quarry` |  |
 | 15 | `Ore mine` |  |
-| 78 | `%s captured!` | name |
-| 78 | `Pass` |  |
-| 78 | `Shrine` |  |
+| 78 | `Pass captured!` |  |
+| 78 | `Shrine captured!` |  |
 | 280 | `%s Lv %d` | name, order |
 | 282 | `Hollow lair Lv %d` |  |
 | 284 | `%s (Guardian Lv %d)` | name, order |
@@ -1435,19 +1458,18 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 549 | `Enter your city to go on.` |  |
 | 616 | `Nothing yet. Reports, rewards and the Age's story arrive here.` |  |
 | 626 | `%sDay %d  ·  %s` | name, order |
-| 635 | `Day %d  \u00b7  %s` | name, order |
-| 640 | `Attached: ` | glue |
+| 635 | `Day %d  ·  %s` | name, order |
+| 640 | `Attached: %s` | name |
 | 642 | `Claimed` |  |
 | 642 | `Claim` |  |
-| 646 | `Claimed: ` | glue |
+| 646 | `Claimed: %s` | name |
 | 653 | `Back` |  |
-| 670 | `%s  ·  %d points` | plural, name, order |
-| 671 | `%s Ends in %d h %02d m. Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival ` | name, glue, order |
-| 672 | `(Fri), War Rite and the Behemoth Raid (Sat-Sun).` | glue |
+| 671 | `Ends in %d h %02d m.` | order |
+| 672 | `Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun).` |  |
 | 677 | `%d points:  %s` | plural, name, order |
 | 693 | `Claimed` |  |
 | 693 | `Claim` |  |
-| 697 | `Event reward: ` | glue |
+| 697 | `Event reward: %s` | name |
 | 701 | `%d points` | plural |
 | 706 | `Welcome back, Keeper` |  |
 | 708 | `Your god kept a gift for your return: %s.` | name |
@@ -1457,12 +1479,12 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 726 | `This Age's rule: %s.` | name |
 | 730 | `%s  Days %d-%d  %s%s` | name, order |
 | 738 | `You: %d (Gates held %d)` | order |
-| 741 | `Dominion:  ` | glue |
+| 741 | `Dominion:  %s` | name |
 | 743 | `Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.` | plural |
 | 747 | `Age %d: %s (%s), %s, rank %d` | name, order |
-| 749 | `Pantheon:  ` | glue |
+| 749 | `Pantheon:  %s` | name |
 | 750 | `Keeper level %d (from all the Faith you have ever earned). Titles: %s` | name, order |
-| 751 | `none yet` | glue |
+| 751 | `none yet` |  |
 | 757 | `Banners:` |  |
 | 760 | `%s (Keeper %d)` | name, order |
 | 772 | `Codex (%d / %d)` | order |
@@ -1471,39 +1493,36 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 818 | `Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, break through a Pass.` |  |
 | 823 | `Back` |  |
 | 829 | `New Codex page: %s` | name |
-| 841 | `The Age of %s ends` | name |
-| 841 | `Age of ` | glue |
+| 841 | `The %s ends` | name |
 | 844 | `%d.  %s  -  %d Dominion` | name, order |
 | 846 | `%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon.` | plural, name, order |
-| 849 | `A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, ` | name, glue, order |
-| 851 | `Ichor, speed-ups, titles and Pantheon stay. Choose your god again.` | glue |
-| 854 | `Begin the next Age` |  |
-| 862 | `%s is marching on your city! Bring your army home.` | name |
-| 875 | `%s is at your gates. Defend!` | name |
-| 884 | `Your city held!` |  |
-| 884 | `Your city was plundered` |  |
-| 885 | `%s attacked while you were away. Your city held.` | name |
-| 885 | `%s attacked while you were away and broke through.` | name |
-| 886 | `%s attacked. Your city held.` | name |
-| 886 | `%s attacked and broke through.` | name |
-| 889 | `Losses: ` | glue |
-| 889 | ` (wounded go to the Hospital while it has room)` | glue |
-| 891 | `Plundered: ` | glue |
-| 891 | `. A bigger Storehouse protects more.` | glue |
-| 893 | `Your god is Wounded for %d hours: half the Faith, no powers%s.` | name, order |
-| 894 | `, and %d Faith toward its next stage is lost` |  |
-| 896 | `Spoils: ` | glue |
+| 849 | `A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.` | name, order |
+| 853 | `Begin the next Age` |  |
+| 861 | `%s is marching on your city! Bring your army home.` | name |
+| 874 | `%s is at your gates. Defend!` | name |
+| 883 | `Your city held!` |  |
+| 883 | `Your city was plundered` |  |
+| 884 | `%s attacked while you were away. Your city held.` | name |
+| 884 | `%s attacked while you were away and broke through.` | name |
+| 885 | `%s attacked. Your city held.` | name |
+| 885 | `%s attacked and broke through.` | name |
+| 888 | `Losses: %s (wounded go to the Hospital while it has room)` | name |
+| 890 | `Plundered: %s. A bigger Storehouse protects more.` | name |
+| 892 | `Your god is Wounded for %d hours: half the Faith, no powers, and %d Faith toward its next stage is lost.` | order |
+| 893 | `Your god is Wounded for %d hours: half the Faith, no powers.` |  |
+| 896 | `Spoils: %s` | name |
 | 901 | `Continue` |  |
 | 907 | `%s lost. %s` | name, order |
 | 926 | `Daily Rites  -  day %d` |  |
 | 927 | `Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at the next day (in %dh %02dm).` | order |
 | 949 | `Claimed` |  |
 | 949 | `Claim` |  |
-| 953 | `Rite done: ` | glue |
-| 961 | `Rite of the Day (all five):  ` | glue |
+| 953 | `Rite done: %s` | name |
+| 961 | `Rite of the Day (all five):  %s` | name |
 | 968 | `Claimed` |  |
 | 968 | `Claim` |  |
-| 972 | `Rite of the Day: ` | glue |
+| 972 | `Rite of the Day: %s` | name |
+| 983 | `%s: %s  (scouted)` | name, order |
 | 990 | `%s: about %d-%d. Scout it to see exactly what is there.` | name, order |
 | 994 | `Scout (%d Grain)` |  |
 | 1001 | `All %d march slots are busy.` | plural |
@@ -1515,220 +1534,215 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1587 string
 | 1036 | `Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship).` | name, order |
 | 1041 | `Welcome` |  |
 | 1049 | `%s speaks` | name |
-| 1052 | `Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: ` | glue |
-| 1053 | `at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops ` | glue |
-| 1054 | `and its first Aspect.` | glue |
-| 1057 | `Onward` |  |
-| 1063 | `Your realm is yours` |  |
-| 1065 | `You planted a god, raised a city, won your first battle and sent out gatherers.` |  |
-| 1066 | `\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n\u2022  Hold your finger on anything (a resource, a troop, a button) to read about it.\n\u2022  Your realm saves itself, and time keeps running while you are away.` |  |
-| 1072 | `A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short.` | name |
-| 1074 | `Your first Daily Rites are waiting: five tasks a day, each with a reward.` |  |
-| 1077 | `See the Daily Rites` |  |
-| 1118 | `Your god grows: %s! New troops unlocked.` | name |
-| 1122 | `Your god becomes %s` | name |
-| 1145 | `\u201cYou made me %s. I have not forgotten.\u201d` | name |
-| 1151 | `New troops open. Choose an Aspect in Powers & Aspects.` |  |
-| 1152 | `New troops open. Choose your god's body in God & champion.` |  |
-| 1153 | `\nIn battle your god now has x%s the health and damage it had.` | name |
-| 1157 | `Onward` |  |
-| 1167 | `Your army has arrived: %s. To battle!` | name |
-| 1176 | `March home. ` | glue |
-| 1176 | `Nothing gained.` |  |
-| 1304 | `%s  ·  level %d` | name, order |
-| 1306 | `Beaten. %s is rebuilding: back in %s.` | name, order |
-| 1308 | `A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.` |  |
-| 1309 | `Army` |  |
-| 1310 | `Plunder: %s` | name |
-| 1314 | `The Heart of the Godwell` |  |
-| 1314 | `Gate of the Godwell` |  |
-| 1315 | `Whoever holds the Heart and 2 Gates earns 6 Dominion a minute.` |  |
-| 1316 | `Each Gate earns its holder 1 Dominion a minute.` |  |
-| 1316 | ` The most Dominion when Ascension ends wins the Age, yours or a rival's.` | glue |
-| 1318 | `A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.` |  |
-| 1321 | `You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s` | name, order |
-| 1323 | ` Below 2 Gates you lose it.` | glue |
-| 1327 | `Hold 2 Gates first: only then can the Heart be held.` |  |
-| 1329 | `Guardians` |  |
-| 1334 | `Searched. Hollow creep back into these ruins in %s.` | name |
-| 1336 | `What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics.` |  |
-| 1338 | `Hollow` |  |
-| 1339 | `Loot: %s` | name |
-| 1341 | `Your champion is away. Ruins need a champion to lead the search.` |  |
-| 1345 | `Shrine ring` |  |
-| 1348 | `You hold this Pass. Your marches can go through into the %s.%s` | name, order |
-| 1349 | ` The Hollow Tide may take it back.` | glue |
-| 1351 | `A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.` | name |
-| 1352 | `Guardians` |  |
-| 1359 | `Shrine` |  |
-| 1361 | `You hold this shrine: %d Faith an hour.%s` | name, order |
-| 1362 | ` Every %d hours a rival alliance comes for one of your shrines, and half the time it wins.` | glue |
-| 1363 | ` Every %d hours the Hollow take back one of your Passes or shrines.` | glue |
-| 1366 | `The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.` |  |
-| 1367 | `Guardians` |  |
-| 1376 | `Cleared. The Hollow gather here again in %s.` | name |
-| 1381 | `The Hollow Tide: this lair fights as level %d, and pays for it.` |  |
-| 1382 | `Hollow` |  |
-| 1383 | `Loot: %s` | name |
-| 1388 | `Slain. Another Behemoth rises from the Hollow in %s.` | name |
-| 1390 | `The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.` | glue |
-| 1391 | ` The weekend's Behemoth Raid: half as much loot again.` | glue |
-| 1393 | `Hollow: %s\nLoot: %s` | name, order |
-| 1399 | `Depleted. It grows back in %s.` | name |
-| 1401 | `%d %s left.` | name, order |
-| 1415 | `Marching to` |  |
-| 1415 | `Gathering at` |  |
-| 1415 | `Returning from` |  |
-| 1415 | `Fighting at` |  |
-| 1424 | `Carrying: ` | glue |
-| 1429 | `Recall` |  |
-| 1433 | `Follow` |  |
-| 1441 | `Your city  -  %s stage` | name |
-| 1443 | `Enter city` |  |
-| 1456 | `Speed up` |  |
-| 1456 | `Training` |  |
-| 1523 | `Train %d` |  |
-| 1526 | `Not enough resources.` |  |
-| 1526 | `Locked.` |  |
-| 1531 | `Not yet open` |  |
-| 1558 | `Your god and champion` |  |
-| 1559 | `%s, %s. Stage: %s (%d Faith earned%s).` | name, order |
-| 1560 | `, next at %d` | glue |
-| 1561 | ` Chosen for this Age.` | glue |
-| 1578 | `Awakened: ` | glue |
-| 1594 | `Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d. ` | glue, order |
-| 1595 | `Tap yours to lead; tap another to recruit it with Sigils.` | glue |
-| 1601 | `%s\nLv %d  %s` | name, order |
-| 1602 | `%s\n%d Sigils` | name, order |
-| 1624 | `Your champion is away with a march.` |  |
-| 1633 | `%s joins you.` | name |
-| 1638 | `%s - %s, %s. Skill: %s.%s` | name, order |
-| 1639 | `  (away with a march)` | glue |
-| 1647 | `No second champion` |  |
-| 1651 | `Second: %s (Lv%d)` | name, order |
-| 1656 | `Second champion` |  |
-| 1657 | `Fights beside your lead champion with its own strength and skill.` |  |
-| 1658 | `The march's bonuses, talents and gear still come from the lead.` |  |
-| 1665 | `Train champion` |  |
-| 1673 | `%d talent points to spend%s. Field: marches this champion leads. Garrison and Gathering: your city, while ` | plural, name, glue, order |
-| 1674 | ` (from level %d)` | glue |
-| 1675 | `this is your lead champion.` | glue |
-| 1709 | `Reset talents (50 Ichor)` |  |
-| 1716 | `Back` |  |
-| 1728 | `%s  ·  level %d  ·  %s` | name, order |
-| 1733 | `Level, stars, gear` |  |
-| 1733 | `Talents (%d)` |  |
-| 1743 | `%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d` | name, order |
-| 1745 | ` (with Kinship)` | glue |
-| 1747 | `XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).` | order |
-| 1761 | `Star up: %d Sigils` |  |
-| 1769 | `Gear (forged at the Forge, Forge level %d):` |  |
-| 1775 | ` tier %d` | glue |
-| 1784 | `Forge: %d Relics, %d Ore` | order |
-| 1795 | `Back` |  |
-| 1806 | `Training: idle` |  |
-| 1806 | `OUT OF GRAIN: training and healing have stopped.` |  |
-| 1809 | `Training: %s (%s)%s` | name, order |
-| 1810 | `  +%d queued` | glue |
-| 1817 | `Sanctum %d  \u00b7  builders %d/%d busy%s\n%d troops home, eating %d Grain an hour  \u00b7  %s %s` | plural, name, order |
-| 1818 | `  \u00b7  output ready` | glue |
-| 1819 | `is home` | glue |
-| 1819 | `is away` | glue |
-| 1859 | `No troops at home. Train some in your city.` |  |
-| 1860 | `Attack` |  |
-| 1860 | `Gather` |  |
-| 1884 | `Clear` |  |
-| 1884 | `Fill` |  |
-| 1886 | `Sending %d / %d   carries %d of %d` | order |
-| 1889 | `Sending %d / %d troops%s%s%s` | plural, name, order |
-| 1894 | `%s leads` | name |
-| 1915 | `Clear` |  |
-| 1947 | `A march holds %d troops (War Camp %d).` | plural, order |
-| 1960 | `Save` |  |
-| 1964 | `Save a march` |  |
-| 1965 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
-| 1970 | `March %d: %s` | name, order |
-| 1982 | `Pick some troops first, then save them.` |  |
-| 1987 | `March %d saved.` |  |
-| 2002 | `All %d march slots are busy (more at higher stages).` | plural |
-| 2020 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
-| 2021 | `No way through to there.` |  |
-| 2027 | `Choose some troops first.` |  |
-| 2035 | `March sent, veiled: it slips through the Passes.` |  |
-| 2035 | `March sent.` |  |
-| 2153 | `no troops` | glue |
-| 2162 | `%d Sigils` |  |
-| 2164 | `%d Relics` |  |
-| 2166 | `%d Ichor` |  |
-| 2169 | `%d x %s speed-up` | name, order |
-| 2258 | `My city` |  |
-| 2259 | `Daily Rites` |  |
-| 2261 | `Mail` |  |
-| 2263 | `Weekly event` |  |
-| 2265 | `Season` |  |
-| 2268 | `Godwell` |  |
-| 2269 | `Whole map` |  |
-| 2272 | `Menu` |  |
-| 2348 | `%s: home` | name |
-| 2350 | `%s: recovering %s` | name, order |
-| 2351 | `%s: marching` | name |
-| 2352 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
-| 2359 | `Daily Rites (%d)` |  |
-| 2359 | `Daily Rites` |  |
-| 2365 | `Mail (%d)` |  |
-| 2365 | `Mail` |  |
-| 2369 | `Weekly event (%d)` |  |
-| 2369 | `Weekly event` |  |
-| 2478 | `Menu` |  |
-| 2483 | `Resume` |  |
-| 2484 | `Settings` |  |
-| 2487 | `Save` |  |
-| 2491 | `Realm saved.` |  |
-| 2492 | `Save and exit` |  |
-| 2501 | `Battle test` |  |
-| 2502 | `Showcase` |  |
-| 2508 | `%d h %d min` | order |
-| 2508 | `%d min` |  |
-| 2509 | `Welcome back` |  |
-| 2510 | `You were away %s%s.` | name, order |
-| 2510 | ` (your realm then slept; time away counts up to 3 days)` | glue |
-| 2514 | `Brought home: ` | glue |
-| 2517 | `Troops trained or back home: ` | glue |
-| 2520 | `Waiting in your city: ` | glue |
-| 2520 | ` (Enter city to collect)` | glue |
-| 2522 | `Your realm kept watch. Nothing new.` |  |
-| 2526 | `Continue` |  |
-| 2540 | `Divine powers` |  |
-| 2541 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
-| 2559 | `  (rank %d)` | glue |
-| 2560 | `lasts %s, ` | name, glue |
-| 2560 | `recharges %s` | name, glue |
-| 2566 | `  (Target: a Hollow site.)` | glue |
-| 2567 | `  (Target: a resource field.)` | glue |
-| 2571 | `Cast` |  |
-| 2580 | `Wounded` |  |
-| 2587 | `Active` |  |
-| 2593 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
-| 2598 | `%s rises to rank %d.` | name, order |
-| 2622 | `Tap %s for %s.` | name, order |
-| 2622 | `a place the Hollow hold` | glue |
-| 2622 | `a resource field` | glue |
-| 2637 | `%s needs %s. Cast again from Divine powers.` | name, order |
-| 2638 | `a Hollow site` | glue |
-| 2638 | `a resource field` | glue |
-| 2659 | `%s on %s%s!` | name, order |
-| 2659 | ` and %d more` | glue |
-| 2695 | `Your god is Wounded %s` | name |
-| 2697 | `Veilstep: %d march%s` | name, order |
-| 2704 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
-| 2706 | `Rite of Rebirth` |  |
-| 2707 | `Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds.` | name, order |
-| 2713 | `Change` |  |
-| 2722 | `Keep it` |  |
-| 2727 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion). ` | glue |
-| 2728 | `Rite of Rebirth: %d left to swap a pick.` |  |
-| 2728 | `The Rite of Rebirth is used.` |  |
-| 2745 | `%s chosen.` | name |
+| 1052 | `Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect.` | order |
+| 1055 | `Onward` |  |
+| 1061 | `Your realm is yours` |  |
+| 1063 | `You planted a god, raised a city, won your first battle and sent out gatherers.` |  |
+| 1064 | `\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n\u2022  Hold your finger on anything (a resource, a troop, a button) to read about it.\n\u2022  Your realm saves itself, and time keeps running while you are away.` |  |
+| 1070 | `A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short.` | name |
+| 1071 | `Your first Daily Rites are waiting: five tasks a day, each with a reward.` |  |
+| 1074 | `See the Daily Rites` |  |
+| 1115 | `Your god grows: %s! New troops unlocked.` | name |
+| 1119 | `Your god becomes %s` | name |
+| 1142 | `“You made me %s. I have not forgotten.”` | name |
+| 1148 | `New troops open. Choose an Aspect in Powers & Aspects.` |  |
+| 1149 | `New troops open. Choose your god's body in God & champion.` |  |
+| 1150 | `In battle your god now has x%s the health and damage it had.` | name |
+| 1154 | `Onward` |  |
+| 1164 | `Your army has arrived: %s. To battle!` | name |
+| 1173 | `March home. %s` | name |
+| 1173 | `Nothing gained.` |  |
+| 1301 | `%s  ·  level %d` | name, order |
+| 1303 | `Beaten. %s is rebuilding: back in %s.` | name, order |
+| 1305 | `A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.` |  |
+| 1306 | `Army` |  |
+| 1307 | `Plunder: %s` | name |
+| 1311 | `The Heart of the Godwell` |  |
+| 1311 | `Gate of the Godwell` |  |
+| 1312 | `Whoever holds the Heart and 2 Gates earns 6 Dominion a minute.` |  |
+| 1313 | `Each Gate earns its holder 1 Dominion a minute.` |  |
+| 1313 | `The most Dominion when Ascension ends wins the Age, yours or a rival's.` |  |
+| 1315 | `A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.` |  |
+| 1318 | `You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s` | name, order |
+| 1320 | ` Below 2 Gates you lose it.` | glue |
+| 1324 | `Hold 2 Gates first: only then can the Heart be held.` |  |
+| 1326 | `Guardians` |  |
+| 1331 | `Searched. Hollow creep back into these ruins in %s.` | name |
+| 1333 | `What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics.` |  |
+| 1335 | `Hollow` |  |
+| 1336 | `Loot: %s` | name |
+| 1338 | `Your champion is away. Ruins need a champion to lead the search.` |  |
+| 1342 | `Shrine ring` |  |
+| 1345 | `You hold this Pass. Your marches can go through into the %s.%s` | name, order |
+| 1346 | ` The Hollow Tide may take it back.` | glue |
+| 1348 | `A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.` | name |
+| 1349 | `Guardians` |  |
+| 1356 | `Shrine` |  |
+| 1358 | `You hold this shrine: %d Faith an hour.%s` | name, order |
+| 1359 | ` Every %d hours a rival alliance comes for one of your shrines, and half the time it wins.` | glue |
+| 1360 | ` Every %d hours the Hollow take back one of your Passes or shrines.` | glue |
+| 1363 | `The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.` |  |
+| 1364 | `Guardians` |  |
+| 1373 | `Cleared. The Hollow gather here again in %s.` | name |
+| 1378 | `The Hollow Tide: this lair fights as level %d, and pays for it.` |  |
+| 1379 | `Hollow` |  |
+| 1380 | `Loot: %s` | name |
+| 1385 | `Slain. Another Behemoth rises from the Hollow in %s.` | name |
+| 1387 | `The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.` |  |
+| 1388 | `The weekend's Behemoth Raid: half as much loot again.` |  |
+| 1390 | `Hollow: %s` | name |
+| 1391 | `Loot: %s` | name |
+| 1396 | `Depleted. It grows back in %s.` | name |
+| 1398 | `%d %s left.` | name, order |
+| 1412 | `Marching to %s` | name |
+| 1412 | `Gathering at %s` | name |
+| 1412 | `Returning from %s` | name |
+| 1412 | `Fighting at %s` | name |
+| 1421 | `Carrying: %s` | name |
+| 1426 | `Recall` |  |
+| 1430 | `Follow` |  |
+| 1438 | `Your city  -  %s stage` | name |
+| 1440 | `Enter city` |  |
+| 1453 | `Speed up` |  |
+| 1453 | `Training` |  |
+| 1520 | `Train %d` |  |
+| 1523 | `Not enough resources.` |  |
+| 1523 | `Locked.` |  |
+| 1528 | `Not yet open` |  |
+| 1555 | `Your god and champion` |  |
+| 1556 | `%s, %s. Stage: %s (%d Faith earned%s).` | name, order |
+| 1557 | `, next at %d` |  |
+| 1557 | `Chosen for this Age.` |  |
+| 1574 | `Awakened: %s` | name |
+| 1590 | `Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.` | order |
+| 1590 | `Tap yours to lead; tap another to recruit it with Sigils.` |  |
+| 1596 | `%s\nLv %d  %s` | name, order |
+| 1597 | `%s\n%d Sigils` | name, order |
+| 1619 | `Your champion is away with a march.` |  |
+| 1628 | `%s joins you.` | name |
+| 1633 | `%s - %s, %s. Skill: %s.%s` | name, order |
+| 1634 | `  (away with a march)` | glue |
+| 1642 | `No second champion` |  |
+| 1646 | `Second: %s (Lv%d)` | name, order |
+| 1651 | `Second champion` |  |
+| 1652 | `Fights beside your lead champion with its own strength and skill.` |  |
+| 1653 | `The march's bonuses, talents and gear still come from the lead.` |  |
+| 1660 | `Train champion` |  |
+| 1668 | `%d talent [point\|points] to spend%s.` | name, order |
+| 1669 | ` (from level %d)` | glue |
+| 1670 | `Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion.` |  |
+| 1704 | `Reset talents (50 Ichor)` |  |
+| 1711 | `Back` |  |
+| 1723 | `%s  ·  level %d  ·  %s` | name, order |
+| 1728 | `Level, stars, gear` |  |
+| 1728 | `Talents (%d)` |  |
+| 1738 | `%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d` | name, order |
+| 1740 | ` (with Kinship)` | glue |
+| 1742 | `XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).` | order |
+| 1756 | `Star up: %d Sigils` |  |
+| 1764 | `Gear (forged at the Forge, Forge level %d):` |  |
+| 1770 | `%s tier %d` | name, order |
+| 1779 | `Forge: %d Relics, %d Ore` | order |
+| 1790 | `Back` |  |
+| 1801 | `Training: idle` |  |
+| 1801 | `OUT OF GRAIN: training and healing have stopped.` |  |
+| 1804 | `Training: %s (%s)%s` | name, order |
+| 1805 | `  +%d queued` | glue |
+| 1812 | `Sanctum %d  ·  builders %d/%d busy` | order |
+| 1813 | `output ready` |  |
+| 1814 | `%d [troop\|troops] home, eating %d Grain an hour` | order |
+| 1815 | `%s is home` | name |
+| 1815 | `%s is away` | name |
+| 1855 | `No troops at home. Train some in your city.` |  |
+| 1856 | `Attack` |  |
+| 1856 | `Gather` |  |
+| 1880 | `Clear` |  |
+| 1880 | `Fill` |  |
+| 1882 | `Sending %d / %d   carries %d of %d` | order |
+| 1885 | `Sending %d / %d troops%s%s%s` | plural, name, order |
+| 1890 | `%s leads` | name |
+| 1911 | `Clear` |  |
+| 1944 | `A march holds %d troops (War Camp %d).` | plural, order |
+| 1957 | `Save` |  |
+| 1961 | `Save a march` |  |
+| 1962 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
+| 1967 | `March %d: %s` | name, order |
+| 1979 | `Pick some troops first, then save them.` |  |
+| 1984 | `March %d saved.` |  |
+| 1999 | `All %d march slots are busy (more at higher stages).` | plural |
+| 2017 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
+| 2018 | `No way through to there.` |  |
+| 2024 | `Choose some troops first.` |  |
+| 2032 | `March sent, veiled: it slips through the Passes.` |  |
+| 2032 | `March sent.` |  |
+| 2150 | `no troops` |  |
+| 2163 | `%d Ichor` |  |
+| 2166 | `%d x %s [1$speed-up\|speed-ups]` | name, order |
+| 2256 | `My city` |  |
+| 2257 | `Daily Rites` |  |
+| 2259 | `Mail` |  |
+| 2261 | `Weekly event` |  |
+| 2263 | `Season` |  |
+| 2266 | `Godwell` |  |
+| 2267 | `Whole map` |  |
+| 2270 | `Menu` |  |
+| 2346 | `%s: home` | name |
+| 2348 | `%s: recovering %s` | name, order |
+| 2349 | `%s: marching` | name |
+| 2350 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
+| 2357 | `Daily Rites (%d)` |  |
+| 2357 | `Daily Rites` |  |
+| 2363 | `Mail (%d)` |  |
+| 2363 | `Mail` |  |
+| 2367 | `Weekly event (%d)` |  |
+| 2367 | `Weekly event` |  |
+| 2476 | `Menu` |  |
+| 2481 | `Resume` |  |
+| 2482 | `Settings` |  |
+| 2485 | `Save` |  |
+| 2489 | `Realm saved.` |  |
+| 2490 | `Save and exit` |  |
+| 2499 | `Battle test` |  |
+| 2500 | `Showcase` |  |
+| 2506 | `%d h %d min` | order |
+| 2506 | `%d min` |  |
+| 2507 | `Welcome back` |  |
+| 2508 | `You were away %s (your realm then slept; time away counts up to 3 days).` | name |
+| 2508 | `You were away %s.` | name |
+| 2512 | `Brought home: %s` | name |
+| 2515 | `Troops trained or back home: %s` | name |
+| 2518 | `Waiting in your city: %s (Enter city to collect)` | name |
+| 2520 | `Your realm kept watch. Nothing new.` |  |
+| 2524 | `Continue` |  |
+| 2538 | `Divine powers` |  |
+| 2539 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
+| 2557 | `(rank %d)` |  |
+| 2558 | `lasts %s, recharges %s` | name, glue, order |
+| 2558 | `recharges %2$s` | glue |
+| 2564 | `(Target: a Hollow site.)` |  |
+| 2565 | `(Target: a resource field.)` |  |
+| 2569 | `Cast` |  |
+| 2578 | `Wounded` |  |
+| 2585 | `Active` |  |
+| 2591 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
+| 2596 | `%s rises to rank %d.` | name, order |
+| 2620 | `%s: tap a place the Hollow hold.` | name |
+| 2620 | `%s: tap a resource field.` | name |
+| 2634 | `%s needs a Hollow site. Cast again from Divine powers.` | name |
+| 2635 | `%s needs a resource field. Cast again from Divine powers.` | name |
+| 2656 | `%s on %s!` | name, order |
+| 2656 | `%s on %s and %d more!` | name, order |
+| 2692 | `Your god is Wounded %s` | name |
+| 2694 | `Veilstep: %d [march\|marches]` |  |
+| 2701 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
+| 2703 | `Rite of Rebirth` |  |
+| 2704 | `Change your %s pick to %s? You have %d [Rite\|Rites] of Rebirth this Age. The new pick holds.` | name, order |
+| 2710 | `Change` |  |
+| 2719 | `Keep it` |  |
+| 2724 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion).` |  |
+| 2725 | `Rite of Rebirth: %d left to swap a pick.` |  |
+| 2725 | `The Rite of Rebirth is used.` |  |
+| 2742 | `%s chosen.` | name |
 
 ### scripts/world/world_overlay.gd
 

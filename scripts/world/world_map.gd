@@ -75,7 +75,7 @@ func _ready() -> void:
 		if site_nodes.has(fx[0]):
 			var at: Vector3 = site_nodes[fx[0]].global_position
 			SkillFX.burst(self, at + Vector3.UP * 3.0, Color(0.5, 1.0, 0.55), 2.5)
-			_show_toast("%s captured!" % ("Pass" if fx[1] == "pass" else "Shrine"))
+			_show_toast("Pass captured!" if fx[1] == "pass" else "Shrine captured!")
 			SfxBus.play("capture")
 	Game.pending_fx.clear()
 	# a march reached its camp while another scene was open
@@ -277,18 +277,18 @@ func _build_sites() -> void:
 func site_label(s: Dictionary) -> String:
 	match s["kind"]:
 		"node":
-			return "%s Lv %d" % [RES_NAME[s["res"]], s["level"]]
+			return Lang.f("%s Lv %d", [RES_NAME[s["res"]], s["level"]])
 		"lair":
-			return "Hollow lair Lv %d" % s["level"]
+			return Lang.f("Hollow lair Lv %d", s["level"])
 		"pass":
-			return "%s (Guardian Lv %d)" % [s["name"], s["level"]]
+			return Lang.f("%s (Guardian Lv %d)", [s["name"], s["level"]])
 		"shrine":
 			return "Shrine"
 		"ruin":
-			return "Ruins Lv %d" % int(s.get("level", 3))
+			return Lang.f("Ruins Lv %d", int(s.get("level", 3)))
 		"behemoth":
-			return "Behemoth: %s" % UnitDefs.display_name(UnitDefs.behemoth_today()).trim_prefix("the ").capitalize()
-	return s.get("name", String(s["kind"]).capitalize())
+			return Lang.f("Behemoth: %s", Lang.cap(Lang.t(UnitDefs.display_name(UnitDefs.behemoth_today())).trim_prefix("the ")))
+	return Lang.t(s.get("name", String(s["kind"]).capitalize()))
 
 
 ## Centres the camera on the player's city.
@@ -511,8 +511,8 @@ func _process(_delta: float) -> void:
 	if _guide:
 		_update_guide()
 	if not Game.raid.is_empty():
-		_raid_label.text = "\u26A0 %s attacks your city in %s, %s" % [Game.raid["name"],
-				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock)), Game.raid_odds()]
+		_raid_label.text = Lang.f("\u26A0 %s attacks your city in %s, %s", [Game.raid["name"],
+				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock)), Game.raid_odds()])
 		_march_box.position.y = 116
 	else:
 		_raid_label.text = ""
@@ -528,7 +528,7 @@ func _process(_delta: float) -> void:
 				var line: String = "age_" + Game.season_phase()["id"]   # the Awakening has none: the god is a Seed
 				if Lore.GOD_VOICE[Game.domain].has(line):
 					SfxBus.god(Game.domain, line)
-				var box := _modal("%s: %s" % [Season.AGES[Game.age]["name"], Game.season_phase()["name"]], 960, "season")
+				var box := _modal(Lang.f("%s: %s", [Season.AGES[Game.age]["name"], Game.season_phase()["name"]]), 960, "season")
 				_modal_text(box, beat, 28)
 				_modal_text(box, Season.phase_text(Game.season_phase()), 24)
 				var cc := CenterContainer.new()
@@ -611,7 +611,7 @@ func _mail_panel(open_id: int = -1) -> void:
 	_clear_panel()
 	_panel_site = "mail"
 	selected_march = -1
-	_title("Mail  ·  %d" % Game.mail.size(), "mail")
+	_title(Lang.f("Mail  ·  %d", Game.mail.size()), "mail")
 	if Game.mail.is_empty():
 		_text("Nothing yet. Reports, rewards and the Age's story arrive here.")
 	var shown := 0
@@ -623,7 +623,7 @@ func _mail_panel(open_id: int = -1) -> void:
 		row.add_theme_constant_override("separation", 12)
 		_panel_box.add_child(row)
 		var tag := "" if m["read"] and m["claimed"] else ("\u2709 " if m["claimed"] else "\u2709\u2605 ")
-		var b := _button(row, "%sDay %d  ·  %s" % [tag, int(m["day"]), m["title"]], func(): _mail_panel(int(m["id"])))
+		var b := _button(row, Lang.f("%sDay %d  ·  %s", [tag, int(m["day"]), m["title"]]), func(): _mail_panel(int(m["id"])))
 		b.custom_minimum_size = Vector2(_w, 62)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
@@ -632,18 +632,18 @@ func _mail_panel(open_id: int = -1) -> void:
 		if int(m["id"]) != open_id:
 			continue
 		m["read"] = true
-		_page("Day %d  \u00b7  %s" % [int(m["day"]), m["title"]], m["text"])
+		_page(Lang.f("Day %d  ·  %s", [int(m["day"]), m["title"]]), Lang.show(m["text"]))
 		if not m["loot"].is_empty():
 			var row2 := HBoxContainer.new()
 			row2.add_theme_constant_override("separation", 12)
 			_panel_box.add_child(row2)
-			UiKit.label(row2, "Attached: " + _loot_text(m["loot"]), 23, Color(0.75, 1.0, 0.7)).size_flags_vertical = \
+			UiKit.label(row2, Lang.f("Attached: %s", _loot_text(m["loot"])), 23, Color(0.75, 1.0, 0.7)).size_flags_vertical = \
 					Control.SIZE_SHRINK_CENTER
 			var cb := _button(row2, "Claimed" if m["claimed"] else "Claim", func():
 				var got := Game.claim_mail(int(m["id"]))
 				if not got.is_empty():
 					SfxBus.play("claim")
-					_show_toast("Claimed: " + _loot_text(got))
+					_show_toast(Lang.f("Claimed: %s", _loot_text(got)))
 				_mail_panel(int(m["id"])))
 			cb.disabled = m["claimed"]
 	var close := HBoxContainer.new()
@@ -667,14 +667,14 @@ func _event_panel() -> void:
 	var ev: Dictionary = Events.EVENTS[Game.event_today()]
 	_event_shown = int(Game.event_points) * 10 + Game.event_claimed.size()
 	var left := maxf(0.0, float(Game.event_window()["ends"]) - Time.get_unix_time_from_system())
-	_title("%s  ·  %d points" % [ev["name"], int(Game.event_points)], "event")
-	_text("%s Ends in %d h %02d m. Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival " % [
-			Events.text(Game.event_today()), int(left) / 3600, (int(left) % 3600) / 60] + "(Fri), War Rite and the Behemoth Raid (Sat-Sun).")
+	_title(Lang.f("%s  ·  %d [point|points]", [ev["name"], int(Game.event_points)]), "event")
+	_text(Events.text(Game.event_today()) + " " + Lang.f("Ends in %d h %02d m.", [int(left) / 3600, (int(left) % 3600) / 60]) + " " +
+			Lang.t("Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun)."))
 	for i in Events.MILESTONES.size():
 		var ms: Dictionary = Events.MILESTONES[i]
 		var row := _row(16)
 		var l := Label.new()
-		l.text = "%d points:  %s" % [ms["points"], _loot_text(ms["reward"])]
+		l.text = Lang.f("%d points:  %s", [ms["points"], _loot_text(ms["reward"])])
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_size_override("font_size", 25)
@@ -694,18 +694,18 @@ func _event_panel() -> void:
 			var r := Game.claim_event(i)
 			if not r.is_empty():
 				SfxBus.play("claim")
-				_show_toast("Event reward: " + _loot_text(r))
+				_show_toast(Lang.f("Event reward: %s", _loot_text(r)))
 			_event_panel())
 		b.custom_minimum_size = Vector2(190, 62)
 		b.disabled = got or not done
-		HoldCard.on(row, Details.reward.bind("%d points" % ms["points"], ms["reward"]))
+		HoldCard.on(row, Details.reward.bind(Lang.f("%d points", ms["points"]), ms["reward"]))
 	_panel.visible = true
 
 
 func _return_gift_modal() -> void:
 	var box := _modal("Welcome back, Keeper", 900, "rites")
 	SfxBus.play("claim")
-	_modal_text(box, "Your god kept a gift for your return: %s." % _loot_text(Game.return_gift), 27)
+	_modal_text(box, Lang.f("Your god kept a gift for your return: %s.", _loot_text(Game.return_gift)), 27)
 	_modal_text(box, "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.", 25)
 	Game.return_gift = {}
 	var c := CenterContainer.new()
@@ -721,34 +721,34 @@ func _season_panel() -> void:
 	_panel_site = "season"
 	selected_march = -1
 	var ph := Game.season_phase()
-	_title("Age %d: %s  ·  day %d of %d" % [Game.season, Season.AGES[Game.age]["name"], Season.day_in_season(Game.day),
-			Season.LENGTH], "season")
-	_text("This Age's rule: %s." % Season.AGES[Game.age]["text"])
+	_title(Lang.f("Age %d: %s  ·  day %d of %d", [Game.season, Season.AGES[Game.age]["name"], Season.day_in_season(Game.day),
+			Season.LENGTH]), "season")
+	_text(Lang.f("This Age's rule: %s.", Season.AGES[Game.age]["text"]))
 	for p in Season.PHASES:
 		var l := Label.new()
 		var now: bool = p["id"] == ph["id"]
-		l.text = "%s  Days %d-%d  %s%s" % ["\u25B6" if now else "  ", p["from"], p["to"], p["name"],
-				": " + Season.phase_text(p) if int(p["to"]) >= Season.day_in_season(Game.day) else " (over)"]
+		l.text = Lang.f("%s  Days %d-%d  %s%s", ["\u25B6" if now else "  ", p["from"], p["to"], p["name"],
+				": " + Season.phase_text(p) if int(p["to"]) >= Season.day_in_season(Game.day) else " " + Lang.t("(over)")])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(_w, 0)
 		l.add_theme_font_size_override("font_size", 23)
 		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if now else Color(0.8, 0.78, 0.74))
 		_panel_box.add_child(l)
 	if ph["id"] in ["ascension", "interregnum"]:
-		var rows := PackedStringArray(["You: %d (Gates held %d)" % [int(Game.dominion["you"]), Game.gates_held()]])
+		var rows := PackedStringArray([Lang.f("You: %d (Gates held %d)", [int(Game.dominion["you"]), Game.gates_held()])])
 		for i in Season.RIVALS.size():
-			rows.append("%s: %d" % [Season.RIVALS[i]["name"], int(Game.dominion["r%d" % i])])
-		_text("Dominion:  " + "   ·   ".join(rows))
+			rows.append(Lang.f("%s: %d", [Season.RIVALS[i]["name"], int(Game.dominion["r%d" % i])]))
+		_text(Lang.f("Dominion:  %s", "   ·   ".join(rows)))
 		if ph["id"] == "ascension":
-			_text("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates." % int(ph["to"]))
+			_text(Lang.f("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.", int(ph["to"])))
 	if not Game.pantheon.is_empty():
 		var pl := PackedStringArray()
 		for e in Game.pantheon:
-			pl.append("Age %d: %s (%s), %s, rank %d" % [e["season"], UnitDefs.GODS[e["god"]]["name"],
-					UnitDefs.DOMAINS[e["domain"]]["name"], UnitDefs.STAGES[int(e["stage"])], e["rank"]])
-		_text("Pantheon:  " + "   ·   ".join(pl))
-	_text("Keeper level %d (from all the Faith you have ever earned). Titles: %s" % [Game.keeper_level(),
-			", ".join(Game.titles) if not Game.titles.is_empty() else "none yet"])
+			pl.append(Lang.f("Age %d: %s (%s), %s, rank %d", [e["season"], UnitDefs.GODS[e["god"]]["name"],
+					UnitDefs.DOMAINS[e["domain"]]["name"], UnitDefs.STAGES[int(e["stage"])], e["rank"]]))
+		_text(Lang.f("Pantheon:  %s", "   ·   ".join(pl)))
+	_text(Lang.f("Keeper level %d (from all the Faith you have ever earned). Titles: %s", [Game.keeper_level(),
+			", ".join(Game.titles.map(func(t): return Lang.t(t))) if not Game.titles.is_empty() else Lang.t("none yet")]))
 	var brow := HFlowContainer.new()
 	brow.custom_minimum_size = Vector2(_w, 0)
 	brow.add_theme_constant_override("h_separation", 8)
@@ -757,7 +757,7 @@ func _season_panel() -> void:
 	UiKit.label(brow, "Banners:", 22, UiKit.GOLD).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for bn in Game.BANNERS:
 		var ok: bool = Game.keeper_level() >= int(bn[1])
-		var b := _button(brow, bn[2] if ok else "%s (Keeper %d)" % [bn[2], bn[1]], func():
+		var b := _button(brow, bn[2] if ok else Lang.f("%s (Keeper %d)", [bn[2], bn[1]]), func():
 			Game.banner = bn[0]
 			_season_panel())
 		b.custom_minimum_size = Vector2(0, 60)
@@ -769,7 +769,7 @@ func _season_panel() -> void:
 	var close := HBoxContainer.new()
 	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
-	var cb := _button(close, "Codex (%d / %d)" % [Game.codex.size(), Lore.PAGES.size()], func(): _codex_panel(""))
+	var cb := _button(close, Lang.f("Codex (%d / %d)", [Game.codex.size(), Lore.PAGES.size()]), func(): _codex_panel(""))
 	cb.custom_minimum_size = Vector2(320, 60)
 	_panel.visible = true
 
@@ -778,7 +778,7 @@ func _season_panel() -> void:
 func _codex_panel(page: String) -> void:
 	_clear_panel()
 	_panel_site = "codex"
-	_title("Codex  ·  %d of %d pages" % [Game.codex.size(), Lore.PAGES.size()], "library")
+	_title(Lang.f("Codex  ·  %d of %d pages", [Game.codex.size(), Lore.PAGES.size()]), "library")
 	for g in (Lore.GROUPS if page == "" else []):   # an open page has the panel to itself
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -807,7 +807,7 @@ func _codex_panel(page: String) -> void:
 			b.add_theme_font_size_override("font_size", 20)
 		if locked > 0:
 			var ll := Label.new()
-			ll.text = "%d still hidden" % locked
+			ll.text = Lang.f("%d still hidden", locked)
 			ll.add_theme_font_size_override("font_size", 21)
 			ll.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 			flow.add_child(ll)
@@ -826,7 +826,7 @@ func _codex_panel(page: String) -> void:
 
 func _on_codex(id: String) -> void:
 	SfxBus.play("research")
-	_show_toast("New Codex page: %s" % Lore.PAGES[id]["title"])
+	_show_toast(Lang.f("New Codex page: %s", Lore.PAGES[id]["title"]))
 
 
 var _results_shown := false
@@ -838,17 +838,16 @@ func _season_results() -> void:
 	_results_shown = true
 	var r: Dictionary = Game.season_result
 	SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
-	var box := _modal("The Age of %s ends" % Season.AGES[Game.age]["name"].trim_prefix("Age of "), 1000, "season")
+	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1000, "season")
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
-		lines.append("%d.  %s  -  %d Dominion" % [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])])
+		lines.append(Lang.f("%d.  %s  -  %d Dominion", [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])]))
 	_modal_text(box, "\n".join(lines), 28)
-	_modal_text(box, "%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon." % [
+	_modal_text(box, Lang.f("%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon.", [
 			Season.verdict(r["ranks"][0][0], int(r["rank"])), Game.titles[Game.titles.size() - 1],
-			int(r["reward"]["ichor"]), Game.god_name()], 26)
-	_modal_text(box, "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, " % [
-			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]] +
-			"Ichor, speed-ups, titles and Pantheon stay. Choose your god again.", 25)
+			int(r["reward"]["ichor"]), Game.god_name()]), 26)
+	_modal_text(box, Lang.f("A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.", [
+			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]]), 25)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
 	UiKit.button(cc, "Begin the next Age", func():
@@ -859,7 +858,7 @@ func _season_results() -> void:
 
 
 func _on_raid_coming(r: Dictionary) -> void:
-	_show_toast("%s is marching on your city! Bring your army home." % r["name"])
+	_show_toast(Lang.f("%s is marching on your city! Bring your army home.", r["name"]))
 	SfxBus.play("alarm")
 	GameSettings.buzz(120)
 	get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.god(Game.domain, "raid"))
@@ -872,7 +871,7 @@ func _on_raid_arrived(_r: Dictionary) -> void:
 	Game.start_defence()
 	_go_home()
 	SfxBus.play("alarm")
-	_show_toast("%s is at your gates. Defend!" % Game.pending_battle["lord_name"])
+	_show_toast(Lang.f("%s is at your gates. Defend!", Game.pending_battle["lord_name"]))
 	get_tree().create_timer(1.2).timeout.connect(func(): get_tree().change_scene_to_file(BATTLE))
 
 
@@ -881,19 +880,20 @@ func _defence_report() -> void:
 	var r: Dictionary = Game.defence_result
 	Game.defence_result = {}
 	SfxBus.god(Game.domain, "held" if r["won"] else "sacked")
-	var box := _modal("Your city held!" if r["won"] else "Your city was plundered", 900, "victory" if r["won"] else "defeat")
-	_modal_text(box, (("%s attacked while you were away. Your city held." if r["won"] else "%s attacked while you were away and broke through.") if r.get("away", false) \
-			else ("%s attacked. Your city held." if r["won"] else "%s attacked and broke through.")) % r["lord"], 27)
+	var box := _modal(Lang.t("Your city held!") if r["won"] else Lang.t("Your city was plundered"), 900, "victory" if r["won"] else "defeat")
+	_modal_text(box, Lang.f(("%s attacked while you were away. Your city held." if r["won"] else "%s attacked while you were away and broke through.") if r.get("away", false) \
+			else ("%s attacked. Your city held." if r["won"] else "%s attacked and broke through."), r["lord"]), 27)
 	var lines := PackedStringArray()
 	if not r.get("lost", {}).is_empty():
-		lines.append("Losses: " + _units_text(r["lost"]) + " (wounded go to the Hospital while it has room)")
+		lines.append(Lang.f("Losses: %s (wounded go to the Hospital while it has room)", _units_text(r["lost"])))
 	if not r.get("plunder", {}).is_empty():
-		lines.append("Plundered: " + _loot_text(r["plunder"]) + ". A bigger Storehouse protects more.")
+		lines.append(Lang.f("Plundered: %s. A bigger Storehouse protects more.", _loot_text(r["plunder"])))
 	if not r["won"]:
-		lines.append("Your god is Wounded for %d hours: half the Faith, no powers%s." % [int(Game.WOUND_SECS / 3600.0),
-				", and %d Faith toward its next stage is lost" % int(r["faith_lost"]) if int(r.get("faith_lost", 0)) > 0 else ""])
+		lines.append(Lang.f("Your god is Wounded for %d hours: half the Faith, no powers, and %d Faith toward its next stage is lost." \
+				if int(r.get("faith_lost", 0)) > 0 else "Your god is Wounded for %d hours: half the Faith, no powers.",
+				[int(Game.WOUND_SECS / 3600.0), int(r.get("faith_lost", 0))]))
 	if not r.get("reward", {}).is_empty():
-		lines.append("Spoils: " + _loot_text(r["reward"]))
+		lines.append(Lang.f("Spoils: %s", _loot_text(r["reward"])))
 	if not lines.is_empty():
 		_modal_text(box, "\n".join(lines), 25)
 	var c := CenterContainer.new()
@@ -904,7 +904,7 @@ func _defence_report() -> void:
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
 	if not s.is_empty():
-		_show_toast("%s lost. %s" % [site_label(s), why])
+		_show_toast(Lang.f("%s lost. %s", [site_label(s), why]))
 		SfxBus.play("site_lost")
 
 
@@ -923,9 +923,9 @@ func _rites_panel() -> void:
 	_panel_site = "rites"
 	selected_march = -1
 	_rites_shown = _rites_key()
-	_title("Daily Rites  -  day %d" % Game.day, "rites")
-	_text("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
-			"the next day (in %dh %02dm)." % [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60])
+	_title(Lang.f("Daily Rites  -  day %d", Game.day), "rites")
+	_text(Lang.f("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
+			"the next day (in %dh %02dm).", [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60]))
 	var list := Game.rites_today()
 	for i in list.size():
 		var r: Dictionary = list[i]
@@ -950,7 +950,7 @@ func _rites_panel() -> void:
 			var got := Game.claim_rite(i)
 			if not got.is_empty():
 				SfxBus.play("claim")
-				_show_toast("Rite done: " + _loot_text(got))
+				_show_toast(Lang.f("Rite done: %s", _loot_text(got)))
 			_rites_panel())
 		b.custom_minimum_size = Vector2(190, 62)
 		b.disabled = r["claimed"] or not done
@@ -958,7 +958,7 @@ func _rites_panel() -> void:
 	var all_done := list.all(func(r): return r["claimed"])
 	var brow := _row(16)
 	var bl := Label.new()
-	bl.text = "Rite of the Day (all five):  " + _loot_text(Rites.bonus(Game.stage(), Game.level("sanctum")))
+	bl.text = Lang.f("Rite of the Day (all five):  %s", _loot_text(Rites.bonus(Game.stage(), Game.level("sanctum"))))
 	bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bl.add_theme_font_size_override("font_size", 22)
@@ -969,7 +969,7 @@ func _rites_panel() -> void:
 		var got := Game.claim_rites_bonus()
 		if not got.is_empty():
 			SfxBus.play("stage_up")
-			_show_toast("Rite of the Day: " + _loot_text(got))
+			_show_toast(Lang.f("Rite of the Day: %s", _loot_text(got)))
 		_rites_panel())
 	bb.custom_minimum_size = Vector2(190, 62)
 	bb.disabled = Game.rites_bonus or not all_done
@@ -980,25 +980,25 @@ func _rites_panel() -> void:
 func _army_line(s: Dictionary, comp: Dictionary, label: String) -> void:
 	var weak: bool = s["kind"] == "lair" and int(s.get("level", 1)) < 5
 	if weak or Game.scouted_now(s["id"]):
-		_text("%s: %s%s" % [label, _units_text(comp), "" if weak else "  (scouted)"])
+		_text(Lang.f("%s: %s" if weak else "%s: %s  (scouted)", [label, _units_text(comp)]))
 		return
 	var n := 0
 	for t in comp:
 		n += int(comp[t])
 	var lo := int(n * 0.7)
 	var row := _row(16)
-	var l := UiKit.label(row, "%s: about %d-%d. Scout it to see exactly what is there." % [label, lo, int(ceil(n * 1.3))], 25)
+	var l := UiKit.label(row, Lang.f("%s: about %d-%d. Scout it to see exactly what is there.", [label, lo, int(ceil(n * 1.3))]), 25)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var b := _button(row, "Scout (%d Grain)" % int(Game.SCOUT_COST["grain"]), func(): _scout(s))
+	var b := _button(row, Lang.f("Scout (%d Grain)", int(Game.SCOUT_COST["grain"])), func(): _scout(s))
 	b.add_theme_font_size_override("font_size", 23)
 	b.custom_minimum_size = Vector2(300, 62)
 
 
 func _scout(s: Dictionary) -> void:
 	if Game.marches.size() >= Game.march_slots():
-		_refuse("All %d march slots are busy." % Game.march_slots())
+		_refuse(Lang.f("All %d march slots are busy.", Game.march_slots()))
 		return
 	var path := _route_from_home(gen.approach(s))
 	if path.size() < 2:
@@ -1031,10 +1031,10 @@ func _champion_joins() -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)
 	UiKit.label(v, c["name"], 40, UiKit.GOLD, true)
-	UiKit.label(v, "%s champion of %s" % [c["rarity"], UnitDefs.DOMAINS[c["domain"]]["name"]], 26,
+	UiKit.label(v, Lang.f("%s champion of %s", [c["rarity"], UnitDefs.DOMAINS[c["domain"]]["name"]]), 26,
 			UnitDefs.DOMAINS[c["domain"]]["col"])
-	var t := UiKit.label(v, "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)." % [
-			c["skill_name"], Details.skill_text(c["skill"], UnitDefs.RARITY[c["rarity"]]), int(round(Champions.KINSHIP * 100.0))], 24)
+	var t := UiKit.label(v, Lang.f("Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship).", [
+			c["skill_name"], Details.skill_text(c["skill"], UnitDefs.RARITY[c["rarity"]]), int(round(Champions.KINSHIP * 100.0))]), 24)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cc := CenterContainer.new()
 	box.add_child(cc)
@@ -1046,12 +1046,10 @@ func _champion_joins() -> void:
 
 func _first_faith() -> void:
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
-	var box := _modal("%s speaks" % dm["god"].split(",")[0], 1000, "gods")
-	_modal_text(box, "\u201c%s\u201d" % Tutorial.VOICE[Game.domain], 32)
+	var box := _modal(Lang.f("%s speaks", dm["god"].split(",")[0]), 1000, "gods")
+	_modal_text(box, Lang.f("“%s”", Tutorial.VOICE[Game.domain]), 32)
 	SfxBus.voice("god_" + Game.domain)   # through the mixer, so the music steps back and the sliders count
-	_modal_text(box, "Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: " % \
-			Game.tut_faith + "at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops " % \
-			UnitDefs.STAGE_FAITH[1] + "and its first Aspect.", 26)
+	_modal_text(box, Lang.f("Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect.", [Game.tut_faith, UnitDefs.STAGE_FAITH[1]]), 26)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
 	UiKit.button(cc, "Onward", func():
@@ -1069,8 +1067,7 @@ func _realm_is_yours() -> void:
 			"\u2022  Your realm saves itself, and time keeps running while you are away.", 26)
 	var gift := {"ichor": 100, "m5": 3, "h1": 1}
 	Game.add(gift)
-	_modal_text(box, "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short." % \
-			_loot_text(gift), 26)
+	_modal_text(box, Lang.f("A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short.", _loot_text(gift)), 26)
 	_modal_text(box, "Your first Daily Rites are waiting: five tasks a day, each with a reward.", 26)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
@@ -1115,11 +1112,11 @@ func _on_stage_up(st: int) -> void:
 	if site_nodes.has("home"):
 		SkillFX.burst(self, site_nodes["home"].global_position + Vector3.UP * 2.0, Color(1.0, 0.8, 0.35), 2.0)
 	if Game.tut >= 0 or st <= 0:
-		_show_toast("Your god grows: %s! New troops unlocked." % UnitDefs.STAGES[st])
+		_show_toast(Lang.f("Your god grows: %s! New troops unlocked.", UnitDefs.STAGES[st]))
 		return
 	# the god speaks (a short scene for every new stage)
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
-	var box := _modal("Your god becomes %s" % UnitDefs.STAGES[st], 1000, "powers")
+	var box := _modal(Lang.f("Your god becomes %s", UnitDefs.STAGES[st]), 1000, "powers")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
@@ -1133,24 +1130,24 @@ func _on_stage_up(st: int) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 14)
 	row.add_child(v)
-	var q := UiKit.label(v, "\u201c%s\u201d" % Lore.STAGE_LINES[Game.domain][st], 32, Color(1.0, 0.9, 0.7))
+	var q := UiKit.label(v, Lang.f("“%s”", Lore.STAGE_LINES[Game.domain][st]), 32, Color(1.0, 0.9, 0.7))
 	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# the god remembers the Aspects you chose (GDD: its lines react to your Aspect choices)
 	var chosen := PackedStringArray()
 	for k in Game.aspects:
 		var opts: Array = Divine.ASPECTS[Game.domain].get(int(k), [])
 		if int(Game.aspects[k]) < opts.size():
-			chosen.append(opts[int(Game.aspects[k])]["name"])
+			chosen.append(Lang.t(opts[int(Game.aspects[k])]["name"]))
 	if not chosen.is_empty():
-		var mem := UiKit.label(v, "\u201cYou made me %s. I have not forgotten.\u201d" % " and ".join(chosen), 26,
+		var mem := UiKit.label(v, Lang.f("“You made me %s. I have not forgotten.”", Lang.t(" and ").join(chosen)), 26,
 				Color(1.0, 0.85, 0.6))
 		mem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var who := UiKit.label(v, "- " + dm["god"], 24, dm["col"])
+	var who := UiKit.label(v, "- " + Lang.t(dm["god"]), 24, dm["col"])
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var more: float = UnitDefs.GOD_GROWTH[st] / UnitDefs.GOD_GROWTH[st - 1]
-	var t := UiKit.label(v, ("New troops open. Choose an Aspect in Powers & Aspects." if st != 2 else \
-			"New troops open. Choose your god's body in God & champion.") + \
-			("\nIn battle your god now has x%s the health and damage it had." % ("%.2f" % more).trim_suffix("0").trim_suffix("0").trim_suffix(".") if more > 1.01 else ""), 24)
+	var t := UiKit.label(v, (Lang.t("New troops open. Choose an Aspect in Powers & Aspects.") if st != 2 else \
+			Lang.t("New troops open. Choose your god's body in God & champion.")) + \
+			("\n" + Lang.f("In battle your god now has x%s the health and damage it had.", Lang.num(("%.2f" % more).trim_suffix("0").trim_suffix("0").trim_suffix("."))) if more > 1.01 else ""), 24)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cc := CenterContainer.new()
 	box.add_child(cc)
@@ -1164,7 +1161,7 @@ func _on_battle_ready(m: Dictionary) -> void:
 	var s := gen.site(m["target"])
 	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
 	SfxBus.play("order_attack")
-	_show_toast("Your army has arrived: %s. To battle!" % site_label(s))
+	_show_toast(Lang.f("Your army has arrived: %s. To battle!", site_label(s)))
 	get_tree().create_timer(1.2).timeout.connect(func():
 		Game.start_battle(m)
 		get_tree().change_scene_to_file(BATTLE))
@@ -1173,7 +1170,7 @@ func _on_battle_ready(m: Dictionary) -> void:
 func _on_march_home(m: Dictionary) -> void:
 	var t := _loot_text(m["loot"])
 	SfxBus.play("march_home")
-	_show_toast("March home. " + ("+" + t.replace(", ", "  +") if t != "" else "Nothing gained."))
+	_show_toast(Lang.f("March home. %s", "+" + t.replace(", ", "  +") if t != "" else "Nothing gained."))
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -1301,26 +1298,26 @@ func _open_site(s: Dictionary) -> void:
 				_city_panel()
 			else:
 				var lv := Game.lord_level(WorldGen.ring_of(s["pos"]))
-				_title("%s  ·  level %d" % [s["name"], lv], "war")
+				_title(Lang.f("%s  ·  level %d", [s["name"], lv]), "war")
 				if not st["alive"]:
-					_text("Beaten. %s is rebuilding: back in %s." % [s["name"], WorldOverlay._clock(st["respawn"])])
+					_text(Lang.f("Beaten. %s is rebuilding: back in %s.", [s["name"], WorldOverlay._clock(st["respawn"])]))
 				else:
 					_text("A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.")
 					_army_line(s, Game.lord_army(lv), "Army")
-					_text("Plunder: %s" % _loot_text(Game.lord_loot(lv)))
+					_text(Lang.f("Plunder: %s", _loot_text(Game.lord_loot(lv))))
 					_send_rows("attack", s)
 		"heart", "gate":
 			var heart: bool = s["kind"] == "heart"
 			_title("The Heart of the Godwell" if heart else "Gate of the Godwell", "pass")
-			_text(("Whoever holds the Heart and 2 Gates earns 6 Dominion a minute." if heart else \
-					"Each Gate earns its holder 1 Dominion a minute.") + " The most Dominion when Ascension ends wins the Age, yours or a rival's.")
+			_text((Lang.t("Whoever holds the Heart and 2 Gates earns 6 Dominion a minute.") if heart else \
+					Lang.t("Each Gate earns its holder 1 Dominion a minute.")) + " " + Lang.t("The most Dominion when Ascension ends wins the Age, yours or a rival's."))
 			if not Game.held(s["id"]):
 				_text("A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.")
 			var why := Season.site_block(s["kind"], 0, Game.day)
 			if Game.held(s["id"]):
-				_text("You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s" % [
+				_text(Lang.f("You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s", [
 						int(Season.GATE_RAID_EVERY / 3600.0), int(Season.GATE_RAID_CHANCE * 100.0),
-						" Below 2 Gates you lose it." if heart else ""])
+						Lang.t(" Below 2 Gates you lose it.") if heart else ""]))
 			elif why != "":
 				_text(why)
 			elif heart and Game.gates_held() < 2:
@@ -1331,12 +1328,12 @@ func _open_site(s: Dictionary) -> void:
 		"ruin":
 			_title(site_label(s), "ruins")
 			if not st["alive"]:
-				_text("Searched. Hollow creep back into these ruins in %s." % WorldOverlay._clock(st["respawn"]))
+				_text(Lang.f("Searched. Hollow creep back into these ruins in %s.", WorldOverlay._clock(st["respawn"])))
 			else:
 				_text("What is left of the gods' old houses. A march led by your champion can search them for Sigils and " +
 						"Relics.")
 				_army_line(s, Game.garrison(s["level"]), "Hollow")
-				_text("Loot: %s" % _loot_text(Game.ruin_loot(s["level"])))
+				_text(Lang.f("Loot: %s", _loot_text(Game.ruin_loot(s["level"]))))
 				if Game.champion == "" or not Game.champion_home:
 					_text("Your champion is away. Ruins need a champion to lead the search.")
 				else:
@@ -1345,10 +1342,10 @@ func _open_site(s: Dictionary) -> void:
 			var into := "Heartlands" if s["tier"] == 1 else "Shrine ring"
 			_title(site_label(s), "pass")
 			if Game.held(s["id"]):
-				_text("You hold this Pass. Your marches can go through into the %s.%s" % [into,
-						" The Hollow Tide may take it back." if Game.day < 43 else ""])
+				_text(Lang.f("You hold this Pass. Your marches can go through into the %s.%s", [into,
+						Lang.t(" The Hollow Tide may take it back.") if Game.day < 43 else ""]))
 			else:
-				_text("A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through." % into)
+				_text(Lang.f("A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.", into))
 				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
 				var why := Season.site_block("pass", int(s["tier"]), Game.day)
 				if why != "":
@@ -1358,12 +1355,12 @@ func _open_site(s: Dictionary) -> void:
 		"shrine":
 			_title("Shrine", "ruins")
 			if Game.held(s["id"]):
-				_text("You hold this shrine: %d Faith an hour.%s" % [Game.SHRINE_FAITH, {
-						"shrinewars": " Every %d hours a rival alliance comes for one of your shrines, and half the time it wins." % int(Season.SHRINE_RAID_EVERY / 3600.0),
-						"tide": " Every %d hours the Hollow take back one of your Passes or shrines." % int(Season.TIDE_RAID_EVERY / 3600.0)
-						}.get(Game.season_phase()["id"], "")])
+				_text(Lang.f("You hold this shrine: %d Faith an hour.%s", [Game.SHRINE_FAITH, {
+						"shrinewars": Lang.f(" Every %d hours a rival alliance comes for one of your shrines, and half the time it wins.", int(Season.SHRINE_RAID_EVERY / 3600.0)),
+						"tide": Lang.f(" Every %d hours the Hollow take back one of your Passes or shrines.", int(Season.TIDE_RAID_EVERY / 3600.0))
+						}.get(Game.season_phase()["id"], "")]))
 			else:
-				_text("The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too." % Game.SHRINE_FAITH)
+				_text(Lang.f("The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.", Game.SHRINE_FAITH))
 				_army_line(s, Game.garrison(s["level"], "shrine"), "Guardians")
 				var why2 := Season.site_block("shrine", 0, Game.day)
 				if why2 != "":
@@ -1373,32 +1370,32 @@ func _open_site(s: Dictionary) -> void:
 		"lair":
 			_title(site_label(s), "lair")
 			if not st["alive"]:
-				_text("Cleared. The Hollow gather here again in %s." % WorldOverlay._clock(st["respawn"]))
+				_text(Lang.f("Cleared. The Hollow gather here again in %s.", WorldOverlay._clock(st["respawn"])))
 			else:
 				var lv3: int = s["level"]
 				if Game.season_phase()["id"] == "tide":   # as start_battle does
 					lv3 += Season.TIDE_LEVEL_UP
-					_text("The Hollow Tide: this lair fights as level %d, and pays for it." % lv3)
+					_text(Lang.f("The Hollow Tide: this lair fights as level %d, and pays for it.", lv3))
 				_army_line(s, Game.garrison(lv3), "Hollow")
-				_text("Loot: %s" % _loot_text(Game.loot(lv3)))
+				_text(Lang.f("Loot: %s", _loot_text(Game.loot(lv3))))
 				_send_rows("attack", s)
 		"behemoth":
 			_title(site_label(s), "lair")
 			if not st["alive"]:
-				_text("Slain. Another Behemoth rises from the Hollow in %s." % WorldOverlay._clock(st["respawn"]))
+				_text(Lang.f("Slain. Another Behemoth rises from the Hollow in %s.", WorldOverlay._clock(st["respawn"])))
 			else:
-				_text("The biggest of the Hollow, and a different one each day. Bring your strongest army and your god." +
-						(" The weekend's Behemoth Raid: half as much loot again." if Events.behemoth_raid(
+				_text(Lang.t("The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.") +
+						(" " + Lang.t("The weekend's Behemoth Raid: half as much loot again.") if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
-				_text("Hollow: %s\nLoot: %s" % [_units_text(Game.garrison(s["level"], "behemoth")),
-						_loot_text(Game.loot(s["level"], "behemoth"))])
+				_text(Lang.f("Hollow: %s", _units_text(Game.garrison(s["level"], "behemoth"))) + "\n" +
+						Lang.f("Loot: %s", _loot_text(Game.loot(s["level"], "behemoth"))))
 				_send_rows("attack", s)
 		"node":
 			_title(site_label(s), "fields")
 			if not st["alive"]:
-				_text("Depleted. It grows back in %s." % WorldOverlay._clock(st["respawn"]))
+				_text(Lang.f("Depleted. It grows back in %s.", WorldOverlay._clock(st["respawn"])))
 			else:
-				_text("%d %s left." % [st["amount"], s["res"]])
+				_text(Lang.f("%d %s left.", [st["amount"], s["res"]]))
 				_send_rows("gather", s)
 	_panel.visible = true
 
@@ -1412,16 +1409,16 @@ func _open_march(id: int) -> void:
 	selected_march = id
 	var s := gen.site(m["target"])
 	var where := site_label(s)
-	var what := {"out": "Marching to", "work": "Gathering at", "back": "Returning from", "battle": "Fighting at"}
-	_title("%s %s" % [what.get(m["phase"], ""), where], "war")
+	var what := {"out": "Marching to %s", "work": "Gathering at %s", "back": "Returning from %s", "battle": "Fighting at %s"}
+	_title(Lang.f(what.get(m["phase"], "%s"), where), "war")
 	var who := _units_text(m["units"])
 	if m.get("champion", "") != "":
 		who = m["champion"] + ", " + who
 	if m["hero"]:
-		who = Game.god_name() + ", " + who
+		who = Lang.t(Game.god_name()) + ", " + who
 	_text(who)
 	if not m["loot"].is_empty():
-		_text("Carrying: " + _loot_text(m["loot"]))
+		_text(Lang.f("Carrying: %s", _loot_text(m["loot"])))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	_panel_box.add_child(row)
@@ -1438,7 +1435,7 @@ var _train_class := "infantry"
 
 
 func _city_panel() -> void:
-	_title("Your city  -  %s stage" % Game.stage_name(), "city")
+	_title(Lang.f("Your city  -  %s stage", Game.stage_name()), "city")
 	var er := _row(16)
 	var eb := _button(er, "Enter city", func(): get_tree().change_scene_to_file(CITY))
 	eb.custom_minimum_size = Vector2(310, 72)
@@ -1510,17 +1507,17 @@ func _troop_row(parent: Control, t: String, width: float) -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 0)
 	row.add_child(col)
-	var nm := UiKit.label(col, "%s  %s" % ["T%d" % int(UnitDefs.TROOPS[t]["tier"]),
-			Game.TROOP_NAME[t]], 24, Color(1.0, 0.95, 0.85) if ok else Color(0.68, 0.66, 0.62))
+	var nm := UiKit.label(col, Lang.f("T%d  %s", [int(UnitDefs.TROOPS[t]["tier"]), Game.TROOP_NAME[t]]), 24, Color(1.0, 0.95, 0.85) if ok else Color(0.68, 0.66, 0.62))
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UiKit.fit(nm)
 	var cost := HBoxContainer.new()
 	cost.add_theme_constant_override("separation", 4)
 	col.add_child(cost)
 	var btns := []
 	if ok:
 		for n in [1, 5]:
-			btns.append(UiKit.small_button(row, "Train %d" % n, func():
+			btns.append(UiKit.small_button(row, Lang.f("Train %d", n), func():
 				if Game.train(t, n) == 0:
 					SfxBus.play("error")
 					_show_toast("Not enough resources." if Game.unlocked(t) else "Locked.")
@@ -1556,9 +1553,8 @@ func _heroes_panel() -> void:
 	_panel_site = ""
 	selected_march = -1
 	_title("Your god and champion", "gods")
-	_text("%s, %s. Stage: %s (%d Faith earned%s)." % [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
-			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else ", next at %d" % \
-			UnitDefs.STAGE_FAITH[Game.stage() + 1]] + ("" if Game.can_change_domain() else " Chosen for this Age."))
+	_text(Lang.f("%s, %s. Stage: %s (%d Faith earned%s).", [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
+			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else Lang.f(", next at %d", UnitDefs.STAGE_FAITH[Game.stage() + 1])]) + ("" if Game.can_change_domain() else " " + Lang.t("Chosen for this Age.")))
 	var dom := _row(8)
 	for dm in (UnitDefs.DOMAIN_ORDER if Game.can_change_domain() else []):
 		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
@@ -1575,7 +1571,7 @@ func _heroes_panel() -> void:
 			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"])
 	var bodies := _row(10)
 	for body in UnitDefs.DOMAINS[Game.domain]["bodies"]:
-		var b := _button(bodies, "Awakened: " + UnitDefs.GODS[body]["name"], func():
+		var b := _button(bodies, Lang.f("Awakened: %s", UnitDefs.GODS[body]["name"]), func():
 			if not Game.set_god_body(body):
 				if body != Game.god_body:
 					_rebirth_modal(2, UnitDefs.GODS[body]["name"], _heroes_panel)
@@ -1585,21 +1581,20 @@ func _heroes_panel() -> void:
 			_heroes_panel())
 		b.custom_minimum_size = Vector2(0, 88)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 23)
+		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 21)
 		HoldCard.on(b, Details.god_body.bind(body))
 		b.icon = Icons.portrait(body)
 		b.expand_icon = true
 		if body == Game.god_body:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	_text("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d. " % \
-			[Game.sigils, Game.relics] + "Tap yours to lead; tap another to recruit it with Sigils.")
+	_text(Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics]) + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils."))
 	var grid := _grid(5, 8)
 	for c in UnitDefs.CHAMPION_ORDER:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
 		var own: bool = Game.champs.has(c)
-		b.text = ("%s\nLv %d  %s" % [c, int(Game.champs[c]["lv"]), "\u2605".repeat(int(Game.champs[c]["stars"]))]) if own \
-				else "%s\n%d Sigils" % [c, Champions.RECRUIT[cd["rarity"]]]
+		b.text = (Lang.f("%s\nLv %d  %s", [c, int(Game.champs[c]["lv"]), "\u2605".repeat(int(Game.champs[c]["stars"]))])) if own \
+				else Lang.f("%s\n%d Sigils", [c, Champions.RECRUIT[cd["rarity"]]])
 		if not own:
 			b.add_theme_color_override("icon_normal_color", Color(0.45, 0.45, 0.5))
 			b.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
@@ -1630,13 +1625,13 @@ func _heroes_panel() -> void:
 					_show_toast(why)
 				else:
 					SfxBus.play("champion")
-					_show_toast("%s joins you." % cd["name"])
+					_show_toast(Lang.f("%s joins you.", cd["name"]))
 					_heroes_panel())
 		grid.add_child(b)
 	var ch: Dictionary = UnitDefs.CHAMPIONS.get(Game.champion, {})
 	if not ch.is_empty():
-		_text("%s - %s, %s. Skill: %s.%s" % [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
-				ch["skill_name"], "" if Game.champion_home else "  (away with a march)"])
+		_text(Lang.f("%s - %s, %s. Skill: %s.%s", [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
+				ch["skill_name"], "" if Game.champion_home else Lang.t("  (away with a march)")]))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(row)
@@ -1648,14 +1643,14 @@ func _heroes_panel() -> void:
 	ob.set_item_metadata(0, "")
 	for cid in UnitDefs.CHAMPION_ORDER:
 		if Game.champs.has(cid) and cid != Game.champion:
-			ob.add_item("Second: %s (Lv%d)" % [cid, int(Game.champs[cid]["lv"])])
+			ob.add_item(Lang.f("Second: %s (Lv%d)", [cid, int(Game.champs[cid]["lv"])]))
 			ob.set_item_metadata(ob.item_count - 1, cid)
 			if cid == Game.second:
 				ob.select(ob.item_count - 1)
 	ob.disabled = not Game.second_home or ob.item_count < 2
 	HoldCard.on(ob, {"title": "Second champion", "icon": Icons.res("ui_star"), "lines": [
-			"Fights beside your lead champion with its own strength and skill.",
-			"The march's bonuses, talents and gear still come from the lead."]})
+			Lang.t("Fights beside your lead champion with its own strength and skill."),
+			Lang.t("The march's bonuses, talents and gear still come from the lead.")]})
 	ob.item_selected.connect(func(i):
 		var why := Game.set_second(ob.get_item_metadata(i))
 		if why != "":
@@ -1670,9 +1665,9 @@ func _heroes_panel() -> void:
 ## Gathering talents help your city while this is your lead champion.
 func _talent_rows(id: String) -> void:
 	var c: Dictionary = Game.champs[id]
-	_text("%d talent points to spend%s. Field: marches this champion leads. Garrison and Gathering: your city, while " % [
-			Champions.talent_points(c), "" if int(c["lv"]) >= Champions.TALENT_FROM else " (from level %d)" % \
-			Champions.TALENT_FROM] + "this is your lead champion.")
+	_text(Lang.f("%d talent [point|points] to spend%s.", [
+			Champions.talent_points(c), "" if int(c["lv"]) >= Champions.TALENT_FROM else Lang.f(" (from level %d)", Champions.TALENT_FROM)]) + " " +
+			Lang.t("Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."))
 	for path in Champions.PATHS:
 		var row := _row(8)
 		var pl := Label.new()
@@ -1687,7 +1682,7 @@ func _talent_rows(id: String) -> void:
 			if td["path"] != path:
 				continue
 			var rk := int(c.get("talents", {}).get(t, 0))
-			var b := _button(row, "%s %d/%d\n%s" % [td["name"], rk, Champions.TALENT_MAX, td["text"]], func():
+			var b := _button(row, Lang.f("%s %d/%d\n%s", [td["name"], rk, Champions.TALENT_MAX, td["text"]]), func():
 				var why := Game.learn_talent(id, t)
 				SfxBus.play("error" if why != "" else "claim")
 				if why != "":
@@ -1699,7 +1694,7 @@ func _talent_rows(id: String) -> void:
 			b.set_meta("bare", true)
 			UiSkin.clear_ends(b, 0.0, true)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
-			b.add_theme_font_size_override("font_size", 20)
+			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else 18)
 			HoldCard.on(b, Details.talent.bind(id, t))
 			if rk > 0:
 				b.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
@@ -1725,12 +1720,12 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	_panel_site = ""
 	var cd: Dictionary = UnitDefs.CHAMPIONS[id]
 	var c: Dictionary = Game.champs[id]
-	_title("%s  ·  level %d  ·  %s" % [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
-			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))], "gods")
+	_title(Lang.f("%s  ·  level %d  ·  %s", [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
+			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))]), "gods")
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	_panel_box.add_child(tabs)
-	for tb in [["growth", "Level, stars, gear"], ["talents", "Talents (%d)" % Champions.talent_points(c)]]:
+	for tb in [["growth", "Level, stars, gear"], ["talents", Lang.f("Talents (%d)", Champions.talent_points(c))]]:
 		var b := _button(tabs, tb[1], func(): _champion_panel(id, tb[0]))
 		b.custom_minimum_size = Vector2(360, 62)
 		b.add_theme_font_size_override("font_size", 24)
@@ -1740,17 +1735,17 @@ func _champion_panel(id: String, tab := "growth") -> void:
 		_talent_rows(id)
 		return
 	var pw := Game.champ_power(id)
-	_text("%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d" % [cd["rarity"],
+	_text(Lang.f("%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d", [cd["rarity"],
 			UnitDefs.DOMAINS[cd["domain"]]["name"], cd["skill_name"], pw["hp"], pw["dmg"],
-			" (with Kinship)" if cd["domain"] == Game.domain else "", Game.sigils, Game.relics, Game.resources["ore"]])
+			Lang.t(" (with Kinship)") if cd["domain"] == Game.domain else "", Game.sigils, Game.relics, Game.resources["ore"]]))
 	if int(c["lv"]) < Champions.MAX_LV:
-		_text("XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow)." % [
-				int(c["xp"]), Champions.xp_need(int(c["lv"])), int(c["lv"]) + 1])
+		_text(Lang.f("XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).", [
+				int(c["xp"]), Champions.xp_need(int(c["lv"])), int(c["lv"]) + 1]))
 	var srow := _row(14)
 	var pas := PackedStringArray()
 	for st in Champions.PASSIVES:
-		pas.append("%s %s (%d\u2605): %s" % ["\u2713" if int(c["stars"]) >= st else "\u2022",
-				Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]])
+		pas.append(Lang.f("%s %s (%d\u2605): %s", ["\u2713" if int(c["stars"]) >= st else "\u2022",
+				Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]]))
 	var pl := Label.new()
 	pl.text = "\n".join(pas)
 	pl.add_theme_font_size_override("font_size", 22)
@@ -1758,7 +1753,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	srow.add_child(pl)
 	if int(c["stars"]) < Champions.MAX_STARS:
-		var sb := _button(srow, "Star up: %d Sigils" % Champions.STAR_COST[int(c["stars"])], func():
+		var sb := _button(srow, Lang.f("Star up: %d Sigils", Champions.STAR_COST[int(c["stars"])]), func():
 			var why := Game.star_up(id)
 			SfxBus.play("error" if why != "" else "stage_up")
 			if why != "":
@@ -1766,14 +1761,14 @@ func _champion_panel(id: String, tab := "growth") -> void:
 			_champion_panel(id))
 		sb.custom_minimum_size = Vector2(300, 64)
 		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_text("Gear (forged at the Forge, Forge level %d):" % Game.level("forge"))
+	_text(Lang.f("Gear (forged at the Forge, Forge level %d):", Game.level("forge")))
 	for slot in Champions.SLOTS:
 		var t := int(c["gear"][slot])
 		var row := _row(14)
 		HoldCard.on(row, Details.gear.bind(id, slot))
 		var l := Label.new()
-		l.text = "%s: %s   (%s)" % [Champions.SLOT_NAME[slot], (Champions.TIER_NAME[t] + " tier %d" % t) if t > 0 else "none",
-				Champions.SLOT_TEXT[slot]]
+		l.text = Lang.f("%s: %s   (%s)", [Champions.SLOT_NAME[slot], Lang.f("%s tier %d", [Champions.TIER_NAME[t], t]) if t > 0 else "none",
+				Champions.SLOT_TEXT[slot]])
 		l.add_theme_font_size_override("font_size", 22)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1781,7 +1776,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 		row.add_child(l)
 		if t < 5:
 			var cost := Champions.gear_cost(t + 1)
-			var b := _button(row, "Forge: %d Relics, %d Ore" % [cost["relics"], cost["ore"]], func():
+			var b := _button(row, Lang.f("Forge: %d Relics, %d Ore", [cost["relics"], cost["ore"]]), func():
 				var why := Game.forge_gear(id, slot)
 				SfxBus.play("error" if why != "" else "forge")
 				if why != "":
@@ -1806,17 +1801,18 @@ func _update_training_line() -> void:
 		tl.text = "Training: idle" if not Game.starving() else "OUT OF GRAIN: training and healing have stopped."
 	else:
 		var q: Dictionary = Game.training[0]
-		tl.text = "Training: %s (%s)%s" % [Game.TROOP_NAME[q["type"]], WorldOverlay._clock(q["left"]),
-				"  +%d queued" % (Game.training.size() - 1) if Game.training.size() > 1 else ""]
+		tl.text = Lang.f("Training: %s (%s)%s", [Game.TROOP_NAME[q["type"]], WorldOverlay._clock(q["left"]),
+				Lang.f("  +%d queued", (Game.training.size() - 1)) if Game.training.size() > 1 else ""])
 	tl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45) if Game.starving() else Color(0.75, 0.95, 0.75))
 	var key := "%s %s %s" % [Game.resources, Game.army, Game.build_queue.size()]
 	if key == _city_key:
 		return
 	_city_key = key
 	(_panel_box.find_child("CityLine", true, false) as Label).text = \
-			"Sanctum %d  \u00b7  builders %d/%d busy%s\n%d troops home, eating %d Grain an hour  \u00b7  %s %s" % [Game.level("sanctum"),
-			Game.build_queue.size(), Game.builders(), "  \u00b7  output ready" if _city_output_ready() else "", Game.army_size(),
-			Game.upkeep(), Game.god_name(), "is home" if Game.hero_home else "is away"]
+			Lang.f("Sanctum %d  ·  builders %d/%d busy", [Game.level("sanctum"), Game.build_queue.size(), Game.builders()]) + \
+			("  ·  " + Lang.t("output ready") if _city_output_ready() else "") + "\n" + \
+			Lang.f("%d [troop|troops] home, eating %d Grain an hour", [Game.army_size(), Game.upkeep()]) + "  ·  " + \
+			Lang.f("%s is home" if Game.hero_home else "%s is away", Game.god_name())
 	for r in _train_rows:
 		var home := int(Game.army.get(r[0], 0))
 		r[1].text = str(home) if home > 0 else ""
@@ -1883,15 +1879,15 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		if not clear_box.is_empty():
 			clear_box[0].text = "Clear" if total > 0 else "Fill"
 		if kind == "gather":
-			info.text = "Sending %d / %d   carries %d of %d" % [total, Game.march_cap(), mini(c, need), need]
+			info.text = Lang.f("Sending %d / %d   carries %d of %d", [total, Game.march_cap(), mini(c, need), need])
 		else:
 			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
-			info.text = "Sending %d / %d troops%s%s%s" % [total, Game.march_cap(), (" + " + Game.god_name()) if _send_hero else "",
+			info.text = Lang.f("Sending %d / %d troops%s%s%s", [total, Game.march_cap(), (" + " + Lang.t(Game.god_name())) if _send_hero else "",
 					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
-					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else ""), "\n" + wl if wl != "" else ""]
+					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else ""), "\n" + wl if wl != "" else ""])
 	if kind == "attack" and Game.hero_home:
 		var hb := CheckButton.new()
-		hb.text = "%s leads" % Game.god_name()
+		hb.text = Lang.f("%s leads", Game.god_name())
 		hb.button_pressed = _send_hero
 		hero_box.append(hb)
 		hb.add_theme_font_size_override("font_size", 23)
@@ -1937,6 +1933,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		var nm := UiKit.label(col, Game.TROOP_NAME[t], 21, Color(1.0, 0.95, 0.85))
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		UiKit.fit(nm)
 		counts[t] = UiKit.label(col, "", 24)
 		for dir in [-1, 1]:
 			var b := UiKit.small_button(cell, "-" if dir < 0 else "+", func():
@@ -1944,7 +1941,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 				for k in _send_counts:
 					sent += int(_send_counts[k])
 				if dir > 0 and sent >= Game.march_cap():
-					_refuse("A march holds %d troops (War Camp %d)." % [Game.march_cap(), Game.level("warcamp")])
+					_refuse(Lang.f("A march holds %d troops (War Camp %d).", [Game.march_cap(), Game.level("warcamp")]))
 					return
 				_send_counts[t] = clampi(int(_send_counts[t]) + dir * by, 0, mini(Game.army[t], int(_send_counts[t]) + maxi(0, Game.march_cap() - sent)))
 				refresh.call(), Vector2(62, 64), 38)
@@ -1967,7 +1964,7 @@ func _preset_row(row: Control, filled: Callable) -> void:
 		var n := 0
 		for t in Game.presets[i].get("units", {}):
 			n += int(Game.presets[i]["units"][t])
-		return "March %d: %s" % [i + 1, "%d%s" % [n, " + god" if Game.presets[i].get("hero", false) else ""] if n > 0 else "empty"]
+		return Lang.f("March %d: %s", [i + 1, Lang.f("%d + god" if Game.presets[i].get("hero", false) else "%d", n) if n > 0 else "empty"])
 	for i in Game.presets.size():
 		var ref := []
 		var b := UiKit.small_button(row, name_of.call(i), func():
@@ -1984,7 +1981,7 @@ func _preset_row(row: Control, filled: Callable) -> void:
 				Game.presets[i] = {"units": units, "hero": _send_hero}
 				ref[0].text = name_of.call(i)
 				SfxBus.play("research")
-				_show_toast("March %d saved." % (i + 1))
+				_show_toast(Lang.f("March %d saved.", (i + 1)))
 				return
 			var room := Game.march_cap()
 			for t in Game.TROOPS:
@@ -1999,7 +1996,7 @@ func _preset_row(row: Control, filled: Callable) -> void:
 
 func _send(kind: String, s: Dictionary) -> void:
 	if Game.marches.size() >= Game.march_slots():
-		_refuse("All %d march slots are busy (more at higher stages)." % Game.march_slots())
+		_refuse(Lang.f("All %d march slots are busy (more at higher stages).", Game.march_slots()))
 		return
 	var units := {}
 	for t in Game.TROOPS:
@@ -2017,8 +2014,8 @@ func _send(kind: String, s: Dictionary) -> void:
 				gen.set_pass_open(ps["id"], false)
 		veiled = path.size() >= 2
 	if path.size() < 2:
-		_refuse("The way is shut. Capture a Pass in the mountain wall first." if WorldGen.ring_of(s["pos"]) != "outer" \
-				else "No way through to there.")
+		_refuse(Lang.t("The way is shut. Capture a Pass in the mountain wall first.") if WorldGen.ring_of(s["pos"]) != "outer" \
+				else Lang.t("No way through to there."))
 		return
 	var info := {"level": Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
 			"site_kind": s["kind"], "name": site_label(s), "tier": s.get("tier", 0)}
@@ -2145,28 +2142,28 @@ static func _units_text(u: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for t in Game.TROOPS:
 		if int(u.get(t, 0)) > 0:
-			parts.append("%d %s" % [u[t], Game.TROOP_NAME[t]])
+			parts.append(Lang.count(int(u[t]), Game.TROOP_NAME[t]))
 	for t in u:  # the Hollow
 		if UnitDefs.HOLLOW.has(t) and int(u[t]) > 0:
-			parts.append(UnitDefs.display_name(t) if int(u[t]) == 1 and UnitDefs.HOLLOW[t].get("boss", false) \
-					else "%d %s" % [u[t], UnitDefs.display_name(t)])
-	return ", ".join(parts) if not parts.is_empty() else "no troops"
+			parts.append(Lang.t(UnitDefs.display_name(t)) if int(u[t]) == 1 and UnitDefs.HOLLOW[t].get("boss", false) \
+					else Lang.count(int(u[t]), UnitDefs.display_name(t)))
+	return ", ".join(parts) if not parts.is_empty() else Lang.t("no troops")
 
 
 static func _loot_text(l: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for r in Game.RES:
 		if int(l.get(r, 0)) > 0:
-			parts.append("%d %s" % [l[r], r])
+			parts.append(Lang.f("%d %s", [l[r], r]))
 	if int(l.get("sigils", 0)) > 0:
-		parts.append("%d Sigils" % l["sigils"])
+		parts.append(Lang.f("%d [Sigil|Sigils]", l["sigils"]))
 	if int(l.get("relics", 0)) > 0:
-		parts.append("%d Relics" % l["relics"])
+		parts.append(Lang.f("%d [Relic|Relics]", l["relics"]))
 	if int(l.get("ichor", 0)) > 0:
-		parts.append("%d Ichor" % l["ichor"])
+		parts.append(Lang.f("%d Ichor", l["ichor"]))
 	for k in Game.SPEEDUPS:
 		if int(l.get(k, 0)) > 0:
-			parts.append("%d x %s speed-up" % [l[k], Game.SPEEDUP_NAME[k]])
+			parts.append(Lang.f("%d x %s [1$speed-up|speed-ups]", [l[k], Game.SPEEDUP_NAME[k]]))
 	return ", ".join(parts)
 
 
@@ -2174,8 +2171,8 @@ static func _cost_text(c: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for r in Game.RES:
 		if int(c.get(r, 0)) > 0:
-			parts.append("%d %s" % [c[r], r])
-	return ", ".join(parts) + "   %ds" % int(c["time"])
+			parts.append(Lang.f("%d %s", [c[r], r]))
+	return ", ".join(parts) + "   " + Lang.f("%ds", int(c["time"]))
 
 
 # ------------------------------------------------------------------------------------------------------ HUD
@@ -2237,6 +2234,7 @@ func _build_hud() -> void:
 	_army_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_army_label.clip_text = true
 	_army_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UiKit.fit(_army_label)
 	_army_label.add_theme_font_size_override("font_size", 23 if not GameSettings.big_text else 19)
 	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
 	hb.add_child(_army_label)
@@ -2345,28 +2343,28 @@ func _refresh_hud() -> void:
 		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
 	_ichor_label.text = UiKit.short(Game.ichor)
 	var gname := Game.god_name()
-	var hero := "%s: home" % gname
+	var hero := Lang.f("%s: home", gname)
 	if not Game.hero_home:
-		hero = "%s: recovering %s" % [gname, WorldOverlay._clock(Game.hero_recover)] if Game.hero_recover > 0.0 \
-				else "%s: marching" % gname
-	_army_label.text = "Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d" % [Game.day, Game.season_phase()["name"], Game.stage_name(), Game.army_size(), hero,
-			Game.marches.size(), Game.march_slots()]
+		hero = Lang.f("%s: recovering %s", [gname, WorldOverlay._clock(Game.hero_recover)]) if Game.hero_recover > 0.0 \
+				else Lang.f("%s: marching", gname)
+	_army_label.text = Lang.f("Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d", [Game.day, Game.season_phase()["name"], Game.stage_name(), Game.army_size(), hero,
+			Game.marches.size(), Game.march_slots()])
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 	_update_effects_line()
 	if _rites_btn:
 		var k := Game.rites_ready()
-		_rites_btn.text = "Daily Rites (%d)" % k if k > 0 else "Daily Rites"
+		_rites_btn.text = Lang.f("Daily Rites (%d)", k) if k > 0 else "Daily Rites"
 		_rites_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
 			_rites_panel()
 	if _mail_btn:
 		var km := Game.mail_unread()
-		_mail_btn.text = "Mail (%d)" % km if km > 0 else "Mail"
+		_mail_btn.text = Lang.f("Mail (%d)", km) if km > 0 else "Mail"
 		_mail_btn.visible = Game.tut < 0
 	if _event_btn:
 		var ke := Game.event_ready()
-		_event_btn.text = "Weekly event (%d)" % ke if ke > 0 else "Weekly event"
+		_event_btn.text = Lang.f("Weekly event (%d)", ke) if ke > 0 else "Weekly event"
 		_event_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
 			_event_panel()
@@ -2418,8 +2416,8 @@ func _update_march_list() -> void:
 			"back":
 				left = m["dist"] / Game.MARCH_SPEED
 		var what := {"out": "going", "work": "gathering", "back": "returning", "battle": "fighting"}
-		var label := "%s %s  %s %s" % [icon, site_label(s), what[m["phase"]],
-				WorldOverlay._clock(left) if m["phase"] != "battle" else ""]
+		var label := Lang.f("%s %s  %s %s", [icon, site_label(s), what[m["phase"]],
+				WorldOverlay._clock(left) if m["phase"] != "battle" else ""])
 		if i < _march_buttons.size():
 			_march_buttons[i].text = label
 	_refresh_hud()
@@ -2505,21 +2503,21 @@ func _open_menu() -> void:
 func _away_panel(r: Dictionary) -> void:
 	var secs := int(r.get("secs", 0))
 	var h := secs / 3600
-	var away := ("%d h %d min" % [h, (secs % 3600) / 60]) if h > 0 else ("%d min" % (secs / 60))
+	var away := (Lang.f("%d h %d min", [h, (secs % 3600) / 60])) if h > 0 else (Lang.f("%d min", (secs / 60)))
 	var box := _modal("Welcome back", 900, "city")
-	_modal_text(box, "You were away %s%s." % [away, " (your realm then slept; time away counts up to 3 days)" if secs >= Game.MAX_AWAY - 1 else ""])
+	_modal_text(box, Lang.f("You were away %s (your realm then slept; time away counts up to 3 days)." if secs >= Game.MAX_AWAY - 1 else "You were away %s.", away))
 	var lines := PackedStringArray()
 	var res: Dictionary = r.get("resources", {})
 	if not res.is_empty():
-		lines.append("Brought home: " + _loot_text(res))
+		lines.append(Lang.f("Brought home: %s", _loot_text(res)))
 	var tr: Dictionary = r.get("troops", {})
 	if not tr.is_empty():
-		lines.append("Troops trained or back home: " + _units_text(tr))
+		lines.append(Lang.f("Troops trained or back home: %s", _units_text(tr)))
 	var wt: Dictionary = r.get("waiting", {})
 	if not wt.is_empty():
-		lines.append("Waiting in your city: " + _loot_text(wt) + " (Enter city to collect)")
+		lines.append(Lang.f("Waiting in your city: %s (Enter city to collect)", _loot_text(wt)))
 	if lines.is_empty():
-		lines.append("Your realm kept watch. Nothing new.")
+		lines.append(Lang.t("Your realm kept watch. Nothing new."))
 	_modal_text(box, "\n".join(lines), 26)
 	var c := CenterContainer.new()
 	box.add_child(c)
@@ -2538,7 +2536,7 @@ func _powers_panel() -> void:
 	selected_march = -1
 	var dm: String = Game.domain
 	_title("Divine powers", "powers")
-	_text("%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them." % UnitDefs.DOMAINS[dm]["god"])
+	_text(Lang.f("%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.", UnitDefs.DOMAINS[dm]["god"]))
 	for id in Divine.ORDER[dm]:
 		var p: Dictionary = Divine.POWERS[id]
 		var row := _row(16)
@@ -2556,15 +2554,15 @@ func _powers_panel() -> void:
 		var head := Label.new()
 		var dur := Game.power_secs(id)
 		var rk := Game.power_rank(id)
-		head.text = "%s%s   %s" % [p["name"], "  (rank %d)" % rk if rk > 1 else "",
-				("lasts %s, " % WorldOverlay._clock(dur) if dur > 0.0 else "") + "recharges %s" % WorldOverlay._clock(Game.power_recharge(id))]
+		head.text = Lang.t(p["name"]) + ("  " + Lang.f("(rank %d)", rk) if rk > 1 else "") + "   " + \
+				Lang.f("lasts %s, recharges %s" if dur > 0.0 else "recharges %2$s", [WorldOverlay._clock(dur), WorldOverlay._clock(Game.power_recharge(id))])
 		head.add_theme_font_size_override("font_size", 28)
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
 		col.add_child(head)
 		var tx := Label.new()
-		tx.text = Divine.power_text(id, Game.pw(id)) + ("  (Target: a Hollow site.)" if p["target"] == "hollow" else \
-				("  (Target: a resource field.)" if p["target"] == "node" else ""))
+		tx.text = Divine.power_text(id, Game.pw(id)) + ("  " + Lang.t("(Target: a Hollow site.)") if p["target"] == "hollow" else \
+				("  " + Lang.t("(Target: a resource field.)") if p["target"] == "node" else ""))
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tx.add_theme_font_size_override("font_size", 23)
 		col.add_child(tx)
@@ -2590,12 +2588,12 @@ func _powers_panel() -> void:
 			var rr := HBoxContainer.new()
 			col.add_child(rr)
 			var why := Game.rank_block(id)
-			var rb := _button(rr, "Rank %d: %s Faith  (+10%% effect, -10%% recharge)" % [rk + 1,
-					"%d,000" % (Game.RANK_COST[rk + 1] / 1000)], func():
+			var rb := _button(rr, Lang.f("Rank %d: %s Faith  (+10%% effect, -10%% recharge)", [rk + 1,
+					Lang.f("%d,000", Game.RANK_COST[rk + 1] / 1000)]), func():
 				var w := Game.buy_rank(id)
 				if w == "":
 					SfxBus.play("stage_up")
-					_show_toast("%s rises to rank %d." % [p["name"], Game.power_rank(id)])
+					_show_toast(Lang.f("%s rises to rank %d.", [p["name"], Game.power_rank(id)]))
 				else:
 					_refuse(w)
 				_powers_panel())
@@ -2613,14 +2611,13 @@ func _cast(id: String) -> void:
 			_refuse(why)
 			return
 		_power_fx(id, site_nodes["home"].global_position)
-		_show_toast("%s!" % p["name"])
+		_show_toast(Lang.f("%s!", p["name"]))
 		_powers_panel()
 		return
 	_targeting = id
 	_close_panel()
 	SfxBus.play("select")
-	_show_toast("Tap %s for %s." % ["a place the Hollow hold" if p["target"] == "hollow" else "a resource field",
-			p["name"]])
+	_show_toast(Lang.f("%s: tap a place the Hollow hold." if p["target"] == "hollow" else "%s: tap a resource field.", p["name"]))
 
 
 func _cast_on(s: Dictionary) -> void:
@@ -2634,8 +2631,8 @@ func _cast_on(s: Dictionary) -> void:
 	elif ok and p["target"] == "node":
 		ok = s["kind"] == "node"
 	if not ok:
-		_refuse("%s needs %s. Cast again from Divine powers." % [p["name"],
-				"a Hollow site" if p["target"] == "hollow" else "a resource field"])
+		_refuse(Lang.f("%s needs a Hollow site. Cast again from Divine powers." if p["target"] == "hollow" else \
+				"%s needs a resource field. Cast again from Divine powers.", p["name"]))
 		return
 	var area: Array = [s["id"]]
 	if p.has("area"):
@@ -2656,7 +2653,7 @@ func _cast_on(s: Dictionary) -> void:
 		if site_nodes.has(sid):
 			_power_fx(id, site_nodes[sid].global_position)
 	cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
-	_show_toast("%s on %s%s!" % [p["name"], site_label(s), "" if area.size() < 2 else " and %d more" % (area.size() - 1)])
+	_show_toast(Lang.f("%s on %s!" if area.size() < 2 else "%s on %s and %d more!", [p["name"], site_label(s), area.size() - 1]))
 
 
 func _power_fx(id: String, at: Vector3) -> void:
@@ -2690,11 +2687,11 @@ func _update_effects_line() -> void:
 		if seen.has(e["id"]) or not Divine.POWERS.has(e["id"]):
 			continue
 		seen[e["id"]] = true
-		parts.append("%s %s" % [Divine.POWERS[e["id"]]["name"], WorldOverlay._clock(Game.effect_left(e["id"]))])
+		parts.append(Lang.f("%s %s", [Divine.POWERS[e["id"]]["name"], WorldOverlay._clock(Game.effect_left(e["id"]))]))
 	if Game.is_wounded():
-		parts.append("Your god is Wounded %s" % WorldOverlay._clock(Game.god_wounded - Game.clock))
+		parts.append(Lang.f("Your god is Wounded %s", WorldOverlay._clock(Game.god_wounded - Game.clock)))
 	if Game.veil_marches > 0:
-		parts.append("Veilstep: %d march%s" % [Game.veil_marches, "es" if Game.veil_marches > 1 else ""])
+		parts.append(Lang.f("Veilstep: %d [march|marches]", Game.veil_marches))
 	_effects_label.text = "  \u00b7  ".join(parts)
 
 
@@ -2704,8 +2701,8 @@ func _rebirth_modal(st: int, to: String, then: Callable) -> void:
 		_refuse("The pick holds: the Rite of Rebirth is used for this Age.")
 		return
 	var box := _modal("Rite of Rebirth", 860, "gods")
-	_modal_text(box, "Change your %s pick to %s? You have %d Rite of Rebirth this Age. The new pick holds." % [
-			UnitDefs.STAGES[st], to, Game.rebirths])
+	_modal_text(box, Lang.f("Change your %s pick to %s? You have %d [Rite|Rites] of Rebirth this Age. The new pick holds.", [
+			UnitDefs.STAGES[st], to, Game.rebirths]))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 24)
@@ -2724,8 +2721,8 @@ func _rebirth_modal(st: int, to: String, then: Callable) -> void:
 
 ## Aspect picks for the god panel: one row per stage after Seed (the Awakened row is the body above).
 func _aspect_rows() -> void:
-	_text("Aspects: pick one of two at each stage (Awakened: the body, in God & champion). " +
-			("Rite of Rebirth: %d left to swap a pick." % Game.rebirths if Game.rebirths > 0 else "The Rite of Rebirth is used."))
+	_text(Lang.t("Aspects: pick one of two at each stage (Awakened: the body, in God & champion).") + " " +
+			(Lang.f("Rite of Rebirth: %d left to swap a pick.", Game.rebirths) if Game.rebirths > 0 else Lang.t("The Rite of Rebirth is used.")))
 	for st in [1, 3, 4]:
 		var row := _row(10)
 		var l := Label.new()
@@ -2735,14 +2732,14 @@ func _aspect_rows() -> void:
 		row.add_child(l)
 		for pick in 2:
 			var a: Dictionary = Divine.aspect(Game.domain, st, pick)
-			var b := _button(row, "%s: %s" % [a["name"], a["text"]], func():
+			var b := _button(row, Lang.f("%s: %s", [a["name"], a["text"]]), func():
 				if Game.aspects.has(st):
 					_rebirth_modal(st, a["name"], _powers_panel)
 					return
 				if Game.pick_aspect(st, pick):
 					SfxBus.play("stage_up")
 					SfxBus.god(Game.domain, "aspect", a["id"])
-					_show_toast("%s chosen." % a["name"])
+					_show_toast(Lang.f("%s chosen.", a["name"]))
 				_powers_panel())
 			b.custom_minimum_size = Vector2(0, 70)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

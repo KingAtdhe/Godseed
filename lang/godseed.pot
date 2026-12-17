@@ -1,0 +1,5642 @@
+# GODSEED, template. Machine-made; no native speaker has read it yet.
+# Rules and glossary: lang/glossary.md. Check: python3 tools/text/lang.py --check
+msgid ""
+msgstr ""
+"Language: \n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: one
+msgid "Dreamweaver"
+msgstr ""
+
+#: one
+msgid "Spearman"
+msgstr ""
+
+#: one
+msgid "Shieldwarden"
+msgstr ""
+
+#: one
+msgid "Templar"
+msgstr ""
+
+#: one
+msgid "Lancer"
+msgstr ""
+
+#: one
+msgid "Knight"
+msgstr ""
+
+#: one
+msgid "Paragon"
+msgstr ""
+
+#: one
+msgid "Bowman"
+msgstr ""
+
+#: one
+msgid "Longbow"
+msgstr ""
+
+#: one
+msgid "Arbalest"
+msgstr ""
+
+#: one
+msgid "Catapult"
+msgstr ""
+
+#: one
+msgid "Trebuchet"
+msgstr ""
+
+#: one
+msgid "Stormrider"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "The Godseed takes root."
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Open the world map to go on."
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "All builders busy"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Build %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%s reached level %d."
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%s is marching on your city!"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%s stage  ·  Day %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Builders %d/%d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Research: %s %d  %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Wounded %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "World map"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Collect all"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Nothing to collect yet."
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Collected %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Research"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Upgrading to %d: %s left"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%d %s a minute, holds %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "other buildings up to level %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%d troops per march"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%d beds, heals %d%% faster"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%d minutes of warning"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "keeps %d of each resource safe"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "research up to level %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "gear up to tier %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "+%d%% training speed"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "defenders take %d%% less damage"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "%s  ·  level %d"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Now: %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Ready: %d %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Collect"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Speed up"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Level %d (%s):  %s   ·   %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Level %d%s:  %s   ·   %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Build"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Upgrade"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Train"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Healing: %s"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit."
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Speed up research"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "researching → %d"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Return to map"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Ember host %d   |   Rival warband %d   |   %s"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "They march!"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "They march in %ds"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%s   |   Your army %d   |   %s %d"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%s   |   Your march %d   |   %s %d"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Hollow"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Defenders"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Attackers"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Aim: drag"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Fire Burst"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Fire Burst %ds"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%s %ds"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Tap a unit to select it"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Selected: %s"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Select all"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Clear"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Restart"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Retreat"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your army fights on its own. Your god's power button helps when it is ready."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your god"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your god is not in this battle."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your god has fallen."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%s m"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%s s"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Burns every enemy inside the circle. Tap the button, drag the circle over them, let go."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your god also uses it alone when it is ready; the button fires it early."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Orders"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Tap a unit to select it, again for all of its kind."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Then tap the ground to move there, or an enemy to attack it."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Without orders your troops fight on their own."
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "attack %+d%%"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "damage taken %+d%%"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "%.1f%% health back a second"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "nobody can strike back for the first %d s"
+msgstr ""
+
+#: scripts/game/battlefield.gd
+msgid "Your army: %s."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Sanctum"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Core"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "The god's home. No building can rise above it, and your god needs it at level 5, 10, 15 and 20 to reach the next stage."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Walls"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Behind them your defenders take 2% less damage a level (up to 50%)."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Watchtower"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Sees an attack 10 minutes before it arrives, plus 5 a level. Scouts ride 5% faster a level."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Farm"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Economy"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Produces Grain."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Lumber Camp"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Produces Timber."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Storehouse"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Protects resources from plunder: 1000 of each, plus 1500 a level."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Temple"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Produces Faith; stores up to 12 hours."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Quarry"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Produces Stone."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Market"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Trade with allies. It does nothing yet: it waits for alliances."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Mine"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Produces Ore."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Barracks"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Military"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Trains infantry, 4% faster with each level after the first."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Archery Range"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Trains archers, 4% faster with each level after the first."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Hospital"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Beds for the wounded (15 a level). It heals them one by one for a quarter of their training cost, faster with each level."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "War Camp"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Sets march size: 30 troops + 10 a level."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Stables"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Trains cavalry, 4% faster with each level after the first."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Rally Hall"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Marches together with allies. It does nothing yet: it waits for alliances."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Siege Workshop"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Forge"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Forges champion gear from Relics and Ore. A higher tier of gear every third level."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Academy"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Knowledge"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Research. A research can rise to half the Academy's level, rounded up, and no higher than your god's stage allows."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Embassy"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Allies"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Room for the troops of allies. It does nothing yet: it waits for alliances."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Great Forge"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Domain"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Storm Harbor"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Tide only. All your marches move 10% faster."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Grove of Beasts"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Verdant only. Your wounded heal free of charge and twice as fast."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Ossuary"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Umbra only. Hides your numbers from scouts. It does nothing yet: no rival scouts you."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Hall of Law"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Aurum only. Makes your help to allies worth more. It does nothing yet: it waits for alliances."
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Harvest Lore"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+5% gathering"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Masonry"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+5% building and research speed"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Husbandry"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+5% city production"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Drill"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+3% troop attack"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Plate Armour"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "3% less damage taken"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Logistics"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+5 troops per march"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Roads"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+4% march speed"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Devotion"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Divinity"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+4% Faith"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Litany"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Divine powers recharge 4% faster"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Emberforged"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+2% troop attack"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Currents"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Deep Roots"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+4% city production"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Shroud"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "Gilded Law"
+msgstr ""
+
+#: scripts/game/buildings.gd
+msgid "+4% building speed"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+5% attack for the whole march"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Iron Will"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+5% defence for the whole march"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Legend"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "the skill fires twice as often"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Weapon"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Armour"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Charm"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+8% champion damage a tier"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+10% champion health a tier"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+2% attack for the whole march a tier"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Iron"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Steel"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Godsteel"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Divine"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Field"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Garrison"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Gathering"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Vanguard"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+1% march attack"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Bulwark"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+1% march defence"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Warlord"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+4% champion damage"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Swift Blade"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "skill comes 4% sooner"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Stalwart"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "defenders take 2% less damage at home"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Mender"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+10% Hospital room"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Sentinel"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+2 minutes of attack warning"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Quartermaster"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+8% Storehouse protection"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Forager"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+2% gathering speed"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Packmaster"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+4% carried by gatherers"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Pathfinder"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+2% march speed"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "Steward"
+msgstr ""
+
+#: scripts/game/champions.gd
+msgid "+2% city production"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Meteor Brand"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Brands a Hollow site: its garrison takes {0%}% more damage."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Warfire"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your troops get +{0%}% attack."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Cataclysm"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "A meteor storm: the Hollow in a {area}-tile radius lose {0%}% of their health."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Stormroad"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your marches move {0x} times as fast."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Fogbank"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your armies arrive unseen: for the first {0} s of a fight nobody can strike back."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Tidal Surge"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Floods an area: the Hollow inside move {0%}% slower and deal {1%}% less damage."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Overgrowth"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Refills a resource field; your gatherers carry {0x} times as much from it."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Thornwall"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your troops regain {0%}% of their health a second in battle."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% Faith from everything, and your troops regain {1%}% of their health a second in battle."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Veilstep"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your next march slips through Hollow-held Passes, and for {mins} min your armies strike from the dark: for the first {0} s of a fight nobody can strike back."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Grave Call"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Raises {0%}% of the troops you lost in your last battle (if it ended within the last {window} min)."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Eclipse"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Darkness over a {area}-tile radius: the Hollow there deal {0%}% less damage."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Sunward Shield"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Your troops take {0%}% less damage."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Edict"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% gathering, training and building speed."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Judgment"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "A sun-lance on a Hollow site: knocks out {0%}% of its garrison (never its Guardian or Behemoth)."
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Warbrand"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% troop attack in battle"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Forgeheart"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "your army eats {0%}% less Grain, and troops cost {1%}% less Ore"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Flameborn"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a burning-knight body; your god deals +{0%}% damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Kilnwalker"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a forge-giant body with the most health of all; where your god fights, {0%}% of any walls fall"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Pyrelord"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Meteor Brand also burns the garrison: -{0%}% health"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Ashcaller"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% Faith from lairs, Behemoths and every place you take"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Cataclysm reaches 3 tiles instead of 2 and burns {0%}% of their health"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Worldsmith"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "for {mins} min after Cataclysm, your troops take {0%}% less damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Wavecaller"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% march speed, and your archers deal {1%}% more damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Pearlkeeper"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% gathering"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Leviathan"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a sea-serpent body with more health than most; your god's march moves {0%}% faster"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Tempest"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a storm-spirit body that fights from afar; divine powers recharge {0%}% faster"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Undertow"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "under Stormroad the enemies you fight deal {1%}% less damage and move {0%}% slower"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Maelstrom"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Fogbank lasts twice as long, and hides your armies for the first {0} s of a fight"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Deepcrown"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Tidal Surge covers 5 x 5 tiles instead of 3 x 3 and drowns {0%}% of their health"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Skyrender"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Tidal Surge also makes the Hollow there deal {0%}% less damage on top"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Harvestheart"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% resources gathered, +{1%}% city production"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Beastfriend"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% cavalry health"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Elderwood"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a great-tree body; your god takes {0%}% less damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Huntmother"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a stag-beast body; your god deals +{0%}% damage to the Hollow"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Bloomward"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Thornwall heals twice as fast"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Wildbloom"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Overgrowth also speeds all your gathering by {0%}%"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "the World-Tree lasts twice as long"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Green Crown"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "while the World-Tree stands, your troops deal +{0%}% damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Gravekeeper"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "{0%}% of the troops you lose on a march walk home with it"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Whisperer"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "your enemies notice you late: they stand unaware for {0} s"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Reaper"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a hooded reaper body; your god deals +{0%}% damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Wraithlord"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a ghost-king body; at the first blow your god fades, and for {0} s nothing can harm him"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Soulbinder"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Grave Call raises {0%}% instead of 20%"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Nightveil"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Veilstep covers two marches, and nobody can strike back for {0} s"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Endless Night"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Eclipse lasts half as long again, and the Hollow in it deal {0%}% less damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Deathless"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "during Eclipse, {0%}% of the troops you lose on a march walk home with it"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Magistrate"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% training speed, +{1%}% building speed"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Shieldbearer"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "+{0%}% infantry defence"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Sunknight"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a golden-knight body; your god takes {0%}% less damage"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Radiant"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "a winged sun-spirit body that fights from afar; your troops get +{0%}% attack"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Arbiter"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Edict also gives +{0%}% Faith"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Sunward Shield lasts half as long again and keeps off {0%}%"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Dawnbringer"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Highsun"
+msgstr ""
+
+#: scripts/game/divine.gd
+msgid "Judgment knocks out {0%}% instead of 10%"
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "Builder's Rite"
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "{build} points for every build or upgrade you start, {research} for a research."
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "Hunter's Rite"
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "{hunt} points for every lair, ruin or Behemoth you beat, {capture} for a Pass or shrine."
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "Faith Festival"
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "1 point for every 10 Faith you earn today."
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "War Rite"
+msgstr ""
+
+#: scripts/game/events.gd
+msgid "{defend} points for a city defended, {capture} for a Pass or shrine, {lord_win} for a rival lord. The Behemoth pays half as much loot again."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Event rewards"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "You reached these rewards in the last event and did not claim them."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Your domain's colour"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Crimson"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Azure"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Ascended gold"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "far weaker than your defence"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "weaker than your defence"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "a match for your defence"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "stronger than your defence"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s attacks your city"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s came while you were away. Your city held."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s came to your walls. Your city held."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s came while you were away and broke through."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s came to your walls and broke through."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Troops struck down: %d. The Hospital took in as many as it had beds for."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "They took what the Storehouse could not hide. Your god is Wounded for %d hours: half the Faith, no powers."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Defence report: %s"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "An Outer Pass"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "An Inner Pass"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "A shrine"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "A Gate"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "The Heart"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Taken by: %s."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s  -  taken by: %s"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Land lost"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "What was taken from you today. March back and take it again."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "The %s ends"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Your title: %s."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Choose another champion than your lead."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Your second champion is away with a march."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Recruit first."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "No talent points (one a level from level %d)."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Highest rank."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Nothing to reset."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs %d Ichor."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Already in your service."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs %d [Sigil|Sigils]."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Five stars."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Highest tier."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs Forge level %d."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs %d Relics and %d Ore."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Nothing to finish."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Not enough Ichor (%d needed)."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "The weekly limit of 48 hours of finishing with Ichor is reached."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Day %d  ·  %s  ·  %d troops at home"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Ranks open at Ascendant."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Not your god's power."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs %d Faith."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s wakes at %s."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Your god is Wounded and cannot cast."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s is recharging."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "No battle ended in the last %d minutes."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Nobody fell in your last battle."
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "%s only"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Opens at %s"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Highest level"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Next stage first (%s)"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Raise the Sanctum first"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Building"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Not enough resources"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Build the Academy"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Needs Academy %d and %s"
+msgstr ""
+
+#: scripts/game/game_state.gd
+msgid "Researching"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The myth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The gods"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Hollow"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Ruin tablets"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Vael the Maker"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Before the gods we know, there was one. The world of Vael was his body: the mountains his bones, the rivers his veins, the island his open hand. Five younger gods served him, and he gave them the world to tend."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Sundering"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The five grew hungry for the Maker's power and killed him together. Then they turned on each other. Their war burned for a hundred years, and when it ended, none of them was left alive."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The seeds"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "As each god died, its power hardened into seeds that scattered over the land and slept. A thousand years later they are waking, and each one chooses a ruler to carry it."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Age of Keepers"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Those the seeds choose are called Keepers. When a Keeper's god drinks from the Godwell, that Keeper is the Maker for one Age. Then the Godwell sleeps, the gods are seeds again, and the race starts over."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Godwell"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Maker's heart sank into the earth at the centre of the island and became the Godwell. Six Gates ring it. It answers the one who holds Gates and Heart the longest, not the one who grabs them last."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Kharzul, the Burning Hand"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The smith of the five. He made the others' weapons, and the knife that killed the Maker. His seed is warm to the touch and hums like a bellows. He rewards those who strike first."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Merrowen, the Drowned Crown"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Queen of every shore, she drowned in her own flood on the last day of the war. Her seed is cold and tastes of salt. Her Keepers arrive early and strike from far away."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Sylvara, Mother of Roots"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "She grew the forests over the Maker's bones and wept when they burned. Her seed sprouts wherever it rests. Her Keepers heal, harvest and outlast."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Nocthis, the Last Whisper"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The keeper of secrets, who knew the Maker could die before anyone else. His seed casts no shadow. His Keepers strike from the dark and call back the fallen."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Solenne, the Lawgiver"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "She wrote the laws the others broke, and she was the last to fall. Her seed shines like noon. Her Keepers hold the line and lift everyone around them."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "When the Maker died, his dreams rotted into the Hollow: husks of stone and shadow that hunger for divine power. Growing gods draw them, and once an Age they rise all together: the Hollow Tide."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Husks"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "A shell of stone with nothing inside but hunger. One Husk is weak. There is never one Husk."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Stonegrubs"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Slow burrowers that eat through rock and carry the stone in their bellies. Beat one and the stone is yours."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Rotwings"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Fliers of the Heartlands that dive on archers first. Some say they were the Maker's dreams of birds."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Hollow Knights"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Armour with no one inside, still keeping the oaths of a war a thousand years old."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Dreamweavers"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "They hang back and hum, and the soldiers who hear it swing as if half asleep. Kill them first."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Pass Guardians"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Giants grown into the mountain walls. Nobody posted them at the Passes. The Maker once dreamed that the inner lands stayed closed, and they are still dreaming it for him."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Tidelords"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "They squat in the old shrines and wear the crowns of the Keepers they have beaten. There are a lot of crowns."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Ashmaw, Behemoth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "A furnace that walks. It ate a forge-city of Kharzul's and has burned ever since."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Drowned Choir, Behemoth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "A hundred voices singing under one shell of coral. The song makes soldiers drop their weapons."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Rotroot, Behemoth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "A forest of Sylvara's that died standing and got up again."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Bone Bell, Behemoth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Each time it tolls, something that was dead remembers how to move."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "The Gilded Tyrant, Behemoth"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "A statue of Solenne that the Hollow filled. It still hands down judgements. It has never found anyone innocent."
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "First tablet: the oath"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Second tablet: the knife"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "“The knife was forged in the Burning Hand, cooled in the Drowned Crown's sea, hidden in the Mother's roots, carried in the Last Whisper's shadow and blessed by the Lawgiver's light.”"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Third tablet: the heart"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "“His heart did not die. It fell, and where it fell the ground opened, and the ground has not closed since.”"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Fourth tablet: the dreams"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "“The Maker dreamed while he died, and his dreams did not stop when he did. They walk now. They want back what was taken.”"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Fifth tablet: the last god"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "“Solenne fell last. With her last breath she wrote a law the world still keeps: no god shall rule Vael for longer than one Age.”"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "Sixth tablet: the Keepers"
+msgstr ""
+
+#: scripts/game/lore.gd
+msgid "“The seeds will choose mortals, because a mortal cannot keep a god forever. That is the mercy, and that is the war.”"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...warm... I am warm again. Feed me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I stand. Give me a hammer and a road, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The forges of the island remember my name. Make them say it louder."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Kharzul burns again. Take me to the Godwell, and I will melt its Gates."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...the tide... is turning..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I rise from the deep. Every shore is ours to reach."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The storms answer me now. Point, and they will break your enemies."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Merrowen wears her crown again. The Godwell is only one more shore."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...roots... I feel the soil..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I walk. The beasts walk with me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The forests lean toward us as we pass. Let them grow over the wars of the old gods."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Sylvara blooms. Carry me to the Godwell, and the island will be green from shore to Heart."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...I hear you, Keeper..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I have a shape again. Shadows bend around it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Every secret on this island has started whispering to me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Nocthis is the last voice you will ever need. The Godwell is listening."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...light... order..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I stand, and the law stands with me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The cities kneel when I pass. Not from fear: from order."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Solenne rules again. The Godwell will keep my law for an Age."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...Keeper... the fire... feed the fire..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Keeper. My forges are hungry, and so am I."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Ash and ember! Who else wants to burn?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "We fall back. Remember their faces, Keeper. We come back hotter."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Feel the Burning Hand!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Yes... I feel it in my coals. I am changing."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Open the gates. Kharzul marches!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A brand for every hand. Let them fear our fire!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My heart is a forge now. It wastes nothing."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Their walls will be my kindling."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Every ash is a prayer, Keeper. I hear them all."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I have swallowed a sun. Watch the sky fall!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I broke the world once. Now I will hammer it whole."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My blade is hot, Keeper. Point it at someone."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My sword still glows! Who is next?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Follow the burning sword!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The kiln is lit. My fists are ready, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They built it of stone. I have eaten harder stone."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "One step. One wall. Then the next."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A new wall, a new roof. My coals like the sound of hammers."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Do you smell that? Iron and fear. Someone is coming."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They came for our fire, and they got it!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They robbed my hearth. I have counted every coin they owe us."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "You are quiet, Keeper. Quiet fires burn the longest."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I dreamed of the Maker again. His bones made excellent charcoal."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Your smiths hit like children. Good. Children learn."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A god should not be bored, Keeper. Find me a war."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines are open. Let us go and light every one of them."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow is rising. Cold things, hungry things. Stoke the fires."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell is in sight! Burn a road to it!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Age is ending. Even embers must rest before the next fire."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...little Keeper... can you hear the waves...?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Still on dry land, Keeper? How dull. Let's go somewhere."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Swept away! Did you see them run from the water?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The tide goes out. It always comes back, darling."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Rise, waters! Take them!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Ooh, a new shape. I do love a change of current."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Every road is a river if you walk it with me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The waves know your soldiers' names now. Run with them!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Pearls, darling. The sea keeps the best things for us."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Let them walk. I will pull at their ankles."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Round and round in the fog. They will never find the way out."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The deep has crowned me. Let the whole shore drown!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Why stop at the sea? I have torn open the sky!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Mind my tail, Keeper. It goes all the way round your harbor."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "One coil, and they all went quiet."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Keep up, little ones. I swim fast, even on grass."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Can you smell the rain, Keeper? That is me, being patient."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Did you hear that thunder? I was laughing!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Storm's coming. Oh wait, it's us!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Ooh, you built something! Is there a pool in it?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Visitors, Keeper! The rude kind, with spears."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They broke on our walls like little waves."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They took our pretty things. Never mind. I know where they sleep."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I put a fish in your fountain. You're welcome."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Listen. Even this far from shore, the well water hums my name."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Must you always stare at maps? Come and stare at the rain."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I was an ocean once, you know. Being small is strange."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines are waking! First one there gets wet!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Something hollow is swimming underneath us. I don't like it, darling."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell is the deepest water there is. I want it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Age runs out with the tide. Say goodbye nicely, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...rest, Keeper... the roots are listening..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Be still a moment, Keeper. Everything that grows, grows slowly."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The field is ours. Tend the wounded first."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Fall back. A seed that waits is not a seed that loses."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Roots, rise and hold!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "New branches... I can shelter more of you now."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Walk with me. The forest will keep us safe."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Every field will give a little more. Take only what you need."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The horses trust you now, Keeper. Be worthy of it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My thorns have learned to heal, as well as hurt."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Let it grow wild. The wild is generous."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My roots have found the bones of the world. I will not be moved."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A crown of leaves. It is lighter than gold, and it lives."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A bird has nested on my shoulder. Speak softly, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The storm has passed. The old tree still stands."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Make way. The forest is walking."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The herd is restless, Keeper. There is Hollow on the wind."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The hunt is over. Thank the ones we took."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Quiet now. We have their scent."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Well built. Leave a little earth around it, for the flowers."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The birds have gone silent, Keeper. An army is near."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "We bent, and we did not break. Well done, all of you."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They took the harvest, but not the field. We will sow again."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "There is moss on your northern wall. Please let it stay."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Your people sing while they work. It helps the barley, did you know?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Have you eaten today, Keeper? Even roots must drink."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I remember when this city was one seed and a worried face."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The old shrines are open. Let us bring them back to life."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The soil is afraid. The Hollow is coming up from below."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell waits. It has been thirsty for a gentle hand."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Autumn comes for every Age. Let it fall. I will keep the seeds."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...I see you, Keeper... I see everything..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "You came back. Good. I have secrets to share."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They never saw us. They never do."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Let them think they won. Shadows are patient."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Darkness... take them."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Another face beneath the hood. They will never know which one is mine."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "We move at dusk. Quietly, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Not all of your dead wish to stay dead. I left the door open."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I told their watchmen a bedtime story. They are sleeping."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I have tied their souls with a better knot."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Two armies beneath one veil. How crowded the dark has become."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The sun asked to come back. I said no."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Death came for your soldiers, Keeper. I sent her home."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My scythe is clean, Keeper. I dislike it clean."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A fine harvest. And so early in the season."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I only need to visit them once."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I sat on a throne once. This city is a better one."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They bowed at the end. Everyone bows at the end."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They will see the king when it is too late."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A new building. And such lovely dark corners in it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They are marching on us, Keeper. They think we don't know."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They left in such a hurry. They forgot their shadows."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Let them carry our gold. It will be easier to follow them home."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Your cook is in love with the gatekeeper. I tell you everything."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Don't light that lamp on my account. I prefer you as a silhouette."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I have played chess with the dead all morning. They are very patient."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Somebody out there dreams of killing you. I gave him a worse dream."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines have opened their eyes. Let us close everyone else's."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow is not darkness, Keeper. It is what is left when darkness leaves."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell casts no shadow. I intend to give it mine."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Age is closing its eyes. Sleep well. I will be under the bed."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "...order... light... rise, Keeper..."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Keeper. The law does not rest, and neither shall we."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Justice is done. Let the record show it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "We yield the field, not the law. We will return."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "By the light of Solenne: judgment!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A new mantle of the law. I accept it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Forward, in good order. The sun goes with us."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Your soldiers will learn faster under a fair judge."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I have laid my hand upon every shield. They will hold."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The scales are mine now. Nothing will be weighed falsely."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Let them strike the sun. See how long their arms last."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Judgment need not only burn. It can mend."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "It is noon, and noon casts no shadow to hide in!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "My armour is polished and my oath is kept. What are your orders, Keeper?"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Well fought, all of you. Sheathe your swords with honour."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Shields up. I will walk in front."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "I saw your city from above, Keeper. It shines."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Look up, all of you. This light is yours."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Follow my wings. Where they shine, the way is safe."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Straight walls and true corners. I approve."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "An army approaches without right or cause. Close the gates."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The law held, because you held it."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "They have stolen from us. I have written down every name."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The sundial in your square is two minutes slow. I have corrected the sun."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Two farmers asked me to judge a goat today. The goat was innocent."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "You work late, Keeper. I have kept the light on for you."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "A good ruler is like noon. Plain to see, and hard to argue with."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines stand open. Let them see what order looks like."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow answers to no law. Then it will answer to me."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell belongs to whoever can be trusted with it. Forward!"
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The sun sets on this Age. We have kept our oath, Keeper."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Building done"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Research done"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "%s is ready."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Troops ready"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Your training queue is done."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Attack coming!"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "%s is about to reach your city."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "A rival army marches on your city. It arrives in %d minutes."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Shall we call you?"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Your builders work on while you are away. GODSEED can tell you when a long build, research or training is done, and when an attack is coming. At most 3 messages a day besides attacks. You can change this in Settings."
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Yes, tell me"
+msgstr ""
+
+#: scripts/game/notify.gd
+msgid "Not now"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Defeat %d Hollow lairs"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Bring home %d resources from fields"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Train %d troops"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Start %d builds or upgrades"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Collect your city's output %d times"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Cast a divine power %d times"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Cast a divine power"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Start %d research"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Start a research"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Heal %d wounded troops"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Take %d Passes or shrines"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Take a Pass or shrine"
+msgstr ""
+
+#: scripts/game/rites.gd
+msgid "Win %d battles led by your champion"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Awakening"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Raise your city, grow your seed and hunt the Hollow. The Outer Passes open on day {pass_day}."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Shrine Wars"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The inner Passes and the shrines open. A shrine pays Faith while you hold it, and every {shrine_h} hours a rival alliance may come and take one from you."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Hollow Tide"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Lairs grow {up} levels stronger and fill up faster. Every {tide_h} hours the Hollow take back a Pass or a shrine. About once a day a horde marches on your city, bigger each time, the last one with a Behemoth."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Ascension"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Godwell's Gates open. Each Gate earns 1 Dominion a minute, the Heart 6 for whoever also holds 2 Gates. Rivals storm what you hold. The most Dominion at the end wins the Age, and that can be a rival."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Interregnum"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age is decided. The winner's god ascends, rewards go out and the next Age waits for you."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Iron Covenant"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "House of the Drowned Moon"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Thornbound"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Age of Plenty"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "+20% gathering speed"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Age of Ash"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "+10% Faith from every source"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Age of Storms"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "divine powers recharge 20% faster"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Age of Iron"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "your troops take 10% less damage"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Age of the Hunt"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Hollow lairs come back 30% faster"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Ascended"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Exalted"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Steadfast"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Second of four. The Godwell went to: %s."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Third of four. The Godwell went to: %s."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Last of four. The Godwell went to: %s."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "This Pass opens on day %d of the Age."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The shrines open on day %d (Shrine Wars)."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Opens in Ascension (days 43-54)."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of Plenty. The fields of Vael wake heavy with grain, and every seed on the island stirs at once. Fill your granaries, Keeper. A hungry army never reached the Godwell."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The inner Passes crack open. Beyond them the old shrines are glowing, and the rival alliances race for them with full granaries behind them."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Hollow smell the harvest. They pour out of the earth to take back what the living have grown. Hold what you have."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Godwell's Gates stand open. The Maker's heart beats under the island, and it will answer the god who holds its Gates the longest."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of Plenty ends. The winner's god drinks from the Godwell, and the fields fall quiet until the next sowing."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of Ash. Grey rain falls on the old battlefields, and the seeds drink it like wine. Faith runs hotter this Age."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The shrines burn through the ash like beacons. Every Keeper on the island can see them, and so can every rival."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The ash wakes the Hollow too. They rise from the cinders in their thousands."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Gates open through a curtain of smoke. Whoever holds the Heart will decide whether the next Age is fire or flower."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The ash settles. The Godwell has its Maker, and the island breathes again."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of Storms. Lightning walks the coasts, and the gods' powers come back faster in the charged air."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Storms batter the mountain walls until the inner Passes give way. The shrines hum with thunder."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Hollow ride the storm surge inland. Every ring floods with them."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The eye of the storm sits over the Godwell. Six Gates, one Heart, and every rival alliance on the march."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Iron columns march through the inner Passes. Taking a shrine is the easy part this Age. Keep it."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Hollow break on iron walls, and come again, and break again. Some walls will not hold."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "Shield to shield, the alliances close on the Godwell. Nobody here knows how to step back."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The iron cools. The Pantheon remembers who held."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Age of the Hunt. The Hollow breed fast this Age, and every lair fills again before the blood is dry. Good hunting means fast-growing gods."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Heartlands teem with Hollow, and the shrines lie behind them. The best hunters will get there first."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "All Age you have hunted the Hollow. Now they have learned the way to your city."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The Godwell calls the greatest hunt of all: six Gates and the Heart, against every rival on the island."
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink."
+msgstr ""
+
+#: scripts/game/sfx.gd
+msgid "Music"
+msgstr ""
+
+#: scripts/game/sfx.gd
+msgid "Battle"
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Tap the Seed to plant your Godseed."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Build a Farm. Every soldier eats Grain."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Build a Barracks to train infantry."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Open the Barracks and train %d Militia."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "A champion has come to fight for your god."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "The Hollow nest next to your city. Tap their lair and attack."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Your army is marching. The battle opens when it arrives."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Victory! Your seed drinks the Faith you won."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Tap a field and send gatherers to bring its harvest home."
+msgstr ""
+
+#: scripts/game/tutorial.gd voiced
+msgid "Feed me fire, and I will burn a path to the Godwell."
+msgstr ""
+
+#: scripts/game/tutorial.gd voiced
+msgid "The deep remembers every shore. Give me your tides."
+msgstr ""
+
+#: scripts/game/tutorial.gd voiced
+msgid "Root by root, we take back the world."
+msgstr ""
+
+#: scripts/game/tutorial.gd voiced
+msgid "Every shadow is a door. I will open them all."
+msgstr ""
+
+#: scripts/game/tutorial.gd voiced
+msgid "Order is a crown. Kneel, and rise with me."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Fire and forge. Troops that hit hard and powers that burn."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Sea and storm. Marches that arrive early and fogs that hide them."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Root and beast. Full fields, and troops that heal as they fight."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Shadow and death. Raise the fallen and slip past guarded Passes."
+msgstr ""
+
+#: scripts/game/tutorial.gd
+msgid "Law and light. Shielded troops and a city that builds faster."
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Seed"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Awakened"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ascendant"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Militia"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Spearmen"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Shieldwardens"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Templars"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Godguard"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Outrider"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Lancers"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Knights"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Dread Riders"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Paragons"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Slinger"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Bowmen"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Longbows"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Arbalests"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Starshot Archers"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ram"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Catapults"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Trebuchets"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Siege Towers"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Titan Engines"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ember Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ashborn Berserkers"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Stormriders"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Rootbreaker Treants"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Veil Archers"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Sunguard Phalanx"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Legendary"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Burning Charge"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Epic"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Molten Bulwark"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Wallbreaker"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Rare"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Flame Volley"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Hearth Song"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Riptide Charge"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Chain Lightning"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Breakwater"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Tailwind"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Bloom"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Stampede"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Thorn Rain"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Barkskin"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Burrow"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Morvane the Pale"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Night Arrows"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Shadowstep"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Soul Tithe"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Dread"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Lantern Light"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Sunspear"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Aegis"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Decree"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Rally Cry"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Order"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ember"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Tide"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Verdant"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Tide Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Verdant Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Umbra Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Aurum Sapling"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Husk"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Pass Guardian"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Tidelord"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Ashmaw"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "the Drowned Choir"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Rotroot"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "the Bone Bell"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "the Gilded Tyrant"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Crushing Blow"
+msgstr ""
+
+#: scripts/game/unit_defs.gd
+msgid "Divine Blow"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Infantry"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Cavalry"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Archers"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Siege"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Every troop eats it. Also pays for troops, healing and research."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pays for buildings, research, infantry, archers and siege."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pays for buildings, cavalry and siege."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Grows your god: all the Faith you ever earn counts toward the next stage. Also buys elites and power ranks."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Grain fields on the map, loot from lairs and lords."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Timber forests on the map, loot from lairs and lords."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Stone quarries on the map, loot from lairs and lords."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Ore mines on the map, loot from lairs of level 4 and up."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Shrines you hold, Hollow hunts, places you take, Daily Rites."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Trait: the more it bleeds the harder it strikes, up to %d%% more damage."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Trait: lightning in every blow, %d%% more damage, and faster than other riders."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Trait: locked shields take %d%% less damage."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Trait: hard to see and harder to hit, %d%% less damage taken."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "a blow of x%s damage, and half of it on every enemy beside the target."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "hits up to 3 enemies near the target for x%s damage each."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "heals every ally nearby by %d%% of their health."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "allies nearby take %d%% less damage for %d s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "allies nearby deal %d%% more damage for %d s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Their walls fall to your siege."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Walls stop %d%% of your damage: bring siege."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Walls still stop %d%% (%d%% with no siege)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Your march"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The troops picked below. The War Camp sets how many fit."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Stop"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d%% of your damage"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Passes, Gates, the Heart and the cities of lords have walls. They grow with the level."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "More than that is wasted: siege is weak against the troops behind the wall."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "x%s %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d Ichor"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d x %s [1$speed-up|speed-ups]"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "a %s (not built)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "In stock"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "+%s an hour"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Troops eat"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d an hour"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Left over"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%+d an hour"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Safe from raids"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Earned ever"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Next stage at"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "To collect"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Comes from: %s. %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d [shrine held pays|shrines held pay] %d an hour of it."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Out of Grain: training and healing have stopped."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d x %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Left this week"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d min"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The blood of broken gods. 1 Ichor finishes 1 minute of building, research or training, up to %d hours a week."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Comes from Daily Rites, the weekly event and the end of an Age."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Your speed-ups: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "at home"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "recovering, %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "with a march"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "At home: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "no troops"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Wounded: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Day %d of %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Stage"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Marches"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d of %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Troops a march"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d Grain an hour"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Your god is Wounded for %s: half the Faith, no powers."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Arrives in"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Their city"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "level %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s attacks"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "They are %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s, %s left: %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "At work now"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s rises to level %d in %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "No builder at work: tap a building to raise it."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Research %s %d is done in %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d [troop|troops] in training, all done in %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Wounded, healing one by one: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Your city"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s stage, day %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "level %d of %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Builders"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d of %d busy"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Beds free"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Troops home"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Carrying: %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Led by %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Attack march"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Gatherers"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Scout"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "March"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Troops"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Speed"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Elite"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Godseed"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Tier %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s, Ascendant"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Ember only"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Build a %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s stage"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s (%d%% more damage)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s (they deal %d%% more)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "walls (a tenth of a march in siege breaks them)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "troops of every kind (x%s damage)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "At home"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Strong against %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Weak against %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Cost: %s; %s s to train."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Locked. Opens at: %s%s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid " (%s Faith earned, Sanctum %d)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Uses it after 5 s of fighting, then every %s s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s: %d%% more health, damage and skill than a Rare champion."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The march gets +%d%% attack, +%d%% defence."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Recruit for"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "You have"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d [Sigil|Sigils]"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Kinship: of your god's domain, so +%d%% health and damage."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Awakened body of %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Strength now"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Health and damage grow with the stage: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "You pick one body for the Age. Only the Rite of Rebirth swaps it (%d left)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Powers: %s. Elite troop: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "You can change your god for free until the seed becomes a Sapling."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Wakes at"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%d (effect x%.1f)"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Recharges in"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Lasts"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Ready again in %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Asleep until your god is %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Divine power of %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Cast it, then tap a place the Hollow hold."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Cast it, then tap a resource field."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Works for your whole realm at once."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pick one of the two; the pick holds for the Age."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "This is your pick."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "You picked %s. The Rite of Rebirth can swap them (%d left)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Opens when your god is %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s Aspect of %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The other: %s, %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s talent"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Rank"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Points left"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Each rank: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Works on the marches this champion leads."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Works for your city while this is your lead champion."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Next: %s, for %s. Needs Forge level %d (yours: %d)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s, tier %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Nothing forged yet"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Relics"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Ore"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Banner"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Opens at"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Keeper level %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "You are"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The colour of the cloth over your city and on your marches. Looks only."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Keeper levels come from all the Faith you ever earn."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Saved march %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "with your god"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "without your god"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Empty"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pick troops below, then tap here to save them."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Tap to pick these troops from the ones at home. To replace it, switch Save on and tap it."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s, level %d of %d"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s of %s"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Time"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Now: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Level %d: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Missing %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "The highest level."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s a level."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Level %d costs %s and takes %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "%s research, level %d of 5"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Pays: %s."
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "The world of Vael was once a body: the body of the Maker, the first god."
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "The five gods who served him killed him, then each other. Their power hardened into seeds."
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "A thousand years later, the seeds are waking. One has chosen you."
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "Skip"
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "Choose your god"
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "You can change your mind for free until your seed becomes a Sapling."
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "Plant this seed"
+msgstr ""
+
+#: scripts/ui/intro.gd
+msgid "Plant the %s seed"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Stonegrub"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Rotwing"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Hollow Knight"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Dread Rider"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Starshot Archer"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Siege Tower"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Titan Engine"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Ashborn Berserker"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Rootbreaker Treant"
+msgstr ""
+
+#: scripts/ui/lang.gd
+msgid "Veil Archer"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "Speed up: %s"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "%s left   ·   you have %d Ichor"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "%s speed-up   x%d"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "Use"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "Finish now: %d Ichor"
+msgstr ""
+
+#: scripts/ui/speedup_modal.gd
+msgid "Close"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Plant a god. Take the Godwell."
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Continue"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "New realm"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Settings"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Quit"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Prototype build · Season 1"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Waking your realm…"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Planting the Godseed…"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Start a new realm?"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Your current realm (%s) will be lost."
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Keep mine"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "That save could not be read."
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Sound effects"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Graphics"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "High"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Low"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Battery saver"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Off"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Notifications"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "On"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Subtitles"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Vibration"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Larger text"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Less motion"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Done"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Language"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Automatic (%s)"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Daily Rites"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Weekly event"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Battle test"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Train champion"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Finish now"
+msgstr ""
+
+#: scripts/ui/ui_kit.gd
+msgid "Save and exit"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lord Hrafn"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lady Vesna"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lord Oren"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lady Mirel"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lord Tavik"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lady Ilse"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lord Aurek"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lady Sefa"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lord Yorvan"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Lady Wren"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Outer Wilds"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Heartlands"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Shrine ring"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Gate of the Godwell"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Outer Pass"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Inner Pass"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Shrine"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Behemoth"
+msgstr ""
+
+#: scripts/world/world_gen.gd
+msgid "Ruins"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Grain field"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Timber forest"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Stone quarry"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Ore mine"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Pass captured!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Shrine captured!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s Lv %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Hollow lair Lv %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s (Guardian Lv %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Ruins Lv %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Behemoth: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "⚠ %s attacks your city in %s, %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Onward"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Enter your city to go on."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Mail  ·  %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Nothing yet. Reports, rewards and the Age's story arrive here."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%sDay %d  ·  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Day %d  ·  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Attached: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Claimed"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Claim"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Claimed: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Back"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s  ·  %d [point|points]"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Ends in %d h %02d m."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d points:  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Event reward: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d points"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Welcome back, Keeper"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god kept a gift for your return: %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Thank you"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Age %d: %s  ·  day %d of %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "This Age's rule: %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s  Days %d-%d  %s%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "(over)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You: %d (Gates held %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Dominion:  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Age %d: %s (%s), %s, rank %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Pantheon:  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Keeper level %d (from all the Faith you have ever earned). Titles: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "none yet"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Banners:"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s (Keeper %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Codex (%d / %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Codex  ·  %d of %d pages"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d still hidden"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, break through a Pass."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "New Codex page: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d.  %s  -  %d Dominion"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Begin the next Age"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s is marching on your city! Bring your army home."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s is at your gates. Defend!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your city held!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your city was plundered"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s attacked while you were away. Your city held."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s attacked while you were away and broke through."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s attacked. Your city held."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s attacked and broke through."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Losses: %s (wounded go to the Hospital while it has room)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Plundered: %s. A bigger Storehouse protects more."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god is Wounded for %d hours: half the Faith, no powers, and %d Faith toward its next stage is lost."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god is Wounded for %d hours: half the Faith, no powers."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Spoils: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s lost. %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Daily Rites  -  day %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at the next day (in %dh %02dm)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rite done: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rite of the Day (all five):  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rite of the Day: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: %s  (scouted)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: about %d-%d. Scout it to see exactly what is there."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Scout (%d Grain)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "All %d march slots are busy."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "No way there yet."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Not enough Grain."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Scouts sent. A report lasts an hour."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A champion joins you"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s champion of %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Welcome"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s speaks"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your realm is yours"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You planted a god, raised a city, won your first battle and sent out gatherers."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your first Daily Rites are waiting: five tasks a day, each with a reward."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "See the Daily Rites"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god grows: %s! New troops unlocked."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god becomes %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "“You made me %s. I have not forgotten.”"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "New troops open. Choose an Aspect in Powers & Aspects."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "New troops open. Choose your god's body in God & champion."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "In battle your god now has x%s the health and damage it had."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your army has arrived: %s. To battle!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "March home. %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Nothing gained."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Beaten. %s is rebuilding: back in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Army"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Plunder: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The Heart of the Godwell"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Whoever holds the Heart and 2 Gates earns 6 Dominion a minute."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Each Gate earns its holder 1 Dominion a minute."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The most Dominion when Ascension ends wins the Age, yours or a rival's."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " Below 2 Gates you lose it."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Hold 2 Gates first: only then can the Heart be held."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Guardians"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Searched. Hollow creep back into these ruins in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Loot: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your champion is away. Ruins need a champion to lead the search."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You hold this Pass. Your marches can go through into the %s.%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " The Hollow Tide may take it back."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You hold this shrine: %d Faith an hour.%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " Every %d hours a rival alliance comes for one of your shrines, and half the time it wins."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " Every %d hours the Hollow take back one of your Passes or shrines."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Cleared. The Hollow gather here again in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The Hollow Tide: this lair fights as level %d, and pays for it."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Slain. Another Behemoth rises from the Hollow in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The biggest of the Hollow, and a different one each day. Bring your strongest army and your god."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The weekend's Behemoth Raid: half as much loot again."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Hollow: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Depleted. It grows back in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d %s left."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Marching to %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Gathering at %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Returning from %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Fighting at %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Recall"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Follow"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your city  -  %s stage"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Enter city"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Training"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "T%d  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Train %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Not enough resources."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Locked."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Not yet open"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god and champion"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s, %s. Stage: %s (%d Faith earned%s)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid ", next at %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Chosen for this Age."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Awakened: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Tap yours to lead; tap another to recruit it with Sigils."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s\nLv %d  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s\n%d Sigils"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your champion is away with a march."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s joins you."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s - %s, %s. Skill: %s.%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "  (away with a march)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "No second champion"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Second: %s (Lv%d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Second champion"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Fights beside your lead champion with its own strength and skill."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The march's bonuses, talents and gear still come from the lead."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d talent [point|points] to spend%s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " (from level %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Reset talents (50 Ichor)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s  ·  level %d  ·  %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Level, stars, gear"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Talents (%d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid " (with Kinship)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Star up: %d Sigils"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Gear (forged at the Forge, Forge level %d):"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s tier %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Forge: %d Relics, %d Ore"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Training: idle"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "OUT OF GRAIN: training and healing have stopped."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Training: %s (%s)%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "  +%d queued"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Sanctum %d  ·  builders %d/%d busy"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "output ready"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d [troop|troops] home, eating %d Grain an hour"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s is home"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s is away"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "No troops at home. Train some in your city."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Attack"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Gather"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Fill"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Sending %d / %d   carries %d of %d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Sending %d / %d troops%s%s%s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s leads"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "A march holds %d troops (War Camp %d)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Save"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Save a march"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Switch this on, then tap one of the three marches: it keeps the troops picked now."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "March %d: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d + god"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Pick some troops first, then save them."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "March %d saved."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "All %d march slots are busy (more at higher stages)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The way is shut. Capture a Pass in the mountain wall first."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "No way through to there."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Choose some troops first."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "March sent, veiled: it slips through the Passes."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "March sent."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d [Relic|Relics]"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "My city"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Mail"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Season"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Godwell"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Whole map"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Menu"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: home"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: recovering %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: marching"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Daily Rites (%d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Mail (%d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Weekly event (%d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Resume"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Realm saved."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Showcase"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%d h %d min"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Welcome back"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You were away %s (your realm then slept; time away counts up to 3 days)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "You were away %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Brought home: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Troops trained or back home: %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Waiting in your city: %s (Enter city to collect)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your realm kept watch. Nothing new."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Divine powers"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "(rank %d)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "lasts %s, recharges %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "recharges %2$s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "(Target: a Hollow site.)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "(Target: a resource field.)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Cast"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Wounded"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Active"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rank %d: %s Faith  (+10%% effect, -10%% recharge)"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s rises to rank %d."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: tap a place the Hollow hold."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s: tap a resource field."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s needs a Hollow site. Cast again from Divine powers."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s needs a resource field. Cast again from Divine powers."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s on %s!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s on %s and %d more!"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Your god is Wounded %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Veilstep: %d [march|marches]"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The pick holds: the Rite of Rebirth is used for this Age."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rite of Rebirth"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Change your %s pick to %s? You have %d [Rite|Rites] of Rebirth this Age. The new pick holds."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Change"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Keep it"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Aspects: pick one of two at each stage (Awakened: the body, in God & champion)."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Rite of Rebirth: %d left to swap a pick."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The Rite of Rebirth is used."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "%s chosen."
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Gate"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "%s  (yours)"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "%s  Guardian Lv %d"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Shrine  (yours)"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Hollow  Lv %d"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Cleared  %s"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Behemoth slain  %s"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "%s Lv%d  %d"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "Depleted  %s"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "cursed"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "%dd %02dh"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
+msgid "%dh %02dm"
+msgstr ""
+
+#: words.txt
+msgid "grain"
+msgstr ""
+
+#: words.txt
+msgid "timber"
+msgstr ""
+
+#: words.txt
+msgid "stone"
+msgstr ""
+
+#: words.txt
+msgid "ore"
+msgstr ""
+
+#: words.txt
+msgid "faith"
+msgstr ""
+
+#: words.txt
+msgid "infantry"
+msgstr ""
+
+#: words.txt
+msgid "cavalry"
+msgstr ""
+
+#: words.txt
+msgid "archers"
+msgstr ""
+
+#: words.txt
+msgid "siege"
+msgstr ""
+
+#: words.txt
+msgid "special"
+msgstr ""
+
+#: words.txt
+msgid "Battle-hardened"
+msgstr ""
+
+#: words.txt
+msgid "Sun-Eater"
+msgstr ""
+
+#: words.txt
+msgid "World-Root"
+msgstr ""
+
+#: words.txt
+msgid "World-Tree"
+msgstr ""
+
+#: words.txt
+msgid "Emerald"
+msgstr ""
+
+#: words.txt
+msgid "Violet"
+msgstr ""
+
+#: words.txt
+msgid " and "
+msgstr ""
+
+#: words.txt
+msgid "%s: %s"
+msgstr ""
+
+#: words.txt
+msgid "Width"
+msgstr ""
+
+#: words.txt
+msgid "Reach"
+msgstr ""
+
+#: words.txt
+msgid "Recharge"
+msgstr ""
+
+#: words.txt
+msgid "Lost"
+msgstr ""
+
+#: words.txt
+msgid "Income"
+msgstr ""
+
+#: words.txt
+msgid "Health"
+msgstr ""
+
+#: words.txt
+msgid "Defence"
+msgstr ""
+
+#: words.txt
+msgid "Carries"
+msgstr ""
+
+#: words.txt
+msgid "Eats"
+msgstr ""
+
+#: words.txt
+msgid "Stars"
+msgstr ""
+
+#: words.txt
+msgid "Damage"
+msgstr ""
+
+#: words.txt
+msgid "You"
+msgstr ""
+
+#: words.txt
+msgid "Level"
+msgstr ""
+
+#: words.txt
+msgid "Special"
+msgstr ""
+
+#: words.txt
+msgid "going"
+msgstr ""
+
+#: words.txt
+msgid "gathering"
+msgstr ""
+
+#: words.txt
+msgid "returning"
+msgstr ""
+
+#: words.txt
+msgid "fighting"
+msgstr ""
+
+#: words.txt
+msgid "none"
+msgstr ""
+
+#: words.txt
+msgid "empty"
+msgstr ""
+
+#: words.txt
+msgid "God & champion"
+msgstr ""
+
+#: words.txt
+msgid "Powers & Aspects"
+msgstr ""
+
+#: words.txt
+msgid "Powers"
+msgstr ""
+
+#: words.txt
+msgid "Codex"
+msgstr ""
+
+#: words.txt
+msgid "Ember Seed"
+msgstr ""
+
+#: words.txt
+msgid "Tide Seed"
+msgstr ""
+
+#: words.txt
+msgid "Verdant Seed"
+msgstr ""
+
+#: words.txt
+msgid "Umbra Seed"
+msgstr ""
+
+#: words.txt
+msgid "Aurum Seed"
+msgstr ""
+
+#: words.txt
+msgid "%d,000"
+msgstr ""
+
+#: words.txt
+msgid "“%s”"
+msgstr ""
+
+#: words.txt
+msgid "%s. %s"
+msgstr ""
+
+#: words.txt
+msgid "Ascended of the Age of Plenty"
+msgstr ""
+
+#: words.txt
+msgid "Ascended of the Age of Ash"
+msgstr ""
+
+#: words.txt
+msgid "Ascended of the Age of Storms"
+msgstr ""
+
+#: words.txt
+msgid "Ascended of the Age of Iron"
+msgstr ""
+
+#: words.txt
+msgid "Ascended of the Age of the Hunt"
+msgstr ""
+
+#: words.txt
+msgid "Exalted of the Age of Plenty"
+msgstr ""
+
+#: words.txt
+msgid "Exalted of the Age of Ash"
+msgstr ""
+
+#: words.txt
+msgid "Exalted of the Age of Storms"
+msgstr ""
+
+#: words.txt
+msgid "Exalted of the Age of Iron"
+msgstr ""
+
+#: words.txt
+msgid "Exalted of the Age of the Hunt"
+msgstr ""
+
+#: words.txt
+msgid "Steadfast of the Age of Plenty"
+msgstr ""
+
+#: words.txt
+msgid "Steadfast of the Age of Ash"
+msgstr ""
+
+#: words.txt
+msgid "Steadfast of the Age of Storms"
+msgstr ""
+
+#: words.txt
+msgid "Steadfast of the Age of Iron"
+msgstr ""
+
+#: words.txt
+msgid "Steadfast of the Age of the Hunt"
+msgstr ""
+
+#: words.txt
+msgid "“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”"
+msgstr ""
+
+#: words.txt
+msgid "5 min"
+msgstr ""
+
+#: words.txt
+msgid "1 hour"
+msgstr ""
+
+#: words.txt
+msgid "8 hours"
+msgstr ""
+
+#: words.txt
+msgid "Ichor"
+msgstr ""

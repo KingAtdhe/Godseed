@@ -517,7 +517,7 @@ func event_today() -> String:
 						left[k] = int(left.get(k, 0)) + int(Events.MILESTONES[i]["reward"][k])
 			if not left.is_empty():
 				event_week = w["key"]
-				send_mail("Event rewards", "You reached these rewards in the last event and did not claim them.", left)
+				send_mail(Lang.k("Event rewards"), Lang.k("You reached these rewards in the last event and did not claim them."), left)
 		event_week = w["key"]
 		event_points = 0.0
 		event_claimed = []
@@ -620,7 +620,7 @@ func story_beat() -> String:
 	story_seen.append(key)
 	var t: String = Season.CHAPTERS[age].get(ph, "")
 	if t != "":
-		send_mail("%s: %s" % [Season.AGES[age]["name"], Season.phase(day)["name"]], t)
+		send_mail(Lang.k("%s: %s", [Season.AGES[age]["name"], Season.phase(day)["name"]]), Lang.k(t))
 	return t
 
 
@@ -805,7 +805,7 @@ func start_defence() -> void:
 	var mods := army_mods(champ)
 	mods["defence"] = float(mods["defence"]) * wall_guard()
 	pending_battle = {"defend": true, "march_id": -1, "camp": r["lord"], "level": r["level"], "biome": "grass",
-			"site_kind": "defend", "name": "%s attacks your city" % r["name"], "tier": 0, "player": home,
+			"site_kind": "defend", "name": Lang.k("%s attacks your city", r["name"]), "tier": 0, "player": home,
 			"hero": hero_home, "enemy": r["army"], "champion": champ, "foe_mods": site_mod(""), "army_mods": mods,
 			"lord_name": r["name"]}
 	changed.emit()
@@ -853,15 +853,15 @@ func _defence_mail(res: Dictionary) -> void:
 		t = "%s came while you were away. Your city held." if away else "%s came to your walls. Your city held."
 	else:
 		t = "%s came while you were away and broke through." if away else "%s came to your walls and broke through."
-	var lines := PackedStringArray([t % res["lord"]])
+	var lines := PackedStringArray([Lang.k(t, res["lord"])])
 	var fell := 0
 	for k in res.get("lost", {}):
 		fell += int(res["lost"][k])
 	if fell > 0:
-		lines.append("Troops struck down: %d. The Hospital took in as many as it had beds for." % fell)
+		lines.append(Lang.k("Troops struck down: %d. The Hospital took in as many as it had beds for.", fell))
 	if not res["won"]:
-		lines.append("They took what the Storehouse could not hide. Your god is Wounded for %d hours: half the Faith, no powers." % int(WOUND_SECS / 3600.0))
-	send_mail("Defence report: %s" % res["lord"], "\n".join(lines))
+		lines.append(Lang.k("They took what the Storehouse could not hide. Your god is Wounded for %d hours: half the Faith, no powers.", int(WOUND_SECS / 3600.0)))
+	send_mail(Lang.k("Defence report: %s", res["lord"]), "\n".join(lines))
 
 
 ## What a held city earns: half a lord's plunder; a horde of the Tide leaves Faith, Relics and Sigils.
@@ -987,19 +987,19 @@ const SITE_WORD := {"pass1": "An Outer Pass", "pass2": "An Inner Pass", "shrine"
 ## A place you held was taken: the world map's toast, and a line in the day's "Land lost" letter (one a day, so a busy
 ## Ascension does not push the story out of the mail).
 func _lost(id: String, who: String) -> void:
-	site_lost.emit(id, "Taken by: %s." % who)
+	site_lost.emit(id, Lang.f("Taken by: %s.", who))
 	var line := "Lost"
 	for k in SITE_WORD:
 		if id.begins_with(k):
 			line = SITE_WORD[k]
-	line = "%s  -  taken by: %s" % [line, who]
+	line = Lang.k("%s  -  taken by: %s", [line, who])
 	for m in mail:
 		if m.get("kind", "") == "lost" and int(m["day"]) == day:
 			m["text"] = "%s\n%s" % [m["text"], line]
 			m["read"] = false
 			changed.emit()
 			return
-	send_mail("Land lost", "What was taken from you today. March back and take it again.\n%s" % line)["kind"] = "lost"
+	send_mail(Lang.k("Land lost"), Lang.k("What was taken from you today. March back and take it again.") + "\n" + line)["kind"] = "lost"
 
 
 ## The Interregnum: ranks by Dominion, rewards, and the Pantheon record.
@@ -1016,8 +1016,8 @@ func _end_season() -> void:
 	season_result = {"ranks": standing, "rank": rank, "reward": rw}
 	if rank == 1 and not ascended.has(god_body):
 		ascended.append(god_body)   # the Ascended look for this god, and a statue on the next Age's map
-	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]
-	send_mail("The %s ends" % Season.AGES[age]["name"], "%s\nYour title: %s." % [Season.verdict(standing[0][0], rank), title],
+	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]   # kept in English; shown through Lang
+	send_mail(Lang.k("The %s ends", Season.AGES[age]["name"]), Lang.k(Season.VERDICT[rank], standing[0][0]) + "\n" + Lang.k("Your title: %s.", title),
 			{"ichor": int(rw["ichor"])})
 	titles.append(title)
 	pantheon.append({"season": season, "age": age, "domain": domain, "god": god_body, "stage": stage(),
@@ -1076,7 +1076,7 @@ func learn_talent(id: String, t: String) -> String:
 	if not c.has("talents"):
 		c["talents"] = {}
 	if Champions.talent_points(c) <= 0:
-		return "No talent points (one a level from level %d)." % Champions.TALENT_FROM
+		return Lang.f("No talent points (one a level from level %d).", Champions.TALENT_FROM)
 	if int(c["talents"].get(t, 0)) >= Champions.TALENT_MAX:
 		return "Highest rank."
 	c["talents"][t] = int(c["talents"].get(t, 0)) + 1
@@ -1089,7 +1089,7 @@ func reset_talents(id: String, cost := 50) -> String:
 	if c.is_empty() or c.get("talents", {}).is_empty():
 		return "Nothing to reset."
 	if ichor < cost:
-		return "Needs %d Ichor." % cost
+		return Lang.f("Needs %d Ichor.", cost)
 	ichor -= cost
 	c["talents"] = {}
 	changed.emit()
@@ -1120,7 +1120,7 @@ func recruit(id: String) -> String:
 		return "Already in your service."
 	var cost: int = Champions.RECRUIT[UnitDefs.CHAMPIONS[id]["rarity"]]
 	if sigils < cost:
-		return "Needs %d Sigils." % cost
+		return Lang.f("Needs %d [Sigil|Sigils].", cost)
 	sigils -= cost
 	champs[id] = Champions.new_entry()
 	unlock_lore("god_" + UnitDefs.CHAMPIONS[id]["domain"])
@@ -1136,7 +1136,7 @@ func star_up(id: String) -> String:
 		return "Five stars."
 	var cost: int = Champions.STAR_COST[int(c["stars"])]
 	if sigils < cost:
-		return "Needs %d Sigils." % cost
+		return Lang.f("Needs %d [Sigil|Sigils].", cost)
 	sigils -= cost
 	c["stars"] = int(c["stars"]) + 1
 	changed.emit()
@@ -1151,10 +1151,10 @@ func forge_gear(id: String, slot: String) -> String:
 	if t > 5:
 		return "Highest tier."
 	if level("forge") < Champions.forge_needed(t):
-		return "Needs Forge level %d." % Champions.forge_needed(t)
+		return Lang.f("Needs Forge level %d.", Champions.forge_needed(t))
 	var cost := Champions.gear_cost(t)
 	if relics < int(cost["relics"]) or int(resources["ore"]) < int(cost["ore"]):
-		return "Needs %d Relics and %d Ore." % [cost["relics"], cost["ore"]]
+		return Lang.f("Needs %d Relics and %d Ore.", [cost["relics"], cost["ore"]])
 	relics -= int(cost["relics"])
 	resources["ore"] = int(resources["ore"]) - int(cost["ore"])
 	c["gear"][slot] = t
@@ -1222,7 +1222,7 @@ func finish_with_ichor(target: String) -> String:
 		return "Nothing to finish."
 	var cost := ichor_cost(target)
 	if cost > ichor:
-		return "Not enough Ichor (%d needed)." % cost
+		return Lang.f("Not enough Ichor (%d needed).", cost)
 	if cost > ichor_week_left():
 		return "The weekly limit of 48 hours of finishing with Ichor is reached."
 	if ichor_week != day / 7:
@@ -1687,7 +1687,7 @@ func save_summary() -> String:
 	for k in UnitDefs.STAGE_FAITH.size():
 		if int(d.get("faith_total", 0)) >= UnitDefs.STAGE_FAITH[k]:
 			st = k
-	return "Day %d  \u00b7  %s  \u00b7  %d troops at home" % [int(d.get("day", 1)), UnitDefs.STAGES[st], n]
+	return Lang.f("Day %d  \u00b7  %s  \u00b7  %d troops at home", [int(d.get("day", 1)), UnitDefs.STAGES[st], n])
 
 
 func save_game() -> void:
@@ -2057,7 +2057,7 @@ func rank_block(id: String) -> String:
 	if not Divine.POWERS.has(id) or Divine.POWERS[id]["domain"] != domain:
 		return "Not your god's power."
 	if int(resources["faith"]) < RANK_COST[r + 1]:
-		return "Needs %d Faith." % RANK_COST[r + 1]
+		return Lang.f("Needs %d Faith.", RANK_COST[r + 1])
 	return ""
 
 
@@ -2076,11 +2076,11 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 	var p: Dictionary = Divine.POWERS[id]
 	match power_state(id):
 		"locked":
-			return "%s wakes at %s." % [p["name"], UnitDefs.STAGES[int(p["stage"])]]
+			return Lang.f("%s wakes at %s.", [p["name"], UnitDefs.STAGES[int(p["stage"])]])
 		"wounded":
 			return "Your god is Wounded and cannot cast."
 		"wait":
-			return "%s is recharging." % p["name"]
+			return Lang.f("%s is recharging.", p["name"])
 	var secs := power_secs(id)
 	match id:
 		"overgrowth":
@@ -2090,7 +2090,7 @@ func cast_power(id: String, target: Dictionary = {}, area_sites: Array = []) -> 
 			s["amount"] = int(target.get("size", 0))
 		"gravecall":
 			if last_battle.is_empty() or clock - float(last_battle["at"]) > 60.0 * Divine.GRAVE_MINS * Divine.DURATION_SCALE:
-				return "No battle ended in the last %d minutes." % int(Divine.GRAVE_MINS * Divine.DURATION_SCALE)
+				return Lang.f("No battle ended in the last %d minutes.", int(Divine.GRAVE_MINS * Divine.DURATION_SCALE))
 			var share := av_or("soulbinder", "gravecall")
 			var n := 0
 			for t in last_battle["lost"]:
@@ -2166,14 +2166,14 @@ func in_queue(id: String) -> bool:
 func build_block(id: String) -> String:
 	var d: Dictionary = Buildings.DEFS[id]
 	if d.has("domain") and d["domain"] != domain:
-		return "%s only" % UnitDefs.DOMAINS[d["domain"]]["name"]
+		return Lang.f("%s only", UnitDefs.DOMAINS[d["domain"]]["name"])
 	if stage() < int(d["stage"]):
-		return "Opens at %s" % UnitDefs.STAGES[int(d["stage"])]
+		return Lang.f("Opens at %s", UnitDefs.STAGES[int(d["stage"])])
 	var to := level(id) + 1
 	if to > Buildings.MAX_LEVEL:
 		return "Highest level"
 	if id == "sanctum" and to > sanctum_cap():
-		return "Next stage first (%s)" % UnitDefs.STAGES[mini(4, stage() + 1)]
+		return Lang.f("Next stage first (%s)", UnitDefs.STAGES[mini(4, stage() + 1)])
 	if id != "sanctum" and to > level("sanctum"):
 		return "Raise the Sanctum first"
 	if in_queue(id):
@@ -2207,14 +2207,14 @@ func research_cap(id: String) -> int:
 func research_block(id: String) -> String:
 	var d: Dictionary = Buildings.RESEARCH[id]
 	if d.has("domain") and d["domain"] != domain:
-		return "%s only" % UnitDefs.DOMAINS[d["domain"]]["name"]
+		return Lang.f("%s only", UnitDefs.DOMAINS[d["domain"]]["name"])
 	if level("academy") <= 0:
 		return "Build the Academy"
 	var to := int(research.get(id, 0)) + 1
 	if to > 5:
 		return "Highest level"
 	if to > research_cap(id):
-		return "Needs Academy %d and %s" % [to * 2 - 1, UnitDefs.STAGES[mini(4, to - 1)]]
+		return Lang.f("Needs Academy %d and %s", [to * 2 - 1, UnitDefs.STAGES[mini(4, to - 1)]])
 	if not research_job.is_empty():
 		return "Researching"
 	if not can_afford(Buildings.research_cost(to)):

@@ -154,7 +154,7 @@ func _subtitle(n: String) -> void:
 		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		_sub.add_theme_constant_override("outline_size", 12)
 		layer.add_child(_sub)
-	_sub.text = "%s: %s" % [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])]
+	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])])
 	_sub.modulate.a = 1.0
 	_sub.visible = true
 

@@ -53,7 +53,7 @@ func point_at_world(p: Vector3) -> void:
 	_ctrl_text = ""
 
 
-## Points at a button found by its text (searched again while it is not on screen, since panels are rebuilt).
+## Points at a button found by its English text (searched again while it is not on screen, since panels are rebuilt).
 func point_at_button(text: String) -> void:
 	_ctrl_text = text
 	_ctrl = null
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 
 
 func _find_button(n: Node, text: String) -> Control:
-	if n is Button and (n as Button).text == text and (n as Button).is_visible_in_tree():
+	if n is Button and Lang.en((n as Button).text) == text and (n as Button).is_visible_in_tree():
 		return n
 	for c in n.get_children():
 		var r := _find_button(c, text)

@@ -784,15 +784,15 @@ func _update_label(id: String) -> void:
 	var lv := Game.level(id)
 	var job := _job(id)
 	if not job.is_empty():
-		l.text = "%s  → %d   %s" % [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))]
+		l.text = Lang.f("%s  → %d   %s", [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
 		l.modulate = Color(1.0, 0.85, 0.45)
 	elif lv > 0:
-		l.text = "%s  %d" % [d["name"], lv]
+		l.text = Lang.f("%s  %d", [d["name"], lv])
 		l.modulate = Color.WHITE
 	else:
 		var why := Game.build_block(id)
-		var open := why == "" or why == "Not enough resources" or why == "All builders busy"
-		l.text = "Build %s" % d["name"] if open else ""   # locked plots stay quiet (their card says why)
+		var open := why == "" or why in ["Not enough resources", "All builders busy"]
+		l.text = Lang.f("Build %s", d["name"]) if open else ""   # locked plots stay quiet (their card says why)
 		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
 	var b: Sprite3D = p["bubble"]
 	var cap := Buildings.storage(id, lv)
@@ -816,7 +816,7 @@ func _on_built(id: String) -> void:
 	var at: Vector3 = plots[id]["node"].global_position
 	SkillFX.burst(self, at + Vector3.UP * 4.0, Color(1.0, 0.85, 0.4), 2.5)
 	SfxBus.play("build_done")
-	_show_toast("%s reached level %d." % [Buildings.DEFS[id]["name"], Game.level(id)])
+	_show_toast(Lang.f("%s reached level %d.", [Buildings.DEFS[id]["name"], Game.level(id)]))
 	if Game.tut < 0 and Game.stage() >= 1 and randf() < 0.35:   # now and then, or it wears off
 		get_tree().create_timer(0.9).timeout.connect(func(): SfxBus.god(Game.domain, "built"))
 	if _panel.visible and _panel_id == id:
@@ -828,7 +828,7 @@ func _on_built(id: String) -> void:
 func _on_raid_coming(r: Dictionary) -> void:
 	SfxBus.play("alarm")
 	GameSettings.buzz(120)
-	_show_toast("%s is marching on your city!" % r["name"])
+	_show_toast(Lang.f("%s is marching on your city!", r["name"]))
 
 
 ## One of the god's four idle lines, never the same twice in a row. A Seed only whispers its greeting.
@@ -898,21 +898,22 @@ func _scale_labels() -> void:
 
 func _update_status() -> void:
 	var parts := PackedStringArray()
-	parts.append("%s stage  ·  Day %d" % [Game.stage_name(), Game.day])
-	parts.append("Builders %d/%d" % [Game.build_queue.size(), Game.builders()])
+	parts.append(Lang.f("%s stage  ·  Day %d", [Game.stage_name(), Game.day]))
+	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
-		parts.append("%s → %d  %s" % [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
-				WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))])
+		parts.append(Lang.f("%s → %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
+				WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))]))
 	if not Game.research_job.is_empty():
 		var rj: Dictionary = Game.research_job
-		parts.append("Research: %s %d  %s" % [Buildings.RESEARCH[rj["id"]]["name"], int(rj["to"]),
-				WorldOverlay._clock(float(rj["left"]) / Game.bonus("build_speed"))])
+		parts.append(Lang.f("Research: %s %d  %s", [Buildings.RESEARCH[rj["id"]]["name"], int(rj["to"]),
+				WorldOverlay._clock(float(rj["left"]) / Game.bonus("build_speed"))]))
 	var w := 0
 	for t in Game.wounded:
 		w += int(Game.wounded[t])
 	if w > 0:
-		parts.append("Wounded %d" % w)
+		parts.append(Lang.f("Wounded %d", w))
 	_status.text = "   |   ".join(parts)
+	UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 48.0)
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -1030,7 +1031,7 @@ func _collect(id: String) -> void:
 		return
 	SfxBus.play("collect")
 	var r: String = got.keys()[0]
-	_show_toast("+%d %s" % [got[r], r])
+	_show_toast(Lang.f("+%d %s", [got[r], r]))
 	SkillFX.burst(self, plots[id]["node"].global_position + Vector3.UP * 12.0, Game.RES_COL[r], 1.2)
 
 
@@ -1094,7 +1095,7 @@ func _build_hud() -> void:
 			_show_toast("Nothing to collect yet.")
 		else:
 			SfxBus.play("collect")
-			_show_toast("Collected " + _res_text(got)), 284, 72)
+			_show_toast(Lang.f("Collected %s", _res_text(got))), 284, 72)
 	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5
@@ -1152,7 +1153,7 @@ static func _res_text(c: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for r in Game.RES:
 		if int(c.get(r, 0)) > 0:
-			parts.append("%d %s" % [int(c[r]), r])
+			parts.append(Lang.f("%d %s", [int(c[r]), r]))
 	return ", ".join(parts)
 
 
@@ -1188,7 +1189,7 @@ func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
 func _timer_text(id: String) -> String:
 	var j := _job(id)
 	if not j.is_empty():
-		return "Upgrading to %d: %s left" % [int(j["to"]), WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))]
+		return Lang.f("Upgrading to %d: %s left", [int(j["to"]), WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))])
 	return ""
 
 
@@ -1198,27 +1199,27 @@ func _effect(id: String, lv: int) -> String:
 	if lv <= 0:
 		return ""
 	if d.has("out"):
-		return "%d %s a minute, holds %d" % [int(round(Buildings.rate(id, lv) * Game.bonus("production"))), d["out"],
-				int(Buildings.storage(id, lv))]
+		return Lang.f("%d %s a minute, holds %d", [int(round(Buildings.rate(id, lv) * Game.bonus("production"))), d["out"],
+				int(Buildings.storage(id, lv))])
 	match id:
 		"sanctum":
-			return "other buildings up to level %d" % lv
+			return Lang.f("other buildings up to level %d", lv)
 		"warcamp":
-			return "%d troops per march" % (30 + 10 * lv + int(Game.tech("logistics")))
+			return Lang.f("%d troops per march", (30 + 10 * lv + int(Game.tech("logistics"))))
 		"hospital":
-			return "%d beds, heals %d%% faster" % [15 * lv, 10 * lv]
+			return Lang.f("%d beds, heals %d%% faster", [15 * lv, 10 * lv])
 		"watchtower":
-			return "%d minutes of warning" % (10 + 5 * lv)
+			return Lang.f("%d minutes of warning", (10 + 5 * lv))
 		"storehouse":
-			return "keeps %d of each resource safe" % (1000 + 1500 * lv)
+			return Lang.f("keeps %d of each resource safe", (1000 + 1500 * lv))
 		"academy":
-			return "research up to level %d" % mini(5, (lv + 1) / 2)
+			return Lang.f("research up to level %d", mini(5, (lv + 1) / 2))
 		"forge":
-			return "gear up to tier %d" % mini(5, (lv + 2) / 3)
+			return Lang.f("gear up to tier %d", mini(5, (lv + 2) / 3))
 		"barracks", "archeryrange", "stables", "siegeworkshop":
-			return "+%d%% training speed" % (4 * (lv - 1))
+			return Lang.f("+%d%% training speed", (4 * (lv - 1)))
 		"walls":
-			return "defenders take %d%% less damage" % mini(50, 2 * lv)
+			return Lang.f("defenders take %d%% less damage", mini(50, 2 * lv))
 	return ""
 
 
@@ -1235,16 +1236,16 @@ func _open(id: String) -> void:
 	_panel_id = id
 	var d: Dictionary = Buildings.DEFS[id]
 	var lv := Game.level(id)
-	UiKit.close_x(UiSkin.header(_panel_box, "%s%s" % [d["name"], "  ·  level %d" % lv if lv > 0 else ""], HEADS.get(id, "city"), 38), _close)
+	UiKit.close_x(UiSkin.header(_panel_box, Lang.f("%s  ·  level %d", [d["name"], lv]) if lv > 0 else d["name"], HEADS.get(id, "city"), 38), _close)
 	_line(d["text"], 24, Color(0.85, 0.82, 0.76))
 	var now := _effect(id, lv)
 	if now != "":
-		_line("Now: " + now, 25)
+		_line(Lang.f("Now: %s", now), 25)
 	if d.has("out") and lv > 0:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		_panel_box.add_child(row)
-		UiKit.label(row, "Ready: %d %s" % [Game.ready_output(id), d["out"]], 26, Game.RES_COL[d["out"]].lightened(0.3))
+		UiKit.label(row, Lang.f("Ready: %d %s", [Game.ready_output(id), d["out"]]), 26, Game.RES_COL[d["out"]].lightened(0.3))
 		UiKit.button(row, "Collect", func():
 			_collect(id)
 			_open(id), 220, 64)
@@ -1259,9 +1260,9 @@ func _open(id: String) -> void:
 	var why := Game.build_block(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
-		_line("Level %d%s:  %s   ·   %s" % [lv + 1, (" (" + nxt + ")") if nxt != "" else "",
+		_line(Lang.f("Level %d (%s):  %s   ·   %s" if nxt != "" else "Level %d%s:  %s   ·   %s", [lv + 1, nxt,
 				_res_text(Buildings.build_cost(id, lv + 1)),
-				WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed"))], 24)
+				WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed"))]), 24)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 14)
 	_panel_box.add_child(row2)
@@ -1285,14 +1286,14 @@ func _open(id: String) -> void:
 	if id == "academy":
 		_research_rows()
 	if id == "hospital" and not Game.wounded.is_empty():
-		_line("Healing: " + _wounded_text(), 24, Color(0.75, 0.95, 0.75))
+		_line(Lang.f("Healing: %s", _wounded_text()), 24, Color(0.75, 0.95, 0.75))
 	_panel.visible = true
 
 
 func _wounded_text() -> String:
 	var parts := PackedStringArray()
 	for t in Game.wounded:
-		parts.append("%d %s" % [int(Game.wounded[t]), Game.TROOP_NAME[t]])
+		parts.append(Lang.count(int(Game.wounded[t]), Game.TROOP_NAME[t]))
 	return ", ".join(parts)
 
 
@@ -1312,9 +1313,9 @@ func _research_rows() -> void:
 		var lv := int(Game.research.get(id, 0))
 		var why := Game.research_block(id)
 		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
-		var txt := "%s %d/5  ·  %s" % [r["name"], lv, r["text"].trim_suffix(" a level")]
+		var txt := Lang.f("%s %d/5  ·  %s", [r["name"], lv, r["text"]])
 		if running:
-			txt += "\nresearching → %d" % int(Game.research_job["to"])
+			txt += "\n" + Lang.f("researching → %d", int(Game.research_job["to"]))
 		elif lv < 5:
 			txt += "\n%s  ·  %s" % [_res_text(Buildings.research_cost(lv + 1)),
 					WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))]

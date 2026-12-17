@@ -44,6 +44,26 @@ static func label(parent: Node, text: String, size: int = 26, col: Color = Color
 	return l
 
 
+## Other languages need more room than English: sets the label's letters small enough for one line of `room` units, down
+## to 65% of their size. English keeps its size.
+static func shrink(l: Label, room: float) -> void:
+	if not l.has_meta("letters"):
+		l.set_meta("letters", l.get_theme_font_size("font_size"))
+	var full: int = l.get_meta("letters")
+	var want := full
+	if Lang.code != "en" and room > 1.0:
+		var need := l.get_theme_font("font").get_string_size(l.atr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
+		if need > room:
+			want = maxi(int(full * 0.65), int(floorf(full * room / need)))
+	if want != l.get_theme_font_size("font_size"):
+		l.add_theme_font_size_override("font_size", want)
+
+
+## Keeps a label with a fixed width (clip_text) readable whole, whatever its text and size become.
+static func fit(l: Label) -> void:
+	l.draw.connect(func(): shrink.call_deferred(l, l.size.x))
+
+
 ## A picture kept in proportion in a `size` square.
 static func picture(t: Texture2D, size: float) -> TextureRect:
 	var r := TextureRect.new()
@@ -121,6 +141,16 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 		var t := label(box, title, 44, GOLD, true)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.set_meta("backdrop", back)
+	if Lang.code != "en":   # a card grown taller than the screen by longer words: smaller letters, three steps at most
+		card.resized.connect(func():
+			if card.size.y <= card.get_viewport_rect().size.y - 8.0 or int(card.get_meta("steps", 0)) >= 3:
+				return
+			card.set_meta("steps", int(card.get_meta("steps", 0)) + 1)
+			(func():
+				if is_instance_valid(card):
+					for l in card.find_children("*", "Label", true, false):
+						l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 0.92))
+			).call_deferred())
 	SfxBus.play("panel_open")
 	return box
 
@@ -217,6 +247,7 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	_switch(acc, "Vibration", func(): return GameSettings.haptics, func(v): GameSettings.haptics = v)
 	_switch(acc, "Larger text", func(): return GameSettings.big_text, func(v): GameSettings.big_text = v)
 	_switch(acc, "Less motion", func(): return GameSettings.reduce_motion, func(v): GameSettings.reduce_motion = v)
+	_language_row(box, parent)
 	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. " +
 			"Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).", 22,
 			Color(0.75, 0.72, 0.68))
@@ -225,6 +256,37 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	box.add_child(close)
 	button(close, "Done", func(): close_modal(box), 300, 76)
 	return box
+
+
+## The language: "Automatic" follows the phone.
+static func _language_row(box: VBoxContainer, parent: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	label(row, "Language", 30).custom_minimum_size = Vector2(280, 0)
+	var ob := OptionButton.new()
+	ob.name = "Language"
+	ob.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # every language is written in its own words
+	ob.custom_minimum_size = Vector2(440, 64)
+	ob.add_theme_font_size_override("font_size", 26)
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.add_item(Lang.f("Automatic (%s)", Lang.NAMES[Lang.of_phone()]))
+	ob.set_item_metadata(0, "")
+	for c in Lang.NAMES:
+		ob.add_item(Lang.NAMES[c])
+		ob.set_item_metadata(ob.item_count - 1, c)
+		if GameSettings.language == c:
+			ob.select(ob.item_count - 1)
+	row.add_child(ob)
+	ob.item_selected.connect(func(i):
+		GameSettings.language = ob.get_item_metadata(i)
+		Lang.use(GameSettings.language)
+		GameSettings.save()
+		if not box.has_meta("reload"):   # this card follows at once; the texts behind it are made again when it closes
+			box.set_meta("reload", true)
+			box.get_meta("backdrop").tree_exited.connect(func():
+				if is_instance_valid(parent) and parent.is_inside_tree() and not parent.is_queued_for_deletion():
+					parent.get_tree().reload_current_scene.call_deferred()))
 
 
 ## A name and an On / Off button for one setting.
@@ -283,7 +345,7 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 static func short(n: int) -> String:
 	if absi(n) < 10000:
 		return str(n)
-	return "%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0)
+	return Lang.num("%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0))
 
 
 ## A slider's groove or its filled part.
@@ -420,8 +482,9 @@ static func _dress(b: Button) -> void:
 		UiSkin.clear_ends(b, 0.0, true)
 		return
 	if not b is OptionButton:
+		var en := Lang.en(b.text)   # (the pictures go by the English words)
 		for e in BUTTON_ICONS:
-			if b.text.begins_with(e[0]):
+			if en.begins_with(e[0]):
 				b.icon = Icons.res(e[1])
 				if not b.has_theme_constant_override("icon_max_width"):
 					b.add_theme_constant_override("icon_max_width", clampi(int(b.get_theme_font_size("font_size") * 1.6), 28, 46))
@@ -431,5 +494,5 @@ static func _dress(b: Button) -> void:
 
 ## Cinzel is for titles and short buttons; a button carrying a sentence or two lines reads better in the body sans.
 static func _body_font_if_long(b: Button) -> void:
-	if is_instance_valid(b) and not b.has_theme_font_override("font") and (b.text.length() > 24 or b.text.contains("\n")):
+	if is_instance_valid(b) and not b.has_theme_font_override("font") and (Lang.t(b.text).length() > 24 or b.text.contains("\n")):
 		b.add_theme_font_override("font", ThemeDB.fallback_font)
