@@ -1581,7 +1581,7 @@ func _heroes_panel() -> void:
 			_heroes_panel())
 		b.custom_minimum_size = Vector2(0, 88)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 23)
+		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 21)
 		HoldCard.on(b, Details.god_body.bind(body))
 		b.icon = Icons.portrait(body)
 		b.expand_icon = true
@@ -1694,7 +1694,7 @@ func _talent_rows(id: String) -> void:
 			b.set_meta("bare", true)
 			UiSkin.clear_ends(b, 0.0, true)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
-			b.add_theme_font_size_override("font_size", 20)
+			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else 18)
 			HoldCard.on(b, Details.talent.bind(id, t))
 			if rk > 0:
 				b.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))

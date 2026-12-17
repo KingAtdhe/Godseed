@@ -3,6 +3,7 @@ extends SceneTree
 ## GODSEED_LANG=de [BIG=1] [WIDE=1] [SHOT_DIR=out [EACH=<part of a name>]] [xvfb-run -a] godot [--headless] --path . --resolution 1600x900 --fixed-fps 10 -s tests/probes/lang_shots.gd
 ## GODSEED_LANG=eo is the pseudo-language: every text we have is 40% longer and stands between ‹ ›; a text without
 ## them is not in the translation files ("UNKNOWN").
+## DUMP=1 prints every text (to compare two versions in English).
 ## Looks at every visible text: wider than its control ("CUT"), outside the screen ("OFF").
 var steps: Array = []
 var wait := 3
@@ -28,6 +29,8 @@ func _look(n: String) -> void:
 		var shown: String = c.atr(c.text) if c.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else c.text
 		if c is OptionButton:
 			shown = c.atr(c.get_item_text(c.selected)) if c.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else c.get_item_text(c.selected)
+		if OS.has_environment("DUMP"):
+			print("TEXT %s %s @%d" % [n, shown.c_escape(), c.get_theme_font_size("font_size")])
 		var r: Rect2 = c.get_global_rect()
 		var scroll := false
 		var p: Node = c.get_parent()
@@ -122,7 +125,7 @@ func _setup() -> void:
 	GameSettings.apply()
 	print("language %s, canvas %s" % [Lang.code, root.get_visible_rect().size])
 	_add("title", func(): change_scene_to_file("res://scenes/ui/Title.tscn"), 5)
-	_add("title_settings", func(): UiKit.settings_modal(_w()))
+	_add("title_settings", func(): UiKit.settings_modal(_w()), 5)
 	_add("intro_fall", func(): change_scene_to_file("res://scenes/ui/Intro.tscn"), 25)
 	_add("intro_cards", func(): _w()._to_cards(), 4)
 	_add("intro_picked", func(): _w()._select("tide", false))
@@ -236,7 +239,7 @@ func _setup() -> void:
 		_w()._first_faith())
 	_add("realm_yours", func():
 		_close()
-		_w()._realm_is_yours())
+		_w()._realm_is_yours(), 6)
 	_add("return_gift", func():
 		_close()
 		g.return_gift = {"h1": 3, "h8": 1, "ichor": 50, "grain": 3000}

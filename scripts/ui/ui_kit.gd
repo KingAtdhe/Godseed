@@ -141,6 +141,16 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 		var t := label(box, title, 44, GOLD, true)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.set_meta("backdrop", back)
+	if Lang.code != "en":   # a card grown taller than the screen by longer words: smaller letters, three steps at most
+		card.resized.connect(func():
+			if card.size.y <= card.get_viewport_rect().size.y - 8.0 or int(card.get_meta("steps", 0)) >= 3:
+				return
+			card.set_meta("steps", int(card.get_meta("steps", 0)) + 1)
+			(func():
+				if is_instance_valid(card):
+					for l in card.find_children("*", "Label", true, false):
+						l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 0.92))
+			).call_deferred())
 	SfxBus.play("panel_open")
 	return box
 
