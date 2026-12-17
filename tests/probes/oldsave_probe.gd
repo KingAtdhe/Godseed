@@ -51,18 +51,24 @@ func _load(file: String) -> void:
 		if not d.has(k):
 			missing.append(k)
 	print("  fields the old save does not have: ", missing)
+	for m in g.marches:   # the 30 s away may have brought one to its battle: hold it, the battle comes last
+		if m["phase"] == "battle":
+			m["phase"] = "back"
 	change_scene_to_file("res://scenes/world/WorldMap.tscn")
 
 
 func _plan(file: String) -> void:
 	steps.append(_load.bind(file))
-	steps.append(func(): _ok(current_scene.name == "WorldMap", "the map opens"))
+	steps.append(func():
+		_ok(current_scene.name == "WorldMap", "the map opens, %d marches" % g.marches.size())
+		g.marches = []   # an arriving march would open its battle over the panels
+		g.raid = {}
+		g.battle_ready.disconnect(current_scene._on_battle_ready))
 	for p in PANELS:
-		steps.append(func(): if current_scene.name == "WorldMap": current_scene.call("_%s_panel" % p))
+		steps.append(func(): current_scene.call("_%s_panel" % p))
 	for k in ["lair", "pass", "shrine", "ruin", "city", "behemoth", "gate", "heart", "node"]:
 		steps.append(func():
-			if current_scene.name == "WorldMap":
-				current_scene._open_site(current_scene.gen.sites.filter(func(s): return s["kind"] == k)[0]))
+			current_scene._open_site(current_scene.gen.sites.filter(func(s): return s["kind"] == k)[0]))
 	steps.append(func(): change_scene_to_file("res://scenes/city/City.tscn"))
 	steps.append(func(): _ok(current_scene.name == "City", "the city opens"))
 	for id in Buildings.DEFS:
@@ -94,7 +100,7 @@ func _plan(file: String) -> void:
 
 func _physics_process(_d: float) -> bool:
 	wait -= 1
-	if wait > 0:
+	if wait > 0 or (g != null and current_scene == null and not steps.is_empty()):
 		return false
 	if g == null:
 		g = root.get_node("Game")
