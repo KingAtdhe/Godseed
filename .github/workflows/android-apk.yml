@@ -20,7 +20,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
@@ -79,7 +79,7 @@ jobs:
         run: sed -i 's/use_gradle_build=true/use_gradle_build=false/' export_presets.cfg
       - name: Import assets
         # SLIM: textures, animations and meshes cut down for the phone (tools/slim_import.gd)
-        run: SLIM=1 GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 3600 tools/import.sh
+        run: SLIM=1 GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 5400 tools/import.sh
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore

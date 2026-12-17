@@ -9,6 +9,7 @@ extends SceneTree
 ##   textures    the phone's version (etc2) of every 3D texture: size by use (SIZES), ASTC 8x8. The PC version
 ##               (s3tc) stays as imported, so the editor and the probes look as before.
 ##   animations  keys thinned and rounded, clips nothing plays emptied (see _slim_scene).
+## SLIM_FORMAT=etc2 keeps the same sizes in ETC2, twice as heavy: the way back should a phone ever show ASTC 8x8 wrongly.
 ## Remembers what it did in .godot/slim.json, so a second run only does what changed.
 const VERSION := 1
 const STAMP := "res://.godot/slim.json"
@@ -18,23 +19,33 @@ const STAMP := "res://.godot/slim.json"
 ## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre and its
 ## 1024 px map holds about 550; a city building gets 60 and holds 50, so buildings keep 1024. The god before the
 ## Sanctum fills the screen at the last stage: gods keep 1024 too.
+## Glow maps keep 1024: thin bright lines suffer first, and a mostly black map packs to little.
 const SIZES := [
 	["art/terrain/*", 0, 0, 0, 0],
 	["art/textures/T_GroundNoise.png", 0, 0, 0, 0],
 	["art/textures/*", 1024, 1024, 512, 512],
 	["art/city/villager/*", 256, 256, 128, 128],
-	["art/city/*", 1024, 512, 256, 512],
+	["art/city/*", 1024, 512, 256, 1024],
 	["art/world/tree_*", 512, 256, 128, 128],
-	["art/world/*", 1024, 512, 256, 512],
-	["art/gods/parts/*", 512, 512, 256, 512],
-	["art/gods/*_*_*_*/SM_*", 512, 512, 256, 256],   # their weapons
-	["art/gods/*", 1024, 512, 256, 512],
-	["art/flameborn/*", 1024, 512, 256, 512],
-	["art/*/*_*_*/SM_*", 512, 256, 128, 256],   # weapons
-	["art/*", 512, 512, 256, 256],
+	["art/world/*", 1024, 512, 256, 1024],
+	["art/gods/parts/*", 512, 256, 256, 1024],
+	["art/gods/*_*_*_*/SM_*", 512, 512, 256, 1024],   # their weapons
+	["art/gods/*", 1024, 512, 256, 1024],
+	["art/flameborn/*", 1024, 512, 256, 1024],
+	["art/*/*_*_*/SM_*", 256, 256, 128, 1024],   # weapons
+	# big in battle: horses, siege engines, bosses
+	["art/troops/*_horse/*", 1024, 512, 256, 1024],
+	["art/troops/*_mount/*", 1024, 512, 256, 1024],
+	["art/troops/*/SM_*", 1024, 512, 256, 1024],
+	["art/ram/*", 1024, 512, 256, 1024],
+	["art/hollow/behemoth_*", 1024, 512, 256, 1024],
+	["art/hollow/hollow_passguardian/*", 1024, 512, 256, 1024],
+	["art/hollow/hollow_tidelord/*", 1024, 512, 256, 1024],
+	["art/*", 512, 512, 256, 1024],
 ]
 
 var _stamp := {}
+var _not_shipped: PackedStringArray   # the export preset's exclude_filter
 var _check := false
 var _jobs: Array = []
 var _results: Array = []
@@ -48,6 +59,9 @@ func _initialize() -> void:
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STAMP))
 		if j is Dictionary:
 			_stamp = j
+	var preset := ConfigFile.new()
+	if preset.load("res://export_presets.cfg") == OK:
+		_not_shipped = String(preset.get_value("preset.0", "exclude_filter", "")).split(",", false)
 	_walk("res://art")
 	var before := 0
 	var after := 0
@@ -55,6 +69,10 @@ func _initialize() -> void:
 	if only != "":
 		_jobs = _jobs.filter(func(j): return only in j["src"])
 	var todo := _jobs.filter(func(j): return not _done(j))
+	if _jobs.is_empty():
+		print("slim_import: nothing imported yet, run tools/import.sh")
+		quit(1)
+		return
 	print("slim_import: %d files, %d to do" % [_jobs.size(), todo.size()])
 	if _check:
 		for j in todo:
@@ -97,6 +115,9 @@ func _walk(dir: String) -> void:
 
 
 func _add(src: String) -> void:
+	for p in _not_shipped:
+		if src.trim_prefix("res://").match(p.strip_edges()):
+			return
 	var cfg := ConfigFile.new()
 	if cfg.load(src + ".import") != OK:
 		return
@@ -111,7 +132,8 @@ func _add(src: String) -> void:
 			j["kind"] = "tex"
 			j["out"] = out
 			j["px"] = px
-			j["how"] = "v%d astc8 %d" % [VERSION, px]
+			j["fmt"] = "etc2" if OS.get_environment("SLIM_FORMAT") == "etc2" else "astc8"
+			j["how"] = "v%d %s %d" % [VERSION, j["fmt"], px]
 		"scene":
 			j["kind"] = "scene"
 			j["out"] = cfg.get_value("remap", "path", "")
@@ -175,7 +197,7 @@ func _md5_file(out: String) -> String:
 # --------------------------------------------------------------------------------------------------- textures
 
 func _slim_texture(j: Dictionary) -> bool:
-	var img := Image.load_from_file(j["src"])
+	var img := Image.load_from_file(ProjectSettings.globalize_path(j["src"]))
 	if img == null or img.is_empty():
 		return false
 	var n := (j["src"] as String).get_basename()
@@ -186,9 +208,13 @@ func _slim_texture(j: Dictionary) -> bool:
 		var k := float(j["px"]) / big
 		img.resize(maxi(4, roundi(img.get_width() * k)), maxi(4, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 	img.generate_mipmaps(normal)
-	if img.compress(Image.COMPRESS_ASTC, Image.COMPRESS_SOURCE_GENERIC, Image.ASTC_FORMAT_8x8) != OK:
-		return false
-	if img.get_format() != Image.FORMAT_ASTC_8x8:
+	if j["fmt"] == "etc2":
+		img.compress(Image.COMPRESS_ETC2, Image.COMPRESS_SOURCE_GENERIC)
+	else:
+		img.compress(Image.COMPRESS_ASTC, Image.COMPRESS_SOURCE_GENERIC, Image.ASTC_FORMAT_8x8)
+		if img.get_format() != Image.FORMAT_ASTC_8x8:
+			return false
+	if not img.is_compressed():
 		return false
 	# the .ctex layout of Godot 4.3 (CompressedTexture2D): keep the imported header's flags, new size and data
 	var old := FileAccess.get_file_as_bytes(j["out"])
