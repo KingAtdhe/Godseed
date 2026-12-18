@@ -74,6 +74,14 @@ var _n_ridge := FastNoiseLite.new()
 var _n_lava := FastNoiseLite.new()
 var _n_col := FastNoiseLite.new()
 var _by_id := {}
+static var _shared: WorldGen     # the island never changes: made once, kept while battles and the city are open
+
+
+## The one island of the game (the world map and the Saga's map events share it; about 0.45 s to make).
+static func island() -> WorldGen:
+	if _shared == null:
+		_shared = WorldGen.new()
+	return _shared
 
 
 func _init() -> void:

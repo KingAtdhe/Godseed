@@ -1580,8 +1580,9 @@ func _arrive(m: Dictionary) -> void:
 ## two that arrive while you are away both wait for their battle.)
 func fight_over(m: Dictionary) -> bool:
 	var s := site_state(m["target"])
-	if m.get("info", {}).get("event", "") == "siege":   # a siege is broken at a place you hold
-		return Saga.event_at(self, m["target"]) != "siege"
+	var ev: String = m.get("info", {}).get("event", "")
+	if ev in ["siege", "wander", "caravan"]:   # a siege is broken at a place you hold; a wanderer or caravan that left
+		return Saga.event_at(self, m["target"]) != ev   # (or was beaten by your first march) is not fought again
 	return m["kind"] == "attack" and (not s["alive"] or s.get("held", false))
 
 

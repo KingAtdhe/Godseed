@@ -17,6 +17,23 @@ func _info(tag: String) -> void:
 func _process(_d):
 	f += 1
 	if f == 2:
+		if OS.get_environment("SAGA") != "":   # SAGA=1: day 47 with the war, a siege, a caravan, a wanderer and a wave
+			var g := root.get_node("Game")
+			g._reset()
+			g.tut = -1
+			g.day = 47
+			g.playing = true
+			g.faith_total = UnitDefs.STAGE_FAITH[4] + 10
+			g.site_state("gate0")["held"] = true
+			Saga.patch_map(WorldGen.island().sites, g.age)
+			Saga.tick(g, Saga.TICK)
+			var now := int(g.clock)
+			g.saga["siege"] = {"site": "gate0", "r": 0, "ends": now + 5 * 3600, "last": false}
+			g.saga["caravan"] = {"site": "heart_node2", "until": now + 5 * 3600, "raid": true, "who": "The Thornbound"}
+			g.saga["wander"] = {"site": "heart_lair1", "until": now + 5 * 3600, "boss": "Ashmaw"}
+			g.saga["wave"] = {"sector": 2, "until": now + 5 * 3600}
+			for ph in ["awakening", "shrinewars", "tide", "ascension"]:
+				g.story_seen.append("1:" + ph)
 		change_scene_to_file("res://scenes/world/WorldMap.tscn")
 	if f < 10:
 		return false

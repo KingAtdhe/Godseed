@@ -253,6 +253,7 @@ const BANNER_COL := {"bone": Color(0.88, 0.84, 0.72), "iron": Color(0.35, 0.37, 
 
 const CARRY := ["chain", "stats", "deeds", "keeper_paid", "oaths_told"]
 static var map := {}
+static var map_age := ""          # the Age `map` was patched for
 static var _t := 0.0              # time since the rules last looked (not saved: a save round trip must not change)              # site id -> {kind, pos, ring, level}: the island as this Age has it (patch_map)
 
 
@@ -469,6 +470,7 @@ static func patch_map(sites: Array, age: String) -> void:
 			if p["to"] == "ruin":
 				s["name"] = "Ruins"
 	map.clear()
+	map_age = age
 	for s in sites:
 		map[s["id"]] = {"kind": s["kind"], "pos": s["pos"], "level": int(s.get("level", 1)), "ring": WorldGen.ring_of(s["pos"]),
 				"collapsed": s.get("collapsed", false)}
@@ -492,8 +494,10 @@ static func _tick_map(g) -> void:
 	for k in ["wander", "wave", "caravan"]:
 		if not s[k].is_empty() and now >= int(s[k]["until"]):
 			s[k] = {}
-	if int(g.day) < MAP_FROM or int(g.day) > ASC_END or map.is_empty():
+	if int(g.day) < MAP_FROM or int(g.day) > ASC_END:
 		return
+	if map.is_empty() or map_age != String(g.age):   # the world map was not opened yet (city, time away after loading)
+		patch_map(WorldGen.island().sites, g.age)
 	var nx: Dictionary = s["next"]
 	if int(nx["wander"]) == 0:   # the first of each comes a few hours into day MAP_FROM
 		nx["wander"] = now + 4 * 3600
@@ -503,7 +507,9 @@ static func _tick_map(g) -> void:
 		var pick := _pick(g, "lair", "heart" if int(g.day) >= 12 else "outer")
 		nx["wander"] = now + WANDER_EVERY
 		if pick != "":
-			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(int(g.day) + 2) % 5]}
+			# each in turn (by the day it was 3 of the 5 only: 40 h is 5 days in 3 steps, so two Codex pages never came)
+			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(_stat_n(g, "wanders") + int(g.season)) % 5]}
+			_stat(g, "wanders")
 			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
 					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
 			g.unlock_lore("wander")
@@ -568,6 +574,8 @@ static func event_at(g, id: String) -> String:
 ## What fights for an event: {level, enemy, site_kind, name}.
 static func event_battle(g, event: String, id: String, level: int) -> Dictionary:
 	var s: Dictionary = g.saga
+	if event in ["wander", "caravan", "siege"] and s[event].is_empty():
+		return {}   # it left or was beaten while a march was on its way (a battle resumed after closing the app)
 	match event:
 		"wander":
 			var host := maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6)
@@ -619,7 +627,8 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 		"wander":
 			out = g.loot(12, "behemoth", maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6))
 			out["sigils"] = int(out.get("sigils", 0)) + 5
-			g.unlock_lore("deep_" + String(s["wander"]["boss"]))
+			if s["wander"].has("boss"):
+				g.unlock_lore("deep_" + String(s["wander"]["boss"]))
 			s["wander"] = {}
 			_stat(g, "behemoth")
 			g.note("behemoth")
@@ -635,7 +644,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			_stat(g, "caravan")
 			g.note("caravan")
 		"siege":
-			var r := int(s["siege"]["r"])
+			var r := int(s["siege"].get("r", 0))
 			out = {"sigils": 6, "relics": 12, "faith": 300}
 			if Season.is_phase(g.day, "ascension"):
 				var dm := dominion_prize(g, SIEGE_DOMINION, SIEGE_SHARE)
