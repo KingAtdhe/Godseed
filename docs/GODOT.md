@@ -408,6 +408,31 @@ tries cross-fades), `battle_film.gd` now takes `ARMY="Spearmen:60,..."`, `ENEMY=
   horse dies sit upright on it while it falls; `ring_shock.png` mask is in `tools/textures/cut_ui.py` (`disc`), the
   shared art is not re-cut.
 
+## Riders fall, the Paragons' horse, blows that cannot be measured (18 Dec 2026, animator)
+Tools: `rider_probe.gd` (`MODE=death`: hips height through the rider's death clip; `MODE=hooves`: per low bone of a
+horse's walk its lift, swing, speed in contact and height going back / forward; `CHAIN=1`, `WEIGHTS=1` print the
+leg chains and skin weights), `clip_sheet.gd` takes `ZOOM=1.5` (camera further out) and `DEATH_WAIT=frames` (first
+frame after the death).
+- **Riders** (`RiggedUnit._throw`): the horse rolls onto its side in 0.9 s (back toward the rider's right); the rider
+  tips with it, still seated, for 0.3 s, is thrown clear past its back (the seat's influence fades as he flies) and
+  is on the ground at 0.85 s, beside the horse. His own death clip plays from 0.75 s, so its hips reach the ground
+  (1.6 s into every rider's death) as he lands. A lance or trident falls flat beyond him. Before: he stood up beside
+  the horse and then fell. Short weapons (the Dread Riders' flail) stay in the dead hand, as on foot.
+- **Outrider** (one baked model): its death clip already throws the rider; its lance stood upright in the ground. A
+  still copy now falls flat beside it (`Unit.drop_meshes`).
+- **Paragons' horse** (0.19 m/s at the hooves): the probe is right, the clip and rig are wrong. The front-right hoof
+  and half of the front-left (skinned to two chains, `bone_7-9` and `0_Left_Limb_1-4`, that move differently) are
+  lower going forward than back (7 vs 9 cm) and drift forward 0.14-0.20 m/s while down: they shuffle. The hind-left
+  leg has no bones below the hip (rigid). The hind-right and the other front-left chain step at 1.05-1.46 m/s, which
+  is the pace used (1.15). Needs a re-rig or a new walk (Tripo/Blender); not done.
+- **Blows the probe cannot measure**: Slinger (no hand bones the probe knows): side strip at 0.9-1.55 s, the sling
+  comes forward level at 1.17 s, the release. Titan Engine (no arm): the frame kicks back at 0.20 s, stone out at
+  0.22. Tempest (no skeleton): its attack now turns once quickly so the trident is back at the front, and it is
+  highest, at 0.22 s as the bolt leaves (before it was half a turn away, the surge at 0.45). Radiant: arms out at
+  1.1-1.17 s and held to 1.55; the bolt leaves at 1.30 inside the held throw (the probe's 1.41 is the hand creeping
+  2 cm); left as is. Catapults, Trebuchets, Arbalests are within 0.03 s. Dread Riders read +1.42 off: the flail head
+  hangs furthest forward at rest; its fastest point is 1.49 against the hit at 1.42.
+
 ## Rules and settings the GDD asked for (16 Dec 2026)
 
 Found by reading the GDD's Design tab against the code; one-player rules that were missing:

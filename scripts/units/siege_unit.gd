@@ -44,7 +44,7 @@ func _prepare_model() -> void:
 		"storm":
 			lib.add_animation("Idle", _spin(2.4, 1.0, base_y + 0.4, 0.25))
 			lib.add_animation("Walk", _spin(1.6, 1.0, base_y + 0.4, 0.3))
-			lib.add_animation("Attack", _spin(0.9, 2.0, base_y + 0.4, 0.5))
+			lib.add_animation("Attack", _spin(0.9, 2.0, base_y + 0.4, 0.5, 0.22))   # surges up as the bolt leaves (hit_time)
 			lib.add_animation("Hit", _spin(0.5, 1.0, base_y + 0.4, 0.2))
 		"wing":
 			# a Rotwing hovers 2.4 m up, wings beating (the model stretches across its span), dives to strike
@@ -183,16 +183,20 @@ func _lunge(len: float, y: float, dir: float) -> Animation:
 
 
 ## The Tempest: a full turn every `len` seconds (x spins), bobbing at height y.
-func _spin(len: float, spins: float, y: float, bob: float) -> Animation:
+## peak: when it is highest and widest (the middle; an Attack's at its hit).
+func _spin(len: float, spins: float, y: float, bob: float, peak: float = -1.0) -> Animation:
+	var m := len * 0.5 if peak < 0.0 else peak
 	var a := Animation.new()
 	a.length = len
 	var t := a.add_track(Animation.TYPE_VALUE)
 	a.track_set_path(t, NodePath("Model:rotation:y"))
 	a.track_insert_key(t, 0.0, PI)
+	if peak >= 0.0:   # a blow: one quick turn brings the trident round to the front as the bolt leaves
+		a.track_insert_key(t, peak, PI + TAU)
 	a.track_insert_key(t, len, PI + TAU * spins)
 	a.value_track_set_update_mode(t, Animation.UPDATE_CONTINUOUS)
-	_track(a, "position:y", [[0.0, y], [len * 0.5, y + bob], [len, y]])
-	_track(a, "scale", [[0.0, Vector3.ONE * model_scale], [len * 0.5, Vector3(1.04, 0.97, 1.04) * model_scale],
+	_track(a, "position:y", [[0.0, y], [m, y + bob], [len, y]])
+	_track(a, "scale", [[0.0, Vector3.ONE * model_scale], [m, Vector3(1.04, 0.97, 1.04) * model_scale],
 			[len, Vector3.ONE * model_scale]])
 	return a
 

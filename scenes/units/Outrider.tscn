@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Outrider_"
+drop_meshes = PackedStringArray("SM_Outrider_Lance")
 move_speed = 1.75
 display_name = "Outrider"
 max_hp = 200.0
