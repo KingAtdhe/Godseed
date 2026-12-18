@@ -220,7 +220,9 @@ func _saga() -> void:
 	stats["saga_claims"] = int(stats.get("saga_claims", 0)) + Saga.claim_all(g)
 	for m in g.mail:
 		if m.get("kind", "") == "truce" and m["truce"]["answer"] == "":
-			if Saga.answer_truce(g, m, g.can_afford(m["truce"]["cost"])) == "" and m["truce"]["answer"] == "yes":
+			# a truce is worth its price when there is something to keep: Gates, or a place under siege
+			var worth: bool = g.gates_held() > 0 or not g.saga["siege"].is_empty()
+			if Saga.answer_truce(g, m, worth and g.can_afford(m["truce"]["cost"])) == "" and m["truce"]["answer"] == "yes":
 				stats["truces"] = int(stats.get("truces", 0)) + 1
 	for id in Saga.map:
 		if g.marches.size() >= g.march_slots() or g.army_size() < 10:

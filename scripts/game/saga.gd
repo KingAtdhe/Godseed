@@ -787,7 +787,9 @@ static func raider(g, war_only := false) -> int:
 
 static func _offer_truce(g, r: int) -> void:
 	var lv: int = maxi(1, g.level("sanctum"))
-	var cost := {"grain": 1200 * lv, "timber": 1200 * lv, "stone": 500 * lv}
+	# measured (pacing_sim, day 44, Sanctum 24): grain 8-11k (upkeep eats it), Timber 360k, Stone 53k: the price is
+	# mostly Timber and Stone, a real cost but one a player can pay
+	var cost := {"grain": 200 * lv, "timber": 2000 * lv, "stone": 800 * lv}
 	var m: Dictionary = g.send_mail(Lang.k("A truce offered"), Lang.k("%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends.",
 			[Season.RIVALS[r]["name"], TRUCE_SECS / 3600, _cost_k(cost)]))
 	m["kind"] = "truce"
