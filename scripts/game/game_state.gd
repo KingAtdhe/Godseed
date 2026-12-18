@@ -698,6 +698,8 @@ const BANNER_COL := {"crimson": Color(0.75, 0.1, 0.12), "azure": Color(0.15, 0.4
 func banner_colour() -> Color:
 	if Saga.BANNER_COL.has(banner):
 		return Saga.BANNER_COL[banner]
+	if SagaTwo.BANNER_COL.has(banner):
+		return SagaTwo.BANNER_COL[banner]
 	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
 
 

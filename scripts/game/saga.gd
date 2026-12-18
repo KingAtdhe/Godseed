@@ -265,7 +265,12 @@ static func fresh() -> Dictionary:
 			"siege": {}, "orders": [], "orders_day": 0, "orders_bonus": false,
 			"weekly": [], "weekly_week": -1, "weekly_bonus": false,
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
-			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}, "oaths_told": []}
+			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}, "oaths_told": [],
+			"tidings": Tidings.fresh(), "rivals": [_rival0(), _rival0(), _rival0()]}
+
+
+static func _rival0() -> Dictionary:
+	return {"start": 0, "ch": 0, "broke": 0, "lords": 0, "tlords": 0, "truce": false, "end": ""}
 
 
 ## An old save (or one from before a key existed): every missing key comes in empty.
@@ -282,6 +287,11 @@ static func fix(s: Variant) -> Dictionary:
 	for k in f["next"]:
 		if not s["next"].has(k):
 			s["next"][k] = 0
+	for k in f["tidings"]:
+		if not s["tidings"].has(k) or typeof(s["tidings"][k]) != typeof(f["tidings"][k]):
+			s["tidings"][k] = f["tidings"][k]
+	if s["rivals"].size() != 3:
+		s["rivals"] = f["rivals"]
 	return s
 
 
@@ -291,6 +301,8 @@ static func carry(s: Dictionary) -> Dictionary:
 	for k in CARRY:
 		if s.has(k):
 			f[k] = s[k]
+	if s.has("tidings") and s["tidings"].has("count"):   # which tidings were seen, so the next Age begins with others
+		f["tidings"]["count"] = s["tidings"]["count"]
 	return f
 
 
@@ -325,6 +337,8 @@ static func tick(g, delta: float) -> void:
 	_tick_boons(g)
 	_tick_map(g)
 	_tick_war(g)
+	_tick_rivals(g)
+	Tidings.tick(g)
 	if open(g):
 		_tick_keeper(g)
 		_tick_deeds(g)
@@ -386,6 +400,7 @@ static func bonus(g, key: String) -> float:
 	var k := 1.0
 	var b := boon(g)
 	k *= float(b.get(key, 1.0))
+	k *= Tidings.mood(g, key)
 	for id in g.sites:
 		if String(id).begins_with("shrine") and g.sites[id].get("held", false):
 			k *= float(blessing(g, id).get(key, 1.0))
@@ -396,8 +411,8 @@ static func bonus(g, key: String) -> float:
 				seen[p] = true
 				k *= float(TITLE_POWERS[p].get(key, 1.0))
 	for dm in s["chain"]:
-		if int(s["chain"][dm].get("step", 0)) >= 8 and CHAINS.has(dm):
-			k *= float(CHAINS[dm]["gift"].get(key, 1.0))
+		if int(s["chain"][dm].get("step", 0)) >= 8 and not chain_of(dm).is_empty():
+			k *= float(chain_of(dm)["gift"].get(key, 1.0))
 	if key == "production":
 		var gods := {}
 		for e in g.pantheon:
@@ -422,8 +437,8 @@ static func powers_text(g) -> String:
 				seen[p] = true
 				out.append(Lang.f("%s: %s", [Lang.t(p), Lang.t(TITLE_POWERS[p]["text"])]))
 	for dm in g.saga["chain"]:
-		if int(g.saga["chain"][dm].get("step", 0)) >= 8 and CHAINS.has(dm):
-			out.append(Lang.f("%s: %s", [Lang.t(CHAINS[dm]["title"]), Lang.t(CHAINS[dm]["gift_text"])]))
+		if int(g.saga["chain"][dm].get("step", 0)) >= 8 and not chain_of(dm).is_empty():
+			out.append(Lang.f("%s: %s", [Lang.t(chain_of(dm)["title"]), Lang.t(chain_of(dm)["gift_text"])]))
 	var gods := {}
 	for e in g.pantheon:
 		gods[e.get("domain", "")] = true
@@ -522,8 +537,26 @@ static func _tick_map(g) -> void:
 		nx["wave"] = now + 20 * 3600
 		nx["caravan"] = now + 9 * 3600
 	if s["wander"].is_empty() and now >= int(nx["wander"]):
-		var pick := _pick(g, "lair", "heart" if int(g.day) >= 12 else "outer")
 		nx["wander"] = now + WANDER_EVERY
+		spawn_wander(g)
+	if s["wave"].is_empty() and now >= int(nx["wave"]):
+		nx["wave"] = now + WAVE_EVERY
+		spawn_wave(g)
+	if s["caravan"].is_empty() and now >= int(nx["caravan"]):
+		nx["caravan"] = now + CARAVAN_EVERY
+		spawn_caravan(g, int(g.day / 2) % 2 == 0)
+
+
+## A wandering Behemoth now (the map events' clock, or a tiding); false when one already walks or no lair is free.
+static func spawn_wander(g) -> bool:
+	var s: Dictionary = g.saga
+	var now := _now(g)
+	if not s["wander"].is_empty():
+		return false
+	if map.is_empty() or map_age != String(g.age):
+		patch_map(WorldGen.island().sites, g.age)
+	if true:
+		var pick := _pick(g, "lair", "heart" if int(g.day) >= 12 else "outer")
 		if pick != "":
 			# each in turn (by the day it was 3 of the 5 only: 40 h is 5 days in 3 steps, so two Codex pages never came)
 			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(_stat_n(g, "wanders") + int(g.season)) % 5]}
@@ -532,19 +565,37 @@ static func _tick_map(g) -> void:
 					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
 			g.unlock_lore("wander")
 			_cue(g, "behemoth")
-	if s["wave"].is_empty() and now >= int(nx["wave"]):
-		nx["wave"] = now + WAVE_EVERY
+			return true
+	return false
+
+
+## A Hollow wave over a sector now; false when one is already on.
+static func spawn_wave(g) -> bool:
+	var s: Dictionary = g.saga
+	var now := _now(g)
+	if not s["wave"].is_empty():
+		return false
+	if true:
 		var sec := randi() % 6
 		s["wave"] = {"sector": sec, "until": now + WAVE_SECS}
 		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, int(g.day) / 2 + int(g.season)),
 				[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
 		g.unlock_lore("surge")
 		_cue(g, "hollow_wave")
-	if s["caravan"].is_empty() and now >= int(nx["caravan"]):
-		nx["caravan"] = now + CARAVAN_EVERY
+	return true
+
+
+## A caravan to raid (a rival's) or save (from the Hollow) now; false when one is already on the road.
+static func spawn_caravan(g, raid: bool) -> bool:
+	var s: Dictionary = g.saga
+	var now := _now(g)
+	if not s["caravan"].is_empty():
+		return false
+	if map.is_empty() or map_age != String(g.age):
+		patch_map(WorldGen.island().sites, g.age)
+	if true:
 		var node := _pick(g, "node", "heart" if int(g.day) >= 15 else "outer")
 		if node != "":
-			var raid := int(g.day / 2) % 2 == 0
 			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
 			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
 			_cue(g, "caravan")
@@ -555,6 +606,8 @@ static func _tick_map(g) -> void:
 			else:
 				g.send_mail(Lang.k("A caravan in danger"), Lang.k(SagaText.pick(SagaText.CARAVAN_SAVE, int(g.day) / 2 + int(g.season)),
 						CARAVAN_SECS / 3600))
+			return true
+	return false
 
 
 static func _pick(g, kind: String, ring: String) -> String:
@@ -674,6 +727,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 				g.dominion["r%d" % r] = maxf(0.0, float(g.dominion["r%d" % r]) - dm / 2.0)
 				out["dominion"] = dm
 			s["siege"] = {}
+			s["rivals"][r]["broke"] = int(s["rivals"][r]["broke"]) + 1
 			_cue(g, "siege_broken")
 			_stat(g, "siege")
 			g.note("siege")
@@ -685,6 +739,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 					break
 			g.unlock_lore("vaults")
 			_stat(g, "vault")
+			g.note("vault")
 			_stat(g, "ruin")
 			g.note("ruin")
 			var st: Dictionary = g.site_state(pb["camp"])
@@ -714,6 +769,12 @@ static func battle_won(g, pb: Dictionary) -> void:
 		_cue(g, "blessing")
 	if kind == "city":
 		_stat(g, "lord_win")
+		for r in 3:   # the alliances whose story is open count it (their lords; in a truce, a betrayal)
+			var rs: Dictionary = g.saga["rivals"][r]
+			if int(rs["start"]) > 0 and rs["end"] == "":
+				rs["lords"] = int(rs["lords"]) + 1
+				if in_truce(g, r):
+					rs["tlords"] = int(rs["tlords"]) + 1
 	var led: String = pb.get("champion", "")
 	if led == "" or not g.champs.has(led):
 		return
@@ -841,7 +902,7 @@ static func raider(g, war_only := false) -> int:
 	var w: Dictionary = g.saga["war"]
 	var pool: Array = []
 	for i in 3:
-		if _now(g) < int(w["truce"][i]):
+		if _now(g) < int(w["truce"][i]) or w["stance"][i] == "ally":
 			continue
 		var st: String = w["stance"][i]
 		if war_only:
@@ -863,6 +924,7 @@ static func _offer_truce(g, r: int) -> void:
 	g.unlock_lore(SagaText.RIVAL_VOICE[r]["page"])
 	m["kind"] = "truce"
 	_cue(g, "truce")
+	_rival_start(g, r)
 	m["truce"] = {"r": r, "cost": cost, "day": int(g.day), "answer": ""}
 
 
@@ -886,6 +948,7 @@ static func answer_truce(g, m: Dictionary, accept: bool) -> String:
 			return "Not enough resources"
 		var w: Dictionary = g.saga["war"]
 		w["truce"][int(t["r"])] = _now(g) + TRUCE_SECS
+		g.saga["rivals"][int(t["r"])]["truce"] = true
 		if not g.saga["siege"].is_empty() and int(g.saga["siege"]["r"]) == int(t["r"]):
 			g.saga["siege"] = {}
 	t["answer"] = "yes" if accept else "no"
@@ -944,7 +1007,7 @@ static func season_lines(g) -> Array:
 		return out
 	var rows := PackedStringArray()
 	for i in 3:
-		var st: String = "in truce" if in_truce(g, i) else {"war": "at war with you", "wary": "watching you"}.get(w["stance"][i], "watching you")
+		var st: String = "in truce" if in_truce(g, i) else {"war": "at war with you", "wary": "watching you", "ally": "allied with you"}.get(w["stance"][i], "watching you")
 		rows.append(Lang.f("%s: %s", [Season.RIVALS[i]["name"], Lang.t(st)]))
 	out.append("   ·   ".join(rows))
 	var sg: Dictionary = g.saga["siege"]
@@ -972,6 +1035,8 @@ static func _check(g, d: Dictionary, n: int) -> int:
 				return g.stage()
 			"sanctum":
 				return g.level("sanctum")
+			"gates":
+				return g.gates_held()
 	return n
 
 
@@ -982,7 +1047,7 @@ static func note(g, event: String, n: int) -> void:
 		return
 	var ch := _chain(g)
 	if not ch.is_empty():
-		var step: Dictionary = CHAINS[g.domain]["steps"][int(ch["step"])]
+		var step: Dictionary = chain_def(g)["steps"][int(ch["step"])]
 		if step.get("ev", "") == event:
 			ch["n"] = mini(int(step["n"]), int(ch["n"]) + n)
 	for q in s["weekly"]:
@@ -1000,10 +1065,40 @@ static func _chain(g) -> Dictionary:
 	if not CHAINS.has(g.domain):
 		return {}
 	var c: Dictionary = g.saga["chain"]
-	if not c.has(g.domain):
-		c[g.domain] = {"step": 0, "n": 0}
-	var ch: Dictionary = c[g.domain]
+	var key := chain_key(g)
+	if not c.has(key):
+		c[key] = {"step": 0, "n": 0}
+	var ch: Dictionary = c[key]
 	return {} if int(ch["step"]) >= 8 else ch
+
+
+## The saga the god tells now: its first ("ember"), or once that is finished its second ("ember_2").
+static func chain_key(g) -> String:
+	var dm := String(g.domain)
+	if int(g.saga["chain"].get(dm, {}).get("step", 0)) >= 8 and SagaTwo.CHAINS.has(dm):
+		return dm + "_2"
+	return dm
+
+
+static func chain_of(key: String) -> Dictionary:
+	if key.ends_with("_2"):
+		return SagaTwo.CHAINS.get(key.trim_suffix("_2"), {})
+	return CHAINS.get(key, {})
+
+
+static func chain_def(g) -> Dictionary:
+	return chain_of(chain_key(g))
+
+
+## A banner you may fly: the Deeds' and the second sagas'.
+static func banner_won(g, id: String) -> bool:
+	for dm in SagaTwo.CHAINS:
+		if SagaTwo.CHAINS[dm]["banner"] == id:
+			return int(g.saga["chain"].get(dm + "_2", {}).get("step", 0)) >= 8
+	for d in DEEDS:
+		if DEEDS[d].get("banner", "") == id:
+			return g.saga["deeds"].has(d)
+	return false
 
 
 static func _roll_weekly(g) -> void:
@@ -1106,8 +1201,8 @@ static func rows(g, tab: String) -> Array:
 		"saga":
 			if not CHAINS.has(g.domain):
 				return out
-			var c: Dictionary = CHAINS[g.domain]
-			var ch: Dictionary = g.saga["chain"].get(g.domain, {"step": 0, "n": 0})
+			var c: Dictionary = chain_def(g)
+			var ch: Dictionary = g.saga["chain"].get(chain_key(g), {"step": 0, "n": 0})
 			for i in 8:
 				var stp: Dictionary = c["steps"][i]
 				var done: bool = i < int(ch["step"])
@@ -1136,7 +1231,7 @@ static func rows(g, tab: String) -> Array:
 
 
 static func _banner_name(id: String) -> String:
-	for b in BANNERS:
+	for b in BANNERS + SagaTwo.BANNERS:
 		if b[0] == id:
 			return b[1]
 	return id
@@ -1187,7 +1282,7 @@ static func ready(g) -> int:
 		k += 1
 	var ch := _chain(g)
 	if not ch.is_empty():
-		var stp: Dictionary = CHAINS[g.domain]["steps"][int(ch["step"])]
+		var stp: Dictionary = chain_def(g)["steps"][int(ch["step"])]
 		if _check(g, stp, int(ch["n"])) >= int(stp["n"]):
 			k += 1
 	for id in g.champs:
@@ -1244,14 +1339,24 @@ static func claim(g, key: String) -> Dictionary:
 			var ch := _chain(g)
 			if ch.is_empty() or int(arg) != int(ch["step"]):
 				return {}
-			var stp: Dictionary = CHAINS[g.domain]["steps"][int(ch["step"])]
+			var ckey := chain_key(g)
+			var c: Dictionary = chain_of(ckey)
+			var stp: Dictionary = c["steps"][int(ch["step"])]
 			if _check(g, stp, int(ch["n"])) < int(stp["n"]):
 				return {}
 			ch["step"] = int(ch["step"]) + 1
 			ch["n"] = 0
 			got = chain_reward(int(ch["step"]))
-			if int(ch["step"]) >= 8:   # the saga's end: a gift for every Age, a title, a Codex page
-				var c: Dictionary = CHAINS[g.domain]
+			if int(ch["step"]) >= 8 and ckey.ends_with("_2"):   # the second saga's end: a gift, a title, a banner
+				if not g.titles.has(c["title"]):
+					g.titles.append(c["title"])
+				for k2 in SagaTwo.END_REWARD:
+					got[k2] = int(got.get(k2, 0)) + int(SagaTwo.END_REWARD[k2])
+				_stat(g, "sagas")
+				_cue(g, "saga_end")
+				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k(c["end"]) + "\n" + Lang.k("Your god's second saga is finished. %s. A new title, a banner of your own (%s), and a gift for every Age to come: %s.",
+						[c["title"], _banner_name(c["banner"]), c["gift_text"]]))
+			elif int(ch["step"]) >= 8:   # the saga's end: a gift for every Age, a title, a Codex page
 				if not g.titles.has(c["title"]):
 					g.titles.append(c["title"])
 				g.unlock_lore(c["page"])
@@ -1259,6 +1364,9 @@ static func claim(g, key: String) -> Dictionary:
 				_cue(g, "saga_end")
 				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k(c["end"]) + "\n" + Lang.k("Your god's saga is finished. %s. A new title, a Codex page, and a gift for every Age to come: %s.",
 						[c["title"], c["gift_text"]]))
+				if SagaTwo.CHAINS.has(String(g.domain)):
+					g.send_mail(Lang.k("A second saga"), Lang.k("%s has another story to tell: %s. It waits in the Saga tab of the Daily Rites.",
+							[g.god_name(), SagaTwo.CHAINS[g.domain]["name"]]))
 		"oath":
 			var c2: Dictionary = g.champs.get(arg, {})
 			if c2.is_empty() or c2.get("oath", false) or int(c2.get("oath_n", 0)) < int(OATHS[oath_kind(arg)]["n"]):
@@ -1348,3 +1456,90 @@ static func _tick_deeds(g) -> void:
 ## The Age has ended (Game._end_season).
 static func age_end(g, _rank: int) -> void:
 	_stat(g, "ages")
+
+
+# ================================================================================================ the alliances' stories
+
+## An alliance's story begins when it goes to war with you or bargains with you (a truce offer).
+static func _rival_start(g, r: int) -> void:
+	var rs: Dictionary = g.saga["rivals"][r]
+	if int(rs["start"]) > 0 or int(g.day) > SagaTwo.RIVAL_END:
+		return
+	rs["start"] = int(g.day)
+	_rival_letter(g, r, 0)
+
+
+static func _rival_letter(g, r: int, ch: int) -> void:
+	var rs: Dictionary = g.saga["rivals"][r]
+	var st: Dictionary = SagaTwo.RIVAL_SAGA[r]
+	rs["ch"] = ch + 1
+	g.send_mail(Lang.k("%s, part %d", [st["name"], ch + 1]), Lang.k(st["ch"][ch]))
+	g.unlock_lore(SagaText.RIVAL_VOICE[r]["page"])
+
+
+## Each alliance's story: a letter every RIVAL_DAYS days, then its ending by what you did.
+static func _tick_rivals(g) -> void:
+	var s: Dictionary = g.saga
+	var d := int(g.day)
+	for r in 3:
+		var rs: Dictionary = s["rivals"][r]
+		if int(rs["start"]) == 0 and s["war"]["stance"][r] == "war":
+			_rival_start(g, r)
+		if int(rs["start"]) == 0 or rs["end"] != "":
+			continue
+		var ch := int(rs["ch"])
+		var ends := mini(int(rs["start"]) + RIVAL_STEPS * SagaTwo.RIVAL_DAYS, SagaTwo.RIVAL_END)
+		if d >= ends:
+			_rival_end(g, r)
+		elif ch < 3 and d >= int(rs["start"]) + ch * SagaTwo.RIVAL_DAYS:
+			_rival_letter(g, r, ch)
+
+
+const RIVAL_STEPS := 3
+
+
+static func rival_ending(g, r: int) -> String:
+	var rs: Dictionary = g.saga["rivals"][r]
+	if rs["truce"] and int(rs["tlords"]) >= 2:
+		return "betray"
+	if rs["truce"]:
+		return "ally"
+	if int(rs["broke"]) >= 2:
+		return "defeat"
+	return "triumph"
+
+
+static func _rival_end(g, r: int) -> void:
+	var s: Dictionary = g.saga
+	var rs: Dictionary = s["rivals"][r]
+	var how := rival_ending(g, r)
+	rs["end"] = how
+	var st: Dictionary = SagaTwo.RIVAL_SAGA[r]
+	var loot: Dictionary = SagaTwo.RIVAL_REWARD[how].duplicate()
+	match how:
+		"ally":
+			s["war"]["stance"][r] = "ally"
+			if not s["siege"].is_empty() and int(s["siege"]["r"]) == r:
+				s["siege"] = {}
+		"defeat":
+			var k := "r%d" % r
+			var dm := float(g.dominion.get(k, 0.0)) * 0.05   # a twentieth of their Dominion is yours
+			g.dominion[k] = float(g.dominion[k]) - dm
+			if Season.is_phase(g.day, "ascension"):
+				loot["dominion"] = int(dm)
+		"betray":
+			s["war"]["stance"][r] = "war"
+			s["war"]["truce"][r] = 0
+			s["next"]["siege"] = mini(int(s["next"]["siege"]), _now(g))
+	var note := String(SagaTwo.RIVAL_NOTE[how])
+	var body := Lang.k(st[how]) + ("\n" + Lang.k(note) if note != "" else "")
+	var m: Dictionary = g.send_mail(Lang.k("%s: the end", st["name"]), body)
+	if not loot.is_empty():
+		var dom := int(loot.get("dominion", 0))
+		loot.erase("dominion")
+		if dom > 0:
+			g.dominion["you"] = float(g.dominion["you"]) + dom
+		m["loot"] = loot
+		m["claimed"] = loot.is_empty()
+	_stat(g, "rival_" + how)
+	_cue(g, "saga_end" if how in ["ally", "defeat"] else "war_declared")
