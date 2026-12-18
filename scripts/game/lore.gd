@@ -4,7 +4,7 @@ class_name Lore
 ## kind of Hollow the first time you beat it; the ruin tablets one by one as you clear ruins; the Godwell when you
 ## first break through a Pass. Game.codex holds the unlocked ids (it carries over between Ages).
 
-const GROUPS := ["The myth", "The gods", "The Hollow", "Ruin tablets", "Sagas"]
+const GROUPS := ["The myth", "The gods", "The Hollow", "Ruin tablets", "Sagas", "The Ages", "The alliances"]
 const PAGES := {
 	"maker": {"group": "The myth", "title": "Vael the Maker",
 			"text": "Before the gods we know, there was one. The world of Vael was his body: the mountains his bones, " +
@@ -100,6 +100,60 @@ const PAGES := {
 	"saga_aurum": {"group": "Sagas", "title": "The Lawgiver",
 			"text": "Solenne wrote the first law on a sheet of gold, and the second on the back of the first. When she ran out " +
 			"of gold she wrote on her own hands. The Keeper who finished her saga found the writing still warm."},
+	# the Saga's pages (18 Dec 2026, writer): each Age as you play it, each alliance when it first writes to you, the
+	# Hollow's surges, wandering Behemoths and deep vaults the first time you meet them, each Behemoth's secret when
+	# you beat it on the road, the Crown at the end of Ascension
+	"age_plenty": {"group": "The Ages", "title": "The Age of Plenty",
+			"text": "Every turn of the Ages begins with Plenty, the chroniclers say, because the Maker's body has rested while the " +
+			"Godwell slept. The ruins count more harvests than anyone can read, in tally marks scratched along their walls."},
+	"age_ash": {"group": "The Ages", "title": "The Age of Ash",
+			"text": "Ash is what is left of the last Age's fires. It falls warm on the old battlefields, and people pray harder " +
+			"under it. Some Keepers think it is the Maker's own ash, still settling a thousand years after the Sundering."},
+	"age_storms": {"group": "The Ages", "title": "The Age of Storms",
+			"text": "In an Age of Storms the sky remembers the gods' war. Lightning walks where they fought, and the seeds drink it: " +
+			"divine powers come back sooner in the charged air."},
+	"age_iron": {"group": "The Ages", "title": "The Age of Iron",
+			"text": "The mountains open their veins in an Age of Iron. Every lord becomes a smith and every smith a lord. " +
+			"The soldiers of this Age are hard to kill, and harder to forget."},
+	"age_hunt": {"group": "The Ages", "title": "The Age of the Hunt",
+			"text": "In the Age of the Hunt the Hollow breed fastest, as if the Maker were dreaming harder. The great hunters of " +
+			"the island all come from Ages like this one. So do most of its graves."},
+	"crown": {"group": "The Ages", "title": "The Godwell Crown",
+			"text": "Nobody forged it. On the Last Night of every Age a ring of light gathers over the Heart and settles on " +
+			"whoever holds it when the day ends. Those who wore it say it weighs nothing, and is hard to forget."},
+	"rival_covenant": {"group": "The alliances", "title": "The Iron Covenant",
+			"text": "Miners and soldiers of the mountain roads, led by Marshal Varga Ironvow. Their motto: What we take, we keep. " +
+			"They are always the first to declare war, and they write as if every letter were an order."},
+	"rival_moon": {"group": "The alliances", "title": "House of the Drowned Moon",
+			"text": "An old house of the southern shore, ruled by Lady Ondine Moonmere. Their motto: The moon forgets no debt. " +
+			"They would rather sign a truce than win a battle, and they write down every price they are ever paid."},
+	"rival_thorn": {"group": "The alliances", "title": "The Thornbound",
+			"text": "Caravan masters who became robbers, or robbers who became caravan masters; nobody remembers which. Grell " +
+			"Thornhand leads them. Their motto: Every road pays the thorn. Their wagons are on every road, and so are their ambushes."},
+	"surge": {"group": "The Hollow", "title": "The Hollow surge",
+			"text": "The surges keep no season. The tablets say the Maker turns in his sleep under the island, and wherever he " +
+			"turns, his dreams spill over."},
+	"wander": {"group": "The Hollow", "title": "Why Behemoths walk",
+			"text": "A Behemoth leaves its lair when it smells a seed growing. It is not hunting you. It is looking for the god " +
+			"it remembers, and it does not like what it finds."},
+	"vaults": {"group": "The Hollow", "title": "The deep vaults",
+			"text": "Under every ruin lies the house's oldest room, where the gods kept what they could not bear to look at. " +
+			"The Hollow nest there, close to the warmth of old secrets."},
+	"deep_Ashmaw": {"group": "The Hollow", "title": "Ashmaw: the forge-city",
+			"text": "The city Ashmaw ate was Anvilhold, where Kharzul forged the knife that killed the Maker. Its fires never " +
+			"went out. They went into Ashmaw, and smiths who fought it say it hums like a bellows."},
+	"deep_DrownedChoir": {"group": "The Hollow", "title": "The Drowned Choir: the court",
+			"text": "The hundred voices are Merrowen's court, drowned in her own flood on the last day of the war. They still " +
+			"sing the songs she liked best. They do not know she is listening."},
+	"deep_Rotroot": {"group": "The Hollow", "title": "Rotroot: the hidden knife",
+			"text": "Rotroot grew where Sylvara hid the knife. The roots drank the Maker's blood from the blade, and the forest " +
+			"that grew there dreamed his dreams until it stood up."},
+	"deep_BoneBell": {"group": "The Hollow", "title": "The Bone Bell: the secret",
+			"text": "It was cast from the bones of the first to die in the Sundering. Every toll is a secret, and Nocthis says " +
+			"that every one of them was his."},
+	"deep_GildedTyrant": {"group": "The Hollow", "title": "The Gilded Tyrant: the law",
+			"text": "Its judgements are Solenne's own laws, read without mercy. Her scholars have written down all it says. " +
+			"Every word is a law she wrote; none is one she would have kept that way."},
 }
 const START := ["maker", "sundering", "seeds", "keepers", "hollow"]
 const TABLETS := ["tablet1", "tablet2", "tablet3", "tablet4", "tablet5", "tablet6"]

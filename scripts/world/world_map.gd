@@ -1611,7 +1611,7 @@ func _saga_site(s: Dictionary) -> bool:
 		return true
 	if s["kind"] == "ruin" and Game.site_state(id)["alive"] and Game.champion != "" and Game.champion_home and Saga.vault_open(Game, id):
 		_title(site_label(s), "ruins")
-		_text("What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer.")
+		_text(SagaText.ruin_text(id))
 		var row := _row(12)
 		for deep in [false, true]:
 			var b := _button(row, "The deep vault" if deep else "Search the ruins", func():

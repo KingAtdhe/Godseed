@@ -327,7 +327,7 @@ static func champion(id: String) -> Dictionary:
 	var own: bool = Game.champs.has(id)
 	var kin: bool = cd["domain"] == Game.domain
 	var out := {"title": cd["name"], "sub": Lang.f("%s, %s", [cd["rarity"], UnitDefs.DOMAINS[cd["domain"]]["name"]]), "icon": Icons.portrait(id),
-			"lines": [Lang.f("%s: %s", [cd["skill_name"], skill_text(cd["skill"], UnitDefs.RARITY[cd["rarity"]])]),
+			"lines": [Lang.t(SagaText.BIO.get(id, "")), Lang.f("%s: %s", [cd["skill_name"], skill_text(cd["skill"], UnitDefs.RARITY[cd["rarity"]])]),
 			Lang.f("Uses it after 5 s of fighting, then every %s s.", num(10.0 / (Champions.skill_rate(Game.champs[id]) if own else 1.0))),
 			"" if cd["rarity"] == "Rare" else Lang.f("%s: %d%% more health, damage and skill than a Rare champion.", [cd["rarity"],
 			_pc(UnitDefs.RARITY[cd["rarity"]] - 1.0)])]}
