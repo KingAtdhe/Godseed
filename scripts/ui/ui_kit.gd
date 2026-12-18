@@ -317,6 +317,39 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 	return b
 
 
+## Where a toast (a short message) goes, the same on every screen. With nothing open: centred at `y` (under the status,
+## subtitle and attack lines), no wider than the room between the side columns (`side` wide each), so it never lies on
+## the march list or the navigation. With a panel or card open (`lane`): the lane at the bottom of the left column,
+## over the map, its foot on `floor_y` (the minimap's top in the world) and never above `ceil_y` (the march list's
+## foot); when the column is full it slides down over the minimap rather than up onto the marches.
+## Never over a panel's title or first lines. Larger text is the window's scale, so the numbers stay as they are.
+static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: float = 0.0, floor_y: float = 0.0) -> void:
+	var view := t.get_viewport_rect().size
+	var fs := 24 if lane else 30
+	t.add_theme_font_size_override("font_size", fs)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var font := t.get_theme_font("font")
+	var sb := t.get_theme_stylebox("normal")
+	var pad := sb.get_minimum_size() if sb else Vector2.ZERO
+	var room := side - 32.0 if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
+	var w := minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, room - pad.x)
+	var h := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + pad.y
+	t.anchor_left = 0.0
+	t.anchor_right = 0.0
+	t.anchor_top = 0.0
+	t.anchor_bottom = 0.0
+	var at := Vector2((view.x - w - pad.x) * 0.5, y)
+	if lane:
+		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
+		at.y = minf(at.y, view.y - 8.0 - h)
+	t.offset_left = at.x
+	t.offset_top = at.y
+	t.offset_right = at.x + w + pad.x
+	t.offset_bottom = at.y + h
+	t.size = Vector2(w + pad.x, h)
+	t.get_parent().move_child(t, -1)   # over a modal's backdrop too
+
+
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
 static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var sc := ScrollContainer.new()
@@ -486,6 +519,9 @@ static func _dress(b: Button) -> void:
 		for e in BUTTON_ICONS:
 			if en.begins_with(e[0]):
 				b.icon = Icons.res(e[1])
+				# the tick only on a reward you can take now or took (greyed); one not earned yet has the lock
+				if e[0] == "Claim" and en.begins_with("Claim") and not en.begins_with("Claimed") and b.disabled:
+					b.icon = Icons.res("ui_lock")
 				if not b.has_theme_constant_override("icon_max_width"):
 					b.add_theme_constant_override("icon_max_width", clampi(int(b.get_theme_font_size("font_size") * 1.6), 28, 46))
 				break

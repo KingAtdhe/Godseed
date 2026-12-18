@@ -6918,6 +6918,26 @@ msgid "%s is away"
 msgstr "%s está fuera"
 
 #: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are far weaker than your march."
+msgstr "Tus propias murallas: los sitiadores (fuerza %d contra tu %d) son mucho más débiles que tu marcha."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are weaker than your march."
+msgstr "Tus propias murallas: los sitiadores (fuerza %d contra tu %d) son más débiles que tu marcha."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are a match for your march."
+msgstr "Tus propias murallas: los sitiadores (fuerza %d contra tu %d) están a la altura de tu marcha."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are stronger than your march."
+msgstr "Tus propias murallas: los sitiadores (fuerza %d contra tu %d) son más fuertes que tu marcha."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: pick troops to weigh against the besiegers (strength %d)."
+msgstr "Tus propias murallas: elige tropas para medirlas con los sitiadores (fuerza %d)."
+
+#: scripts/world/world_map.gd
 msgid "No troops at home. Train some in your city."
 msgstr "No hay tropas en casa. Entrena algunas en tu ciudad."
 
