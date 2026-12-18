@@ -29,18 +29,11 @@ Keeper, Godseed, Godwell, the Heart, Gate, Pass, shrine, the Hollow, the Hollow 
 
 Lines marked `voiced` are recorded. The English must not change by a word; a translation is a subtitle. Tags in brackets ([whispers]) are for the recording and are never shown or translated.
 
-Lines to re-record when there is credit, because the rules moved on since they were spoken:
-
-| Line | Now | Why | Suggested |
-|---|---|---|---|
-| tide_raid | "Visitors, Keeper! The rude kind, with spears." | also plays for a Hollow horde, which carries no spears | "Visitors, Keeper! The rude kind. They did not even knock." |
-| ember_raid | "Do you smell that? Iron and fear. Someone is coming." | the Hollow feel no fear | "Do you smell that? Something is coming that does not know us yet." |
-| ember_aspect_pyrelord | "Their walls will be my kindling." | Pyrelord burns the garrison, not walls | "I will leave my brand on them, and the brand will not go out." |
-| umbra_age_interregnum, aurum_age_interregnum | "Sleep well..." / "We have kept our oath, Keeper." | fine for a win; nothing is said when a rival takes the Age | one new line per god for a lost Age |
+Re-recorded on 18 Dec 2026 (sound designer): tide_raid, ember_raid, ember_aspect_pyrelord with the suggested words, and a new `age_lost` line for each god (played on the season results when a rival takes the Age). No line is waiting for a re-record.
 
 ## Every string
 
-Made by `tools/text/strings.py` (run it again after changing texts): 1596 strings. Marks: see the script's head.
+Made by `tools/text/strings.py` (run it again after changing texts): 1601 strings. Marks: see the script's head.
 
 ### scripts/city/city_view.gd
 
@@ -92,44 +85,44 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 
 | Line | String | Marks |
 |---|---|---|
-| 459 | `Return to map` |  |
-| 523 | `Ember host %d   \|   Rival warband %d   \|   %s` | name, order |
-| 525 | `They march!` |  |
-| 525 | `They march in %ds` |  |
-| 527 | `%s   \|   Your army %d   \|   %s %d` | name, order |
-| 527 | `%s   \|   Your march %d   \|   %s %d` | name, order |
-| 527 | `Hollow` |  |
-| 528 | `Defenders` |  |
-| 528 | `Attackers` |  |
-| 528 | `Hollow` |  |
-| 533 | `Aim: drag` |  |
-| 533 | `Fire Burst` |  |
-| 533 | `Fire Burst %ds` |  |
-| 540 | `Fire Burst` |  |
-| 922 | `Tap a unit to select it` |  |
-| 930 | `Selected: %s` | name |
-| 974 | `Select all` |  |
-| 975 | `Clear` |  |
-| 976 | `Fire Burst` |  |
-| 982 | `Restart` |  |
-| 983 | `World map` |  |
-| 985 | `Retreat` |  |
-| 989 | `Your army fights on its own. Your god's power button helps when it is ready.` |  |
-| 1050 | `Your god` |  |
-| 1050 | `Your god is not in this battle.` |  |
-| 1051 | `Fire Burst` |  |
-| 1052 | `Your god has fallen.` |  |
-| 1056 | `Burns every enemy inside the circle. Tap the button, drag the circle over them, let go.` |  |
-| 1058 | `Your god also uses it alone when it is ready; the button fires it early.` |  |
-| 1073 | `Orders` |  |
-| 1073 | `Tap a unit to select it, again for all of its kind.` |  |
-| 1074 | `Then tap the ground to move there, or an enemy to attack it.` |  |
-| 1074 | `Without orders your troops fight on their own.` |  |
-| 1135 | `attack %+d%%` |  |
-| 1135 | `damage taken %+d%%` |  |
-| 1140 | `%.1f%% health back a second` |  |
-| 1142 | `nobody can strike back for the first %d s` |  |
-| 1145 | `Your army: %s.` | name |
+| 521 | `Return to map` |  |
+| 585 | `Ember host %d   \|   Rival warband %d   \|   %s` | name, order |
+| 587 | `They march!` |  |
+| 587 | `They march in %ds` |  |
+| 589 | `%s   \|   Your army %d   \|   %s %d` | name, order |
+| 589 | `%s   \|   Your march %d   \|   %s %d` | name, order |
+| 589 | `Hollow` |  |
+| 590 | `Defenders` |  |
+| 590 | `Attackers` |  |
+| 590 | `Hollow` |  |
+| 595 | `Aim: drag` |  |
+| 595 | `Fire Burst` |  |
+| 595 | `Fire Burst %ds` |  |
+| 602 | `Fire Burst` |  |
+| 984 | `Tap a unit to select it` |  |
+| 992 | `Selected: %s` | name |
+| 1036 | `Select all` |  |
+| 1037 | `Clear` |  |
+| 1038 | `Fire Burst` |  |
+| 1044 | `Restart` |  |
+| 1045 | `World map` |  |
+| 1047 | `Retreat` |  |
+| 1051 | `Your army fights on its own. Your god's power button helps when it is ready.` |  |
+| 1112 | `Your god` |  |
+| 1112 | `Your god is not in this battle.` |  |
+| 1113 | `Fire Burst` |  |
+| 1114 | `Your god has fallen.` |  |
+| 1118 | `Burns every enemy inside the circle. Tap the button, drag the circle over them, let go.` |  |
+| 1120 | `Your god also uses it alone when it is ready; the button fires it early.` |  |
+| 1135 | `Orders` |  |
+| 1135 | `Tap a unit to select it, again for all of its kind.` |  |
+| 1136 | `Then tap the ground to move there, or an enemy to attack it.` |  |
+| 1136 | `Without orders your troops fight on their own.` |  |
+| 1197 | `attack %+d%%` |  |
+| 1197 | `damage taken %+d%%` |  |
+| 1202 | `%.1f%% health back a second` |  |
+| 1204 | `nobody can strike back for the first %d s` |  |
+| 1207 | `Your army: %s.` | name |
 
 ### scripts/game/buildings.gd
 
@@ -430,88 +423,88 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 
 | Line | String | Marks |
 |---|---|---|
-| 410 | `spent other` |  |
-| 520 | `Event rewards` |  |
-| 520 | `You reached these rewards in the last event and did not claim them.` |  |
-| 675 | `Your domain's colour` |  |
-| 675 | `Crimson` |  |
-| 675 | `Azure` |  |
-| 676 | `Ascended gold` |  |
-| 774 | `far weaker than your defence` | glue |
-| 774 | `weaker than your defence` | glue |
-| 775 | `a match for your defence` | glue |
-| 775 | `stronger than your defence` | glue |
-| 808 | `%s attacks your city` | name |
-| 853 | `%s came while you were away. Your city held.` | name |
-| 853 | `%s came to your walls. Your city held.` | name |
-| 855 | `%s came while you were away and broke through.` | name |
-| 855 | `%s came to your walls and broke through.` | name |
-| 861 | `Troops struck down: %d. The Hospital took in as many as it had beds for.` |  |
-| 863 | `They took what the Storehouse could not hide. Your god is Wounded for %d hours: half the Faith, no powers.` |  |
-| 864 | `Defence report: %s` | name |
-| 985 | `An Outer Pass` |  |
-| 985 | `An Inner Pass` |  |
-| 985 | `A shrine` |  |
-| 985 | `A Gate` |  |
-| 985 | `The Heart` |  |
-| 990 | `Taken by: %s.` | name |
-| 995 | `%s  -  taken by: %s` | name, order |
-| 1002 | `Land lost` |  |
-| 1002 | `What was taken from you today. March back and take it again.` |  |
-| 1019 | `%s of the %s` | name, order |
-| 1020 | `The %s ends` | name |
-| 1020 | `Your title: %s.` | name |
-| 1064 | `Choose another champion than your lead.` |  |
-| 1066 | `Your second champion is away with a march.` |  |
-| 1075 | `Recruit first.` |  |
-| 1079 | `No talent points (one a level from level %d).` |  |
-| 1081 | `Highest rank.` |  |
-| 1090 | `Nothing to reset.` |  |
-| 1092 | `Needs %d Ichor.` |  |
-| 1120 | `Already in your service.` |  |
-| 1123 | `Needs %d [Sigil\|Sigils].` |  |
-| 1134 | `Recruit first.` |  |
-| 1136 | `Five stars.` |  |
-| 1139 | `Needs %d [Sigil\|Sigils].` |  |
-| 1149 | `Recruit first.` |  |
-| 1152 | `Highest tier.` |  |
-| 1154 | `Needs Forge level %d.` |  |
-| 1157 | `Needs %d Relics and %d Ore.` | order |
-| 1176 | `build:` |  |
-| 1190 | `build:` |  |
-| 1222 | `Nothing to finish.` |  |
-| 1225 | `Not enough Ichor (%d needed).` |  |
-| 1227 | `The weekly limit of 48 hours of finishing with Ichor is reached.` |  |
-| 1309 | `spent training` |  |
-| 1690 | `Day %d  \u00b7  %s  \u00b7  %d troops at home` | plural, name, order |
-| 2054 | `Highest rank.` |  |
-| 2056 | `Ranks open at Ascendant.` |  |
-| 2058 | `Not your god's power.` |  |
-| 2060 | `Needs %d Faith.` |  |
-| 2069 | `spent power ranks` |  |
-| 2079 | `%s wakes at %s.` | name, order |
-| 2081 | `Your god is Wounded and cannot cast.` |  |
-| 2083 | `%s is recharging.` | name |
-| 2093 | `No battle ended in the last %d minutes.` | plural |
-| 2101 | `Nobody fell in your last battle.` |  |
-| 2169 | `%s only` | name |
-| 2171 | `Opens at %s` | name |
-| 2174 | `Highest level` |  |
-| 2176 | `Next stage first (%s)` | name |
-| 2178 | `Raise the Sanctum first` |  |
-| 2180 | `Building` |  |
-| 2182 | `All builders busy` |  |
-| 2184 | `Not enough resources` |  |
-| 2193 | `spent building` |  |
-| 2210 | `%s only` | name |
-| 2212 | `Build the Academy` |  |
-| 2215 | `Highest level` |  |
-| 2217 | `Needs Academy %d and %s` | name, order |
-| 2219 | `Researching` |  |
-| 2221 | `Not enough resources` |  |
-| 2230 | `spent research` |  |
-| 2277 | `city production` |  |
-| 2315 | `spent healing` |  |
+| 418 | `spent other` |  |
+| 528 | `Event rewards` |  |
+| 528 | `You reached these rewards in the last event and did not claim them.` |  |
+| 683 | `Your domain's colour` |  |
+| 683 | `Crimson` |  |
+| 683 | `Azure` |  |
+| 684 | `Ascended gold` |  |
+| 802 | `far weaker than your defence` | glue |
+| 802 | `weaker than your defence` | glue |
+| 803 | `a match for your defence` | glue |
+| 803 | `stronger than your defence` | glue |
+| 836 | `%s attacks your city` | name |
+| 899 | `%s came while you were away. Your city held.` | name |
+| 899 | `%s came to your walls. Your city held.` | name |
+| 901 | `%s came while you were away and broke through.` | name |
+| 901 | `%s came to your walls and broke through.` | name |
+| 907 | `Troops struck down: %d. The Hospital took in as many as it had beds for.` |  |
+| 909 | `They took what the Storehouse could not hide. Your god is Wounded for %d hours: half the Faith, no powers.` |  |
+| 910 | `Defence report: %s` | name |
+| 1033 | `An Outer Pass` |  |
+| 1033 | `An Inner Pass` |  |
+| 1033 | `A shrine` |  |
+| 1033 | `A Gate` |  |
+| 1033 | `The Heart` |  |
+| 1038 | `Taken by: %s.` | name |
+| 1043 | `%s  -  taken by: %s` | name, order |
+| 1050 | `Land lost` |  |
+| 1050 | `What was taken from you today. March back and take it again.` |  |
+| 1067 | `%s of the %s` | name, order |
+| 1068 | `The %s ends` | name |
+| 1068 | `Your title: %s.` | name |
+| 1112 | `Choose another champion than your lead.` |  |
+| 1114 | `Your second champion is away with a march.` |  |
+| 1123 | `Recruit first.` |  |
+| 1127 | `No talent points (one a level from level %d).` |  |
+| 1129 | `Highest rank.` |  |
+| 1138 | `Nothing to reset.` |  |
+| 1140 | `Needs %d Ichor.` |  |
+| 1168 | `Already in your service.` |  |
+| 1171 | `Needs %d [Sigil\|Sigils].` |  |
+| 1182 | `Recruit first.` |  |
+| 1184 | `Five stars.` |  |
+| 1187 | `Needs %d [Sigil\|Sigils].` |  |
+| 1197 | `Recruit first.` |  |
+| 1200 | `Highest tier.` |  |
+| 1202 | `Needs Forge level %d.` |  |
+| 1205 | `Needs %d Relics and %d Ore.` | order |
+| 1224 | `build:` |  |
+| 1238 | `build:` |  |
+| 1270 | `Nothing to finish.` |  |
+| 1273 | `Not enough Ichor (%d needed).` |  |
+| 1275 | `The weekly limit of 48 hours of finishing with Ichor is reached.` |  |
+| 1357 | `spent training` |  |
+| 1767 | `Day %d  \u00b7  %s  \u00b7  %d troops at home` | plural, name, order |
+| 2159 | `Highest rank.` |  |
+| 2161 | `Ranks open at Ascendant.` |  |
+| 2163 | `Not your god's power.` |  |
+| 2165 | `Needs %d Faith.` |  |
+| 2174 | `spent power ranks` |  |
+| 2184 | `%s wakes at %s.` | name, order |
+| 2186 | `Your god is Wounded and cannot cast.` |  |
+| 2188 | `%s is recharging.` | name |
+| 2198 | `No battle ended in the last %d minutes.` | plural |
+| 2214 | `Nobody fell in your last battle.` |  |
+| 2282 | `%s only` | name |
+| 2284 | `Opens at %s` | name |
+| 2287 | `Highest level` |  |
+| 2289 | `Next stage first (%s)` | name |
+| 2291 | `Raise the Sanctum first` |  |
+| 2293 | `Building` |  |
+| 2295 | `All builders busy` |  |
+| 2297 | `Not enough resources` |  |
+| 2306 | `spent building` |  |
+| 2323 | `%s only` | name |
+| 2325 | `Build the Academy` |  |
+| 2328 | `Highest level` |  |
+| 2330 | `Needs Academy %d and %s` | name, order |
+| 2332 | `Researching` |  |
+| 2334 | `Not enough resources` |  |
+| 2343 | `spent research` |  |
+| 2390 | `city production` |  |
+| 2428 | `spent healing` |  |
 
 ### scripts/game/lore.gd
 
@@ -637,7 +630,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 | 126 | `Open the gates. Kharzul marches!` | voiced |
 | 127 | `[proud] A brand for every hand. Let them fear our fire!` | voiced |
 | 128 | `My heart is a forge now. It wastes nothing.` | voiced |
-| 129 | `[growls] Their walls will be my kindling.` | voiced |
+| 129 | `[growls] I will leave my brand on them, and the brand will not go out.` | voiced |
 | 130 | `Every ash is a prayer, Keeper. I hear them all.` | voiced |
 | 131 | `[dramatically] I have swallowed a sun. Watch the sky fall!` | voiced |
 | 132 | `I broke the world once. Now I will hammer it whole.` | voiced |
@@ -648,7 +641,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 | 137 | `[chuckles] They built it of stone. I have eaten harder stone.` | voiced |
 | 138 | `[slowly] One step. One wall. Then the next.` | voiced |
 | 139 | `[proud] A new wall, a new roof. My coals like the sound of hammers.` | voiced |
-| 140 | `[growls] Do you smell that? Iron and fear. Someone is coming.` | voiced |
+| 140 | `[growls] Do you smell that? Something is coming that does not know us yet.` | voiced |
 | 141 | `[laughs] They came for our fire, and they got it!` | voiced |
 | 142 | `[growls] They robbed my hearth. I have counted every coin they owe us.` | voiced |
 | 143 | `You are quiet, Keeper. Quiet fires burn the longest.` | voiced |
@@ -659,130 +652,135 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 | 148 | `[growls] The Hollow is rising. Cold things, hungry things. Stoke the fires.` | voiced |
 | 149 | `[shouting] The Godwell is in sight! Burn a road to it!` | voiced |
 | 150 | `[calm] The Age is ending. Even embers must rest before the next fire.` | voiced |
-| 152 | `[whispers] ...little Keeper... can you hear the waves...?` | voiced |
-| 153 | `[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.` | voiced |
-| 154 | `[laughs] Swept away! Did you see them run from the water?` | voiced |
-| 155 | `[sighs] The tide goes out. It always comes back, darling.` | voiced |
-| 156 | `[excited] Rise, waters! Take them!` | voiced |
-| 157 | `[curious] Ooh, a new shape. I do love a change of current.` | voiced |
-| 158 | `Every road is a river if you walk it with me.` | voiced |
-| 159 | `[excited] The waves know your soldiers' names now. Run with them!` | voiced |
-| 160 | `[mischievously] Pearls, darling. The sea keeps the best things for us.` | voiced |
-| 161 | `[softly] Let them walk. I will pull at their ankles.` | voiced |
-| 162 | `Round and round in the fog. They will never find the way out.` | voiced |
-| 163 | `[dramatically] The deep has crowned me. Let the whole shore drown!` | voiced |
-| 164 | `[laughs] Why stop at the sea? I have torn open the sky!` | voiced |
-| 165 | `[playfully] Mind my tail, Keeper. It goes all the way round your harbor.` | voiced |
-| 166 | `[laughs] One coil, and they all went quiet.` | voiced |
-| 167 | `Keep up, little ones. I swim fast, even on grass.` | voiced |
-| 168 | `Can you smell the rain, Keeper? That is me, being patient.` | voiced |
-| 169 | `[excited] Did you hear that thunder? I was laughing!` | voiced |
-| 170 | `[excited] Storm's coming. Oh wait, it's us!` | voiced |
-| 171 | `[curious] Ooh, you built something! Is there a pool in it?` | voiced |
-| 172 | `[excited] Visitors, Keeper! The rude kind, with spears.` | voiced |
-| 173 | `[laughs] They broke on our walls like little waves.` | voiced |
-| 174 | `[sighs] They took our pretty things. Never mind. I know where they sleep.` | voiced |
-| 175 | `[mischievously] I put a fish in your fountain. You're welcome.` | voiced |
-| 176 | `Listen. Even this far from shore, the well water hums my name.` | voiced |
-| 177 | `[playfully] Must you always stare at maps? Come and stare at the rain.` | voiced |
-| 178 | `[softly] I was an ocean once, you know. Being small is strange.` | voiced |
-| 179 | `[excited] The shrines are waking! First one there gets wet!` | voiced |
-| 180 | `[whispers] Something hollow is swimming underneath us. I don't like it, darling.` | voiced |
-| 181 | `[dramatically] The Godwell is the deepest water there is. I want it.` | voiced |
-| 182 | `[softly] The Age runs out with the tide. Say goodbye nicely, Keeper.` | voiced |
-| 184 | `[whispers] ...rest, Keeper... the roots are listening...` | voiced |
-| 185 | `[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.` | voiced |
-| 186 | `The field is ours. Tend the wounded first.` | voiced |
-| 187 | `[softly] Fall back. A seed that waits is not a seed that loses.` | voiced |
-| 188 | `Roots, rise and hold!` | voiced |
-| 189 | `[warmly] New branches... I can shelter more of you now.` | voiced |
-| 190 | `Walk with me. The forest will keep us safe.` | voiced |
-| 191 | `[warmly] Every field will give a little more. Take only what you need.` | voiced |
-| 192 | `The horses trust you now, Keeper. Be worthy of it.` | voiced |
-| 193 | `My thorns have learned to heal, as well as hurt.` | voiced |
-| 194 | `[softly] Let it grow wild. The wild is generous.` | voiced |
-| 195 | `[dramatically] My roots have found the bones of the world. I will not be moved.` | voiced |
-| 196 | `A crown of leaves. It is lighter than gold, and it lives.` | voiced |
-| 197 | `[slowly] A bird has nested on my shoulder. Speak softly, Keeper.` | voiced |
-| 198 | `[slowly] The storm has passed. The old tree still stands.` | voiced |
-| 199 | `[slowly] Make way. The forest is walking.` | voiced |
-| 200 | `The herd is restless, Keeper. There is Hollow on the wind.` | voiced |
-| 201 | `The hunt is over. Thank the ones we took.` | voiced |
-| 202 | `[whispers] Quiet now. We have their scent.` | voiced |
-| 203 | `[warmly] Well built. Leave a little earth around it, for the flowers.` | voiced |
-| 204 | `The birds have gone silent, Keeper. An army is near.` | voiced |
-| 205 | `[warmly] We bent, and we did not break. Well done, all of you.` | voiced |
-| 206 | `[softly] They took the harvest, but not the field. We will sow again.` | voiced |
-| 207 | `[softly] There is moss on your northern wall. Please let it stay.` | voiced |
-| 208 | `Your people sing while they work. It helps the barley, did you know?` | voiced |
-| 209 | `[warmly] Have you eaten today, Keeper? Even roots must drink.` | voiced |
-| 210 | `I remember when this city was one seed and a worried face.` | voiced |
-| 211 | `The old shrines are open. Let us bring them back to life.` | voiced |
-| 212 | `[whispers] The soil is afraid. The Hollow is coming up from below.` | voiced |
-| 213 | `[dramatically] The Godwell waits. It has been thirsty for a gentle hand.` | voiced |
-| 214 | `[softly] Autumn comes for every Age. Let it fall. I will keep the seeds.` | voiced |
-| 216 | `[whispers] ...I see you, Keeper... I see everything...` | voiced |
-| 217 | `[softly] You came back. Good. I have secrets to share.` | voiced |
-| 218 | `[chuckles] They never saw us. They never do.` | voiced |
-| 219 | `Let them think they won. Shadows are patient.` | voiced |
-| 220 | `[whispers] Darkness... take them.` | voiced |
-| 221 | `Another face beneath the hood. They will never know which one is mine.` | voiced |
-| 222 | `[softly] We move at dusk. Quietly, Keeper.` | voiced |
-| 223 | `[softly] Not all of your dead wish to stay dead. I left the door open.` | voiced |
-| 224 | `[whispers] I told their watchmen a bedtime story. They are sleeping.` | voiced |
-| 225 | `[softly] I have tied their souls with a better knot.` | voiced |
-| 226 | `Two armies beneath one veil. How crowded the dark has become.` | voiced |
-| 227 | `[dramatically] The sun asked to come back. I said no.` | voiced |
-| 228 | `Death came for your soldiers, Keeper. I sent her home.` | voiced |
-| 229 | `My scythe is clean, Keeper. I dislike it clean.` | voiced |
-| 230 | `[chuckles] A fine harvest. And so early in the season.` | voiced |
-| 231 | `[softly] I only need to visit them once.` | voiced |
-| 232 | `[softly] I sat on a throne once. This city is a better one.` | voiced |
-| 233 | `They bowed at the end. Everyone bows at the end.` | voiced |
-| 234 | `[whispers] They will see the king when it is too late.` | voiced |
-| 235 | `[softly] A new building. And such lovely dark corners in it.` | voiced |
-| 236 | `[whispers] They are marching on us, Keeper. They think we don't know.` | voiced |
-| 237 | `[chuckles] They left in such a hurry. They forgot their shadows.` | voiced |
-| 238 | `Let them carry our gold. It will be easier to follow them home.` | voiced |
-| 239 | `[whispers] Your cook is in love with the gatekeeper. I tell you everything.` | voiced |
-| 240 | `[softly] Don't light that lamp on my account. I prefer you as a silhouette.` | voiced |
-| 241 | `I have played chess with the dead all morning. They are very patient.` | voiced |
-| 242 | `[chuckles] Somebody out there dreams of killing you. I gave him a worse dream.` | voiced |
-| 243 | `[softly] The shrines have opened their eyes. Let us close everyone else's.` | voiced |
-| 244 | `The Hollow is not darkness, Keeper. It is what is left when darkness leaves.` | voiced |
-| 245 | `[dramatically] The Godwell casts no shadow. I intend to give it mine.` | voiced |
-| 246 | `[whispers] The Age is closing its eyes. Sleep well. I will be under the bed.` | voiced |
-| 248 | `[whispers] ...order... light... rise, Keeper...` | voiced |
-| 249 | `Keeper. The law does not rest, and neither shall we.` | voiced |
-| 250 | `Justice is done. Let the record show it.` | voiced |
-| 251 | `We yield the field, not the law. We will return.` | voiced |
-| 252 | `[dramatically] By the light of Solenne: judgment!` | voiced |
-| 253 | `A new mantle of the law. I accept it.` | voiced |
-| 254 | `Forward, in good order. The sun goes with us.` | voiced |
-| 255 | `Your soldiers will learn faster under a fair judge.` | voiced |
-| 256 | `I have laid my hand upon every shield. They will hold.` | voiced |
-| 257 | `The scales are mine now. Nothing will be weighed falsely.` | voiced |
-| 258 | `[calm] Let them strike the sun. See how long their arms last.` | voiced |
-| 259 | `[warmly] Judgment need not only burn. It can mend.` | voiced |
-| 260 | `[dramatically] It is noon, and noon casts no shadow to hide in!` | voiced |
-| 261 | `My armour is polished and my oath is kept. What are your orders, Keeper?` | voiced |
-| 262 | `[proud] Well fought, all of you. Sheathe your swords with honour.` | voiced |
-| 263 | `Shields up. I will walk in front.` | voiced |
-| 264 | `[warmly] I saw your city from above, Keeper. It shines.` | voiced |
-| 265 | `[warmly] Look up, all of you. This light is yours.` | voiced |
-| 266 | `Follow my wings. Where they shine, the way is safe.` | voiced |
-| 267 | `[proud] Straight walls and true corners. I approve.` | voiced |
-| 268 | `An army approaches without right or cause. Close the gates.` | voiced |
-| 269 | `[proud] The law held, because you held it.` | voiced |
-| 270 | `They have stolen from us. I have written down every name.` | voiced |
-| 271 | `[calm] The sundial in your square is two minutes slow. I have corrected the sun.` | voiced |
-| 272 | `Two farmers asked me to judge a goat today. The goat was innocent.` | voiced |
-| 273 | `[warmly] You work late, Keeper. I have kept the light on for you.` | voiced |
-| 274 | `A good ruler is like noon. Plain to see, and hard to argue with.` | voiced |
-| 275 | `The shrines stand open. Let them see what order looks like.` | voiced |
-| 276 | `[dramatically] The Hollow answers to no law. Then it will answer to me.` | voiced |
-| 277 | `[dramatically] The Godwell belongs to whoever can be trusted with it. Forward!` | voiced |
-| 278 | `[softly] The sun sets on this Age. We have kept our oath, Keeper.` | voiced |
+| 151 | `[growls] Another god takes the Age. Remember the name, Keeper. Next Age, we burn it.` | voiced |
+| 153 | `[whispers] ...little Keeper... can you hear the waves...?` | voiced |
+| 154 | `[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.` | voiced |
+| 155 | `[laughs] Swept away! Did you see them run from the water?` | voiced |
+| 156 | `[sighs] The tide goes out. It always comes back, darling.` | voiced |
+| 157 | `[excited] Rise, waters! Take them!` | voiced |
+| 158 | `[curious] Ooh, a new shape. I do love a change of current.` | voiced |
+| 159 | `Every road is a river if you walk it with me.` | voiced |
+| 160 | `[excited] The waves know your soldiers' names now. Run with them!` | voiced |
+| 161 | `[mischievously] Pearls, darling. The sea keeps the best things for us.` | voiced |
+| 162 | `[softly] Let them walk. I will pull at their ankles.` | voiced |
+| 163 | `Round and round in the fog. They will never find the way out.` | voiced |
+| 164 | `[dramatically] The deep has crowned me. Let the whole shore drown!` | voiced |
+| 165 | `[laughs] Why stop at the sea? I have torn open the sky!` | voiced |
+| 166 | `[playfully] Mind my tail, Keeper. It goes all the way round your harbor.` | voiced |
+| 167 | `[laughs] One coil, and they all went quiet.` | voiced |
+| 168 | `Keep up, little ones. I swim fast, even on grass.` | voiced |
+| 169 | `Can you smell the rain, Keeper? That is me, being patient.` | voiced |
+| 170 | `[excited] Did you hear that thunder? I was laughing!` | voiced |
+| 171 | `[excited] Storm's coming. Oh wait, it's us!` | voiced |
+| 172 | `[curious] Ooh, you built something! Is there a pool in it?` | voiced |
+| 173 | `[excited] Visitors, Keeper! The rude kind. They did not even knock.` | voiced |
+| 174 | `[laughs] They broke on our walls like little waves.` | voiced |
+| 175 | `[sighs] They took our pretty things. Never mind. I know where they sleep.` | voiced |
+| 176 | `[mischievously] I put a fish in your fountain. You're welcome.` | voiced |
+| 177 | `Listen. Even this far from shore, the well water hums my name.` | voiced |
+| 178 | `[playfully] Must you always stare at maps? Come and stare at the rain.` | voiced |
+| 179 | `[softly] I was an ocean once, you know. Being small is strange.` | voiced |
+| 180 | `[excited] The shrines are waking! First one there gets wet!` | voiced |
+| 181 | `[whispers] Something hollow is swimming underneath us. I don't like it, darling.` | voiced |
+| 182 | `[dramatically] The Godwell is the deepest water there is. I want it.` | voiced |
+| 183 | `[softly] The Age runs out with the tide. Say goodbye nicely, Keeper.` | voiced |
+| 184 | `[sighs] Someone else drank from the Godwell this time. The tide will turn, darling.` | voiced |
+| 186 | `[whispers] ...rest, Keeper... the roots are listening...` | voiced |
+| 187 | `[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.` | voiced |
+| 188 | `The field is ours. Tend the wounded first.` | voiced |
+| 189 | `[softly] Fall back. A seed that waits is not a seed that loses.` | voiced |
+| 190 | `Roots, rise and hold!` | voiced |
+| 191 | `[warmly] New branches... I can shelter more of you now.` | voiced |
+| 192 | `Walk with me. The forest will keep us safe.` | voiced |
+| 193 | `[warmly] Every field will give a little more. Take only what you need.` | voiced |
+| 194 | `The horses trust you now, Keeper. Be worthy of it.` | voiced |
+| 195 | `My thorns have learned to heal, as well as hurt.` | voiced |
+| 196 | `[softly] Let it grow wild. The wild is generous.` | voiced |
+| 197 | `[dramatically] My roots have found the bones of the world. I will not be moved.` | voiced |
+| 198 | `A crown of leaves. It is lighter than gold, and it lives.` | voiced |
+| 199 | `[slowly] A bird has nested on my shoulder. Speak softly, Keeper.` | voiced |
+| 200 | `[slowly] The storm has passed. The old tree still stands.` | voiced |
+| 201 | `[slowly] Make way. The forest is walking.` | voiced |
+| 202 | `The herd is restless, Keeper. There is Hollow on the wind.` | voiced |
+| 203 | `The hunt is over. Thank the ones we took.` | voiced |
+| 204 | `[whispers] Quiet now. We have their scent.` | voiced |
+| 205 | `[warmly] Well built. Leave a little earth around it, for the flowers.` | voiced |
+| 206 | `The birds have gone silent, Keeper. An army is near.` | voiced |
+| 207 | `[warmly] We bent, and we did not break. Well done, all of you.` | voiced |
+| 208 | `[softly] They took the harvest, but not the field. We will sow again.` | voiced |
+| 209 | `[softly] There is moss on your northern wall. Please let it stay.` | voiced |
+| 210 | `Your people sing while they work. It helps the barley, did you know?` | voiced |
+| 211 | `[warmly] Have you eaten today, Keeper? Even roots must drink.` | voiced |
+| 212 | `I remember when this city was one seed and a worried face.` | voiced |
+| 213 | `The old shrines are open. Let us bring them back to life.` | voiced |
+| 214 | `[whispers] The soil is afraid. The Hollow is coming up from below.` | voiced |
+| 215 | `[dramatically] The Godwell waits. It has been thirsty for a gentle hand.` | voiced |
+| 216 | `[softly] Autumn comes for every Age. Let it fall. I will keep the seeds.` | voiced |
+| 217 | `[softly] The Age was not ours. Bury the seeds deep, Keeper. Spring remembers.` | voiced |
+| 219 | `[whispers] ...I see you, Keeper... I see everything...` | voiced |
+| 220 | `[softly] You came back. Good. I have secrets to share.` | voiced |
+| 221 | `[chuckles] They never saw us. They never do.` | voiced |
+| 222 | `Let them think they won. Shadows are patient.` | voiced |
+| 223 | `[whispers] Darkness... take them.` | voiced |
+| 224 | `Another face beneath the hood. They will never know which one is mine.` | voiced |
+| 225 | `[softly] We move at dusk. Quietly, Keeper.` | voiced |
+| 226 | `[softly] Not all of your dead wish to stay dead. I left the door open.` | voiced |
+| 227 | `[whispers] I told their watchmen a bedtime story. They are sleeping.` | voiced |
+| 228 | `[softly] I have tied their souls with a better knot.` | voiced |
+| 229 | `Two armies beneath one veil. How crowded the dark has become.` | voiced |
+| 230 | `[dramatically] The sun asked to come back. I said no.` | voiced |
+| 231 | `Death came for your soldiers, Keeper. I sent her home.` | voiced |
+| 232 | `My scythe is clean, Keeper. I dislike it clean.` | voiced |
+| 233 | `[chuckles] A fine harvest. And so early in the season.` | voiced |
+| 234 | `[softly] I only need to visit them once.` | voiced |
+| 235 | `[softly] I sat on a throne once. This city is a better one.` | voiced |
+| 236 | `They bowed at the end. Everyone bows at the end.` | voiced |
+| 237 | `[whispers] They will see the king when it is too late.` | voiced |
+| 238 | `[softly] A new building. And such lovely dark corners in it.` | voiced |
+| 239 | `[whispers] They are marching on us, Keeper. They think we don't know.` | voiced |
+| 240 | `[chuckles] They left in such a hurry. They forgot their shadows.` | voiced |
+| 241 | `Let them carry our gold. It will be easier to follow them home.` | voiced |
+| 242 | `[whispers] Your cook is in love with the gatekeeper. I tell you everything.` | voiced |
+| 243 | `[softly] Don't light that lamp on my account. I prefer you as a silhouette.` | voiced |
+| 244 | `I have played chess with the dead all morning. They are very patient.` | voiced |
+| 245 | `[chuckles] Somebody out there dreams of killing you. I gave him a worse dream.` | voiced |
+| 246 | `[softly] The shrines have opened their eyes. Let us close everyone else's.` | voiced |
+| 247 | `The Hollow is not darkness, Keeper. It is what is left when darkness leaves.` | voiced |
+| 248 | `[dramatically] The Godwell casts no shadow. I intend to give it mine.` | voiced |
+| 249 | `[whispers] The Age is closing its eyes. Sleep well. I will be under the bed.` | voiced |
+| 250 | `[whispers] They wear the crown now. Let them. Crowns shine so nicely in the dark.` | voiced |
+| 252 | `[whispers] ...order... light... rise, Keeper...` | voiced |
+| 253 | `Keeper. The law does not rest, and neither shall we.` | voiced |
+| 254 | `Justice is done. Let the record show it.` | voiced |
+| 255 | `We yield the field, not the law. We will return.` | voiced |
+| 256 | `[dramatically] By the light of Solenne: judgment!` | voiced |
+| 257 | `A new mantle of the law. I accept it.` | voiced |
+| 258 | `Forward, in good order. The sun goes with us.` | voiced |
+| 259 | `Your soldiers will learn faster under a fair judge.` | voiced |
+| 260 | `I have laid my hand upon every shield. They will hold.` | voiced |
+| 261 | `The scales are mine now. Nothing will be weighed falsely.` | voiced |
+| 262 | `[calm] Let them strike the sun. See how long their arms last.` | voiced |
+| 263 | `[warmly] Judgment need not only burn. It can mend.` | voiced |
+| 264 | `[dramatically] It is noon, and noon casts no shadow to hide in!` | voiced |
+| 265 | `My armour is polished and my oath is kept. What are your orders, Keeper?` | voiced |
+| 266 | `[proud] Well fought, all of you. Sheathe your swords with honour.` | voiced |
+| 267 | `Shields up. I will walk in front.` | voiced |
+| 268 | `[warmly] I saw your city from above, Keeper. It shines.` | voiced |
+| 269 | `[warmly] Look up, all of you. This light is yours.` | voiced |
+| 270 | `Follow my wings. Where they shine, the way is safe.` | voiced |
+| 271 | `[proud] Straight walls and true corners. I approve.` | voiced |
+| 272 | `An army approaches without right or cause. Close the gates.` | voiced |
+| 273 | `[proud] The law held, because you held it.` | voiced |
+| 274 | `They have stolen from us. I have written down every name.` | voiced |
+| 275 | `[calm] The sundial in your square is two minutes slow. I have corrected the sun.` | voiced |
+| 276 | `Two farmers asked me to judge a goat today. The goat was innocent.` | voiced |
+| 277 | `[warmly] You work late, Keeper. I have kept the light on for you.` | voiced |
+| 278 | `A good ruler is like noon. Plain to see, and hard to argue with.` | voiced |
+| 279 | `The shrines stand open. Let them see what order looks like.` | voiced |
+| 280 | `[dramatically] The Hollow answers to no law. Then it will answer to me.` | voiced |
+| 281 | `[dramatically] The Godwell belongs to whoever can be trusted with it. Forward!` | voiced |
+| 282 | `[softly] The sun sets on this Age. We have kept our oath, Keeper.` | voiced |
+| 283 | `The Age is judged, and not in our favour. We accept the verdict. We will appeal.` | voiced |
 
 ### scripts/game/notify.gd
 
@@ -932,181 +930,181 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 
 | Line | String | Marks |
 |---|---|---|
-| 26 | `Seed` |  |
-| 26 | `Sapling` |  |
-| 26 | `Awakened` |  |
-| 26 | `Exalted` |  |
-| 26 | `Ascendant` |  |
-| 54 | `Militia` |  |
-| 54 | `Militia` |  |
-| 55 | `Spearmen` |  |
-| 58 | `Shieldwardens` |  |
-| 62 | `Templars` |  |
-| 65 | `Godguard` |  |
-| 67 | `Outrider` |  |
-| 68 | `Lancers` |  |
-| 71 | `Knights` |  |
-| 75 | `Dread Riders` |  |
-| 79 | `Paragons` |  |
-| 83 | `Slinger` |  |
-| 84 | `Bowmen` |  |
-| 87 | `Longbows` |  |
-| 89 | `Arbalests` |  |
-| 91 | `Starshot Archers` |  |
-| 93 | `Ram` |  |
-| 94 | `Catapults` |  |
-| 96 | `Trebuchets` |  |
-| 98 | `Siege Towers` |  |
-| 100 | `Titan Engines` |  |
-| 102 | `Ember Sapling` |  |
-| 104 | `Ashborn Berserkers` |  |
-| 107 | `Stormriders` |  |
-| 111 | `Rootbreaker Treants` |  |
-| 113 | `Veil Archers` |  |
-| 115 | `Sunguard Phalanx` |  |
-| 121 | `Militia` |  |
-| 121 | `Spearmen` |  |
-| 121 | `Shieldwardens` |  |
-| 121 | `Templars` |  |
-| 121 | `Godguard` |  |
-| 131 | `Kael` |  |
-| 131 | `Kael Ashbrand` |  |
-| 131 | `Legendary` |  |
-| 132 | `Burning Charge` |  |
-| 133 | `Dorran Slagfist` |  |
-| 133 | `Epic` |  |
-| 134 | `Molten Bulwark` |  |
-| 136 | `Mira Cinderhook` |  |
-| 136 | `Epic` |  |
-| 137 | `Wallbreaker` |  |
-| 138 | `Ysra Embertongue` |  |
-| 138 | `Rare` |  |
-| 139 | `Flame Volley` |  |
-| 140 | `Toma Hearthkeeper` |  |
-| 140 | `Rare` |  |
-| 141 | `Hearth Song` |  |
-| 142 | `Odrin Saltblade` |  |
-| 142 | `Legendary` |  |
-| 143 | `Riptide Charge` |  |
-| 144 | `Nerys Stormcall` |  |
-| 144 | `Epic` |  |
-| 145 | `Chain Lightning` |  |
-| 146 | `Bram Tidewarden` |  |
-| 146 | `Epic` |  |
-| 147 | `Breakwater` |  |
-| 148 | `Kaya Driftwind` |  |
-| 148 | `Rare` |  |
-| 149 | `Tailwind` |  |
-| 150 | `Lio Wavecutter` |  |
-| 150 | `Rare` |  |
-| 151 | `Undertow` |  |
-| 152 | `Oona Briarheart` |  |
-| 152 | `Legendary` |  |
-| 153 | `Bloom` |  |
-| 154 | `Fenn Wildhorn` |  |
-| 154 | `Epic` |  |
-| 155 | `Stampede` |  |
-| 156 | `Sela Thornweave` |  |
-| 156 | `Epic` |  |
-| 157 | `Thorn Rain` |  |
-| 158 | `Hale Barkhide` |  |
-| 158 | `Rare` |  |
-| 159 | `Barkskin` |  |
-| 160 | `Pip Mossfoot` |  |
-| 160 | `Rare` |  |
-| 161 | `Burrow` |  |
-| 162 | `Morvane the Pale` |  |
-| 162 | `Legendary` |  |
-| 163 | `Night Arrows` |  |
-| 164 | `Vesper Shade` |  |
-| 164 | `Epic` |  |
-| 165 | `Shadowstep` |  |
-| 166 | `Silas Gravewhisper` |  |
-| 166 | `Epic` |  |
-| 167 | `Soul Tithe` |  |
-| 168 | `Edda Nightwick` |  |
-| 168 | `Rare` |  |
-| 169 | `Dread` |  |
-| 170 | `Corin Bonelantern` |  |
-| 170 | `Rare` |  |
-| 171 | `Lantern Light` |  |
-| 173 | `Seraphine Dawnspear` |  |
-| 173 | `Legendary` |  |
-| 174 | `Sunspear` |  |
-| 176 | `Tavian Goldhelm` |  |
-| 176 | `Epic` |  |
-| 177 | `Aegis` |  |
-| 179 | `Iria Sunquill` |  |
-| 179 | `Epic` |  |
-| 180 | `Decree` |  |
-| 181 | `Aldric Brightshield` |  |
-| 181 | `Rare` |  |
-| 182 | `Rally Cry` |  |
-| 184 | `Benedikt Lawbringer` |  |
-| 184 | `Rare` |  |
-| 185 | `Order` |  |
-| 187 | `Kael` |  |
-| 187 | `Dorran` |  |
-| 187 | `Mira` |  |
-| 187 | `Ysra` |  |
-| 187 | `Toma` |  |
-| 187 | `Odrin` |  |
-| 187 | `Nerys` |  |
-| 187 | `Bram` |  |
-| 187 | `Kaya` |  |
-| 187 | `Lio` |  |
-| 193 | `Ember` |  |
-| 193 | `Kharzul, the Burning Hand` |  |
-| 194 | `Flameborn` |  |
-| 194 | `Kilnwalker` |  |
-| 195 | `Tide` |  |
-| 195 | `Merrowen, the Drowned Crown` |  |
-| 196 | `Leviathan` |  |
-| 196 | `Tempest` |  |
-| 198 | `Verdant` |  |
-| 198 | `Sylvara, Mother of Roots` |  |
-| 200 | `Elderwood` |  |
-| 200 | `Huntmother` |  |
-| 201 | `Umbra` |  |
-| 201 | `Nocthis, the Last Whisper` |  |
-| 202 | `Reaper` |  |
-| 202 | `Wraithlord` |  |
-| 204 | `Aurum` |  |
-| 204 | `Solenne, the Lawgiver` |  |
-| 205 | `Sunknight` |  |
-| 205 | `Radiant` |  |
-| 212 | `Flameborn` |  |
-| 212 | `Flameborn` |  |
-| 213 | `Kilnwalker` |  |
-| 215 | `Leviathan` |  |
-| 216 | `Tempest` |  |
-| 218 | `Elderwood` |  |
-| 219 | `Huntmother` |  |
-| 220 | `Reaper` |  |
-| 222 | `Wraithlord` |  |
-| 224 | `Sunknight` |  |
-| 227 | `Radiant` |  |
-| 231 | `Tide Sapling` |  |
-| 232 | `Verdant Sapling` |  |
-| 233 | `Umbra Sapling` |  |
-| 234 | `Aurum Sapling` |  |
-| 243 | `Husk` |  |
-| 243 | `Husks` |  |
-| 245 | `Stonegrubs` |  |
-| 247 | `Rotwings` |  |
-| 249 | `Hollow Knights` |  |
-| 252 | `Dreamweavers` |  |
-| 254 | `Pass Guardian` |  |
-| 256 | `Tidelord` |  |
-| 258 | `Ashmaw` |  |
-| 260 | `the Drowned Choir` |  |
-| 262 | `Rotroot` |  |
-| 264 | `the Bone Bell` |  |
-| 266 | `the Gilded Tyrant` |  |
-| 269 | `Ashmaw` |  |
-| 269 | `Rotroot` |  |
-| 511 | `Crushing Blow` |  |
-| 539 | `Divine Blow` |  |
+| 28 | `Seed` |  |
+| 28 | `Sapling` |  |
+| 28 | `Awakened` |  |
+| 28 | `Exalted` |  |
+| 28 | `Ascendant` |  |
+| 59 | `Militia` |  |
+| 59 | `Militia` |  |
+| 60 | `Spearmen` |  |
+| 63 | `Shieldwardens` |  |
+| 67 | `Templars` |  |
+| 70 | `Godguard` |  |
+| 72 | `Outrider` |  |
+| 73 | `Lancers` |  |
+| 76 | `Knights` |  |
+| 80 | `Dread Riders` |  |
+| 84 | `Paragons` |  |
+| 88 | `Slinger` |  |
+| 89 | `Bowmen` |  |
+| 92 | `Longbows` |  |
+| 94 | `Arbalests` |  |
+| 96 | `Starshot Archers` |  |
+| 98 | `Ram` |  |
+| 99 | `Catapults` |  |
+| 101 | `Trebuchets` |  |
+| 103 | `Siege Towers` |  |
+| 105 | `Titan Engines` |  |
+| 107 | `Ember Sapling` |  |
+| 109 | `Ashborn Berserkers` |  |
+| 112 | `Stormriders` |  |
+| 116 | `Rootbreaker Treants` |  |
+| 118 | `Veil Archers` |  |
+| 120 | `Sunguard Phalanx` |  |
+| 126 | `Militia` |  |
+| 126 | `Spearmen` |  |
+| 126 | `Shieldwardens` |  |
+| 126 | `Templars` |  |
+| 126 | `Godguard` |  |
+| 136 | `Kael` |  |
+| 136 | `Kael Ashbrand` |  |
+| 136 | `Legendary` |  |
+| 137 | `Burning Charge` |  |
+| 138 | `Dorran Slagfist` |  |
+| 138 | `Epic` |  |
+| 139 | `Molten Bulwark` |  |
+| 141 | `Mira Cinderhook` |  |
+| 141 | `Epic` |  |
+| 142 | `Wallbreaker` |  |
+| 143 | `Ysra Embertongue` |  |
+| 143 | `Rare` |  |
+| 144 | `Flame Volley` |  |
+| 145 | `Toma Hearthkeeper` |  |
+| 145 | `Rare` |  |
+| 146 | `Hearth Song` |  |
+| 147 | `Odrin Saltblade` |  |
+| 147 | `Legendary` |  |
+| 148 | `Riptide Charge` |  |
+| 149 | `Nerys Stormcall` |  |
+| 149 | `Epic` |  |
+| 150 | `Chain Lightning` |  |
+| 151 | `Bram Tidewarden` |  |
+| 151 | `Epic` |  |
+| 152 | `Breakwater` |  |
+| 153 | `Kaya Driftwind` |  |
+| 153 | `Rare` |  |
+| 154 | `Tailwind` |  |
+| 155 | `Lio Wavecutter` |  |
+| 155 | `Rare` |  |
+| 156 | `Undertow` |  |
+| 157 | `Oona Briarheart` |  |
+| 157 | `Legendary` |  |
+| 158 | `Bloom` |  |
+| 159 | `Fenn Wildhorn` |  |
+| 159 | `Epic` |  |
+| 160 | `Stampede` |  |
+| 161 | `Sela Thornweave` |  |
+| 161 | `Epic` |  |
+| 162 | `Thorn Rain` |  |
+| 163 | `Hale Barkhide` |  |
+| 163 | `Rare` |  |
+| 164 | `Barkskin` |  |
+| 165 | `Pip Mossfoot` |  |
+| 165 | `Rare` |  |
+| 166 | `Burrow` |  |
+| 167 | `Morvane the Pale` |  |
+| 167 | `Legendary` |  |
+| 168 | `Night Arrows` |  |
+| 169 | `Vesper Shade` |  |
+| 169 | `Epic` |  |
+| 170 | `Shadowstep` |  |
+| 171 | `Silas Gravewhisper` |  |
+| 171 | `Epic` |  |
+| 172 | `Soul Tithe` |  |
+| 173 | `Edda Nightwick` |  |
+| 173 | `Rare` |  |
+| 174 | `Dread` |  |
+| 175 | `Corin Bonelantern` |  |
+| 175 | `Rare` |  |
+| 176 | `Lantern Light` |  |
+| 178 | `Seraphine Dawnspear` |  |
+| 178 | `Legendary` |  |
+| 179 | `Sunspear` |  |
+| 181 | `Tavian Goldhelm` |  |
+| 181 | `Epic` |  |
+| 182 | `Aegis` |  |
+| 184 | `Iria Sunquill` |  |
+| 184 | `Epic` |  |
+| 185 | `Decree` |  |
+| 186 | `Aldric Brightshield` |  |
+| 186 | `Rare` |  |
+| 187 | `Rally Cry` |  |
+| 189 | `Benedikt Lawbringer` |  |
+| 189 | `Rare` |  |
+| 190 | `Order` |  |
+| 192 | `Kael` |  |
+| 192 | `Dorran` |  |
+| 192 | `Mira` |  |
+| 192 | `Ysra` |  |
+| 192 | `Toma` |  |
+| 192 | `Odrin` |  |
+| 192 | `Nerys` |  |
+| 192 | `Bram` |  |
+| 192 | `Kaya` |  |
+| 192 | `Lio` |  |
+| 198 | `Ember` |  |
+| 198 | `Kharzul, the Burning Hand` |  |
+| 199 | `Flameborn` |  |
+| 199 | `Kilnwalker` |  |
+| 200 | `Tide` |  |
+| 200 | `Merrowen, the Drowned Crown` |  |
+| 201 | `Leviathan` |  |
+| 201 | `Tempest` |  |
+| 203 | `Verdant` |  |
+| 203 | `Sylvara, Mother of Roots` |  |
+| 205 | `Elderwood` |  |
+| 205 | `Huntmother` |  |
+| 206 | `Umbra` |  |
+| 206 | `Nocthis, the Last Whisper` |  |
+| 207 | `Reaper` |  |
+| 207 | `Wraithlord` |  |
+| 209 | `Aurum` |  |
+| 209 | `Solenne, the Lawgiver` |  |
+| 210 | `Sunknight` |  |
+| 210 | `Radiant` |  |
+| 217 | `Flameborn` |  |
+| 217 | `Flameborn` |  |
+| 218 | `Kilnwalker` |  |
+| 220 | `Leviathan` |  |
+| 221 | `Tempest` |  |
+| 223 | `Elderwood` |  |
+| 224 | `Huntmother` |  |
+| 225 | `Reaper` |  |
+| 227 | `Wraithlord` |  |
+| 229 | `Sunknight` |  |
+| 232 | `Radiant` |  |
+| 236 | `Tide Sapling` |  |
+| 237 | `Verdant Sapling` |  |
+| 238 | `Umbra Sapling` |  |
+| 239 | `Aurum Sapling` |  |
+| 248 | `Husk` |  |
+| 248 | `Husks` |  |
+| 250 | `Stonegrubs` |  |
+| 252 | `Rotwings` |  |
+| 254 | `Hollow Knights` |  |
+| 257 | `Dreamweavers` |  |
+| 259 | `Pass Guardian` |  |
+| 261 | `Tidelord` |  |
+| 263 | `Ashmaw` |  |
+| 265 | `the Drowned Choir` |  |
+| 267 | `Rotroot` |  |
+| 269 | `the Bone Bell` |  |
+| 271 | `the Gilded Tyrant` |  |
+| 274 | `Ashmaw` |  |
+| 274 | `Rotroot` |  |
+| 572 | `Crushing Blow` |  |
+| 600 | `Divine Blow` |  |
 
 ### scripts/ui/details.gd
 
@@ -1312,7 +1310,7 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 | 132 | `Choose your god` |  |
 | 134 | `You can change your mind for free until your seed becomes a Sapling.` |  |
 | 146 | `Plant this seed` |  |
-| 223 | `Plant the %s seed` | name |
+| 224 | `Plant the %s seed` | name |
 
 ### scripts/ui/lang.gd
 
@@ -1367,47 +1365,47 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 
 | Line | String | Marks |
 |---|---|---|
-| 157 | `Settings` |  |
-| 160 | `Sound effects` |  |
-| 192 | `Graphics` |  |
-| 195 | `High` |  |
-| 201 | `Low` |  |
-| 210 | `Battery saver` |  |
-| 212 | `Off` |  |
-| 215 | `Off` |  |
-| 221 | `Notifications` |  |
-| 223 | `On` |  |
-| 223 | `Off` |  |
-| 226 | `On` |  |
-| 226 | `Off` |  |
-| 236 | `Subtitles` |  |
-| 237 | `Vibration` |  |
-| 238 | `Larger text` |  |
-| 239 | `Less motion` |  |
-| 241 | `Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).` |  |
-| 247 | `Done` |  |
-| 256 | `Language` |  |
-| 263 | `Automatic (%s)` | name |
-| 286 | `On` |  |
-| 286 | `Off` |  |
-| 289 | `On` |  |
-| 289 | `Off` |  |
-| 445 | `Daily Rites` |  |
-| 445 | `See the Daily` |  |
-| 445 | `Weekly event` |  |
-| 448 | `Battle test` |  |
-| 449 | `Train champion` |  |
-| 450 | `Forge:` |  |
-| 450 | `Speed up` |  |
-| 450 | `Finish now` |  |
-| 451 | `Select all` |  |
-| 451 | `Fire Burst` |  |
-| 452 | `Star up` |  |
-| 453 | `New realm` |  |
-| 453 | `Reset talents` |  |
-| 453 | `Yes, tell me` |  |
-| 453 | `Begin the next` |  |
-| 454 | `Save and exit` |  |
+| 167 | `Settings` |  |
+| 170 | `Sound effects` |  |
+| 202 | `Graphics` |  |
+| 205 | `High` |  |
+| 211 | `Low` |  |
+| 220 | `Battery saver` |  |
+| 222 | `Off` |  |
+| 225 | `Off` |  |
+| 231 | `Notifications` |  |
+| 233 | `On` |  |
+| 233 | `Off` |  |
+| 236 | `On` |  |
+| 236 | `Off` |  |
+| 246 | `Subtitles` |  |
+| 247 | `Vibration` |  |
+| 248 | `Larger text` |  |
+| 249 | `Less motion` |  |
+| 251 | `Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).` |  |
+| 257 | `Done` |  |
+| 266 | `Language` |  |
+| 273 | `Automatic (%s)` | name |
+| 296 | `On` |  |
+| 296 | `Off` |  |
+| 299 | `On` |  |
+| 299 | `Off` |  |
+| 455 | `Daily Rites` |  |
+| 455 | `See the Daily` |  |
+| 455 | `Weekly event` |  |
+| 458 | `Battle test` |  |
+| 459 | `Train champion` |  |
+| 460 | `Forge:` |  |
+| 460 | `Speed up` |  |
+| 460 | `Finish now` |  |
+| 461 | `Select all` |  |
+| 461 | `Fire Burst` |  |
+| 462 | `Star up` |  |
+| 463 | `New realm` |  |
+| 463 | `Reset talents` |  |
+| 463 | `Yes, tell me` |  |
+| 463 | `Begin the next` |  |
+| 464 | `Save and exit` |  |
 
 ### scripts/world/world_gen.gd
 
@@ -1445,315 +1443,315 @@ Made by `tools/text/strings.py` (run it again after changing texts): 1596 string
 | 15 | `Timber forest` |  |
 | 15 | `Stone quarry` |  |
 | 15 | `Ore mine` |  |
-| 78 | `Pass captured!` |  |
-| 78 | `Shrine captured!` |  |
-| 280 | `%s Lv %d` | name, order |
-| 282 | `Hollow lair Lv %d` |  |
-| 284 | `%s (Guardian Lv %d)` | name, order |
-| 286 | `Shrine` |  |
-| 288 | `Ruins Lv %d` |  |
-| 290 | `Behemoth: %s` | name |
-| 514 | `\u26A0 %s attacks your city in %s, %s` | name, order |
-| 536 | `Onward` |  |
-| 549 | `Enter your city to go on.` |  |
-| 616 | `Nothing yet. Reports, rewards and the Age's story arrive here.` |  |
-| 626 | `%sDay %d  ·  %s` | name, order |
-| 635 | `Day %d  ·  %s` | name, order |
-| 640 | `Attached: %s` | name |
-| 642 | `Claimed` |  |
-| 642 | `Claim` |  |
-| 646 | `Claimed: %s` | name |
-| 653 | `Back` |  |
-| 671 | `Ends in %d h %02d m.` | order |
-| 672 | `Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun).` |  |
-| 677 | `%d points:  %s` | plural, name, order |
-| 693 | `Claimed` |  |
-| 693 | `Claim` |  |
-| 697 | `Event reward: %s` | name |
-| 701 | `%d points` | plural |
-| 706 | `Welcome back, Keeper` |  |
-| 708 | `Your god kept a gift for your return: %s.` | name |
-| 709 | `Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.` |  |
-| 713 | `Thank you` |  |
-| 724 | `Age %d: %s  ·  day %d of %d` | name, order |
-| 726 | `This Age's rule: %s.` | name |
-| 730 | `%s  Days %d-%d  %s%s` | name, order |
-| 738 | `You: %d (Gates held %d)` | order |
-| 741 | `Dominion:  %s` | name |
-| 743 | `Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.` | plural |
-| 747 | `Age %d: %s (%s), %s, rank %d` | name, order |
-| 749 | `Pantheon:  %s` | name |
-| 750 | `Keeper level %d (from all the Faith you have ever earned). Titles: %s` | name, order |
-| 751 | `none yet` |  |
-| 757 | `Banners:` |  |
-| 760 | `%s (Keeper %d)` | name, order |
-| 772 | `Codex (%d / %d)` | order |
-| 781 | `Codex  ·  %d of %d pages` | plural, order |
-| 810 | `%d still hidden` |  |
-| 818 | `Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, break through a Pass.` |  |
-| 823 | `Back` |  |
-| 829 | `New Codex page: %s` | name |
-| 841 | `The %s ends` | name |
-| 844 | `%d.  %s  -  %d Dominion` | name, order |
-| 846 | `%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon.` | plural, name, order |
-| 849 | `A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.` | name, order |
-| 853 | `Begin the next Age` |  |
-| 861 | `%s is marching on your city! Bring your army home.` | name |
-| 874 | `%s is at your gates. Defend!` | name |
-| 883 | `Your city held!` |  |
-| 883 | `Your city was plundered` |  |
-| 884 | `%s attacked while you were away. Your city held.` | name |
-| 884 | `%s attacked while you were away and broke through.` | name |
-| 885 | `%s attacked. Your city held.` | name |
-| 885 | `%s attacked and broke through.` | name |
-| 888 | `Losses: %s (wounded go to the Hospital while it has room)` | name |
-| 890 | `Plundered: %s. A bigger Storehouse protects more.` | name |
-| 892 | `Your god is Wounded for %d hours: half the Faith, no powers, and %d Faith toward its next stage is lost.` | order |
-| 893 | `Your god is Wounded for %d hours: half the Faith, no powers.` |  |
-| 896 | `Spoils: %s` | name |
-| 901 | `Continue` |  |
-| 907 | `%s lost. %s` | name, order |
-| 926 | `Daily Rites  -  day %d` |  |
-| 927 | `Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at the next day (in %dh %02dm).` | order |
-| 949 | `Claimed` |  |
-| 949 | `Claim` |  |
-| 953 | `Rite done: %s` | name |
-| 961 | `Rite of the Day (all five):  %s` | name |
-| 968 | `Claimed` |  |
-| 968 | `Claim` |  |
-| 972 | `Rite of the Day: %s` | name |
-| 983 | `%s: %s  (scouted)` | name, order |
-| 990 | `%s: about %d-%d. Scout it to see exactly what is there.` | name, order |
-| 994 | `Scout (%d Grain)` |  |
-| 1001 | `All %d march slots are busy.` | plural |
-| 1005 | `No way there yet.` |  |
-| 1008 | `Not enough Grain.` |  |
-| 1014 | `Scouts sent. A report lasts an hour.` |  |
-| 1019 | `A champion joins you` |  |
-| 1034 | `%s champion of %s` | name, order |
-| 1036 | `Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship).` | name, order |
-| 1041 | `Welcome` |  |
-| 1049 | `%s speaks` | name |
-| 1052 | `Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect.` | order |
-| 1055 | `Onward` |  |
-| 1061 | `Your realm is yours` |  |
-| 1063 | `You planted a god, raised a city, won your first battle and sent out gatherers.` |  |
-| 1064 | `\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n\u2022  Hold your finger on anything (a resource, a troop, a button) to read about it.\n\u2022  Your realm saves itself, and time keeps running while you are away.` |  |
-| 1070 | `A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short.` | name |
-| 1071 | `Your first Daily Rites are waiting: five tasks a day, each with a reward.` |  |
-| 1074 | `See the Daily Rites` |  |
-| 1115 | `Your god grows: %s! New troops unlocked.` | name |
-| 1119 | `Your god becomes %s` | name |
-| 1142 | `“You made me %s. I have not forgotten.”` | name |
-| 1148 | `New troops open. Choose an Aspect in Powers & Aspects.` |  |
-| 1149 | `New troops open. Choose your god's body in God & champion.` |  |
-| 1150 | `In battle your god now has x%s the health and damage it had.` | name |
-| 1154 | `Onward` |  |
-| 1164 | `Your army has arrived: %s. To battle!` | name |
-| 1173 | `March home. %s` | name |
-| 1173 | `Nothing gained.` |  |
-| 1301 | `%s  ·  level %d` | name, order |
-| 1303 | `Beaten. %s is rebuilding: back in %s.` | name, order |
-| 1305 | `A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.` |  |
-| 1306 | `Army` |  |
-| 1307 | `Plunder: %s` | name |
-| 1311 | `The Heart of the Godwell` |  |
-| 1311 | `Gate of the Godwell` |  |
-| 1312 | `Whoever holds the Heart and 2 Gates earns 6 Dominion a minute.` |  |
-| 1313 | `Each Gate earns its holder 1 Dominion a minute.` |  |
-| 1313 | `The most Dominion when Ascension ends wins the Age, yours or a rival's.` |  |
-| 1315 | `A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.` |  |
-| 1318 | `You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s` | name, order |
-| 1320 | ` Below 2 Gates you lose it.` | glue |
-| 1324 | `Hold 2 Gates first: only then can the Heart be held.` |  |
-| 1326 | `Guardians` |  |
-| 1331 | `Searched. Hollow creep back into these ruins in %s.` | name |
-| 1333 | `What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics.` |  |
-| 1335 | `Hollow` |  |
-| 1336 | `Loot: %s` | name |
-| 1338 | `Your champion is away. Ruins need a champion to lead the search.` |  |
-| 1342 | `Shrine ring` |  |
-| 1345 | `You hold this Pass. Your marches can go through into the %s.%s` | name, order |
-| 1346 | ` The Hollow Tide may take it back.` | glue |
-| 1348 | `A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.` | name |
-| 1349 | `Guardians` |  |
-| 1356 | `Shrine` |  |
-| 1358 | `You hold this shrine: %d Faith an hour.%s` | name, order |
-| 1359 | ` Every %d hours a rival alliance comes for one of your shrines, and half the time it wins.` | glue |
-| 1360 | ` Every %d hours the Hollow take back one of your Passes or shrines.` | glue |
-| 1363 | `The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.` |  |
-| 1364 | `Guardians` |  |
-| 1373 | `Cleared. The Hollow gather here again in %s.` | name |
-| 1378 | `The Hollow Tide: this lair fights as level %d, and pays for it.` |  |
-| 1379 | `Hollow` |  |
-| 1380 | `Loot: %s` | name |
-| 1385 | `Slain. Another Behemoth rises from the Hollow in %s.` | name |
-| 1387 | `The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.` |  |
-| 1388 | `The weekend's Behemoth Raid: half as much loot again.` |  |
-| 1390 | `Hollow: %s` | name |
-| 1391 | `Loot: %s` | name |
-| 1396 | `Depleted. It grows back in %s.` | name |
-| 1398 | `%d %s left.` | name, order |
-| 1412 | `Marching to %s` | name |
-| 1412 | `Gathering at %s` | name |
-| 1412 | `Returning from %s` | name |
-| 1412 | `Fighting at %s` | name |
-| 1421 | `Carrying: %s` | name |
-| 1426 | `Recall` |  |
-| 1430 | `Follow` |  |
-| 1438 | `Your city  -  %s stage` | name |
-| 1440 | `Enter city` |  |
-| 1453 | `Speed up` |  |
-| 1453 | `Training` |  |
-| 1520 | `Train %d` |  |
-| 1523 | `Not enough resources.` |  |
-| 1523 | `Locked.` |  |
-| 1528 | `Not yet open` |  |
-| 1555 | `Your god and champion` |  |
-| 1556 | `%s, %s. Stage: %s (%d Faith earned%s).` | name, order |
-| 1557 | `, next at %d` |  |
-| 1557 | `Chosen for this Age.` |  |
-| 1574 | `Awakened: %s` | name |
-| 1590 | `Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.` | order |
-| 1590 | `Tap yours to lead; tap another to recruit it with Sigils.` |  |
-| 1596 | `%s\nLv %d  %s` | name, order |
-| 1597 | `%s\n%d Sigils` | name, order |
-| 1619 | `Your champion is away with a march.` |  |
-| 1628 | `%s joins you.` | name |
-| 1633 | `%s - %s, %s. Skill: %s.%s` | name, order |
-| 1634 | `  (away with a march)` | glue |
-| 1642 | `No second champion` |  |
-| 1646 | `Second: %s (Lv%d)` | name, order |
-| 1651 | `Second champion` |  |
-| 1652 | `Fights beside your lead champion with its own strength and skill.` |  |
-| 1653 | `The march's bonuses, talents and gear still come from the lead.` |  |
-| 1660 | `Train champion` |  |
-| 1668 | `%d talent [point\|points] to spend%s.` | name, order |
-| 1669 | ` (from level %d)` | glue |
-| 1670 | `Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion.` |  |
-| 1704 | `Reset talents (50 Ichor)` |  |
-| 1711 | `Back` |  |
-| 1723 | `%s  ·  level %d  ·  %s` | name, order |
-| 1728 | `Level, stars, gear` |  |
-| 1728 | `Talents (%d)` |  |
-| 1738 | `%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d` | name, order |
-| 1740 | ` (with Kinship)` | glue |
-| 1742 | `XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).` | order |
-| 1756 | `Star up: %d Sigils` |  |
-| 1764 | `Gear (forged at the Forge, Forge level %d):` |  |
-| 1770 | `%s tier %d` | name, order |
-| 1779 | `Forge: %d Relics, %d Ore` | order |
-| 1790 | `Back` |  |
-| 1801 | `Training: idle` |  |
-| 1801 | `OUT OF GRAIN: training and healing have stopped.` |  |
-| 1804 | `Training: %s (%s)%s` | name, order |
-| 1805 | `  +%d queued` | glue |
-| 1812 | `Sanctum %d  ·  builders %d/%d busy` | order |
-| 1813 | `output ready` |  |
-| 1814 | `%d [troop\|troops] home, eating %d Grain an hour` | order |
-| 1815 | `%s is home` | name |
-| 1815 | `%s is away` | name |
-| 1855 | `No troops at home. Train some in your city.` |  |
-| 1856 | `Attack` |  |
-| 1856 | `Gather` |  |
-| 1880 | `Clear` |  |
-| 1880 | `Fill` |  |
-| 1882 | `Sending %d / %d   carries %d of %d` | order |
-| 1885 | `Sending %d / %d troops%s%s%s` | plural, name, order |
-| 1890 | `%s leads` | name |
-| 1911 | `Clear` |  |
-| 1944 | `A march holds %d troops (War Camp %d).` | plural, order |
-| 1957 | `Save` |  |
-| 1961 | `Save a march` |  |
-| 1962 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
-| 1967 | `March %d: %s` | name, order |
-| 1979 | `Pick some troops first, then save them.` |  |
-| 1984 | `March %d saved.` |  |
-| 1999 | `All %d march slots are busy (more at higher stages).` | plural |
-| 2017 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
-| 2018 | `No way through to there.` |  |
-| 2024 | `Choose some troops first.` |  |
-| 2032 | `March sent, veiled: it slips through the Passes.` |  |
-| 2032 | `March sent.` |  |
-| 2150 | `no troops` |  |
-| 2163 | `%d Ichor` |  |
-| 2166 | `%d x %s [1$speed-up\|speed-ups]` | name, order |
-| 2256 | `My city` |  |
-| 2257 | `Daily Rites` |  |
-| 2259 | `Mail` |  |
-| 2261 | `Weekly event` |  |
-| 2263 | `Season` |  |
-| 2266 | `Godwell` |  |
-| 2267 | `Whole map` |  |
-| 2270 | `Menu` |  |
-| 2346 | `%s: home` | name |
-| 2348 | `%s: recovering %s` | name, order |
-| 2349 | `%s: marching` | name |
-| 2350 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
-| 2357 | `Daily Rites (%d)` |  |
-| 2357 | `Daily Rites` |  |
-| 2363 | `Mail (%d)` |  |
-| 2363 | `Mail` |  |
-| 2367 | `Weekly event (%d)` |  |
-| 2367 | `Weekly event` |  |
-| 2476 | `Menu` |  |
-| 2481 | `Resume` |  |
-| 2482 | `Settings` |  |
-| 2485 | `Save` |  |
-| 2489 | `Realm saved.` |  |
-| 2490 | `Save and exit` |  |
-| 2499 | `Battle test` |  |
-| 2500 | `Showcase` |  |
-| 2506 | `%d h %d min` | order |
-| 2506 | `%d min` |  |
-| 2507 | `Welcome back` |  |
-| 2508 | `You were away %s (your realm then slept; time away counts up to 3 days).` | name |
-| 2508 | `You were away %s.` | name |
-| 2512 | `Brought home: %s` | name |
-| 2515 | `Troops trained or back home: %s` | name |
-| 2518 | `Waiting in your city: %s (Enter city to collect)` | name |
-| 2520 | `Your realm kept watch. Nothing new.` |  |
-| 2524 | `Continue` |  |
-| 2538 | `Divine powers` |  |
-| 2539 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
-| 2557 | `(rank %d)` |  |
-| 2558 | `lasts %s, recharges %s` | name, glue, order |
-| 2558 | `recharges %2$s` | glue |
-| 2564 | `(Target: a Hollow site.)` |  |
-| 2565 | `(Target: a resource field.)` |  |
-| 2569 | `Cast` |  |
-| 2578 | `Wounded` |  |
-| 2585 | `Active` |  |
-| 2591 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
-| 2596 | `%s rises to rank %d.` | name, order |
-| 2620 | `%s: tap a place the Hollow hold.` | name |
-| 2620 | `%s: tap a resource field.` | name |
-| 2634 | `%s needs a Hollow site. Cast again from Divine powers.` | name |
-| 2635 | `%s needs a resource field. Cast again from Divine powers.` | name |
-| 2656 | `%s on %s!` | name, order |
-| 2656 | `%s on %s and %d more!` | name, order |
-| 2692 | `Your god is Wounded %s` | name |
-| 2694 | `Veilstep: %d [march\|marches]` |  |
-| 2701 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
-| 2703 | `Rite of Rebirth` |  |
-| 2704 | `Change your %s pick to %s? You have %d [Rite\|Rites] of Rebirth this Age. The new pick holds.` | name, order |
-| 2710 | `Change` |  |
-| 2719 | `Keep it` |  |
-| 2724 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion).` |  |
-| 2725 | `Rite of Rebirth: %d left to swap a pick.` |  |
-| 2725 | `The Rite of Rebirth is used.` |  |
-| 2742 | `%s chosen.` | name |
+| 81 | `Pass captured!` |  |
+| 81 | `Shrine captured!` |  |
+| 285 | `%s Lv %d` | name, order |
+| 287 | `Hollow lair Lv %d` |  |
+| 289 | `%s (Guardian Lv %d)` | name, order |
+| 291 | `Shrine` |  |
+| 293 | `Ruins Lv %d` |  |
+| 295 | `Behemoth: %s` | name |
+| 519 | `\u26A0 %s attacks your city in %s, %s` | name, order |
+| 552 | `Onward` |  |
+| 565 | `Enter your city to go on.` |  |
+| 632 | `Nothing yet. Reports, rewards and the Age's story arrive here.` |  |
+| 642 | `%sDay %d  ·  %s` | name, order |
+| 651 | `Day %d  ·  %s` | name, order |
+| 656 | `Attached: %s` | name |
+| 658 | `Claimed` |  |
+| 658 | `Claim` |  |
+| 662 | `Claimed: %s` | name |
+| 669 | `Back` |  |
+| 687 | `Ends in %d h %02d m.` | order |
+| 688 | `Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun).` |  |
+| 693 | `%d points:  %s` | plural, name, order |
+| 709 | `Claimed` |  |
+| 709 | `Claim` |  |
+| 713 | `Event reward: %s` | name |
+| 717 | `%d points` | plural |
+| 722 | `Welcome back, Keeper` |  |
+| 724 | `Your god kept a gift for your return: %s.` | name |
+| 725 | `Catch up: claim today's Daily Rites, check this week's event, and send your marches out again.` |  |
+| 729 | `Thank you` |  |
+| 740 | `Age %d: %s  ·  day %d of %d` | name, order |
+| 742 | `This Age's rule: %s.` | name |
+| 746 | `%s  Days %d-%d  %s%s` | name, order |
+| 754 | `You: %d (Gates held %d)` | order |
+| 757 | `Dominion:  %s` | name |
+| 759 | `Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.` | plural |
+| 763 | `Age %d: %s (%s), %s, rank %d` | name, order |
+| 765 | `Pantheon:  %s` | name |
+| 766 | `Keeper level %d (from all the Faith you have ever earned). Titles: %s` | name, order |
+| 767 | `none yet` |  |
+| 773 | `Banners:` |  |
+| 776 | `%s (Keeper %d)` | name, order |
+| 788 | `Codex (%d / %d)` | order |
+| 797 | `Codex  ·  %d of %d pages` | plural, order |
+| 826 | `%d still hidden` |  |
+| 834 | `Pages unlock as you play: beat a new kind of Hollow, clear ruins, recruit champions of other gods, break through a Pass.` |  |
+| 839 | `Back` |  |
+| 845 | `New Codex page: %s` | name |
+| 859 | `The %s ends` | name |
+| 862 | `%d.  %s  -  %d Dominion` | name, order |
+| 864 | `%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon.` | plural, name, order |
+| 867 | `A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.` | name, order |
+| 871 | `Begin the next Age` |  |
+| 879 | `%s is marching on your city! Bring your army home.` | name |
+| 894 | `%s is at your gates. Defend!` | name |
+| 903 | `Your city held!` |  |
+| 903 | `Your city was plundered` |  |
+| 904 | `%s attacked while you were away. Your city held.` | name |
+| 904 | `%s attacked while you were away and broke through.` | name |
+| 905 | `%s attacked. Your city held.` | name |
+| 905 | `%s attacked and broke through.` | name |
+| 908 | `Losses: %s (wounded go to the Hospital while it has room)` | name |
+| 910 | `Plundered: %s. A bigger Storehouse protects more.` | name |
+| 912 | `Your god is Wounded for %d hours: half the Faith, no powers, and %d Faith toward its next stage is lost.` | order |
+| 913 | `Your god is Wounded for %d hours: half the Faith, no powers.` |  |
+| 916 | `Spoils: %s` | name |
+| 921 | `Continue` |  |
+| 928 | `%s lost. %s` | name, order |
+| 947 | `Daily Rites  -  day %d` |  |
+| 948 | `Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at the next day (in %dh %02dm).` | order |
+| 970 | `Claimed` |  |
+| 970 | `Claim` |  |
+| 974 | `Rite done: %s` | name |
+| 982 | `Rite of the Day (all five):  %s` | name |
+| 989 | `Claimed` |  |
+| 989 | `Claim` |  |
+| 993 | `Rite of the Day: %s` | name |
+| 1004 | `%s: %s  (scouted)` | name, order |
+| 1011 | `%s: about %d-%d. Scout it to see exactly what is there.` | name, order |
+| 1015 | `Scout (%d Grain)` |  |
+| 1022 | `All %d march slots are busy.` | plural |
+| 1026 | `No way there yet.` |  |
+| 1029 | `Not enough Grain.` |  |
+| 1035 | `Scouts sent. A report lasts an hour.` |  |
+| 1040 | `A champion joins you` |  |
+| 1055 | `%s champion of %s` | name, order |
+| 1057 | `Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship).` | name, order |
+| 1062 | `Welcome` |  |
+| 1070 | `%s speaks` | name |
+| 1073 | `Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect.` | order |
+| 1076 | `Onward` |  |
+| 1082 | `Your realm is yours` |  |
+| 1084 | `You planted a god, raised a city, won your first battle and sent out gatherers.` |  |
+| 1085 | `\u2022  Hunt Hollow lairs for Faith and grow your seed.\n\u2022  Build and upgrade in your city; output waits there to be collected.\n\u2022  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n\u2022  Hold your finger on anything (a resource, a troop, a button) to read about it.\n\u2022  Your realm saves itself, and time keeps running while you are away.` |  |
+| 1091 | `A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short.` | name |
+| 1092 | `Your first Daily Rites are waiting: five tasks a day, each with a reward.` |  |
+| 1095 | `See the Daily Rites` |  |
+| 1136 | `Your god grows: %s! New troops unlocked.` | name |
+| 1140 | `Your god becomes %s` | name |
+| 1163 | `“You made me %s. I have not forgotten.”` | name |
+| 1169 | `New troops open. Choose an Aspect in Powers & Aspects.` |  |
+| 1170 | `New troops open. Choose your god's body in God & champion.` |  |
+| 1171 | `In battle your god now has x%s the health and damage it had.` | name |
+| 1175 | `Onward` |  |
+| 1185 | `Your army has arrived: %s. To battle!` | name |
+| 1194 | `March home. %s` | name |
+| 1194 | `Nothing gained.` |  |
+| 1322 | `%s  ·  level %d` | name, order |
+| 1324 | `Beaten. %s is rebuilding: back in %s.` | name, order |
+| 1326 | `A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.` |  |
+| 1327 | `Army` |  |
+| 1328 | `Plunder: %s` | name |
+| 1332 | `The Heart of the Godwell` |  |
+| 1332 | `Gate of the Godwell` |  |
+| 1333 | `Whoever holds the Heart and 2 Gates earns 6 Dominion a minute.` |  |
+| 1334 | `Each Gate earns its holder 1 Dominion a minute.` |  |
+| 1334 | `The most Dominion when Ascension ends wins the Age, yours or a rival's.` |  |
+| 1336 | `A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head.` |  |
+| 1339 | `You hold it. Every %d hours the rival alliances storm it, and %d times in 100 they get in.%s` | name, order |
+| 1341 | ` Below 2 Gates you lose it.` | glue |
+| 1345 | `Hold 2 Gates first: only then can the Heart be held.` |  |
+| 1347 | `Guardians` |  |
+| 1352 | `Searched. Hollow creep back into these ruins in %s.` | name |
+| 1354 | `What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics.` |  |
+| 1356 | `Hollow` |  |
+| 1357 | `Loot: %s` | name |
+| 1359 | `Your champion is away. Ruins need a champion to lead the search.` |  |
+| 1363 | `Shrine ring` |  |
+| 1366 | `You hold this Pass. Your marches can go through into the %s.%s` | name, order |
+| 1367 | ` The Hollow Tide may take it back.` | glue |
+| 1369 | `A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.` | name |
+| 1370 | `Guardians` |  |
+| 1377 | `Shrine` |  |
+| 1379 | `You hold this shrine: %d Faith an hour.%s` | name, order |
+| 1380 | ` Every %d hours a rival alliance comes for one of your shrines, and half the time it wins.` | glue |
+| 1381 | ` Every %d hours the Hollow take back one of your Passes or shrines.` | glue |
+| 1384 | `The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.` |  |
+| 1385 | `Guardians` |  |
+| 1394 | `Cleared. The Hollow gather here again in %s.` | name |
+| 1399 | `The Hollow Tide: this lair fights as level %d, and pays for it.` |  |
+| 1400 | `Hollow` |  |
+| 1401 | `Loot: %s` | name |
+| 1406 | `Slain. Another Behemoth rises from the Hollow in %s.` | name |
+| 1408 | `The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.` |  |
+| 1409 | `The weekend's Behemoth Raid: half as much loot again.` |  |
+| 1411 | `Hollow: %s` | name |
+| 1412 | `Loot: %s` | name |
+| 1417 | `Depleted. It grows back in %s.` | name |
+| 1419 | `%d %s left.` | name, order |
+| 1433 | `Marching to %s` | name |
+| 1433 | `Gathering at %s` | name |
+| 1433 | `Returning from %s` | name |
+| 1433 | `Fighting at %s` | name |
+| 1442 | `Carrying: %s` | name |
+| 1447 | `Recall` |  |
+| 1451 | `Follow` |  |
+| 1459 | `Your city  -  %s stage` | name |
+| 1461 | `Enter city` |  |
+| 1474 | `Speed up` |  |
+| 1474 | `Training` |  |
+| 1541 | `Train %d` |  |
+| 1544 | `Not enough resources.` |  |
+| 1544 | `Locked.` |  |
+| 1549 | `Not yet open` |  |
+| 1576 | `Your god and champion` |  |
+| 1577 | `%s, %s. Stage: %s (%d Faith earned%s).` | name, order |
+| 1578 | `, next at %d` |  |
+| 1578 | `Chosen for this Age.` |  |
+| 1595 | `Awakened: %s` | name |
+| 1611 | `Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.` | order |
+| 1611 | `Tap yours to lead; tap another to recruit it with Sigils.` |  |
+| 1617 | `%s\nLv %d  %s` | name, order |
+| 1618 | `%s\n%d Sigils` | name, order |
+| 1640 | `Your champion is away with a march.` |  |
+| 1649 | `%s joins you.` | name |
+| 1654 | `%s - %s, %s. Skill: %s.%s` | name, order |
+| 1655 | `  (away with a march)` | glue |
+| 1663 | `No second champion` |  |
+| 1667 | `Second: %s (Lv%d)` | name, order |
+| 1672 | `Second champion` |  |
+| 1673 | `Fights beside your lead champion with its own strength and skill.` |  |
+| 1674 | `The march's bonuses, talents and gear still come from the lead.` |  |
+| 1681 | `Train champion` |  |
+| 1689 | `%d talent [point\|points] to spend%s.` | name, order |
+| 1690 | ` (from level %d)` | glue |
+| 1691 | `Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion.` |  |
+| 1725 | `Reset talents (50 Ichor)` |  |
+| 1732 | `Back` |  |
+| 1744 | `%s  ·  level %d  ·  %s` | name, order |
+| 1749 | `Level, stars, gear` |  |
+| 1749 | `Talents (%d)` |  |
+| 1759 | `%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d` | name, order |
+| 1761 | ` (with Kinship)` | glue |
+| 1763 | `XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).` | order |
+| 1777 | `Star up: %d Sigils` |  |
+| 1785 | `Gear (forged at the Forge, Forge level %d):` |  |
+| 1791 | `%s tier %d` | name, order |
+| 1800 | `Forge: %d Relics, %d Ore` | order |
+| 1811 | `Back` |  |
+| 1822 | `Training: idle` |  |
+| 1822 | `OUT OF GRAIN: training and healing have stopped.` |  |
+| 1825 | `Training: %s (%s)%s` | name, order |
+| 1826 | `  +%d queued` | glue |
+| 1833 | `Sanctum %d  ·  builders %d/%d busy` | order |
+| 1834 | `output ready` |  |
+| 1835 | `%d [troop\|troops] home, eating %d Grain an hour` | order |
+| 1836 | `%s is home` | name |
+| 1836 | `%s is away` | name |
+| 1876 | `No troops at home. Train some in your city.` |  |
+| 1877 | `Attack` |  |
+| 1877 | `Gather` |  |
+| 1901 | `Clear` |  |
+| 1901 | `Fill` |  |
+| 1903 | `Sending %d / %d   carries %d of %d` | order |
+| 1906 | `Sending %d / %d troops%s%s%s` | plural, name, order |
+| 1911 | `%s leads` | name |
+| 1932 | `Clear` |  |
+| 1965 | `A march holds %d troops (War Camp %d).` | plural, order |
+| 1978 | `Save` |  |
+| 1982 | `Save a march` |  |
+| 1983 | `Switch this on, then tap one of the three marches: it keeps the troops picked now.` |  |
+| 1988 | `March %d: %s` | name, order |
+| 2000 | `Pick some troops first, then save them.` |  |
+| 2005 | `March %d saved.` |  |
+| 2020 | `All %d march slots are busy (more at higher stages).` | plural |
+| 2038 | `The way is shut. Capture a Pass in the mountain wall first.` |  |
+| 2039 | `No way through to there.` |  |
+| 2045 | `Choose some troops first.` |  |
+| 2053 | `March sent, veiled: it slips through the Passes.` |  |
+| 2053 | `March sent.` |  |
+| 2171 | `no troops` |  |
+| 2184 | `%d Ichor` |  |
+| 2187 | `%d x %s [1$speed-up\|speed-ups]` | name, order |
+| 2277 | `My city` |  |
+| 2278 | `Daily Rites` |  |
+| 2280 | `Mail` |  |
+| 2282 | `Weekly event` |  |
+| 2284 | `Season` |  |
+| 2287 | `Godwell` |  |
+| 2288 | `Whole map` |  |
+| 2291 | `Menu` |  |
+| 2367 | `%s: home` | name |
+| 2369 | `%s: recovering %s` | name, order |
+| 2370 | `%s: marching` | name |
+| 2371 | `Day %d  %s  %s   \|   Troops %d   \|   %s   \|   Marches %d/%d` | name, order |
+| 2378 | `Daily Rites (%d)` |  |
+| 2378 | `Daily Rites` |  |
+| 2384 | `Mail (%d)` |  |
+| 2384 | `Mail` |  |
+| 2388 | `Weekly event (%d)` |  |
+| 2388 | `Weekly event` |  |
+| 2497 | `Menu` |  |
+| 2502 | `Resume` |  |
+| 2503 | `Settings` |  |
+| 2506 | `Save` |  |
+| 2510 | `Realm saved.` |  |
+| 2511 | `Save and exit` |  |
+| 2522 | `Battle test` |  |
+| 2523 | `Showcase` |  |
+| 2529 | `%d h %d min` | order |
+| 2529 | `%d min` |  |
+| 2530 | `Welcome back` |  |
+| 2531 | `You were away %s (your realm then slept; time away counts up to 3 days).` | name |
+| 2531 | `You were away %s.` | name |
+| 2535 | `Brought home: %s` | name |
+| 2538 | `Troops trained or back home: %s` | name |
+| 2541 | `Waiting in your city: %s (Enter city to collect)` | name |
+| 2543 | `Your realm kept watch. Nothing new.` |  |
+| 2547 | `Continue` |  |
+| 2561 | `Divine powers` |  |
+| 2562 | `%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.` | name |
+| 2580 | `(rank %d)` |  |
+| 2581 | `lasts %s, recharges %s` | name, glue, order |
+| 2581 | `recharges %2$s` | glue |
+| 2587 | `(Target: a Hollow site.)` |  |
+| 2588 | `(Target: a resource field.)` |  |
+| 2592 | `Cast` |  |
+| 2601 | `Wounded` |  |
+| 2608 | `Active` |  |
+| 2614 | `Rank %d: %s Faith  (+10%% effect, -10%% recharge)` | name, order |
+| 2619 | `%s rises to rank %d.` | name, order |
+| 2643 | `%s: tap a place the Hollow hold.` | name |
+| 2643 | `%s: tap a resource field.` | name |
+| 2657 | `%s needs a Hollow site. Cast again from Divine powers.` | name |
+| 2658 | `%s needs a resource field. Cast again from Divine powers.` | name |
+| 2679 | `%s on %s!` | name, order |
+| 2679 | `%s on %s and %d more!` | name, order |
+| 2715 | `Your god is Wounded %s` | name |
+| 2717 | `Veilstep: %d [march\|marches]` |  |
+| 2724 | `The pick holds: the Rite of Rebirth is used for this Age.` |  |
+| 2726 | `Rite of Rebirth` |  |
+| 2727 | `Change your %s pick to %s? You have %d [Rite\|Rites] of Rebirth this Age. The new pick holds.` | name, order |
+| 2733 | `Change` |  |
+| 2742 | `Keep it` |  |
+| 2747 | `Aspects: pick one of two at each stage (Awakened: the body, in God & champion).` |  |
+| 2748 | `Rite of Rebirth: %d left to swap a pick.` |  |
+| 2748 | `The Rite of Rebirth is used.` |  |
+| 2765 | `%s chosen.` | name |
 
 ### scripts/world/world_overlay.gd
 
 | Line | String | Marks |
 |---|---|---|
-| 46 | `The Heart` |  |
-| 56 | `%s  (yours)` | name |
-| 59 | `%s  Guardian Lv %d` | name, order |
-| 62 | `Shrine  (yours)` |  |
-| 66 | `Hollow  Lv %d` |  |
-| 69 | `Cleared  %s` | name |
-| 77 | `Behemoth slain  %s` | name |
-| 81 | `%s Lv%d  %d` | name, order |
-| 84 | `Depleted  %s` | name |
+| 56 | `The Heart` |  |
+| 66 | `%s  (yours)` | name |
+| 69 | `%s  Guardian Lv %d` | name, order |
+| 72 | `Shrine  (yours)` |  |
+| 76 | `Hollow  Lv %d` |  |
+| 79 | `Cleared  %s` | name |
+| 87 | `Behemoth slain  %s` | name |
+| 91 | `%s Lv%d  %d` | name, order |
+| 94 | `Depleted  %s` | name |

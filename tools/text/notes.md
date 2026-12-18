@@ -29,11 +29,4 @@ Keeper, Godseed, Godwell, the Heart, Gate, Pass, shrine, the Hollow, the Hollow 
 
 Lines marked `voiced` are recorded. The English must not change by a word; a translation is a subtitle. Tags in brackets ([whispers]) are for the recording and are never shown or translated.
 
-Lines to re-record when there is credit, because the rules moved on since they were spoken:
-
-| Line | Now | Why | Suggested |
-|---|---|---|---|
-| tide_raid | "Visitors, Keeper! The rude kind, with spears." | also plays for a Hollow horde, which carries no spears | "Visitors, Keeper! The rude kind. They did not even knock." |
-| ember_raid | "Do you smell that? Iron and fear. Someone is coming." | the Hollow feel no fear | "Do you smell that? Something is coming that does not know us yet." |
-| ember_aspect_pyrelord | "Their walls will be my kindling." | Pyrelord burns the garrison, not walls | "I will leave my brand on them, and the brand will not go out." |
-| umbra_age_interregnum, aurum_age_interregnum | "Sleep well..." / "We have kept our oath, Keeper." | fine for a win; nothing is said when a rival takes the Age | one new line per god for a lost Age |
+Re-recorded on 18 Dec 2026 (sound designer): tide_raid, ember_raid, ember_aspect_pyrelord with the suggested words, and a new `age_lost` line for each god (played on the season results when a rival takes the Age). No line is waiting for a re-record.

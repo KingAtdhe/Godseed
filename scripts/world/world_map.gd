@@ -854,6 +854,8 @@ func _season_results() -> void:
 	_results_shown = true
 	var r: Dictionary = Game.season_result
 	SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
+	if int(r["rank"]) != 1:   # a rival took the Age: the god says so after the chime
+		get_tree().create_timer(1.4).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
 	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1000, "season")
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
@@ -876,6 +878,8 @@ func _season_results() -> void:
 func _on_raid_coming(r: Dictionary) -> void:
 	_show_toast(Lang.f("%s is marching on your city! Bring your army home.", r["name"]))
 	SfxBus.play("alarm")
+	if r.get("lord", "") == "hollow":   # the Tide's horde: its horn under the bell
+		get_tree().create_timer(0.6).timeout.connect(func(): SfxBus.play("hollow_horn"))
 	GameSettings.buzz(120)
 	get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.god(Game.domain, "raid"))
 

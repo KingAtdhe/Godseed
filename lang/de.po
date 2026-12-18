@@ -1930,8 +1930,8 @@ msgid "My heart is a forge now. It wastes nothing."
 msgstr "Mein Herz ist nun eine Schmiede. Es verschwendet nichts."
 
 #: scripts/game/lore.gd voiced
-msgid "Their walls will be my kindling."
-msgstr "Ihre Mauern werden mein Zunder."
+msgid "I will leave my brand on them, and the brand will not go out."
+msgstr "Ich werde ihnen mein Brandmal aufdrücken, und dieses Brandmal erlischt nicht."
 
 #: scripts/game/lore.gd voiced
 msgid "Every ash is a prayer, Keeper. I hear them all."
@@ -1974,8 +1974,8 @@ msgid "A new wall, a new roof. My coals like the sound of hammers."
 msgstr "Eine neue Mauer, ein neues Dach. Meine Kohlen mögen den Klang der Hämmer."
 
 #: scripts/game/lore.gd voiced
-msgid "Do you smell that? Iron and fear. Someone is coming."
-msgstr "Riechst du das? Eisen und Angst. Da kommt jemand."
+msgid "Do you smell that? Something is coming that does not know us yet."
+msgstr "Riechst du das? Da kommt etwas, das uns noch nicht kennt."
 
 #: scripts/game/lore.gd voiced
 msgid "They came for our fire, and they got it!"
@@ -2016,6 +2016,10 @@ msgstr "Der Götterquell ist in Sicht! Brennt eine Straße dorthin!"
 #: scripts/game/lore.gd voiced
 msgid "The Age is ending. Even embers must rest before the next fire."
 msgstr "Das Zeitalter endet. Selbst Glut muss ruhen vor dem nächsten Feuer."
+
+#: scripts/game/lore.gd voiced
+msgid "Another god takes the Age. Remember the name, Keeper. Next Age, we burn it."
+msgstr "Ein anderer Gott nimmt sich das Zeitalter. Merk dir den Namen, Hüter. Im nächsten Zeitalter verbrennen wir ihn."
 
 #: scripts/game/lore.gd voiced
 msgid "...little Keeper... can you hear the waves...?"
@@ -2098,8 +2102,8 @@ msgid "Ooh, you built something! Is there a pool in it?"
 msgstr "Ooh, du hast etwas gebaut! Gibt es da ein Becken?"
 
 #: scripts/game/lore.gd voiced
-msgid "Visitors, Keeper! The rude kind, with spears."
-msgstr "Besuch, Hüter! Von der groben Sorte, mit Speeren."
+msgid "Visitors, Keeper! The rude kind. They did not even knock."
+msgstr "Besuch, Hüter! Von der unhöflichen Sorte. Sie haben nicht einmal angeklopft."
 
 #: scripts/game/lore.gd voiced
 msgid "They broke on our walls like little waves."
@@ -2140,6 +2144,10 @@ msgstr "Der Götterquell ist das tiefste Wasser, das es gibt. Ich will es."
 #: scripts/game/lore.gd voiced
 msgid "The Age runs out with the tide. Say goodbye nicely, Keeper."
 msgstr "Das Zeitalter läuft mit der Ebbe ab. Sag schön Lebwohl, Hüter."
+
+#: scripts/game/lore.gd voiced
+msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
+msgstr "Diesmal hat jemand anderes aus dem Götterquell getrunken. Die Flut kehrt zurück, Schätzchen."
 
 #: scripts/game/lore.gd voiced
 msgid "...rest, Keeper... the roots are listening..."
@@ -2266,6 +2274,10 @@ msgid "Autumn comes for every Age. Let it fall. I will keep the seeds."
 msgstr "Für jedes Zeitalter kommt der Herbst. Lass es fallen. Ich bewahre die Samen."
 
 #: scripts/game/lore.gd voiced
+msgid "The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."
+msgstr "Das Zeitalter gehörte nicht uns. Vergrab die Samen tief, Hüter. Der Frühling vergisst nicht."
+
+#: scripts/game/lore.gd voiced
 msgid "...I see you, Keeper... I see everything..."
 msgstr "...ich sehe dich, Hüter... ich sehe alles..."
 
@@ -2390,6 +2402,10 @@ msgid "The Age is closing its eyes. Sleep well. I will be under the bed."
 msgstr "Das Zeitalter schließt die Augen. Schlaf gut. Ich bin unter dem Bett."
 
 #: scripts/game/lore.gd voiced
+msgid "They wear the crown now. Let them. Crowns shine so nicely in the dark."
+msgstr "Jetzt tragen sie die Krone. Lass sie. Kronen glänzen so schön im Dunkeln."
+
+#: scripts/game/lore.gd voiced
 msgid "...order... light... rise, Keeper..."
 msgstr "...Ordnung... Licht... erhebe dich, Hüter..."
 
@@ -2512,6 +2528,10 @@ msgstr "Der Götterquell gehört dem, dem man ihn anvertrauen kann. Vorwärts!"
 #: scripts/game/lore.gd voiced
 msgid "The sun sets on this Age. We have kept our oath, Keeper."
 msgstr "Die Sonne sinkt über diesem Zeitalter. Wir haben unseren Eid gehalten, Hüter."
+
+#: scripts/game/lore.gd voiced
+msgid "The Age is judged, and not in our favour. We accept the verdict. We will appeal."
+msgstr "Das Zeitalter ist gerichtet, und nicht zu unseren Gunsten. Wir nehmen das Urteil an. Wir gehen in Berufung."
 
 #: scripts/game/notify.gd
 msgid "Building done"

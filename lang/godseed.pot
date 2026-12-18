@@ -1930,7 +1930,7 @@ msgid "My heart is a forge now. It wastes nothing."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
-msgid "Their walls will be my kindling."
+msgid "I will leave my brand on them, and the brand will not go out."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
@@ -1974,7 +1974,7 @@ msgid "A new wall, a new roof. My coals like the sound of hammers."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
-msgid "Do you smell that? Iron and fear. Someone is coming."
+msgid "Do you smell that? Something is coming that does not know us yet."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
@@ -2015,6 +2015,10 @@ msgstr ""
 
 #: scripts/game/lore.gd voiced
 msgid "The Age is ending. Even embers must rest before the next fire."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Another god takes the Age. Remember the name, Keeper. Next Age, we burn it."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
@@ -2098,7 +2102,7 @@ msgid "Ooh, you built something! Is there a pool in it?"
 msgstr ""
 
 #: scripts/game/lore.gd voiced
-msgid "Visitors, Keeper! The rude kind, with spears."
+msgid "Visitors, Keeper! The rude kind. They did not even knock."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
@@ -2139,6 +2143,10 @@ msgstr ""
 
 #: scripts/game/lore.gd voiced
 msgid "The Age runs out with the tide. Say goodbye nicely, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
@@ -2266,6 +2274,10 @@ msgid "Autumn comes for every Age. Let it fall. I will keep the seeds."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
+msgid "The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
 msgid "...I see you, Keeper... I see everything..."
 msgstr ""
 
@@ -2390,6 +2402,10 @@ msgid "The Age is closing its eyes. Sleep well. I will be under the bed."
 msgstr ""
 
 #: scripts/game/lore.gd voiced
+msgid "They wear the crown now. Let them. Crowns shine so nicely in the dark."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
 msgid "...order... light... rise, Keeper..."
 msgstr ""
 
@@ -2511,6 +2527,10 @@ msgstr ""
 
 #: scripts/game/lore.gd voiced
 msgid "The sun sets on this Age. We have kept our oath, Keeper."
+msgstr ""
+
+#: scripts/game/lore.gd voiced
+msgid "The Age is judged, and not in our favour. We accept the verdict. We will appeal."
 msgstr ""
 
 #: scripts/game/notify.gd

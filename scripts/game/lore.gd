@@ -126,7 +126,7 @@ const GOD_VOICE := {
 		"march": "Open the gates. Kharzul marches!",
 		"aspect_warbrand": "[proud] A brand for every hand. Let them fear our fire!",
 		"aspect_forgeheart": "My heart is a forge now. It wastes nothing.",
-		"aspect_pyrelord": "[growls] Their walls will be my kindling.",
+		"aspect_pyrelord": "[growls] I will leave my brand on them, and the brand will not go out.",
 		"aspect_ashcaller": "Every ash is a prayer, Keeper. I hear them all.",
 		"aspect_suneater": "[dramatically] I have swallowed a sun. Watch the sky fall!",
 		"aspect_worldsmith": "I broke the world once. Now I will hammer it whole.",
@@ -137,7 +137,7 @@ const GOD_VOICE := {
 		"win_kilnwalker": "[chuckles] They built it of stone. I have eaten harder stone.",
 		"march_kilnwalker": "[slowly] One step. One wall. Then the next.",
 		"built": "[proud] A new wall, a new roof. My coals like the sound of hammers.",
-		"raid": "[growls] Do you smell that? Iron and fear. Someone is coming.",
+		"raid": "[growls] Do you smell that? Something is coming that does not know us yet.",
 		"held": "[laughs] They came for our fire, and they got it!",
 		"sacked": "[growls] They robbed my hearth. I have counted every coin they owe us.",
 		"idle1": "You are quiet, Keeper. Quiet fires burn the longest.",
@@ -147,7 +147,8 @@ const GOD_VOICE := {
 		"age_shrinewars": "[proud] The shrines are open. Let us go and light every one of them.",
 		"age_tide": "[growls] The Hollow is rising. Cold things, hungry things. Stoke the fires.",
 		"age_ascension": "[shouting] The Godwell is in sight! Burn a road to it!",
-		"age_interregnum": "[calm] The Age is ending. Even embers must rest before the next fire."},
+		"age_interregnum": "[calm] The Age is ending. Even embers must rest before the next fire.",
+		"age_lost": "[growls] Another god takes the Age. Remember the name, Keeper. Next Age, we burn it."},
 	"tide": {
 		"greet_soft": "[whispers] ...little Keeper... can you hear the waves...?",
 		"greet": "[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.",
@@ -169,7 +170,7 @@ const GOD_VOICE := {
 		"win_tempest": "[excited] Did you hear that thunder? I was laughing!",
 		"march_tempest": "[excited] Storm's coming. Oh wait, it's us!",
 		"built": "[curious] Ooh, you built something! Is there a pool in it?",
-		"raid": "[excited] Visitors, Keeper! The rude kind, with spears.",
+		"raid": "[excited] Visitors, Keeper! The rude kind. They did not even knock.",
 		"held": "[laughs] They broke on our walls like little waves.",
 		"sacked": "[sighs] They took our pretty things. Never mind. I know where they sleep.",
 		"idle1": "[mischievously] I put a fish in your fountain. You're welcome.",
@@ -179,7 +180,8 @@ const GOD_VOICE := {
 		"age_shrinewars": "[excited] The shrines are waking! First one there gets wet!",
 		"age_tide": "[whispers] Something hollow is swimming underneath us. I don't like it, darling.",
 		"age_ascension": "[dramatically] The Godwell is the deepest water there is. I want it.",
-		"age_interregnum": "[softly] The Age runs out with the tide. Say goodbye nicely, Keeper."},
+		"age_interregnum": "[softly] The Age runs out with the tide. Say goodbye nicely, Keeper.",
+		"age_lost": "[sighs] Someone else drank from the Godwell this time. The tide will turn, darling."},
 	"verdant": {
 		"greet_soft": "[whispers] ...rest, Keeper... the roots are listening...",
 		"greet": "[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.",
@@ -211,7 +213,8 @@ const GOD_VOICE := {
 		"age_shrinewars": "The old shrines are open. Let us bring them back to life.",
 		"age_tide": "[whispers] The soil is afraid. The Hollow is coming up from below.",
 		"age_ascension": "[dramatically] The Godwell waits. It has been thirsty for a gentle hand.",
-		"age_interregnum": "[softly] Autumn comes for every Age. Let it fall. I will keep the seeds."},
+		"age_interregnum": "[softly] Autumn comes for every Age. Let it fall. I will keep the seeds.",
+		"age_lost": "[softly] The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."},
 	"umbra": {
 		"greet_soft": "[whispers] ...I see you, Keeper... I see everything...",
 		"greet": "[softly] You came back. Good. I have secrets to share.",
@@ -243,7 +246,8 @@ const GOD_VOICE := {
 		"age_shrinewars": "[softly] The shrines have opened their eyes. Let us close everyone else's.",
 		"age_tide": "The Hollow is not darkness, Keeper. It is what is left when darkness leaves.",
 		"age_ascension": "[dramatically] The Godwell casts no shadow. I intend to give it mine.",
-		"age_interregnum": "[whispers] The Age is closing its eyes. Sleep well. I will be under the bed."},
+		"age_interregnum": "[whispers] The Age is closing its eyes. Sleep well. I will be under the bed.",
+		"age_lost": "[whispers] They wear the crown now. Let them. Crowns shine so nicely in the dark."},
 	"aurum": {
 		"greet_soft": "[whispers] ...order... light... rise, Keeper...",
 		"greet": "Keeper. The law does not rest, and neither shall we.",
@@ -275,7 +279,8 @@ const GOD_VOICE := {
 		"age_shrinewars": "The shrines stand open. Let them see what order looks like.",
 		"age_tide": "[dramatically] The Hollow answers to no law. Then it will answer to me.",
 		"age_ascension": "[dramatically] The Godwell belongs to whoever can be trusted with it. Forward!",
-		"age_interregnum": "[softly] The sun sets on this Age. We have kept our oath, Keeper."},
+		"age_interregnum": "[softly] The sun sets on this Age. We have kept our oath, Keeper.",
+		"age_lost": "The Age is judged, and not in our favour. We accept the verdict. We will appeal."},
 }
 ## How each stage line is spoken (index 1-4): a whisper at Sapling, full voice by Ascendant.
 const STAGE_TAGS := ["", "[whispers] ", "", "", "[dramatically] "]
