@@ -247,7 +247,8 @@ const BANNER_COL := {"bone": Color(0.88, 0.84, 0.72), "iron": Color(0.35, 0.37, 
 		"saga": Color(0.8, 0.85, 0.95)}
 
 const CARRY := ["chain", "stats", "deeds", "keeper_paid"]
-static var map := {}              # site id -> {kind, pos, ring, level}: the island as this Age has it (patch_map)
+static var map := {}
+static var _t := 0.0              # time since the rules last looked (not saved: a save round trip must not change)              # site id -> {kind, pos, ring, level}: the island as this Age has it (patch_map)
 
 
 # ================================================================================================ state
@@ -258,7 +259,7 @@ static func fresh() -> Dictionary:
 			"siege": {}, "orders": [], "orders_day": 0, "orders_bonus": false,
 			"weekly": [], "weekly_week": -1, "weekly_bonus": false,
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
-			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "t": 0.0, "map_told": false, "vaults": {}}
+			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}}
 
 
 ## An old save (or one from before a key existed): every missing key comes in empty.
@@ -306,10 +307,10 @@ static func tick(g, delta: float) -> void:
 	if g.tut >= 0:
 		return
 	var s: Dictionary = g.saga
-	s["t"] = float(s["t"]) + delta
-	if float(s["t"]) < TICK:
+	_t += delta
+	if _t < TICK:
 		return
-	s["t"] = 0.0
+	_t = 0.0
 	UnitDefs.behemoth_shift = Season.AGE_ORDER.find(g.age)
 	_tick_boons(g)
 	_tick_map(g)
