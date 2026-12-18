@@ -470,7 +470,7 @@ func _on_died() -> void:
 	if _lunge:
 		_lunge.kill()
 	for l in _long:
-		_drop(l[0], l[1])
+		_drop(l[0], l[1], (_spine_rest.y + 1.75 * model_scale) if horse else NAN)
 	_settle()
 	if beast and model:
 		var tw := create_tween().set_parallel(true)
@@ -481,13 +481,52 @@ func _on_died() -> void:
 		return
 	if horse == null:
 		return
-	# the horse goes down on its side, the rider falls off the other side
-	if seat:
-		seat.active = false
+	# the horse goes down on its side, its back toward +X (the rider's right); the rider goes with it, then is thrown
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(horse, "rotation:z", PI * 0.48, 0.9).set_ease(Tween.EASE_IN)
-	tw.tween_property(horse, "position:y", 0.3, 0.9)
-	tw.tween_property(model, "position", Vector3(-0.9, 0.0, 0.0), 0.7).set_ease(Tween.EASE_IN)
+	tw.tween_property(horse, "rotation:z", PI * 0.48, HORSE_FALL)
+	tw.tween_property(horse, "position:y", 0.3, HORSE_FALL)
+	_thrown_from = [model.position, model.basis]
+	_land = Vector3(_spine_rest.y + 1.0 * model_scale, 0.0, _spine_rest.z - 0.25 * model_scale)
+	tw.tween_method(_throw, 0.0, RIDER_LAND, RIDER_LAND)
+	if seat:   # the legs leave the saddle shape while he flies
+		tw.tween_property(seat, "influence", 0.0, RIDER_LAND - RIDE_DOWN).set_delay(RIDE_DOWN)
+	if anim.current_animation == clip_prefix + "Death":
+		anim.seek(DEATH_FROM, true)
+
+
+## A rider's fall (18 Dec 2026). The horse rolls onto its side in HORSE_FALL s. The rider tips with it, seated, for
+## RIDE_DOWN s, is thrown clear past its back and is on the ground at RIDER_LAND, beside the horse. His own death
+## clip plays from DEATH_FROM, so its hips reach the ground (1.6 s into the Tripo death, tests/probes/rider_probe.gd)
+## as he lands: 1.6 - 0.75 = 0.85 s.
+const HORSE_FALL := 0.9
+const RIDE_DOWN := 0.3
+const RIDER_LAND := 0.85
+const DEATH_FROM := 0.75
+var _thrown_from: Array = []
+var _land := Vector3.ZERO
+
+
+func _throw(t: float) -> void:
+	if not is_instance_valid(model):
+		return
+	var p0: Vector3 = _thrown_from[0]
+	var b0: Basis = _thrown_from[1]
+	var tip := func(at: float) -> Array:   # the rider as part of the falling horse
+		var a := PI * 0.48 * at / HORSE_FALL
+		var r := Basis(Vector3(0, 0, 1), -a)
+		return [r * p0 + Vector3.UP * 0.3 * at / HORSE_FALL, a]
+	if t <= RIDE_DOWN:
+		var now: Array = tip.call(t)
+		model.position = now[0]
+		model.basis = Basis(Vector3(0, 0, 1), -float(now[1])) * b0
+		return
+	var off: Array = tip.call(RIDE_DOWN)
+	var u := (t - RIDE_DOWN) / (RIDER_LAND - RIDE_DOWN)
+	var s: Vector3 = off[0]
+	var pos := s.lerp(_land, u)
+	pos.y = s.y * (1.0 - u) * (1.0 - u) + 0.45 * model_scale * 4.0 * u * (1.0 - u)   # up off the saddle, then down
+	model.position = pos
+	model.basis = Basis(Vector3(0, 0, 1), -float(off[1]) * (1.0 - u * u)) * b0
 
 
 # ------------------------------------------------------------------------------------------------------ weapons
@@ -496,7 +535,8 @@ func _on_died() -> void:
 var _long: Array = []
 
 
-func _drop(w: Node3D, info: Dictionary) -> void:
+## at_x: where it lands across (a rider's weapon falls beyond him, past the horse).
+func _drop(w: Node3D, info: Dictionary, at_x: float = NAN) -> void:
 	if not is_instance_valid(w) or not is_inside_tree():
 		return
 	w.reparent(self, true)
@@ -507,7 +547,7 @@ func _drop(w: Node3D, info: Dictionary) -> void:
 	tw.tween_property(w, "quaternion", flat.get_rotation_quaternion(), 0.55).set_delay(0.25).set_ease(Tween.EASE_IN)
 	var mid: Vector3 = flat.scaled(s) * (info["centre"] as Vector3)
 	var side := 1.0 if at.x >= 0.0 else -1.0
-	var to := Vector3(side * (radius + 0.5), 0.06, 0.0) - mid
+	var to := Vector3(side * (radius + 0.5) if is_nan(at_x) else at_x, 0.06, 0.0) - mid
 	tw.tween_property(w, "position", to, 0.55).set_delay(0.25).set_ease(Tween.EASE_IN)
 
 

@@ -87,7 +87,7 @@ func _process(_d: float) -> bool:
 				plan.append([q.get_slice("@", 0), float(q.get_slice("@", 1)), "s"])
 		print(ids[i], "  ", st)
 		strip = Image.create(300 * plan.size(), 300, false, Image.FORMAT_RGB8)
-		var h := maxf(u.bar_height, 1.6) * (1.6 if early else 1.0)
+		var h := maxf(u.bar_height, 1.6) * (1.6 if early else 1.0) * (float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 1.0)
 		cam.look_at_from_position(Vector3(h * 1.6, h * 1.15, -h * 2.3), Vector3(0, h * 0.45, 0))
 		var views := {"side": Vector3(2.9, 0.6, 0), "front": Vector3(0, 0.6, -2.9), "back": Vector3(0, 0.8, 2.9), "top": Vector3(0.01, 3.3, 0.3)}
 		if views.has(OS.get_environment("VIEW")):
@@ -102,7 +102,7 @@ func _process(_d: float) -> bool:
 			u.anim.speed_scale = 1.0
 			u.die()
 			k += 1
-			wait = 20
+			wait = int(OS.get_environment("DEATH_WAIT")) if OS.get_environment("DEATH_WAIT") != "" else 20
 			return false
 		k += 1
 		wait = 70

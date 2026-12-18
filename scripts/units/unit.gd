@@ -268,8 +268,43 @@ func _on_action_done(_s: String) -> void:
 	pass
 
 
+## Meshes of a one-piece model that are a long weapon (the Outrider's lance): at death a still copy falls flat beside
+## the body, as the rigged troops' weapons do (in the baked death clip it stood upright in the ground).
+@export var drop_meshes: PackedStringArray = []
+
+
 func _on_died() -> void:
-	pass
+	for nm in drop_meshes:
+		var mi := model.find_child(nm, true, false) as MeshInstance3D if model else null
+		if mi == null:
+			continue
+		var copy := MeshInstance3D.new()
+		copy.mesh = mi.mesh
+		for i in mi.get_surface_override_material_count():
+			copy.set_surface_override_material(i, mi.get_surface_override_material(i))
+		var w := Node3D.new()   # WeaponFit measures the meshes under a node
+		w.add_child(copy)
+		add_child(w)
+		# a skinned mesh is drawn in its rest pose: the copy starts where the lance is held at rest
+		w.global_transform = mi.global_transform if mi.skin == null else model.global_transform * _rest_of(mi)
+		mi.visible = false
+		var info := WeaponFit.measure(w)
+		if info.is_empty():
+			continue
+		var s := w.basis.get_scale()
+		var flat := WeaponFit._frame(info["e"], info["thin"], Vector3(0.35, 0.0, -1.0), Vector3.UP)
+		var mid: Vector3 = flat.scaled(s) * (info["centre"] as Vector3)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(w, "quaternion", flat.get_rotation_quaternion(), 0.55).set_delay(0.2).set_ease(Tween.EASE_IN)
+		tw.tween_property(w, "position", Vector3(radius + 0.5, 0.06, 0.0) - mid, 0.55).set_delay(0.2).set_ease(Tween.EASE_IN)
+
+
+func _rest_of(n: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	while n != null and n != model:
+		xf = n.transform * xf
+		n = n.get_parent() as Node3D
+	return xf
 
 
 # ------------------------------------------------------------------------------------------------------ gameplay
