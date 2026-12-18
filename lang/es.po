@@ -1975,7 +1975,7 @@ msgstr "Mineros y soldados de los caminos de montaña, guiados por la mariscal V
 
 #: scripts/game/lore.gd
 msgid "House of the Drowned Moon"
-msgstr "Casa de la Luna Ahogada"
+msgstr "La Casa de la Luna Ahogada"
 
 #: scripts/game/lore.gd
 msgid "An old house of the southern shore, ruled by Lady Ondine Moonmere. Their motto: The moon forgets no debt. They would rather sign a truce than win a battle, and they write down every price they are ever paid."
@@ -3631,7 +3631,7 @@ msgstr "Una caravana en el camino"
 
 #: scripts/game/saga.gd
 msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it."
-msgstr "Una caravana de %s descansa %d horas en un campo, cargada de mercancías. Tiene pocos guardias. Saquéala."
+msgstr "Una caravana de %s:art descansa %d horas en un campo, cargada de mercancías. Tiene pocos guardias. Saquéala."
 
 #: scripts/game/saga.gd
 msgid "A caravan in danger"
@@ -3663,7 +3663,7 @@ msgstr "¡Asedio!"
 
 #: scripts/game/saga.gd
 msgid "%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them."
-msgstr "%s sitia un lugar que tienes. Envía una marcha a romper el sitio en menos de %d horas, o caerá en sus manos."
+msgstr "%s [1$m:sitia|f:sitia|p:sitian] un lugar que tienes. Envía una marcha a romper el sitio en menos de %d horas, o caerá en sus manos."
 
 #: scripts/game/saga.gd
 msgid "Besieged by: %s."
@@ -3675,7 +3675,7 @@ msgstr "Una tregua ofrecida"
 
 #: scripts/game/saga.gd
 msgid "%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends."
-msgstr "%s ofrece una tregua: durante %d horas no atacarán, sitiarán ni tomarán nada tuyo. Su precio: %s. La oferta vale hasta que acabe el día."
+msgstr "%s [1$m:ofrece|f:ofrece|p:ofrecen] una tregua: durante %d horas no atacarán, sitiarán ni tomarán nada tuyo. Su precio: %s. La oferta vale hasta que acabe el día."
 
 #: scripts/game/saga.gd
 msgid "Already answered."
@@ -3695,7 +3695,7 @@ msgstr "Mantuviste el Corazón durante la Última Noche: la Corona del Pozo es t
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s llevó la Corona del Pozo (+%d de Supremacía)."
+msgstr "%s [1$m:llevó|f:llevó|p:llevaron] la Corona del Pozo (+%d de Supremacía)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -3715,7 +3715,7 @@ msgstr "te vigila"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
-msgstr "Sitio: %s sitia uno de tus lugares. Quedan %d h para romperlo."
+msgstr "Sitio: %s [1$m:sitia|f:sitia|p:sitian] uno de tus lugares. Quedan %d h para romperlo."
 
 #: scripts/game/saga.gd
 msgid "The Godwell Crown: whoever holds the Heart when day %d ends gains %d Dominion."
@@ -3995,7 +3995,7 @@ msgstr "Silencio sobre las Puertas. La Era está decidida; solo quedan por escri
 
 #: scripts/game/saga_text.gd
 msgid "The Hollow surge over %s. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Los Huecos inundan: %s. Durante %d horas sus guaridas luchan %d niveles más fuertes y dan la mitad más de botín."
+msgstr "Los Huecos inundan %s:art. Durante %d horas sus guaridas luchan %d niveles más fuertes y dan la mitad más de botín."
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
@@ -4003,7 +4003,7 @@ msgstr "El suelo se abre sobre %s, y los Huecos brotan de él. Durante %d horas,
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
-msgstr "Los exploradores de %s informan de Huecos en marcha por millares. Durante %d horas, las guaridas de allí luchan %d niveles más fuertes y dan la mitad más de botín."
+msgstr "Los exploradores de %s:art informan de Huecos en marcha por millares. Durante %d horas, las guaridas de allí luchan %d niveles más fuertes y dan la mitad más de botín."
 
 #: scripts/game/saga_text.gd
 msgid "No birds sing over %s today: the Hollow have risen there. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
@@ -6655,7 +6655,7 @@ msgstr "Un Behemot ha dejado su guarida y descansa aquí %s más. Véncelo para 
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
-msgstr "Caravana de %s"
+msgstr "Caravana de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "It leaves in %s. Raid it: twice a city's plunder and 10 Relics."
@@ -6667,7 +6667,7 @@ msgstr "Cae ante los Huecos en %s. Sálvala: los mercaderes pagan 40 Icor, reliq
 
 #: scripts/world/world_map.gd
 msgid "Besieged by %s"
-msgstr "Sitiado por %s"
+msgstr "Sitiado por %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
@@ -6703,7 +6703,7 @@ msgstr "Vuelve de: %s"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
-msgstr "Lucha en: %s"
+msgstr "Lucha en %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
@@ -7023,27 +7023,27 @@ msgstr "%s ataca tu ciudad en %s. Son superiores a tu defensa."
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"
-msgstr "Ataque a %s\n%s"
+msgstr "Ataque a %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Back from %s\n%s"
-msgstr "Vuelta de %s\n%s"
+msgstr "Vuelta de %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "To gather at %s\n%s"
-msgstr "A recolectar en %s\n%s"
+msgstr "A recolectar en %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s\n%s"
-msgstr "Recolectando en %s\n%s"
+msgstr "Recolectando en %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Scouting %s\n%s"
-msgstr "Explorando %s\n%s"
+msgstr "Explorando %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s\n%s"
-msgstr "Marchando a %s\n%s"
+msgstr "Marchando a %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -7592,3 +7592,109 @@ msgstr "Icor"
 #: words.txt
 msgid "Deeds"
 msgstr "Hazañas"
+
+# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
+
+msgctxt "art"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:art (Centinela nv. %d)"
+
+msgctxt "art"
+msgid "%s Lv %d"
+msgstr "%s:art nv. %d"
+
+msgctxt "art"
+msgid "Behemoth: %s"
+msgstr "el Behemot (%s)"
+
+msgctxt "art"
+msgid "Gate of the Godwell"
+msgstr "la Puerta del Pozo de los Dioses"
+
+msgctxt "art"
+msgid "Grain field"
+msgstr "el Campo de grano"
+
+msgctxt "art"
+msgid "Hollow lair Lv %d"
+msgstr "la Guarida de Huecos nv. %d"
+
+msgctxt "gender"
+msgid "House of the Drowned Moon"
+msgstr "f"
+
+msgctxt "art"
+msgid "Inner Pass"
+msgstr "el Paso interior"
+
+msgctxt "art"
+msgid "Lady Ilse"
+msgstr "la señora Ilse"
+
+msgctxt "art"
+msgid "Lady Mirel"
+msgstr "la señora Mirel"
+
+msgctxt "art"
+msgid "Lady Sefa"
+msgstr "la señora Sefa"
+
+msgctxt "art"
+msgid "Lady Vesna"
+msgstr "la señora Vesna"
+
+msgctxt "art"
+msgid "Lady Wren"
+msgstr "la señora Wren"
+
+msgctxt "art"
+msgid "Lord Aurek"
+msgstr "el señor Aurek"
+
+msgctxt "art"
+msgid "Lord Hrafn"
+msgstr "el señor Hrafn"
+
+msgctxt "art"
+msgid "Lord Oren"
+msgstr "el señor Oren"
+
+msgctxt "art"
+msgid "Lord Tavik"
+msgstr "el señor Tavik"
+
+msgctxt "art"
+msgid "Lord Yorvan"
+msgstr "el señor Yorvan"
+
+msgctxt "art"
+msgid "Ore mine"
+msgstr "la Mina de mineral"
+
+msgctxt "art"
+msgid "Outer Pass"
+msgstr "el Paso exterior"
+
+msgctxt "art"
+msgid "Ruins Lv %d"
+msgstr "las Ruinas nv. %d"
+
+msgctxt "art"
+msgid "Shrine"
+msgstr "el Santuario"
+
+msgctxt "art"
+msgid "Stone quarry"
+msgstr "la Cantera"
+
+msgctxt "gender"
+msgid "The Iron Covenant"
+msgstr "m"
+
+msgctxt "gender"
+msgid "The Thornbound"
+msgstr "p"
+
+msgctxt "art"
+msgid "Timber forest"
+msgstr "el Bosque"

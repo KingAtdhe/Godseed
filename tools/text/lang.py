@@ -184,8 +184,10 @@ def main():
         tr = read_po(path)
         if merge and sys.argv[sys.argv.index("--merge") + 1] == code:
             for k in merge:
-                if k not in texts: print("%s: not a text of the game: %r" % (code, k))
-            tr.update(merge)
+                fm = re.match(r"^@(\w+) (.*)$", k, re.S)   # "@dat The Iron Covenant": a form of a name
+                if fm: FORMS_OF[path][(fm.group(1), fm.group(2))] = merge[k]
+                if (fm.group(2) if fm else k) not in texts: print("%s: not a text of the game: %r" % (code, k))
+            tr.update({k: v for k, v in merge.items() if not k.startswith("@")})
         if "--check" not in sys.argv: write_po(path, texts, tr, code)
         done = sum(1 for k in texts if tr.get(k))
         bad = check(texts, code, tr)

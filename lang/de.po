@@ -1975,7 +1975,7 @@ msgstr "Bergleute und Soldaten der Bergstraßen, angeführt von Marschall Varga 
 
 #: scripts/game/lore.gd
 msgid "House of the Drowned Moon"
-msgstr "Haus des Ertrunkenen Mondes"
+msgstr "Das Haus des Ertrunkenen Mondes"
 
 #: scripts/game/lore.gd
 msgid "An old house of the southern shore, ruled by Lady Ondine Moonmere. Their motto: The moon forgets no debt. They would rather sign a truce than win a battle, and they write down every price they are ever paid."
@@ -2883,7 +2883,7 @@ msgstr "Gewinne %d Schlachten, geführt von deinem Champion"
 
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
-msgstr "Die Bündnisse haben gewählt. Der Eiserne Bund erklärt dir den Krieg: Seine Heere werden belagern, was du hältst. Brich die Belagerungen und erfülle die Kriegsbefehle des Tages."
+msgstr "Die Bündnisse haben gewählt. Der Eiserne Pakt erklärt dir den Krieg: Seine Heere werden belagern, was du hältst. Brich die Belagerungen und erfülle die Kriegsbefehle des Tages."
 
 #: scripts/game/saga.gd
 msgid "Covenant scouts were seen on the mountain roads. Wherever your banner flies, they will come."
@@ -3631,7 +3631,7 @@ msgstr "Eine Karawane unterwegs"
 
 #: scripts/game/saga.gd
 msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it."
-msgstr "Eine Karawane von %s rastet %d Stunden an einem Feld, schwer beladen. Sie hat wenige Wachen. Überfalle sie."
+msgstr "Eine Karawane %s:gen rastet %d Stunden an einem Feld, schwer beladen. Sie hat wenige Wachen. Überfalle sie."
 
 #: scripts/game/saga.gd
 msgid "A caravan in danger"
@@ -3663,7 +3663,7 @@ msgstr "Belagerung!"
 
 #: scripts/game/saga.gd
 msgid "%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them."
-msgstr "%s belagert einen Ort, den du hältst. Schick einen Marsch, um die Belagerung innerhalb von %d Stunden zu brechen, sonst fällt er an sie."
+msgstr "%s [1$m:belagert|p:belagern] einen Ort, den du hältst. Schick einen Marsch, um die Belagerung innerhalb von %d Stunden zu brechen, sonst fällt er an sie."
 
 #: scripts/game/saga.gd
 msgid "Besieged by: %s."
@@ -3675,7 +3675,7 @@ msgstr "Ein Waffenstillstand angeboten"
 
 #: scripts/game/saga.gd
 msgid "%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends."
-msgstr "%s bietet einen Waffenstillstand an: %d Stunden lang greifen sie nichts von dir an, belagern und nehmen nichts. Ihr Preis: %s. Das Angebot gilt bis zum Ende des Tages."
+msgstr "%s [1$m:bietet|p:bieten] einen Waffenstillstand an: %d Stunden lang greifen sie nichts von dir an, belagern und nehmen nichts. Ihr Preis: %s. Das Angebot gilt bis zum Ende des Tages."
 
 #: scripts/game/saga.gd
 msgid "Already answered."
@@ -3695,7 +3695,7 @@ msgstr "Du hast das Herz durch die Letzte Nacht gehalten: Die Krone des Götterq
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s trug die Krone des Götterquells (+%d Herrschaft)."
+msgstr "%s [1$m:trug|p:trugen] die Krone des Götterquells (+%d Herrschaft)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -3715,7 +3715,7 @@ msgstr "beobachtet dich"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
-msgstr "Belagerung: %s belagert einen deiner Orte. Noch %d h, um sie zu brechen."
+msgstr "Belagerung: %s [1$m:belagert|p:belagern] einen deiner Orte. Noch %d h, um sie zu brechen."
 
 #: scripts/game/saga.gd
 msgid "The Godwell Crown: whoever holds the Heart when day %d ends gains %d Dominion."
@@ -3995,19 +3995,19 @@ msgstr "Stille über den Toren. Das Zeitalter ist entschieden; nur die Lieder si
 
 #: scripts/game/saga_text.gd
 msgid "The Hollow surge over %s. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Die Hohlen überfluten: %s. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben die Hälfte mehr Beute."
+msgstr "Die Hohlen überfluten %s:acc. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben die Hälfte mehr Beute."
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Über %s bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
+msgstr "Über %s:dat bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
-msgstr "Späher melden aus %s, dass die Hohlen zu Tausenden ziehen. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
+msgstr "Späher melden aus %s:dat, dass die Hohlen zu Tausenden ziehen. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
 
 #: scripts/game/saga_text.gd
 msgid "No birds sing over %s today: the Hollow have risen there. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Über %s singt heute kein Vogel: Die Hohlen haben sich dort erhoben. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
+msgstr "Über %s:dat singt heute kein Vogel: Die Hohlen haben sich dort erhoben. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
 
 #: scripts/game/saga_text.gd
 msgid "A Behemoth has left its lair: %s. Where it walks, the grass smokes. It rests at a Hollow lair for %d hours: beat it there for a Behemoth's loot."
@@ -6655,7 +6655,7 @@ msgstr "Ein Behemoth hat seinen Bau verlassen und rastet hier noch %s. Besiege i
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
-msgstr "Karawane von %s"
+msgstr "Karawane %s:gen"
 
 #: scripts/world/world_map.gd
 msgid "It leaves in %s. Raid it: twice a city's plunder and 10 Relics."
@@ -6667,7 +6667,7 @@ msgstr "Sie fällt den Hohlen in %s zum Opfer. Rette sie: Die Händler zahlen 40
 
 #: scripts/world/world_map.gd
 msgid "Besieged by %s"
-msgstr "Belagert von %s"
+msgstr "Belagert von %s:dat"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
@@ -6703,7 +6703,7 @@ msgstr "Kehrt heim von: %s"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
-msgstr "Kämpft: %s"
+msgstr "Kampf bei %s:dat"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
@@ -7023,27 +7023,27 @@ msgstr "%s greift deine Stadt in %s an. Sie sind deiner Verteidigung überlegen.
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"
-msgstr "Angriff auf %s\n%s"
+msgstr "Angriff auf %s:acc\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Back from %s\n%s"
-msgstr "Zurück von %s\n%s"
+msgstr "Zurück von %s:dat\n%s"
 
 #: scripts/world/world_map.gd
 msgid "To gather at %s\n%s"
-msgstr "Sammeln bei %s\n%s"
+msgstr "Zum Sammeln zu %s:dat\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s\n%s"
-msgstr "Sammelt bei %s\n%s"
+msgstr "Sammelt bei %s:dat\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Scouting %s\n%s"
-msgstr "Erkundet %s\n%s"
+msgstr "Erkundet %s:acc\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s\n%s"
-msgstr "Marsch nach %s\n%s"
+msgstr "Marsch zu %s:dat\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -7211,11 +7211,11 @@ msgstr "%s braucht ein Rohstofffeld. Wirke neu unter „Göttliche Mächte“."
 
 #: scripts/world/world_map.gd
 msgid "%s on %s!"
-msgstr "%s auf %s!"
+msgstr "%s auf %s:acc!"
 
 #: scripts/world/world_map.gd
 msgid "%s on %s and %d more!"
-msgstr "%s auf %s und %d weitere!"
+msgstr "%s auf %s:acc und %d weitere!"
 
 #: scripts/world/world_map.gd
 msgid "Your god is Wounded %s"
@@ -7592,3 +7592,193 @@ msgstr "Ichor"
 #: words.txt
 msgid "Deeds"
 msgstr "Taten"
+
+# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
+
+msgctxt "acc"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:acc (Wächter St. %d)"
+
+msgctxt "dat"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:dat (Wächter St. %d)"
+
+msgctxt "acc"
+msgid "%s Lv %d"
+msgstr "%s:acc St. %d"
+
+msgctxt "dat"
+msgid "%s Lv %d"
+msgstr "%s:dat St. %d"
+
+msgctxt "acc"
+msgid "Behemoth: %s"
+msgstr "den Behemoth (%s)"
+
+msgctxt "dat"
+msgid "Behemoth: %s"
+msgstr "dem Behemoth (%s)"
+
+msgctxt "acc"
+msgid "Gate of the Godwell"
+msgstr "das Tor des Götterquells"
+
+msgctxt "dat"
+msgid "Gate of the Godwell"
+msgstr "dem Tor des Götterquells"
+
+msgctxt "acc"
+msgid "Grain field"
+msgstr "das Getreidefeld"
+
+msgctxt "dat"
+msgid "Grain field"
+msgstr "dem Getreidefeld"
+
+msgctxt "acc"
+msgid "Hollow lair Lv %d"
+msgstr "den Bau der Hohlen St. %d"
+
+msgctxt "dat"
+msgid "Hollow lair Lv %d"
+msgstr "dem Bau der Hohlen St. %d"
+
+msgctxt "acc"
+msgid "House of the Drowned Moon"
+msgstr "das Haus des Ertrunkenen Mondes"
+
+msgctxt "dat"
+msgid "House of the Drowned Moon"
+msgstr "dem Haus des Ertrunkenen Mondes"
+
+msgctxt "gen"
+msgid "House of the Drowned Moon"
+msgstr "des Hauses des Ertrunkenen Mondes"
+
+msgctxt "gender"
+msgid "House of the Drowned Moon"
+msgstr "n"
+
+msgctxt "acc"
+msgid "Inner Pass"
+msgstr "den Inneren Pass"
+
+msgctxt "dat"
+msgid "Inner Pass"
+msgstr "dem Inneren Pass"
+
+msgctxt "acc"
+msgid "Ore mine"
+msgstr "die Erzmine"
+
+msgctxt "dat"
+msgid "Ore mine"
+msgstr "der Erzmine"
+
+msgctxt "acc"
+msgid "Outer Pass"
+msgstr "den Äußeren Pass"
+
+msgctxt "dat"
+msgid "Outer Pass"
+msgstr "dem Äußeren Pass"
+
+msgctxt "acc"
+msgid "Ruins Lv %d"
+msgstr "die Ruinen St. %d"
+
+msgctxt "dat"
+msgid "Ruins Lv %d"
+msgstr "den Ruinen St. %d"
+
+msgctxt "acc"
+msgid "Shrine"
+msgstr "den Schrein"
+
+msgctxt "dat"
+msgid "Shrine"
+msgstr "dem Schrein"
+
+msgctxt "acc"
+msgid "Stone quarry"
+msgstr "den Steinbruch"
+
+msgctxt "dat"
+msgid "Stone quarry"
+msgstr "dem Steinbruch"
+
+msgctxt "acc"
+msgid "The Heart"
+msgstr "das Herz"
+
+msgctxt "dat"
+msgid "The Heart"
+msgstr "dem Herzen"
+
+msgctxt "acc"
+msgid "The Iron Covenant"
+msgstr "den Eisernen Pakt"
+
+msgctxt "dat"
+msgid "The Iron Covenant"
+msgstr "dem Eisernen Pakt"
+
+msgctxt "gen"
+msgid "The Iron Covenant"
+msgstr "des Eisernen Pakts"
+
+msgctxt "gender"
+msgid "The Iron Covenant"
+msgstr "m"
+
+msgctxt "acc"
+msgid "The Thornbound"
+msgstr "die Dornengebundenen"
+
+msgctxt "dat"
+msgid "The Thornbound"
+msgstr "den Dornengebundenen"
+
+msgctxt "gen"
+msgid "The Thornbound"
+msgstr "der Dornengebundenen"
+
+msgctxt "gender"
+msgid "The Thornbound"
+msgstr "p"
+
+msgctxt "acc"
+msgid "Timber forest"
+msgstr "den Wald"
+
+msgctxt "dat"
+msgid "Timber forest"
+msgstr "dem Wald"
+
+msgctxt "dat"
+msgid "the Golden Vale"
+msgstr "dem Goldenen Tal"
+
+msgctxt "dat"
+msgid "the Green Reach"
+msgstr "der Grünen Weite"
+
+msgctxt "dat"
+msgid "the Marsh"
+msgstr "der Marsch"
+
+msgctxt "acc"
+msgid "the Old Forest"
+msgstr "den Alten Wald"
+
+msgctxt "dat"
+msgid "the Old Forest"
+msgstr "dem Alten Wald"
+
+msgctxt "dat"
+msgid "the Snowfields"
+msgstr "den Schneefeldern"
+
+msgctxt "dat"
+msgid "the Steppe"
+msgstr "der Steppe"

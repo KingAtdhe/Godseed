@@ -3631,7 +3631,7 @@ msgstr "Karawana w drodze"
 
 #: scripts/game/saga.gd
 msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it."
-msgstr "Karawana: %s. Odpoczywa przy polu przez tyle godzin: %d, ciężko obładowana. Ma mało straży. Złup ją."
+msgstr "Karawana %s:gen odpoczywa przy polu przez %d [godzinę|godziny|godzin], ciężko obładowana. Ma mało straży. Złup ją."
 
 #: scripts/game/saga.gd
 msgid "A caravan in danger"
@@ -3663,7 +3663,7 @@ msgstr "Oblężenie!"
 
 #: scripts/game/saga.gd
 msgid "%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them."
-msgstr "%s oblega miejsce, które trzymasz. Wyślij marsz, by przerwać oblężenie w ciągu godzin: %d, inaczej wpadnie w ich ręce."
+msgstr "%s [1$n:oblega|p:oblegają] miejsce, które trzymasz. Wyślij marsz, by przerwać oblężenie w ciągu godzin: %d, inaczej wpadnie w ich ręce."
 
 #: scripts/game/saga.gd
 msgid "Besieged by: %s."
@@ -3675,7 +3675,7 @@ msgstr "Propozycja rozejmu"
 
 #: scripts/game/saga.gd
 msgid "%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends."
-msgstr "%s proponuje rozejm: przez tyle godzin: %d nie zaatakują, nie obiegną ani nie zabiorą niczego twojego. Ich cena: %s. Oferta ważna do końca dnia."
+msgstr "%s [1$n:proponuje|p:proponują] rozejm: przez %d [godzinę|godziny|godzin] nie zaatakują, nie obiegną ani nie zabiorą niczego twojego. Ich cena: %s. Oferta ważna do końca dnia."
 
 #: scripts/game/saga.gd
 msgid "Already answered."
@@ -3695,7 +3695,7 @@ msgstr "Serce utrzymano przez Ostatnią Noc: Korona Źródła jest twoja (+%d Do
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s nosi Koronę Źródła (+%d Dominacji)."
+msgstr "%s [1$n:nosi|p:noszą] Koronę Źródła (+%d Dominacji)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -3715,7 +3715,7 @@ msgstr "obserwuje cię"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
-msgstr "Oblężenie: %s oblega jedno z twoich miejsc. Zostało %d h, by je przerwać."
+msgstr "Oblężenie: %s [1$n:oblega|p:oblegają] jedno z twoich miejsc. Zostało %d h, by je przerwać."
 
 #: scripts/game/saga.gd
 msgid "The Godwell Crown: whoever holds the Heart when day %d ends gains %d Dominion."
@@ -6647,7 +6647,7 @@ msgstr "Zmienione w Erze: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
-msgstr "%s, wędrujący"
+msgstr "%s, [1$m:wędrujący|f:wędrująca|n:wędrujące]"
 
 #: scripts/world/world_map.gd
 msgid "A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more."
@@ -6655,7 +6655,7 @@ msgstr "Behemot opuścił legowisko i odpoczywa tu jeszcze %s. Pokonaj go dla ł
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
-msgstr "Karawana: %s"
+msgstr "Karawana %s:gen"
 
 #: scripts/world/world_map.gd
 msgid "It leaves in %s. Raid it: twice a city's plunder and 10 Relics."
@@ -6667,7 +6667,7 @@ msgstr "Wpadnie w ręce Wydrążonych za %s. Ocal ją: kupcy płacą 40 Ichoru, 
 
 #: scripts/world/world_map.gd
 msgid "Besieged by %s"
-msgstr "Oblegane przez %s"
+msgstr "Oblegane przez %s:acc"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
@@ -7023,19 +7023,19 @@ msgstr "%s atakuje twoje miasto za %s. Są silniejsi od twojej obrony."
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"
-msgstr "Atak na %s\n%s"
+msgstr "Atak na %s:acc\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Back from %s\n%s"
-msgstr "Powrót z %s\n%s"
+msgstr "Powrót z %s:gen\n%s"
 
 #: scripts/world/world_map.gd
 msgid "To gather at %s\n%s"
-msgstr "Na zbiór do %s\n%s"
+msgstr "Na zbiór do %s:gen\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s\n%s"
-msgstr "Zbiór w %s\n%s"
+msgstr "Zbiór: %s\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Scouting %s\n%s"
@@ -7043,7 +7043,7 @@ msgstr "Zwiad: %s\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s\n%s"
-msgstr "Marsz do %s\n%s"
+msgstr "Marsz do %s:gen\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -7592,3 +7592,253 @@ msgstr "Ichor"
 #: words.txt
 msgid "Deeds"
 msgstr "Czyny"
+
+# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
+
+msgctxt "acc"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:acc (Wartownik, poz. %d)"
+
+msgctxt "gen"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:gen (Wartownik, poz. %d)"
+
+msgctxt "acc"
+msgid "%s Lv %d"
+msgstr "%s:acc, poz. %d"
+
+msgctxt "gen"
+msgid "%s Lv %d"
+msgstr "%s:gen, poz. %d"
+
+msgctxt "gender"
+msgid "Ashmaw"
+msgstr "f"
+
+msgctxt "acc"
+msgid "Behemoth: %s"
+msgstr "Behemota (%s)"
+
+msgctxt "gen"
+msgid "Behemoth: %s"
+msgstr "Behemota (%s)"
+
+msgctxt "acc"
+msgid "Gate of the Godwell"
+msgstr "Bramę Boskiego Źródła"
+
+msgctxt "gen"
+msgid "Gate of the Godwell"
+msgstr "Bramy Boskiego Źródła"
+
+msgctxt "acc"
+msgid "Grain field"
+msgstr "Pole zboża"
+
+msgctxt "gen"
+msgid "Grain field"
+msgstr "Pola zboża"
+
+msgctxt "acc"
+msgid "Hollow lair Lv %d"
+msgstr "Legowisko Wydrążonych, poz. %d"
+
+msgctxt "gen"
+msgid "Hollow lair Lv %d"
+msgstr "Legowiska Wydrążonych, poz. %d"
+
+msgctxt "acc"
+msgid "House of the Drowned Moon"
+msgstr "Dom Zatopionego Księżyca"
+
+msgctxt "gen"
+msgid "House of the Drowned Moon"
+msgstr "Domu Zatopionego Księżyca"
+
+msgctxt "gender"
+msgid "House of the Drowned Moon"
+msgstr "m"
+
+msgctxt "acc"
+msgid "Inner Pass"
+msgstr "Wewnętrzną Przełęcz"
+
+msgctxt "gen"
+msgid "Inner Pass"
+msgstr "Wewnętrznej Przełęczy"
+
+msgctxt "acc"
+msgid "Lady Ilse"
+msgstr "Panią Ilse"
+
+msgctxt "gen"
+msgid "Lady Ilse"
+msgstr "Pani Ilse"
+
+msgctxt "acc"
+msgid "Lady Mirel"
+msgstr "Panią Mirel"
+
+msgctxt "gen"
+msgid "Lady Mirel"
+msgstr "Pani Mirel"
+
+msgctxt "acc"
+msgid "Lady Sefa"
+msgstr "Panią Sefę"
+
+msgctxt "gen"
+msgid "Lady Sefa"
+msgstr "Pani Sefy"
+
+msgctxt "acc"
+msgid "Lady Vesna"
+msgstr "Panią Vesnę"
+
+msgctxt "gen"
+msgid "Lady Vesna"
+msgstr "Pani Vesny"
+
+msgctxt "acc"
+msgid "Lady Wren"
+msgstr "Panią Wren"
+
+msgctxt "gen"
+msgid "Lady Wren"
+msgstr "Pani Wren"
+
+msgctxt "acc"
+msgid "Lord Aurek"
+msgstr "Pana Aureka"
+
+msgctxt "gen"
+msgid "Lord Aurek"
+msgstr "Pana Aureka"
+
+msgctxt "acc"
+msgid "Lord Hrafn"
+msgstr "Pana Hrafna"
+
+msgctxt "gen"
+msgid "Lord Hrafn"
+msgstr "Pana Hrafna"
+
+msgctxt "acc"
+msgid "Lord Oren"
+msgstr "Pana Orena"
+
+msgctxt "gen"
+msgid "Lord Oren"
+msgstr "Pana Orena"
+
+msgctxt "acc"
+msgid "Lord Tavik"
+msgstr "Pana Tavika"
+
+msgctxt "gen"
+msgid "Lord Tavik"
+msgstr "Pana Tavika"
+
+msgctxt "acc"
+msgid "Lord Yorvan"
+msgstr "Pana Yorvana"
+
+msgctxt "gen"
+msgid "Lord Yorvan"
+msgstr "Pana Yorvana"
+
+msgctxt "acc"
+msgid "Ore mine"
+msgstr "Kopalnię rudy"
+
+msgctxt "gen"
+msgid "Ore mine"
+msgstr "Kopalni rudy"
+
+msgctxt "acc"
+msgid "Outer Pass"
+msgstr "Zewnętrzną Przełęcz"
+
+msgctxt "gen"
+msgid "Outer Pass"
+msgstr "Zewnętrznej Przełęczy"
+
+msgctxt "gender"
+msgid "Rotroot"
+msgstr "m"
+
+msgctxt "acc"
+msgid "Ruins Lv %d"
+msgstr "Ruiny, poz. %d"
+
+msgctxt "gen"
+msgid "Ruins Lv %d"
+msgstr "Ruin, poz. %d"
+
+msgctxt "acc"
+msgid "Shrine"
+msgstr "Chram"
+
+msgctxt "gen"
+msgid "Shrine"
+msgstr "Chramu"
+
+msgctxt "acc"
+msgid "Stone quarry"
+msgstr "Kamieniołom"
+
+msgctxt "gen"
+msgid "Stone quarry"
+msgstr "Kamieniołomu"
+
+msgctxt "acc"
+msgid "The Heart"
+msgstr "Serce"
+
+msgctxt "gen"
+msgid "The Heart"
+msgstr "Serca"
+
+msgctxt "acc"
+msgid "The Iron Covenant"
+msgstr "Żelazne Przymierze"
+
+msgctxt "gen"
+msgid "The Iron Covenant"
+msgstr "Żelaznego Przymierza"
+
+msgctxt "gender"
+msgid "The Iron Covenant"
+msgstr "n"
+
+msgctxt "acc"
+msgid "The Thornbound"
+msgstr "Związanych Cierniem"
+
+msgctxt "gen"
+msgid "The Thornbound"
+msgstr "Związanych Cierniem"
+
+msgctxt "gender"
+msgid "The Thornbound"
+msgstr "p"
+
+msgctxt "acc"
+msgid "Timber forest"
+msgstr "Las"
+
+msgctxt "gen"
+msgid "Timber forest"
+msgstr "Lasu"
+
+msgctxt "gender"
+msgid "the Bone Bell"
+msgstr "m"
+
+msgctxt "gender"
+msgid "the Drowned Choir"
+msgstr "m"
+
+msgctxt "gender"
+msgid "the Gilded Tyrant"
+msgstr "m"

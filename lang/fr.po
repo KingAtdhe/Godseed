@@ -1975,7 +1975,7 @@ msgstr "Mineurs et soldats des routes de montagne, menés par la maréchale Varg
 
 #: scripts/game/lore.gd
 msgid "House of the Drowned Moon"
-msgstr "Maison de la Lune noyée"
+msgstr "La Maison de la Lune noyée"
 
 #: scripts/game/lore.gd
 msgid "An old house of the southern shore, ruled by Lady Ondine Moonmere. Their motto: The moon forgets no debt. They would rather sign a truce than win a battle, and they write down every price they are ever paid."
@@ -3631,7 +3631,7 @@ msgstr "Une caravane sur la route"
 
 #: scripts/game/saga.gd
 msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it."
-msgstr "Une caravane de %s se repose %d heures près d'un champ, lourdement chargée. Elle a peu de gardes. Pille-la."
+msgstr "Une caravane de %s:art se repose %d heures près d'un champ, lourdement chargée. Elle a peu de gardes. Pille-la."
 
 #: scripts/game/saga.gd
 msgid "A caravan in danger"
@@ -3663,7 +3663,7 @@ msgstr "Siège !"
 
 #: scripts/game/saga.gd
 msgid "%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them."
-msgstr "%s assiège un lieu que tu tiens. Envoie une marche briser le siège en moins de %d heures, sinon il tombe entre leurs mains."
+msgstr "%s [1$m:assiège|f:assiège|p:assiègent] un lieu que tu tiens. Envoie une marche briser le siège en moins de %d heures, sinon il tombe entre leurs mains."
 
 #: scripts/game/saga.gd
 msgid "Besieged by: %s."
@@ -3675,7 +3675,7 @@ msgstr "Une trêve proposée"
 
 #: scripts/game/saga.gd
 msgid "%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends."
-msgstr "%s propose une trêve : pendant %d heures, ils n'attaqueront, n'assiégeront ni ne prendront rien de ce qui est à toi. Leur prix : %s. L'offre tient jusqu'à la fin du jour."
+msgstr "%s [1$m:propose|f:propose|p:proposent] une trêve : pendant %d heures, ils n'attaqueront, n'assiégeront ni ne prendront rien de ce qui est à toi. Leur prix : %s. L'offre tient jusqu'à la fin du jour."
 
 #: scripts/game/saga.gd
 msgid "Already answered."
@@ -3695,7 +3695,7 @@ msgstr "Tu as tenu le Cœur pendant la Dernière Nuit : la Couronne du Puits est
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s a porté la Couronne du Puits (+%d de Suprématie)."
+msgstr "%s [1$m:a porté|f:a porté|p:ont porté] la Couronne du Puits (+%d de Suprématie)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -3715,7 +3715,7 @@ msgstr "t'observe"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
-msgstr "Siège : %s assiège un de tes lieux. Encore %d h pour le briser."
+msgstr "Siège : %s [1$m:assiège|f:assiège|p:assiègent] un de tes lieux. Encore %d h pour le briser."
 
 #: scripts/game/saga.gd
 msgid "The Godwell Crown: whoever holds the Heart when day %d ends gains %d Dominion."
@@ -3995,15 +3995,15 @@ msgstr "Silence sur les Portes. L'Âge est décidé ; il ne reste que les chanso
 
 #: scripts/game/saga_text.gd
 msgid "The Hollow surge over %s. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Les Creux déferlent sur : %s. Pendant %d heures, ses repaires combattent avec %d niveaux de plus et rapportent moitié plus de butin."
+msgstr "Les Creux déferlent sur %s:art. Pendant %d heures, ses repaires combattent avec %d niveaux de plus et rapportent moitié plus de butin."
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Le sol se fend au-dessus de %s, et les Creux s'en déversent. Pendant %d heures, ses repaires combattent %d niveaux plus forts et rapportent moitié plus de butin."
+msgstr "Le sol se fend au-dessus de %s:art, et les Creux s'en déversent. Pendant %d heures, ses repaires combattent %d niveaux plus forts et rapportent moitié plus de butin."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
-msgstr "Les éclaireurs de %s signalent des Creux en marche par milliers. Pendant %d heures, les repaires de là-bas combattent %d niveaux plus forts et rapportent moitié plus de butin."
+msgstr "Les éclaireurs de %s:art signalent des Creux en marche par milliers. Pendant %d heures, les repaires de là-bas combattent %d niveaux plus forts et rapportent moitié plus de butin."
 
 #: scripts/game/saga_text.gd
 msgid "No birds sing over %s today: the Hollow have risen there. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
@@ -6647,7 +6647,7 @@ msgstr "Changé à l'Âge : %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
-msgstr "%s, errant"
+msgstr "%s, [1$m:errant|f:errante]"
 
 #: scripts/world/world_map.gd
 msgid "A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more."
@@ -6655,7 +6655,7 @@ msgstr "Un Béhémoth a quitté son repaire et se repose ici encore %s. Bats-le 
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
-msgstr "Caravane de %s"
+msgstr "Caravane de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "It leaves in %s. Raid it: twice a city's plunder and 10 Relics."
@@ -6667,7 +6667,7 @@ msgstr "Elle tombe aux mains des Creux dans %s. Sauve-la : les marchands paient 
 
 #: scripts/world/world_map.gd
 msgid "Besieged by %s"
-msgstr "Assiégé par %s"
+msgstr "Assiégé par %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
@@ -6703,7 +6703,7 @@ msgstr "Revient de : %s"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
-msgstr "Combat : %s"
+msgstr "Combat à %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
@@ -7023,27 +7023,27 @@ msgstr "%s attaque votre cité dans %s. Ils sont plus forts que votre défense."
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"
-msgstr "Attaque sur %s\n%s"
+msgstr "Attaque contre %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Back from %s\n%s"
-msgstr "Retour de %s\n%s"
+msgstr "Retour de %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "To gather at %s\n%s"
-msgstr "Récolte vers %s\n%s"
+msgstr "Récolte vers %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s\n%s"
-msgstr "Récolte à %s\n%s"
+msgstr "Récolte à %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Scouting %s\n%s"
-msgstr "Éclaire %s\n%s"
+msgstr "Éclaire %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s\n%s"
-msgstr "En marche vers %s\n%s"
+msgstr "En marche vers %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -7211,11 +7211,11 @@ msgstr "%s demande un champ de ressources. Relance depuis « Pouvoirs divins ».
 
 #: scripts/world/world_map.gd
 msgid "%s on %s!"
-msgstr "%s sur %s !"
+msgstr "%s sur %s:art !"
 
 #: scripts/world/world_map.gd
 msgid "%s on %s and %d more!"
-msgstr "%s sur %s et %d de plus !"
+msgstr "%s sur %s:art et %d de plus !"
 
 #: scripts/world/world_map.gd
 msgid "Your god is Wounded %s"
@@ -7592,3 +7592,129 @@ msgstr "Ichor"
 #: words.txt
 msgid "Deeds"
 msgstr "Hauts faits"
+
+# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
+
+msgctxt "art"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:art (Sentinelle niv. %d)"
+
+msgctxt "art"
+msgid "%s Lv %d"
+msgstr "%s:art niv. %d"
+
+msgctxt "gender"
+msgid "Ashmaw"
+msgstr "f"
+
+msgctxt "art"
+msgid "Behemoth: %s"
+msgstr "le Béhémoth (%s)"
+
+msgctxt "art"
+msgid "Gate of the Godwell"
+msgstr "la Porte du Puits des Dieux"
+
+msgctxt "art"
+msgid "Grain field"
+msgstr "le Champ de grain"
+
+msgctxt "art"
+msgid "Hollow lair Lv %d"
+msgstr "le Repaire des Creux niv. %d"
+
+msgctxt "gender"
+msgid "House of the Drowned Moon"
+msgstr "f"
+
+msgctxt "art"
+msgid "Inner Pass"
+msgstr "le Col intérieur"
+
+msgctxt "art"
+msgid "Lady Ilse"
+msgstr "la dame Ilse"
+
+msgctxt "art"
+msgid "Lady Mirel"
+msgstr "la dame Mirel"
+
+msgctxt "art"
+msgid "Lady Sefa"
+msgstr "la dame Sefa"
+
+msgctxt "art"
+msgid "Lady Vesna"
+msgstr "la dame Vesna"
+
+msgctxt "art"
+msgid "Lady Wren"
+msgstr "la dame Wren"
+
+msgctxt "art"
+msgid "Lord Aurek"
+msgstr "le seigneur Aurek"
+
+msgctxt "art"
+msgid "Lord Hrafn"
+msgstr "le seigneur Hrafn"
+
+msgctxt "art"
+msgid "Lord Oren"
+msgstr "le seigneur Oren"
+
+msgctxt "art"
+msgid "Lord Tavik"
+msgstr "le seigneur Tavik"
+
+msgctxt "art"
+msgid "Lord Yorvan"
+msgstr "le seigneur Yorvan"
+
+msgctxt "art"
+msgid "Ore mine"
+msgstr "la Mine de minerai"
+
+msgctxt "art"
+msgid "Outer Pass"
+msgstr "le Col extérieur"
+
+msgctxt "gender"
+msgid "Rotroot"
+msgstr "f"
+
+msgctxt "art"
+msgid "Ruins Lv %d"
+msgstr "les Ruines niv. %d"
+
+msgctxt "art"
+msgid "Shrine"
+msgstr "le Sanctuaire"
+
+msgctxt "art"
+msgid "Stone quarry"
+msgstr "la Carrière"
+
+msgctxt "gender"
+msgid "The Iron Covenant"
+msgstr "m"
+
+msgctxt "gender"
+msgid "The Thornbound"
+msgstr "p"
+
+msgctxt "art"
+msgid "Timber forest"
+msgstr "la Forêt"
+
+msgctxt "gender"
+msgid "the Bone Bell"
+msgstr "m"
+
+msgctxt "gender"
+msgid "the Drowned Choir"
+msgstr "m"
+
+msgctxt "gender"
+msgid "the Gilded Tyrant"
+msgstr "m"

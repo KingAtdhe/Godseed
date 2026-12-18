@@ -110,5 +110,45 @@ func _initialize() -> void:
 		_is(Lang.show(m["title"]), "Land lost")
 		Lang.use("it")
 		_is(Lang.show(m["text"]).get_slice("\n", 1), "Un Passo esterno  -  preso da: La Marea dei Vuoti")
+	_names()
+	Lang.use("en")
 	print("LANG %s  %d checks, %d failed" % ["PASS" if bad == 0 else "FAIL", n, bad])
 	quit()
+
+
+## Names in sentences: forms (%s:dat), joined prepositions and genders, in each language; English as it was.
+func _names() -> void:
+	var back := "Back from %s\n%s"
+	var want := {
+		"en": ["Besieged by The Iron Covenant", "Caravan of The Thornbound", "Back from Hollow lair Lv 2\n1:00", "Attack on Gate of the Godwell\n1:00", "Ashmaw, wandering"],
+		"de": ["Belagert vom Eisernen Pakt", "Karawane der Dornengebundenen", "Zurück vom Bau der Hohlen St. 2\n1:00", "Angriff auf das Tor des Götterquells\n1:00", "Aschenschlund, wandernd"],
+		"pl": ["Oblegane przez Żelazne Przymierze", "Karawana Związanych Cierniem", "Powrót z Legowiska Wydrążonych, poz. 2\n1:00", "Atak na Bramę Boskiego Źródła\n1:00", "Popielna Paszcza, wędrująca"],
+		"fr": ["Assiégé par le Pacte de fer", "Caravane des Liés d'épines", "Retour du Repaire des Creux niv. 2\n1:00", "Attaque contre la Porte du Puits des Dieux\n1:00", "Gueule-de-cendre, errante"],
+		"es": ["Sitiado por el Pacto de Hierro", "Caravana de los Atados de Espinas", "Vuelta de la Guarida de Huecos nv. 2\n1:00", "Ataque a la Puerta del Pozo de los Dioses\n1:00", "Faucenizas, errante"],
+		"it": ["Assediato dal Patto di Ferro", "Carovana dei Legati di Spine", "Ritorno dalla Tana dei Vuoti liv. 2\n1:00", "Attacco alla Porta del Pozzo degli Dei\n1:00", "Fauci di cenere, errante"],
+		"pt_BR": ["Sitiado pelo Pacto de Ferro", "Caravana dos Atados por Espinhos", "Volta do Covil dos Vazios nv. 2\n1:00", "Ataque ao Portão do Poço dos Deuses\n1:00", "Goela de Cinza, vagando"]}
+	for c in want:
+		Lang.use(c)
+		var w: Array = want[c]
+		_is(Lang.f("Besieged by %s", "The Iron Covenant"), w[0])
+		_is(Lang.f("Caravan of %s", "The Thornbound"), w[1])
+		_is(Lang.f(back, [Lang.f("Hollow lair Lv %d", 2), "1:00"]), w[2])
+		_is(Lang.f("Attack on %s\n%s", [Lang.t("Gate of the Godwell"), "1:00"]), w[3])
+		_is(Lang.f("%s, wandering", "Ashmaw"), w[4])
+	Lang.use("de")
+	_is(Lang.f("Zurück %s", "x") + "|" + Lang.f(back, [Lang.f("%s Lv %d", ["Grain field", 3]), "2:00"]), "Zurück x|Zurück vom Getreidefeld St. 3\n2:00")
+	_is(Lang.show(Lang.k("Siege: %s besieges one of your places. %d h left to break it.", ["The Thornbound", 4])), "Belagerung: Die Dornengebundenen belagern einen deiner Orte. Noch 4 h, um sie zu brechen.")
+	_is(Lang.f("Fighting at %s", "The Heart"), "Kampf beim Herzen")
+	Lang.use("fr")
+	_is(Lang.f("Fighting at %s", "The Heart"), "Combat au Cœur")
+	_is(Lang.f("Back from %s\n%s", ["Lady Vesna", "1:00"]), "Retour de la dame Vesna\n1:00")
+	Lang.use("it")
+	_is(Lang.f("Back from %s\n%s", [Lang.f("Ruins Lv %d", 3), "1:00"]), "Ritorno dalle Rovine liv. 3\n1:00")
+	_is(Lang.f("Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again.", ["the Snowfields", 6, 2]).left(30), "Gli esploratori dei Campi di n")
+	Lang.use("pt_BR")
+	_is(Lang.f("Attack on %s\n%s", [Lang.f("%s Lv %d", ["Timber forest", 2]), "1:00"]), "Ataque à Floresta nv. 2\n1:00")
+	Lang.use("pl")
+	var car := Lang.show(Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.", ["The Iron Covenant", 6]))
+	_is(car.get_slice(",", 0), "Karawana Żelaznego Przymierza odpoczywa przy polu przez 6 godzin")
+	_is(Lang.f("%s, wandering", "the Drowned Choir") + " / " + Lang.f("Attack on %s\n%s", ["Lady Vesna", "1"]), "Zatopiony Chór, wędrujący / Atak na Panią Vesnę\n1")
+	_is(Lang.gender("The Thornbound") + Lang.gender("Hollow lair Lv %d") + Lang.gender("nothing"), "p")

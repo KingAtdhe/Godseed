@@ -1975,7 +1975,7 @@ msgstr "Minatori e soldati delle strade di montagna, guidati dalla maresciallo V
 
 #: scripts/game/lore.gd
 msgid "House of the Drowned Moon"
-msgstr "Casa della Luna Annegata"
+msgstr "La Casa della Luna Annegata"
 
 #: scripts/game/lore.gd
 msgid "An old house of the southern shore, ruled by Lady Ondine Moonmere. Their motto: The moon forgets no debt. They would rather sign a truce than win a battle, and they write down every price they are ever paid."
@@ -3631,7 +3631,7 @@ msgstr "Una carovana in viaggio"
 
 #: scripts/game/saga.gd
 msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it."
-msgstr "Una carovana di %s sosta %d ore presso un campo, carica di merci. Ha poche guardie. Saccheggiala."
+msgstr "Una carovana di %s:art sosta %d ore presso un campo, carica di merci. Ha poche guardie. Saccheggiala."
 
 #: scripts/game/saga.gd
 msgid "A caravan in danger"
@@ -3663,7 +3663,7 @@ msgstr "Assedio!"
 
 #: scripts/game/saga.gd
 msgid "%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them."
-msgstr "%s assedia un luogo che tieni. Manda una marcia a spezzare l'assedio entro %d ore, o cadrà nelle loro mani."
+msgstr "%s [1$m:assedia|f:assedia|p:assediano] un luogo che tieni. Manda una marcia a spezzare l'assedio entro %d ore, o cadrà nelle loro mani."
 
 #: scripts/game/saga.gd
 msgid "Besieged by: %s."
@@ -3675,7 +3675,7 @@ msgstr "Una tregua offerta"
 
 #: scripts/game/saga.gd
 msgid "%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends."
-msgstr "%s offre una tregua: per %d ore non attaccheranno, non assedieranno e non prenderanno nulla di tuo. Il loro prezzo: %s. L'offerta vale fino alla fine del giorno."
+msgstr "%s [1$m:offre|f:offre|p:offrono] una tregua: per %d ore non attaccheranno, non assedieranno e non prenderanno nulla di tuo. Il loro prezzo: %s. L'offerta vale fino alla fine del giorno."
 
 #: scripts/game/saga.gd
 msgid "Already answered."
@@ -3695,7 +3695,7 @@ msgstr "Hai tenuto il Cuore durante l'Ultima Notte: la Corona del Pozzo è tua (
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s ha indossato la Corona del Pozzo (+%d di Supremazia)."
+msgstr "%s [1$m:ha indossato|f:ha indossato|p:hanno indossato] la Corona del Pozzo (+%d di Supremazia)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -3715,7 +3715,7 @@ msgstr "ti osserva"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
-msgstr "Assedio: %s assedia uno dei tuoi luoghi. Restano %d h per spezzarlo."
+msgstr "Assedio: %s [1$m:assedia|f:assedia|p:assediano] uno dei tuoi luoghi. Restano %d h per spezzarlo."
 
 #: scripts/game/saga.gd
 msgid "The Godwell Crown: whoever holds the Heart when day %d ends gains %d Dominion."
@@ -3995,7 +3995,7 @@ msgstr "Silenzio sulle Porte. L'Era è decisa; restano da scrivere solo le canzo
 
 #: scripts/game/saga_text.gd
 msgid "The Hollow surge over %s. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "I Vuoti dilagano su: %s. Per %d ore le sue tane combattono %d livelli più forti e danno la metà in più di bottino."
+msgstr "I Vuoti dilagano su %s:art. Per %d ore le sue tane combattono %d livelli più forti e danno la metà in più di bottino."
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
@@ -4003,7 +4003,7 @@ msgstr "Il terreno si spacca sopra %s, e i Vuoti ne escono a fiotti. Per %d ore 
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
-msgstr "Gli esploratori di %s riferiscono di Vuoti in marcia a migliaia. Per %d ore le tane laggiù combattono %d livelli più forti e danno metà bottino in più."
+msgstr "Gli esploratori di %s:art riferiscono di Vuoti in marcia a migliaia. Per %d ore le tane laggiù combattono %d livelli più forti e danno metà bottino in più."
 
 #: scripts/game/saga_text.gd
 msgid "No birds sing over %s today: the Hollow have risen there. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
@@ -6655,7 +6655,7 @@ msgstr "Un Behemoth ha lasciato la sua tana e riposa qui per altri %s. Sconfiggi
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
-msgstr "Carovana di %s"
+msgstr "Carovana di %s:art"
 
 #: scripts/world/world_map.gd
 msgid "It leaves in %s. Raid it: twice a city's plunder and 10 Relics."
@@ -6667,7 +6667,7 @@ msgstr "Cade in mano ai Vuoti tra %s. Salvala: i mercanti pagano 40 Icore, reliq
 
 #: scripts/world/world_map.gd
 msgid "Besieged by %s"
-msgstr "Assediato da %s"
+msgstr "Assediato da %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
@@ -6703,7 +6703,7 @@ msgstr "Torna da: %s"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
-msgstr "Combatte: %s"
+msgstr "Combatte a %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
@@ -7023,27 +7023,27 @@ msgstr "%s attacca la tua città tra %s. Sono più forti della tua difesa."
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"
-msgstr "Attacco a %s\n%s"
+msgstr "Attacco a %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Back from %s\n%s"
-msgstr "Ritorno da %s\n%s"
+msgstr "Ritorno da %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "To gather at %s\n%s"
-msgstr "A raccogliere a %s\n%s"
+msgstr "A raccogliere a %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s\n%s"
-msgstr "Raccolta a %s\n%s"
+msgstr "Raccolta a %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Scouting %s\n%s"
-msgstr "Esplora %s\n%s"
+msgstr "Esplora %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s\n%s"
-msgstr "In marcia verso %s\n%s"
+msgstr "In marcia verso %s:art\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -7211,11 +7211,11 @@ msgstr "%s vuole un campo di risorse. Rilancia da «Poteri divini»."
 
 #: scripts/world/world_map.gd
 msgid "%s on %s!"
-msgstr "%s su %s!"
+msgstr "%s su %s:art!"
 
 #: scripts/world/world_map.gd
 msgid "%s on %s and %d more!"
-msgstr "%s su %s e altri %d!"
+msgstr "%s su %s:art e altri %d!"
 
 #: scripts/world/world_map.gd
 msgid "Your god is Wounded %s"
@@ -7592,3 +7592,69 @@ msgstr "Icore"
 #: words.txt
 msgid "Deeds"
 msgstr "Imprese"
+
+# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
+
+msgctxt "art"
+msgid "%s (Guardian Lv %d)"
+msgstr "%s:art (Sentinella liv. %d)"
+
+msgctxt "art"
+msgid "%s Lv %d"
+msgstr "%s:art liv. %d"
+
+msgctxt "art"
+msgid "Behemoth: %s"
+msgstr "il Behemoth (%s)"
+
+msgctxt "art"
+msgid "Gate of the Godwell"
+msgstr "la Porta del Pozzo degli Dei"
+
+msgctxt "art"
+msgid "Grain field"
+msgstr "il Campo di grano"
+
+msgctxt "art"
+msgid "Hollow lair Lv %d"
+msgstr "la Tana dei Vuoti liv. %d"
+
+msgctxt "gender"
+msgid "House of the Drowned Moon"
+msgstr "f"
+
+msgctxt "art"
+msgid "Inner Pass"
+msgstr "il Passo interno"
+
+msgctxt "art"
+msgid "Ore mine"
+msgstr "la Miniera"
+
+msgctxt "art"
+msgid "Outer Pass"
+msgstr "il Passo esterno"
+
+msgctxt "art"
+msgid "Ruins Lv %d"
+msgstr "le Rovine liv. %d"
+
+msgctxt "art"
+msgid "Shrine"
+msgstr "il Santuario"
+
+msgctxt "art"
+msgid "Stone quarry"
+msgstr "la Cava"
+
+msgctxt "gender"
+msgid "The Iron Covenant"
+msgstr "m"
+
+msgctxt "gender"
+msgid "The Thornbound"
+msgstr "p"
+
+msgctxt "art"
+msgid "Timber forest"
+msgstr "la Foresta"
