@@ -55,10 +55,14 @@ func _draw() -> void:
 ## PUSH, else (-1e9, -1e9) and it is not drawn.
 const PUSH := 70.0
 func _clear_of_hud(p: Vector2, size: Vector2) -> Vector2:
+	if blockers.is_empty():
+		return p
 	var rects: Array[Rect2] = []
 	for c in blockers:
 		if is_instance_valid(c) and c is Control and (c as Control).is_visible_in_tree():
-			rects.append((c as Control).get_global_rect().grow(4.0))
+			var h := (c as Control).get_global_rect()
+			if h.get_area() < size.x * size.y * 40.0 and h.get_area() < get_viewport_rect().get_area() * 0.5:   # not a screen-wide layer
+				rects.append(h.grow(4.0))
 	var at := p
 	for i in 3:
 		var r := Rect2(at - size * 0.5, size)
@@ -74,5 +78,5 @@ func _clear_of_hud(p: Vector2, size: Vector2) -> Vector2:
 			at += moves[0]
 			break
 		if not hit:
-			return at if at.distance_to(p) <= PUSH and get_rect().has_point(at) else Vector2(-1e9, -1e9)
+			return at if at.distance_to(p) <= PUSH and get_viewport_rect().has_point(at) else Vector2(-1e9, -1e9)
 	return Vector2(-1e9, -1e9)
