@@ -68,9 +68,11 @@ func _ready() -> void:
 	# a battle the app was closed in goes on: a rally horn, not the opening drums
 	SfxBus.play("battle_start" if _left.is_empty() else "skill_rally")
 	SfxBus.ambient(camp.get("biome", "steppe"))
-	# a Behemoth with a host of 3 lairs or more (Exalted on), and the Tide's horde, come with the Hollow's horn
-	var host: bool = (camp.get("site_kind", "") == "behemoth" and Game.BEHEMOTH_HOST[Game.stage()] >= 3.0) \
-			or camp.get("camp", "") == "hollow"
+	# a Behemoth with a host of 3 lairs or more (BEHEMOTH_HOST, Exalted on), and the Tide's horde, come with the Hollow's horn
+	var host: bool = camp.get("camp", "") == "hollow"
+	if camp.get("site_kind", "") == "behemoth":
+		var one := Game.garrison(int(camp.get("level", 1)), "behemoth", 1.0)
+		host = _heads_in(camp.get("enemy", {})) >= 2.5 * _heads_in(one)
 	if host:
 		get_tree().create_timer(0.5).timeout.connect(func(): SfxBus.play("hollow_horn"))
 	for u in _units(1):
@@ -362,6 +364,16 @@ func _spawn_camp_battle() -> void:
 
 
 var champ2: Unit
+
+
+## Troops in an army list, its boss left out.
+static func _heads_in(army: Dictionary) -> int:
+	var n := 0
+	for t in army:
+		if not UnitDefs.is_boss(t):
+			n += int(army[t])
+	return n
+
 var _left := {}                # what was left of a battle the app was closed in (_state)
 var _crowd: Array = [{}, {}]   # team -> {type: health and damage x this; how many each one shown stands for}
 

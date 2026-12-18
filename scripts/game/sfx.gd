@@ -58,6 +58,9 @@ var _duck := 0.0         # 0 = full level, 1 = stepped back for the god's voice
 var _duck_tw: Tween
 
 
+var _away := false   # the app is in the background: no new effects until it is back
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for b in BUSES:
@@ -225,7 +228,7 @@ func _room(fam: String, pool: Array, default: Array) -> int:
 
 
 func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
-	if muted:
+	if muted or _away:
 		return
 	var s := _stream(SFX_DIR, n)
 	if s == null:
@@ -245,7 +248,7 @@ func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 
 ## A sound at a point in the 3D scene, a little different every time (pitch, level and, for blows, the recording).
 func play_at(n: String, pos: Vector3, vol_db: float = 0.0) -> void:
-	if muted:
+	if muted or _away:
 		return
 	var take: String = VARIANTS[n].pick_random() if VARIANTS.has(n) else n
 	var s := _stream(SFX_DIR, take)
@@ -396,6 +399,9 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_APPLICATION_RESUMED:
 		return
 	var away := what == NOTIFICATION_APPLICATION_PAUSED
+	_away = away
 	for c in get_children():
-		if c is AudioStreamPlayer or c is AudioStreamPlayer3D:
+		if c is AudioStreamPlayer3D and away:
+			c.stop()   # a blow is over by the time the app is back; one started this frame would not take a pause yet
+		elif c is AudioStreamPlayer or c is AudioStreamPlayer3D:
 			c.stream_paused = away
