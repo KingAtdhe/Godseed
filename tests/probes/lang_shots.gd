@@ -60,7 +60,9 @@ func _look(n: String) -> void:
 			room -= sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
 			if c.icon != null and c.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT:
 				var iw := float(c.get_theme_constant("icon_max_width"))
-				room -= (iw if iw > 0.0 else minf(c.icon.get_width(), c.size.y)) + c.get_theme_constant("h_separation")
+				var ih: float = c.size.y - sb.get_margin(SIDE_TOP) - sb.get_margin(SIDE_BOTTOM)   # an expanded icon fills the height inside the margins
+				var ew: float = ih * c.icon.get_width() / maxf(1.0, c.icon.get_height()) if c.expand_icon else minf(c.icon.get_width(), c.size.y)
+				room -= (iw if iw > 0.0 else ew) + c.get_theme_constant("h_separation")
 			if c is OptionButton:
 				room -= 24.0
 		if need > room + 3.0:

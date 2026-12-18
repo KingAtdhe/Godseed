@@ -995,7 +995,7 @@ msgstr "twoja armia je o {0%}% mniej zboża, a wojska kosztują o {1%}% mniej ru
 
 #: scripts/game/divine.gd
 msgid "Flameborn"
-msgstr "Zrodzony z Płomienia"
+msgstr "Płomienny"
 
 #: scripts/game/divine.gd
 msgid "a burning-knight body; your god deals +{0%}% damage"
