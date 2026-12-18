@@ -29,3 +29,19 @@ Ten roles, each with its own instructions in `.claude/agents/<role>.md`. The pro
 | animator | Sliding feet of the Saplings, the Bone Bell, the Huntmother and the Knights' horse |
 
 Each worktree needs its own save folder: set XDG_DATA_HOME.
+
+## Day two (18 Dec 2026), done and merged
+- technical-artist: interface drawn in far fewer calls (world at home 1,479 -> 258).
+- gameplay-designer: army size counts truthfully, Behemoth a raid boss, battles survive closing the app, pacing back (Ascendant ~35, Sanctum 25 ~day 54).
+- build-engineer: APK 109 MB plus a 68 MB pack fetched after the first start, with stand-ins meanwhile.
+- sound-designer: three lines re-recorded, an "Age lost" line per god, a Hollow horn.
+- animator: sliding feet gone, smooth blends, stand-ins fight with their own moves.
+- localization: Polish; notification channel names translated (built by the workflow).
+
+## Next jobs
+| Role | Job |
+|---|---|
+| animator | A rider stays upright when his horse dies; the Paragons' horse pace |
+| qa-tester | A full test round on the merged day two, on all five gods |
+| ux-engineer | City names hidden behind the right-hand buttons; glued march chip text |
+| everyone | Native readers for six languages; a real phone |
