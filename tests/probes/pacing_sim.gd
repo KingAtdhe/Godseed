@@ -224,11 +224,12 @@ func _saga() -> void:
 			var worth: bool = g.gates_held() > 0 or not g.saga["siege"].is_empty()
 			if Saga.answer_truce(g, m, worth and g.can_afford(m["truce"]["cost"])) == "" and m["truce"]["answer"] == "yes":
 				stats["truces"] = int(stats.get("truces", 0)) + 1
-	for id in Saga.map:
-		if g.marches.size() >= g.march_slots() or g.army_size() < 10:
+	for id in Saga.map:   # one Saga march a session: the hunts and the Behemoth stay the heart of the day
+		if g.marches.size() >= g.march_slots() or g.army_size() < 10 or g.marches.any(func(m): return m["info"].has("event")):
 			return
 		var ev := Saga.event_at(g, id)
-		if ev == "" and Saga.map[id]["kind"] == "ruin" and g.champion_home and g.site_state(id)["alive"] and g.stage() >= 3 and Saga.vault_open(g, id):
+		if ev == "" and Saga.map[id]["kind"] == "ruin" and g.champion_home and g.site_state(id)["alive"] and g.stage() >= 3 and Saga.vault_open(g, id) \
+				and not g.saga["vaults"].values().has(int(g.day)):   # one vault a day: the champion is wanted elsewhere
 			ev = "vault"
 		if ev == "" or g.marches.any(func(m): return m["target"] == id):
 			continue
@@ -243,7 +244,8 @@ func _saga() -> void:
 			if k > 0 and UnitDefs.TROOPS[t]["cls"] != "siege":
 				units[t] = k
 				left -= k
-		var my := _strength(units, 1, false, g.hero_home, g.champion if g.champion_home else "")
+		var god: bool = g.hero_home and ev == "wander"   # the god stays for the Behemoth and the Gates
+		var my := _strength(units, 1, false, god, g.champion if g.champion_home else "")
 		var their := _strength(eb["enemy"], int(eb["level"]), eb["site_kind"] != "caravan" and eb["site_kind"] != "siege", false, "")
 		if OS.get_environment("SAGADBG") != "":
 			print("  saga day %d %s at %s my %.0f their %.0f" % [g.day, ev, id, my, their])
@@ -254,7 +256,7 @@ func _saga() -> void:
 			continue
 		var info := {"level": int(s.get("level", 1)), "biome": "grass", "site_kind": s["kind"], "name": id, "tier": s.get("tier", 0),
 				"event": ev}
-		if not g.send_march("attack", id, units, g.hero_home, path, info).is_empty():
+		if not g.send_march("attack", id, units, god, path, info).is_empty():
 			stats["saga_" + ev] = int(stats.get("saga_" + ev, 0)) + 1
 
 
