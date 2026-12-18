@@ -35,7 +35,6 @@ static var state := ""
 static var progress := 0.0          # 0..1 while fetching
 static var _simulate := OS.get_environment("GODSEED_NO_PACK") == "1"
 static var _node: Node = null
-static var _listeners: Array[Callable] = []
 
 
 ## Is this resource there now? Use it (not ResourceLoader.exists) for anything the pack may hold.
@@ -61,9 +60,9 @@ static func waiting() -> bool:
 	return _simulate or (state != "" and state != "ready")
 
 
-## Runs fn (no arguments) every time a pack is loaded: drop caches of missing files, rebuild a stand-in.
-static func on_load(fn: Callable) -> void:
-	_listeners.append(fn)
+## Nodes in this group get `_on_pack_loaded()` called every time a pack is loaded (drop caches of missing files).
+## A group, not stored callables: static references to lambdas outlive their objects at exit.
+const GROUP := "pack_listeners"
 
 
 ## The pack this build needs: [sha256, bytes], or [] when it needs none.
@@ -165,11 +164,9 @@ static func install(path: String) -> bool:
 	if _node != null:
 		_node.queue_free()
 		_node = null
-	for fn in _listeners.duplicate():
-		if fn.is_valid():
-			fn.call()
-		else:
-			_listeners.erase(fn)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.call_group(GROUP, "_on_pack_loaded")
 	return true
 
 

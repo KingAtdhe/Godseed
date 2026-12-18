@@ -60,7 +60,7 @@ var _duck_tw: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Packs.on_load(func(): _streams.clear())   # themes and god lines that came with the extra pack
+	add_to_group(Packs.GROUP)   # themes and god lines that came with the extra pack
 	for b in BUSES:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
@@ -190,6 +190,11 @@ func _set_duck(to: float) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------ files
+
+## The extra pack came (Packs): files that were missing may be there now.
+func _on_pack_loaded() -> void:
+	_streams.clear()
+
 
 func _stream(dir: String, n: String) -> AudioStream:
 	var key := dir + n
