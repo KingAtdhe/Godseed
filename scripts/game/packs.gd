@@ -2,17 +2,17 @@ class_name Packs
 extends RefCounted
 ## The extra pack (docs/GODOT.md "Download split"): champions, troops tier 3-5 and elites, every god's second body
 ## and Aspect parts, the Behemoths, Grand buildings, domain themes and most god lines are not in the APK. After the
-## first start they are fetched as one .pck from URL and loaded with ProjectSettings.load_resource_pack; until then
+## first start they are fetched as one .zip pack from URL (deflated: smaller than a .pck) and loaded with ProjectSettings.load_resource_pack; until then
 ## the game shows stand-ins (UnitDefs.look) and nothing waits for it.
 ## In the editor and the probes every file is there and nothing is fetched. GODSEED_NO_PACK=1 makes the pack's
 ## files count as missing (the same globs as tools/packs.py), for testing the stand-ins.
 
 ## Where the pack is fetched from: the GitHub release the workflow publishes it to. Change here to move the host.
-const URL := "https://github.com/KingAtdhe/godseed/releases/download/test-apk/godseed_more.pck"
+const URL := "https://github.com/KingAtdhe/godseed/releases/download/test-apk/godseed_more.zip"
 ## Written by the workflow next to project.godot: "<sha256> <bytes>" of the pack built with this APK. No file: a
 ## build that carries everything (the editor, the probes, an APK built before the split).
 const VERSION_FILE := "res://pack_version.txt"
-const LOCAL := "user://godseed_more.pck"
+const LOCAL := "user://godseed_more.zip"
 const RETRY_S := 30.0
 
 ## The same lists as tools/packs.py (MORE and KEEP); `python3 tools/packs.py --check` compares them.
@@ -145,7 +145,8 @@ static func _fail() -> void:
 
 ## Loads a pack file and lets everything that waits for it know. Also used by the probes with a pack they exported.
 static func install(path: String) -> bool:
-	if not ProjectSettings.load_resource_pack(path, true):
+	# replace_files false: the scripts and settings a pack carries along never replace the app's own
+	if not ProjectSettings.load_resource_pack(path, false):
 		push_warning("pack did not load: " + path)
 		state = "offline"
 		return false

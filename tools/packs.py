@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The download split: what the APK holds and what comes later in the extra pack (godseed_more.pck).
+"""The download split: what the APK holds and what comes later in the extra pack (godseed_more.zip).
 
   python3 tools/packs.py              writes both presets in export_presets.cfg ("Android" = the APK,
                                       "Android pack" = the extra pack) from MORE below. The workflow runs it.
@@ -101,7 +101,7 @@ def write_presets():
     head = re.sub(r'export_filter="[^"]*"', 'export_filter="resources"', head, count=1)
     head = re.sub(r'include_filter="[^"]*"', 'include_filter=""', head, count=1)
     head = re.sub(r'exclude_filter="[^"]*"', 'exclude_filter=""', head, count=1)
-    head = re.sub(r'export_path="[^"]*"', 'export_path="build/godseed_more.pck"', head, count=1)
+    head = re.sub(r'export_path="[^"]*"', 'export_path="build/godseed_more.zip"', head, count=1)
     head = re.sub(r'(export_filter="resources")', r'\1\nexport_files=PackedStringArray(%s)'
                   % ", ".join('"res://%s"' % f for f in files), head, count=1)
     text += "\n[preset.1]\n\n" + head.strip() + "\n\n[preset.1.options]\n\n" + opts.strip() + "\n"

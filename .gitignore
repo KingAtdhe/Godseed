@@ -32,3 +32,4 @@ art/city/villager/*_model_*.jpg.import
 addons/local_notification/bin/
 addons/local_notification/android/.gradle/
 addons/local_notification/android/build/
+pack_version.txt
