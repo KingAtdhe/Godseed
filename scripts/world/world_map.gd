@@ -65,7 +65,7 @@ func _ready() -> void:
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
 	Game.codex_unlocked.connect(_on_codex)
-	Game.mail_came.connect(func(_m): SfxBus.soft("mail"))   # gives way to a Saga moment's own sound
+	Game.mail_came.connect(_on_mail)   # a method: a lambda without `self` stays connected after the map is freed
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
 	_go_home()
@@ -1308,6 +1308,10 @@ func _on_battle_ready(m: Dictionary) -> void:
 	get_tree().create_timer(1.2).timeout.connect(func():
 		Game.start_battle(m)
 		get_tree().change_scene_to_file(BATTLE))
+
+
+func _on_mail(_m: Variant) -> void:
+	SfxBus.soft("mail")   # gives way to a Saga moment's own sound
 
 
 func _on_march_home(m: Dictionary) -> void:
@@ -2753,6 +2757,9 @@ func _modal(title: String, width: int = 860, head: String = "") -> VBoxContainer
 		_modal_parent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_toast.get_parent().add_child(_modal_parent)
 	var box := UiKit.modal(_modal_parent, title, width, head)
+	for i in range(_blockers.size() - 1, -1, -1):   # closed cards leave the list
+		if not is_instance_valid(_blockers[i]):
+			_blockers.remove_at(i)
 	_blockers.append(box.get_meta("backdrop"))
 	return box
 
@@ -2764,8 +2771,9 @@ func _modal_text(box: VBoxContainer, t: String, size: int = 27) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Android back: the menu (or close the open card / panel)
-		for c in _blockers:
-			if is_instance_valid(c) and c is ColorRect:
+		for i in range(_blockers.size() - 1, -1, -1):   # the top card first
+			var c: Control = _blockers[i]
+			if is_instance_valid(c) and c is ColorRect and not c.is_queued_for_deletion():
 				c.queue_free()
 				return
 		if _panel.visible:

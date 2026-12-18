@@ -5,6 +5,7 @@ extends SceneTree
 ## GOD=umbra (else by seed), LOW=1 low graphics, BIG=1 larger text, --resolution 2400x1080 for a 20:9 phone.
 ## PACK_AT=<frame> with GODSEED_NO_PACK=1: the extra pack lands at that frame (stand-ins first, then the real art).
 ## SEED=1 MINUTES=20 STAGE=0..4 godot --headless --path . --fixed-fps 30 -s tests/probes/monkey_probe.gd
+## LOG=1: a census of what the session keeps every game minute (leak_census.gd), for long runs.
 ## With SHOT_DIR and xvfb-run it also saves a picture every 20 s of play.
 var rng := RandomNumberGenerator.new()
 var f := 0
@@ -100,6 +101,12 @@ func _physics_process(_d: float) -> bool:
 			print("  f%d in %s, nodes %d, orphans %d, objects %d, resources %d, %.0f MB, day %d" % [f, last_scene, get_node_count(),
 					Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
 					Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), OS.get_static_memory_usage() / 1048576.0, g.day])
+	if f % 1800 == 0 and OS.get_environment("LOG") != "":
+		var c: Dictionary = load("res://tests/probes/leak_census.gd").take(self)
+		var line := "CENSUS min %d %s " % [f / 1800, sc.name]
+		for k in c:
+			line += "%s %s  " % [k, str(c[k])]
+		print(line)
 	if OS.get_environment("PACK_AT") != "" and f == int(OS.get_environment("PACK_AT")):
 		# the extra pack lands mid-game (start with GODSEED_NO_PACK=1): as Packs.install does after loading it
 		Packs._simulate = false

@@ -132,6 +132,10 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 				continue
 			var key := src.get_instance_id()
 			if not _rim_cache.has(key):
+				if _rim_cache.size() >= 256:   # units bring their own materials each battle: forget those of the dead
+					for k in _rim_cache.keys():
+						if not is_instance_id_valid(k):
+							_rim_cache.erase(k)
 				var m := src.duplicate() as StandardMaterial3D
 				m.rim_enabled = true
 				m.rim = amount
