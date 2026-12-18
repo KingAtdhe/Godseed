@@ -1863,7 +1863,7 @@ func _heroes_panel() -> void:
 			b.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
 		b.icon = Icons.portrait(c)
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 64)
+		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 78)   # two lines of a name and a price
 		b.add_theme_font_size_override("font_size", 20)
 		if Lang.code != "en":   # "20 Pieczęci" beside the portrait: smaller letters rather than cut ones (larger text too)
 			var need := 0.0
@@ -2799,7 +2799,7 @@ func _show_toast(t: String) -> void:
 	var ceil_y := _march_box.get_global_rect().end.y if _march_box.get_child_count() > 0 else _march_box.position.y
 	var floor_y := ceil_y + 400.0
 	for c in _blockers:
-		if c is Minimap:
+		if is_instance_valid(c) and c is Minimap:   # (the list keeps closed cards too)
 			floor_y = c.get_global_rect().position.y
 	UiKit.place_toast(_toast, open, y, SIDE, ceil_y, floor_y)
 	var tw := create_tween()
