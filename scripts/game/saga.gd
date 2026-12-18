@@ -25,8 +25,8 @@ const LAST_DAY := 54
 const ASC_END := 54
 const ORDERS_PER_DAY := 3
 const ORDER_DOMINION := 500      # a War Order in Ascension: this much Dominion or ORDER_SHARE of the leader's
-const ORDER_SHARE := 0.03
-const SIEGE_SHARE := 0.02
+const ORDER_SHARE := 0.025        # was 0.03 (with sieges at 0.02 the attentive bot won ~80%); 0.02 gave 8 of 20
+const SIEGE_SHARE := 0.01
 
 ## What the alliances say, each day of the war (mail; the standings follow).
 const WAR_NEWS := {
