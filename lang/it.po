@@ -6,6 +6,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: one
+msgid "Hollow Knight"
+msgstr "Cavaliere vuoto"
+
+#: one
 msgid "Spearman"
 msgstr "Picchiere"
 
@@ -26,6 +30,10 @@ msgid "Knight"
 msgstr "Cavaliere"
 
 #: one
+msgid "Dread Rider"
+msgstr "Cavaliere del terrore"
+
+#: one
 msgid "Paragon"
 msgstr "Paragone"
 
@@ -42,6 +50,10 @@ msgid "Arbalest"
 msgstr "Balestriere"
 
 #: one
+msgid "Starshot Archer"
+msgstr "Arciere stellare"
+
+#: one
 msgid "Catapult"
 msgstr "Catapulta"
 
@@ -50,8 +62,28 @@ msgid "Trebuchet"
 msgstr "Trabucco"
 
 #: one
+msgid "Siege Tower"
+msgstr "Torre d'assedio"
+
+#: one
+msgid "Titan Engine"
+msgstr "Macchina titanica"
+
+#: one
+msgid "Ashborn Berserker"
+msgstr "Berserker di cenere"
+
+#: one
 msgid "Stormrider"
 msgstr "Cavalcatempesta"
+
+#: one
+msgid "Rootbreaker Treant"
+msgstr "Treant spaccaradici"
+
+#: one
+msgid "Veil Archer"
+msgstr "Arciere del velo"
 
 #: scripts/city/city_view.gd
 msgid "The Godseed takes root."
@@ -3474,6 +3506,10 @@ msgid "Hollowbane"
 msgstr "Flagello dei Vuoti"
 
 #: scripts/game/saga.gd
+msgid "Behemoth-slayer"
+msgstr "Ammazzabehemoth"
+
+#: scripts/game/saga.gd
 msgid "Slay %d Behemoths"
 msgstr "Uccidi %d Behemoth"
 
@@ -3482,12 +3518,28 @@ msgid "Delver"
 msgstr "Esploratore"
 
 #: scripts/game/saga.gd
+msgid "Lord-breaker"
+msgstr "Spezzasignori"
+
+#: scripts/game/saga.gd
+msgid "Siege-breaker"
+msgstr "Spezzassedi"
+
+#: scripts/game/saga.gd
 msgid "Break %d sieges"
 msgstr "Spezza %d assedi"
 
 #: scripts/game/saga.gd
+msgid "Caravan-master"
+msgstr "Maestro delle carovane"
+
+#: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
 msgstr "Saccheggia o salva %d carovane"
+
+#: scripts/game/saga.gd
+msgid "Vault-diver"
+msgstr "Esploratore di cripte"
 
 #: scripts/game/saga.gd
 msgid "Break into %d deep vaults"
@@ -5728,38 +5780,6 @@ msgstr "Pianta questo seme"
 #: scripts/ui/intro.gd
 msgid "Plant the %s seed"
 msgstr "Pianta il seme: %s"
-
-#: scripts/ui/lang.gd
-msgid "Hollow Knight"
-msgstr "Cavaliere vuoto"
-
-#: scripts/ui/lang.gd
-msgid "Dread Rider"
-msgstr "Cavaliere del terrore"
-
-#: scripts/ui/lang.gd
-msgid "Starshot Archer"
-msgstr "Arciere stellare"
-
-#: scripts/ui/lang.gd
-msgid "Siege Tower"
-msgstr "Torre d'assedio"
-
-#: scripts/ui/lang.gd
-msgid "Titan Engine"
-msgstr "Macchina titanica"
-
-#: scripts/ui/lang.gd
-msgid "Ashborn Berserker"
-msgstr "Berserker di cenere"
-
-#: scripts/ui/lang.gd
-msgid "Rootbreaker Treant"
-msgstr "Treant spaccaradici"
-
-#: scripts/ui/lang.gd
-msgid "Veil Archer"
-msgstr "Arciere del velo"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"

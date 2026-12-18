@@ -6,6 +6,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: one
+msgid "Hollow Knight"
+msgstr "Chevalier creux"
+
+#: one
 msgid "Spearman"
 msgstr "Lancier à pied"
 
@@ -26,6 +30,10 @@ msgid "Knight"
 msgstr "Chevalier"
 
 #: one
+msgid "Dread Rider"
+msgstr "Cavalier de l'effroi"
+
+#: one
 msgid "Paragon"
 msgstr "Parangon"
 
@@ -42,6 +50,10 @@ msgid "Arbalest"
 msgstr "Arbalétrier"
 
 #: one
+msgid "Starshot Archer"
+msgstr "Archer stellaire"
+
+#: one
 msgid "Catapult"
 msgstr "Catapulte"
 
@@ -50,8 +62,28 @@ msgid "Trebuchet"
 msgstr "Trébuchet"
 
 #: one
+msgid "Siege Tower"
+msgstr "Tour de siège"
+
+#: one
+msgid "Titan Engine"
+msgstr "Engin titan"
+
+#: one
+msgid "Ashborn Berserker"
+msgstr "Berserker né des cendres"
+
+#: one
 msgid "Stormrider"
 msgstr "Chevaucheur d'orage"
+
+#: one
+msgid "Rootbreaker Treant"
+msgstr "Sylvain brise-racines"
+
+#: one
+msgid "Veil Archer"
+msgstr "Archer du voile"
 
 #: scripts/city/city_view.gd
 msgid "The Godseed takes root."
@@ -3474,6 +3506,10 @@ msgid "Hollowbane"
 msgstr "Fléau des Creux"
 
 #: scripts/game/saga.gd
+msgid "Behemoth-slayer"
+msgstr "Tueur de Béhémoths"
+
+#: scripts/game/saga.gd
 msgid "Slay %d Behemoths"
 msgstr "Abattre %d Béhémoths"
 
@@ -3482,12 +3518,28 @@ msgid "Delver"
 msgstr "Fouilleur"
 
 #: scripts/game/saga.gd
+msgid "Lord-breaker"
+msgstr "Briseur de seigneurs"
+
+#: scripts/game/saga.gd
+msgid "Siege-breaker"
+msgstr "Briseur de sièges"
+
+#: scripts/game/saga.gd
 msgid "Break %d sieges"
 msgstr "Briser %d sièges"
 
 #: scripts/game/saga.gd
+msgid "Caravan-master"
+msgstr "Maître des caravanes"
+
+#: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
 msgstr "Piller ou sauver %d caravanes"
+
+#: scripts/game/saga.gd
+msgid "Vault-diver"
+msgstr "Plongeur des cryptes"
 
 #: scripts/game/saga.gd
 msgid "Break into %d deep vaults"
@@ -5728,38 +5780,6 @@ msgstr "Planter cette graine"
 #: scripts/ui/intro.gd
 msgid "Plant the %s seed"
 msgstr "Planter la graine : %s"
-
-#: scripts/ui/lang.gd
-msgid "Hollow Knight"
-msgstr "Chevalier creux"
-
-#: scripts/ui/lang.gd
-msgid "Dread Rider"
-msgstr "Cavalier de l'effroi"
-
-#: scripts/ui/lang.gd
-msgid "Starshot Archer"
-msgstr "Archer stellaire"
-
-#: scripts/ui/lang.gd
-msgid "Siege Tower"
-msgstr "Tour de siège"
-
-#: scripts/ui/lang.gd
-msgid "Titan Engine"
-msgstr "Engin titan"
-
-#: scripts/ui/lang.gd
-msgid "Ashborn Berserker"
-msgstr "Berserker né des cendres"
-
-#: scripts/ui/lang.gd
-msgid "Rootbreaker Treant"
-msgstr "Sylvain brise-racines"
-
-#: scripts/ui/lang.gd
-msgid "Veil Archer"
-msgstr "Archer du voile"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"

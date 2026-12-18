@@ -11,9 +11,27 @@ extends RefCounted
 ##   "[2$march|marches]" follows argument 2. Languages with three forms write three.
 ## - Never glue pieces of a sentence together with +. Whole sentences can be: Lang.t("One.") + " " + Lang.t("Two.").
 ## - Text that is kept in the save: Lang.k(...) instead of Lang.f, and Lang.show() where it is read.
+## - Names in sentences (translations only; English stays plain %s): "von %s:dat" asks for a grammatical form of the
+##   name ("dem Eisernen Pakt"), kept in lang/<code>.po as msgctxt "dat" of that name; a name without that form stays as
+##   it is (an article at its start in small letters). A preposition and an article that the language joins are joined
+##   ("de le" -> "du", "von dem" -> "vom", "di il" -> "del"). "[1$m:wędrujący|f:wędrująca|n:wędrujące]" follows the
+##   gender of argument 1 (msgctxt "gender": m, f, n or p). docs/GODOT.md "Names in sentences".
 ## tools/text/lang.py collects the texts and checks the translations; docs/GODOT.md "Languages".
 
 const NAMES := {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "it": "Italiano", "pt_BR": "Português", "pl": "Polski"}
+## The forms a translation may ask a name for: cases, and "art" (with its article, in small letters).
+const FORMS := ["nom", "gen", "dat", "acc", "ins", "loc", "art"]
+## Articles a name may start with, put in small letters when the name stands in a sentence with a form.
+const ARTICLES := {"de": ["Der", "Die", "Das"], "fr": ["Le", "La", "Les", "L'"], "es": ["El", "La", "Los", "Las"],
+		"it": ["Il", "Lo", "La", "L'", "I", "Gli", "Le"], "pt_BR": ["O", "A", "Os", "As"]}
+## A preposition and an article that the language writes as one word.
+const JOIN := {"de": {"von dem": "vom", "zu dem": "zum", "zu der": "zur", "in dem": "im", "an dem": "am", "bei dem": "beim",
+		"in das": "ins", "an das": "ans"},
+	"fr": {"de le": "du", "de les": "des", "à le": "au", "à les": "aux"},
+	"es": {"de el": "del", "a el": "al"},
+	"pt_BR": {"de o": "do", "de a": "da", "de os": "dos", "de as": "das", "em o": "no", "em a": "na", "em os": "nos",
+		"em as": "nas", "a o": "ao", "a a": "à", "a os": "aos", "a as": "às", "por o": "pelo", "por a": "pela",
+		"por os": "pelos", "por as": "pelas"}}
 const PSEUDO := "eo"                 # tests only: every known text 40% longer, between ‹ ›
 const OPEN := "\uE000"               # around a text kept as key and values (k)
 const CLOSE := "\uE001"
@@ -146,7 +164,7 @@ static func _parse(s: String) -> Array:
 	if _tokens.has(s):
 		return _tokens[s]
 	if _rx == null:
-		_rx = RegEx.create_from_string("%%|%(?:(\\d+)\\$)?([-+0-9.]*)([dsf])|\\{(\\w+)\\}|\\[(?:(\\w+)\\$)?([^\\[\\]|]*(?:\\|[^\\[\\]|]*)+)\\]")
+		_rx = RegEx.create_from_string("%%|%(?:(\\d+)\\$)?([-+0-9.]*)([dsf])(?::(" + "|".join(FORMS) + "))?|\\{(\\w+)(?::(" + "|".join(FORMS) + "))?\\}|\\[(?:(\\w+)\\$)?([^\\[\\]|]*(?:\\|[^\\[\\]|]*)+)\\]")
 	var out: Array = []
 	var at := 0
 	var next := 0
@@ -163,11 +181,23 @@ static func _parse(s: String) -> Array:
 				i = int(m.get_string(1)) - 1
 			else:
 				next += 1
-			out.append([m.get_string(3), i, "%" + m.get_string(2) + m.get_string(3), whole])
+			if m.get_string(3) != "s" and m.get_string(4) != "":   # a form only follows %s
+				out.append([m.get_string(3), i, "%" + m.get_string(2) + m.get_string(3), whole.get_slice(":", 0), ""])
+				out.append(":" + m.get_string(4))
+			else:
+				out.append([m.get_string(3), i, "%" + m.get_string(2) + m.get_string(3), whole, m.get_string(4)])
 		elif whole[0] == "{":
-			out.append(["{", m.get_string(4), whole])
+			out.append(["{", m.get_string(5), whole, m.get_string(6)])
 		else:
-			out.append(["|", m.get_string(5), m.get_string(6).split("|")])
+			var opts := m.get_string(8).split("|")
+			var genders := {}
+			for o in opts:
+				if o.length() > 1 and o[1] == ":" and o[0] in ["m", "f", "n", "p"]:
+					genders[o[0]] = o.substr(2)
+			if genders.size() == opts.size() and m.get_string(7) != "":
+				out.append(["g", m.get_string(7), genders, opts[0].substr(2)])
+			else:
+				out.append(["|", m.get_string(7), opts])
 	if at < s.length():
 		out.append(s.substr(at))
 	_tokens[s] = out
@@ -189,9 +219,12 @@ static func _fill(s: String, a: Variant, english: bool) -> String:
 			"{":
 				if named and a.has(p[1]):
 					last = a[p[1]]
-					out.append(_word(last, english))
+					out.append(_word(last, english) if english or p[3] == "" else _formed(out, last, p[3]))
 				else:
 					out.append(p[2])
+			"g":
+				var who: Variant = a.get(p[1]) if named else (a[int(p[1]) - 1] if p[1].is_valid_int() and int(p[1]) - 1 < a.size() else null)
+				out.append(p[2].get(gender(who), p[3]))
 			"|":
 				var n: Variant = last
 				if p[1] != "":
@@ -205,7 +238,7 @@ static func _fill(s: String, a: Variant, english: bool) -> String:
 					continue
 				var v: Variant = a[p[1]]
 				if p[0] == "s" and p[2] == "%s":
-					out.append(_word(v, english))
+					out.append(_word(v, english) if english or p[4] == "" else _formed(out, v, p[4]))
 					if not (v is String) or (v as String).is_valid_int():
 						last = v
 				else:
@@ -219,6 +252,67 @@ static func _word(v: Variant, english: bool) -> String:
 	if v is String or v is StringName:
 		return en(v) if english else t(v)
 	return str(v) if english or not v is float else num(str(v))
+
+
+## The gender of a name in the language in use ("m", "f", "n", "p"; "" when the file does not say).
+static func gender(v: Variant) -> String:
+	if code == "en" or not (v is String or v is StringName):
+		return ""
+	var e := String(v)
+	if _rev.has(e):
+		e = _rev[e][0]
+	var r := String(TranslationServer.translate(e, "gender"))
+	return "" if r == e else r
+
+
+## A name in a form the sentence asks for ("dat"): its own form from the file, else the name with a starting article
+## in small letters; then joined with a preposition before it where the language does ("von dem" -> "vom").
+static func _formed(out: PackedStringArray, v: Variant, form: String) -> String:
+	if not (v is String or v is StringName):
+		return _word(v, false)
+	var key := String(v)
+	var args: Variant = null
+	if _rev.has(key):
+		args = _rev[key][1]
+		key = _rev[key][0]
+	var w := String(TranslationServer.translate(key, form))
+	if w == key:
+		w = t(key) if args == null else String(v)
+		for art in ARTICLES.get(code, []):
+			if w.begins_with(art + ("" if art.ends_with("'") else " ")):
+				w = art.to_lower() + w.substr(art.length())
+				break
+	elif args != null:
+		w = _fill(w, args, false)
+	if out.is_empty():
+		return w
+	var prev := out[out.size() - 1]
+	var at := prev.rstrip(" ").rfind(" ") + 1
+	if not prev.ends_with(" ") or prev.length() < 2:
+		return w
+	var prep := prev.substr(at, prev.length() - 1 - at)
+	var cut := w.find("'") + 1 if w.find("'") >= 0 and (w.find(" ") < 0 or w.find("'") < w.find(" ")) else w.find(" ")
+	var art2 := w.substr(0, cut).strip_edges() if cut > 0 else ""
+	var joined := _join(prep.to_lower(), art2.to_lower())
+	if joined != "":
+		if prep.left(1) != prep.left(1).to_lower():
+			joined = joined.left(1).to_upper() + joined.substr(1)
+		out[out.size() - 1] = prev.substr(0, at)
+		return joined + ("" if joined.ends_with("'") else " ") + w.substr(cut).strip_edges(true, false)
+	if code == "fr" and prep.to_lower() in ["de", "que"] and w.left(1).to_lower() in ["a", "e", "i", "o", "u", "y", "é", "è", "ê", "à", "â", "î", "ô", "û", "œ"]:
+		out[out.size() - 1] = prev.substr(0, at)
+		return prep.left(prep.length() - 1) + "'" + w
+	return w
+
+
+static func _join(prep: String, art: String) -> String:
+	if art == "":
+		return ""
+	if code == "it" and prep in ["di", "a", "da", "in", "su"]:
+		var stem: String = {"di": "de", "a": "a", "da": "da", "in": "ne", "su": "su"}[prep]
+		var tail: Variant = {"il": "l", "lo": "llo", "la": "lla", "l'": "ll'", "i": "i", "gli": "gli", "le": "lle"}.get(art)
+		return "" if tail == null else stem + tail
+	return JOIN.get(code, {}).get(prep + " " + art, "")
 
 
 static func _first_number(parts: Array, from: int, a: Variant, named: bool) -> Variant:

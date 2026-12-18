@@ -12,11 +12,16 @@ tools/text/words.txt that the code builds or reads from ids (resources, classes)
 listed there after "=".
 Placeholders: %s %d %.1f %% in the same order, or numbered (%2$s); {name} and {0%} as they are; [one|more] plurals may
 differ in number from the English, since languages do.
+Names in sentences: a translation may ask for a form of a name, "%s:dat" or "{site:acc}" (FORMS), and pick by its gender,
+"[1$m:...|f:...|n:...]". The forms and genders are entries with msgctxt (the form, or "gender") in each lang/<code>.po,
+kept at the end of the file; scripts/ui/lang.gd puts them in.
 """
 import json, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LANGS = ["de", "fr", "es", "it", "pt_BR", "pl"]
 LIT = r'"((?:[^"\\]|\\.)*)"'
+FORMS = ["nom", "gen", "dat", "acc", "ins", "loc", "art"]
+FORM_RX = r"(?::(?:" + "|".join(FORMS) + r"))?"
 
 
 def unescape(t):
@@ -78,20 +83,31 @@ def collect():
 def esc(t): return t.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
 
 
+FORMS_OF = {}   # path -> {(form, English): text}: the names' forms and genders (msgctxt)
+
+
 def read_po(path):
-    out, key, val, mode = {}, None, "", ""
+    out, key, val, mode, ctx, forms = {}, None, "", "", "", {}
+    FORMS_OF[path] = forms
     if not os.path.exists(path): return out
+    def put():
+        if key is None: return
+        if ctx: forms[(ctx, key)] = val
+        else: out[key] = val
     for line in open(path, encoding="utf-8"):
         line = line.strip()
-        m = re.match(r'(msgid|msgstr)?\s*"(.*)"$', line)
+        m = re.match(r'(msgctxt|msgid|msgstr)?\s*"(.*)"$', line)
         if not m: continue
-        if m.group(1) == "msgid":
-            if key is not None: out[key] = val
+        if m.group(1) == "msgctxt":
+            put(); key, ctx, mode = None, unescape(m.group(2)), "ctx"
+        elif m.group(1) == "msgid":
+            if mode != "ctx": put(); ctx = ""
             key, val, mode = unescape(m.group(2)), "", "id"
         elif m.group(1) == "msgstr": val, mode = unescape(m.group(2)), "str"
         elif mode == "id": key += unescape(m.group(2))
+        elif mode == "ctx": ctx += unescape(m.group(2))
         else: val += unescape(m.group(2))
-    if key is not None: out[key] = val
+    put()
     out.pop("", None)
     return out
 
@@ -102,14 +118,19 @@ def write_po(path, texts, tr, code):
                 'msgid ""\nmsgstr ""\n"Language: %s\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n' % (code or "template", code))
         for k, where in sorted(texts.items(), key=lambda x: (x[1].split(":")[0], int((re.findall(r":(\d+)", x[1]) or [0])[0]))):
             f.write('\n#: %s\nmsgid "%s"\nmsgstr "%s"\n' % (re.sub(r":\d+", "", where), esc(k), esc(tr.get(k, ""))))
+        forms = FORMS_OF.get(path, {})
+        if forms:
+            f.write('\n# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".\n')
+        for (c, k), v in sorted(forms.items(), key=lambda x: (x[0][1], x[0][0])):
+            if k in texts: f.write('\nmsgctxt "%s"\nmsgid "%s"\nmsgstr "%s"\n' % (esc(c), esc(k), esc(v)))
 
 
 def marks(t):
     """The placeholders with the argument each takes."""
     out, n = [], 0
-    for m in re.finditer(r"%%|%(?:(\d+)\$)?([-+0-9.]*[dsf])|\{[^}]*\}", t):
+    for m in re.finditer(r"%%|%(?:(\d+)\$)?([-+0-9.]*[dsf])" + FORM_RX + r"|\{[^}|]*\}", t):
         if m.group() == "%%": out.append("%%")
-        elif m.group()[0] == "{": out.append(m.group())
+        elif m.group()[0] == "{": out.append(re.sub(r":\w+\}$", "}", m.group()))
         else:
             i = int(m.group(1)) if m.group(1) else (n := n + 1)
             out.append("%d%s" % (i, m.group(2)))
@@ -125,10 +146,19 @@ def check(texts, code, tr):
         if marks(k) != marks(v) and not ("%%" in k and [x for x in marks(k) if x != "%%"] == [x for x in marks(v) if x != "%%"] and not re.search(r"%(?!%|\d+\$|[-+0-9.]*[dsf])", v)):
             bad.append("placeholders %s / %s: %r -> %r" % (marks(k), marks(v), k, v))
         for b in re.findall(r"\[([^\[\]]*\|[^\[\]]*)\]", v):
+            if re.match(r"^\w+\$[mfnp]:", b):
+                if not all(re.match(r"^(\w+\$)?[mfnp]:", o) for o in b.split("|")): bad.append("gender choice: %r" % v)
+                continue
             if len(b.split("|")) != forms: bad.append("%d plural forms, not %d: %r" % (len(b.split("|")), forms, v))
         if v.count("[") != v.count("]"): bad.append("bracket: %r" % v)
         if k[:1].isspace() != v[:1].isspace() or k[-1:].isspace() != v[-1:].isspace(): bad.append("space at the end: %r -> %r" % (k, v))
         if k.count("\n") != v.count("\n"): bad.append("line breaks: %r -> %r" % (k, v))
+    for (c, k), v in FORMS_OF.get(os.path.join(ROOT, "lang", code + ".po"), {}).items():
+        if k not in texts: bad.append("a form of a name the game no longer has: %s %r" % (c, k))
+        elif c == "gender":
+            if v not in ("m", "f", "n", "p"): bad.append("gender %r of %r is not m, f, n or p" % (v, k))
+        elif c not in FORMS: bad.append("unknown form %r of %r" % (c, k))
+        elif v and marks(k) != marks(v): bad.append("placeholders of form %s: %r -> %r" % (c, k, v))
     # a translated word that is itself an English key would be translated twice
     for k, v in tr.items():
         if v in texts and v != k and tr.get(v, "") not in ("", v): bad.append("%r -> %r is itself a text -> %r" % (k, v, tr[v]))

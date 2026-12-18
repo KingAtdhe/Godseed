@@ -6,6 +6,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: one
+msgid "Hollow Knight"
+msgstr "Pusty Rycerz"
+
+#: one
 msgid "Spearman"
 msgstr "Włócznik"
 
@@ -26,6 +30,10 @@ msgid "Knight"
 msgstr "Rycerz"
 
 #: one
+msgid "Dread Rider"
+msgstr "Jeździec Grozy"
+
+#: one
 msgid "Paragon"
 msgstr "Wybraniec"
 
@@ -42,6 +50,10 @@ msgid "Arbalest"
 msgstr "Kusznik"
 
 #: one
+msgid "Starshot Archer"
+msgstr "Gwiezdny Łucznik"
+
+#: one
 msgid "Catapult"
 msgstr "Katapulta"
 
@@ -50,8 +62,28 @@ msgid "Trebuchet"
 msgstr "Trebusz"
 
 #: one
+msgid "Siege Tower"
+msgstr "Wieża oblężnicza"
+
+#: one
+msgid "Titan Engine"
+msgstr "Machina Tytanów"
+
+#: one
+msgid "Ashborn Berserker"
+msgstr "Popiołorodny Berserker"
+
+#: one
 msgid "Stormrider"
 msgstr "Jeździec Burzy"
+
+#: one
+msgid "Rootbreaker Treant"
+msgstr "Ent Łamikorzeń"
+
+#: one
+msgid "Veil Archer"
+msgstr "Łucznik Zasłony"
 
 #: scripts/city/city_view.gd
 msgid "The Godseed takes root."
@@ -3474,6 +3506,10 @@ msgid "Hollowbane"
 msgstr "Zmora Wydrążonych"
 
 #: scripts/game/saga.gd
+msgid "Behemoth-slayer"
+msgstr "Pogromca Behemotów"
+
+#: scripts/game/saga.gd
 msgid "Slay %d Behemoths"
 msgstr "Zabij Behemoty: %d"
 
@@ -3482,12 +3518,28 @@ msgid "Delver"
 msgstr "Grotołaz"
 
 #: scripts/game/saga.gd
+msgid "Lord-breaker"
+msgstr "Łamacz Władców"
+
+#: scripts/game/saga.gd
+msgid "Siege-breaker"
+msgstr "Łamacz Oblężeń"
+
+#: scripts/game/saga.gd
 msgid "Break %d sieges"
 msgstr "Przerwij oblężenia: %d"
 
 #: scripts/game/saga.gd
+msgid "Caravan-master"
+msgstr "Mistrz Karawan"
+
+#: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
 msgstr "Złup lub ocal karawany: %d"
+
+#: scripts/game/saga.gd
+msgid "Vault-diver"
+msgstr "Nurek Krypt"
 
 #: scripts/game/saga.gd
 msgid "Break into %d deep vaults"
@@ -5728,38 +5780,6 @@ msgstr "Zasadź to nasiono"
 #: scripts/ui/intro.gd
 msgid "Plant the %s seed"
 msgstr "Zasadź nasiono: %s"
-
-#: scripts/ui/lang.gd
-msgid "Hollow Knight"
-msgstr "Pusty Rycerz"
-
-#: scripts/ui/lang.gd
-msgid "Dread Rider"
-msgstr "Jeździec Grozy"
-
-#: scripts/ui/lang.gd
-msgid "Starshot Archer"
-msgstr "Gwiezdny Łucznik"
-
-#: scripts/ui/lang.gd
-msgid "Siege Tower"
-msgstr "Wieża oblężnicza"
-
-#: scripts/ui/lang.gd
-msgid "Titan Engine"
-msgstr "Machina Tytanów"
-
-#: scripts/ui/lang.gd
-msgid "Ashborn Berserker"
-msgstr "Popiołorodny Berserker"
-
-#: scripts/ui/lang.gd
-msgid "Rootbreaker Treant"
-msgstr "Ent Łamikorzeń"
-
-#: scripts/ui/lang.gd
-msgid "Veil Archer"
-msgstr "Łucznik Zasłony"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"

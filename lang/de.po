@@ -6,6 +6,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: one
+msgid "Hollow Knight"
+msgstr "Hohler Ritter"
+
+#: one
 msgid "Spearman"
 msgstr "Speerträger"
 
@@ -26,6 +30,10 @@ msgid "Knight"
 msgstr "Ritter"
 
 #: one
+msgid "Dread Rider"
+msgstr "Schreckensreiter"
+
+#: one
 msgid "Paragon"
 msgstr "Paragon"
 
@@ -42,6 +50,10 @@ msgid "Arbalest"
 msgstr "Armbrustschütze"
 
 #: one
+msgid "Starshot Archer"
+msgstr "Sternschütze"
+
+#: one
 msgid "Catapult"
 msgstr "Katapult"
 
@@ -50,8 +62,28 @@ msgid "Trebuchet"
 msgstr "Tribock"
 
 #: one
+msgid "Siege Tower"
+msgstr "Belagerungsturm"
+
+#: one
+msgid "Titan Engine"
+msgstr "Titanengeschütz"
+
+#: one
+msgid "Ashborn Berserker"
+msgstr "Aschgeborener Berserker"
+
+#: one
 msgid "Stormrider"
 msgstr "Sturmreiter"
+
+#: one
+msgid "Rootbreaker Treant"
+msgstr "Wurzelbrecher"
+
+#: one
+msgid "Veil Archer"
+msgstr "Schleierschütze"
 
 #: scripts/city/city_view.gd
 msgid "The Godseed takes root."
@@ -3474,6 +3506,10 @@ msgid "Hollowbane"
 msgstr "Hohlenbann"
 
 #: scripts/game/saga.gd
+msgid "Behemoth-slayer"
+msgstr "Behemothtöter"
+
+#: scripts/game/saga.gd
 msgid "Slay %d Behemoths"
 msgstr "Erschlage %d Behemoths"
 
@@ -3482,12 +3518,28 @@ msgid "Delver"
 msgstr "Tiefengänger"
 
 #: scripts/game/saga.gd
+msgid "Lord-breaker"
+msgstr "Fürstenbrecher"
+
+#: scripts/game/saga.gd
+msgid "Siege-breaker"
+msgstr "Belagerungsbrecher"
+
+#: scripts/game/saga.gd
 msgid "Break %d sieges"
 msgstr "Brich %d Belagerungen"
 
 #: scripts/game/saga.gd
+msgid "Caravan-master"
+msgstr "Karawanenmeister"
+
+#: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
 msgstr "Überfalle oder rette %d Karawanen"
+
+#: scripts/game/saga.gd
+msgid "Vault-diver"
+msgstr "Gewölbetaucher"
 
 #: scripts/game/saga.gd
 msgid "Break into %d deep vaults"
@@ -5728,38 +5780,6 @@ msgstr "Diesen Samen pflanzen"
 #: scripts/ui/intro.gd
 msgid "Plant the %s seed"
 msgstr "Samen pflanzen: %s"
-
-#: scripts/ui/lang.gd
-msgid "Hollow Knight"
-msgstr "Hohler Ritter"
-
-#: scripts/ui/lang.gd
-msgid "Dread Rider"
-msgstr "Schreckensreiter"
-
-#: scripts/ui/lang.gd
-msgid "Starshot Archer"
-msgstr "Sternschütze"
-
-#: scripts/ui/lang.gd
-msgid "Siege Tower"
-msgstr "Belagerungsturm"
-
-#: scripts/ui/lang.gd
-msgid "Titan Engine"
-msgstr "Titanengeschütz"
-
-#: scripts/ui/lang.gd
-msgid "Ashborn Berserker"
-msgstr "Aschgeborener Berserker"
-
-#: scripts/ui/lang.gd
-msgid "Rootbreaker Treant"
-msgstr "Wurzelbrecher"
-
-#: scripts/ui/lang.gd
-msgid "Veil Archer"
-msgstr "Schleierschütze"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"
