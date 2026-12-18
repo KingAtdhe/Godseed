@@ -27,7 +27,7 @@ const FAITH_TICK := 3600.0
 
 
 const GATE_HOST := 17           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 20
+const HEART_HOST := 16           # the Heart a full march with god and champion can just take (20: 1.55 x a Gate)
 ## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
 const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
 
@@ -108,8 +108,13 @@ static func lord_host(level: int) -> float:
 
 
 ## Plunder from a rival lord: resources and a little Faith; a bigger army guards a richer city.
+## A lord's plunder is worth about two lairs of the day: more made lords the only target worth a march (pacing_sim
+## with lords fought at good odds: 1.0 gave Sanctum 25 on day 48).
+const LORD_LOOT := 0.25
+
+
 static func lord_loot(level: int) -> Dictionary:
-	var k := sqrt(lord_host(level))
+	var k := sqrt(lord_host(level)) * LORD_LOOT
 	return {"grain": int((600 + 300 * level) * k), "timber": int((500 + 250 * level) * k),
 			"stone": int((200 + 120 * level) * k), "ore": int(60 * level * k), "faith": int((10 + 4 * level) * k)}
 
@@ -202,7 +207,7 @@ var _gate_t := 0.0
 var season_result := {}           # set at the Interregnum: {ranks, rank, reward}
 var pantheon: Array = []          # every god grown: {season, age, domain, god, stage, faith, rank, dominion}
 var titles: Array = []
-const CITY_RESPAWN := 1800.0      # a beaten rival lord rebuilds
+const CITY_RESPAWN := 43200.0     # a beaten rival lord rebuilds for half a day (was 30 min: farmed 7 a day, Sanctum 25 on day 45)
 # the weekly event (Events)
 var event_week := ""              # the running event's window key (Events.window)
 var event_clock := -1.0           # tests: a fixed unix time for the event calendar (-1 = the real clock)

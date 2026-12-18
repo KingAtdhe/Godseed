@@ -23,6 +23,10 @@ var idle_s := 0.0          # seconds today with no build running
 var picks := "0000"
 var domains: Array = []
 var quiet := false
+## How keen the player is (SKILL=0 sloppy, 1 attentive, 2 strong): sessions a day, whether lords, sieges and the
+## Godwell are fought for, and how big an edge a march wants before it goes.
+var skill := 1
+var held_min := {"heart": 0.0, "gates": 0.0}
 
 
 ## Resources in and out by source since the start, in thousands.
@@ -103,6 +107,7 @@ func _session() -> void:
 	for i in g.rites_today().size():
 		g.claim_rite(i)
 	g.claim_rites_bonus()
+	_godwell()
 	_saga()
 	for i in Events.MILESTONES.size():
 		g.claim_event(i)
@@ -217,13 +222,17 @@ func _cast_on(id: String, s: Dictionary) -> void:
 func _saga() -> void:
 	if OS.get_environment("SAGA") == "0":
 		return
+	var dom0 := float(g.dominion["you"])
 	stats["saga_claims"] = int(stats.get("saga_claims", 0)) + Saga.claim_all(g)
+	stats["claim_dom"] = int(stats.get("claim_dom", 0)) + int(float(g.dominion["you"]) - dom0)
 	for m in g.mail:
 		if m.get("kind", "") == "truce" and m["truce"]["answer"] == "":
 			# a truce is worth its price when there is something to keep: Gates, or a place under siege
 			var worth: bool = g.gates_held() > 0 or not g.saga["siege"].is_empty()
 			if Saga.answer_truce(g, m, worth and g.can_afford(m["truce"]["cost"])) == "" and m["truce"]["answer"] == "yes":
 				stats["truces"] = int(stats.get("truces", 0)) + 1
+	if skill == 0:   # a sloppy player claims what is done, and leaves sieges, caravans and vaults alone
+		return
 	for id in Saga.map:   # one Saga march a session: the hunts and the Behemoth stay the heart of the day
 		if g.marches.size() >= g.march_slots() or g.army_size() < 10 or g.marches.any(func(m): return m["info"].has("event")):
 			return
@@ -258,6 +267,69 @@ func _saga() -> void:
 				"event": ev}
 		if not g.send_march("attack", id, units, god, path, info).is_empty():
 			stats["saga_" + ev] = int(stats.get("saga_" + ev, 0)) + 1
+
+
+## The strongest march the army can make now: the best troops first, siege only a tenth.
+func _full_march() -> Dictionary:
+	var types: Array = g.TROOPS.filter(func(t): return int(g.army[t]) > 0)
+	types.sort_custom(func(a, b): return g.strength({a: 1}, 1) > g.strength({b: 1}, 1))
+	var units := {}
+	var left: int = g.march_cap()
+	var gave := true
+	while left > 0 and gave:   # a few of each in turn, best first: mixed marches fight best
+		gave = false
+		for t in types:
+			var cap: int = g.march_cap() / 10 if UnitDefs.TROOPS[t]["cls"] == "siege" else 100000
+			var k := mini(mini(left, 5), mini(int(g.army[t]), cap) - int(units.get(t, 0)))
+			if k > 0 and (types.find(t) < 6 or left > g.march_cap() / 2):
+				units[t] = int(units.get(t, 0)) + k
+				left -= k
+				gave = true
+	return units
+
+
+## Ascension: the Gates and the Heart first, with the god, the champion and full marches (an attentive player).
+## The Heart once two Gates are held; a lost Gate or Heart is taken back at the next session.
+func _godwell() -> void:
+	if not Season.is_phase(g.day, "ascension"):
+		return
+	var edge: float = [1.15, 1.0, 1.0][skill]   # a sloppy player waits for a clear edge
+	var tries := 0
+	while g.marches.size() < g.march_slots() and tries < 4:
+		tries += 1
+		var going: Array = g.marches.filter(func(m): return m["phase"] != "back" and (String(m["target"]).begins_with("gate") or m["target"] == "heart"))
+		var held: int = g.gates_held() + going.filter(func(m): return String(m["target"]).begins_with("gate")).size()
+		var target := ""
+		if held >= 2 and not g.held("heart") and not going.any(func(m): return m["target"] == "heart"):
+			target = "heart"
+		elif held < 2 or (held < 3 and skill == 2):   # a strong player keeps a spare Gate against storms
+			var best_d := INF
+			for s in gen.sites:
+				if s["kind"] == "gate" and not g.held(s["id"]) and not going.any(func(m): return m["target"] == s["id"]):
+					var d := (s["pos"] as Vector2).distance_to(gen.site("home")["pos"])
+					if d < best_d:
+						best_d = d
+						target = s["id"]
+		if target == "":
+			return
+		var s := gen.site(target)
+		var units := _full_march()
+		var god: bool = g.hero_home
+		var my := _strength(units, 1, false, god, g.champion if g.champion_home else "")
+		var lv := int(s.get("level", 14))
+		var their := _strength(g.guards(lv, s["kind"]), lv, true, false, "") * _walls(s["kind"], lv, UnitDefs.breach(units))
+		if OS.get_environment("GATEDBG") != "":
+			print("  godwell day %d %s my %.0f their %.0f god %s held %d heart %s" % [g.day, target, my, their, god, g.gates_held(), g.held("heart")])
+		if my < their * edge:
+			return
+		var path := _route(s)
+		if path.size() < 2:
+			return
+		var info := {"level": lv, "biome": "grass", "site_kind": s["kind"], "name": target, "tier": 0}
+		if g.send_march("attack", target, units, god, path, info).is_empty():
+			return
+		stats["sent"] += 1
+		stats["godwell"] = int(stats.get("godwell", 0)) + 1
 
 
 func _send_marches() -> void:
@@ -303,7 +375,7 @@ func _send_marches() -> void:
 			if gather and kind == "node" and st["alive"]:
 				v = 1000.0 - (s["pos"] as Vector2).distance_to(home) * 0.5 + (300.0 if s["res"] == "grain" and g.starving() else 0.0)
 			elif not gather and st["alive"] and kind in ["lair", "ruin", "city", "pass", "shrine", "behemoth", "gate", "heart"]:
-				if kind == "city" and s["team"] == 0:
+				if kind == "city" and (s["team"] == 0 or skill == 0):
 					continue
 				if kind in ["pass", "shrine", "gate", "heart"] and (g.held(s["id"]) or Season.site_block(kind, int(s.get("tier", 0)), g.day) != "" or Saga.collapsed(s["id"])):
 					continue
@@ -322,7 +394,7 @@ func _send_marches() -> void:
 					if OS.get_environment("DEBUG") != "" and kind == "lair" and lv <= 2:
 						print("  skip lair lv%d my %.0f their %.0f units %s" % [lv, my, their, units])
 					continue
-				var faith: float = {"lair": 15 + 10 * lv, "ruin": 10 * lv + 60, "city": 10 + 4 * lv, "behemoth": 400,
+				var faith: float = {"lair": 15 + 10 * lv, "ruin": 10 * lv + 60, "city": 40 + 12 * lv, "behemoth": 400,
 						"pass": 300, "shrine": 300, "gate": 900, "heart": 1200}[kind]
 				v = faith - (s["pos"] as Vector2).distance_to(home) * 0.3
 			if v > best_v:
@@ -343,6 +415,7 @@ func _send_marches() -> void:
 				"res": best.get("res", ""), "biome": "grass", "site_kind": best["kind"], "name": best["id"],
 				"tier": best.get("tier", 0)}
 		if best["kind"] == "node":
+			g.init_site(best["id"], int(best.get("size", 0)))   # the world map fills a field when it is shown
 			stats["gathers"] += 1
 			if g.domain == "verdant":
 				_cast_on("overgrowth", best)
@@ -352,6 +425,8 @@ func _send_marches() -> void:
 					_cast_on(id, best)
 		var m: Dictionary = g.send_march("gather" if gather else "attack", best["id"], units,
 				g.hero_home and not gather, path, info)
+		if OS.get_environment("DEBUG") != "":
+			print("    sent ", not m.is_empty(), " units ", units, " res ", best.get("res", ""), " amount ", g.site_state(best["id"]).get("amount", "?"))
 		if m.is_empty():
 			return
 		stats["sent"] += 1
@@ -363,12 +438,19 @@ func _initialize() -> void:
 	days = int(OS.get_environment("DAYS")) if OS.get_environment("DAYS") != "" else 56
 	picks = OS.get_environment("PICKS") if OS.get_environment("PICKS") != "" else "0000"
 	quiet = OS.get_environment("QUIET") != ""
+	skill = int(OS.get_environment("SKILL")) if OS.get_environment("SKILL") != "" else 1
+	if OS.get_environment("SESSIONS") == "":
+		sessions = [2, 5, 8][skill]
 	var dm := OS.get_environment("DOMAIN")
 	domains = UnitDefs.DOMAIN_ORDER.duplicate() if dm == "all" else ([dm] if dm != "" else ["ember"])
 
 
 func _step() -> void:
 	g._process(step)
+	if Season.is_phase(g.day, "ascension"):
+		held_min["gates"] += g.gates_held() * step / 60.0
+		if g.held("heart") and g.gates_held() >= 2:
+			held_min["heart"] += step / 60.0
 	if g.build_queue.is_empty():
 		idle_s += step
 	if not g.defence_result.is_empty():
@@ -456,6 +538,12 @@ func _process(_d: float) -> bool:
 	return domains.is_empty()
 
 
+func _saga_step() -> String:
+	if OS.get_environment("SAGADBG") != "":
+		print("  chain ", g.saga["chain"], " ledger ", g.ledger.keys(), " gathers ", stats["gathers"], " sent ", stats["sent"])
+	return str(int(g.saga["chain"].get(g.domain, {}).get("step", 0)))
+
+
 func _say(t: String) -> void:
 	if not quiet:
 		print(t)
@@ -475,6 +563,7 @@ func _play(dm: String) -> void:
 	day0 = STATS.duplicate()
 	reached = {}
 	unreachable = {}
+	held_min = {"heart": 0.0, "gates": 0.0}
 	gen = WorldGen.new()
 	Saga.patch_map(gen.sites, g.age)
 	var day_secs: float = g.DAY_LENGTH
@@ -523,6 +612,14 @@ func _play(dm: String) -> void:
 		_say("        res G %7d  T %7d  S %7d  O %7d  F %6d  | buildings sum %d" % [g.resources["grain"], g.resources["timber"],
 				g.resources["stone"], g.resources["ore"], g.resources["faith"], g.buildings.values().reduce(func(a, b): return a + b, 0)])
 	print("simulated %d days in %d s; stats %s" % [days, (Time.get_ticks_msec() - t0) / 1000, stats])
+	var rank := 1
+	for i in 3:
+		if float(g.dominion["r%d" % i]) > float(g.dominion["you"]):
+			rank += 1
+	print("AGE %-8s skill %d seed %s rank %d %s  Dominion %d v %d/%d/%d  Heart %.0f h  Gates %.1f avg  crown %s  lords %d  sieges %d  claimed %d  saga %s" % [
+			dm, skill, OS.get_environment("SEED"), rank, "WON" if rank == 1 else "lost", int(g.dominion["you"]), int(g.dominion["r0"]),
+			int(g.dominion["r1"]), int(g.dominion["r2"]), held_min["heart"] / 60.0, held_min["gates"] / (12.0 * 1440.0),
+			g.saga["crown"], stats["lords"], int(stats.get("saga_siege", 0)), int(stats.get("claim_dom", 0)), _saga_step()])
 	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [
 			dm, picks, reached.get(1, "-"), reached.get(2, "-"), reached.get(3, "-"), reached.get(4, "-"),
 			sanctum25 if sanctum25 > 0 else "-", g.level("sanctum"), g.faith_total / 1000, stats["raids"], stats["raids_lost"],
