@@ -278,6 +278,37 @@
    "prompt": "Temple: one soft bronze bell with a hushed stone hall echo, sacred, quiet",
    "sec": 1.76,
    "credits": 3.0
+  },
+  "sfx/hollow_horn": {
+   "id": "4ByNqi4SdWpO6HXCE7hs",
+   "prompt": "A huge monstrous war horn made of bone blows one long low note over a battlefield, a great host of monsters is coming, deep, ominous, with a distant guttural answering roar, no music, no voices",
+   "sec": 3.48,
+   "credits": 5.8,
+   "date": "2026-12-18",
+   "flow": "uc9GNRJqfOhVSEf70Ixm"
   }
+ },
+ "voice_18dec": {
+  "model": "eleven_v4",
+  "settings": "defaults, one take",
+  "flow": "uc9GNRJqfOhVSEf70Ixm",
+  "voices": {
+   "ember": "6qtlupOXBYtv2nYY2VgL",
+   "tide": "fhNley3gMN1oXT2fQZjN",
+   "verdant": "FjJCN5kvibz9lBQ6xYYQ",
+   "umbra": "N2lVS1w4EtoT3dr4eOWO",
+   "aurum": "Qbw4VpyUrHEG7NigKzty"
+  },
+  "takes": {
+   "ember_age_lost": "JSerl484Bk86bNzQi3VB",
+   "ember_raid": "oFKuClIVmHiHyBjfgHso",
+   "ember_aspect_pyrelord": "GCgd5SK4VcFd8b8Omco8",
+   "tide_raid": "heEGKNJ94UoL7bZWDvce",
+   "tide_age_lost": "i4C8pglD8UjHdnxFP53K",
+   "verdant_age_lost": "gnYtTB6WkIiPCM4Xh81F",
+   "umbra_age_lost": "FcJiQ2mmBbVEvUO6K1Ik",
+   "aurum_age_lost": "t0sTkT6E3ugF3Mowm53p"
+  },
+  "credits": 313.5
  }
 }

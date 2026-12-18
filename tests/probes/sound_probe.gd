@@ -2,7 +2,7 @@ extends SceneTree
 ## Sound probe (not shipped): plays a battle of about 40 units headless, in real time, and counts what is heard:
 ## sounds started a second, voices playing at once, copies of one sound at once. It also records the whole mix, so the
 ## loudness can be measured (python3 tools/audio/measure.py --wav <file>).
-## godot --headless --path . -s tests/probes/sound_probe.gd      SECS=40  WAV=out.wav  DOMAIN=ember  QUICK=1 (no --fixed-fps:
+## godot --headless --path . -s tests/probes/sound_probe.gd      SECS=40  WAV=out.wav  DOMAIN=ember  QUICK=1  BIG=1 (a Behemoth and its host) (no --fixed-fps:
 ## the audio clock runs in real time)
 ## The second part checks the rules: limits, ducking, sliders, pause.
 var game: Node
@@ -40,6 +40,12 @@ func _process(_d: float) -> bool:
 		game.pending_battle = {"march_id": -1, "camp": "probe", "level": 5, "biome": "steppe", "site_kind": "lair",
 				"name": "Sound probe", "tier": 1, "player": {"Militia": 8, "Slinger": 6, "Outrider": 6}, "hero": true,
 				"enemy": {"Militia": 8, "Slinger": 6, "Outrider": 4, "Husk": 4, "PassGuardian": 1}, "champion": game.champion}
+		if OS.get_environment("BIG") != "":   # a whole late march against a Behemoth with its host of 10 lairs
+			game.pending_battle["site_kind"] = "behemoth"
+			game.pending_battle["level"] = 14
+			game.pending_battle["player"] = {"Militia": 80, "Slinger": 60, "Outrider": 60, "Catapult": 20}
+			game.pending_battle["enemy"] = game.garrison(14, "behemoth", 10.0)
+			print("BIG enemy ", game.pending_battle["enemy"])
 		change_scene_to_file("res://scenes/game/Battlefield.tscn")
 		rec = AudioEffectRecord.new()
 		AudioServer.add_bus_effect(0, rec)
@@ -128,7 +134,11 @@ func _checks() -> void:
 	print("rules:")
 	for i in 30:
 		sfx.play_at("death", Vector3.ZERO)
-	_ok("30 deaths in one frame: %d heard" % _copies("death"), _copies("death") == 1)
+	var deaths := 0   # the whole family: in a big battle the two places may already be taken by Hollow deaths
+	for p in _players(sfx, []):
+		if p.playing and p.get_meta("fam", "") == "deaths":
+			deaths += 1
+	_ok("30 deaths in one frame: %d of the family heard" % deaths, deaths >= 1 and deaths <= 2)
 	var m0 := _bus("Music")
 	var b0 := _bus("Battle")
 	sfx.voice("ember_win")
@@ -149,7 +159,8 @@ func _checks() -> void:
 	for p in _players(sfx, []):
 		if p.playing and not p.stream_paused:
 			p0.append(p)
-	_ok("app in the background: %d players still running" % p0.size(), p0.is_empty())
+	_ok("app in the background: %d players still running %s" % [p0.size(), p0.map(func(p): return "%s(%s, parent %s)" % [
+			p.stream.resource_path.get_file() if p.stream else "-", p.get_class(), p.get_parent().name])], p0.is_empty())
 	sfx.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	await create_timer(0.3).timeout
 	_ok("music is back after it", _players(sfx, []).any(func(p): return p.playing and p.stream.resource_path.contains("/music/") \

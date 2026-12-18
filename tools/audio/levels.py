@@ -16,7 +16,7 @@ SFX = [   # loudest 400 ms
     (-20.5, "swing swing_spear hit hit_shield hit_light arrow_hit bow crossbow sling hollow_attack hooves"),
     (-19.0, "error train build_start forge speedup claim spell ram catapult hit_structure death hollow_death"),
     (-17.0, "boulder collapse skill* march_* build_done site_lost battle_start roar"),
-    (-15.0, "alarm capture champion stage_up seed_root victory defeat god_fall fire_burst power_*"),
+    (-15.0, "alarm hollow_horn capture champion stage_up seed_root victory defeat god_fall fire_burst power_*"),
 ]
 
 

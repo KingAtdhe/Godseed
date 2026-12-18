@@ -65,12 +65,23 @@ func _ready() -> void:
 	else:
 		_spawn_camp_battle()
 	SfxBus.music("battle")
-	SfxBus.play("battle_start")
+	# a battle the app was closed in goes on: a rally horn, not the opening drums
+	SfxBus.play("battle_start" if _left.is_empty() else "skill_rally")
 	SfxBus.ambient(camp.get("biome", "steppe"))
+	# a Behemoth with a host of 3 lairs or more (BEHEMOTH_HOST, Exalted on), and the Tide's horde, come with the Hollow's horn
+	var host: bool = camp.get("camp", "") == "hollow"
+	if camp.get("site_kind", "") == "behemoth":
+		var one := Game.garrison(int(camp.get("level", 1)), "behemoth", 1.0)
+		host = _heads_in(camp.get("enemy", {})) >= 2.5 * _heads_in(one)
+	if host:
+		get_tree().create_timer(0.5).timeout.connect(func(): SfxBus.play("hollow_horn"))
 	for u in _units(1):
 		if u.max_hp >= 1000.0 and not u.is_structure and UnitDefs.HOLLOW.has(u.get_meta("type", "")):
-			get_tree().create_timer(1.4).timeout.connect(func(): SfxBus.play("roar"))
+			get_tree().create_timer(3.0 if host else 1.4).timeout.connect(func(): SfxBus.play("roar"))
 			break
+	# walls the march's siege broke: the stone gives way as the battle opens
+	if UnitDefs.walls(camp.get("site_kind", ""), int(camp.get("level", 1))) > 0.0 and float(camp.get("army_mods", {}).get("breach", 0.0)) > 0.0:
+		get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.play("collapse"))
 	# the siege row stands 12 m back: further out when there is one, or it starts under the buttons
 	var siege := _units(0).any(func(u): return u.unit_class == "siege")
 	var far := 35.0 if siege else 30.0
@@ -353,6 +364,16 @@ func _spawn_camp_battle() -> void:
 
 
 var champ2: Unit
+
+
+## Troops in an army list, its boss left out.
+static func _heads_in(army: Dictionary) -> int:
+	var n := 0
+	for t in army:
+		if not UnitDefs.is_boss(t):
+			n += int(army[t])
+	return n
+
 var _left := {}                # what was left of a battle the app was closed in (_state)
 var _crowd: Array = [{}, {}]   # team -> {type: health and damage x this; how many each one shown stands for}
 

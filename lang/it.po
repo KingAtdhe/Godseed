@@ -1930,8 +1930,8 @@ msgid "My heart is a forge now. It wastes nothing."
 msgstr "Il mio cuore ora è una forgia. Non spreca nulla."
 
 #: scripts/game/lore.gd voiced
-msgid "Their walls will be my kindling."
-msgstr "Le loro mura saranno la mia esca."
+msgid "I will leave my brand on them, and the brand will not go out."
+msgstr "Lascerò su di loro il mio marchio, e quel marchio non si spegnerà."
 
 #: scripts/game/lore.gd voiced
 msgid "Every ash is a prayer, Keeper. I hear them all."
@@ -1974,8 +1974,8 @@ msgid "A new wall, a new roof. My coals like the sound of hammers."
 msgstr "Un muro nuovo, un tetto nuovo. Alle mie braci piace il suono dei martelli."
 
 #: scripts/game/lore.gd voiced
-msgid "Do you smell that? Iron and fear. Someone is coming."
-msgstr "Lo senti? Ferro e paura. Arriva qualcuno."
+msgid "Do you smell that? Something is coming that does not know us yet."
+msgstr "Senti questo odore? Sta arrivando qualcosa che ancora non ci conosce."
 
 #: scripts/game/lore.gd voiced
 msgid "They came for our fire, and they got it!"
@@ -2016,6 +2016,10 @@ msgstr "Il Pozzo degli Dei è in vista! Bruciate una strada fin lì!"
 #: scripts/game/lore.gd voiced
 msgid "The Age is ending. Even embers must rest before the next fire."
 msgstr "L'Era finisce. Anche le braci devono riposare prima del prossimo fuoco."
+
+#: scripts/game/lore.gd voiced
+msgid "Another god takes the Age. Remember the name, Keeper. Next Age, we burn it."
+msgstr "Un altro dio si prende l'Era. Ricorda il nome, Custode. Nella prossima Era, lo bruceremo."
 
 #: scripts/game/lore.gd voiced
 msgid "...little Keeper... can you hear the waves...?"
@@ -2098,8 +2102,8 @@ msgid "Ooh, you built something! Is there a pool in it?"
 msgstr "Ooh, hai costruito qualcosa! C'è una vasca?"
 
 #: scripts/game/lore.gd voiced
-msgid "Visitors, Keeper! The rude kind, with spears."
-msgstr "Visite, Custode! Di quelle maleducate, con le lance."
+msgid "Visitors, Keeper! The rude kind. They did not even knock."
+msgstr "Visite, Custode! Di quelle maleducate. Non hanno nemmeno bussato."
 
 #: scripts/game/lore.gd voiced
 msgid "They broke on our walls like little waves."
@@ -2140,6 +2144,10 @@ msgstr "Il Pozzo degli Dei è l'acqua più profonda che ci sia. La voglio."
 #: scripts/game/lore.gd voiced
 msgid "The Age runs out with the tide. Say goodbye nicely, Keeper."
 msgstr "L'Era se ne va con la marea. Saluta per bene, Custode."
+
+#: scripts/game/lore.gd voiced
+msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
+msgstr "Stavolta qualcun altro ha bevuto dal Pozzo degli Dei. La marea tornerà, tesoro."
 
 #: scripts/game/lore.gd voiced
 msgid "...rest, Keeper... the roots are listening..."
@@ -2266,6 +2274,10 @@ msgid "Autumn comes for every Age. Let it fall. I will keep the seeds."
 msgstr "L'autunno viene per ogni Era. Lasciala cadere. Io serberò i semi."
 
 #: scripts/game/lore.gd voiced
+msgid "The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."
+msgstr "L'Era non era nostra. Seppellisci a fondo i semi, Custode. La primavera ricorda."
+
+#: scripts/game/lore.gd voiced
 msgid "...I see you, Keeper... I see everything..."
 msgstr "...ti vedo, Custode... vedo tutto..."
 
@@ -2390,6 +2402,10 @@ msgid "The Age is closing its eyes. Sleep well. I will be under the bed."
 msgstr "L'Era chiude gli occhi. Dormi bene. Sarò sotto il letto."
 
 #: scripts/game/lore.gd voiced
+msgid "They wear the crown now. Let them. Crowns shine so nicely in the dark."
+msgstr "Ora portano la corona. Lasciali fare. Le corone brillano così bene al buio."
+
+#: scripts/game/lore.gd voiced
 msgid "...order... light... rise, Keeper..."
 msgstr "...ordine... luce... alzati, Custode..."
 
@@ -2512,6 +2528,10 @@ msgstr "Il Pozzo degli Dei spetta a chi ne è degno. Avanti!"
 #: scripts/game/lore.gd voiced
 msgid "The sun sets on this Age. We have kept our oath, Keeper."
 msgstr "Il sole tramonta su quest'Era. Abbiamo tenuto fede al giuramento, Custode."
+
+#: scripts/game/lore.gd voiced
+msgid "The Age is judged, and not in our favour. We accept the verdict. We will appeal."
+msgstr "L'Era è stata giudicata, e non a nostro favore. Accettiamo il verdetto. Faremo appello."
 
 #: scripts/game/notify.gd
 msgid "Building done"
