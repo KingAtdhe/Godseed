@@ -19,7 +19,7 @@ static func model_at(id: String, lv: int) -> String:
 	if m == "" or lv < GRAND_AT:
 		return m
 	var g := m.replace(".glb", "Grand.glb")
-	return g if ResourceLoader.exists(C + g) else m
+	return g if Packs.has(C + g) else m   # Grand models come with the extra pack
 
 ## group, stage (unlock), model, time (share of the Sanctum's time), cost base for level 2, what it does.
 ## out: produced resource; rate: per minute at level 1 (x OUT_GROWTH a level); cap_min: minutes of output stored.

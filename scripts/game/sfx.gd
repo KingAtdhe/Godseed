@@ -60,6 +60,7 @@ var _duck_tw: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Packs.on_load(_streams.clear)   # themes and god lines that came with the extra pack
 	for b in BUSES:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
@@ -196,7 +197,7 @@ func _stream(dir: String, n: String) -> AudioStream:
 		return _streams[key]
 	var s: AudioStream = null
 	for ext in [".ogg", ".mp3", ".wav"]:
-		if ResourceLoader.exists(dir + n + ext):
+		if Packs.has(dir + n + ext):
 			s = load(dir + n + ext)
 			break
 	_streams[key] = s
