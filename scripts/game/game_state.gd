@@ -79,7 +79,7 @@ static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictio
 			l[r] *= 3
 		l["faith"] += 200
 		l["sigils"] += 5
-		l["faith"] = int(l["faith"] * pow(host, 0.6))   # a bigger raid, a bigger prize
+		l["faith"] = int(l["faith"] * pow(host, 0.5))   # a bigger raid, a bigger prize
 	return l
 
 

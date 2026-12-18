@@ -86,7 +86,7 @@ const DEFS := {
 const START := {"sanctum": 1, "walls": 1, "farm": 1, "lumbercamp": 1, "barracks": 1, "archeryrange": 1, "warcamp": 1,
 		"temple": 1}
 const TUTORIAL_START := {"sanctum": 1, "walls": 1, "lumbercamp": 1, "archeryrange": 1, "warcamp": 1, "temple": 1}
-const COST_GROWTH := 1.385
+const COST_GROWTH := 1.382
 const OUT_GROWTH := 1.10
 const CLASS_BUILDING := {"infantry": "barracks", "archers": "archeryrange", "cavalry": "stables", "siege": "siegeworkshop"}
 

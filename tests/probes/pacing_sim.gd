@@ -121,7 +121,7 @@ func _session() -> void:
 		var sb: String = g.build_block("sanctum")
 		if sb == "":
 			best = "sanctum"
-		elif sb == "Not enough resources":   # a focused player saves for the Sanctum instead of spending elsewhere
+		elif sb == "Not enough resources" and OS.get_environment("FIRST_HOUR") == "":   # a focused player saves for the Sanctum
 			break
 		else:
 			for id in order:
