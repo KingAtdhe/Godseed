@@ -507,7 +507,9 @@ static func _tick_map(g) -> void:
 		var pick := _pick(g, "lair", "heart" if int(g.day) >= 12 else "outer")
 		nx["wander"] = now + WANDER_EVERY
 		if pick != "":
-			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(int(g.day) + 2) % 5]}
+			# each in turn (by the day it was 3 of the 5 only: 40 h is 5 days in 3 steps, so two Codex pages never came)
+			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(_stat_n(g, "wanders") + int(g.season)) % 5]}
+			_stat(g, "wanders")
 			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
 					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
 			g.unlock_lore("wander")

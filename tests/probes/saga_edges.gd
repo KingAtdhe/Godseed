@@ -229,5 +229,36 @@ func _process(_d: float) -> bool:
 		sizes.append(var_to_str(g.saga).length())
 	_ok(sizes[3] - sizes[1] < 40, "the carried Saga stays the same size Age by Age %s" % [sizes])
 
+	# 9. Closing the app in a siege battle, with a truce letter unanswered
+	_setup(47)
+	Saga.patch_map(gen.sites, g.age)
+	s = g.saga
+	g.site_state("gate0")["held"] = true
+	Saga.tick(g, Saga.TICK)
+	s["siege"] = {"site": "gate0", "r": 0, "ends": int(g.clock) + 5 * 3600, "last": false}
+	s["next"]["siege"] = int(g.clock) + 999999
+	Saga._offer_truce(g, 1)
+	var sm: Dictionary = g.send_march("attack", "gate0", {"Godguard": 20}, false, _path("gate0"), {"level": 9, "site_kind": "gate", "event": "siege"})
+	_walk(sm)
+	_ok(sm["phase"] == "battle", "the march reaches the siege")
+	g.start_battle(sm)
+	g.save_game()
+	_ok(g.load_game(), "closed in the siege battle: loads")
+	s = g.saga
+	var sm2: Dictionary = g.marches[0] if not g.marches.is_empty() else {}
+	_ok(not sm2.is_empty() and sm2["phase"] == "battle" and Saga.event_at(g, "gate0") == "siege", "the siege and its battle wait (%s)" % sm2.get("phase", "-"))
+	var sig0: int = g.sigils
+	var st0 := int(s["stats"].get("siege", 0))
+	if not sm2.is_empty():
+		g.start_battle(sm2)
+		_ok(g.pending_battle.get("event", "") == "siege", "the resumed battle is the siege")
+		g.finish_battle(true, g.pending_battle["player"].duplicate(), true)
+		g.save_game()
+		g.load_game()
+		g._process(Saga.TICK)
+		_ok(int(g.saga["stats"].get("siege", 0)) == st0 + 1 and g.saga["siege"].is_empty(), "the siege broken once (%d -> %d)" % [st0, int(g.saga["stats"].get("siege", 0))])
+	var tl: Array = g.mail.filter(func(x): return x.get("kind", "") == "truce")
+	_ok(tl.size() == 1 and Saga.answer_truce(g, tl[0], false) == "" and tl[0]["truce"]["answer"] == "no", "the truce letter answered after loading")
+
 	print("EDGES ", "PASS" if fails == 0 else "FAIL")
 	return true
