@@ -2581,6 +2581,14 @@ msgstr "Sí, avisadme"
 msgid "Not now"
 msgstr "Ahora no"
 
+#: scripts/game/packs.gd
+msgid "Fetching the rest of the world: %d%%"
+msgstr "Descargando el resto del mundo: %d %%"
+
+#: scripts/game/packs.gd
+msgid "The rest of the world waits for a connection (tap to retry)"
+msgstr "El resto del mundo espera una conexión (toca para reintentar)"
+
 #: scripts/game/rites.gd
 msgid "Defeat %d Hollow lairs"
 msgstr "Vence %d guaridas de Huecos"
@@ -5660,11 +5668,3 @@ msgstr "8 horas"
 #: words.txt
 msgid "Ichor"
 msgstr "Icor"
-
-#: scripts/game/packs.gd
-msgid "Fetching the rest of the world: %d%%"
-msgstr "Descargando el resto del mundo: %d %%"
-
-#: scripts/game/packs.gd
-msgid "The rest of the world waits for a connection (tap to retry)"
-msgstr "El resto del mundo espera una conexión (toca para reintentar)"

@@ -1626,6 +1626,13 @@ func _heroes_panel() -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 78)
 		b.add_theme_font_size_override("font_size", 20)
+		if Lang.code != "en":   # "20 Pieczęci" beside the portrait: smaller letters rather than cut ones (larger text too)
+			var need := 0.0
+			for line in b.text.split("\n"):
+				need = maxf(need, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x)
+			var room := b.custom_minimum_size.x - 86.0
+			if need > room:
+				b.add_theme_font_size_override("font_size", maxi(14, int(20.0 * room / need)))
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		HoldCard.on(b, Details.champion.bind(c))

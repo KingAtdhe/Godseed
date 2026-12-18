@@ -155,7 +155,7 @@ final class Scheduler {
         String channel = n.alert ? CHANNEL_ATTACK : CHANNEL_NEWS;
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(new NotificationChannel(channel, n.alert ? "Attacks" : "City news",
+            nm.createNotificationChannel(new NotificationChannel(channel, c.getString(n.alert ? R.string.godseed_notify_channel_attacks : R.string.godseed_notify_channel_news),
                     n.alert ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT));
             b = new Notification.Builder(c, channel);
         } else {

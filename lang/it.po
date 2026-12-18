@@ -2581,6 +2581,14 @@ msgstr "Sì, avvisami"
 msgid "Not now"
 msgstr "Non ora"
 
+#: scripts/game/packs.gd
+msgid "Fetching the rest of the world: %d%%"
+msgstr "Scaricamento del resto del mondo: %d%%"
+
+#: scripts/game/packs.gd
+msgid "The rest of the world waits for a connection (tap to retry)"
+msgstr "Il resto del mondo attende una connessione (tocca per riprovare)"
+
 #: scripts/game/rites.gd
 msgid "Defeat %d Hollow lairs"
 msgstr "Batti %d tane dei Vuoti"
@@ -5660,11 +5668,3 @@ msgstr "8 ore"
 #: words.txt
 msgid "Ichor"
 msgstr "Icore"
-
-#: scripts/game/packs.gd
-msgid "Fetching the rest of the world: %d%%"
-msgstr "Scaricamento del resto del mondo: %d%%"
-
-#: scripts/game/packs.gd
-msgid "The rest of the world waits for a connection (tap to retry)"
-msgstr "Il resto del mondo attende una connessione (tocca per riprovare)"
