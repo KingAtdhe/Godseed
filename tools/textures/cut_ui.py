@@ -286,7 +286,10 @@ def fx():
     for r in range(2):
         for c in range(4):
             cell = im.crop((int(c * cw), int(r * ch), int((c + 1) * cw), int((r + 1) * ch)))
-            save(circle(cell, 256 if r == 0 else 512, 255.0 if r == 0 else 70.0), "fx", "sprites", names[r][c] + ".png")
+            im2 = circle(cell, 256 if r == 0 else 512, 255.0 if r == 0 else 70.0)
+            if names[r][c] == "ring_shock":   # the sheet's pointer mark under this ring came along in the square
+                im2 = disc(im2, 0.80, 0.84)
+            save(im2, "fx", "sprites", names[r][c] + ".png")
     umbra()
 
 
@@ -297,6 +300,22 @@ def circle(cell, size, low):
     cx, cy = (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2
     half = int(max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 * 1.05) + 2
     return glow(square_at(cell, cx, cy, half), size, low)
+
+
+def disc(im, inner, outer):
+    """Fades a square sprite out between `inner` and `outer` of its half width (stray marks round a ring)."""
+    a = np.asarray(im).astype(np.float32)
+    n = a.shape[0]
+    y, x = np.mgrid[0:n, 0:a.shape[1]]
+    d = np.hypot(x - (a.shape[1] - 1) / 2, y - (n - 1) / 2) / (n / 2)
+    k = np.clip((outer - d) / (outer - inner), 0.0, 1.0)
+    if a.ndim == 3 and a.shape[2] == 4:
+        a[:, :, 3] *= k
+    elif a.ndim == 3:
+        a *= k[:, :, None]
+    else:
+        a *= k
+    return Image.fromarray(a.round().astype(np.uint8), im.mode)
 
 
 def umbra():

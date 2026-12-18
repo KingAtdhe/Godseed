@@ -113,7 +113,7 @@ func _baked() -> String:
 	for w in weapons:
 		if w[1] in ["bow", "crossbow"] and attack_style == "shoot":
 			return w[1]
-		if w[1] == "lance" or (w[1] == "pole" and (horse != null or "spear" in String(w[0]).to_lower())):
+		if attack_style != "cast" and (w[1] == "lance" or (w[1] == "pole" and (horse != null or "spear" in String(w[0]).to_lower()))):
 			return "thrust"
 	return ""
 
@@ -125,6 +125,19 @@ func _add(lib: AnimationLibrary, st: String, a: Animation, hit: float) -> void:
 
 func _alias_clips() -> void:
 	var lib := anim.get_animation_library("")
+	# Units of one model share its clips. A stand-in body (the download pack missing) is shared by units that fight
+	# differently (Benedikt's cast on Kael's body, Radiant's on the Sunknight's): such a unit gets its own list of
+	# the same clips, so its blow is its own and not that of whoever was built first.
+	var how := "%s|%s|%s|%s" % [attack_style, _baked(), horse != null, beast]
+	if lib.has_meta("how") and String(lib.get_meta("how")) != how:
+		var own := AnimationLibrary.new()
+		for n in lib.get_animation_list():
+			if not n in ["Attack", "Skill", "Ready", "Walk", "Idle", "Hit", "Run", "Death", "Cheer", "Cast"]:
+				own.add_animation(n, lib.get_animation(n))
+		anim.remove_animation_library("")
+		anim.add_animation_library("", own)
+		lib = own
+	lib.set_meta("how", how)
 	var atk := "slash"
 	if attack_style == "shoot" and lib.has_animation("shoot"):
 		atk = "shoot"
