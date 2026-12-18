@@ -65,7 +65,7 @@ func _ready() -> void:
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
 	Game.codex_unlocked.connect(_on_codex)
-	Game.mail_came.connect(func(_m): SfxBus.play("mail"))
+	Game.mail_came.connect(func(_m): SfxBus.soft("mail"))   # gives way to a Saga moment's own sound
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
 	_go_home()
@@ -304,6 +304,7 @@ func _go_home() -> void:
 ## The world's models stay cached while the map is open; let them go when a battle or the showcase opens.
 func _exit_tree() -> void:
 	Game.defence_ui = false
+	SfxBus.war_bed(false)
 	MapProps._scenes.clear()
 
 
@@ -486,6 +487,7 @@ func site_top(s: Dictionary) -> Vector3:
 func _listen() -> void:
 	var p := Vector2(cam.focus.x, cam.focus.z)
 	SfxBus.ambient("coast" if p.length() > WorldGen.ISLAND_R * 0.9 else gen.biome_at(p))
+	SfxBus.war_bed(Saga.at_war(Game))
 
 
 func _process(_delta: float) -> void:
@@ -675,7 +677,7 @@ func _mail_panel(open_id: int = -1) -> void:
 					if why != "":
 						_refuse(Lang.t(why))
 					else:
-						SfxBus.play("claim" if yes else "site_lost")
+						SfxBus.cue("truce" if yes else "truce_refused")
 						_show_toast("Truce made." if yes else "Truce refused. The war goes on.")
 					_mail_panel(int(m["id"]))).custom_minimum_size = Vector2(300, 66)
 	var close := HBoxContainer.new()
@@ -893,9 +895,16 @@ func _season_results() -> void:
 		return
 	_results_shown = true
 	var r: Dictionary = Game.season_result
-	SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
+	var crown: String = Game.saga.get("crown", "")
+	if crown != "":   # the Godwell Crown: a fanfare (and the god) or the choir falling
+		SfxBus.cue("crown_won" if crown == "you" else "crown_lost")
+	else:
+		SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
+	var after := 3.2 if crown != "" else 1.4   # the god speaks once the fanfare or the choir has had its moment
 	if int(r["rank"]) != 1:   # a rival took the Age: the god says so after the chime
-		get_tree().create_timer(1.4).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
+		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
+	elif crown == "you":
+		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "win"))
 	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1000, "season")
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
@@ -968,7 +977,7 @@ func _on_site_lost(id: String, why: String) -> void:
 	if not s.is_empty():
 		gen.set_pass_open(id, false)   # only Passes have a way to shut
 		_show_toast(Lang.f("%s lost. %s", [site_label(s), why]))
-		SfxBus.play("site_lost")
+		SfxBus.soft("site_lost")   # a siege's start has its own sound
 
 
 # ------------------------------------------------------------------------------------------------------ daily rites
@@ -1022,7 +1031,7 @@ func _saga_tab(tab: String) -> void:
 		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
 			var got := Saga.claim(Game, r["key"])
 			if not got.is_empty():
-				SfxBus.play("claim")
+				SfxBus.soft("claim")   # a Deed, an oath kept or a saga's end has its own sound
 				_show_toast(Lang.f("Done: %s", _loot_text(got)))
 			_rites_panel())
 		b.custom_minimum_size = Vector2(190, 62)
@@ -1612,6 +1621,8 @@ func _saga_site(s: Dictionary) -> bool:
 		var row := _row(12)
 		for deep in [false, true]:
 			var b := _button(row, "The deep vault" if deep else "Search the ruins", func():
+				if deep and not _vault:
+					SfxBus.cue("vault")
 				_vault = deep
 				_open_site(s))
 			b.custom_minimum_size = Vector2(0, 60)

@@ -51,6 +51,7 @@ var _pool3d: Array[AudioStreamPlayer3D] = []
 var _last_start := {}    # family -> ms of its last start
 var _music := {}         # a looping layer: players a and b, the current one, its name, the fades
 var _ambient := {}
+var _war := {}           # the war drums under the map bed (a second Ambient layer)
 var _crowd: AudioStreamPlayer
 var _crowd_tw: Tween
 var _voice: AudioStreamPlayer
@@ -87,12 +88,16 @@ func _ready() -> void:
 		_pool3d.append(p)
 	_music = _layer("Music")
 	_ambient = _layer("Ambient")
+	_war = _layer("Ambient")
 	_crowd = _player("Ambient")
 	_voice = _player("Voice")
 	_voice.finished.connect(func():
 		_set_duck(0.0)
 		_hide_subtitle())
 	_apply_volumes()
+	var g := get_node_or_null("/root/Game")
+	if g != null and g.has_signal("saga_cue"):
+		g.saga_cue.connect(cue)
 
 
 func _player(bus: StringName) -> AudioStreamPlayer:
@@ -300,7 +305,64 @@ func _free_voice(pool: Array, take_fill: bool) -> Node:
 	return null
 
 
+# ------------------------------------------------------------------------------------------------------ Saga moments
+
+## The Saga's moments (Saga._cue -> Game.saga_cue): [file, delay s, extra god line]. Files of audio/sfx; the delay lets
+## a cue that comes with a won battle sound after the victory chime. Reused files where they fit (roar, hollow_horn,
+## capture, collapse, champion, build_done). A fourth and fifth field: a second file and its delay.
+const CUES := {
+	"war_declared": ["war_declared", 0.0, ""], "siege_start": ["siege_start", 0.0, ""],
+	"last_night": ["last_night", 0.0, ""], "siege_fallen": ["site_lost", 0.0, "", "collapse", 0.5],
+	"siege_broken": ["siege_broken", 1.5, ""], "truce": ["truce", 0.0, ""], "truce_refused": ["war_declared", 0.0, ""],
+	"order_done": ["order_done", 1.0, ""], "crown_won": ["crown_won", 0.0, ""], "crown_lost": ["crown_lost", 0.0, ""],
+	"behemoth": ["roar", 0.0, ""], "hollow_wave": ["hollow_horn", 0.0, ""], "caravan": ["caravan", 0.0, ""],
+	"caravan_raided": ["capture", 1.5, ""], "caravan_saved": ["caravan", 1.5, ""], "vault": ["vault_open", 0.0, ""],
+	"blessing": ["blessing", 1.5, ""], "age_event": ["age_gong", 0.0, ""], "island_change": ["island_change", 0.0, ""],
+	"oath": ["oath", 0.0, ""], "oath_kept": ["champion", 0.0, ""], "deed": ["deed", 0.0, ""],
+	"saga_end": ["deed", 0.0, "aspect"], "keeper": ["build_done", 0.0, ""],
+}
+var _cue_ms := -100000   # when the last cue sounded: a letter's ping or a claim's chime that comes with it gives way
+var cues_heard: Array[String] = []   # for probes
+const CUE_GAP := 1200     # ms: a burst (a save catching up on hours away) sounds once, the big moments always
+const CUE_ALWAYS := ["war_declared", "siege_start", "last_night", "crown_won", "crown_lost", "truce", "truce_refused", "vault"]
+
+
+func cue(n: String) -> void:
+	if not CUES.has(n) or _away:
+		return
+	if Time.get_ticks_msec() - _cue_ms < CUE_GAP and not n in CUE_ALWAYS:
+		return
+	_cue_ms = Time.get_ticks_msec()
+	cues_heard.append(n)
+	var c: Array = CUES[n]
+	if float(c[1]) > 0.0:
+		get_tree().create_timer(float(c[1])).timeout.connect(play.bind(c[0]))
+	else:
+		play(c[0])
+	if c.size() > 3:
+		get_tree().create_timer(float(c[4])).timeout.connect(play.bind(c[3]))
+	if c[2] != "":   # the god has a word for it, after the sound
+		var g := get_node_or_null("/root/Game")
+		if g != null and String(g.get("domain")) != "":
+			get_tree().create_timer(float(c[1]) + 1.6).timeout.connect(func(): SfxBus.god(String(g.get("domain")), c[2]))
+
+
+## A sound that gives way to a Saga cue in the same moment (a letter's ping, a claim): played at the end of the frame.
+func soft(n: String) -> void:
+	_soft.call_deferred(n)
+
+
+func _soft(n: String) -> void:
+	if Time.get_ticks_msec() - _cue_ms > 500:
+		play(n)
+
+
 # ------------------------------------------------------------------------------------------------------ music and beds
+
+## The war drums under the map's bed while an alliance is at war with you (Saga.at_war).
+func war_bed(on: bool, fade: float = 4.0) -> void:
+	_cross(_war, "war" if on else "", _stream(AMBIENT_DIR, "war") if on else null, SoundLevels.gain("ambient", "war"), fade)
+
 
 func music(n: String, fade: float = 1.5) -> void:
 	var s: AudioStream = _stream(MUSIC_DIR, n) if n != "" else null

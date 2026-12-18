@@ -62,7 +62,7 @@ func _ready() -> void:
 	Game.built.connect(_on_built)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	SfxBus.ambient("city")
-	Game.mail_came.connect(func(_m): SfxBus.play("mail"))
+	Game.mail_came.connect(func(_m): SfxBus.soft("mail"))
 	Game.march_home.connect(func(_m): SfxBus.play("march_home"))
 	Game.raid_coming.connect(_on_raid_coming)
 	_on_changed()

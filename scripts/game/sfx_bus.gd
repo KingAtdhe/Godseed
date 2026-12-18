@@ -50,3 +50,22 @@ static func voice(n: String) -> void:
 ## Aspect id, for the lines that belong to it.
 static func god(domain: String, key: String, variant: String = "") -> void:
 	voice("%s_%s" % [domain, Lore.voice_key(domain, key, variant)])
+
+
+## A Saga moment (Sfx.CUES); a sound that gives way to one in the same moment; the war drums under the map.
+static func cue(n: String) -> void:
+	var s := _sfx()
+	if s:
+		s.cue(n)
+
+
+static func soft(n: String) -> void:
+	var s := _sfx()
+	if s:
+		s.soft(n)
+
+
+static func war_bed(on: bool) -> void:
+	var s := _sfx()
+	if s:
+		s.war_bed(on)
