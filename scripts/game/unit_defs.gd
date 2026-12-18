@@ -29,7 +29,7 @@ const STAGES := ["Seed", "Sapling", "Awakened", "Exalted", "Ascendant"]
 ## Faith earned (lifetime) to reach each stage: the GDD's (real time since 15 Dec 2026).
 const STAGE_FAITH := [0, 2000, 20000, 120000, 450000]
 ## A god grows with its stage: health and damage x this (Seed .. Ascendant).
-const GOD_GROWTH := [1.0, 1.0, 1.25, 2.2, 3.7]
+const GOD_GROWTH := [1.0, 1.0, 1.05, 2.2, 3.7]
 ## Every god body is x this: since the motion pass a blow finds its target more often (17 Dec 2026).
 const GOD_BASE := 0.87
 ## A rarer champion costs more Sigils and is stronger: health, damage and skill x this.
@@ -537,9 +537,9 @@ static func _make_champion(id: String) -> Unit:
 	u.display_name = d["name"]
 	u.unit_class = "hero"
 	var rare: float = RARITY[d["rarity"]]
-	u.max_hp = 450.0 * rare
+	u.max_hp = 400.0 * rare
 	u.defence = 40.0
-	u.damage = (26.0 if not u.ranged else 19.0) * rare
+	u.damage = (23.0 if not u.ranged else 17.0) * rare
 	u.skill_power = rare
 	u.aggro_range = 9.0
 	u.radius = 0.5
