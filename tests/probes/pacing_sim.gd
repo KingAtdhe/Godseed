@@ -294,6 +294,19 @@ func _godwell() -> void:
 	if not Season.is_phase(g.day, "ascension"):
 		return
 	var edge: float = [1.15, 1.0, 1.0][skill]   # a sloppy player waits for a clear edge
+	# a siege on the Godwell first (the Last Night's on the Heart decides the Crown): the god and a full march
+	var sg: Dictionary = g.saga["siege"]
+	if skill > 0 and not sg.is_empty() and Saga.event_at(g, sg["site"]) == "siege" and g.marches.size() < g.march_slots() \
+			and not g.marches.any(func(m): return m["target"] == sg["site"]):
+		var ss := gen.site(sg["site"])
+		var eb := Saga.event_battle(g, "siege", sg["site"], int(ss.get("level", 1)))
+		var su := _full_march()
+		var mine := _strength(su, 1, false, g.hero_home, g.champion if g.champion_home else "")
+		var path0 := _route(ss)
+		if mine >= _strength(eb["enemy"], int(eb["level"]), false, false, "") and path0.size() >= 2 and not g.send_march("attack",
+				sg["site"], su, g.hero_home, path0, {"level": int(ss.get("level", 1)), "biome": "grass", "site_kind": ss["kind"],
+				"name": sg["site"], "tier": ss.get("tier", 0), "event": "siege"}).is_empty():
+			stats["saga_siege"] = int(stats.get("saga_siege", 0)) + 1
 	var tries := 0
 	while g.marches.size() < g.march_slots() and tries < 4:
 		tries += 1
@@ -440,9 +453,15 @@ func _initialize() -> void:
 	quiet = OS.get_environment("QUIET") != ""
 	skill = int(OS.get_environment("SKILL")) if OS.get_environment("SKILL") != "" else 1
 	if OS.get_environment("SESSIONS") == "":
-		sessions = [2, 5, 8][skill]
+		sessions = [4, 5, 6][skill]
 	var dm := OS.get_environment("DOMAIN")
 	domains = UnitDefs.DOMAIN_ORDER.duplicate() if dm == "all" else ([dm] if dm != "" else ["ember"])
+	if OS.get_environment("SEEDS") != "":   # SEEDS=1,2,3: every god with every seed (Ages with other luck)
+		var runs: Array = []
+		for sd in OS.get_environment("SEEDS").split(","):
+			for d in domains:
+				runs.append("%s:%s" % [d, sd])
+		domains = runs
 
 
 func _step() -> void:
@@ -549,8 +568,15 @@ func _say(t: String) -> void:
 		print(t)
 
 
+var run_seed := 1
+
+
 func _play(dm: String) -> void:
-	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 1)
+	run_seed = int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 1
+	if ":" in dm:
+		run_seed = int(dm.get_slice(":", 1))
+		dm = dm.get_slice(":", 0)
+	seed(run_seed)
 	g._reset()
 	g.ledger = {}
 	g.tut = -1
@@ -616,8 +642,8 @@ func _play(dm: String) -> void:
 	for i in 3:
 		if float(g.dominion["r%d" % i]) > float(g.dominion["you"]):
 			rank += 1
-	print("AGE %-8s skill %d seed %s rank %d %s  Dominion %d v %d/%d/%d  Heart %.0f h  Gates %.1f avg  crown %s  lords %d  sieges %d  claimed %d  saga %s" % [
-			dm, skill, OS.get_environment("SEED"), rank, "WON" if rank == 1 else "lost", int(g.dominion["you"]), int(g.dominion["r0"]),
+	print("AGE %-8s skill %d seed %d rank %d %s  Dominion %d v %d/%d/%d  Heart %.0f h  Gates %.1f avg  crown %s  lords %d  sieges %d  claimed %d  saga %s" % [
+			dm, skill, run_seed, rank, "WON" if rank == 1 else "lost", int(g.dominion["you"]), int(g.dominion["r0"]),
 			int(g.dominion["r1"]), int(g.dominion["r2"]), held_min["heart"] / 60.0, held_min["gates"] / (12.0 * 1440.0),
 			g.saga["crown"], stats["lords"], int(stats.get("saga_siege", 0)), int(stats.get("claim_dom", 0)), _saga_step()])
 	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [

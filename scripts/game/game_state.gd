@@ -27,7 +27,7 @@ const FAITH_TICK := 3600.0
 
 
 const GATE_HOST := 17           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 16           # the Heart a full march with god and champion can just take (20: 1.55 x a Gate)
+const HEART_HOST := 14           # the Heart: 1.1 x a Gate, a full march with god and champion takes it (20 was 1.55 x)
 ## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
 const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
 
@@ -2284,7 +2284,14 @@ func sanctum_cap() -> int:
 	return mini(Buildings.MAX_LEVEL, 5 * (stage() + 1))
 
 
+## A third builder for the realm's first hour (NOVICE_SECS of game time): the new player's waits while two builders
+## were busy were 2-3.5 minutes (pacing_sim FIRST_HOUR=1 CITY=1).
+const NOVICE_SECS := 3600.0
+
+
 func builders() -> int:
+	if clock < NOVICE_SECS and int(season) <= 1:
+		return 3
 	return 2 if day <= 7 else 1
 
 
