@@ -1,6 +1,8 @@
 extends SceneTree
 ## Films a camp battle close up, a picture every half second (not shipped): glitches in motion show side by side.
 ## DIST=9 closer (17), FROM=600 first frame (150)
+## ARMY="Spearmen:60,Knights:40" (5 each without a count), ENEMY="Husk:80,BoneBell:1" (the camp's garrison without),
+## LEFT=1: the app was closed halfway (half of each type stands, at 60% health; the god at 70%).
 ## STAGE=2 DOMAIN=verdant BODY=Huntmother KIND=lair SHOT_DIR=out xvfb-run -a godot --path . --resolution 960x540 --fixed-fps 30 -s tests/probes/battle_film.gd
 var f := 0
 var g: Node
@@ -22,12 +24,24 @@ func _physics_process(_d: float) -> bool:
 		g.faith_total = 130000
 		var army := {}
 		for t in (OS.get_environment("ARMY") if OS.get_environment("ARMY") != "" else "Spearmen,Lancers,Longbows,Catapult").split(","):
-			army[t] = 5
+			army[t.get_slice(":", 0)] = int(t.get_slice(":", 1)) if ":" in t else 5
 		var k := OS.get_environment("KIND") if OS.get_environment("KIND") != "" else "lair"
 		var lv := int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else 8
 		g.pending_battle = {"march_id": -5, "camp": "x", "level": lv, "biome": OS.get_environment("BIOME") if OS.get_environment("BIOME") != "" else "grass", "site_kind": k, "name": "Test", "tier": 1,
 				"player": army, "hero": true, "enemy": g.lord_army(lv) if k == "city" else g.garrison(lv, k), "champion": OS.get_environment("CHAMP"),
 				"foe_mods": g.site_mod(""), "army_mods": g.army_mods("")}
+		if OS.get_environment("ENEMY") != "":
+			var en := {}
+			for t in OS.get_environment("ENEMY").split(","):
+				en[t.get_slice(":", 0)] = int(t.get_slice(":", 1)) if ":" in t else 5
+			g.pending_battle["enemy"] = en
+		if OS.get_environment("LEFT") == "1":
+			var half := func(a: Dictionary) -> Dictionary:
+				var o := {}
+				for t in a:
+					o[t] = [maxi(1, int(a[t]) / 2), 0.6]
+				return o
+			g.pending_battle["left"] = {"mine": half.call(army), "foes": half.call(g.pending_battle["enemy"]), "hero": 0.7, "champ": 0.6, "second": 0.0}
 		change_scene_to_file("res://scenes/game/Battlefield.tscn")
 		return false
 	var b := current_scene

@@ -81,8 +81,20 @@ const BEAST_RATE := 2.2
 const BEAST_HIT := 0.55
 ## Ground speed (m/s) of the four-legged walk clips at 1x, measured at the hooves. Negative: the clip was made for
 ## the other end of the animal and plays backwards. (Two-legged rigs: from the drift of the hips.)
-const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.8, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.35,
-		"VerdantHuntmother": -0.42, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.6}
+## (18 Dec 2026: Knights' horse, Huntmother and Bone Bell re-measured on the foot in contact, tests/probes/feet_probe.gd.)
+const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.21,
+		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.32}
+## Two-legged rigs whose hips drift further than their feet step (tiny root feet): the clip they walk with and the
+## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
+const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39],
+		"VerdantSapling": ["walk", 0.46], "Rootbreaker": ["walk", 1.59], "Dorran": ["walk", 0.97], "Toma": ["walk", 0.74]}
+
+
+static func _stride_of(scene: PackedScene) -> Array:
+	for k in STRIDE:
+		if scene != null and k.to_lower() in scene.resource_path.to_lower():
+			return STRIDE[k]
+	return []
 
 
 static func _pace_of(scene: PackedScene) -> float:
@@ -102,7 +114,7 @@ func _baked() -> String:
 	for w in weapons:
 		if w[1] in ["bow", "crossbow"] and attack_style == "shoot":
 			return w[1]
-		if w[1] == "lance" or (w[1] == "pole" and (horse != null or "spear" in String(w[0]).to_lower())):
+		if attack_style != "cast" and (w[1] == "lance" or (w[1] == "pole" and (horse != null or "spear" in String(w[0]).to_lower()))):
 			return "thrust"
 	return ""
 
@@ -114,6 +126,19 @@ func _add(lib: AnimationLibrary, st: String, a: Animation, hit: float) -> void:
 
 func _alias_clips() -> void:
 	var lib := anim.get_animation_library("")
+	# Units of one model share its clips. A stand-in body (the download pack missing) is shared by units that fight
+	# differently (Benedikt's cast on Kael's body, Radiant's on the Sunknight's): such a unit gets its own list of
+	# the same clips, so its blow is its own and not that of whoever was built first.
+	var how := "%s|%s|%s|%s" % [attack_style, _baked(), horse != null, beast]
+	if lib.has_meta("how") and String(lib.get_meta("how")) != how:
+		var own := AnimationLibrary.new()
+		for n in lib.get_animation_list():
+			if not n in ["Attack", "Skill", "Ready", "Walk", "Idle", "Hit", "Run", "Death", "Cheer", "Cast"]:
+				own.add_animation(n, lib.get_animation(n))
+		anim.remove_animation_library("")
+		anim.add_animation_library("", own)
+		lib = own
+	lib.set_meta("how", how)
 	var atk := "slash"
 	if attack_style == "shoot" and lib.has_animation("shoot"):
 		atk = "shoot"
@@ -132,6 +157,10 @@ func _alias_clips() -> void:
 		for k in ["Idle", "Walk", "Attack", "Hit"]:
 			map[k] = cyc
 		map.erase("Death")
+	var stride := _stride_of(model_scene)
+	if not stride.is_empty() and not horse and lib.has_animation(stride[0]):
+		map["Walk"] = stride[0]
+		_natural_walk = stride[1]
 	var bake := _baked()
 	if bake != "" and lib.has_animation("idle") and not lib.has_animation("Attack"):
 		var pb := PoseBake.new(skel, model, lib.get_animation("idle"))
@@ -162,9 +191,9 @@ func _alias_clips() -> void:
 		var pace := _pace_of(model_scene)
 		clip_speed["Idle"] = 0.12 * signf(pace)
 		clip_speed["Attack"] = BEAST_RATE * signf(pace)
-		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 2.4)
+		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 3.6)
 	elif not horse:
-		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.5)
+		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.7)
 
 
 ## The Tripo walk/run presets carry the hips forward; the unit moves itself, so remove that drift (shared
@@ -323,7 +352,7 @@ func _process(delta: float) -> void:
 	if horse == null:
 		return
 	if horse_anim:
-		horse_anim.speed_scale = clampf(move_speed / _horse_pace, 0.6, 2.6) if alive and is_moving_state() else 0.0
+		horse_anim.speed_scale = clampf(move_speed / _horse_pace / maxf(scale.x, 0.1), 0.6, 3.3) if alive and is_moving_state() else 0.0
 	if _horse_spine >= 0 and alive:
 		var g := _horse_skel.global_transform * _horse_skel.get_bone_global_pose(_horse_spine)
 		var now := to_local(g.origin)
@@ -351,6 +380,25 @@ func play(s: String, blend: float = -1.0) -> void:
 		_lunge.tween_interval(0.08)
 		_lunge.tween_property(model, "position", model_offset, 0.45).set_trans(Tween.TRANS_SINE)
 		_lunge.parallel().tween_property(model, "rotation:x", 0.0, 0.45)
+
+
+## Cross-fades measured with tests/probes/blend_probe.gd (18 Dec 2026): at the old 0.15 s nearly every change but
+## walk and idle moved some joint faster than the unit's own blow (casters' windows and cheers start far from idle).
+## Into a blow: a third of the way to its hit, 0.15 to 0.45 s, so the pose at the hit is the blow's own; from the
+## archers' and spears' stance (the blow's first pose) 0.15 s. Out of blows, hits, calls and cheers 0.5 s.
+const BLEND_TO := {"Hit": 0.25, "Death": 0.35, "Cheer": 0.6, "Walk": 0.25, "Move": 0.25, "Idle": 0.25, "Ready": 0.25}
+const BLEND_FROM := {"Attack": 0.5, "Hit": 0.5, "Skill": 0.5, "Cheer": 0.5}
+
+
+func blend_for(from: String, to: String) -> float:
+	if to == "Attack" or to == "Skill":
+		if from == "Ready":
+			return blend_time
+		var hit := hit_time if to == "Attack" else float(anim.get_animation(clip_prefix + to).get_meta("hit", 0.5))
+		return clampf(hit * 0.35, 0.15 if to == "Attack" else 0.3, 0.45)   # a call raised from the cheer starts mid-raise
+	if to in ["Hit", "Death", "Cheer"] or not BLEND_FROM.has(from):
+		return BLEND_TO.get(to, blend_time)
+	return BLEND_FROM[from]
 
 
 ## The arrow on the string (or the bolt in its groove) until it flies.

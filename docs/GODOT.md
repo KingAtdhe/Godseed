@@ -384,6 +384,30 @@ Tools: `motion_probe.gd` (headless numbers for every unit: hit time against the 
 - **Balance after it**: the tier 1 and 2 triangle holds from both sides (before, Outriders lost to Slingers when they stood idle); lairs Lv 1 to 11 won with 27 or 28 of 30; champions +0.27 to +0.41 and god bodies +0.31 to +0.41 on the old bench (army alone -0.03).
 - Left: at most 10 of a type are drawn (each carries the rest, `CROWD`); the Umbra Sapling's tiny steps still slide; the Knights' horse and the Huntmother have short steps and slide a little; not seen at full speed on a phone.
 
+## Feet, blends, stand-ins (18 Dec 2026, animator)
+Tools: `feet_probe.gd` (foot-in-contact speed of every walk/run clip at 1x: `IDS=...`), `blend_probe.gd` (each change
+of clip for every rigged type: largest joint step in a frame against its clips and against its own blow; `BLENDS=`
+tries cross-fades), `battle_film.gd` now takes `ARMY="Spearmen:60,..."`, `ENEMY="Husk:80,BoneBell:1"`, `LEFT=1` (resumed).
+- **Feet**: paces re-measured on the foot (`RiggedUnit.PACE`: Knights' horse 0.64, Stormriders 1.21, Huntmother -0.29,
+  Bone Bell 0.32) and `STRIDE` for two-legged rigs whose hips drift further than their feet step: the Umbra and Aurum
+  Saplings walk with their run (scuttle), Tide / Verdant Saplings, Rootbreaker, Dorran, Toma at their foot speed.
+  Clamps 2.7 (two legs), 3.6 (beasts: the Huntmother walks its cycle at 3.45x), 3.3 (horses). A grown god (node
+  scale 1.15 / 1.3) takes fewer, longer strides (`Unit.play`, horses too). Slip now 0-1% for the eleven (was 9-84%);
+  64 of 67 walks within 8%. Movement speeds unchanged.
+- **Blends** (`Unit.blend_for`, `RiggedUnit.BLEND_TO/BLEND_FROM`): at 0.15 s almost every change but idle/walk moved a
+  joint faster than the unit's own blow (casters' windows and the cheer start far from idle). Into a blow a third of
+  the way to its hit (0.15-0.45 s; from the archers' and spears' stance 0.15), a call at least 0.3, a hit 0.25, death
+  0.35 (was 0.1), cheer 0.6, idle/walk 0.25, out of blows, hits, calls, cheers 0.5. Damage times unchanged (the clip
+  clock starts at the change; every hit is after the fade). Worst left: idle to cheer 2.1 (Silas), idle to hit 2.3.
+- **Stand-ins**: units of one model share its clips, so a stand-in body fought with the blow of whoever was built
+  first (Benedikt slashed with Kael's sword, Radiant thrust with the Sunknight's lance). A unit that fights
+  differently from the clips' first owner now gets its own clip list (`_alias_clips`, meta `how`); casters never thrust.
+- **Films** (21 a side, Bone Bell host; resumed at half strength; stand-ins with `GODSEED_NO_PACK=1`): resumed units
+  start in their lines (no slide), nobody frozen in the fight; the Bone Bell stays at the back of its host until reached.
+- Left: Paragons' horse measures 0.19 m/s at the hooves (-83%: unchecked whether the clip or the probe); riders whose
+  horse dies sit upright on it while it falls; `ring_shock.png` mask is in `tools/textures/cut_ui.py` (`disc`), the
+  shared art is not re-cut.
+
 ## Rules and settings the GDD asked for (16 Dec 2026)
 
 Found by reading the GDD's Design tab against the code; one-player rules that were missing:
