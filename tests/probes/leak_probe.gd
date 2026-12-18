@@ -193,14 +193,18 @@ func _process(_d: float) -> bool:
 	else:
 		_act()
 	if f > minutes * 1800:
-		var a: Dictionary = rows[mini(2, rows.size() - 1)]
-		var b: Dictionary = rows[rows.size() - 1]
-		var mid: Dictionary = rows[rows.size() / 2]
+		# the highest value of each third of the run (caches that are swept make a saw-tooth): a leak keeps raising it
+		var third := maxi(1, (rows.size() - 2) / 3)
 		var verdict := []
 		for k in ["objects", "resources", "nodes", "mb", "game_conns", "tweens"]:
-			var d1 := float(mid[k]) - float(a[k])
-			var d2 := float(b[k]) - float(mid[k])
-			verdict.append("%s %s -> %s -> %s%s" % [k, a[k], mid[k], b[k], " CLIMB" if d2 > maxf(5.0, absf(d1) * 0.5) and d2 > 0.01 * float(b[k]) else ""])
+			var top := []
+			for i in 3:
+				var hi := -INF
+				for r in rows.slice(2 + i * third, 2 + (i + 1) * third if i < 2 else rows.size()):
+					hi = maxf(hi, float(r[k]))
+				top.append(hi)
+			var climb: bool = top[2] > top[1] + maxf(5.0, 0.02 * top[2]) and top[1] > top[0] + maxf(5.0, 0.02 * top[1])
+			verdict.append("%s %s -> %s -> %s%s" % [k, top[0], top[1], top[2], " CLIMB" if climb else ""])
 		if OS.get_environment("DUMP") != "":
 			for sg in g.get_signal_list():
 				for c in g.get_signal_connection_list(sg["name"]):
