@@ -350,7 +350,7 @@ func _first_hour(dm: String) -> void:
 		var did := _busy_sig() != before
 		if did:
 			acts += 1
-			if idle_from >= 0.0 and t - idle_from > 120.0:
+			if idle_from >= 0.0 and t - idle_from > WAIT:
 				print("  wait %3.0f s from %s to %s | %s" % [t - idle_from, _mmss(idle_from), _mmss(t), _why])
 			idle_from = -1.0
 		elif idle_from < 0.0:
@@ -358,13 +358,14 @@ func _first_hour(dm: String) -> void:
 			_why = _waiting()
 		g._process(5.0)
 		t += 5.0
-	if idle_from >= 0.0 and t - idle_from > 120.0:
+	if idle_from >= 0.0 and t - idle_from > WAIT:
 		print("  wait %3.0f s from %s to the end | %s" % [t - idle_from, _mmss(idle_from), _why])
 	print("FIRST HOUR %s: %d acting moments; stage %s, Sanctum %d, army %d, faith %d" % [dm, acts, g.stage_name(), g.level("sanctum"),
 			g.army_size(), g.faith_total])
 
 
 var _why := ""
+var WAIT := float(OS.get_environment("WAIT")) if OS.get_environment("WAIT") != "" else 120.0
 
 
 func _mmss(t: float) -> String:
@@ -372,7 +373,7 @@ func _mmss(t: float) -> String:
 
 
 func _busy_sig() -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d" % [stats["builds"], stats["research"], 0, stats["sent"], stats["casts"], stats["stars"],
+	return "%d|%d|%d|%d|%d|%d|%d|%d" % [stats["builds"], stats["research"], 0, 0 if OS.get_environment("CITY") != "" else stats["sent"], stats["casts"], stats["stars"],
 			stats["gear"], stats["recruits"]]
 
 

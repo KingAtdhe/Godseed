@@ -22,14 +22,14 @@ var COST := {}
 var CARRY := {"Flameborn": 0}
 const LAIR_RESPAWN := 150.0     # s
 const NODE_RESPAWN := 120.0
-const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: shrines pay Faith every day)
+const SHRINE_FAITH := 48        # Faith an hour for each shrine you hold (GDD: shrines pay Faith every day)
 const FAITH_TICK := 3600.0
 
 
-const GATE_HOST := 22           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 25
+const GATE_HOST := 17           # a Gate's and the Heart's guards: a Pass's, times this
+const HEART_HOST := 20
 ## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
-const BEHEMOTH_HOST := [1.0, 1.0, 4.5, 11.0, 15.0]
+const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
 
 
 ## What guards a place of the map now.
@@ -68,7 +68,7 @@ static func garrison(level: int, kind: String = "lair", host: float = 1.0) -> Di
 
 ## Loot from a lair of this level. Stonegrubs carry the stone they burrow through.
 static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictionary:
-	var l := {"grain": 140 + 80 * level, "timber": 80 + 45 * level, "stone": 25 * level,
+	var l := {"grain": 140 + 80 * level, "timber": 120 + 45 * level, "stone": 25 * level,
 			"ore": 15 * maxi(0, level - 3), "faith": 15 + 10 * level}
 	if level >= 3:
 		l["stone"] += 40 * mini(6, (level - 1) / 2)
@@ -79,7 +79,7 @@ static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictio
 			l[r] *= 3
 		l["faith"] += 200
 		l["sigils"] += 5
-		l["faith"] = int(l["faith"] * sqrt(host))   # a bigger raid, a bigger prize
+		l["faith"] = int(l["faith"] * pow(host, 0.6))   # a bigger raid, a bigger prize
 	return l
 
 
@@ -123,7 +123,7 @@ const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
 const HERO_RECOVERY := 60.0
 const MAX_MARCHES := 5           # the most march slots (Ascendant); march_slots() is what you have now
 
-var resources := {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
+var resources := {"grain": 1500, "timber": 2500, "stone": 600, "ore": 0, "faith": 100}
 var army := {}
 ## Lifetime Faith earned: sets the Godseed stage (Seed .. Ascendant), which unlocks troop tiers.
 var faith_total := 0
@@ -272,7 +272,7 @@ func _init() -> void:
 
 ## A fresh realm: the starting resources and army, nothing captured, no marches.
 func _reset() -> void:
-	resources = {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
+	resources = {"grain": 1500, "timber": 2500, "stone": 600, "ore": 0, "faith": 100}
 	army = {}
 	for t in TROOPS:
 		army[t] = 0
