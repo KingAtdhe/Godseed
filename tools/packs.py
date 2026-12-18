@@ -15,8 +15,10 @@ import fnmatch, os, re, sys, zipfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TROOPS_LATER = ["shieldwardens", "templars", "godguard", "knights", "dreadriders", "paragons", "longbows",
                 "arbalests", "starshot", "trebuchet", "siegetower", "titanengine"]
+# Kael (the default) and the first Epic of each domain, who joins in the tutorial (Tutorial.first_champion)
+STARTERS = ["kael", "dorran", "nerys", "fenn", "vesper", "tavian"]
 MORE = (
-    # champions: all but the one every game starts with (Kael)
+    # champions: all but the ones a game starts with (STARTERS)
     ["art/champions/champ_*"]
     # troops tier 3-5 and the domain elites (stand-in: the tier below, down to tier 2)
     + ["art/troops/troop_%s*" % t for t in TROOPS_LATER] + ["art/troops/elite_*"]
@@ -30,7 +32,8 @@ MORE = (
     # domain themes (the world theme plays meanwhile) and the god's lines after the first ones
     + ["audio/music/theme_*", "audio/voice/*_*"]
 )
-KEEP = ["art/champions/champ_kael/*", "art/champions/champ_kael_*",
+KEEP = [g for c in STARTERS for g in ("art/champions/champ_%s/*" % c, "art/champions/champ_%s_*" % c)] + [
+       
         "audio/voice/god_*", "audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*"]
 # never exported at all (already excluded from the APK before the split)
 NEVER = (

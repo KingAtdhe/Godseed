@@ -1,6 +1,6 @@
 class_name Packs
 extends RefCounted
-## The extra pack (docs/GODOT.md "Download split"): champions, troops tier 3-5 and elites, every god's second body
+## The extra pack (docs/GODOT.md "Download split"): champions (but the starting ones), troops tier 3-5 and elites, every god's second body
 ## and Aspect parts, the Behemoths, Grand buildings, domain themes and most god lines are not in the APK. After the
 ## first start they are fetched as one .zip pack from URL (deflated: smaller than a .pck) and loaded with ProjectSettings.load_resource_pack; until then
 ## the game shows stand-ins (UnitDefs.look) and nothing waits for it.
@@ -24,7 +24,10 @@ const PACK_GLOBS := ["art/champions/champ_*", "art/troops/troop_shieldwardens*",
 		"art/gods/god_tide_tempest*", "art/gods/god_verdant_huntmother*", "art/gods/god_umbra_wraithlord*",
 		"art/gods/god_aurum_radiant*", "art/gods/parts/*", "art/hollow/behemoth_*", "art/city/*/*Grand*",
 		"audio/music/theme_*", "audio/voice/*_*"]
-const KEEP_GLOBS := ["art/champions/champ_kael/*", "art/champions/champ_kael_*", "audio/voice/god_*",
+const KEEP_GLOBS := ["art/champions/champ_kael/*", "art/champions/champ_kael_*", "art/champions/champ_dorran/*",
+		"art/champions/champ_dorran_*", "art/champions/champ_nerys/*", "art/champions/champ_nerys_*",
+		"art/champions/champ_fenn/*", "art/champions/champ_fenn_*", "art/champions/champ_vesper/*",
+		"art/champions/champ_vesper_*", "art/champions/champ_tavian/*", "art/champions/champ_tavian_*", "audio/voice/god_*",
 		"audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*"]
 
 ## "" (not needed or not started), "fetch", "ready", "offline"

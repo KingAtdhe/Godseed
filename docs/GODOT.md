@@ -695,7 +695,8 @@ The APK (182 MB on the test-apk release, 17 Dec) is cut in two: the app (about 1
   kbps (5.7 -> 4.1 MB); `tools/audio/levels.py` re-run: 21 of 271 gains moved more than 0.2 dB (peak-limited voices,
   the re-encode moved their peaks), the largest `verdant_stage1` 1.1 dB. Nothing else unplayed or doubled was found
   (238 json reports: 0.06 MB).
-- **The one list**: `tools/packs.py` (`MORE`, `KEEP`): champions but Kael, troops tier 3-5 and the elites, every
+- **The one list**: `tools/packs.py` (`MORE`, `KEEP`): champions but Kael and the five who join in the tutorial (Dorran, Nerys, Fenn,
+  Vesper, Tavian), troops tier 3-5 and the elites, every
   god's second Awakened body and the Aspect parts, the Behemoths, Grand buildings, the domain themes, the god lines
   but `god_*`, `*_greet_soft`, `*_stage1`. Run it after adding art there (the workflow does): it writes the APK's
   exclude list and the "Android pack" preset (selected resources; Godot adds their dependencies). The same globs
