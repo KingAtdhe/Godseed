@@ -6,7 +6,8 @@ extends CanvasLayer
 ##
 ## Give a control details with HoldCard.on(control, what): `what` is a Callable that returns the card (read when the
 ## card opens, so numbers are fresh) or a ready dictionary; scripts/ui/details.gd makes the game's cards. A plain
-## `tooltip_text` works too. A card is {title, sub, icon, stats: [[name, value], ...], good, bad, lines: [...]}.
+## `tooltip_text` works too. Where no control is under the finger, the scene's `hold_details(at) -> Variant` is asked (a site
+## on the map, a unit in battle); `held` tells the scene's tap that the press showed a card. A card is {title, sub, icon, stats: [[name, value], ...], good, bad, lines: [...]}.
 ## Takes no game state, like the rest of the skin.
 
 const HOLD := 0.4          # s
@@ -20,6 +21,8 @@ var card: PanelContainer      # the open card, or null
 var target: Control           # the control with details under the finger
 var under: Control            # the topmost control there (a button inside `target`, or `target` itself)
 var shown := 0                # cards shown so far (probes)
+var held := false             # this press showed a card: the scene's tap leaves it alone
+var _proxy: Control           # stands where the finger is for a scene's own things (no control of theirs)
 var _at := Vector2.ZERO
 var _rect := Rect2()
 var _t := -1.0                # time held; < 0 = not waiting
@@ -46,6 +49,7 @@ func _input(e: InputEvent) -> void:
 			_fingers[e.index] = true
 			_hide()
 			_t = -1.0
+			held = false
 			if _fingers.size() == 1:
 				_at = e.position
 				target = find(e.position)
@@ -143,9 +147,28 @@ func find(p: Vector2) -> Control:
 				return hit
 			var up := hit.get_parent() as Control
 			if up == null:
-				return null
+				return _scene_thing(p) if hit.mouse_filter != Control.MOUSE_FILTER_STOP else null
 			hit = up
-	return null
+	return _scene_thing(p)
+
+
+## The scene's own thing under the finger (`hold_details`), held by a small control that stands there.
+func _scene_thing(p: Vector2) -> Control:
+	var sc := get_tree().current_scene
+	if sc == null or not sc.has_method("hold_details"):
+		return null
+	var what: Variant = sc.call("hold_details", p)
+	if what == null or (what is Dictionary and (what as Dictionary).is_empty()):
+		return null
+	if _proxy == null:
+		_proxy = Control.new()
+		_proxy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_proxy.size = Vector2(2, 2)
+		add_child(_proxy)
+	_proxy.position = p - Vector2.ONE
+	on(_proxy, what)
+	under = null
+	return _proxy
 
 
 ## Every canvas layer in the tree (the root is layer 0): [layer, order, node].
@@ -183,6 +206,7 @@ func _hit(n: Node, p: Vector2, layer_root: Node) -> Control:
 
 func show_card(d: Dictionary, at: Vector2) -> void:
 	_hide()
+	held = true
 	shown += 1
 	card = PanelContainer.new()
 	card.add_theme_stylebox_override("panel", UiSkin.panel("panel", 26.0))

@@ -96,7 +96,7 @@ func _draw() -> void:
 		if kind in Divine.HOLLOW_KINDS and st["alive"] and not Game.held(s["id"]):
 			var m := Game.site_mod(s["id"])
 			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
-				text += "  \u2193 " + Lang.t("cursed")
+				text += "  · " + Lang.t("cursed")
 				col = Color(1.0, 0.75, 0.45)
 		_label(p, text, col, bg, int(22 * zoom_k))
 	for id in world.march_views:

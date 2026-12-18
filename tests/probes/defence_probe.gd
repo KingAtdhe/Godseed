@@ -58,7 +58,7 @@ func _next() -> bool:
 		g.day = int(OS.get_environment("TIDE_DAY"))
 		g.raid["army"] = g.horde(float(rolls[i]))
 	ratio = g.strength(g.raid["army"], int(g.raid["level"])) / g.defence_strength()
-	print("level %d, odds: %s, %s" % [lv, g.raid_odds(), g.raid["army"]])
+	print("level %d, odds: %d, %s" % [lv, g.raid_odds_level(), g.raid["army"]])
 	g.start_defence()
 	change_scene_to_file("res://scenes/game/Battlefield.tscn")
 	return false

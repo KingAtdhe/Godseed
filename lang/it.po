@@ -62,6 +62,10 @@ msgid "Open the world map to go on."
 msgstr "Apri la mappa del mondo per proseguire."
 
 #: scripts/city/city_view.gd
+msgid "%s to level %d  %s"
+msgstr "%s al livello %d  %s"
+
+#: scripts/city/city_view.gd
 msgid "All builders busy"
 msgstr "Costruttori tutti al lavoro"
 
@@ -202,16 +206,12 @@ msgid "Healing: %s"
 msgstr "In cura: %s"
 
 #: scripts/city/city_view.gd
-msgid "Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit."
-msgstr "Ricerca, una alla volta. Ogni livello aggiunge altrettanto. Il tuo stadio e l'accademia danno il limite."
-
-#: scripts/city/city_view.gd
 msgid "Speed up research"
 msgstr "Accelera la ricerca"
 
 #: scripts/city/city_view.gd
-msgid "researching → %d"
-msgstr "in ricerca → %d"
+msgid "researching level %d"
+msgstr "ricerca livello %d"
 
 #: scripts/game/battlefield.gd
 msgid "Return to map"
@@ -280,6 +280,30 @@ msgstr "Vampata %d s"
 #: scripts/game/battlefield.gd
 msgid "%s %ds"
 msgstr "%s %d s"
+
+#: scripts/game/battlefield.gd
+msgid "Range"
+msgstr "Gittata"
+
+#: scripts/game/battlefield.gd
+msgid "ranged"
+msgstr "a distanza"
+
+#: scripts/game/battlefield.gd
+msgid "melee"
+msgstr "mischia"
+
+#: scripts/game/battlefield.gd
+msgid "Skill: %s."
+msgstr "Abilità: %s."
+
+#: scripts/game/battlefield.gd
+msgid "Yours"
+msgstr "Tuoi"
+
+#: scripts/game/battlefield.gd
+msgid "Enemy"
+msgstr "Nemico"
 
 #: scripts/game/battlefield.gd
 msgid "Tap a unit to select it"
@@ -1352,22 +1376,6 @@ msgstr "Azzurro"
 #: scripts/game/game_state.gd
 msgid "Ascended gold"
 msgstr "Oro degli Eletti"
-
-#: scripts/game/game_state.gd
-msgid "far weaker than your defence"
-msgstr "molto più debole della tua difesa"
-
-#: scripts/game/game_state.gd
-msgid "weaker than your defence"
-msgstr "più debole della tua difesa"
-
-#: scripts/game/game_state.gd
-msgid "a match for your defence"
-msgstr "alla pari con la tua difesa"
-
-#: scripts/game/game_state.gd
-msgid "stronger than your defence"
-msgstr "più forte della tua difesa"
 
 #: scripts/game/game_state.gd
 msgid "%s attacks your city"
@@ -4458,8 +4466,20 @@ msgid "%s attacks"
 msgstr "Attacco: %s"
 
 #: scripts/ui/details.gd
-msgid "They are %s."
-msgstr "Il loro esercito è %s."
+msgid "They are far weaker than your defence."
+msgstr "Sono molto più deboli della tua difesa."
+
+#: scripts/ui/details.gd
+msgid "They are weaker than your defence."
+msgstr "Sono più deboli della tua difesa."
+
+#: scripts/ui/details.gd
+msgid "They are a match for your defence."
+msgstr "Sono alla pari della tua difesa."
+
+#: scripts/ui/details.gd
+msgid "They are stronger than your defence."
+msgstr "Sono più forti della tua difesa."
 
 #: scripts/ui/details.gd
 msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils."
@@ -5222,10 +5242,6 @@ msgid "Behemoth: %s"
 msgstr "Behemoth: %s"
 
 #: scripts/world/world_map.gd
-msgid "⚠ %s attacks your city in %s, %s"
-msgstr "⚠ Attacco alla tua città: %s, tra %s, %s"
-
-#: scripts/world/world_map.gd
 msgid "Onward"
 msgstr "Avanti"
 
@@ -5240,10 +5256,6 @@ msgstr "Posta  ·  %d"
 #: scripts/world/world_map.gd
 msgid "Nothing yet. Reports, rewards and the Age's story arrive here."
 msgstr "Ancora nulla. Qui arrivano rapporti, ricompense e la storia dell'Era."
-
-#: scripts/world/world_map.gd
-msgid "%sDay %d  ·  %s"
-msgstr "%sGiorno %d  ·  %s"
 
 #: scripts/world/world_map.gd
 msgid "Day %d  ·  %s"
@@ -5334,12 +5346,12 @@ msgid "This Age's rule: %s."
 msgstr "La regola di quest'Era: %s."
 
 #: scripts/world/world_map.gd
-msgid "%s  Days %d-%d  %s%s"
-msgstr "%s  Giorni %d-%d  %s%s"
+msgid "Days %d-%d  %s: %s"
+msgstr "Giorni %d-%d  %s: %s"
 
 #: scripts/world/world_map.gd
-msgid "(over)"
-msgstr "(finita)"
+msgid "Days %d-%d  %s (over)"
+msgstr "Giorni %d-%d  %s (finita)"
 
 #: scripts/world/world_map.gd
 msgid "You: %d (Gates held %d)"
@@ -5654,6 +5666,30 @@ msgid "Nothing gained."
 msgstr "Nulla di guadagnato."
 
 #: scripts/world/world_map.gd
+msgid "Left"
+msgstr "Rimasti"
+
+#: scripts/world/world_map.gd
+msgid "Held by"
+msgstr "Tenuto da"
+
+#: scripts/world/world_map.gd
+msgid "the Hollow"
+msgstr "i Vuoti"
+
+#: scripts/world/world_map.gd
+msgid "State"
+msgstr "Stato"
+
+#: scripts/world/world_map.gd
+msgid "cleared"
+msgstr "ripulito"
+
+#: scripts/world/world_map.gd
+msgid "Tap to open it."
+msgstr "Tocca per aprirlo."
+
+#: scripts/world/world_map.gd
 msgid "Beaten. %s is rebuilding: back in %s."
 msgstr "Battuto. In ricostruzione: %s, torna tra %s."
 
@@ -5926,8 +5962,8 @@ msgid "Tap yours to lead; tap another to recruit it with Sigils."
 msgstr "Tocca uno dei tuoi per metterlo al comando; tocca un altro per reclutarlo con i sigilli."
 
 #: scripts/world/world_map.gd
-msgid "%s\nLv %d  %s"
-msgstr "%s\nLiv. %d  %s"
+msgid "%s\nLv %d"
+msgstr "%s\nLv %d"
 
 #: scripts/world/world_map.gd
 msgid "%s\n%d Sigils"
@@ -5986,8 +6022,8 @@ msgid "Reset talents (50 Ichor)"
 msgstr "Azzera talenti (50 Icore)"
 
 #: scripts/world/world_map.gd
-msgid "%s  ·  level %d  ·  %s"
-msgstr "%s  ·  livello %d  ·  %s"
+msgid "%s  ·  level %d  ·  stars %d of %d"
+msgstr "%s  ·  livello %d  ·  stelle %d su %d"
 
 #: scripts/world/world_map.gd
 msgid "Level, stars, gear"
@@ -6008,6 +6044,14 @@ msgstr " (con Affinità)"
 #: scripts/world/world_map.gd
 msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow)."
 msgstr "PE %d / %d per il livello %d: i campioni imparano guidando battaglie (di più per vittorie e Vuoti più duri)."
+
+#: scripts/world/world_map.gd
+msgid "» %s (%d [star|stars]): %s"
+msgstr "» %s (%d [stella|stelle]): %s"
+
+#: scripts/world/world_map.gd
+msgid "• %s (%d [star|stars]): %s"
+msgstr "• %s (%d [stella|stelle]): %s"
 
 #: scripts/world/world_map.gd
 msgid "Star up: %d Sigils"
@@ -6082,8 +6126,12 @@ msgid "Sending %d / %d   carries %d of %d"
 msgstr "Invii %d / %d   portano %d di %d"
 
 #: scripts/world/world_map.gd
-msgid "Sending %d / %d troops%s%s%s"
-msgstr "Invii %d / %d truppe%s%s%s"
+msgid "Sending %d / %d troops"
+msgstr "Invio %d / %d truppe"
+
+#: scripts/world/world_map.gd
+msgid "Led by %s"
+msgstr "Guidata da %s"
 
 #: scripts/world/world_map.gd
 msgid "%s leads"
@@ -6144,6 +6192,46 @@ msgstr "Marcia partita sotto il velo: scivola oltre i Passi."
 #: scripts/world/world_map.gd
 msgid "March sent."
 msgstr "Marcia partita."
+
+#: scripts/world/world_map.gd
+msgid "%s attacks your city in %s. They are far weaker than your defence."
+msgstr "%s attacca la tua città tra %s. Sono molto più deboli della tua difesa."
+
+#: scripts/world/world_map.gd
+msgid "%s attacks your city in %s. They are weaker than your defence."
+msgstr "%s attacca la tua città tra %s. Sono più deboli della tua difesa."
+
+#: scripts/world/world_map.gd
+msgid "%s attacks your city in %s. They are a match for your defence."
+msgstr "%s attacca la tua città tra %s. Sono alla pari della tua difesa."
+
+#: scripts/world/world_map.gd
+msgid "%s attacks your city in %s. They are stronger than your defence."
+msgstr "%s attacca la tua città tra %s. Sono più forti della tua difesa."
+
+#: scripts/world/world_map.gd
+msgid "Attack on %s\n%s"
+msgstr "Attacco a %s\n%s"
+
+#: scripts/world/world_map.gd
+msgid "Back from %s\n%s"
+msgstr "Ritorno da %s\n%s"
+
+#: scripts/world/world_map.gd
+msgid "To gather at %s\n%s"
+msgstr "A raccogliere a %s\n%s"
+
+#: scripts/world/world_map.gd
+msgid "Gathering at %s\n%s"
+msgstr "Raccolta a %s\n%s"
+
+#: scripts/world/world_map.gd
+msgid "Scouting %s\n%s"
+msgstr "Esplora %s\n%s"
+
+#: scripts/world/world_map.gd
+msgid "Marching to %s\n%s"
+msgstr "In marcia verso %s\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"
@@ -6252,10 +6340,6 @@ msgstr "Il regno ha vegliato. Nulla di nuovo."
 #: scripts/world/world_map.gd
 msgid "Divine powers"
 msgstr "Poteri divini"
-
-#: scripts/world/world_map.gd
-msgid "%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them."
-msgstr "%s: tre poteri si destano da Germoglio, Esaltato e Ascendente. Gli Aspetti possono cambiarli."
 
 #: scripts/world/world_map.gd
 msgid "(rank %d)"

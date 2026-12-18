@@ -5,6 +5,7 @@ extends Control
 
 var plots: Dictionary
 var cam: Camera3D
+var blockers: Array = []   # the HUD (top bar, buttons, cards): a plaque under one moves aside a little or is left out
 
 
 func _ready() -> void:
@@ -40,9 +41,42 @@ func _draw() -> void:
 		if not view.has_point(p):
 			continue
 		var bg := Color(0.1, 0.2, 0.42, 0.85)
-		if l.text.contains("→"):
+		if l.get_meta("busy", false):
 			bg = Color(0.45, 0.27, 0.06, 0.9)
 		elif Lang.en(l.text).begins_with("Build "):
 			bg = Color(0.14, 0.26, 0.1, 0.8)
-		UiSkin.plaque(b, font, p, l.text, l.modulate, bg, fs)
+		var at := _clear_of_hud(p, FastText.line(font, l.text, fs).size + Vector2(44, 16))
+		if at.x > -1e8:
+			UiSkin.plaque(b, font, at, l.text, l.modulate, bg, fs)
 	b.flush()
+
+
+## Where a plaque of `size` centred at `p` can stand clear of the HUD: moved out from under a control by at most
+## PUSH, else (-1e9, -1e9) and it is not drawn.
+const PUSH := 70.0
+func _clear_of_hud(p: Vector2, size: Vector2) -> Vector2:
+	if blockers.is_empty():
+		return p
+	var rects: Array[Rect2] = []
+	for c in blockers:
+		if is_instance_valid(c) and c is Control and (c as Control).is_visible_in_tree():
+			var h := (c as Control).get_global_rect()
+			if h.get_area() < size.x * size.y * 40.0 and h.get_area() < get_viewport_rect().get_area() * 0.5:   # not a screen-wide layer
+				rects.append(h.grow(4.0))
+	var at := p
+	for i in 3:
+		var r := Rect2(at - size * 0.5, size)
+		var hit := false
+		for h in rects:
+			if not h.intersects(r):
+				continue
+			hit = true
+			# the shortest way out of this one
+			var moves := [Vector2(h.position.x - r.end.x, 0), Vector2(h.end.x - r.position.x, 0),
+					Vector2(0, h.position.y - r.end.y), Vector2(0, h.end.y - r.position.y)]
+			moves.sort_custom(func(a, b): return a.length() < b.length())
+			at += moves[0]
+			break
+		if not hit:
+			return at if at.distance_to(p) <= PUSH and get_viewport_rect().has_point(at) else Vector2(-1e9, -1e9)
+	return Vector2(-1e9, -1e9)

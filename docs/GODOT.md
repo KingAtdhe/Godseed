@@ -737,6 +737,28 @@ English plus German, French, Spanish, Italian and Portuguese (Brazil): the GDD's
 - **Phone notification channels** ("Attacks", "City news", seen in Android's app settings) come from string resources in the plugin (`addons/local_notification/android/src/main/res/values*/strings.xml`: en, de, fr, es, it, pt-BR, pl), so they follow the phone's language, not the in-game choice. A channel made earlier is renamed the next time a notification shows. **Unbuilt here** (no Android SDK on this machine): the workflow's `tools/build_notification_plugin.sh` builds it; the notification texts themselves already come translated from GDScript.
 - New texts since the first round (the lost-Age lines, the pack download line) were already translated in all five languages; `lang.py --check` passes for six.
 
+## Interface round on day two (18 Dec 2026, ux)
+- **City plaques clear of the HUD**: `CityOverlay.blockers` is the city's `_blockers` list (top bar, status line, the
+  buttons on the right, open cards). A plaque under one moves out the shortest way, at most `PUSH` (70) units, else it
+  is not drawn. The amber plaque of a building at work is told by the label's `busy` meta (it looked for an arrow).
+- **Whole sentences**: march chips (`MARCH_LINE`, by kind and phase: "Attack on {site}" and the time on a second line,
+  with the kind's icon), the attack on the city (`RAID_LINE`, one sentence per odds from `Game.raid_odds_level()`, which
+  replaces `raid_odds()`; the hold card the same), "Sending %d / %d troops" + "Led by %s", season phases, champion
+  passives and stars, "%s to level %d" in the city. Six languages, machine-made.
+- **No fallback-font symbols**: `tests/probes/glyph_probe.gd` asks both fonts (Godot's body font and Cinzel) for a
+  symbol: neither has the warning sign, the play triangle, the stars, the envelope, the arrows or the tick; both have
+  the bullet, middle dot, guillemets and dashes. Now: the raid line has the horn icon (a StyleBoxEmpty margin and a
+  picture), mail rows the envelope / relic as button icons, stars are words and numbers, arrows are words, the current
+  season phase has "»".
+- **Panels at 16:9 with larger text** (`skin_shots` prints `scroll need=.. room=..` for every panel; BIG=1, 1920x1080,
+  room 809): Powers 974 -> 805 (no intro line; aspects of stages not reached show their name, the text on hold),
+  Season 924 -> 770 (later phases a size smaller; banners you have and the next one), Academy 1033 -> fits (three
+  columns, no second intro), full-army attack 1424 -> 1342 (rows closer). Champion and Champions still scroll a little.
+- **Hold cards on the map and in battle**: where no control is under the finger, `HoldCard` asks the scene's
+  `hold_details(at)` and holds it with a small stand-in control. The world map gives the site (level, left, held by,
+  cleared), the battle the unit's live health, damage, defence, range, skill and trait. `HoldCard.held` keeps the
+  release of that press from being a tap.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

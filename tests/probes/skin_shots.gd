@@ -9,7 +9,22 @@ var g: Node
 
 func _shot(n: String) -> void:
 	root.get_texture().get_image().save_png(OS.get_environment("SHOT_DIR") + "/skin_" + n + ".png")
-	print("shot ", n)
+	print("shot ", n, _scroll_note())
+
+
+## How much an open panel scrolls: what it holds against the room it has (" fits" when it does not scroll).
+func _scroll_note() -> String:
+	var sc: Node = current_scene
+	if sc == null:
+		return ""
+	for name in ["_panel", "_card"]:
+		var p = sc.get(name)
+		if p is Control and p.is_visible_in_tree():
+			for c in p.get_children():
+				if c is ScrollContainer and c.get_child_count() > 0:
+					var need: float = c.get_child(0).get_combined_minimum_size().y
+					return "  scroll need=%d room=%d%s" % [need, c.size.y, " SCROLLS" if need > c.size.y + 1.0 else " fits"]
+	return ""
 
 
 func _go(path: String) -> void:
