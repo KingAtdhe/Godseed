@@ -69,6 +69,8 @@ RESOURCE_EXT = (".glb", ".png", ".jpg", ".webp", ".ogg", ".wav", ".mp3", ".tscn"
 
 def in_pack(path: str) -> bool:
     p = path.replace("res://", "")
+    if any(fnmatch.fnmatch(p, g.strip()) for g in NEVER.split(",")):   # not shipped at all
+        return False
     if any(fnmatch.fnmatch(p, g) for g in KEEP):
         return False
     return any(fnmatch.fnmatch(p, g) for g in MORE)

@@ -687,10 +687,13 @@ APK 546 MB -> about 176 MB (worked out from a full `--export-pack` plus the engi
 - **To get under 150**: built, see "Download split" below.
 
 ## Download split (18 Dec 2026)
-The APK (182 MB on the test-apk release, 17 Dec) is cut in two: the app (about 105 MB expected) and one extra pack,
-`godseed_more.zip` (about 72 MB expected), fetched by the game after the first start. Expected from the 17 Dec APK
-(`python3 tools/packs.py --estimate <apk>`); the first GitHub build gives the real numbers (the workflow prints
-`SIZES:` in its log and summary).
+The APK (182 MB on the test-apk release, 17 Dec) is cut in two: the app (about 109 MB expected) and one extra pack,
+`godseed_more.zip` (67.3 MB measured: the "Android pack" preset exported here after `SLIM=1 tools/import.sh`),
+fetched by the game after the first start. The app's number is worked out from the 17 Dec APK
+(`python3 tools/packs.py --estimate <apk>`, which gives 72.6 MB for the pack before the audio savings); the first
+GitHub build gives the real one (the workflow prints `SIZES:` in its log and summary).
+- `tools/slim_import.gd` now slims the pack's files too (they leave preset.0 but still ship); before that fix the
+  pack came out at 321 MB.
 - **Cheap savings first**: the 360 god lines 96 -> 48 kbps mono (7.7 -> 4.8 MB), the five domain themes 160 -> 112
   kbps (5.7 -> 4.1 MB); `tools/audio/levels.py` re-run: 21 of 271 gains moved more than 0.2 dB (peak-limited voices,
   the re-encode moved their peaks), the largest `verdant_stage1` 1.1 dB. Nothing else unplayed or doubled was found
