@@ -6691,15 +6691,15 @@ msgstr "Una ola de los Huecos: esta guarida lucha por ahora como nivel %d y da l
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "Marcha hacia: %s"
+msgstr "Marchando a %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Recolecta en: %s"
+msgstr "Recolectando en %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Vuelve de: %s"
+msgstr "Vuelta de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

@@ -2947,23 +2947,23 @@ msgstr "La guerre est finie. Le Puits des Dieux a choisi, et l'île retient son 
 
 #: scripts/game/saga.gd
 msgid "Hold %d Gates at the same time"
-msgstr "Tenir %d Portes en même temps"
+msgstr "Tiens %d Portes en même temps"
 
 #: scripts/game/saga.gd
 msgid "Break %d [siege|sieges]"
-msgstr "Briser %d [siège|sièges]"
+msgstr "Brise %d [siège|sièges]"
 
 #: scripts/game/saga.gd
 msgid "Beat %d rival lords"
-msgstr "Vaincre %d seigneurs rivaux"
+msgstr "Bats %d seigneurs rivaux"
 
 #: scripts/game/saga.gd
 msgid "Take %d Gates or the Heart"
-msgstr "Prendre %d Portes ou le Cœur"
+msgstr "Prends %d Portes ou le Cœur"
 
 #: scripts/game/saga.gd
 msgid "Raid or save %d [caravan|caravans]"
-msgstr "Piller ou sauver %d [caravane|caravanes]"
+msgstr "Pille ou sauve %d [caravane|caravanes]"
 
 #: scripts/game/saga.gd
 msgid "Stonegrub"
@@ -3407,7 +3407,7 @@ msgstr "Fais de moi une Ascendante. Je régnerai un Âge, Gardien, puis je tiend
 
 #: scripts/game/saga.gd
 msgid "Search %d ruins"
-msgstr "Fouiller %d ruines"
+msgstr "Fouille %d ruines"
 
 #: scripts/game/saga.gd
 msgid "%s swore to lead %d victories."
@@ -3511,7 +3511,7 @@ msgstr "Tueur de Béhémoths"
 
 #: scripts/game/saga.gd
 msgid "Slay %d Behemoths"
-msgstr "Abattre %d Béhémoths"
+msgstr "Abats %d Béhémoths"
 
 #: scripts/game/saga.gd
 msgid "Delver"
@@ -3527,7 +3527,7 @@ msgstr "Briseur de sièges"
 
 #: scripts/game/saga.gd
 msgid "Break %d sieges"
-msgstr "Briser %d sièges"
+msgstr "Brise %d sièges"
 
 #: scripts/game/saga.gd
 msgid "Caravan-master"
@@ -3535,7 +3535,7 @@ msgstr "Maître des caravanes"
 
 #: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
-msgstr "Piller ou sauver %d caravanes"
+msgstr "Pille ou sauve %d caravanes"
 
 #: scripts/game/saga.gd
 msgid "Vault-diver"
@@ -3543,7 +3543,7 @@ msgstr "Plongeur des cryptes"
 
 #: scripts/game/saga.gd
 msgid "Break into %d deep vaults"
-msgstr "Percer %d cryptes profondes"
+msgstr "Perce %d cryptes profondes"
 
 #: scripts/game/saga.gd
 msgid "Veteran of Ages"
@@ -3551,7 +3551,7 @@ msgstr "Vétéran des Âges"
 
 #: scripts/game/saga.gd
 msgid "See %d Ages to their end"
-msgstr "Voir %d Âges jusqu'à leur fin"
+msgstr "Vois %d Âges jusqu'à leur fin"
 
 #: scripts/game/saga.gd
 msgid "Crowned at the Godwell"
@@ -3559,7 +3559,7 @@ msgstr "Couronné au Puits des Dieux"
 
 #: scripts/game/saga.gd
 msgid "Win the Godwell Crown %d time"
-msgstr "Gagner %d fois la Couronne du Puits"
+msgstr "Gagne %d fois la Couronne du Puits"
 
 #: scripts/game/saga.gd
 msgid "Voice of the Gods"
@@ -3567,7 +3567,7 @@ msgstr "Voix des Dieux"
 
 #: scripts/game/saga.gd
 msgid "Finish %d god's saga"
-msgstr "Achever %d saga divine"
+msgstr "Achève %d saga divine"
 
 #: scripts/game/saga.gd
 msgid "Friend of Champions"
@@ -3575,7 +3575,7 @@ msgstr "Ami des Champions"
 
 #: scripts/game/saga.gd
 msgid "See %d champions keep their oaths"
-msgstr "Voir %d champions tenir leur serment"
+msgstr "Vois %d champions tenir leur serment"
 
 #: scripts/game/saga.gd
 msgid "Starmaker"
@@ -3583,7 +3583,7 @@ msgstr "Faiseur d'étoiles"
 
 #: scripts/game/saga.gd
 msgid "Raise %d champion to 5 stars"
-msgstr "Porter %d champion à 5 étoiles"
+msgstr "Porte %d champion à 5 étoiles"
 
 #: scripts/game/saga.gd
 msgid "Master Smith"
@@ -3591,7 +3591,7 @@ msgstr "Maître forgeron"
 
 #: scripts/game/saga.gd
 msgid "Forge %d champion a full set of Emberforged gear"
-msgstr "Forger pour %d champion un ensemble complet Forgé de braise"
+msgstr "Forge pour %d champion un ensemble complet Forgé de braise"
 
 #: scripts/game/saga.gd
 msgid "Behemoth bone"
@@ -6691,15 +6691,15 @@ msgstr "Une vague des Creux : ce repaire combat pour l'instant au niveau %d et r
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "En marche vers : %s"
+msgstr "En marche vers %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Récolte : %s"
+msgstr "Récolte à %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Revient de : %s"
+msgstr "Retour de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

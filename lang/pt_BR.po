@@ -6691,15 +6691,15 @@ msgstr "Uma onda dos Vazios: este covil luta por ora como nível %d e dá metade
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "Marchando para: %s"
+msgstr "Marchando para %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Coletando em: %s"
+msgstr "Coletando em %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Voltando de: %s"
+msgstr "Volta de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

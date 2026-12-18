@@ -6691,15 +6691,15 @@ msgstr "Eine Welle der Hohlen: Dieser Bau kämpft vorerst als Stufe %d und gibt 
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "Zieht nach: %s"
+msgstr "Marsch zu %s:dat"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Sammelt: %s"
+msgstr "Sammelt bei %s:dat"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Kehrt heim von: %s"
+msgstr "Zurück von %s:dat"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

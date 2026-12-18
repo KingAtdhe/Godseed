@@ -6691,15 +6691,15 @@ msgstr "Un'ondata dei Vuoti: questa tana combatte per ora come livello %d e dà 
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "In marcia verso: %s"
+msgstr "In marcia verso %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Raccoglie: %s"
+msgstr "Raccolta a %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Torna da: %s"
+msgstr "Ritorno da %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

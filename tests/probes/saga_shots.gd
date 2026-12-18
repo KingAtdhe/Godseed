@@ -12,6 +12,8 @@ var fails := 0
 
 
 func _shot(tag: String) -> void:
+	if Lang.code == Lang.PSEUDO:   # GODSEED_LANG=eo: texts on screen without a translation
+		_unknown(root, tag)
 	if out == "":
 		return
 	root.get_texture().get_image().save_png(out + "/saga_%s_%s%s.png" % [Lang.code, tag, "_big" if GameSettings.big_text else ""])
@@ -155,3 +157,18 @@ func _physics_process(_d: float) -> bool:
 			print("SAGA ", "PASS" if fails == 0 else "FAIL")
 			return true
 	return false
+
+
+func _unknown(n: Node, tag: String) -> void:
+	if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
+		return
+	if n is Label or n is Button or n is RichTextLabel:
+		var t: String = n.get_parsed_text() if n is RichTextLabel else n.atr(n.text)
+		var rest := t
+		var rx := RegEx.create_from_string("‹[^‹›]*›")
+		while rx.search(rest) != null:
+			rest = rx.sub(rest, "", true)
+		if RegEx.create_from_string("[A-Za-z]{3,}").search(rest) != null:
+			print("UNKNOWN  %s: %s" % [tag, t.left(160).c_escape()])
+	for c in n.get_children():
+		_unknown(c, tag)

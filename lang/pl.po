@@ -6691,15 +6691,15 @@ msgstr "Fala Wydrążonych: to legowisko walczy na razie jak poziom %d i daje o 
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"
-msgstr "Marsz do: %s"
+msgstr "Marsz do %s:gen"
 
 #: scripts/world/world_map.gd
 msgid "Gathering at %s"
-msgstr "Zbieranie: %s"
+msgstr "Zbiór: %s"
 
 #: scripts/world/world_map.gd
 msgid "Returning from %s"
-msgstr "Powrót z: %s"
+msgstr "Powrót z %s:gen"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"

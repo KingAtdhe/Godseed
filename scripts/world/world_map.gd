@@ -2326,6 +2326,7 @@ const MARCH_LINE := {
 	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
 	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
+const CHIP_ROOM := 258.0  # room for the text of a march chip (330 wide, less the icon and margins)
 var _w := 1200.0         # width of what is in the open panel
 
 
@@ -2690,6 +2691,12 @@ func _update_march_list() -> void:
 		var label := Lang.f(lines.get(m["phase"], MARCH_LINE[""][m["phase"]]), [site_label(s), WorldOverlay._clock(left)])
 		if i < _march_buttons.size():
 			_march_buttons[i].text = label
+			# a long place name in another language: smaller letters (down to 13) rather than a cut sentence
+			var need := 0.0
+			for ln in label.split("\n"):
+				need = maxf(need, _march_buttons[i].get_theme_font("font").get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x)
+			_march_buttons[i].add_theme_font_size_override("font_size", 19 if Lang.code == "en" or need <= CHIP_ROOM \
+					else maxi(13, int(19.0 * CHIP_ROOM / need)))
 			_march_buttons[i].icon = Icons.res({"attack": "ui_attack", "gather": "ui_gather", "scout": "ui_scout"}.get(m["kind"], "ui_march"))
 	_refresh_hud()
 
