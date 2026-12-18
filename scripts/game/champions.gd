@@ -19,6 +19,8 @@ const PASSIVES := {
 	3: {"name": "Iron Will", "text": "+5% defence for the whole march", "defence": 0.05},
 	5: {"name": "Legend", "text": "the skill fires twice as often", "skill_rate": 2.0},
 }
+const SET_POWER := 0.02           # a full gear set: health and damage a tier of its lowest piece
+const OATH_POWER := 0.05          # a champion's oath kept (Saga.OATHS)
 const KINSHIP := 0.1              # a champion of your god's domain: health and damage
 const SLOTS := ["weapon", "armor", "charm"]
 const SLOT_NAME := {"weapon": "Weapon", "armor": "Armour", "charm": "Charm"}
@@ -85,8 +87,17 @@ static func forge_needed(t: int) -> int:
 ## Health and damage multipliers for the champion unit.
 static func power(c: Dictionary, kin: bool) -> Dictionary:
 	var base := (1.0 + 0.02 * (int(c["lv"]) - 1)) * (1.0 + 0.1 * (int(c["stars"]) - 1)) * (1.0 + KINSHIP if kin else 1.0)
+	base *= (1.0 + SET_POWER * set_tier(c)) * (1.0 + OATH_POWER if c.get("oath", false) else 1.0)
 	return {"hp": base * (1.0 + 0.1 * int(c["gear"]["armor"])),
 			"dmg": base * (1.0 + 0.08 * int(c["gear"]["weapon"])) * (1.0 + talent(c, "dmg"))}
+
+
+## A gear set: weapon, armour and charm all of tier 2 or more give the lowest tier's set bonus (SET_POWER a tier).
+static func set_tier(c: Dictionary) -> int:
+	var t := 99
+	for sl in SLOTS:
+		t = mini(t, int(c.get("gear", {}).get(sl, 0)))
+	return t if t >= 2 else 0
 
 
 ## What the champion adds to the whole march: {attack, defence} fractions.

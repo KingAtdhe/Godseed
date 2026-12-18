@@ -599,7 +599,7 @@ func _process(delta: float) -> void:
 			Lang.t("They march!") if time >= enemy_attack_at else Lang.f("They march in %ds", ceili(enemy_attack_at - time))])
 	else:
 		_info.text = Lang.f("%s   |   Your army %d   |   %s %d" if camp.get("site_kind", "") == "defend" else "%s   |   Your march %d   |   %s %d", [camp.get("name", "Hollow"),
-				_heads(0), {"city": "Defenders", "defend": "Attackers"}.get(camp.get("site_kind", ""), "Hollow"),
+				_heads(0), {"city": "Defenders", "defend": "Attackers", "siege": "Besiegers", "caravan": "Guards"}.get(camp.get("site_kind", ""), "Hollow"),
 				_heads(1)])
 	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
 		var left: float = hero.get("cast_ready_in")

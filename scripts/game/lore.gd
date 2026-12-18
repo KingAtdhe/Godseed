@@ -4,7 +4,7 @@ class_name Lore
 ## kind of Hollow the first time you beat it; the ruin tablets one by one as you clear ruins; the Godwell when you
 ## first break through a Pass. Game.codex holds the unlocked ids (it carries over between Ages).
 
-const GROUPS := ["The myth", "The gods", "The Hollow", "Ruin tablets"]
+const GROUPS := ["The myth", "The gods", "The Hollow", "Ruin tablets", "Sagas"]
 const PAGES := {
 	"maker": {"group": "The myth", "title": "Vael the Maker",
 			"text": "Before the gods we know, there was one. The world of Vael was his body: the mountains his bones, " +
@@ -85,6 +85,21 @@ const PAGES := {
 	"tablet6": {"group": "Ruin tablets", "title": "Sixth tablet: the Keepers",
 			"text": "“The seeds will choose mortals, because a mortal cannot keep a god forever. That is the mercy, " +
 			"and that is the war.”"},
+	"saga_ember": {"group": "Sagas", "title": "The Burning Hand",
+			"text": "Kharzul was the smith of the five. He made the first hammer from his own finger bone, and the first fire " +
+			"from his anger. The Keeper who carried his seed to the end heard him laugh, once, like a furnace door opening."},
+	"saga_tide": {"group": "Sagas", "title": "The Drowned Crown",
+			"text": "Merrowen wore a crown of salt that the sea took back every night. She never minded: every morning she " +
+			"made a new one. The Keeper who raised her learned why. A tide that keeps nothing can lose nothing."},
+	"saga_verdant": {"group": "Sagas", "title": "The Mother of Roots",
+			"text": "Sylvara planted the island's first forest with seeds she carried in her mouth. When the gods went to war " +
+			"she wept into the soil, and the grain that grew there feeds the island still."},
+	"saga_umbra": {"group": "Sagas", "title": "The Last Whisper",
+			"text": "Nocthis spoke last at every council of the gods, and quietest. They say every word he whispered is still " +
+			"somewhere in the dark of the island, waiting for someone to listen."},
+	"saga_aurum": {"group": "Sagas", "title": "The Lawgiver",
+			"text": "Solenne wrote the first law on a sheet of gold, and the second on the back of the first. When she ran out " +
+			"of gold she wrote on her own hands. The Keeper who finished her saga found the writing still warm."},
 }
 const START := ["maker", "sundering", "seeds", "keepers", "hollow"]
 const TABLETS := ["tablet1", "tablet2", "tablet3", "tablet4", "tablet5", "tablet6"]
