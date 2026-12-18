@@ -916,7 +916,7 @@ func _update_status() -> void:
 		parts.append(Lang.f("Wounded %d", w))
 	_status.text = "   |   ".join(parts)
 	if is_inside_tree():   # (a refresh can come while the city is being left)
-		UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 48.0)
+		UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 370.0)   # left of the buttons (316 wide, from y 80)
 
 
 # ------------------------------------------------------------------------------------------------------ input

@@ -14,7 +14,7 @@ text field). Ids, paths, node names and prints are left out. Each is marked when
 """
 import os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SKIP = ("scripts/test/", "scripts/units/", "scripts/fx/", "scripts/city/villager.gd", "scripts/world/map_props.gd")
+SKIP = ("scripts/test/", "scripts/ui/lang.gd", "scripts/units/", "scripts/fx/", "scripts/city/villager.gd", "scripts/world/map_props.gd")
 UI = re.compile(r"(_text|_title|_button|_line|_page|_modal\w*|_refuse|_show_toast|_banner_note|label|button|toggle|_switch|"
                 r"send_mail|show_line|header|add_item|modal|open|_lost)\(|\.text\s*[=+]|\b(return|append|lines|parts|notes)\b|"
                 r"\"(name|title|text|sub|skill_name|one|good|bad|stats|lines)\":|const [A-Z_]+")
@@ -85,7 +85,7 @@ def scan(rel):
             if re.search(r'"(scene|gdd|seed|sapling|elite|icon|model)":$', b): merged.append(None); continue
             ok, plain = wordy(t)
             many = re.search(r"[A-Za-z,.:%'] +[A-Za-z0-9(%]|[A-Za-z] *[:.!?]$", t.strip()) is not None
-            if not ok or not many and (not UI.search(code) or not re.match(r"^\s*[+(]?\W*[A-Z][a-z]+\W*$", t) and t.strip() not in ("home", "away")):
+            if not ok or not many and (not UI.search(code) or not re.match(r"^\s*[+(]?\W*[A-Z][a-z]+(-[a-z]+)*\W*$", t) and t.strip() not in ("home", "away")):
                 merged.append(None); continue
             if b.endswith("+") and merged and merged[-1] and merged[-1]["end"].strip() in ("+", "+\\"):
                 merged[-1]["t"] += t
