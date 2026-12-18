@@ -64,7 +64,7 @@ func _initialize() -> void:
 	for n in [1, 3, 5, 12, 22, 25]:
 		sig.append(Lang.f("%d [Sigil|Sigils]", [n]))
 	_is(", ".join(sig), "1 Pieczęć, 3 Pieczęcie, 5 Pieczęci, 12 Pieczęci, 22 Pieczęcie, 25 Pieczęci")
-	_is(Lang.f("%d x %s [1$speed-up|speed-ups]", [4, "1h"]), "4 x 1h przyspieszenia")
+	_is(Lang.f("%d [Relic|Relics]", [3]) + ", " + Lang.f("%d [Relic|Relics]", [14]), "3 Relikwie, 14 Relikwii")
 	_is(Lang.f("%d %s a minute, holds %d", [40, "grain", 900]), "zboże: 40 na minutę, mieści 900")
 	_is(Lang.en(Lang.f("%d [Relic|Relics]", [2])), "2 Relics")
 	# every letter of every language in both fonts (the title font falls back to the other)

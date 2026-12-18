@@ -3403,7 +3403,7 @@ msgstr "%d Ichoru"
 
 #: scripts/ui/details.gd
 msgid "%d x %s [1$speed-up|speed-ups]"
-msgstr "%d x %s [1$przyspieszenie|przyspieszenia|przyspieszeń]"
+msgstr "%d x %s przyspieszenia"
 
 #: scripts/ui/details.gd
 msgid "a %s (not built)"
