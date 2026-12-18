@@ -4950,7 +4950,7 @@ msgid "Tap yours to lead; tap another to recruit it with Sigils."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "%s\nLv %d  ·  %d [star|stars]"
+msgid "%s\nLv %d"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -5034,11 +5034,11 @@ msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "» %s (%d [star|stars], yours): %s"
+msgid "» %s (%d [star|stars]): %s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "• %s (at %d [star|stars]): %s"
+msgid "• %s (%d [star|stars]): %s"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -5198,27 +5198,27 @@ msgid "%s attacks your city in %s. They are stronger than your defence."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Attack on %s, %s"
+msgid "Attack on %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Back from %s, %s"
+msgid "Back from %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "To gather at %s, %s"
+msgid "To gather at %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Gathering at %s, %s"
+msgid "Gathering at %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Scouting %s, %s"
+msgid "Scouting %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Marching to %s, %s"
+msgid "Marching to %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd

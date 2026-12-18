@@ -1651,7 +1651,7 @@ func _heroes_panel() -> void:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
 		var own: bool = Game.champs.has(c)
-		b.text = (Lang.f("%s\nLv %d  ·  %d [star|stars]", [c, int(Game.champs[c]["lv"]), int(Game.champs[c]["stars"])])) if own \
+		b.text = (Lang.f("%s\nLv %d", [c, int(Game.champs[c]["lv"])])) if own \
 				else Lang.f("%s\n%d Sigils", [c, Champions.RECRUIT[cd["rarity"]]])
 		if not own:
 			b.add_theme_color_override("icon_normal_color", Color(0.45, 0.45, 0.5))
@@ -1791,8 +1791,8 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	_panel_box.add_child(tabs)
 	for tb in [["growth", "Level, stars, gear"], ["talents", Lang.f("Talents (%d)", Champions.talent_points(c))]]:
 		var b := _button(tabs, tb[1], func(): _champion_panel(id, tb[0]))
-		b.custom_minimum_size = Vector2(360, 62)
-		b.add_theme_font_size_override("font_size", 24)
+		b.custom_minimum_size = Vector2(minf(360.0, (_w - 330.0) / 2.0), 62)   # the star-up button stands beside them
+		b.add_theme_font_size_override("font_size", 22)
 		if tb[0] == tab:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	if tab == "talents":
@@ -1808,7 +1808,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	var srow := _row(14)
 	var pas := PackedStringArray()
 	for st in Champions.PASSIVES:
-		pas.append(Lang.f("» %s (%d [star|stars], yours): %s" if int(c["stars"]) >= st else "• %s (at %d [star|stars]): %s",
+		pas.append(Lang.f("» %s (%d [star|stars]): %s" if int(c["stars"]) >= st else "• %s (%d [star|stars]): %s",
 				[Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]]))
 	var pl := Label.new()
 	pl.text = "\n".join(pas)
@@ -1817,7 +1817,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	srow.add_child(pl)
 	if int(c["stars"]) < Champions.MAX_STARS:
-		var sb := _button(srow, Lang.f("Star up: %d Sigils", Champions.STAR_COST[int(c["stars"])]), func():
+		var sb := _button(tabs, Lang.f("Star up: %d Sigils", Champions.STAR_COST[int(c["stars"])]), func():   # beside the tabs: the passives get the whole width
 			var why := Game.star_up(id)
 			SfxBus.play("error" if why != "" else "stage_up")
 			if why != "":
@@ -1985,8 +1985,9 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 				_send_counts[t] = 0 if none else mini(Game.army[t], left)
 				left -= int(_send_counts[t])
 			refresh.call(), Vector2(110, 62)))
-	var cols := clampi(int((_w + 14.0) / 350.0), 1, 4)
+	var cols := clampi(int((_w + 14.0) / 390.0), 1, 4)
 	var grid := _grid(cols)
+	grid.add_theme_constant_override("v_separation", 2)   # a long list: rows close together
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
 			continue
@@ -2014,7 +2015,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 					_refuse(Lang.f("A march holds %d troops (War Camp %d).", [Game.march_cap(), Game.level("warcamp")]))
 					return
 				_send_counts[t] = clampi(int(_send_counts[t]) + dir * by, 0, mini(Game.army[t], int(_send_counts[t]) + maxi(0, Game.march_cap() - sent)))
-				refresh.call(), Vector2(62, 64), 38)
+				refresh.call(), Vector2(60, 56), 36)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
 	refresh.call()
 
@@ -2139,10 +2140,10 @@ const RAID_LINE := ["%s attacks your city in %s. They are far weaker than your d
 		"%s attacks your city in %s. They are stronger than your defence."]
 ## The march chips, by kind and then phase: whole sentences (a site, then the time left).
 const MARCH_LINE := {
-	"attack": {"out": "Attack on %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
-	"gather": {"out": "To gather at %s, %s", "work": "Gathering at %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
-	"scout": {"out": "Scouting %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
-	"": {"out": "Marching to %s, %s", "work": "Gathering at %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"}}
+	"attack": {"out": "Attack on %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
+	"gather": {"out": "To gather at %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
+	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
+	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
 var _w := 1200.0         # width of what is in the open panel
 
@@ -2476,12 +2477,12 @@ func _update_march_list() -> void:
 		for id in ids:
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(330, 60)
-			b.add_theme_font_size_override("font_size", 22)
+			b.add_theme_font_size_override("font_size", 19)
 			b.focus_mode = Control.FOCUS_NONE
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.expand_icon = true
 			b.add_theme_constant_override("icon_max_width", 34)
-			b.clip_text = true
+			b.clip_text = true   # the place on the first line, the time left on the second
 			b.pressed.connect(func():
 				var mm := Game.march_by_id(id)
 				if not mm.is_empty():

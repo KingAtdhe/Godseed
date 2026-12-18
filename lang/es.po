@@ -4950,8 +4950,8 @@ msgid "Tap yours to lead; tap another to recruit it with Sigils."
 msgstr "Toca uno tuyo para que dirija; toca otro para reclutarlo con sellos."
 
 #: scripts/world/world_map.gd
-msgid "%s\nLv %d  ·  %d [star|stars]"
-msgstr "%s\nNv %d  ·  %d [estrella|estrellas]"
+msgid "%s\nLv %d"
+msgstr "%s\nNv %d"
 
 #: scripts/world/world_map.gd
 msgid "%s\n%d Sigils"
@@ -5034,12 +5034,12 @@ msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins
 msgstr "XP %d / %d para el nivel %d: los campeones aprenden dirigiendo batallas (más por victorias y por Huecos más duros)."
 
 #: scripts/world/world_map.gd
-msgid "» %s (%d [star|stars], yours): %s"
-msgstr "» %s (%d [estrella|estrellas], tuya): %s"
+msgid "» %s (%d [star|stars]): %s"
+msgstr "» %s (%d [estrella|estrellas]): %s"
 
 #: scripts/world/world_map.gd
-msgid "• %s (at %d [star|stars]): %s"
-msgstr "• %s (con %d [estrella|estrellas]): %s"
+msgid "• %s (%d [star|stars]): %s"
+msgstr "• %s (%d [estrella|estrellas]): %s"
 
 #: scripts/world/world_map.gd
 msgid "Star up: %d Sigils"
@@ -5198,28 +5198,28 @@ msgid "%s attacks your city in %s. They are stronger than your defence."
 msgstr "%s ataca tu ciudad en %s. Son superiores a tu defensa."
 
 #: scripts/world/world_map.gd
-msgid "Attack on %s, %s"
-msgstr "Ataque a %s, %s"
+msgid "Attack on %s\n%s"
+msgstr "Ataque a %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Back from %s, %s"
-msgstr "Vuelta de %s, %s"
+msgid "Back from %s\n%s"
+msgstr "Vuelta de %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "To gather at %s, %s"
-msgstr "A recolectar en %s, %s"
+msgid "To gather at %s\n%s"
+msgstr "A recolectar en %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Gathering at %s, %s"
-msgstr "Recolectando en %s, %s"
+msgid "Gathering at %s\n%s"
+msgstr "Recolectando en %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Scouting %s, %s"
-msgstr "Explorando %s, %s"
+msgid "Scouting %s\n%s"
+msgstr "Explorando %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Marching to %s, %s"
-msgstr "Marchando a %s, %s"
+msgid "Marching to %s\n%s"
+msgstr "Marchando a %s\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"

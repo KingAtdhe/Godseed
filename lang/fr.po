@@ -4950,8 +4950,8 @@ msgid "Tap yours to lead; tap another to recruit it with Sigils."
 msgstr "Touche l'un des tiens pour qu'il mène ; touche un autre pour le recruter avec des sceaux."
 
 #: scripts/world/world_map.gd
-msgid "%s\nLv %d  ·  %d [star|stars]"
-msgstr "%s\nNiv %d  ·  %d [étoile|étoiles]"
+msgid "%s\nLv %d"
+msgstr "%s\nNiv %d"
 
 #: scripts/world/world_map.gd
 msgid "%s\n%d Sigils"
@@ -5034,12 +5034,12 @@ msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins
 msgstr "XP %d / %d pour le niveau %d : les champions apprennent en menant des batailles (plus pour une victoire ou des Creux plus rudes)."
 
 #: scripts/world/world_map.gd
-msgid "» %s (%d [star|stars], yours): %s"
-msgstr "» %s (%d [étoile|étoiles], acquis) : %s"
+msgid "» %s (%d [star|stars]): %s"
+msgstr "» %s (%d [étoile|étoiles]) : %s"
 
 #: scripts/world/world_map.gd
-msgid "• %s (at %d [star|stars]): %s"
-msgstr "• %s (à %d [étoile|étoiles]) : %s"
+msgid "• %s (%d [star|stars]): %s"
+msgstr "• %s (%d [étoile|étoiles]) : %s"
 
 #: scripts/world/world_map.gd
 msgid "Star up: %d Sigils"
@@ -5198,28 +5198,28 @@ msgid "%s attacks your city in %s. They are stronger than your defence."
 msgstr "%s attaque votre cité dans %s. Ils sont plus forts que votre défense."
 
 #: scripts/world/world_map.gd
-msgid "Attack on %s, %s"
-msgstr "Attaque sur %s, %s"
+msgid "Attack on %s\n%s"
+msgstr "Attaque sur %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Back from %s, %s"
-msgstr "Retour de %s, %s"
+msgid "Back from %s\n%s"
+msgstr "Retour de %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "To gather at %s, %s"
-msgstr "Récolte vers %s, %s"
+msgid "To gather at %s\n%s"
+msgstr "Récolte vers %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Gathering at %s, %s"
-msgstr "Récolte à %s, %s"
+msgid "Gathering at %s\n%s"
+msgstr "Récolte à %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Scouting %s, %s"
-msgstr "Éclaire %s, %s"
+msgid "Scouting %s\n%s"
+msgstr "Éclaire %s\n%s"
 
 #: scripts/world/world_map.gd
-msgid "Marching to %s, %s"
-msgstr "En marche vers %s, %s"
+msgid "Marching to %s\n%s"
+msgstr "En marche vers %s\n%s"
 
 #: scripts/world/world_map.gd
 msgid "%d [Relic|Relics]"

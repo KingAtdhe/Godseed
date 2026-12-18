@@ -1308,7 +1308,7 @@ func _research_rows() -> void:
 	var cols := 3 if _room() >= 1000.0 else 2
 	grid.columns = cols
 	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("v_separation", 4)
 	_panel_box.add_child(grid)
 	for id in Buildings.RESEARCH_ORDER:
 		var r: Dictionary = Buildings.RESEARCH[id]
