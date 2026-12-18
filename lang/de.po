@@ -3714,6 +3714,10 @@ msgid "watching you"
 msgstr "auf der Lauer"
 
 #: scripts/game/saga.gd
+msgid "allied with you"
+msgstr "mit dir verbündet"
+
+#: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
 msgstr "Belagerung: %s [1$m:belagert|p:belagern] einen deiner Orte. Noch %d h, um sie zu brechen."
 
@@ -3754,8 +3758,20 @@ msgid "%s is told"
 msgstr "Erzählt: %s"
 
 #: scripts/game/saga.gd
+msgid "Your god's second saga is finished. %s. A new title, a banner of your own (%s), and a gift for every Age to come: %s."
+msgstr "Die zweite Saga deines Gottes ist erzählt. %s. Ein neuer Titel, ein eigenes Banner (%s) und ein Geschenk für jedes kommende Zeitalter: %s."
+
+#: scripts/game/saga.gd
 msgid "Your god's saga is finished. %s. A new title, a Codex page, and a gift for every Age to come: %s."
 msgstr "Die Saga deines Gottes ist vollendet. %s. Ein neuer Titel, eine Codex-Seite und ein Geschenk für jedes kommende Zeitalter: %s."
+
+#: scripts/game/saga.gd
+msgid "A second saga"
+msgstr "Eine zweite Saga"
+
+#: scripts/game/saga.gd
+msgid "%s has another story to tell: %s. It waits in the Saga tab of the Daily Rites."
+msgstr "Noch eine Geschichte will erzählt werden (%s): %s. Sie wartet im Saga-Reiter der Tagesriten."
 
 #: scripts/game/saga.gd
 msgid "An oath kept: %s"
@@ -3772,6 +3788,14 @@ msgstr "Die Insel kennt deinen Namen ein wenig besser. Ein Geschenk für jede er
 #: scripts/game/saga.gd
 msgid "An oath sworn: %s"
 msgstr "Ein Eid geschworen: %s"
+
+#: scripts/game/saga.gd
+msgid "%s, part %d"
+msgstr "%s, Teil %d"
+
+#: scripts/game/saga.gd
+msgid "%s: the end"
+msgstr "%s: das Ende"
 
 #: scripts/game/saga_text.gd
 msgid "What we take, we keep."
@@ -4425,6 +4449,374 @@ msgstr "„Die rivalisierenden Fürsten haben die alten Gesetze der Straße gebr
 msgid "“Judgment is done. The record shows every verdict, and the oath is kept.”"
 msgstr "„Das Urteil ist gesprochen. Das Protokoll zeigt jedes Urteil, und der Eid ist gehalten.“"
 
+#: scripts/game/saga_two.gd
+msgid "The Saga of the Cold Forge"
+msgstr "Die Saga der Kalten Schmiede"
+
+#: scripts/game/saga_two.gd
+msgid "+10% loot from the Hollow in every Age"
+msgstr "+10 % Beute von den Hohlen in jedem Zeitalter"
+
+#: scripts/game/saga_two.gd
+msgid "Hammer of Kharzul"
+msgstr "Hammer von Kharzul"
+
+#: scripts/game/saga_two.gd
+msgid "“The Marshal has my iron, Keeper, and now she knows whose it was. Let her keep it. I have better: I have you.”"
+msgstr "„Die Marschallin hat mein Eisen, Hüter, und jetzt weiß sie, wem es gehörte. Soll sie es behalten. Ich habe Besseres: Ich habe dich.“"
+
+#: scripts/game/saga_two.gd
+msgid "Someone on this island is using my old iron, Keeper. I can smell it on the wind. Beat three rival lords and bring me a blade of theirs."
+msgstr "Jemand auf dieser Insel benutzt mein altes Eisen, Hüter. Ich rieche es im Wind. Besiege drei rivalisierende Fürsten und bring mir eine ihrer Klingen."
+
+#: scripts/game/saga_two.gd
+msgid "Covenant blades, every one, and stamped with my brand. Their carts carry my forge-iron to the front. Stop two caravans on the roads."
+msgstr "Klingen des Paktes, jede einzelne, und mit meinem Zeichen gestempelt. Ihre Wagen bringen mein Schmiedeeisen an die Front. Halte zwei Karawanen auf den Straßen auf."
+
+#: scripts/game/saga_two.gd
+msgid "Varga Ironvow found my cold forge under the mountain and lit it again. The Hollow came to the light like moths. Burn fifteen lairs before they reach your walls."
+msgstr "Varga Ironvow hat meine kalte Schmiede unter dem Berg gefunden und wieder entzündet. Die Hohlen kamen zum Licht wie Motten. Verbrenne fünfzehn Baue, bevor sie deine Mauern erreichen."
+
+#: scripts/game/saga_two.gd
+msgid "She builds siege engines out of my old hammers. Break one of her sieges, and let her hear what my iron sounds like against her."
+msgstr "Sie baut Belagerungsmaschinen aus meinen alten Hämmern. Brich eine ihrer Belagerungen und lass sie hören, wie mein Eisen gegen sie klingt."
+
+#: scripts/game/saga_two.gd
+msgid "The fire under her forge woke two Behemoths. They are mine to answer for. Kill two, Keeper, and I will feel lighter."
+msgstr "Das Feuer unter ihrer Schmiede hat zwei Behemoths geweckt. Für sie muss ich geradestehen. Töte zwei, Hüter, und mir wird leichter."
+
+#: scripts/game/saga_two.gd
+msgid "Take three Passes or shrines. Every road you hold is a road her iron cannot travel."
+msgstr "Nimm drei Pässe oder Schreine. Jeder Weg, den du hältst, ist ein Weg, den ihr Eisen nicht gehen kann."
+
+#: scripts/game/saga_two.gd
+msgid "Now the Gates. Take two of them, or the Heart, and stand where the Marshal can see you."
+msgstr "Jetzt die Tore. Nimm zwei davon oder das Herz, und stell dich dorthin, wo die Marschallin dich sehen kann."
+
+#: scripts/game/saga_two.gd
+msgid "Hold two Gates at the same time, Keeper. Let her look at them, and at you, and put her hammer down."
+msgstr "Halte zwei Tore zugleich, Hüter. Soll sie sie ansehen, und dich, und ihren Hammer niederlegen."
+
+#: scripts/game/saga_two.gd
+msgid "The Saga of the Pearl Below"
+msgstr "Die Saga der Perle in der Tiefe"
+
+#: scripts/game/saga_two.gd
+msgid "+8% training speed in every Age"
+msgstr "+8 % Ausbildungstempo in jedem Zeitalter"
+
+#: scripts/game/saga_two.gd
+msgid "Pearl-finder of Merrowen"
+msgstr "Perlenfinder von Merrowen"
+
+#: scripts/game/saga_two.gd
+msgid "“My pearl, darling. Wet and cold and mine again. I will not wear it. I will keep it on the windowsill, where the light can find it.”"
+msgstr "„Meine Perle, Liebling. Nass und kalt und wieder mein. Ich werde sie nicht tragen. Ich lege sie aufs Fensterbrett, wo das Licht sie findet.“"
+
+#: scripts/game/saga_two.gd
+msgid "When my court drowned, darling, my crown went down with it. The pearl at its heart was the first thing I ever made. Search three ruins: the tide washes things into odd places."
+msgstr "Als mein Hof ertrank, Liebling, sank meine Krone mit. Die Perle in ihrer Mitte war das Erste, was ich je geschaffen habe. Durchsuche drei Ruinen: Die Flut spült Dinge an seltsame Orte."
+
+#: scripts/game/saga_two.gd
+msgid "People talk, and some of them have seen a pearl that glows at night. Answer two of the day's tidings and listen to what the island says."
+msgstr "Die Leute reden, und manche haben eine Perle gesehen, die nachts leuchtet. Beantworte zwei Nachrichten des Tages und hör, was die Insel sagt."
+
+#: scripts/game/saga_two.gd
+msgid "A merchant sold a glowing pearl to a caravan, and the caravan sold it on. Find two caravans and ask them, politely or not."
+msgstr "Ein Händler verkaufte eine leuchtende Perle an eine Karawane, und die Karawane verkaufte sie weiter. Finde zwei Karawanen und frag sie, höflich oder nicht."
+
+#: scripts/game/saga_two.gd
+msgid "The pearl is heavy with the sea. It pulls at the land around it. Bring forty thousand in from the fields and see where they come up short."
+msgstr "Die Perle ist schwer vom Meer. Sie zieht am Land um sich herum. Bring vierzigtausend von den Feldern heim und sieh, wo sie weniger hergeben."
+
+#: scripts/game/saga_two.gd
+msgid "There. Under a ruin, in a deep vault, where the Hollow keep what they steal. Break into one deep vault, darling. Mind the water."
+msgstr "Dort. Unter einer Ruine, in einem tiefen Gewölbe, wo die Hohlen aufbewahren, was sie stehlen. Brich in ein tiefes Gewölbe ein, Liebling. Pass auf das Wasser auf."
+
+#: scripts/game/saga_two.gd
+msgid "Not that vault. The Drowned Choir swallowed my pearl a long time ago, and it still sings with my voice. Kill one Behemoth, and I will hear whether it was the right one."
+msgstr "Nicht dieses Gewölbe. Der Ertrunkene Chor hat meine Perle vor langer Zeit verschluckt, und er singt noch mit meiner Stimme. Töte einen Behemoth, und ich höre, ob es der richtige war."
+
+#: scripts/game/saga_two.gd
+msgid "It was. The pearl is loose and rolling toward the deep. Call on me six times and I will pull the tide the other way."
+msgstr "Er war es. Die Perle ist frei und rollt in die Tiefe. Ruf mich sechsmal an, und ich ziehe die Flut in die andere Richtung."
+
+#: scripts/game/saga_two.gd
+msgid "Raise your Sanctum to level 22, darling. A pearl should have a high place to rest, above the water."
+msgstr "Bring dein Sanktum auf Stufe 22, Liebling. Eine Perle braucht einen hohen Ruheplatz, über dem Wasser."
+
+#: scripts/game/saga_two.gd
+msgid "The Saga of the Grafted Bough"
+msgstr "Die Saga des Veredelten Zweigs"
+
+#: scripts/game/saga_two.gd
+msgid "+6% production in every Age"
+msgstr "+6 % Produktion in jedem Zeitalter"
+
+#: scripts/game/saga_two.gd
+msgid "Grafter of Sylvara"
+msgstr "Veredler von Sylvara"
+
+#: scripts/game/saga_two.gd
+msgid "“Look, little one: iron leaves on a green branch. Kharzul cried when he saw it. Do not tell him I told you.”"
+msgstr "„Sieh nur, Kleines: eiserne Blätter an einem grünen Zweig. Kharzul hat geweint, als er es sah. Sag ihm nicht, dass ich es dir erzählt habe.“"
+
+#: scripts/game/saga_two.gd
+msgid "Little one, I want to grow something new: a branch of mine grafted onto a branch of Kharzul's forge-tree. Gather your city's harvest twelve times; we will need the strength."
+msgstr "Kleines, ich will etwas Neues wachsen lassen: einen meiner Zweige, veredelt auf einen Zweig von Kharzuls Schmiedebaum. Hol zwölfmal die Ernte deiner Stadt ein; wir werden die Kraft brauchen."
+
+#: scripts/game/saga_two.gd
+msgid "A graft needs a promise from both sides. Kharzul will not speak to me. Answer three of the day's tidings, and let the island carry my message to him."
+msgstr "Eine Veredelung braucht ein Versprechen von beiden Seiten. Kharzul spricht nicht mit mir. Beantworte drei Nachrichten des Tages und lass die Insel ihm meine Botschaft bringen."
+
+#: scripts/game/saga_two.gd
+msgid "He answered! He wants proof that my roots can stand his fire. Burn fifteen Hollow lairs without burning a single field."
+msgstr "Er hat geantwortet! Er will Beweise, dass meine Wurzeln sein Feuer aushalten. Verbrenne fünfzehn Baue der Hohlen, ohne ein einziges Feld zu verbrennen."
+
+#: scripts/game/saga_two.gd
+msgid "Now a place for the graft: high, open, near his mountains. Take three Passes or shrines and I will choose among them."
+msgstr "Jetzt einen Ort für die Veredelung: hoch, offen, nahe seinen Bergen. Nimm drei Pässe oder Schreine, und ich wähle unter ihnen."
+
+#: scripts/game/saga_two.gd
+msgid "Your champions will carry the cutting there. Let them lead twelve victories on the way."
+msgstr "Deine Helden werden den Steckling dorthin tragen. Lass sie unterwegs zwölf Siege anführen."
+
+#: scripts/game/saga_two.gd
+msgid "The Hollow smell something new growing and come to eat it. Hold your walls twice, little one."
+msgstr "Die Hohlen riechen etwas Neues wachsen und kommen, um es zu fressen. Halte zweimal deine Mauern, Kleines."
+
+#: scripts/game/saga_two.gd
+msgid "The graft took, and it hurts, as new growth does. Heal eighty of your wounded while the bark closes."
+msgstr "Die Veredelung ist angewachsen, und es tut weh, wie neues Wachstum es tut. Heile achtzig deiner Verwundeten, während sich die Rinde schließt."
+
+#: scripts/game/saga_two.gd
+msgid "Raise your Sanctum to level 22, so the grafted bough can lean on it while it grows."
+msgstr "Bring dein Sanktum auf Stufe 22, damit sich der veredelte Zweig beim Wachsen daran lehnen kann."
+
+#: scripts/game/saga_two.gd
+msgid "The Saga of the Unlit Lamp"
+msgstr "Die Saga der Ungezündeten Lampe"
+
+#: scripts/game/saga_two.gd
+msgid "+6% Faith in every Age"
+msgstr "+6 % Glaube in jedem Zeitalter"
+
+#: scripts/game/saga_two.gd
+msgid "Lamp-bearer of Nocthis"
+msgstr "Lampenträger von Nocthis"
+
+#: scripts/game/saga_two.gd
+msgid "“The Lady has no more secrets of mine to sell. I almost miss her. Almost.”"
+msgstr "„Die Dame hat keine Geheimnisse von mir mehr zu verkaufen. Fast vermisse ich sie. Fast.“"
+
+#: scripts/game/saga_two.gd
+msgid "Lady Ondine Moonmere keeps a lamp that never burns, Keeper. Inside it she keeps a secret of mine. Answer two of the day's tidings; her spies are in every one of them."
+msgstr "Lady Ondine Moonmere hütet eine Lampe, die nie brennt, Hüter. Darin verwahrt sie ein Geheimnis von mir. Beantworte zwei Nachrichten des Tages; in jeder stecken ihre Spione."
+
+#: scripts/game/saga_two.gd
+msgid "Her letters go through the rival lords. Beat four of them, and read what they carried."
+msgstr "Ihre Briefe gehen über die rivalisierenden Fürsten. Besiege vier von ihnen und lies, was sie bei sich trugen."
+
+#: scripts/game/saga_two.gd
+msgid "Say my name in the dark six times. I want her to feel me reading over her shoulder."
+msgstr "Sprich meinen Namen sechsmal im Dunkeln. Sie soll spüren, wie ich ihr über die Schulter lese."
+
+#: scripts/game/saga_two.gd
+msgid "She knows. Her soldiers are already at your places. Break one siege and send her captain home with an empty lamp-case."
+msgstr "Sie weiß es. Ihre Soldaten stehen schon an deinen Orten. Brich eine Belagerung und schick ihren Hauptmann mit leerem Lampenkasten heim."
+
+#: scripts/game/saga_two.gd
+msgid "The lamp travels in a caravan, never the same one twice. Stop two caravans, and look under the silk."
+msgstr "Die Lampe reist in einer Karawane, nie zweimal in derselben. Halte zwei Karawanen auf und sieh unter die Seide."
+
+#: scripts/game/saga_two.gd
+msgid "Not in the caravans. She hid it where I hid my own secrets once: in a deep vault. Break into one."
+msgstr "Nicht in den Karawanen. Sie hat sie versteckt, wo ich einst meine eigenen Geheimnisse versteckte: in einem tiefen Gewölbe. Brich in eines ein."
+
+#: scripts/game/saga_two.gd
+msgid "The Bone Bell guards it. Of course it does. Kill one Behemoth, Keeper, and bring me the lamp."
+msgstr "Die Knochenglocke bewacht sie. Natürlich. Töte einen Behemoth, Hüter, und bring mir die Lampe."
+
+#: scripts/game/saga_two.gd
+msgid "I will light it at the Godwell, where everyone can see. Take two Gates, or the Heart. Let the secret burn where it started."
+msgstr "Ich zünde sie am Götterquell an, wo alle es sehen. Nimm zwei Tore oder das Herz. Soll das Geheimnis dort brennen, wo es begann."
+
+#: scripts/game/saga_two.gd
+msgid "The Saga of the Second Law"
+msgstr "Die Saga des Zweiten Gesetzes"
+
+#: scripts/game/saga_two.gd
+msgid "+6% attack in every Age"
+msgstr "+6 % Angriff in jedem Zeitalter"
+
+#: scripts/game/saga_two.gd
+msgid "Witness of Solenne"
+msgstr "Zeuge von Solenne"
+
+#: scripts/game/saga_two.gd
+msgid "“Two signatures, Keeper: mine, and a shaky one in soot. Kharzul writes like a bear. The law is good.”"
+msgstr "„Zwei Unterschriften, Hüter: meine und eine zittrige in Ruß. Kharzul schreibt wie ein Bär. Das Gesetz ist gut.“"
+
+#: scripts/game/saga_two.gd
+msgid "My one-Age law stands, Keeper. But a law needs a second law to keep it honest. I want Kharzul to sign it with me. Start five research projects; we must write it well."
+msgstr "Mein Gesetz des einen Zeitalters steht, Hüter. Aber ein Gesetz braucht ein zweites, das es ehrlich hält. Kharzul soll es mit mir unterzeichnen. Beginne fünf Forschungen; wir müssen es gut schreiben."
+
+#: scripts/game/saga_two.gd
+msgid "A law needs a hall. Start ten builds, square and true."
+msgstr "Ein Gesetz braucht eine Halle. Beginne zehn Bauten, gerade und wahr."
+
+#: scripts/game/saga_two.gd
+msgid "Kharzul does not read letters. He reads deeds. Answer three of the day's tidings, fairly, and the island will tell him."
+msgstr "Kharzul liest keine Briefe. Er liest Taten. Beantworte drei Nachrichten des Tages, gerecht, und die Insel wird es ihm erzählen."
+
+#: scripts/game/saga_two.gd
+msgid "He wants to see the law hold on the roads. Take four Passes or shrines under my seal."
+msgstr "Er will sehen, dass das Gesetz auf den Straßen gilt. Nimm vier Pässe oder Schreine unter meinem Siegel."
+
+#: scripts/game/saga_two.gd
+msgid "An alliance laughs at our law and besieges what you hold. Break one siege. Laughter is not a defence."
+msgstr "Ein Bündnis lacht über unser Gesetz und belagert, was du hältst. Brich eine Belagerung. Lachen ist keine Verteidigung."
+
+#: scripts/game/saga_two.gd
+msgid "Kharzul asks for iron as his price. Find two caravans and take it for him, lawfully if you can."
+msgstr "Kharzul verlangt Eisen als Preis. Finde zwei Karawanen und hol es ihm, rechtmäßig, wenn du kannst."
+
+#: scripts/game/saga_two.gd
+msgid "Your champions will witness the signing. Let them lead twelve victories, so their names mean something on the page."
+msgstr "Deine Helden werden die Unterzeichnung bezeugen. Lass sie zwölf Siege anführen, damit ihre Namen auf dem Blatt etwas bedeuten."
+
+#: scripts/game/saga_two.gd
+msgid "We sign at the Godwell. Hold two Gates at the same time, Keeper, and let both gods walk in under your banner."
+msgstr "Wir unterzeichnen am Götterquell. Halte zwei Tore zugleich, Hüter, und lass beide Götter unter deinem Banner einziehen."
+
+#: scripts/game/saga_two.gd
+msgid "Cold-forge red"
+msgstr "Kaltschmiede-Rot"
+
+#: scripts/game/saga_two.gd
+msgid "Pearl white"
+msgstr "Perlweiß"
+
+#: scripts/game/saga_two.gd
+msgid "Grafted green"
+msgstr "Veredelt-Grün"
+
+#: scripts/game/saga_two.gd
+msgid "Unlit violet"
+msgstr "Ungezündet-Violett"
+
+#: scripts/game/saga_two.gd
+msgid "Second-law gold"
+msgstr "Gold des Zweiten Gesetzes"
+
+#: scripts/game/saga_two.gd
+msgid "The Marshal's Last Campaign"
+msgstr "Der letzte Feldzug der Marschallin"
+
+#: scripts/game/saga_two.gd
+msgid "“Keeper. You will have heard of me. Twenty years I have marched for the Covenant, and never lost a field. I do not intend to start with you. Varga Ironvow.”"
+msgstr "„Hüter. Du wirst von mir gehört haben. Zwanzig Jahre marschiere ich für den Pakt und habe nie ein Feld verloren. Ich habe nicht vor, bei dir damit anzufangen. Varga Ironvow.“"
+
+#: scripts/game/saga_two.gd
+msgid "“My father was a smith in Anvilhold. Ashmaw ate the city, and him in it. I was nine. I learned that iron is the only thing that stays. That is why we keep what we take. Varga.”"
+msgstr "„Mein Vater war Schmied in Anvilhold. Ashmaw fraß die Stadt und ihn mit. Ich war neun. Ich lernte, dass nur Eisen bleibt. Darum behalten wir, was wir nehmen. Varga.“"
+
+#: scripts/game/saga_two.gd
+msgid "“My captains say you fight well. My captains are paid to say what is true. I find that I would rather not have heard it. Varga.”"
+msgstr "„Meine Hauptleute sagen, du kämpfst gut. Meine Hauptleute werden dafür bezahlt, die Wahrheit zu sagen. Ich hätte es lieber nicht gehört. Varga.“"
+
+#: scripts/game/saga_two.gd
+msgid "“A truce kept is a contract, and the Covenant honours contracts. From today our banners stand beside yours. Do not make me regret the ink. Varga Ironvow, your ally.”"
+msgstr "„Ein gehaltener Waffenstillstand ist ein Vertrag, und der Pakt ehrt Verträge. Ab heute stehen unsere Banner neben deinen. Lass mich die Tinte nicht bereuen. Varga Ironvow, deine Verbündete.“"
+
+#: scripts/game/saga_two.gd
+msgid "“You took our Timber's worth of peace and broke it on our lords. The Covenant does not forget a broken contract. Neither do I. Varga.”"
+msgstr "„Du hast unseren Frieden für Holz gekauft und ihn an unseren Fürsten zerbrochen. Der Pakt vergisst keinen gebrochenen Vertrag. Ich auch nicht. Varga.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Two sieges broken. My engineers are dead or ashamed. I am going home to Anvilhold's ashes to think. Keep the field, Keeper; you earned it. Varga.”"
+msgstr "„Zwei Belagerungen gebrochen. Meine Pioniere sind tot oder beschämt. Ich gehe heim zu Anvilholds Asche, um nachzudenken. Behalte das Feld, Hüter; du hast es verdient. Varga.“"
+
+#: scripts/game/saga_two.gd
+msgid "“The campaign is over and the Covenant still stands where it stood. Twenty years, and never lost a field. Varga Ironvow.”"
+msgstr "„Der Feldzug ist vorbei, und der Pakt steht noch, wo er stand. Zwanzig Jahre, und nie ein Feld verloren. Varga Ironvow.“"
+
+#: scripts/game/saga_two.gd
+msgid "The Lady's Wager"
+msgstr "Die Wette der Dame"
+
+#: scripts/game/saga_two.gd
+msgid "“Dear Keeper, a confession: I wagered my sister a pearl that you would not last the Age. Do prove me wrong; I dislike that sister. Ondine.”"
+msgstr "„Lieber Hüter, ein Geständnis: Ich habe mit meiner Schwester um eine Perle gewettet, dass du das Zeitalter nicht überstehst. Beweis mir das Gegenteil; ich mag diese Schwester nicht. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "“The House of the Drowned Moon was a court once, under the sea, before Merrowen drowned it. We are what floated up. We are very good at floating. Ondine.”"
+msgstr "„Das Haus des Ertrunkenen Mondes war einst ein Hof unter dem Meer, bevor Merrowen ihn ertränkte. Wir sind, was nach oben trieb. Wir sind sehr gut im Treiben. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "“My sister says you are winning. My sister is a liar, but she is rarely wrong. How tiresome. Ondine.”"
+msgstr "„Meine Schwester sagt, du gewinnst. Meine Schwester lügt, aber sie irrt sich selten. Wie ermüdend. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Dear Keeper, you signed and you kept your word to the letter. I shall have to buy my sister a new pearl. From now on the House counts you a friend. Lady Ondine Moonmere.”"
+msgstr "„Lieber Hüter, du hast unterschrieben und dein Wort aufs Wort gehalten. Ich werde meiner Schwester eine neue Perle kaufen müssen. Fortan zählt dich das Haus zu seinen Freunden. Lady Ondine Moonmere.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Dear Keeper, you signed our peace and then raided our lords under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”"
+msgstr "„Lieber Hüter, du hast unseren Frieden unterschrieben und dann unter seinem Schutz unsere Fürsten überfallen. Der Mond vergisst keine Schuld. Ich, fürchte ich, auch nicht. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Our sieges broke on your walls, Keeper, twice. I have lost the wager and my sister is unbearable. Well played. Ondine.”"
+msgstr "„Unsere Belagerungen sind an deinen Mauern zerbrochen, Hüter, zweimal. Ich habe die Wette verloren, und meine Schwester ist unerträglich. Gut gespielt. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "“The war is over and the House is still afloat. My sister owes me a pearl. Do write. Ondine.”"
+msgstr "„Der Krieg ist vorbei, und das Haus treibt noch. Meine Schwester schuldet mir eine Perle. Schreib mal. Ondine.“"
+
+#: scripts/game/saga_two.gd
+msgid "The Thorn's Bargain"
+msgstr "Der Handel des Dorns"
+
+#: scripts/game/saga_two.gd
+msgid "“Friend! Grell here. Everyone else is busy killing you; I thought I would see if there is money in it. There is always money in it. Grell.”"
+msgstr "„Freund! Hier Grell. Alle anderen sind damit beschäftigt, dich umzubringen; ich dachte, ich schaue mal, ob Geld drin ist. Es ist immer Geld drin. Grell.“"
+
+#: scripts/game/saga_two.gd
+msgid "“I was a bandit, friend, on the timber road. Then I noticed the lords were the bigger bandits, and better paid. So I founded an alliance. Grell.”"
+msgstr "„Ich war Räuber, Freund, auf der Holzstraße. Dann merkte ich, dass die Fürsten die größeren Räuber waren, und besser bezahlt. Also gründete ich ein Bündnis. Grell.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Business is slow. Your caravan guards are too good. I may have to start being honest. Grell.”"
+msgstr "„Das Geschäft läuft schlecht. Deine Karawanenwachen sind zu gut. Vielleicht muss ich anfangen, ehrlich zu sein. Grell.“"
+
+#: scripts/game/saga_two.gd
+msgid "“A deal kept, friend! You have no idea how rare that is. The Thornbound will look the other way for you, for good. Grell Thornhand.”"
+msgstr "„Ein gehaltener Handel, Freund! Du ahnst nicht, wie selten das ist. Die Dornengebundenen schauen für dich weg, für immer. Grell Thornhand.“"
+
+#: scripts/game/saga_two.gd
+msgid "“You paid the toll and robbed the toll-house. Friend, that is my move. Nobody steals my moves. Grell.”"
+msgstr "„Du hast den Zoll bezahlt und das Zollhaus ausgeraubt. Freund, das ist mein Trick. Niemand stiehlt meine Tricks. Grell.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Two of my sieges broken, and my best thieves in your cells. I am retiring, friend. For a week. Grell.”"
+msgstr "„Zwei meiner Belagerungen gebrochen, und meine besten Diebe in deinen Zellen. Ich setze mich zur Ruhe, Freund. Für eine Woche. Grell.“"
+
+#: scripts/game/saga_two.gd
+msgid "“Another Age, another profit. No hard feelings, friend. Grell Thornhand.”"
+msgstr "„Ein neues Zeitalter, ein neuer Gewinn. Nichts für ungut, Freund. Grell Thornhand.“"
+
+#: scripts/game/saga_two.gd
+msgid "Their alliance is with you now: they will not raid, besiege or storm your places for the rest of the Age."
+msgstr "Ihr Bündnis steht jetzt zu dir: Für den Rest des Zeitalters werden sie deine Orte weder plündern noch belagern oder stürmen."
+
+#: scripts/game/saga_two.gd
+msgid "They are beaten, and their Dominion pays for it."
+msgstr "Sie sind geschlagen, und ihre Herrschaft zahlt dafür."
+
+#: scripts/game/saga_two.gd
+msgid "They will not forgive it: their next siege comes at once."
+msgstr "Das verzeihen sie nicht: Ihre nächste Belagerung kommt sofort."
+
 #: scripts/game/season.gd
 msgid "Awakening"
 msgstr "Erwachen"
@@ -4648,6 +5040,598 @@ msgstr "Musik"
 #: scripts/game/sfx.gd
 msgid "Battle"
 msgstr "Schlacht"
+
+#: scripts/game/tidings.gd
+msgid "A merchant from the far coast"
+msgstr "Ein Händler von der fernen Küste"
+
+#: scripts/game/tidings.gd
+msgid "A merchant with a string of mules asks to trade at your gate. He wants Timber and pays in Stone, and he says he knows a fair price when he sees one."
+msgstr "Ein Händler mit einer Reihe Maultiere will an deinem Tor handeln. Er will Holz und zahlt in Stein, und er sagt, er erkenne einen fairen Preis, wenn er einen sieht."
+
+#: scripts/game/tidings.gd
+msgid "Trade Timber for Stone"
+msgstr "Holz gegen Stein"
+
+#: scripts/game/tidings.gd
+msgid "The mules leave lighter, and your quarry yard is fuller."
+msgstr "Die Maultiere ziehen leichter ab, und dein Steinhof ist voller."
+
+#: scripts/game/tidings.gd
+msgid "Send him on"
+msgstr "Schick ihn weiter"
+
+#: scripts/game/tidings.gd
+msgid "The merchant shrugs and takes the coast road."
+msgstr "Der Händler zuckt mit den Schultern und nimmt die Küstenstraße."
+
+#: scripts/game/tidings.gd
+msgid "A champion, lost"
+msgstr "Eine verlorene Heldin"
+
+#: scripts/game/tidings.gd
+msgid "A wounded champion of a fallen city limps to your gate. She asks for bread, a bed and a week. She says she can pay you back in her own coin."
+msgstr "Eine verwundete Heldin einer gefallenen Stadt hinkt an dein Tor. Sie bittet um Brot, ein Bett und eine Woche. Sie sagt, sie könne es dir in eigener Münze zurückzahlen."
+
+#: scripts/game/tidings.gd
+msgid "Shelter her"
+msgstr "Nimm sie auf"
+
+#: scripts/game/tidings.gd
+msgid "She leaves at dawn, healed, and leaves her seal behind: Sigils for your champions."
+msgstr "Sie geht im Morgengrauen, geheilt, und lässt ihr Siegel zurück: Siegel für deine Helden."
+
+#: scripts/game/tidings.gd
+msgid "Close the gate"
+msgstr "Schließ das Tor"
+
+#: scripts/game/tidings.gd
+msgid "She limps on. Your watchmen do not look at each other."
+msgstr "Sie hinkt weiter. Deine Wächter sehen einander nicht an."
+
+#: scripts/game/tidings.gd
+msgid "The harvest festival"
+msgstr "Das Erntefest"
+
+#: scripts/game/tidings.gd
+msgid "The farmers want a festival. They will dance either way, but they would dance harder with your Grain on the tables."
+msgstr "Die Bauern wollen ein Fest. Tanzen werden sie so oder so, aber mit deinem Getreide auf den Tischen tanzen sie wilder."
+
+#: scripts/game/tidings.gd
+msgid "Pay for the feast"
+msgstr "Bezahl das Festmahl"
+
+#: scripts/game/tidings.gd
+msgid "The feast is loud and long. For half a day your fields and camps make 15% more."
+msgstr "Das Fest ist laut und lang. Einen halben Tag lang bringen deine Felder und Lager 15 % mehr."
+
+#: scripts/game/tidings.gd
+msgid "Tax the fair"
+msgstr "Besteuere das Fest"
+
+#: scripts/game/tidings.gd
+msgid "The tax is paid, and the barracks sulk: for half a day troops train 10% slower."
+msgstr "Die Steuer ist bezahlt, und die Kasernen schmollen: Einen halben Tag lang bilden Truppen 10 % langsamer aus."
+
+#: scripts/game/tidings.gd
+msgid "Sickness in the barracks"
+msgstr "Krankheit in den Kasernen"
+
+#: scripts/game/tidings.gd
+msgid "A fever runs through the barracks. The healers can stop it, if they have Grain for broth and the sick are kept apart. Left alone, it will take some of your troops."
+msgstr "Ein Fieber geht durch die Kasernen. Die Heiler können es aufhalten, wenn sie Getreide für Brühe haben und die Kranken getrennt liegen. Sich selbst überlassen, rafft es einige deiner Truppen dahin."
+
+#: scripts/game/tidings.gd
+msgid "Pay the healers"
+msgstr "Bezahl die Heiler"
+
+#: scripts/game/tidings.gd
+msgid "The fever breaks. Nobody died."
+msgstr "Das Fieber sinkt. Niemand ist gestorben."
+
+#: scripts/game/tidings.gd
+msgid "Let it run its course"
+msgstr "Lass es laufen"
+
+#: scripts/game/tidings.gd
+msgid "The fever burns out, and takes some of your troops with it."
+msgstr "Das Fieber erlischt und nimmt einige deiner Truppen mit."
+
+#: scripts/game/tidings.gd
+msgid "A star fell"
+msgstr "Ein Stern fiel"
+
+#: scripts/game/tidings.gd
+msgid "A star fell in the hills last night. It is still warm. The miners want to dig it out; the priests want to leave it where the sky put it."
+msgstr "Letzte Nacht fiel ein Stern in die Hügel. Er ist noch warm. Die Bergleute wollen ihn ausgraben, die Priester wollen ihn liegen lassen, wo der Himmel ihn hinlegte."
+
+#: scripts/game/tidings.gd
+msgid "Dig it out"
+msgstr "Grab ihn aus"
+
+#: scripts/game/tidings.gd
+msgid "The star is iron all through. Ore for the forge, and Relics in the core."
+msgstr "Der Stern ist durch und durch Eisen. Erz für die Schmiede und Relikte im Kern."
+
+#: scripts/game/tidings.gd
+msgid "Leave it as a sign"
+msgstr "Lass ihn als Zeichen"
+
+#: scripts/game/tidings.gd
+msgid "Pilgrims come to see it: for half a day every source of Faith pays 20% more."
+msgstr "Pilger kommen, um ihn zu sehen: Einen halben Tag lang bringt jede Quelle des Glaubens 20 % mehr."
+
+#: scripts/game/tidings.gd
+msgid "A deserter army"
+msgstr "Ein Heer von Deserteuren"
+
+#: scripts/game/tidings.gd
+msgid "A company of deserters camps in sight of your walls. Their captain says they are tired of fighting for lords who never paid them. They would fight for you, for bread."
+msgstr "Eine Kompanie Deserteure lagert in Sichtweite deiner Mauern. Ihr Hauptmann sagt, sie seien es leid, für Fürsten zu kämpfen, die sie nie bezahlten. Für Brot würden sie für dich kämpfen."
+
+#: scripts/game/tidings.gd
+msgid "Take them in"
+msgstr "Nimm sie auf"
+
+#: scripts/game/tidings.gd
+msgid "The deserters swear to your banner. Your army is larger."
+msgstr "Die Deserteure schwören auf dein Banner. Dein Heer ist größer."
+
+#: scripts/game/tidings.gd
+msgid "Turn them away"
+msgstr "Weise sie ab"
+
+#: scripts/game/tidings.gd
+msgid "They break camp before dawn. Someone else will feed them."
+msgstr "Sie brechen vor dem Morgengrauen auf. Jemand anderes wird sie füttern."
+
+#: scripts/game/tidings.gd
+msgid "A Hollow nest found"
+msgstr "Ein Nest der Hohlen entdeckt"
+
+#: scripts/game/tidings.gd
+msgid "Hunters found a Hollow nest about to hatch. If you stir it now, the Hollow pour out over a whole stretch of land: harder lairs, but richer ones. Or you can burn it quietly while it is small."
+msgstr "Jäger fanden ein Nest der Hohlen kurz vor dem Schlüpfen. Wenn du es jetzt aufscheuchst, strömen die Hohlen über einen ganzen Landstrich: härtere Baue, aber reichere. Oder du verbrennst es leise, solange es klein ist."
+
+#: scripts/game/tidings.gd
+msgid "Stir the nest"
+msgstr "Scheuch das Nest auf"
+
+#: scripts/game/tidings.gd
+msgid "The nest bursts. A Hollow wave floods a stretch of the island: lairs there fight harder and pay more."
+msgstr "Das Nest platzt. Eine Welle der Hohlen überflutet einen Teil der Insel: Die Baue dort kämpfen härter und zahlen mehr."
+
+#: scripts/game/tidings.gd
+msgid "Burn it while small"
+msgstr "Verbrenn es, solange es klein ist"
+
+#: scripts/game/tidings.gd
+msgid "The nest burns. The priests call it a good deed, and Faith follows."
+msgstr "Das Nest brennt. Die Priester nennen es eine gute Tat, und Glaube folgt."
+
+#: scripts/game/tidings.gd
+msgid "A lost caravan"
+msgstr "Eine verirrte Karawane"
+
+#: scripts/game/tidings.gd
+msgid "A caravan lost its way in the night and the Hollow are on its trail. Its master begs for an escort and promises a share of the goods."
+msgstr "Eine Karawane hat sich in der Nacht verirrt, und die Hohlen sind ihr auf der Spur. Ihr Herr fleht um Geleit und verspricht einen Teil der Waren."
+
+#: scripts/game/tidings.gd
+msgid "Send an escort"
+msgstr "Schick ein Geleit"
+
+#: scripts/game/tidings.gd
+msgid "The caravan waits at a field for your march. Find it on the world map."
+msgstr "Die Karawane wartet an einem Feld auf deinen Marsch. Du findest sie auf der Weltkarte."
+
+#: scripts/game/tidings.gd
+msgid "Leave it to luck"
+msgstr "Überlass es dem Glück"
+
+#: scripts/game/tidings.gd
+msgid "Nobody hears of the caravan again."
+msgstr "Von der Karawane hört man nie wieder."
+
+#: scripts/game/tidings.gd
+msgid "Pilgrims at the gate"
+msgstr "Pilger am Tor"
+
+#: scripts/game/tidings.gd
+msgid "Pilgrims on the road to the Godwell ask for food and a roof for the night. They have nothing to pay with but prayers."
+msgstr "Pilger auf dem Weg zum Götterquell bitten um Essen und ein Dach für die Nacht. Sie haben nichts zu zahlen als Gebete."
+
+#: scripts/game/tidings.gd
+msgid "Feed them"
+msgstr "Gib ihnen zu essen"
+
+#: scripts/game/tidings.gd
+msgid "They pray all night, loudly. Your god hears every word."
+msgstr "Sie beten die ganze Nacht, laut. Dein Gott hört jedes Wort."
+
+#: scripts/game/tidings.gd
+msgid "Keep the gate shut"
+msgstr "Lass das Tor zu"
+
+#: scripts/game/tidings.gd
+msgid "The pilgrims sleep on the road and pray for someone else."
+msgstr "Die Pilger schlafen auf der Straße und beten für jemand anderen."
+
+#: scripts/game/tidings.gd
+msgid "A wandering smith"
+msgstr "Ein wandernder Schmied"
+
+#: scripts/game/tidings.gd
+msgid "A smith with a cart of tools offers a day's work at your forges. He wants paying in Ore, and he says your blades will thank you."
+msgstr "Ein Schmied mit einem Karren voller Werkzeug bietet einen Tag Arbeit an deinen Essen an. Er will in Erz bezahlt werden und sagt, deine Klingen werden es dir danken."
+
+#: scripts/game/tidings.gd
+msgid "Hire him for a day"
+msgstr "Heuer ihn für einen Tag an"
+
+#: scripts/game/tidings.gd
+msgid "The blades ring sharper: for half a day your troops strike 8% harder."
+msgstr "Die Klingen klingen schärfer: Einen halben Tag lang schlagen deine Truppen 8 % härter zu."
+
+#: scripts/game/tidings.gd
+msgid "We have smiths"
+msgstr "Wir haben Schmiede"
+
+#: scripts/game/tidings.gd
+msgid "The smith rolls his cart on to the next town."
+msgstr "Der Schmied zieht mit seinem Karren in die nächste Stadt."
+
+#: scripts/game/tidings.gd
+msgid "The river rises"
+msgstr "Der Fluss steigt"
+
+#: scripts/game/tidings.gd
+msgid "The river is rising after the rains. Levees of Stone would hold it. Without them it will take the low granaries."
+msgstr "Nach dem Regen steigt der Fluss. Deiche aus Stein würden ihn halten. Ohne sie holt er sich die tiefen Kornspeicher."
+
+#: scripts/game/tidings.gd
+msgid "Build levees"
+msgstr "Bau Deiche"
+
+#: scripts/game/tidings.gd
+msgid "The levees hold. The river goes back to its bed."
+msgstr "Die Deiche halten. Der Fluss kehrt in sein Bett zurück."
+
+#: scripts/game/tidings.gd
+msgid "Let the river take its share"
+msgstr "Lass den Fluss sich seinen Teil nehmen"
+
+#: scripts/game/tidings.gd
+msgid "The water takes the low granaries and the Grain in them."
+msgstr "Das Wasser nimmt die tiefen Kornspeicher und das Getreide darin."
+
+#: scripts/game/tidings.gd
+msgid "Bandits on the road"
+msgstr "Räuber auf der Straße"
+
+#: scripts/game/tidings.gd
+msgid "Bandits hold the timber road and stop every cart. Your garrison could clear them out, or you could pay them to move on."
+msgstr "Räuber halten die Holzstraße und stoppen jeden Karren. Deine Garnison könnte sie vertreiben, oder du bezahlst sie, damit sie weiterziehen."
+
+#: scripts/game/tidings.gd
+msgid "Send the garrison"
+msgstr "Schick die Garnison"
+
+#: scripts/game/tidings.gd
+msgid "The bandits run, and leave their loot behind."
+msgstr "Die Räuber fliehen und lassen ihre Beute zurück."
+
+#: scripts/game/tidings.gd
+msgid "The bandits were more than the scouts said. Your garrison comes back smaller."
+msgstr "Es waren mehr Räuber, als die Späher sagten. Deine Garnison kehrt kleiner zurück."
+
+#: scripts/game/tidings.gd
+msgid "Pay them off"
+msgstr "Kauf sie ab"
+
+#: scripts/game/tidings.gd
+msgid "The bandits take the Grain and the road is open again."
+msgstr "Die Räuber nehmen das Getreide, und die Straße ist wieder frei."
+
+#: scripts/game/tidings.gd
+msgid "An oracle at the well"
+msgstr "Eine Seherin am Brunnen"
+
+#: scripts/game/tidings.gd
+msgid "An old woman at the well says she can see how long things will take, and make them shorter, for a little Faith."
+msgstr "Eine alte Frau am Brunnen sagt, sie sehe, wie lange die Dinge dauern, und könne sie verkürzen, für ein wenig Glauben."
+
+#: scripts/game/tidings.gd
+msgid "Pay for a reading"
+msgstr "Bezahl eine Weissagung"
+
+#: scripts/game/tidings.gd
+msgid "She looks at your builders and laughs. You get a one-hour speed-up."
+msgstr "Sie sieht deine Baumeister an und lacht. Du erhältst eine einstündige Beschleunigung."
+
+#: scripts/game/tidings.gd
+msgid "Send her away"
+msgstr "Schick sie fort"
+
+#: scripts/game/tidings.gd
+msgid "She leaves, still laughing."
+msgstr "Sie geht, immer noch lachend."
+
+#: scripts/game/tidings.gd
+msgid "Behemoth tracks"
+msgstr "Spuren eines Behemoths"
+
+#: scripts/game/tidings.gd
+msgid "Herders found tracks as wide as a hut. Something huge passed in the night. You could follow it, or hide the herds and wait."
+msgstr "Hirten fanden Spuren, so breit wie eine Hütte. Etwas Riesiges zog in der Nacht vorbei. Du könntest ihm folgen oder die Herden verstecken und abwarten."
+
+#: scripts/game/tidings.gd
+msgid "Follow the tracks"
+msgstr "Folge den Spuren"
+
+#: scripts/game/tidings.gd
+msgid "Your scouts found it: a Behemoth stands at a lair for a few hours. Find it on the world map."
+msgstr "Deine Späher haben ihn gefunden: Ein Behemoth steht für einige Stunden an einem Bau. Du findest ihn auf der Weltkarte."
+
+#: scripts/game/tidings.gd
+msgid "Hide the herds"
+msgstr "Versteck die Herden"
+
+#: scripts/game/tidings.gd
+msgid "The herds stay safe and fat: for half a day your fields and camps make 5% more."
+msgstr "Die Herden bleiben sicher und fett: Einen halben Tag lang bringen deine Felder und Lager 5 % mehr."
+
+#: scripts/game/tidings.gd
+msgid "An envoy asks for passage"
+msgstr "Ein Gesandter bittet um Durchzug"
+
+#: scripts/game/tidings.gd
+msgid "An envoy of %s asks to cross your lands with a column of carts. They offer Grain for the right, and swear the carts hold nothing but goods."
+msgstr "Ein Gesandter (%s) bittet, mit einer Wagenkolonne durch dein Land zu ziehen. Sie bieten Getreide für das Recht und schwören, die Wagen trügen nur Waren."
+
+#: scripts/game/tidings.gd
+msgid "Let them pass"
+msgstr "Lass sie durch"
+
+#: scripts/game/tidings.gd
+msgid "The carts roll through. Your captains count soldiers among the drivers: for half a day your troops take 5% more damage."
+msgstr "Die Wagen rollen durch. Deine Hauptleute zählen Soldaten unter den Fuhrleuten: Einen halben Tag lang erleiden deine Truppen 5 % mehr Schaden."
+
+#: scripts/game/tidings.gd
+msgid "Search the carts"
+msgstr "Durchsuch die Wagen"
+
+#: scripts/game/tidings.gd
+msgid "Under the cloth: weapons. You keep them, and the envoy leaves without a word."
+msgstr "Unter den Planen: Waffen. Du behältst sie, und der Gesandte geht wortlos."
+
+#: scripts/game/tidings.gd
+msgid "Grain, nothing but Grain. The envoy leaves offended."
+msgstr "Getreide, nichts als Getreide. Der Gesandte geht beleidigt."
+
+#: scripts/game/tidings.gd
+msgid "Scholars from the ruins"
+msgstr "Gelehrte aus den Ruinen"
+
+#: scripts/game/tidings.gd
+msgid "Scholars ask for money to dig in an old ruin outside your walls. They are sure there is something down there. Scholars are always sure."
+msgstr "Gelehrte bitten um Geld, um in einer alten Ruine vor deinen Mauern zu graben. Sie sind sicher, dass dort unten etwas ist. Gelehrte sind immer sicher."
+
+#: scripts/game/tidings.gd
+msgid "Fund the dig"
+msgstr "Bezahl die Grabung"
+
+#: scripts/game/tidings.gd
+msgid "They found it: old gear, rusted but whole. Relics for your forge."
+msgstr "Sie haben es gefunden: alte Ausrüstung, verrostet, aber ganz. Relikte für deine Schmiede."
+
+#: scripts/game/tidings.gd
+msgid "Not this year"
+msgstr "Nicht dieses Jahr"
+
+#: scripts/game/tidings.gd
+msgid "The scholars go to dig somewhere else."
+msgstr "Die Gelehrten graben woanders."
+
+#: scripts/game/tidings.gd
+msgid "A dry summer"
+msgstr "Ein trockener Sommer"
+
+#: scripts/game/tidings.gd
+msgid "No rain for weeks. Wells lined with Stone would keep the fields green; without them the harvest will be thin for a while."
+msgstr "Seit Wochen kein Regen. Mit Stein ausgekleidete Brunnen hielten die Felder grün; ohne sie wird die Ernte eine Weile mager."
+
+#: scripts/game/tidings.gd
+msgid "Dig wells"
+msgstr "Grab Brunnen"
+
+#: scripts/game/tidings.gd
+msgid "The wells are deep and the water is sweet. The fields stay green."
+msgstr "Die Brunnen sind tief und das Wasser süß. Die Felder bleiben grün."
+
+#: scripts/game/tidings.gd
+msgid "Ration and wait"
+msgstr "Teile zu und warte"
+
+#: scripts/game/tidings.gd
+msgid "The fields wilt: for half a day they make 15% less."
+msgstr "Die Felder welken: Einen halben Tag lang bringen sie 15 % weniger."
+
+#: scripts/game/tidings.gd
+msgid "A champions' tournament"
+msgstr "Ein Turnier der Helden"
+
+#: scripts/game/tidings.gd
+msgid "Champions from all over the island want to hold a tournament in your city. Hosting is costly, but the winner's seal is worth having."
+msgstr "Helden von der ganzen Insel wollen in deiner Stadt ein Turnier abhalten. Es auszurichten ist teuer, aber das Siegel des Siegers ist es wert."
+
+#: scripts/game/tidings.gd
+msgid "Host the tournament"
+msgstr "Richte das Turnier aus"
+
+#: scripts/game/tidings.gd
+msgid "Three days of jousting. Sigils for your champions, and your troops strike 5% harder for half a day."
+msgstr "Drei Tage Lanzenstechen. Siegel für deine Helden, und deine Truppen schlagen einen halben Tag lang 5 % härter zu."
+
+#: scripts/game/tidings.gd
+msgid "Decline politely"
+msgstr "Lehn höflich ab"
+
+#: scripts/game/tidings.gd
+msgid "The tournament goes to another city."
+msgstr "Das Turnier geht in eine andere Stadt."
+
+#: scripts/game/tidings.gd
+msgid "A Hollow fog"
+msgstr "Ein Nebel der Hohlen"
+
+#: scripts/game/tidings.gd
+msgid "A grey fog creeps out of the lairs. Inside it, the Hollow feel no pain. Beacons fed with Faith would burn it off."
+msgstr "Ein grauer Nebel kriecht aus den Bauen. In ihm spüren die Hohlen keinen Schmerz. Mit Glauben genährte Leuchtfeuer würden ihn wegbrennen."
+
+#: scripts/game/tidings.gd
+msgid "Light the beacons"
+msgstr "Entzünde die Leuchtfeuer"
+
+#: scripts/game/tidings.gd
+msgid "The beacons burn all night. By morning the fog is gone."
+msgstr "Die Leuchtfeuer brennen die ganze Nacht. Am Morgen ist der Nebel fort."
+
+#: scripts/game/tidings.gd
+msgid "Wait it out"
+msgstr "Wart es ab"
+
+#: scripts/game/tidings.gd
+msgid "The fog stays for half a day: your troops take 8% more damage in it."
+msgstr "Der Nebel bleibt einen halben Tag: Deine Truppen erleiden darin 8 % mehr Schaden."
+
+#: scripts/game/tidings.gd
+msgid "A relic in the market"
+msgstr "Ein Relikt auf dem Markt"
+
+#: scripts/game/tidings.gd
+msgid "A trader is selling a relic in the market: a helm that he swears was worn by a god's champion. He wants Ore for it."
+msgstr "Ein Händler verkauft auf dem Markt ein Relikt: einen Helm, den angeblich der Held eines Gottes trug. Er will Erz dafür."
+
+#: scripts/game/tidings.gd
+msgid "Buy the relic"
+msgstr "Kauf das Relikt"
+
+#: scripts/game/tidings.gd
+msgid "The helm is real. The forge will make something of it."
+msgstr "Der Helm ist echt. Die Schmiede wird etwas daraus machen."
+
+#: scripts/game/tidings.gd
+msgid "It is a fake"
+msgstr "Das ist eine Fälschung"
+
+#: scripts/game/tidings.gd
+msgid "Perhaps. You will never know."
+msgstr "Vielleicht. Du wirst es nie erfahren."
+
+#: scripts/game/tidings.gd
+msgid "Two moons"
+msgstr "Zwei Monde"
+
+#: scripts/game/tidings.gd
+msgid "Two moons rose last night. The priests want a vigil; the people want a holiday. Both want Grain."
+msgstr "Letzte Nacht gingen zwei Monde auf. Die Priester wollen eine Nachtwache, das Volk einen Feiertag. Beide wollen Getreide."
+
+#: scripts/game/tidings.gd
+msgid "Hold a vigil"
+msgstr "Halte eine Nachtwache"
+
+#: scripts/game/tidings.gd
+msgid "The vigil lasts until dawn: for half a day Faith pays 15% more."
+msgstr "Die Nachtwache dauert bis zum Morgen: Einen halben Tag lang bringt Glaube 15 % mehr."
+
+#: scripts/game/tidings.gd
+msgid "Declare a holiday"
+msgstr "Ruf einen Feiertag aus"
+
+#: scripts/game/tidings.gd
+msgid "Rested builders work harder: for half a day they build 10% faster."
+msgstr "Ausgeruhte Baumeister arbeiten fleißiger: Einen halben Tag lang bauen sie 10 % schneller."
+
+#: scripts/game/tidings.gd
+msgid "Refugees from the west"
+msgstr "Flüchtlinge aus dem Westen"
+
+#: scripts/game/tidings.gd
+msgid "Families from a burned city ask to settle by your walls. They are hungry, but they know how to work a field."
+msgstr "Familien aus einer verbrannten Stadt bitten, sich an deinen Mauern niederzulassen. Sie sind hungrig, aber sie verstehen sich auf Feldarbeit."
+
+#: scripts/game/tidings.gd
+msgid "They work hard: for half a day your fields and camps make 10% more."
+msgstr "Sie arbeiten hart: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
+
+#: scripts/game/tidings.gd
+msgid "Point them to the alliances"
+msgstr "Schick sie zu den Bündnissen"
+
+#: scripts/game/tidings.gd
+msgid "They walk on, to cities richer than yours."
+msgstr "Sie ziehen weiter, in Städte, die reicher sind als deine."
+
+#: scripts/game/tidings.gd
+msgid "Rival scouts caught"
+msgstr "Feindliche Späher gefasst"
+
+#: scripts/game/tidings.gd
+msgid "Your watch caught scouts of %s mapping your walls. Their alliance will pay to have them back. Or you could let them go, and let them tell what they saw."
+msgstr "Deine Wache hat Späher gefasst, die deine Mauern kartierten (%s). Ihr Bündnis zahlt, um sie zurückzubekommen. Oder du lässt sie gehen und erzählen, was sie sahen."
+
+#: scripts/game/tidings.gd
+msgid "Ask a ransom"
+msgstr "Verlang Lösegeld"
+
+#: scripts/game/tidings.gd
+msgid "The ransom came in carts, with a cold letter."
+msgstr "Das Lösegeld kam in Wagen, mit einem kühlen Brief."
+
+#: scripts/game/tidings.gd
+msgid "Show them the walls and let them go"
+msgstr "Zeig ihnen die Mauern, lass sie gehen"
+
+#: scripts/game/tidings.gd
+msgid "They saw strong walls and they will say so: for half a day your troops take 5% less damage."
+msgstr "Sie sahen starke Mauern und werden es sagen: Einen halben Tag lang erleiden deine Truppen 5 % weniger Schaden."
+
+#: scripts/game/tidings.gd
+msgid "A cartographer's maps"
+msgstr "Die Karten einer Kartografin"
+
+#: scripts/game/tidings.gd
+msgid "A cartographer offers maps of the island's back roads, drawn by her own feet. With them your marches would find the short ways."
+msgstr "Eine Kartografin bietet Karten der Schleichwege der Insel an, mit eigenen Füßen gezeichnet. Mit ihnen fänden deine Märsche die kurzen Wege."
+
+#: scripts/game/tidings.gd
+msgid "Buy her maps"
+msgstr "Kauf ihre Karten"
+
+#: scripts/game/tidings.gd
+msgid "The maps are good: for half a day your marches move 15% faster."
+msgstr "Die Karten sind gut: Einen halben Tag lang ziehen deine Märsche 15 % schneller."
+
+#: scripts/game/tidings.gd
+msgid "We know the roads"
+msgstr "Wir kennen die Wege"
+
+#: scripts/game/tidings.gd
+msgid "She rolls up her maps and sells them to someone else."
+msgstr "Sie rollt ihre Karten ein und verkauft sie jemand anderem."
+
+#: scripts/game/tidings.gd
+msgid "Answer within a day."
+msgstr "Antworte innerhalb eines Tages."
+
+#: scripts/game/tidings.gd
+msgid "A builders' blessing"
+msgstr "Ein Segen für die Baumeister"
+
+#: scripts/game/tidings.gd
+msgid "Every builder is at work and the scholars are busy. Your god lends them a hand: a 5-minute speed-up. Use it on any build, research or training."
+msgstr "Alle Baumeister arbeiten, und die Gelehrten sind beschäftigt. Dein Gott packt mit an: eine 5-Minuten-Beschleunigung. Nutze sie für einen Bau, eine Forschung oder eine Ausbildung."
 
 #: scripts/game/tutorial.gd
 msgid "Tap the Seed to plant your Godseed."

@@ -96,7 +96,6 @@ const POOL := {
 		"opts": [{"b": "Buy her maps", "pay": {"timber": 150}, "mood": {"march": 1.15}, "done": "The maps are good: for half a day your marches move 15% faster."},
 				{"b": "We know the roads", "done": "She rolls up her maps and sells them to someone else."}]},
 }
-const MOOD_NAME := "The day's tidings"
 
 
 static func fresh() -> Dictionary:
@@ -190,7 +189,7 @@ static func answer(g, m: Dictionary, i: int) -> Array:
 		return ["The offer has run out.", ""]
 	var o: Dictionary = POOL[td["id"]]["opts"][i]
 	var cost := _scale(g, o.get("pay", {}))
-	if not cost.is_empty() and not g.spend(cost, 1, "spent tidings"):
+	if not cost.is_empty() and not g.spend(cost, 1, "spent_tidings"):
 		return ["Not enough resources", ""]
 	td["answer"] = i
 	m["read"] = true
@@ -212,7 +211,7 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 		var take := _scale(g, o["take"])
 		for r in take:
 			take[r] = mini(int(take[r]), int(g.resources.get(r, 0)))
-		g.spend(take, 1, "spent tidings")
+		g.spend(take, 1, "spent_tidings")
 	if o.has("troops"):
 		var best := "Militia"
 		for tp in g.TROOPS:
