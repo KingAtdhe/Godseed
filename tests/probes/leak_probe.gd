@@ -202,7 +202,7 @@ func _process(_d: float) -> bool:
 				var hi := -INF
 				for r in rows.slice(2 + i * third, 2 + (i + 1) * third if i < 2 else rows.size()):
 					hi = maxf(hi, float(r[k]))
-				top.append(hi)
+				top.append(hi if hi > -INF else float(rows[rows.size() - 1][k]))   # a run too short for thirds
 			var climb: bool = top[2] > top[1] + maxf(5.0, 0.02 * top[2]) and top[1] > top[0] + maxf(5.0, 0.02 * top[1])
 			verdict.append("%s %s -> %s -> %s%s" % [k, top[0], top[1], top[2], " CLIMB" if climb else ""])
 		if OS.get_environment("DUMP") != "":
