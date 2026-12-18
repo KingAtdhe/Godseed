@@ -51,6 +51,9 @@ func _ready() -> void:
 	_build_sites()
 	_build_bridges()
 	_build_statues()
+	var saga_look := SagaLook.new()   # the Saga's events on the map: sieges, caravans, vaults, the war's light
+	add_child(saga_look)
+	saga_look.setup(self)
 	var t3 := Time.get_ticks_msec()
 	_build_nature()
 	var t4 := Time.get_ticks_msec()

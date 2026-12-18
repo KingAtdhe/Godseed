@@ -131,6 +131,7 @@ func _build_world() -> void:
 	_edges(biome)  # pollen, dust, snow, mist or embers drifting over the field
 
 	_dress(biome)
+	SagaScene.mood(camp, self, e, sun)
 
 	cam = RTSCamera.new()
 	cam.bounds = Rect2(-25, -28, 50, 52)
@@ -288,31 +289,32 @@ func _spawn_unit(u: Unit, team: int, pos: Vector3) -> Unit:
 
 ## Camp battle: the march's troops (south) against the camp's warband (north), the camp itself behind them.
 func _spawn_camp_battle() -> void:
-	var decor: Node3D
-	match camp.get("site_kind", "lair"):
-		"pass":
-			decor = MapProps.pass_fortress(int(camp.get("tier", 1)))
-			decor.position = Vector3(0, 0, -24)
-		"shrine":
-			decor = MapProps.shrine()
-			decor.position = Vector3(0, 0, -21)
-		"defend":   # your own city, behind your army
-			decor = MapProps.city(0, hash("home"))
-			decor.position = Vector3(0, 0, 32)
-		"city":
-			decor = MapProps.city(1, hash(camp.get("camp", "lord")))
-			decor.position = Vector3(0, 0, -30)
-		"ruin":
-			decor = MapProps.ruin(hash(camp.get("camp", "ruin")))
-			decor.scale = Vector3.ONE * 2.2
-			decor.position = Vector3(0, 0, -22)
-		"behemoth":
-			decor = MapProps.lair(12, 7)
-			decor.scale = Vector3.ONE * 1.4
-			decor.position = Vector3(0, 0, -25)
-		_:
-			decor = MapProps.lair(int(camp["level"]), 3)
-			decor.position = Vector3(0, 0, -21)
+	var decor: Node3D = SagaScene.decor(camp)   # a caravan, a deep vault, a siege, the Last Night
+	if decor == null:
+		match camp.get("site_kind", "lair"):
+			"pass":
+				decor = MapProps.pass_fortress(int(camp.get("tier", 1)))
+				decor.position = Vector3(0, 0, -24)
+			"shrine":
+				decor = MapProps.shrine()
+				decor.position = Vector3(0, 0, -21)
+			"defend":   # your own city, behind your army
+				decor = MapProps.city(0, hash("home"))
+				decor.position = Vector3(0, 0, 32)
+			"city":
+				decor = MapProps.city(1, hash(camp.get("camp", "lord")))
+				decor.position = Vector3(0, 0, -30)
+			"ruin":
+				decor = MapProps.ruin(hash(camp.get("camp", "ruin")))
+				decor.scale = Vector3.ONE * 2.2
+				decor.position = Vector3(0, 0, -22)
+			"behemoth":
+				decor = MapProps.lair(12, 7)
+				decor.scale = Vector3.ONE * 1.4
+				decor.position = Vector3(0, 0, -25)
+			_:
+				decor = MapProps.lair(int(camp["level"]), 3)
+				decor.position = Vector3(0, 0, -21)
 	add_child(decor)
 	var mine: Dictionary = camp["player"].duplicate()
 	var foes: Dictionary = camp["enemy"].duplicate()

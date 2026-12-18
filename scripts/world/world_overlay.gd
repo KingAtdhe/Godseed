@@ -36,7 +36,8 @@ func _draw() -> void:
 	for s in world.gen.sites:
 		var kind: String = s["kind"]
 		# zoomed far out, only the landmarks keep their labels
-		if far and not (kind in ["heart", "pass", "shrine", "behemoth"] or (kind == "city" and s["team"] == 0)):
+		var ev := Saga.event_at(Game, s["id"]) if not Game.saga.is_empty() else ""
+		if far and ev == "" and not (kind in ["heart", "pass", "shrine", "behemoth"] or (kind == "city" and s["team"] == 0)):
 			continue
 		var top: Vector3 = world.site_top(s)
 		if cam.is_position_behind(top):
@@ -62,7 +63,11 @@ func _draw() -> void:
 				text = Lang.t("Ruins")
 				col = Color(0.85, 0.85, 0.8)
 			"pass":
-				if Game.held(s["id"]):
+				if Saga.collapsed(s["id"]):   # a heap of rocks: its name only, on grey
+					text = Lang.t(s["name"])
+					bg = Color(0.25, 0.23, 0.22, 0.85)
+					col = Color(0.8, 0.78, 0.75)
+				elif Game.held(s["id"]):
 					text = Lang.f("%s  (yours)", s["name"])
 					bg = Color(0.1, 0.25, 0.6, 0.8)
 				else:
@@ -98,6 +103,10 @@ func _draw() -> void:
 			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
 				text += "  · " + Lang.t("cursed")
 				col = Color(1.0, 0.75, 0.45)
+		if ev == "siege":   # the besieger's colour
+			bg = Color(SagaLook.ALLY_COL[clampi(int(Game.saga["siege"]["r"]), 0, 2)].darkened(0.35), 0.88)
+		elif ev == "wander":
+			bg = Color(0.4, 0.12, 0.5, 0.88)
 		_label(p, text, col, bg, int(22 * zoom_k))
 	for id in world.march_views:
 		var v: MarchView = world.march_views[id]
