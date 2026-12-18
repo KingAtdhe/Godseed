@@ -171,13 +171,21 @@ func play(s: String, blend: float = -1.0) -> void:
 	if not has_state(s):
 		push_warning("%s: no clip %s%s" % [name, clip_prefix, s])
 		return
+	var state_was := state
 	state = s
 	var rate: float = clip_speed.get(s, 1.0)
 	if is_moving_state() and _speed0 > 0.0:   # powers and Aspects change the pace after the clip was matched to it
 		rate *= move_speed / _speed0
 	if is_moving_state():   # a grown god (node scale 1.15 / 1.3) takes longer strides: fewer of them
 		rate /= maxf(scale.x, 0.1)
-	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend, rate)
+	if blend < 0.0:
+		blend = blend_for(state_was, s)
+	anim.play(clip_prefix + s, blend, rate)
+
+
+## Cross-fade (s) from one state to the next (RiggedUnit measures its own: tests/probes/blend_probe.gd).
+func blend_for(_from: String, to: String) -> float:
+	return 0.1 if to == "Death" else blend_time
 
 
 ## Plays a looping state only if it is not already playing (no restart every frame).
@@ -423,7 +431,7 @@ func die() -> void:
 	if _ring:
 		_ring.visible = false
 	if has_state("Death"):
-		play("Death", 0.1)
+		play("Death")
 	var t := String(get_meta("type", ""))
 	SfxBus.play_at("collapse" if is_structure else ("god_fall" if UnitDefs.GODS.has(t) else \
 			("hollow_death" if UnitDefs.HOLLOW.has(t) else "death")), global_position)

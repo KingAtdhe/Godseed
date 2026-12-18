@@ -368,6 +368,25 @@ func play(s: String, blend: float = -1.0) -> void:
 		_lunge.parallel().tween_property(model, "rotation:x", 0.0, 0.45)
 
 
+## Cross-fades measured with tests/probes/blend_probe.gd (18 Dec 2026): at the old 0.15 s nearly every change but
+## walk and idle moved some joint faster than the unit's own blow (casters' windows and cheers start far from idle).
+## Into a blow: a third of the way to its hit, 0.15 to 0.45 s, so the pose at the hit is the blow's own; from the
+## archers' and spears' stance (the blow's first pose) 0.15 s. Out of blows, hits, calls and cheers 0.5 s.
+const BLEND_TO := {"Hit": 0.25, "Death": 0.35, "Cheer": 0.6, "Walk": 0.25, "Move": 0.25, "Idle": 0.25, "Ready": 0.25}
+const BLEND_FROM := {"Attack": 0.5, "Hit": 0.5, "Skill": 0.5, "Cheer": 0.5}
+
+
+func blend_for(from: String, to: String) -> float:
+	if to == "Attack" or to == "Skill":
+		if from == "Ready":
+			return blend_time
+		var hit := hit_time if to == "Attack" else float(anim.get_animation(clip_prefix + to).get_meta("hit", 0.5))
+		return clampf(hit * 0.35, 0.15 if to == "Attack" else 0.3, 0.45)   # a call raised from the cheer starts mid-raise
+	if to in ["Hit", "Death", "Cheer"] or not BLEND_FROM.has(from):
+		return BLEND_TO.get(to, blend_time)
+	return BLEND_FROM[from]
+
+
 ## The arrow on the string (or the bolt in its groove) until it flies.
 var _nock: MeshInstance3D
 
