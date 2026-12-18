@@ -5660,3 +5660,11 @@ msgstr "8 h"
 #: words.txt
 msgid "Ichor"
 msgstr "Ichor"
+
+#: scripts/game/packs.gd
+msgid "Fetching the rest of the world: %d%%"
+msgstr "Der Rest der Welt wird geladen: %d %%"
+
+#: scripts/game/packs.gd
+msgid "The rest of the world waits for a connection (tap to retry)"
+msgstr "Der Rest der Welt wartet auf eine Verbindung (tippen zum Wiederholen)"

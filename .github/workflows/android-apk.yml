@@ -80,6 +80,12 @@ jobs:
       - name: Import assets
         # SLIM: textures, animations and meshes cut down for the phone (tools/slim_import.gd)
         run: SLIM=1 GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 5400 tools/import.sh
+      - name: Download split (what goes in the extra pack, tools/packs.py)
+        # after the import: the textures Godot pulls out of the GLBs exist only then (they are not committed).
+        # The slim step read the committed lists; new art not in them was slimmed as shipped, so nothing is missed.
+        run: |
+          python3 tools/packs.py
+          git diff --stat export_presets.cfg
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
@@ -87,10 +93,21 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          ~/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/godseed.apk
+          G=~/godot/Godot_v4.3-stable_linux.x86_64
+          # the extra pack first: the APK carries its sha256 and size (res://pack_version.txt, read by Packs)
+          $G --headless --path . --export-pack "Android pack" build/godseed_more.zip
+          test -s build/godseed_more.zip
+          echo "$(sha256sum build/godseed_more.zip | cut -d' ' -f1) $(stat -c %s build/godseed_more.zip)" > pack_version.txt
+          cat pack_version.txt
+          $G --headless --path . --export-debug "Android" build/godseed.apk
           ls -la build
           test -s build/godseed.apk
-          python3 tools/apk_report.py build/godseed.apk --warn-above 150
+          unzip -l build/godseed.apk | grep -q 'assets/pack_version.txt'
+          echo "== the extra pack (fetched after the first start)"
+          python3 tools/apk_report.py build/godseed_more.zip
+          echo "== the APK"
+          python3 tools/apk_report.py build/godseed.apk --top 20 --warn-above 150
+          echo "SIZES: APK $(( $(stat -c %s build/godseed.apk) / 1000000 )) MB, extra pack $(( $(stat -c %s build/godseed_more.zip) / 1000000 )) MB" | tee -a $GITHUB_STEP_SUMMARY
       - name: Check that the plugin is in the APK
         if: github.event_name == 'push' || inputs.gradle
         run: |
@@ -112,7 +129,12 @@ jobs:
           tag_name: test-apk
           name: GODSEED test APK
           prerelease: true
-          files: build/godseed.apk
+          # the pack's address is Packs.URL in scripts/game/packs.gd: keep the tag and the file name in step
+          files: |
+            build/godseed.apk
+            build/godseed_more.zip
           body: |
             Debug-signed test build of GODSEED from ${{ github.ref_name }} (${{ github.sha }}).
             Install on an Android phone (arm64). Updated automatically on every push to the branch.
+            godseed_more.zip is fetched by the game itself after the first start (champions, higher tiers, second
+            god bodies, Behemoths, Grand buildings, themes, voices); nothing to install by hand.

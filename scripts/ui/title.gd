@@ -7,6 +7,7 @@ const INTRO := "res://scenes/ui/Intro.tscn"
 var _menu: VBoxContainer
 var _loading: Label
 var _bg: TextureRect
+var _pack: Label   # the extra pack's progress line (Packs), tap to retry when offline
 var _t := 0.0
 
 
@@ -87,6 +88,20 @@ func _ready() -> void:
 	ver.offset_right = -30
 	ver.offset_top = 24
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pack = UiKit.label(self, "", 22, Color(0.95, 0.88, 0.7))
+	_pack.anchor_left = 1.0
+	_pack.anchor_right = 1.0
+	_pack.offset_left = -760
+	_pack.offset_right = -30
+	_pack.offset_top = 56
+	_pack.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pack.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_pack.add_theme_constant_override("outline_size", 6)
+	_pack.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pack.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.is_pressed():
+			Packs.retry())
+	Packs.start(get_tree())
 	SfxBus.music("world")
 	SfxBus.ambient("coast")
 
@@ -94,6 +109,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_bg.scale = Vector2.ONE * (1.03 + 0.02 * sin(_t * 0.12))   # a slow breath of the background
+	var line := Packs.status_line()
+	if _pack.text != line:
+		_pack.text = line
 
 
 func _notification(what: int) -> void:

@@ -514,8 +514,9 @@ const HEAD_AT_THIN_END := ["NerysStaff", "SilasStaff", "Mira"]
 
 
 func _attach_weapon(path: String, kind: String) -> void:
-	if not ResourceLoader.exists(path):
-		push_warning("%s: missing weapon %s" % [display_name, path])
+	if not Packs.has(path):
+		if not Packs.waiting():
+			push_warning("%s: missing weapon %s" % [display_name, path])
 		return
 	var w: Node3D = (load(path) as PackedScene).instantiate()
 	var info := WeaponFit.measure(w)

@@ -717,7 +717,7 @@ static func behemoth(id: String) -> Node3D:
 		var h := 2.2 + 1.3 * float((i * 2) % 3)
 		_crystals(root, Vector3(cos(a), 0, sin(a)) * (10.2 + 0.8 * sin(i * 5.1)) + Vector3(0, -0.2, 0), h, i * 2.1)
 	_finish(root)
-	var d: Dictionary = UnitDefs.HOLLOW[id]
+	var d: Dictionary = UnitDefs.look(id)   # a Behemoth that has not come yet: the Pass Guardian
 	var path: String = d.get("sk", d.get("sm", ""))
 	var boss: Node3D = scene(path).instantiate()
 	boss.name = "boss"

@@ -160,7 +160,7 @@ static func dress(u: Node3D, domain: String, stage: int, aspects: Dictionary) ->
 		if id == "" or stage < st or not PARTS.has(id):
 			continue
 		var p := part_path(id)
-		if not ResourceLoader.exists(p):
+		if not Packs.has(p) or u.has_meta("stand_in"):   # parts come with the extra pack, and fit their own body
 			continue
 		_attach(u, (load(p) as PackedScene).instantiate(), PARTS[id], box, String(u.get_meta("type", "")))
 

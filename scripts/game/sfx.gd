@@ -63,6 +63,7 @@ var _away := false   # the app is in the background: no new effects until it is 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(Packs.GROUP)   # themes and god lines that came with the extra pack
 	for b in BUSES:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
@@ -193,13 +194,18 @@ func _set_duck(to: float) -> void:
 
 # ------------------------------------------------------------------------------------------------------ files
 
+## The extra pack came (Packs): files that were missing may be there now.
+func _on_pack_loaded() -> void:
+	_streams.clear()
+
+
 func _stream(dir: String, n: String) -> AudioStream:
 	var key := dir + n
 	if _streams.has(key):
 		return _streams[key]
 	var s: AudioStream = null
 	for ext in [".ogg", ".mp3", ".wav"]:
-		if ResourceLoader.exists(dir + n + ext):
+		if Packs.has(dir + n + ext):
 			s = load(dir + n + ext)
 			break
 	_streams[key] = s

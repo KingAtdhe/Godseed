@@ -465,7 +465,79 @@ static func make(id: String) -> Unit:
 		push_error("unknown unit " + id)
 		return null
 	u.set_meta("type", id)
+	var si := stand_in(id)
+	if si != "":
+		u.set_meta("stand_in", si)
 	return u
+
+
+# ------------------------------------------------------------------------------------------------------ stand-ins
+
+## What decides a unit's looks; a stand-in brings all of these and nothing else (stats stay the unit's own).
+const MODEL_KEYS := ["sk", "sm", "scene", "weapons", "mount", "beast", "turn", "float", "scale", "weapons_static",
+		"arm", "bar"]
+
+
+## The rigged or static model a unit is built from ("" for one with its own scene).
+static func model_path(id: String) -> String:
+	if CHAMPIONS.has(id):
+		return C + "champ_%s/SK_%s.glb" % [id.to_lower(), id]
+	for table in [TROOPS, GODS, HOLLOW, SAPLINGS]:
+		if table.has(id):
+			var d: Dictionary = table[id]
+			return "" if d.has("scene") else str(d.get("sk", d.get("sm", "")))
+	return ""
+
+
+static func _model_there(id: String) -> bool:
+	var p := model_path(id)
+	return p == "" or Packs.has(p)
+
+
+## While the extra pack is not loaded (Packs), a unit whose model is in it looks like another: a troop like the
+## best one of its class below it, a champion like Kael (or Bowmen, for archers), a god's second body like its
+## first, a Behemoth like the Pass Guardian. "" when the unit shows its own model.
+static func stand_in(id: String) -> String:
+	if _model_there(id):
+		return ""
+	if TROOPS.has(id):
+		var d: Dictionary = TROOPS[id]
+		for t in range(int(d["tier"]) - (0 if d.has("elite") else 1), 0, -1):
+			for k in TROOP_ORDER:
+				var e: Dictionary = TROOPS[k]
+				if e["cls"] == d["cls"] and int(e["tier"]) == t and not e.has("elite") and not e.get("special", false) \
+						and _model_there(k):
+					return k
+	elif CHAMPIONS.has(id):
+		return "Bowmen" if str(CHAMPIONS[id].get("shoot", "")) in ["arrow", "bolt"] else "Kael"
+	elif GODS.has(id):
+		for dm in DOMAINS:
+			if id in DOMAINS[dm]["bodies"]:
+				return DOMAINS[dm]["bodies"][0]
+	elif HOLLOW.has(id):
+		return "PassGuardian"
+	return ""
+
+
+## The spec a unit is built from, with a stand-in's looks when its own model is not there yet.
+static func look(id: String) -> Dictionary:
+	var d: Dictionary
+	for table in [TROOPS, CHAMPIONS, GODS, HOLLOW, SAPLINGS]:
+		if table.has(id):
+			d = (table[id] as Dictionary).duplicate()
+	if CHAMPIONS.has(id):
+		d["sk"] = model_path(id)
+	var si := stand_in(id)
+	if si == "":
+		return d
+	var src := look(si)
+	for k in MODEL_KEYS:
+		d.erase(k)
+		if src.has(k):
+			d[k] = src[k]
+	if TROOPS.has(si) and not TROOPS.has(id):   # a champion on a troop's body: a little bigger than the troop
+		d["scale"] = float(src.get("scale", 1.0)) * 1.1
+	return d
 
 
 ## The Seed of a domain on its altar (a structure: lose it and the battle is lost).
@@ -500,7 +572,8 @@ static func _scene(name: String) -> Unit:
 
 static func _make_troop(id: String) -> Unit:
 	var d: Dictionary = TROOPS[id]
-	var u: Unit = _scene(d["scene"]) if d.has("scene") else _build(d)
+	var spec := look(id)
+	var u: Unit = _scene(spec["scene"]) if spec.has("scene") else _build(spec)
 	u.display_name = d["name"]
 	if d.get("special", false):
 		_apply_sapling(u)
@@ -511,7 +584,7 @@ static func _make_troop(id: String) -> Unit:
 	u.defence = st["def"]
 	var dps: float = st["atk"] * DPS_SCALE * (RANGED_DPS if u.ranged else 1.0)
 	u.damage = dps * u.attack_cooldown
-	if not d.has("scene"):
+	if not spec.has("scene"):
 		u.move_speed = st["speed"]
 	u.elite_trait = d.get("trait", "")
 	if d["cls"] == "siege":
@@ -530,10 +603,7 @@ static func _apply_sapling(u: Unit) -> void:
 
 static func _make_champion(id: String) -> Unit:
 	var d: Dictionary = CHAMPIONS[id]
-	var spec := d.duplicate()
-	var folder := "champ_" + id.to_lower()
-	spec["sk"] = C + "%s/SK_%s.glb" % [folder, id]
-	var u := _build(spec)
+	var u := _build(look(id))
 	u.display_name = d["name"]
 	u.unit_class = "hero"
 	var rare: float = RARITY[d["rarity"]]
@@ -556,7 +626,7 @@ static func scale_hollow(u: Unit, level: int) -> void:
 
 
 static func _make_hollow(id: String) -> Unit:
-	var d: Dictionary = HOLLOW[id]
+	var d: Dictionary = look(id)
 	var u := _build(d)
 	u.display_name = d["name"]
 	u.unit_class = d["cls"]
@@ -576,9 +646,10 @@ static func _make_hollow(id: String) -> Unit:
 
 
 static func _make_god(id: String) -> Unit:
-	var d: Dictionary = GODS[id]
+	var d: Dictionary = look(id)
 	if d.has("scene"):
 		var s := _scene(d["scene"])
+		s.display_name = d["name"]
 		s.max_hp *= GOD_BASE * float(d.get("hp", 1.0))
 		s.damage *= GOD_BASE * float(d.get("dmg", 1.0))
 		if s.get("cast_damage") != null:   # the Fire Burst too

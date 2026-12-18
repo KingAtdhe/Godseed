@@ -315,8 +315,11 @@ func _build_statues() -> void:
 	var won: Array = Game.pantheon.filter(func(e): return int(e["rank"]) == 1)
 	for i in won.size():
 		var body: String = won[i]["god"]
-		var d: Dictionary = UnitDefs.GODS.get(body, {})
-		var path: String = "res://art/flameborn/Flameborn_anim.glb" if body == "Flameborn" else str(d.get("sk", d.get("sm", "")))
+		if not UnitDefs.GODS.has(body):
+			continue
+		var d: Dictionary = UnitDefs.look(body)   # a second body that has not come yet stands as the first
+		var path: String = "res://art/flameborn/Flameborn_anim.glb" if d.get("scene", "") == "Flameborn" \
+				else str(d.get("sk", d.get("sm", "")))
 		if path == "" or not ResourceLoader.exists(path):
 			continue
 		var p := WorldGen.polar(30.0 + 60.0 * (i % 6), WorldGen.GODWELL_R + 4.0)
