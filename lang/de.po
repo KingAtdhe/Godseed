@@ -3711,7 +3711,7 @@ msgstr "im Krieg mit dir"
 
 #: scripts/game/saga.gd
 msgid "watching you"
-msgstr "beobachtet dich"
+msgstr "auf der Lauer"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."

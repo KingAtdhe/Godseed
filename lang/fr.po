@@ -3711,7 +3711,7 @@ msgstr "en guerre contre toi"
 
 #: scripts/game/saga.gd
 msgid "watching you"
-msgstr "t'observe"
+msgstr "aux aguets"
 
 #: scripts/game/saga.gd
 msgid "Siege: %s besieges one of your places. %d h left to break it."
