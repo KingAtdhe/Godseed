@@ -865,7 +865,8 @@ QA found names put into sentences in the wrong case ("Belagert von Der Eiserne P
 - **Breaking a siege at your own place**: the walls line is gone (they are yours); `RELIEF_LINE` gives the besiegers'
   strength against the march picked and the odds (thresholds of `raid_odds_level`), or asks for troops. Six languages.
 - **Less scrolling, 16:9, larger text**: troop rows have the name and the count on one line and +/- at 28 px;
-  champions are 64 high with rows 4 apart and their intro at 23 px; the god's bodies 66 high. Numbers: see the report.
+  champions are 64 high with rows 4 apart and their intro at 23 px; the god's bodies 66 high; the six Rites/Saga
+  tabs take smaller letters (21 down to 17) to stay on one line. Numbers: see the report.
 - `skin_shots` has `toast_panel`, `toast_free` (world) and `card_toast` (city).
 
 ## Phone performance (13 Dec 2026)

@@ -1064,6 +1064,18 @@ func _rites_panel() -> void:
 			tb.add_theme_font_size_override("font_size", 21)
 			if t == _rites_tab:
 				tb.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		# all six tabs on one line where smaller letters (down to 17) make them fit: a second line of tabs pushed
+		# every Saga list into scrolling at 16:9 with larger text
+		var need := func(fs: int) -> float:
+			var w := 8.0 * (tr.get_child_count() - 1)
+			for tb in tr.get_children():
+				w += tb.get_theme_font("font").get_string_size(Lang.t(tb.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 72.0
+			return w
+		var fs := 21
+		while fs > 17 and need.call(fs) > _w:
+			fs -= 1
+		for tb in tr.get_children():
+			tb.add_theme_font_size_override("font_size", fs)
 	if _rites_tab != "rites":
 		_saga_tab(_rites_tab)
 		return
