@@ -13,7 +13,7 @@ extends RefCounted
 ## - Text that is kept in the save: Lang.k(...) instead of Lang.f, and Lang.show() where it is read.
 ## tools/text/lang.py collects the texts and checks the translations; docs/GODOT.md "Languages".
 
-const NAMES := {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "it": "Italiano", "pt_BR": "Português"}
+const NAMES := {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "it": "Italiano", "pt_BR": "Português", "pl": "Polski"}
 const PSEUDO := "eo"                 # tests only: every known text 40% longer, between ‹ ›
 const OPEN := "\uE000"               # around a text kept as key and values (k)
 const CLOSE := "\uE001"

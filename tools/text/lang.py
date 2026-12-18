@@ -15,7 +15,7 @@ differ in number from the English, since languages do.
 """
 import json, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-LANGS = ["de", "fr", "es", "it", "pt_BR"]
+LANGS = ["de", "fr", "es", "it", "pt_BR", "pl"]
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
 

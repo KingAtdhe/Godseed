@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification channel names, shown in the phone's settings; Android picks the phone's language. Machine-made translations. -->
+<resources>
+    <string name="godseed_notify_channel_attacks">Attaques</string>
+    <string name="godseed_notify_channel_news">Nouvelles de la cité</string>
+</resources>
