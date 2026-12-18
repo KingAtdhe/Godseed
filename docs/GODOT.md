@@ -433,6 +433,23 @@ frame after the death).
   2 cm); left as is. Catapults, Trebuchets, Arbalests are within 0.03 s. Dread Riders read +1.42 off: the flail head
   hangs furthest forward at rest; its fastest point is 1.49 against the hit at 1.42.
 
+## The Paragons' horse re-rigged (18 Dec 2026, animator)
+- **Rig**: `tools/blender/build_paragons_horse.py` (headless Blender, `pip install bpy`; run it through
+  `python3 -c "import bpy; __file__='tools/blender/build_paragons_horse.py'; exec(open(__file__).read())"`, a bpy
+  script file crashes in glog init here) builds `SK_ParagonsHorse.glb` from the unrigged `SM_ParagonsHorse.glb` (same
+  mesh, BC / N / ORM / E textures kept, 5.88 MB). 25 bones: Root, Spine_0-2 (the rider sits on Spine_1, at v1's spot),
+  Neck, Head, Tail_0-2, four legs of upper / fore / cannon / hoof. Weights: body and caparison on the spine, each leg
+  below the hem (z 0.6) rigid per bone with 6 cm blends at the joints, the long fire tail on the tail chain. The v1
+  Tripo rig (a front leg on two chains, a hind leg with no bones) is gone.
+- **Move clip** (`walk`, the name the game plays): a trot on diagonal pairs, 1.0 s, each hoof down 38%, planted
+  fetlocks move back at exactly 1.53 m/s (`PACE`), 2-bone IK per leg (knees forward, hocks back), hooves fold in the
+  swing; the body is 5-6.5 cm crouched so the straight legs reach both ends of the stance (miss 0.6 cm). Idle is that
+  clip frozen and death the horse's roll in code, as for the other horses.
+- **Measured**: feet_probe 1.52 (pace 1.53; was 0.19 against 1.15); motion_probe slip 0%; rider_probe hooves: all four
+  hooves at the same speed in contact, 10 cm low going back, 21 cm going forward. At 2.13 m/s it plays 1.4x.
+- Left: the trot is quicker in step than the other horses' (1.4 cycles/s against about 0.7-1.2); the barding does
+  not move with the legs (legs swing under it).
+
 ## Rules and settings the GDD asked for (16 Dec 2026)
 
 Found by reading the GDD's Design tab against the code; one-player rules that were missing:
