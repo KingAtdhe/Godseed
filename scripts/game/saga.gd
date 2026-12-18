@@ -251,7 +251,7 @@ const BANNERS := [["bone", "Behemoth bone"], ["iron", "Siege iron"], ["crown", "
 const BANNER_COL := {"bone": Color(0.88, 0.84, 0.72), "iron": Color(0.35, 0.37, 0.42), "crown": Color(1.0, 0.62, 0.1),
 		"saga": Color(0.8, 0.85, 0.95)}
 
-const CARRY := ["chain", "stats", "deeds", "keeper_paid"]
+const CARRY := ["chain", "stats", "deeds", "keeper_paid", "oaths_told"]
 static var map := {}
 static var _t := 0.0              # time since the rules last looked (not saved: a save round trip must not change)              # site id -> {kind, pos, ring, level}: the island as this Age has it (patch_map)
 
@@ -264,7 +264,7 @@ static func fresh() -> Dictionary:
 			"siege": {}, "orders": [], "orders_day": 0, "orders_bonus": false,
 			"weekly": [], "weekly_week": -1, "weekly_bonus": false,
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
-			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}}
+			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}, "oaths_told": []}
 
 
 ## An old save (or one from before a key existed): every missing key comes in empty.
@@ -1281,10 +1281,10 @@ static func _tick_keeper(g) -> void:
 static func _tick_deeds(g) -> void:
 	var st: Dictionary = g.saga["stats"]
 	for c in g.champs:   # an oath letter as each champion swears (one a minute, so an old save is not flooded)
-		var cc: Dictionary = g.champs[c]
-		if not cc.get("oath_told", false) and SagaText.OATH_LETTERS.has(c):
-			cc["oath_told"] = true
-			if not cc.get("oath", false):
+		var told: Array = g.saga["oaths_told"]
+		if not told.has(c) and SagaText.OATH_LETTERS.has(c):
+			told.append(c)
+			if not g.champs[c].get("oath", false):
 				g.send_mail(Lang.k("An oath sworn: %s", UnitDefs.CHAMPIONS[c]["name"]), Lang.k(SagaText.OATH_LETTERS[c]["start"], int(OATHS[oath_kind(c)]["n"])))
 			break
 	var stars := 0
