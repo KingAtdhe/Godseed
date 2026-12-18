@@ -655,6 +655,26 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
 - **Probes**: `troops_probe.gd` (10,367 checks: every battle, god, pick, Hospital; recall, closing the app); `pass_probe.gd`; `oldsave_probe.gd` (saves of 16 Dec, commit a1d117c, days 3, 16 and 44 in `tests/fixtures/saves`: keep them, and add new ones when the save changes); `age_probe.gd` (a whole Age, the results card, the second Age); `tour_probe.gd` (city at each stage, battle in each biome, opening times, leaks). `monkey_probe.gd` has `GOD`, `LOW`, `BIG`, closes the app at random moments and counts troops over every battle. Set `XDG_DATA_HOME` to your own folder: all worktrees share one `user://save.dat` otherwise.
 - **Draw calls**: `perf_probe.gd` opens a new realm, so its world numbers include the welcome card (about 480 draws of 1,200-1,500). In Godot 4.3's Mobile renderer every letter of text is one draw; without the card the interface is about 500 of 690. Godot 4.4 batches 2D.
 
+## Test round on day two (18 Dec 2026, QA)
+- **FastText boxes after a scale change** (fixed): Godot throws a font size's glyph pages away when the window's scale
+  (font oversampling) changes; FastText cleared its kept letters only when it saw a new oversampling, so a change and a
+  change back before its next draw (Larger text on and off, a resize and back) left it pointing at freed pages: letters
+  drawn as solid boxes ("PL██N"). Now, once a frame for each font size, one kept letter is checked against Godot's
+  page (`FastText._current`); the map plaques' kept lines too (`Line.check`). Cost: one TextServer call per size per frame.
+- **"VICTORY" / "DEFEAT"** were English in every language (all-capital texts escape the scan): the banner now says
+  "Victory" / "Defeat" with `uppercase` and has the six translations (machine-made).
+- `CityView._update_status` no longer fails when a refresh comes while the city is being left (seen in `lang_shots`).
+- **Probes**: `text_hunt.gd` (FastText against Godot's text, control by control: wrapped, cut, centred, outlines 1-12,
+  spacing, Polish, German, numbers that changed length, buttons in every state with icons, a scrolled list, a modal,
+  hundreds of new glyphs, the window scaled; `CASES=`, `live_` cases: Larger text turned on with nothing redrawn).
+  `battle_close.gd` (the real battle scene closed at the start, in the middle, on the VICTORY banner, 3-6 times each,
+  9 kinds of battle; a defence away 5 and 11 minutes). `monkey_probe.gd` `PACK_AT=<frame>`: the pack lands mid-game.
+  `tests/fixtures/saves/main31f_stage{1,3,4}.dat`: saves of the last main before day two (31f383c, monkey-made).
+- **Left**: after Larger text is turned on, a few letters of wrapped labels in `text_hunt` live_labels differ from
+  Godot's (up to 174/255 on a handful of pixels, one glyph each) until the next redraw; the game's own screens
+  (`hud_draws SWITCH=1`) show 0. Symbols (warning sign, stars, envelope, arrow) are not in Cinzel or the body font:
+  they come from the system's fallback font, unchecked on a phone.
+
 ## Size that counts, raid bosses, closing in battle, pacing (18 Dec 2026, design)
 - **Size counts truthfully.** A battle field holds at most 2 x `UnitDefs.LINE` (21) troops plus leaders (43 measured at most), shared between the sides (`UnitDefs.lineup`, `room_for`: every type in its share, at least one of each). Each one shown carries the rest of its type in full (health and damage x sent / shown; `CROWD` and the square root are gone), and the leaders of an army (your god and champions, a host's boss) grow with it: x troops / 21, never below 1, so a battle of 200 a side plays like the measured 21-a-side bench. The battle's top line counts the troops behind those shown. Survivors and losses come from `Battlefield._state()`.
 - **Weights from real battles** (`tests/probes/truth_probe.gd`: one army against another grown to a ratio of `Game.strength`; "even at" 1.00 = true). `UnitDefs.weight` = `TIER_STAT` x `CLASS_WORTH` (infantry 0.95, cavalry 1, archers 1.1, siege 0.6), the Hollow by level (`level_worth`), a boss with its host. Even at (the player's side keeps a ~5% edge): the same T3 army at 18, 54 and 216 a side 1.04 / 1.05 / 1.05; T2 v T3, T4 v T3, T5 v T4 1.06-1.10; lairs Lv 6 / 10 / 14, a Gate, a Behemoth 0.94-0.98 after the new Hollow weights. `Game.defence_strength()` adds the god (`GOD_WORTH` 0.15) and champion (`CHAMPION_WORTH` 0.15) and takes the square root of attack / defence bonuses and Walls; `raid_odds` and the defence fought without you use it.

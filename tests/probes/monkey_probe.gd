@@ -105,7 +105,7 @@ func _physics_process(_d: float) -> bool:
 		Packs._simulate = false
 		Packs.state = "ready"
 		Packs.progress = 1.0
-		root.call_group(Packs.GROUP, "_on_pack_loaded")
+		call_group(Packs.GROUP, "_on_pack_loaded")
 		print("  f%d the pack lands in %s" % [f, sc.name])
 	if f % 90 == 0:   # time flies: a minute and a half of realm time every 3 s
 		if sc.name != "Battlefield":

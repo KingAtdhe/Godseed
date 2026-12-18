@@ -222,6 +222,14 @@ msgid "Return to map"
 msgstr "Volver al mapa"
 
 #: scripts/game/battlefield.gd
+msgid "Victory"
+msgstr "Victoria"
+
+#: scripts/game/battlefield.gd
+msgid "Defeat"
+msgstr "Derrota"
+
+#: scripts/game/battlefield.gd
 msgid "Ember host %d   |   Rival warband %d   |   %s"
 msgstr "Hueste de Ascua %d   |   Banda rival %d   |   %s"
 
