@@ -22,18 +22,25 @@ var COST := {}
 var CARRY := {"Flameborn": 0}
 const LAIR_RESPAWN := 150.0     # s
 const NODE_RESPAWN := 120.0
-const SHRINE_FAITH := 40        # Faith an hour for each shrine you hold (GDD: shrines pay Faith every day)
+const SHRINE_FAITH := 48        # Faith an hour for each shrine you hold (GDD: shrines pay Faith every day)
 const FAITH_TICK := 3600.0
 
 
-const GATE_HOST := 10           # a Gate's and the Heart's guards: a Pass's, times this
-const HEART_HOST := 15
+const GATE_HOST := 17           # a Gate's and the Heart's guards: a Pass's, times this
+const HEART_HOST := 20
+## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
+const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
+
+
+## What guards a place of the map now.
+func guards(level: int, kind: String) -> Dictionary:
+	return garrison(level, kind, BEHEMOTH_HOST[stage()] if kind == "behemoth" else 1.0)
 
 
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
 ## join at 3, Hollow Knights and Rotwings from 5, Dreamweavers from 9. Passes and Gates add a Pass Guardian, shrines a
 ## Tidelord, the Behemoth lair is today's Behemoth with its Husk swarm. At most 10 of a kind appear.
-static func garrison(level: int, kind: String = "lair") -> Dictionary:
+static func garrison(level: int, kind: String = "lair", host: float = 1.0) -> Dictionary:
 	var g := {"Husk": mini(10, 2 + level)}
 	if level >= 3:
 		g["Stonegrub"] = mini(6, (level - 1) / 2)
@@ -55,13 +62,13 @@ static func garrison(level: int, kind: String = "lair") -> Dictionary:
 		"shrine":
 			g["Tidelord"] = 1
 		"behemoth":
-			g = {UnitDefs.behemoth_today(): 1, "Husk": 10, "Rotwing": 4, "HollowKnight": 3}
+			g = {UnitDefs.behemoth_today(): 1, "Husk": int(10 * host), "Rotwing": int(4 * host), "HollowKnight": int(3 * host)}
 	return g
 
 
 ## Loot from a lair of this level. Stonegrubs carry the stone they burrow through.
-static func loot(level: int, kind: String = "lair") -> Dictionary:
-	var l := {"grain": 140 + 80 * level, "timber": 80 + 45 * level, "stone": 25 * level,
+static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictionary:
+	var l := {"grain": 140 + 80 * level, "timber": 120 + 45 * level, "stone": 25 * level,
 			"ore": 15 * maxi(0, level - 3), "faith": 15 + 10 * level}
 	if level >= 3:
 		l["stone"] += 40 * mini(6, (level - 1) / 2)
@@ -72,6 +79,7 @@ static func loot(level: int, kind: String = "lair") -> Dictionary:
 			l[r] *= 3
 		l["faith"] += 200
 		l["sigils"] += 5
+		l["faith"] = int(l["faith"] * pow(host, 0.5))   # a bigger raid, a bigger prize
 	return l
 
 
@@ -115,7 +123,7 @@ const MARCH_SPEED := 6.0        # m/s on the world map (time is compressed)
 const HERO_RECOVERY := 60.0
 const MAX_MARCHES := 5           # the most march slots (Ascendant); march_slots() is what you have now
 
-var resources := {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
+var resources := {"grain": 1500, "timber": 2500, "stone": 600, "ore": 0, "faith": 100}
 var army := {}
 ## Lifetime Faith earned: sets the Godseed stage (Seed .. Ascendant), which unlocks troop tiers.
 var faith_total := 0
@@ -264,7 +272,7 @@ func _init() -> void:
 
 ## A fresh realm: the starting resources and army, nothing captured, no marches.
 func _reset() -> void:
-	resources = {"grain": 1500, "timber": 1500, "stone": 600, "ore": 0, "faith": 100}
+	resources = {"grain": 1500, "timber": 2500, "stone": 600, "ore": 0, "faith": 100}
 	army = {}
 	for t in TROOPS:
 		army[t] = 0
@@ -732,12 +740,29 @@ func _tick_raids(_delta: float) -> void:
 			_auto_defend()
 
 
-## Troops weighed by tier.
-static func strength(units: Dictionary) -> float:
+## An army's strength as the battlefield has it: troops weighed (UnitDefs.weight), the Hollow at their level, a boss
+## with what the size of its host adds. Two armies of one strength are an even fight.
+static func strength(units: Dictionary, lv: int = 9) -> float:
 	var s := 0.0
 	for t in units:
-		s += int(units[t]) * UnitDefs.weight(t)
+		var w := int(units[t]) * UnitDefs.weight(t)
+		if UnitDefs.HOLLOW.has(t):
+			w *= UnitDefs.level_worth(lv) * (UnitDefs.lead_carry(units) if UnitDefs.is_boss(t) else 1.0)
+		s += w
 	return s
+
+
+## What stands at home, with your god, your champion, your bonuses and the Walls.
+func defence_strength(units: Dictionary = army) -> float:
+	var led := champion if champion_home and champion != "" else ""
+	var am := army_mods(led)
+	return strength(units) * (1.0 + (GOD_WORTH[stage()] if hero_home else 0.0) + (CHAMPION_WORTH if led != "" else 0.0)) * \
+			sqrt(float(am["attack"]) / (float(am["defence"]) * wall_guard()))
+
+
+## What your god (by stage) and your champion add to the army they fight with, as a share of it (truth_probe.gd).
+const GOD_WORTH := [0.15, 0.15, 0.15, 0.15, 0.15]
+const CHAMPION_WORTH := 0.15
 
 
 ## A rival's attack: lord_army(level), grown to `share` of your whole army (at home and marching) when that is more.
@@ -759,18 +784,21 @@ func horde(share: float) -> Dictionary:
 	var ours := strength(army)
 	for m in marches:
 		ours += strength(m["units"])
-	var k := maxf(1.0, ours * share / strength(a))
-	for t in a:
-		a[t] = int(round(int(a[t]) * k))
-	if Season.day_in_season(day) == 42:
+	if Season.day_in_season(day) == 42:   # the Behemoth is part of that strength, not on top of it
 		a[UnitDefs.behemoth_today()] = 1
+		for t in a:   # its own strength grows with the host: weigh it in a host of full size
+			if not UnitDefs.is_boss(t):
+				a[t] = int(a[t]) * 2
+	var k := maxf(1.0, ours * share / strength(a, Season.HORDE_LEVEL))
+	for t in a:
+		if not UnitDefs.is_boss(t):
+			a[t] = int(round(int(a[t]) * k))
 	return a
 
 
 ## The attackers against the army at home now, in words: marches out leave the city open.
 func raid_odds() -> String:
-	var home := strength(army) * (1.3 if hero_home else 1.0) / wall_guard()
-	var r := strength(raid.get("army", {})) / maxf(1.0, home)
+	var r := strength(raid.get("army", {}), int(raid.get("level", 9))) / maxf(1.0, defence_strength())
 	return "far weaker than your defence" if r < 0.5 else ("weaker than your defence" if r < 0.85 else \
 			("a match for your defence" if r < 1.1 else "stronger than your defence"))
 
@@ -807,7 +835,7 @@ func start_defence() -> void:
 	pending_battle = {"defend": true, "march_id": -1, "camp": r["lord"], "level": r["level"], "biome": "grass",
 			"site_kind": "defend", "name": Lang.k("%s attacks your city", r["name"]), "tier": 0, "player": home,
 			"hero": hero_home, "enemy": r["army"], "champion": champ, "foe_mods": site_mod(""), "army_mods": mods,
-			"lord_name": r["name"]}
+			"lord_name": r["name"], "left": _left_of(r.get("fought", {}), home)}
 	changed.emit()
 
 
@@ -839,6 +867,29 @@ func _finish_defence(victory: bool, survivors: Dictionary, hero_alive: bool) -> 
 	defence_result = res
 	_defence_mail(res)
 	changed.emit()
+
+
+## A battle the app was closed in, seen from the army as it is now: who had fallen stays fallen.
+func _left_of(fought: Dictionary, units: Dictionary) -> Dictionary:
+	if fought.is_empty():
+		return {}
+	var out := fought.duplicate(true)
+	for t in units:
+		var was: Array = fought["mine"].get(t, [0, 1.0])
+		out["mine"][t] = [maxi(0, int(units[t]) - maxi(0, int(fought["sent"].get(t, 0)) - int(was[0]))), was[1]]
+	return out
+
+
+## Takes the fallen out of `units` and returns the health of the rest as a factor of their strength.
+func _wear_down(units: Dictionary, left: Dictionary) -> float:
+	var all := 0.0
+	var hurt := 0.0
+	for t in units:
+		units[t] = mini(int(units[t]), int(left.get(t, [0, 0.0])[0]))
+		var w := int(units[t]) * UnitDefs.weight(t)
+		all += w
+		hurt += w * float(left.get(t, [0, 1.0])[1])
+	return sqrt(hurt / all) if all > 0.0 else 0.0
 
 
 func _defence_mail(res: Dictionary) -> void:
@@ -885,13 +936,19 @@ func _plunder() -> Dictionary:
 func _auto_defend() -> void:
 	var r := raid
 	raid = {}
-	var theirs := strength(r["army"])
-	var ours := strength(army) / wall_guard() * (1.3 if hero_home else 1.0) * bonus("attack")
+	var left := _left_of(r.get("fought", {}), army)   # the app was closed during it: from the strengths left then
+	var mine := army.duplicate()
+	var foes: Dictionary = r["army"].duplicate()
+	var worn := [1.0, 1.0]
+	if not left.is_empty():
+		worn = [_wear_down(mine, left["mine"]), _wear_down(foes, left["foes"])]
+	var theirs := strength(foes, int(r["level"])) * float(worn[1])
+	var ours := defence_strength(mine) * float(worn[0])
 	var won := ours >= theirs
 	var share := clampf((theirs / maxf(ours, 1.0)) * (0.15 if won else 0.3), 0.0, 0.45)
 	var lost := {}
 	for t in TROOPS:
-		var n := int(round(int(army[t]) * share))
+		var n := int(army[t]) - int(mine[t]) + int(round(int(mine[t]) * share))
 		if n > 0:
 			army[t] = int(army[t]) - n
 			lost[t] = n
@@ -1563,9 +1620,10 @@ func start_battle(m: Dictionary) -> void:
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
 		"tier": m["info"].get("tier", 1),
 		"player": m["units"].duplicate(), "hero": m["hero"],
-		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else garrison(level, m["info"].get("site_kind", "lair")),
+		"enemy": lord_army(level) if m["info"].get("site_kind", "") == "city" else guards(level, m["info"].get("site_kind", "lair")),
 		"champion": m.get("champion", ""), "second": m.get("second", ""),
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
+		"left": _left_of(m.get("fought", {}), m["units"]),
 	}
 	var am: Dictionary = pending_battle["army_mods"]
 	am["breach"] = breach(m["units"], m["hero"])
@@ -1624,6 +1682,7 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			if int(m["units"][t]) > kept[t]:
 				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
+		m.erase("fought")
 		var walk := _settle_losses(lost, pending_battle.get("site_kind", "lair"))
 		for t in walk:
 			m["units"][t] += walk[t]
@@ -1666,7 +1725,8 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0) * \
 							float(Season.AGES[age].get("respawn", 1.0)) * \
 							(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
-					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
+					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"),
+							BEHEMOTH_HOST[stage()] if pending_battle.get("site_kind") == "behemoth" else 1.0)
 					if pending_battle.get("site_kind") == "behemoth" and Events.behemoth_raid(
 							event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system()):
 						for r in m["loot"]:   # the weekend's Behemoth Raid
@@ -1711,14 +1771,23 @@ func save_game() -> void:
 	var d := {"version": SAVE_VERSION, "time": Time.get_unix_time_from_system()}
 	for k in SAVED:
 		d[k] = get(k)
+	var fought := _fought_now()
+	if not fought.is_empty() and not pending_battle.get("defend", false):
+		d["marches"] = marches.duplicate(true)
+		for m in d["marches"]:
+			if m["id"] == pending_battle["march_id"]:
+				m["fought"] = fought
 	if pending_battle.get("defend", false):
 		# A defence is being fought: the whole home army stands in pending_battle, which is not saved. Save it back at
-		# home with the attackers a minute away: back within it you fight again, later your garrison has fought.
+		# home with the attackers at the gates: back within BATTLE_WAITS you fight on from where it stood, later your
+		# garrison has fought it out.
 		d["army"] = army.duplicate()
 		for t in pending_battle["player"]:
 			d["army"][t] = int(d["army"].get(t, 0)) + int(pending_battle["player"][t])
 		d["raid"] = {"lord": pending_battle["camp"], "name": pending_battle["lord_name"],
-				"level": pending_battle["level"], "army": pending_battle["enemy"].duplicate(), "arrive": clock + 60.0}
+				"level": pending_battle["level"], "army": pending_battle["enemy"].duplicate(), "arrive": clock + BATTLE_WAITS}
+		if not fought.is_empty():
+			d["raid"]["fought"] = fought
 	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
 		push_warning("save failed: %s" % FileAccess.get_open_error())
@@ -1726,6 +1795,23 @@ func save_game() -> void:
 	f.store_buffer(var_to_bytes(d))   # not var_to_str: it keeps 6 digits of a float, over an hour off in a unix time
 	f.close()
 	DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH)
+
+
+## How long a defence waits for you when the app is closed in the middle of it (a phone call), s.
+const BATTLE_WAITS := 600.0
+## The battlefield's account of the battle on screen (Battlefield._state); not valid when none is open.
+var battle_state := Callable()
+
+
+## The battle on screen as it stands, {} when there is none: {mine, foes: {type: [how many, share of health]}, hero,
+## champ, second: share of health, sent}. A battle the app is closed in goes on from here.
+func _fought_now() -> Dictionary:
+	if pending_battle.is_empty():
+		return {}
+	var f: Dictionary = battle_state.call() if battle_state.is_valid() else pending_battle.get("left", {}).duplicate(true)
+	if not f.is_empty():
+		f["sent"] = pending_battle["player"].duplicate()
+	return f
 
 
 func _read_save() -> Dictionary:
@@ -1763,6 +1849,8 @@ func load_game() -> bool:
 	return_gift = {}
 	away_owed = maxf(0.0, away_owed) + maxf(0.0, raw_away)
 	settle_away()
+	if raid.has("fought"):   # back in time: the battle goes on at once
+		raid["arrive"] = clock
 	playing = true
 	new_realm = false
 	Notify.cancel()

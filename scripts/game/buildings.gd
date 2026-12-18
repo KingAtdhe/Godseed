@@ -33,7 +33,7 @@ const DEFS := {
 	"farm": {"name": "Farm", "group": "Economy", "stage": 0, "model": "farm/SM_CityFarm.glb", "time": 0.5,
 			"cost": {"timber": 120, "stone": 40}, "out": "grain", "rate": 40.0, "cap_min": 120.0, "text": "Produces Grain."},
 	"lumbercamp": {"name": "Lumber Camp", "group": "Economy", "stage": 0, "model": "lumbercamp/SM_CityLumberCamp.glb",
-			"time": 0.5, "cost": {"grain": 120, "stone": 40}, "out": "timber", "rate": 20.0, "cap_min": 120.0,
+			"time": 0.5, "cost": {"grain": 120, "stone": 40}, "out": "timber", "rate": 24.0, "cap_min": 120.0,
 			"text": "Produces Timber."},
 	"storehouse": {"name": "Storehouse", "group": "Economy", "stage": 0, "model": "storehouse/SM_CityStorehouse.glb",
 			"time": 0.55, "cost": {"timber": 180, "stone": 120}, "text": "Protects resources from plunder: 1000 of each, plus 1500 a level."},
@@ -41,11 +41,11 @@ const DEFS := {
 			"cost": {"timber": 200, "stone": 160}, "out": "faith", "rate": 1.0, "grow": 1.19, "cap_min": 720.0,
 			"text": "Produces Faith; stores up to 12 hours."},
 	"quarry": {"name": "Quarry", "group": "Economy", "stage": 1, "model": "quarry/SM_CityQuarry.glb", "time": 0.55,
-			"cost": {"grain": 160, "timber": 160}, "out": "stone", "rate": 12.0, "cap_min": 120.0, "text": "Produces Stone."},
+			"cost": {"grain": 160, "timber": 160}, "out": "stone", "rate": 14.0, "cap_min": 120.0, "text": "Produces Stone."},
 	"market": {"name": "Market", "group": "Economy", "stage": 1, "model": "market/SM_CityMarket.glb", "time": 0.55,
 			"cost": {"timber": 220, "stone": 120}, "text": "Trade with allies. It does nothing yet: it waits for alliances."},
 	"mine": {"name": "Mine", "group": "Economy", "stage": 2, "model": "mine/SM_CityMine.glb", "time": 0.6,
-			"cost": {"timber": 300, "stone": 300}, "out": "ore", "rate": 13.0, "cap_min": 120.0, "text": "Produces Ore."},
+			"cost": {"timber": 300, "stone": 300}, "out": "ore", "rate": 14.0, "cap_min": 120.0, "text": "Produces Ore."},
 	"barracks": {"name": "Barracks", "group": "Military", "stage": 0, "model": "barracks/SM_CityBarracks.glb",
 			"time": 0.6, "cost": {"timber": 180, "stone": 100}, "cls": "infantry", "text": "Trains infantry, 4% faster with each level after the first."},
 	"archeryrange": {"name": "Archery Range", "group": "Military", "stage": 0, "model": "archeryrange/SM_CityArcheryRange.glb",
@@ -86,7 +86,7 @@ const DEFS := {
 const START := {"sanctum": 1, "walls": 1, "farm": 1, "lumbercamp": 1, "barracks": 1, "archeryrange": 1, "warcamp": 1,
 		"temple": 1}
 const TUTORIAL_START := {"sanctum": 1, "walls": 1, "lumbercamp": 1, "archeryrange": 1, "warcamp": 1, "temple": 1}
-const COST_GROWTH := 1.39
+const COST_GROWTH := 1.382
 const OUT_GROWTH := 1.10
 const CLASS_BUILDING := {"infantry": "barracks", "archers": "archeryrange", "cavalry": "stables", "siege": "siegeworkshop"}
 

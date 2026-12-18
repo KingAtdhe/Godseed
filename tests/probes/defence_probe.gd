@@ -6,6 +6,7 @@ var rolls: PackedStringArray
 var i := -1
 var f := 0
 var g: Node
+var ratio := 0.0
 
 
 func _physics_process(_d: float) -> bool:
@@ -21,11 +22,9 @@ func _physics_process(_d: float) -> bool:
 		var a: int = bf._units(0, true).size()
 		var b: int = bf._units(1, true).size()
 		if a == 0 or b == 0 or f > 30 * 240:
-			var left := 0.0
-			for t in bf._spawned:
-				left += int(bf._spawned[t])
-			print("share %s: %s after %d s, ours %d of %d shown, theirs %d" % [rolls[i], "WON" if b == 0 else ("LOST" if a == 0 else "undecided"),
-					f / 30, a, left, b])
+			var sent: int = bf._sent.values().reduce(func(x, y): return x + y, 0)
+			print("  share %s, ratio %.2f: %s after %d s, ours %d of %d left, theirs %d" % [rolls[i], ratio, "WON" if b == 0 else ("LOST" if a == 0 else "undecided"),
+					f / 30, bf._heads(0), sent, bf._heads(1)])
 			return _next()
 	return false
 
@@ -55,6 +54,10 @@ func _next() -> bool:
 			g.army[t] = 0
 		g.army.merge({"Templars": 120, "Arbalests": 90, "DreadRiders": 70, "SiegeTower": 20, "Godguard": 120, "Starshot": 80, "Paragons": 60}, true)
 		g.raid = {"lord": "hollow", "name": Season.HORDE, "level": Season.HORDE_LEVEL, "army": g.horde(float(rolls[i])), "arrive": g.clock}
+	if OS.get_environment("TIDE_DAY") != "":   # the last horde, with the Behemoth
+		g.day = int(OS.get_environment("TIDE_DAY"))
+		g.raid["army"] = g.horde(float(rolls[i]))
+	ratio = g.strength(g.raid["army"], int(g.raid["level"])) / g.defence_strength()
 	print("level %d, odds: %s, %s" % [lv, g.raid_odds(), g.raid["army"]])
 	g.start_defence()
 	change_scene_to_file("res://scenes/game/Battlefield.tscn")
