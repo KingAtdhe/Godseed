@@ -696,7 +696,16 @@ each piece of a plate, each map dot. A nav button cost about 30 calls, the world
 - **Checked** with `tests/probes/hud_draws.gd`: draws per HUD part; `COMPARE=1` shoots 11 world screens (HUD, city,
   Pass, heroes, powers, season, rites, mail, event, menu, settings) with Godot's text and with FastText and counts
   differing pixels; `SWITCH=1` turns on Larger text, resizes the window and changes the language with a panel open.
-  RESULTS
+  All 11 screens at 1920x1080, 2400x1080 in German and 1600x900 (window scaled, no pixel snap): 0 differing pixels;
+  Larger text on and off and German with a panel open: 0. The plaques, medals, dots and bars (always the new code) were
+  compared with pictures of the code before (world, battle, city): the same; small plaque letters may sit a quarter
+  pixel apart (their line is shaped once at a whole pixel).
+- **Measured** (`perf_probe.gd`, 1600x900, before -> after): world whole 787 -> 320 draws, home 1,479 -> 258, Godwell
+  1,306 -> 334, battle 633 / 606 -> 267 / 276, city 576 / 290 -> 190 / 151. Video memory the same (199 MB world).
+  At home (1920x1080, `hud_draws.gd`): the world itself 177; top bar 143 -> 21, navigation 210 -> 40, plaques 144 -> 3,
+  minimap 34 -> 3, story line 481 -> 13. Open panels: 400-2,200 -> 80-250.
+- **Cost**: the redraw of a control runs in GDScript (shaping it a second time); glyph pictures and plaque lines are
+  kept. Not measured on a phone.
 
 ## Using a unit
 ```gdscript
