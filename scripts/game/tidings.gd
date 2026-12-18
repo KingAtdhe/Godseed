@@ -9,13 +9,14 @@ class_name Tidings
 ## busy, a 5-minute speed-up comes by mail (at most FREE_MAX, one per FREE_EVERY).
 ## State: g.saga["tidings"] (Saga.fresh/fix/carry). This script must not name the autoload: rules take the state as `g`.
 
-const FIRST_AT := 25 * 60          # the first tiding of a new realm (the first hour has a gap here)
+const FIRST_AT := [25 * 60, 47 * 60]   # the first Age's first hour: two tidings in its quiet stretches (pacing_sim FIRST_HOUR)
 const EVERY_MIN := 20 * 3600
 const EVERY_MAX := 28 * 3600
 const LASTS := 86400               # a letter can be answered this long; then its default (if any) happens
 const MOOD_SECS := 12 * 3600
-const FREE_MAX := 6
-const FREE_EVERY := 300
+const FREE_MAX := 8
+const FREE_EVERY := 240
+const FREE_FROM := 1200            # the first 20 minutes have no waits (three builders); after that they do
 const FREE_UNTIL := 3600.0
 
 ## id -> {title, text, from (first day), map (needs the map events' days), opts: [{b, done, pay, get, mood, troops,
@@ -141,10 +142,12 @@ static func tick(g) -> void:
 				if e["opts"][i].get("default", false):
 					_apply(g, m, i)
 	if int(t["next"]) == 0:
-		t["next"] = (FIRST_AT if int(g.season) <= 1 and now < FIRST_AT else now + 2 * 3600)
+		t["next"] = (FIRST_AT[0] if int(g.season) <= 1 and now < FIRST_AT[0] else now + 2 * 3600)
 	if now < int(t["next"]) or int(g.day) > Saga.ASC_END + 1:
 		return
 	t["next"] = now + EVERY_MIN + randi() % (EVERY_MAX - EVERY_MIN)
+	if int(g.season) <= 1 and now < FIRST_AT[1]:
+		t["next"] = FIRST_AT[1]
 	send(g, pick(g))
 
 
@@ -270,7 +273,7 @@ static func _cost_text(cost: Dictionary) -> String:
 
 ## The first hour: every builder and the research busy -> a 5-minute speed-up by mail (first Age, first hour).
 static func _free_speedup(g, t: Dictionary, now: int) -> void:
-	if int(g.season) > 1 or float(now) >= FREE_UNTIL or int(t["free"]) >= FREE_MAX or now < int(t["free_next"]):
+	if int(g.season) > 1 or float(now) >= FREE_UNTIL or now < FREE_FROM or int(t["free"]) >= FREE_MAX or now < int(t["free_next"]):
 		return
 	if g.build_queue.size() < g.builders() or g.research_job.is_empty():
 		return
