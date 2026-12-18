@@ -199,6 +199,7 @@ var relics := 0                   # forge champion gear
 const RUIN_RESPAWN := 900.0
 # the season (Season): which Age, the Godwell race, the Pantheon and titles (these two carry over)
 signal site_lost(site_id: String, why: String)
+signal saga_cue(cue: String)          # a Saga moment with a sound of its own (Sfx.CUES)
 var season := 1
 var age := "plenty"
 var dominion := {"you": 0.0, "r0": 0.0, "r1": 0.0, "r2": 0.0}

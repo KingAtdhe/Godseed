@@ -310,5 +310,109 @@
    "aurum_age_lost": "t0sTkT6E3ugF3Mowm53p"
   },
   "credits": 313.5
+ },
+ "saga_18dec": {
+  "model": "eleven_text_to_sound_v3",
+  "flow": "FxylzaDbRIZb49VESihw",
+  "settings": "one take each (generations_count 1); ambient/war loop=true",
+  "files": {
+   "ambient/war": {
+    "id": "EoUuRbBJOz5TUsFMBRML",
+    "prompt": "Seamless loop of distant war drums: big low skin drums beating a slow steady march rhythm far away across a valley, faint low horn now and then, wind. Even level background bed, no music melody, no vo",
+    "sec": 12,
+    "credits": 20
+   },
+   "sfx/war_declared": {
+    "id": "X8mOgT4UkSUi0cRlsHyn",
+    "prompt": "War is declared: three heavy war drum hits, then one long low brass war horn blast that echoes over hills, ominous, epic, game event",
+    "sec": 3,
+    "credits": 5
+   },
+   "sfx/siege_start": {
+    "id": "Cj0510CyBlZrQkmUNSr9",
+    "prompt": "A siege begins: a battering ram slams a wooden gate twice, a short urgent enemy horn call, soldiers clamour far off, tense, game alert",
+    "sec": 3,
+    "credits": 5
+   },
+   "sfx/siege_broken": {
+    "id": "TYzKNRvQnOn4wZ4RZQ3f",
+    "prompt": "A siege is broken: two bright rising brass horn calls of relief and a short cheer of defenders, enemy drums stop, triumphant, short",
+    "sec": 2.48,
+    "credits": 4.2
+   },
+   "sfx/truce": {
+    "id": "11npbndktw3MsWa3dcrP",
+    "prompt": "A truce is offered: one calm brass parley horn note, then a soft bronze bell rings once, peaceful but solemn, distant, short",
+    "sec": 2.48,
+    "credits": 4.2
+   },
+   "sfx/order_done": {
+    "id": "ev0LGVLC7aSYhhfzxBOg",
+    "prompt": "Military order completed: a short snare drum roll ending in one bright brass stab, game task done, short and crisp",
+    "sec": 1.48,
+    "credits": 2.5
+   },
+   "sfx/last_night": {
+    "id": "ZogWj5mB3OUu9iHIfknG",
+    "prompt": "The last night of a war begins: a huge deep bell tolls slowly twice under a dark low choir hum without words, distant war drums, ominous and epic",
+    "sec": 4,
+    "credits": 6.7
+   },
+   "sfx/crown_won": {
+    "id": "8avA2WJ5VAa5oTEZq4BX",
+    "prompt": "Short orchestral victory fanfare: bright brass fanfare over a timpani roll, a wordless choir swells up to a radiant held major chord, a divine crown is won, triumphant, epic ending",
+    "sec": 6,
+    "credits": 10
+   },
+   "sfx/crown_lost": {
+    "id": "GclHvMWmQh7sD57cex0f",
+    "prompt": "A crown is lost to an enemy: a wordless choir sings a slow falling minor chord, low brass sighs, one soft deep drum, sad and solemn ending, orchestral",
+    "sec": 5,
+    "credits": 8.3
+   },
+   "sfx/caravan": {
+    "id": "1fM0q4Rh2wBVK0ysGfTG",
+    "prompt": "A merchant caravan on the road: wooden cart wheels creak on dirt, oxen hooves, small brass bells on the harness jingle, short pass by",
+    "sec": 2.48,
+    "credits": 4.2
+   },
+   "sfx/vault_open": {
+    "id": "81mcKZXxP4UV16izkki6",
+    "prompt": "A deep ancient stone vault door grinds open underground, heavy stone scraping, dust falls, a low eerie magical hum rises from inside, cavern echo",
+    "sec": 3,
+    "credits": 5
+   },
+   "sfx/blessing": {
+    "id": "659e48tMP0hS0M72yPvJ",
+    "prompt": "A shrine gives its blessing: soft wordless choir breath and a warm rising shimmer of small chimes, sacred, gentle, short",
+    "sec": 2,
+    "credits": 3.3
+   },
+   "sfx/age_gong": {
+    "id": "vArXL3lIwW8imYATkojm",
+    "prompt": "A great bronze temple gong struck once, long shimmering ring with a soft mystic swell, an omen, a new event begins, epic and calm",
+    "sec": 3,
+    "credits": 5
+   },
+   "sfx/island_change": {
+    "id": "TjbXrduBZYiGiZ7Lvq9W",
+    "prompt": "The land itself changes: a deep slow earth rumble, rocks shift and settle, a mountain pass collapses far away, then a calm wind, mythic, a new age",
+    "sec": 3.48,
+    "credits": 5.8
+   },
+   "sfx/oath": {
+    "id": "4lELKi4hZXPIHMYvNz8d",
+    "prompt": "A champion swears an oath: a sword blade laid on a stone altar with a clear steel ring, one low solemn drum beat, sacred vow, short",
+    "sec": 2,
+    "credits": 3.3
+   },
+   "sfx/deed": {
+    "id": "auaydb2XXssC4HhomVHn",
+    "prompt": "A heroic deed is earned: a short proud brass horn flourish with a bright cymbal shimmer and one timpani hit, achievement, title gained",
+    "sec": 2.48,
+    "credits": 4.2
+   }
+  },
+  "credits": 96.7
  }
 }

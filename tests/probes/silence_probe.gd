@@ -50,12 +50,22 @@ func _buttons(n: Node, where: String) -> void:
 func _names() -> void:
 	var used := {}
 	var re := RegEx.create_from_string("\"([a-z_]+)\"")
-	var call_re := RegEx.create_from_string("(play|play_at)\\(.*")
+	var call_re := RegEx.create_from_string("(play|play_at|soft)\\(.*")
+	var cue_re := RegEx.create_from_string("(_cue\\(g, |cue\\()\"([a-z_]+)\"")
+	var cued := {}
 	for f in _scripts("res://scripts"):
 		for line in FileAccess.get_file_as_string(f).split("\n"):
 			if call_re.search(line) != null or line.contains("\"tap_"):
 				for m in re.search_all(line):
 					used[m.get_string(1)] = f
+			for m in cue_re.search_all(line):
+				cued[m.get_string(2)] = f
+			if line.contains("_cue(g, \"last_night\" if last else \"siege_start\")"):
+				cued["last_night"] = f
+				cued["siege_start"] = f
+			for k in ["caravan_raided", "caravan_saved", "crown_won", "crown_lost", "truce_refused"]:
+				if line.contains("\"%s\"" % k) and line.contains("cue("):
+					cued[k] = f
 	var files := {}
 	for f in DirAccess.get_files_at("res://audio/sfx"):
 		files[f.get_basename().get_basename()] = true
@@ -75,7 +85,15 @@ func _names() -> void:
 		if not files.has("power_" + p):
 			bad += 1
 			print("  no file for power ", p)
-	for m in ["city", "grass", "forest", "snow", "marsh", "steppe", "ember", "coast", "battle"]:
+	for n in cued:   # Saga moments (Sfx.CUES): a name that is not in the table is silent
+		if not root.get_node("Sfx").CUES.has(n):
+			bad += 1
+			print("  cue without a sound: ", n, " in ", cued[n])
+	for n in root.get_node("Sfx").CUES:
+		if not cued.has(n):
+			print("  cue never sent: ", n)
+	print("%d Saga cues sent, %d in the table" % [cued.size(), root.get_node("Sfx").CUES.size()])
+	for m in ["city", "grass", "forest", "snow", "marsh", "steppe", "ember", "coast", "battle", "war"]:
 		if not ResourceLoader.exists("res://audio/ambient/%s.ogg" % m):
 			bad += 1
 			print("  no bed ", m)

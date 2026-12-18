@@ -330,6 +330,22 @@ static func tick(g, delta: float) -> void:
 		_tick_deeds(g)
 
 
+## A moment with a sound of its own (Sfx.CUES); the simulation has nobody listening.
+static func _cue(g, n: String) -> void:
+	if g.has_signal("saga_cue"):
+		g.saga_cue.emit(n)
+
+
+## An alliance is at war with you and not in truce (the war drums under the map).
+static func at_war(g) -> bool:
+	if g.saga.is_empty() or int(g.day) < WAR_DAY or int(g.day) > ASC_END:
+		return false
+	for i in 3:
+		if g.saga["war"]["stance"][i] == "war" and not in_truce(g, i):
+			return true
+	return false
+
+
 static func _tick_boons(g) -> void:
 	var s: Dictionary = g.saga
 	if not s["map_told"] and int(g.season) > 1 and (AGE_MAP_TEXT.has(g.age) or int(g.season) > Season.AGE_ORDER.size()):
@@ -338,6 +354,7 @@ static func _tick_boons(g) -> void:
 		if int(g.season) > Season.AGE_ORDER.size():   # the five come round again
 			told = Lang.k(SagaText.RETURN, [Season.AGES[g.age]["name"], int(g.season)]) + "\n" + told
 		g.send_mail(Lang.k("The island has changed"), told + "\n" + Lang.k(AGE_HOLLOW[g.age]["text"]))
+		_cue(g, "island_change")
 	if open(g):
 		g.unlock_lore("age_" + String(g.age))
 	for i in BOON_DAYS.size():
@@ -348,6 +365,7 @@ static func _tick_boons(g) -> void:
 			var b: Dictionary = BOONS[g.age][i]
 			s["boon"] = {"i": i, "until": _now(g) + BOON_SECS}
 			g.send_mail(Lang.k("%s: %s", [Season.AGES[g.age]["name"], b["name"]]), Lang.k(SagaText.BOON_LORE[g.age][i]) + "\n" + Lang.k(b["text"]))
+			_cue(g, "age_event")
 	if not s["boon"].is_empty() and _now(g) >= int(s["boon"]["until"]):
 		s["boon"] = {}
 
@@ -513,6 +531,7 @@ static func _tick_map(g) -> void:
 			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
 					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
 			g.unlock_lore("wander")
+			_cue(g, "behemoth")
 	if s["wave"].is_empty() and now >= int(nx["wave"]):
 		nx["wave"] = now + WAVE_EVERY
 		var sec := randi() % 6
@@ -520,6 +539,7 @@ static func _tick_map(g) -> void:
 		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, int(g.day) / 2 + int(g.season)),
 				[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
 		g.unlock_lore("surge")
+		_cue(g, "hollow_wave")
 	if s["caravan"].is_empty() and now >= int(nx["caravan"]):
 		nx["caravan"] = now + CARAVAN_EVERY
 		var node := _pick(g, "node", "heart" if int(g.day) >= 15 else "outer")
@@ -527,6 +547,7 @@ static func _tick_map(g) -> void:
 			var raid := int(g.day / 2) % 2 == 0
 			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
 			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
+			_cue(g, "caravan")
 			if raid:
 				g.send_mail(Lang.k("A caravan on the road"), Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.",
 						[s["caravan"]["who"], CARAVAN_SECS / 3600]) + "\n" + Lang.k(SagaText.rival_line(ri, "caravan", int(g.day))))
@@ -633,6 +654,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			_stat(g, "behemoth")
 			g.note("behemoth")
 		"caravan":
+			_cue(g, "caravan_raided" if s["caravan"].get("raid", true) else "caravan_saved")
 			if s["caravan"].get("raid", true):
 				out = g.lord_loot(lv)
 				for r in out:
@@ -652,6 +674,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 				g.dominion["r%d" % r] = maxf(0.0, float(g.dominion["r%d" % r]) - dm / 2.0)
 				out["dominion"] = dm
 			s["siege"] = {}
+			_cue(g, "siege_broken")
 			_stat(g, "siege")
 			g.note("siege")
 		"vault":
@@ -687,6 +710,8 @@ static func battle_won(g, pb: Dictionary) -> void:
 		g.note("gate")
 	if kind == "lair" and not pb.has("event"):
 		_stat(g, "hunt")
+	if kind == "shrine" and not pb.has("event") and not blessing(g, String(pb.get("camp", ""))).is_empty():
+		_cue(g, "blessing")
 	if kind == "city":
 		_stat(g, "lord_win")
 	var led: String = pb.get("champion", "")
@@ -737,6 +762,7 @@ static func _tick_war(g) -> void:
 	if not w["declared"]:
 		w["declared"] = true
 		w["stance"] = ["war", "wary", "wary"]
+		_cue(g, "war_declared")
 		s["next"]["siege"] = now + 3 * 3600
 	if not w["second"] and d >= SECOND_WAR_DAY:
 		w["second"] = true
@@ -747,6 +773,7 @@ static func _tick_war(g) -> void:
 			g.send_mail(Lang.k("War declared"), Lang.k("%s declares war on you. Their hosts will besiege what you hold too.", Season.RIVALS[1]["name"]) +
 					"\n" + Lang.k(SagaText.rival_line(1, "war", int(g.season))))
 			g.unlock_lore(SagaText.RIVAL_VOICE[1]["page"])
+			_cue(g, "war_declared")
 	for td in TRUCE_DAYS:
 		if d >= td and not w["offers"].has(td) and d <= td + 1:
 			w["offers"].append(td)
@@ -771,6 +798,7 @@ static func _tick_war(g) -> void:
 				g.dominion["r%d" % r] = float(g.dominion["r%d" % r]) + SIEGE_DOMINION
 			s["siege"] = {}
 			g._lost(sg["site"], Season.RIVALS[r]["name"])
+			_cue(g, "siege_fallen")
 	if s["siege"].is_empty() and d <= LAST_DAY and (now >= int(s["next"]["siege"]) or d == LAST_DAY and g.held("heart") and not w.get("last", false)):
 		var last: bool = d == LAST_DAY and g.held("heart") and not w.get("last", false)
 		s["next"]["siege"] = now + SIEGE_EVERY
@@ -786,6 +814,7 @@ static func _tick_war(g) -> void:
 			g.send_mail(Lang.k("Siege!"), Lang.k("%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them.",
 					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]) + "\n" + Lang.k(SagaText.rival_line(r2, "siege", _stat_n(g, "sieges_seen"))))
 			_stat(g, "sieges_seen")
+			_cue(g, "last_night" if last else "siege_start")
 			g.unlock_lore(SagaText.RIVAL_VOICE[r2]["page"])
 			if g.has_signal("site_lost"):
 				g.site_lost.emit(target, Lang.f("Besieged by: %s.", Season.RIVALS[r2]["name"]))
@@ -833,6 +862,7 @@ static func _offer_truce(g, r: int) -> void:
 			[Season.RIVALS[r]["name"], TRUCE_SECS / 3600, _cost_k(cost)]) + "\n" + Lang.k(SagaText.rival_line(r, "truce", int(g.day) / 4)))
 	g.unlock_lore(SagaText.RIVAL_VOICE[r]["page"])
 	m["kind"] = "truce"
+	_cue(g, "truce")
 	m["truce"] = {"r": r, "cost": cost, "day": int(g.day), "answer": ""}
 
 
@@ -960,7 +990,10 @@ static func note(g, event: String, n: int) -> void:
 			q["n"] = mini(int(q["goal"]), int(q["n"]) + n)
 	for q in s["orders"]:
 		if ORDERS[q["id"]].get("ev", "") == event and not q["claimed"]:
+			var was := int(q["n"])
 			q["n"] = mini(int(q["goal"]), int(q["n"]) + n)
+			if was < int(q["goal"]) and int(q["n"]) >= int(q["goal"]):
+				_cue(g, "order_done")
 
 
 static func _chain(g) -> Dictionary:
@@ -1223,6 +1256,7 @@ static func claim(g, key: String) -> Dictionary:
 					g.titles.append(c["title"])
 				g.unlock_lore(c["page"])
 				_stat(g, "sagas")
+				_cue(g, "saga_end")
 				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k(c["end"]) + "\n" + Lang.k("Your god's saga is finished. %s. A new title, a Codex page, and a gift for every Age to come: %s.",
 						[c["title"], c["gift_text"]]))
 		"oath":
@@ -1230,6 +1264,7 @@ static func claim(g, key: String) -> Dictionary:
 			if c2.is_empty() or c2.get("oath", false) or int(c2.get("oath_n", 0)) < int(OATHS[oath_kind(arg)]["n"]):
 				return {}
 			c2["oath"] = true
+			_cue(g, "oath_kept")
 			got = OATH_REWARD.duplicate()
 			if SagaText.OATH_LETTERS.has(arg):
 				g.send_mail(Lang.k("An oath kept: %s", UnitDefs.CHAMPIONS[arg]["name"]), Lang.k(SagaText.OATH_LETTERS[arg]["kept"]))
@@ -1237,6 +1272,7 @@ static func claim(g, key: String) -> Dictionary:
 			if s["deeds"].has(arg) or deed_count(g, arg) < int(DEEDS[arg]["n"]):
 				return {}
 			s["deeds"].append(arg)
+			_cue(g, "deed")
 			if not g.titles.has(DEEDS[arg]["title"]):
 				g.titles.append(DEEDS[arg]["title"])
 			got = DEED_REWARD.duplicate()
@@ -1285,6 +1321,7 @@ static func _tick_keeper(g) -> void:
 			got["h1"] = int(got.get("h1", 0)) + 1
 	s["keeper_paid"] = lv
 	g.send_mail(Lang.k("Keeper level %d", lv), Lang.k("The island knows your name a little better. A gift for every Keeper level reached."), got)
+	_cue(g, "keeper")
 
 
 static func _tick_deeds(g) -> void:
@@ -1295,6 +1332,7 @@ static func _tick_deeds(g) -> void:
 			told.append(c)
 			if not g.champs[c].get("oath", false):
 				g.send_mail(Lang.k("An oath sworn: %s", UnitDefs.CHAMPIONS[c]["name"]), Lang.k(SagaText.OATH_LETTERS[c]["start"], int(OATHS[oath_kind(c)]["n"])))
+				_cue(g, "oath")
 			break
 	var stars := 0
 	var sets := 0
