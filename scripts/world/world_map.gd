@@ -2706,6 +2706,19 @@ func _refuse(t: String) -> void:
 func _show_toast(t: String) -> void:
 	_toast.text = t
 	_toast.modulate.a = 1.0
+	# under the subtitle and the attack line, but never over the title of a tall open panel
+	var y := 184.0
+	if _panel.visible:
+		y = minf(y, _panel.get_global_rect().position.y - 64.0)
+	# no room above a panel as tall as the screen: over the painting at the right of its title strip instead
+	var shift := 0.0
+	if y < 62.0:
+		y = _panel.get_global_rect().position.y + 24.0
+		shift = minf(260.0, _panel.get_global_rect().end.x - 300.0 - _panel.get_global_rect().get_center().x)
+	_toast.offset_top = y
+	_toast.offset_bottom = y
+	_toast.offset_left = shift
+	_toast.offset_right = shift
 	var tw := create_tween()
 	tw.tween_interval(2.5)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)

@@ -142,12 +142,14 @@ func find(p: Vector2) -> Control:
 	for l in layers:
 		var hit := _hit(l[2], p, l[2])
 		under = hit
+		var stops := false   # something on the way catches touches (a menu's backdrop): the map under it is covered
 		while hit != null:
 			if has_details(hit):
 				return hit
+			stops = stops or hit.mouse_filter == Control.MOUSE_FILTER_STOP
 			var up := hit.get_parent() as Control
 			if up == null:
-				return _scene_thing(p) if hit.mouse_filter != Control.MOUSE_FILTER_STOP else null
+				return null if stops else _scene_thing(p)
 			hit = up
 	return _scene_thing(p)
 
