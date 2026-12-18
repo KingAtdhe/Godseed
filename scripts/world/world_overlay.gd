@@ -6,6 +6,9 @@ extends Control
 var world: Node        # world_map.gd
 var cam: Camera3D
 var font: Font
+var _batch: QuadBatch
+var _seen: Array = []     # the camera at the last drawing
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -14,8 +17,14 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+## Drawn again when the camera moves or while marches walk, and ten times a second for the timers.
+func _process(delta: float) -> void:
+	_t -= delta
+	var now := [cam.global_transform, cam.fov, size] if is_instance_valid(cam) else []
+	if _t <= 0.0 or now != _seen or not world.march_views.is_empty():
+		_t = 0.1
+		_seen = now
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -23,6 +32,7 @@ func _draw() -> void:
 		return
 	var zoom_k := clampf(70.0 / maxf(10.0, cam.global_position.distance_to(cam.get("focus"))), 0.6, 1.4)
 	var far: bool = cam.global_position.distance_to(cam.get("focus")) > 140.0
+	_batch = QuadBatch.new(get_canvas_item())
 	for s in world.gen.sites:
 		var kind: String = s["kind"]
 		# zoomed far out, only the landmarks keep their labels
@@ -99,38 +109,38 @@ func _draw() -> void:
 			continue
 		var p := cam.unproject_position(a)
 		var r := 22.0
-		var ring := Color(1.0, 0.45, 0.3) if m["kind"] == "attack" else Color(0.45, 0.85, 1.0)
 		# a gold medal over the march: red face for an attack, blue for the rest, the troop count on it
+		var big := Rect2(p - Vector2.ONE * (r + 8.0), Vector2.ONE * (r + 8.0) * 2.0)
+		var br := Rect2(p + Vector2(-34, r + 8), Vector2(68, 9))
+		var working: bool = m["phase"] == "work" and m["work_total"] > 0.0
+		_batch.claim(big.merge(br.grow(4.0)) if working else big)
 		var face := UiSkin.tex("medal_face")
 		if face:
-			var big := Rect2(p - Vector2.ONE * (r + 8.0), Vector2.ONE * (r + 8.0) * 2.0)
-			draw_texture_rect(face, big, false, Color(0.62, 0.16, 0.12) if m["kind"] == "attack" else Color(0.14, 0.34, 0.75))
-			draw_texture_rect(UiSkin.tex("medal_rim"), big, false, Color(1.25, 1.2, 1.1))
+			_batch.rect(face, big, Color(0.62, 0.16, 0.12) if m["kind"] == "attack" else Color(0.14, 0.34, 0.75))
+			_batch.rect(UiSkin.tex("medal_rim"), big, Color(1.25, 1.2, 1.1))
 		else:
-			draw_circle(p, r + 3.0, Color(0, 0, 0, 0.6))
-			draw_circle(p, r, Color(0.12, 0.3, 0.7))
-			draw_arc(p, r + 1.5, 0, TAU, 32, ring, 3.0)
-		var n := str(Game.march_units(m))
+			_batch.dot(p, r + 1.5, Color(1.0, 0.45, 0.3) if m["kind"] == "attack" else Color(0.45, 0.85, 1.0))
+			_batch.dot(p, r, Color(0.12, 0.3, 0.7))
 		var fs := 22
-		var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, p + Vector2(-w * 0.5, fs * 0.35), n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-		if m["phase"] == "work" and m["work_total"] > 0.0:
+		var n := FastText.line(font, str(Game.march_units(m)), fs)
+		n.draw(_batch, p + Vector2(-n.size.x * 0.5, fs * 0.35), Color.WHITE)
+		if working:
 			var f: float = 1.0 - m["work"] / m["work_total"]
-			var br := Rect2(p + Vector2(-34, r + 8), Vector2(68, 9))
 			if UiSkin.tex("bar"):
-				PlateBox.plate(get_canvas_item(), br.grow(4.0), UiSkin.tex("bar"), 22.0)
+				_batch.plate(br.grow(4.0), UiSkin.tex("bar"), 22.0)
 				if f > 0.0:
-					PlateBox.plate(get_canvas_item(), Rect2(br.position, Vector2(68 * f, 9)), UiSkin.tex("bar_white"), 16.0, Color(0.45, 0.9, 0.45))
+					_batch.plate(Rect2(br.position, Vector2(68 * f, 9)), UiSkin.tex("bar_white"), 16.0, Color(0.45, 0.9, 0.45))
 			else:
-				draw_rect(br, Color(0, 0, 0, 0.7))
-				draw_rect(Rect2(br.position, Vector2(68 * f, 9)), Color(0.45, 0.9, 0.45))
+				_batch.box(br, Color(0, 0, 0, 0.7))
+				_batch.box(Rect2(br.position, Vector2(68 * f, 9)), Color(0.45, 0.9, 0.45))
 		if world.selected_march == id:
-			draw_texture_rect(UiSkin.fx("ring_select"), Rect2(p - Vector2.ONE * (r + 26.0), Vector2.ONE * (r + 26.0) * 2.0),
-					false, Color(0.6, 1.0, 0.6))
+			_batch.rect(UiSkin.fx("ring_select"), Rect2(p - Vector2.ONE * (r + 26.0), Vector2.ONE * (r + 26.0) * 2.0),
+					Color(0.6, 1.0, 0.6))
+	_batch.flush()
 
 
 func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
-	UiSkin.plaque(self, font, p, text, col, bg, fs)
+	UiSkin.plaque(_batch, font, p, text, col, bg, fs)
 
 
 static func _clock(t: float) -> String:

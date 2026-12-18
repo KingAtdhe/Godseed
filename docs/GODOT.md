@@ -686,6 +686,37 @@ APK 546 MB -> about 176 MB (worked out from a full `--export-pack` plus the engi
 - **Not checked**: a phone. The software renderer here has no ASTC and unpacks it, so the pictures are right but the phone's own ASTC path was only read in Godot's source.
 - **To get under 150** (not built): keep engine, UI, map, city buildings, Militia to T2, Hollow and the player's first god in the app (about 110 MB) and fetch the rest (Grand buildings, champions, the other domains' gods, voices and themes, T3 to T5, Behemoths: about 65 MB) as one or two `.pck` files after the first start, with `ProjectSettings.load_resource_pack`, or as Play Asset Delivery packs. Needs a host, a progress bar, stand-ins until it lands, and `ResourceLoader.exists` guards.
 
+## Interface draw calls (17 Dec 2026, technical artist)
+Godot 4.3's canvas renderer makes one draw call of every rectangle a control draws: each letter, each letter's outline,
+each piece of a plate, each map dot. A nav button cost about 30 calls, the world map at home about 1,000 of its 1,190.
+(4.4 batches canvas drawing itself; the project stays on 4.3.)
+- **`FastText`** (`scripts/ui/fast_text.gd`): `GameSettings` hooks every Label and Button as it enters the tree. When
+  the control has drawn itself, its `draw` signal clears that and draws the same picture again with one mesh per glyph
+  page for the outline and one for the letters, using Godot's own glyph pages, positions and pixel snapping (the layout
+  follows label.cpp, button.cpp and text_paragraph.cpp of 4.3-stable). It runs only when the control redraws (new text,
+  size, state, language, window scale). Typed-out text, tabs, shadows, LabelSettings, right-to-left and missing glyphs
+  keep Godot's drawing; OptionButton and CheckButton too. `GODSEED_PLAIN_TEXT=1` turns it off for comparisons.
+- **`QuadBatch`** (`scripts/ui/quad_batch.gd`): textured quads gathered into one triangle list per texture, with
+  `claim` starting a new layer where things overlap. Used by `PlateBox.plate` (3 pieces -> 1), the map and city
+  plaques (`UiSkin.plaque` now takes a batch; text from `FastText.line`, shaped once and kept), march medals, the
+  minimap's dots and view frame, and the health bars (trough and fill share one texture made by `QuadBatch.stack`, so a
+  whole battle's bars are one call and later bars still cover earlier ones).
+- **Redrawn only on change**: `WorldOverlay` and `CityOverlay` redraw when the camera moves, while marches walk, and
+  ten times a second for timers; the minimap when the camera moves and five times a second.
+- **Checked** with `tests/probes/hud_draws.gd`: draws per HUD part; `COMPARE=1` shoots 11 world screens (HUD, city,
+  Pass, heroes, powers, season, rites, mail, event, menu, settings) with Godot's text and with FastText and counts
+  differing pixels; `SWITCH=1` turns on Larger text, resizes the window and changes the language with a panel open.
+  All 11 screens at 1920x1080, 2400x1080 in German and 1600x900 (window scaled, no pixel snap): 0 differing pixels;
+  Larger text on and off and German with a panel open: 0. The plaques, medals, dots and bars (always the new code) were
+  compared with pictures of the code before (world, battle, city): the same; small plaque letters may sit a quarter
+  pixel apart (their line is shaped once at a whole pixel).
+- **Measured** (`perf_probe.gd`, 1600x900, before -> after): world whole 787 -> 320 draws, home 1,479 -> 258, Godwell
+  1,306 -> 334, battle 633 / 606 -> 267 / 276, city 576 / 290 -> 190 / 151. Video memory the same (199 MB world).
+  At home (1920x1080, `hud_draws.gd`): the world itself 177; top bar 143 -> 21, navigation 210 -> 40, plaques 144 -> 3,
+  minimap 34 -> 3, story line 481 -> 13. Open panels: 400-2,200 -> 80-250.
+- **Cost**: the redraw of a control runs in GDScript (shaping it a second time); glyph pictures and plaque lines are
+  kept. Not measured on a phone.
+
 ## Using a unit
 ```gdscript
 var u: Unit = preload("res://scenes/units/Militia.tscn").instantiate()
