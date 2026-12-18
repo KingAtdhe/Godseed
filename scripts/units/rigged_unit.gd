@@ -82,16 +82,17 @@ const BEAST_HIT := 0.55
 ## Ground speed (m/s) of the four-legged walk clips at 1x, measured at the hooves. Negative: the clip was made for
 ## the other end of the animal and plays backwards. (Two-legged rigs: from the drift of the hips.)
 ## (18 Dec 2026: Knights' horse, Huntmother and Bone Bell re-measured on the foot in contact, tests/probes/feet_probe.gd.)
-const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.35,
+const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.21,
 		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.32}
 ## Two-legged rigs whose hips drift further than their feet step (tiny root feet): the clip they walk with and the
 ## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
-const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39]}
+const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39],
+		"VerdantSapling": ["walk", 0.46], "Rootbreaker": ["walk", 1.59], "Dorran": ["walk", 0.97], "Toma": ["walk", 0.74]}
 
 
 static func _stride_of(scene: PackedScene) -> Array:
 	for k in STRIDE:
-		if scene != null and k in scene.resource_path:
+		if scene != null and k.to_lower() in scene.resource_path.to_lower():
 			return STRIDE[k]
 	return []
 
