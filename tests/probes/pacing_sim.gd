@@ -16,7 +16,7 @@ var days := 56
 var reached := {}
 var unreachable := {}
 const STATS := {"hunts": 0, "lost": 0, "gathers": 0, "lords": 0, "ruins": 0, "passes": 0, "raids": 0, "raids_lost": 0,
-		"casts": 0, "gates": 0, "behemoths": 0, "stars": 0, "gear": 0, "builds": 0, "research": 0, "ranks": 0, "recruits": 0}
+		"casts": 0, "gates": 0, "behemoths": 0, "stars": 0, "gear": 0, "builds": 0, "research": 0, "ranks": 0, "recruits": 0, "trained": 0, "sent": 0}
 var stats := STATS.duplicate()
 var day0 := {}             # stats when the day began
 var idle_s := 0.0          # seconds today with no build running
@@ -171,6 +171,7 @@ func _session() -> void:
 			break
 		room -= 1
 		n += 1
+		stats["trained"] += 1
 	# power ranks after Ascendant: the cheapest next rank first
 	var cheapest := ""
 	for id in Divine.ORDER[g.domain]:
@@ -266,7 +267,9 @@ func _send_marches() -> void:
 				var their := _strength(foe, lv, kind != "city", false, "")
 				if true:
 					their *= _walls(kind, lv, UnitDefs.breach(units))
-				if my < their * 1.25:
+				if OS.get_environment("GATEDBG") != "" and kind in ["gate", "behemoth"] and g.day % 4 == 0:
+					print("  day %d %s lv %d my %.0f their %.0f units %s" % [g.day, kind, lv, my, their, units])
+				if my < their * (1.0 if kind in ["behemoth", "gate", "heart"] else 1.25):
 					if OS.get_environment("DEBUG") != "" and kind == "lair" and lv <= 2:
 						print("  skip lair lv%d my %.0f their %.0f units %s" % [lv, my, their, units])
 					continue
@@ -302,6 +305,7 @@ func _send_marches() -> void:
 				g.hero_home and not gather, path, info)
 		if m.is_empty():
 			return
+		stats["sent"] += 1
 
 
 func _initialize() -> void:
@@ -324,8 +328,76 @@ func _step() -> void:
 		g.defence_result = {}
 
 
+## The first hour of a new realm, acted on every 5 s as a keen player would: every stretch over two minutes with
+## nothing that could be started is printed, with what everything is waiting for.
+func _first_hour(dm: String) -> void:
+	seed(1)
+	g._reset()
+	g.new_game()
+	g.tut = -1
+	g.set_domain(dm)
+	g.buildings = Buildings.START.duplicate()
+	g.champion = Tutorial.first_champion(dm)
+	g.champs = {g.champion: Champions.new_entry()}
+	gen = WorldGen.new()
+	print("\n===== first hour, %s =====" % dm)
+	var idle_from := -1.0
+	var t := 0.0
+	var acts := 0
+	while t < 3600.0:
+		var before := _busy_sig()
+		_session()
+		var did := _busy_sig() != before
+		if did:
+			acts += 1
+			if idle_from >= 0.0 and t - idle_from > 120.0:
+				print("  wait %3.0f s from %s to %s | %s" % [t - idle_from, _mmss(idle_from), _mmss(t), _why])
+			idle_from = -1.0
+		elif idle_from < 0.0:
+			idle_from = t
+			_why = _waiting()
+		g._process(5.0)
+		t += 5.0
+	if idle_from >= 0.0 and t - idle_from > 120.0:
+		print("  wait %3.0f s from %s to the end | %s" % [t - idle_from, _mmss(idle_from), _why])
+	print("FIRST HOUR %s: %d acting moments; stage %s, Sanctum %d, army %d, faith %d" % [dm, acts, g.stage_name(), g.level("sanctum"),
+			g.army_size(), g.faith_total])
+
+
+var _why := ""
+
+
+func _mmss(t: float) -> String:
+	return "%d:%02d" % [int(t) / 60, int(t) % 60]
+
+
+func _busy_sig() -> String:
+	return "%d|%d|%d|%d|%d|%d|%d|%d" % [stats["builds"], stats["research"], 0, stats["sent"], stats["casts"], stats["stars"],
+			stats["gear"], stats["recruits"]]
+
+
+func _waiting() -> String:
+	var w := PackedStringArray()
+	for j in g.build_queue:
+		w.append("build %s %s" % [j["id"], _mmss(g.timer_left("build:" + j["id"]))])
+	if g.build_queue.size() < g.builders():
+		w.append("builder free: sanctum %s" % g.build_block("sanctum"))
+	if not g.research_job.is_empty():
+		w.append("research %s" % _mmss(g.timer_left("research")))
+	w.append("train room %d, grain %d" % [g.march_cap() * g.march_slots() - g.army_size() - g.training.size(), int(g.resources["grain"])])
+	w.append("marches %d/%d, army %d" % [g.marches.size(), g.march_slots(), g.army_size()])
+	w.append("res T%d S%d" % [int(g.resources["timber"]), int(g.resources["stone"])])
+	return ", ".join(w)
+
+
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
+	if OS.get_environment("FIRST_HOUR") != "":
+		if gen == null:
+			g.battle_ready.connect(_resolve)
+		for dm in domains:
+			_first_hour(dm)
+		return true
 	if gen == null:
 		g.battle_ready.connect(_resolve)
 		g.raid_coming.connect(func(_r): stats["raids"] += 1)

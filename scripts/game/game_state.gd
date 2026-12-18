@@ -67,7 +67,7 @@ static func garrison(level: int, kind: String = "lair", host: float = 1.0) -> Di
 
 
 ## Loot from a lair of this level. Stonegrubs carry the stone they burrow through.
-static func loot(level: int, kind: String = "lair") -> Dictionary:
+static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictionary:
 	var l := {"grain": 140 + 80 * level, "timber": 80 + 45 * level, "stone": 25 * level,
 			"ore": 15 * maxi(0, level - 3), "faith": 15 + 10 * level}
 	if level >= 3:
@@ -79,6 +79,7 @@ static func loot(level: int, kind: String = "lair") -> Dictionary:
 			l[r] *= 3
 		l["faith"] += 200
 		l["sigils"] += 5
+		l["faith"] = int(l["faith"] * sqrt(host))   # a bigger raid, a bigger prize
 	return l
 
 
@@ -1724,7 +1725,8 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0) * \
 							float(Season.AGES[age].get("respawn", 1.0)) * \
 							(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
-					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
+					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"),
+							BEHEMOTH_HOST[stage()] if pending_battle.get("site_kind") == "behemoth" else 1.0)
 					if pending_battle.get("site_kind") == "behemoth" and Events.behemoth_raid(
 							event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system()):
 						for r in m["loot"]:   # the weekend's Behemoth Raid

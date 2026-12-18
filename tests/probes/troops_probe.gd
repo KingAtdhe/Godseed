@@ -165,6 +165,50 @@ func _middle() -> void:
 					"closed in a %s battle: it waits" % kind)
 		g.save_game()
 		_ok(g.load_game() and _count() == n0, "closed twice in a %s battle" % kind)
+	# closed while losing: the battle goes on from where it stood, never with fresh troops
+	for kind in ["lair", "defend"]:
+		_realm("ember", 0, false, 5)
+		g.playing = true
+		n0 = _count()
+		var sent := {}
+		if kind == "defend":
+			g.raid = {"lord": "lord0", "name": "QA", "level": 5, "army": {"Militia": 40}, "arrive": g.clock}
+			g.start_defence()
+		else:
+			m = _march(kind)
+			_arrive(m)
+			g.start_battle(m)
+		sent = g.pending_battle["player"].duplicate()
+		var half := {}
+		for t in sent:
+			half[t] = [int(sent[t]) / 2, 0.5]
+		g.battle_state = func(): return {"mine": half, "foes": {"Militia": [3, 0.4]}, "hero": 0.0, "champ": 0.3, "second": 0.0}
+		g.save_game()
+		g.battle_state = Callable()
+		_ok(g.load_game() and _count() == n0, "closed while losing a %s: %d, now %d" % [kind, n0, _count()])
+		if kind == "defend":
+			_ok(g.raid.has("fought") and float(g.raid["arrive"]) <= g.clock, "the defence goes on at once")
+			g.start_defence()
+		else:
+			g.start_battle(g.marches[0])
+		var left: Dictionary = g.pending_battle.get("left", {})
+		var ok := not left.is_empty() and int(left["foes"]["Militia"][0]) == 3 and float(left["hero"]) == 0.0
+		for t in sent:
+			ok = ok and int(left["mine"][t][0]) == int(sent[t]) / 2
+		_ok(ok, "closed while losing a %s: it goes on with what was left, %s" % [kind, left])
+		var live := {}
+		for t in sent:
+			live[t] = int(sent[t]) / 2
+		g.finish_battle(false, live, false)
+		_home_all()
+		_ok(_count() <= n0 and _count() >= n0 - sent.values().reduce(func(x, y): return x + y, 0), kind + ": counts after the closed battle")
+		if kind == "defend":   # the same while away: the garrison fights it out from the strengths left
+			_realm("ember", 0, false, 5)
+			g.raid = {"lord": "lord0", "name": "QA", "level": 5, "army": {"Militia": 400}, "arrive": g.clock,
+					"fought": {"mine": {}, "foes": {"Militia": [400, 1.0]}, "sent": g.army.duplicate(), "hero": 0.0, "champ": 0.0}}
+			n0 = _count()
+			g._auto_defend()
+			_ok(not g.defence_result["won"] and n0 - _count() <= n0, "away: a lost defence stays lost")
 	# two marches to one place arrive together: the second has nothing left to fight, and no second loot
 	for kind in ["lair", "pass", "ruin", "city"]:
 		_realm("ember", 0, false, 5)

@@ -34,7 +34,7 @@ const SHRINE_RAID_CHANCE := 0.5
 ## The Hollow Tide marches on your city too: one horde about every day, stronger each day of the week.
 const HORDE := "The Hollow Tide"
 const HORDE_GAP := [16 * 3600.0, 24 * 3600.0]
-const HORDE_SHARE := [0.8, 2.0]      # of your whole army's strength, first day .. last day
+const HORDE_SHARE := [0.8, 1.5]      # of your whole army's strength, first day .. last day
 const HORDE_LEVEL := 10
 const GATE_RAID_EVERY := 6 * 3600.0
 const GATE_RAID_CHANCE := 0.3
