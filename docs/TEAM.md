@@ -41,7 +41,7 @@ Each worktree needs its own save folder: set XDG_DATA_HOME.
 ## Next jobs
 | Role | Job |
 |---|---|
-| animator | A rider stays upright when his horse dies; the Paragons' horse pace |
-| qa-tester | A full test round on the merged day two, on all five gods |
+| animator (done) | Riders fall with their horse; Tempest timing. Left: the Paragons' horse needs a re-rig or a new walk (Tripo/Blender) |
+| qa-tester (done) | Day-two test round: three bugs fixed (boxes instead of letters after a scale change, VICTORY untranslated, a city error) |
 | ux-engineer | City names hidden behind the right-hand buttons; glued march chip text |
 | everyone | Native readers for six languages; a real phone |
