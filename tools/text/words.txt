@@ -21,6 +21,7 @@ Violet
 =Deutsch
 =Italiano
 =English
+=Polski
 -build:
 -home
 -spent other

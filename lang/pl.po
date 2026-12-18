@@ -4911,7 +4911,7 @@ msgstr "%s\nPoz. %d  %s"
 
 #: scripts/world/world_map.gd
 msgid "%s\n%d Sigils"
-msgstr "%s\nPieczęcie: %d"
+msgstr "%s\n%d [Pieczęć|Pieczęcie|Pieczęci]"
 
 #: scripts/world/world_map.gd
 msgid "Your champion is away with a march."

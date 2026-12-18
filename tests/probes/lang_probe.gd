@@ -58,6 +58,15 @@ func _initialize() -> void:
 	_is(b.atr(b.text), "Attaque")
 	_is(Lang.f("%d [troop|troops] in training, all done in %s.", [0, "5:00"]).left(8), "0 troupe")
 	_is(Lang.f("%s: %s", ["Farm", "Walls"]), "Ferme : Remparts")
+	# Polish: three plural forms (1, 2-4 but not 12-14, the rest)
+	Lang.use("pl")
+	var sig := []
+	for n in [1, 3, 5, 12, 22, 25]:
+		sig.append(Lang.f("%d [Sigil|Sigils]", [n]))
+	_is(", ".join(sig), "1 Pieczęć, 3 Pieczęcie, 5 Pieczęci, 12 Pieczęci, 22 Pieczęcie, 25 Pieczęci")
+	_is(Lang.f("%d x %s [1$speed-up|speed-ups]", [4, "1h"]), "4 x 1h przyspieszenia")
+	_is(Lang.f("%d %s a minute, holds %d", [40, "grain", 900]), "zboże: 40 na minutę, mieści 900")
+	_is(Lang.en(Lang.f("%d [Relic|Relics]", [2])), "2 Relics")
 	# every letter of every language in both fonts (the title font falls back to the other)
 	var title := UiKit.display_font()
 	for c in Lang.NAMES:
