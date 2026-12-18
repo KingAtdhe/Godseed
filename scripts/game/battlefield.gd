@@ -757,7 +757,29 @@ func _over_hud(p: Vector2) -> bool:
 	return false
 
 
+## The hold card of a unit on the field (HoldCard asks when no control is under the finger): its live numbers.
+func hold_details(p: Vector2) -> Variant:
+	var u := _pick_unit(p)
+	if u == null or u.is_structure:
+		return null
+	var stats := [["Health", "%d / %d" % [int(ceilf(u.hp)), int(u.max_hp)]], ["Damage", Details.num(u.damage)]]
+	if u.defence > 0.0:
+		stats.append(["Defence", Details.num(u.defence)])
+	stats.append(["Range", Lang.t("ranged") if u.ranged else Lang.t("melee")])
+	var lines := []
+	if u.skill_name != "":
+		lines.append(Lang.f("Skill: %s.", u.skill_name))
+	if u.elite_trait != "":
+		lines.append(Details.trait_text(u.elite_trait))
+	var tex: Texture2D = Icons.troop(u.display_name) if UnitDefs.TROOPS.has(u.display_name) else \
+			(Icons.portrait(u.display_name) if UnitDefs.CHAMPIONS.has(u.display_name) else null)
+	return {"title": u.display_name, "sub": Lang.t("Yours") if u.team == 0 else Lang.t("Enemy"), "icon": tex,
+			"stats": stats, "lines": lines}
+
+
 func _tap(p: Vector2, additive: bool) -> void:
+	if HoldCard.current != null and HoldCard.current.held:
+		return   # the finger was held for a card
 	var u := _pick_unit(p)
 	if u != null and u == player_seed and camp.is_empty() and _seed_bar:
 		_seed_bar.visible = not _seed_bar.visible

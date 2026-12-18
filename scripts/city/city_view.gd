@@ -784,9 +784,11 @@ func _update_label(id: String) -> void:
 	var lv := Game.level(id)
 	var job := _job(id)
 	if not job.is_empty():
-		l.text = Lang.f("%s  → %d   %s", [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
+		l.text = Lang.f("%s to level %d  %s", [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
 		l.modulate = Color(1.0, 0.85, 0.45)
+		l.set_meta("busy", true)   # CityOverlay: the amber plaque
 	elif lv > 0:
+		l.set_meta("busy", false)
 		l.text = Lang.f("%s  %d", [d["name"], lv])
 		l.modulate = Color.WHITE
 	else:
@@ -901,7 +903,7 @@ func _update_status() -> void:
 	parts.append(Lang.f("%s stage  ·  Day %d", [Game.stage_name(), Game.day]))
 	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
-		parts.append(Lang.f("%s → %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
+		parts.append(Lang.f("%s to level %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
 				WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))]))
 	if not Game.research_job.is_empty():
 		var rj: Dictionary = Game.research_job
@@ -1044,6 +1046,7 @@ func _build_hud() -> void:
 	var names := CityOverlay.new()
 	names.plots = plots
 	names.cam = cam
+	names.blockers = _blockers   # the same list: what is added to it later counts too
 	_ui.add_child(names)
 	var top := PanelContainer.new()
 	top.add_theme_stylebox_override("panel", UiSkin.topbar())
@@ -1299,11 +1302,11 @@ func _wounded_text() -> String:
 
 
 func _research_rows() -> void:
-	_line("Research, one at a time. Every level adds the same again. Your stage and the Academy set the limit.", 24, UiKit.GOLD)
 	if not Game.research_job.is_empty():
 		UiKit.button(_panel_box, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 340, 56)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	var cols := 3 if _room() >= 1000.0 else 2
+	grid.columns = cols
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 8)
 	_panel_box.add_child(grid)
@@ -1316,18 +1319,18 @@ func _research_rows() -> void:
 		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
 		var txt := Lang.f("%s %d/5  ·  %s", [r["name"], lv, r["text"]])
 		if running:
-			txt += "\n" + Lang.f("researching → %d", int(Game.research_job["to"]))
+			txt += "\n" + Lang.f("researching level %d", int(Game.research_job["to"]))
 		elif lv < 5:
 			txt += "\n%s  ·  %s" % [_res_text(Buildings.research_cost(lv + 1)),
 					WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))]
 		var b := Button.new()
 		b.text = txt
-		b.custom_minimum_size = Vector2(floorf((_room() - 12.0) / 2.0), 80 if _room() >= 1080.0 else 112)
+		b.custom_minimum_size = Vector2(floorf((_room() - 12.0 * (cols - 1)) / cols), 80 if cols == 2 and _room() >= 1080.0 else 0)
 		b.set_meta("bare", true)   # the square-cornered plate: two or three lines of plain text
 		UiSkin.clear_ends(b, 0.0, true)
 		b.add_theme_font_override("font", ThemeDB.fallback_font)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 21)
+		b.add_theme_font_size_override("font_size", 21 if cols == 2 else 20)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = why != ""

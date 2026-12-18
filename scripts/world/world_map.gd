@@ -519,8 +519,8 @@ func _process(_delta: float) -> void:
 	if _guide:
 		_update_guide()
 	if not Game.raid.is_empty():
-		_raid_label.text = Lang.f("\u26A0 %s attacks your city in %s, %s", [Game.raid["name"],
-				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock)), Game.raid_odds()])
+		_raid_label.text = Lang.f(RAID_LINE[Game.raid_odds_level()], [Game.raid["name"],
+				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))])
 	else:
 		_raid_label.text = ""
 	# the left column, one under the other: active powers, the attack on its way, your marches
@@ -641,8 +641,10 @@ func _mail_panel(open_id: int = -1) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		_panel_box.add_child(row)
-		var tag := "" if m["read"] and m["claimed"] else ("\u2709 " if m["claimed"] else "\u2709\u2605 ")
-		var b := _button(row, Lang.f("%sDay %d  ·  %s", [tag, int(m["day"]), m["title"]]), func(): _mail_panel(int(m["id"])))
+		var b := _button(row, Lang.f("Day %d  ·  %s", [int(m["day"]), m["title"]]), func(): _mail_panel(int(m["id"])))
+		if not (m["read"] and m["claimed"]):   # unread: the envelope; a gift waiting: the relic
+			b.icon = Icons.res("ui_mail" if m["claimed"] else "ui_relic")
+			b.add_theme_constant_override("icon_max_width", 36)
 		b.custom_minimum_size = Vector2(_w, 62)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
@@ -746,11 +748,11 @@ func _season_panel() -> void:
 	for p in Season.PHASES:
 		var l := Label.new()
 		var now: bool = p["id"] == ph["id"]
-		l.text = Lang.f("%s  Days %d-%d  %s%s", ["\u25B6" if now else "  ", p["from"], p["to"], p["name"],
-				": " + Season.phase_text(p) if int(p["to"]) >= Season.day_in_season(Game.day) else " " + Lang.t("(over)")])
+		l.text = (("» " if now else "   ") + Lang.f("Days %d-%d  %s: %s", [p["from"], p["to"], p["name"], Season.phase_text(p)])) \
+				if int(p["to"]) >= Season.day_in_season(Game.day) else "   " + Lang.f("Days %d-%d  %s (over)", [p["from"], p["to"], p["name"]])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(_w, 0)
-		l.add_theme_font_size_override("font_size", 23)
+		l.add_theme_font_size_override("font_size", 23 if now else 21)
 		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if now else Color(0.8, 0.78, 0.74))
 		_panel_box.add_child(l)
 	if ph["id"] in ["ascension", "interregnum"]:
@@ -774,8 +776,12 @@ func _season_panel() -> void:
 	brow.add_theme_constant_override("v_separation", 8)
 	_panel_box.add_child(brow)
 	UiKit.label(brow, "Banners:", 22, UiKit.GOLD).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var next_shown := false
 	for bn in Game.BANNERS:
 		var ok: bool = Game.keeper_level() >= int(bn[1])
+		if not ok and next_shown:
+			continue   # the banners you have and the next one: the rest come with Keeper levels
+		next_shown = next_shown or not ok
 		var b := _button(brow, bn[2] if ok else Lang.f("%s (Keeper %d)", [bn[2], bn[1]]), func():
 			Game.banner = bn[0]
 			_season_panel())
@@ -1279,6 +1285,8 @@ const SITE_SOUND := {"grain": "tap_farm", "timber": "tap_lumber", "stone": "tap_
 
 
 func _tap(p: Vector2) -> void:
+	if HoldCard.current != null and HoldCard.current.held:
+		return   # the finger was held for a card
 	# marches first (they sit on top of everything)
 	for id in march_views:
 		var v: MarchView = march_views[id]
@@ -1286,6 +1294,19 @@ func _tap(p: Vector2) -> void:
 				and cam.unproject_position(v.anchor()).distance_to(p) < 40.0:
 			_open_march(id)
 			return
+	var best := _site_at(p)
+	if _targeting != "":
+		_cast_on(best)
+		return
+	if best.is_empty():
+		_close_panel()
+	else:
+		SfxBus.play(SITE_SOUND.get(best["res"] if best["kind"] == "node" else best["kind"], "select"))
+		_open_site(best)
+
+
+## The site under a point of the screen, or {}.
+func _site_at(p: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	for s in gen.sites:
@@ -1299,14 +1320,27 @@ func _tap(p: Vector2) -> void:
 		if d < maxf(r_px, 44.0) and d < best_d:
 			best_d = d
 			best = s
+	return best
+
+
+## The hold card of a site on the map (HoldCard asks when no control is under the finger).
+func hold_details(p: Vector2) -> Variant:
 	if _targeting != "":
-		_cast_on(best)
-		return
-	if best.is_empty():
-		_close_panel()
-	else:
-		SfxBus.play(SITE_SOUND.get(best["res"] if best["kind"] == "node" else best["kind"], "select"))
-		_open_site(best)
+		return null
+	var s := _site_at(p)
+	if s.is_empty():
+		return null
+	var st := Game.site_state(s["id"])
+	var stats := []
+	if s.has("level"):
+		stats.append(["Level", int(s["level"])])
+	if s["kind"] == "node":
+		stats.append(["Left", int(st["amount"])])
+	elif s["kind"] in ["pass", "shrine", "gate", "heart"]:
+		stats.append(["Held by", Lang.t("You") if Game.held(s["id"]) else Lang.t("the Hollow")])
+	elif s["kind"] in ["lair", "behemoth", "ruin"] and not st["alive"]:
+		stats.append(["State", Lang.t("cleared")])
+	return {"title": site_label(s), "stats": stats, "lines": ["Tap to open it."]}
 
 
 # ------------------------------------------------------------------------------------------------------ panels
@@ -1617,7 +1651,7 @@ func _heroes_panel() -> void:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
 		var own: bool = Game.champs.has(c)
-		b.text = (Lang.f("%s\nLv %d  %s", [c, int(Game.champs[c]["lv"]), "\u2605".repeat(int(Game.champs[c]["stars"]))])) if own \
+		b.text = (Lang.f("%s\nLv %d  ·  %d [star|stars]", [c, int(Game.champs[c]["lv"]), int(Game.champs[c]["stars"])])) if own \
 				else Lang.f("%s\n%d Sigils", [c, Champions.RECRUIT[cd["rarity"]]])
 		if not own:
 			b.add_theme_color_override("icon_normal_color", Color(0.45, 0.45, 0.5))
@@ -1751,8 +1785,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	_panel_site = ""
 	var cd: Dictionary = UnitDefs.CHAMPIONS[id]
 	var c: Dictionary = Game.champs[id]
-	_title(Lang.f("%s  ·  level %d  ·  %s", [cd["name"], int(c["lv"]), "\u2605".repeat(int(c["stars"])) + \
-			"\u2606".repeat(Champions.MAX_STARS - int(c["stars"]))]), "gods")
+	_title(Lang.f("%s  ·  level %d  ·  stars %d of %d", [cd["name"], int(c["lv"]), int(c["stars"]), Champions.MAX_STARS]), "gods")
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	_panel_box.add_child(tabs)
@@ -1775,11 +1808,11 @@ func _champion_panel(id: String, tab := "growth") -> void:
 	var srow := _row(14)
 	var pas := PackedStringArray()
 	for st in Champions.PASSIVES:
-		pas.append(Lang.f("%s %s (%d\u2605): %s", ["\u2713" if int(c["stars"]) >= st else "\u2022",
-				Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]]))
+		pas.append(Lang.f("» %s (%d [star|stars], yours): %s" if int(c["stars"]) >= st else "• %s (at %d [star|stars]): %s",
+				[Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]]))
 	var pl := Label.new()
 	pl.text = "\n".join(pas)
-	pl.add_theme_font_size_override("font_size", 22)
+	pl.add_theme_font_size_override("font_size", 21)
 	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	srow.add_child(pl)
@@ -1913,9 +1946,15 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			info.text = Lang.f("Sending %d / %d   carries %d of %d", [total, Game.march_cap(), mini(c, need), need])
 		else:
 			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
-			info.text = Lang.f("Sending %d / %d troops%s%s%s", [total, Game.march_cap(), (" + " + Lang.t(Game.god_name())) if _send_hero else "",
-					((" + " + Game.champion) if Game.champion != "" and Game.champion_home else "") + \
-					((" + " + Game.second) if Game.second != "" and Game.second_home and Game.champion_home else ""), "\n" + wl if wl != "" else ""])
+			var leads := PackedStringArray()
+			if _send_hero:
+				leads.append(Lang.t(Game.god_name()))
+			if Game.champion != "" and Game.champion_home:
+				leads.append(Game.champion)
+				if Game.second != "" and Game.second_home:
+					leads.append(Game.second)
+			info.text = Lang.f("Sending %d / %d troops", [total, Game.march_cap()]) + \
+					("\n" + Lang.f("Led by %s", ", ".join(leads)) if not leads.is_empty() else "") + ("\n" + wl if wl != "" else "")
 	if kind == "attack" and Game.hero_home:
 		var hb := CheckButton.new()
 		hb.text = Lang.f("%s leads", Game.god_name())
@@ -1946,7 +1985,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 				_send_counts[t] = 0 if none else mini(Game.army[t], left)
 				left -= int(_send_counts[t])
 			refresh.call(), Vector2(110, 62)))
-	var cols := clampi(int((_w + 14.0) / 390.0), 1, 4)
+	var cols := clampi(int((_w + 14.0) / 350.0), 1, 4)
 	var grid := _grid(cols)
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
@@ -2093,6 +2132,17 @@ func _clear_panel() -> void:
 		_panel_box.remove_child(c)
 
 
+## The line about an attack on its way, by `Game.raid_odds_level()`.
+const RAID_LINE := ["%s attacks your city in %s. They are far weaker than your defence.",
+		"%s attacks your city in %s. They are weaker than your defence.",
+		"%s attacks your city in %s. They are a match for your defence.",
+		"%s attacks your city in %s. They are stronger than your defence."]
+## The march chips, by kind and then phase: whole sentences (a site, then the time left).
+const MARCH_LINE := {
+	"attack": {"out": "Attack on %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
+	"gather": {"out": "To gather at %s, %s", "work": "Gathering at %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
+	"scout": {"out": "Scouting %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"},
+	"": {"out": "Marching to %s, %s", "work": "Gathering at %s, %s", "battle": "Fighting at %s", "back": "Back from %s, %s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
 var _w := 1200.0         # width of what is in the open panel
 
@@ -2308,6 +2358,10 @@ func _build_hud() -> void:
 	_raid_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_raid_label.add_theme_constant_override("outline_size", 6)
 	_raid_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	var warn := StyleBoxEmpty.new()
+	warn.content_margin_left = 44   # the horn stands there
+	_raid_label.add_theme_stylebox_override("normal", warn)
+	_raid_label.add_child(UiKit.picture(Icons.res("ui_horn"), 36))
 	HoldCard.on(_raid_label, Details.raid)
 	ui.add_child(_raid_label)
 	_blockers.append(_raid_label)
@@ -2425,6 +2479,9 @@ func _update_march_list() -> void:
 			b.add_theme_font_size_override("font_size", 22)
 			b.focus_mode = Control.FOCUS_NONE
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 34)
+			b.clip_text = true
 			b.pressed.connect(func():
 				var mm := Game.march_by_id(id)
 				if not mm.is_empty():
@@ -2437,7 +2494,7 @@ func _update_march_list() -> void:
 	for i in Game.marches.size():
 		var m: Dictionary = Game.marches[i]
 		var s := gen.site(m["target"])
-		var icon: String = {"attack": "Attack", "gather": "Gather", "scout": "Scout"}.get(m["kind"], "March")
+		var lines: Dictionary = MARCH_LINE.get(m["kind"], MARCH_LINE[""])
 		var left := 0.0
 		match m["phase"]:
 			"out":
@@ -2446,11 +2503,10 @@ func _update_march_list() -> void:
 				left = m["work"]
 			"back":
 				left = m["dist"] / Game.MARCH_SPEED
-		var what := {"out": "going", "work": "gathering", "back": "returning", "battle": "fighting"}
-		var label := Lang.f("%s %s  %s %s", [icon, site_label(s), what[m["phase"]],
-				WorldOverlay._clock(left) if m["phase"] != "battle" else ""])
+		var label := Lang.f(lines.get(m["phase"], MARCH_LINE[""][m["phase"]]), [site_label(s), WorldOverlay._clock(left)])
 		if i < _march_buttons.size():
 			_march_buttons[i].text = label
+			_march_buttons[i].icon = Icons.res({"attack": "ui_attack", "gather": "ui_gather", "scout": "ui_scout"}.get(m["kind"], "ui_march"))
 	_refresh_hud()
 
 
@@ -2569,7 +2625,6 @@ func _powers_panel() -> void:
 	selected_march = -1
 	var dm: String = Game.domain
 	_title("Divine powers", "powers")
-	_text(Lang.f("%s: three powers wake at Sapling, Exalted and Ascendant. Aspects can change them.", UnitDefs.DOMAINS[dm]["god"]))
 	for id in Divine.ORDER[dm]:
 		var p: Dictionary = Divine.POWERS[id]
 		var row := _row(16)
@@ -2765,7 +2820,7 @@ func _aspect_rows() -> void:
 		row.add_child(l)
 		for pick in 2:
 			var a: Dictionary = Divine.aspect(Game.domain, st, pick)
-			var b := _button(row, Lang.f("%s: %s", [a["name"], a["text"]]), func():
+			var b := _button(row, Lang.f("%s: %s", [a["name"], a["text"]]) if Game.stage() >= st else a["name"], func():
 				if Game.aspects.has(st):
 					_rebirth_modal(st, a["name"], _powers_panel)
 					return

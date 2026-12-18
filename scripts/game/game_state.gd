@@ -796,11 +796,11 @@ func horde(share: float) -> Dictionary:
 	return a
 
 
-## The attackers against the army at home now, in words: marches out leave the city open.
-func raid_odds() -> String:
+## The attackers against the army at home now: 0 far weaker, 1 weaker, 2 a match, 3 stronger (marches out leave the
+## city open). The interface has a whole sentence for each.
+func raid_odds_level() -> int:
 	var r := strength(raid.get("army", {}), int(raid.get("level", 9))) / maxf(1.0, defence_strength())
-	return "far weaker than your defence" if r < 0.5 else ("weaker than your defence" if r < 0.85 else \
-			("a match for your defence" if r < 1.1 else "stronger than your defence"))
+	return 0 if r < 0.5 else (1 if r < 0.85 else (2 if r < 1.1 else 3))
 
 
 func is_wounded() -> bool:
