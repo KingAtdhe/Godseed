@@ -62,6 +62,11 @@ func _initialize() -> void:
 	var preset := ConfigFile.new()
 	if preset.load("res://export_presets.cfg") == OK:
 		_not_shipped = String(preset.get_value("preset.0", "exclude_filter", "")).split(",", false)
+		# the extra pack's files leave the APK but ship all the same (tools/packs.py): slim them too
+		var more := {}
+		for f in preset.get_value("preset.1", "export_files", PackedStringArray()):
+			more[String(f).trim_prefix("res://")] = true
+		_not_shipped = PackedStringArray(Array(_not_shipped).filter(func(p): return not more.has(String(p).strip_edges())))
 	_walk("res://art")
 	var before := 0
 	var after := 0
