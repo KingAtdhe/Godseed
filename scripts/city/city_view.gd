@@ -27,6 +27,7 @@ var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _panel_id := ""
 var _toast: Label
+var _toast_tween: Tween
 var _touches := {}
 var _tap_ok := false
 var _tap_start := Vector2.ZERO
@@ -1148,9 +1149,19 @@ func _build_hud() -> void:
 
 
 func _show_toast(t: String) -> void:
-	_toast.text = t
+	_toast.text = Lang.t(t)
 	_toast.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	# one place (UiKit.place_toast): under the status line with nothing open; with a panel open, the lane at the foot
+	# of the left column, beside the panel
+	var y := maxf(132.0, _status.get_global_rect().end.y + 10.0) if _status.visible else 132.0
+	if _guide and _guide._panel.is_visible_in_tree():
+		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
+	var view := _toast.get_viewport_rect().size
+	UiKit.place_toast(_toast, _panel.visible, y, 340.0, y, view.y - 20.0)
 	var tw := create_tween()
+	_toast_tween = tw
 	tw.tween_interval(2.2)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 

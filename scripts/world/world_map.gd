@@ -33,6 +33,7 @@ var _march_box: VBoxContainer
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _toast: Label
+var _toast_tween: Tween
 var _blockers: Array[Control] = []
 var _send_counts := {}
 var _send_hero := false
@@ -1063,6 +1064,18 @@ func _rites_panel() -> void:
 			tb.add_theme_font_size_override("font_size", 21)
 			if t == _rites_tab:
 				tb.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		# all six tabs on one line where smaller letters (down to 17) make them fit: a second line of tabs pushed
+		# every Saga list into scrolling at 16:9 with larger text
+		var need := func(fs: int) -> float:
+			var w := 8.0 * (tr.get_child_count() - 1)
+			for tb in tr.get_children():
+				w += tb.get_theme_font("font").get_string_size(Lang.t(tb.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 72.0
+			return w
+		var fs := 21
+		while fs > 17 and need.call(fs) > _w:
+			fs -= 1
+		for tb in tr.get_children():
+			tb.add_theme_font_size_override("font_size", fs)
 	if _rites_tab != "rites":
 		_saga_tab(_rites_tab)
 		return
@@ -1832,7 +1845,7 @@ func _heroes_panel() -> void:
 			if Game.voice_body() != "":
 				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
 			_heroes_panel())
-		b.custom_minimum_size = Vector2(0, 88)
+		b.custom_minimum_size = Vector2(0, 66)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 21)
 		HoldCard.on(b, Details.god_body.bind(body))
@@ -1840,8 +1853,9 @@ func _heroes_panel() -> void:
 		b.expand_icon = true
 		if body == Game.god_body:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	_text(Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics]) + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils."))
+	_text(Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics]) + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils."), 23)
 	var grid := _grid(5, 8)
+	grid.add_theme_constant_override("v_separation", 4)   # 25 champions in five rows: close together
 	for c in UnitDefs.CHAMPION_ORDER:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
@@ -1853,7 +1867,7 @@ func _heroes_panel() -> void:
 			b.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
 		b.icon = Icons.portrait(c)
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 78)
+		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 78)   # two lines of a name and a price
 		b.add_theme_font_size_override("font_size", 20)
 		if Lang.code != "en":   # "20 Pieczęci" beside the portrait: smaller letters rather than cut ones (larger text too)
 			var need := 0.0
@@ -2085,6 +2099,26 @@ func _update_training_line() -> void:
 var _city_key := ""
 
 
+## Breaking a siege at a place you hold: the besiegers against the march picked, by the odds of `RELIEF_LINE`.
+const RELIEF_LINE := ["Your own walls: the besiegers (strength %d against your %d) are far weaker than your march.",
+		"Your own walls: the besiegers (strength %d against your %d) are weaker than your march.",
+		"Your own walls: the besiegers (strength %d against your %d) are a match for your march.",
+		"Your own walls: the besiegers (strength %d against your %d) are stronger than your march."]
+
+
+func _relief_line(s: Dictionary) -> String:
+	var eb := Saga.event_battle(Game, "siege", s["id"], int(s.get("level", 1)))
+	if eb.is_empty():
+		return ""
+	var theirs: float = Game.strength(eb["enemy"], int(eb["level"]))
+	var ours: float = Game.strength(_send_counts) * (1.0 + (Game.GOD_WORTH[Game.stage()] if _send_hero else 0.0) + \
+			(Game.CHAMPION_WORTH if Game.champion != "" and Game.champion_home else 0.0))
+	if ours <= 0.0:
+		return Lang.f("Your own walls: pick troops to weigh against the besiegers (strength %d).", int(theirs))
+	var r: float = theirs / ours
+	return Lang.f(RELIEF_LINE[0 if r < 0.5 else (1 if r < 0.85 else (2 if r < 1.1 else 3))], [int(theirs), int(ours)])
+
+
 ## Troop pickers + Send for a field (gather) or a camp (attack).
 func _send_rows(kind: String, s: Dictionary) -> void:
 	_send_counts.clear()
@@ -2119,7 +2153,8 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var wall_lv: int = Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else int(s.get("level", 1))
-	if kind == "attack":
+	var relief: bool = _send_event.get("event", "") == "siege"
+	if kind == "attack" and not relief:
 		HoldCard.on(info, Details.walls.bind(s["kind"], wall_lv))
 	var counts := {}   # type -> its count label
 	var hero_box := []
@@ -2141,6 +2176,8 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			info.text = Lang.f("Sending %d / %d   carries %d of %d", [total, Game.march_cap(), mini(c, need), need])
 		else:
 			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
+			if relief:   # your own place: its walls are not against you; the besiegers' strength and the odds are
+				wl = _relief_line(s)
 			var leads := PackedStringArray()
 			if _send_hero:
 				leads.append(Lang.t(Game.god_name()))
@@ -2190,17 +2227,19 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 		var cell := _cell(grid, (_w - 14.0 * (cols - 1)) / cols)
 		HoldCard.on(cell, Details.troop.bind(t))
 		cell.add_theme_constant_override("separation", 8)
-		cell.add_child(UiKit.picture(Icons.troop(t), 60))
-		var col := VBoxContainer.new()
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		cell.add_child(UiKit.picture(Icons.troop(t), 52))
+		# the name and the count on one line: a row as tall as its buttons, so a whole army scrolls less
+		var col := HBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_BEGIN
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 0)
+		col.add_theme_constant_override("separation", 10)
 		cell.add_child(col)
 		var nm := UiKit.label(col, Game.TROOP_NAME[t], 21, Color(1.0, 0.95, 0.85))
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UiKit.fit(nm)
-		counts[t] = UiKit.label(col, "", 24)
+		counts[t] = UiKit.label(col, "", 23)
 		for dir in [-1, 1]:
 			var b := UiKit.small_button(cell, "-" if dir < 0 else "+", func():
 				var sent := 0
@@ -2210,7 +2249,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 					_refuse(Lang.f("A march holds %d troops (War Camp %d).", [Game.march_cap(), Game.level("warcamp")]))
 					return
 				_send_counts[t] = clampi(int(_send_counts[t]) + dir * by, 0, mini(Game.army[t], int(_send_counts[t]) + maxi(0, Game.march_cap() - sent)))
-				refresh.call(), Vector2(60, 56), 36)
+				refresh.call(), Vector2(60, 56), 28)   # (36 made each row of a whole army 10 units taller)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
 	refresh.call()
 
@@ -2341,7 +2380,8 @@ const MARCH_LINE := {
 	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
 	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
-const CHIP_ROOM := 258.0  # room for the text of a march chip (330 wide, less the icon and margins)
+const CHIP_W := 322.0     # a march chip: the left column, clear of an open panel's frame
+const CHIP_ROOM := 244.0  # room for the text of a march chip (CHIP_W less the icon and margins)
 var _w := 1200.0         # width of what is in the open panel
 
 
@@ -2385,12 +2425,12 @@ func _title(t: String, head: String = "") -> void:
 	_panel_box.add_child(l)
 
 
-func _text(t: String) -> void:
+func _text(t: String, fs: int = 25) -> void:
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(_w, 0)
-	l.add_theme_font_size_override("font_size", 25)
+	l.add_theme_font_size_override("font_size", fs)
 	_panel_box.add_child(l)
 
 
@@ -2675,7 +2715,7 @@ func _update_march_list() -> void:
 		_march_ids = ids
 		for id in ids:
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(330, 60)
+			b.custom_minimum_size = Vector2(CHIP_W, 60)
 			b.add_theme_font_size_override("font_size", 19)
 			b.focus_mode = Control.FOCUS_NONE
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -2705,15 +2745,36 @@ func _update_march_list() -> void:
 				left = m["dist"] / Game.MARCH_SPEED
 		var label := Lang.f(lines.get(m["phase"], MARCH_LINE[""][m["phase"]]), [site_label(s), WorldOverlay._clock(left)])
 		if i < _march_buttons.size():
-			_march_buttons[i].text = label
-			# a long place name in another language: smaller letters (down to 13) rather than a cut sentence
-			var need := 0.0
-			for ln in label.split("\n"):
-				need = maxf(need, _march_buttons[i].get_theme_font("font").get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x)
-			_march_buttons[i].add_theme_font_size_override("font_size", 19 if Lang.code == "en" or need <= CHIP_ROOM \
-					else maxi(13, int(19.0 * CHIP_ROOM / need)))
+			# a long place name (most languages): the sentence breaks between words onto a second line, the time
+			# below it, at 19 or at least 17 px; the chip grows as tall as its lines
+			var font := _march_buttons[i].get_theme_font("font")
+			var fs := 19
+			var text := _chip_wrap(label, font, fs)
+			if text.count("\n") > label.count("\n") + 1:
+				fs = 17
+				text = _chip_wrap(label, font, fs)
+			_march_buttons[i].text = text
+			_march_buttons[i].add_theme_font_size_override("font_size", fs)
+			_march_buttons[i].custom_minimum_size.y = maxf(60.0, (text.count("\n") + 1) * (fs + 6.0) + 14.0)
 			_march_buttons[i].icon = Icons.res({"attack": "ui_attack", "gather": "ui_gather", "scout": "ui_scout"}.get(m["kind"], "ui_march"))
 	_refresh_hud()
+
+
+## A march chip's lines, each broken between words where it is wider than CHIP_ROOM at `fs` (a single word too long
+## for a line is cut by the chip, never shrunk).
+func _chip_wrap(label: String, font: Font, fs: int) -> String:
+	var out: PackedStringArray = []
+	for ln in label.split("\n"):
+		var cur := ""
+		for word in ln.split(" ", false):
+			var tryl := word if cur == "" else cur + " " + word
+			if cur != "" and font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > CHIP_ROOM:
+				out.append(cur)
+				cur = word
+			else:
+				cur = tryl
+		out.append(cur)
+	return "\n".join(out)
 
 
 ## Something that cannot be done now: the reason, with the sound of a no.
@@ -2723,22 +2784,30 @@ func _refuse(t: String) -> void:
 
 
 func _show_toast(t: String) -> void:
-	_toast.text = t
+	_toast.text = Lang.t(t)
 	_toast.modulate.a = 1.0
-	# under the subtitle and the attack line, but never over the title of a tall open panel
+	if _toast_tween:
+		_toast_tween.kill()
+	# one place (UiKit.place_toast): under the subtitle and the attack line with nothing open; with a panel or a card
+	# open, the lane at the foot of the left column, between the marches and the minimap
 	var y := 184.0
-	if _panel.visible:
-		y = minf(y, _panel.get_global_rect().position.y - 64.0)
-	# no room above a panel as tall as the screen: over the painting at the right of its title strip instead
-	var shift := 0.0
-	if y < 62.0:
-		y = _panel.get_global_rect().position.y + 24.0
-		shift = minf(260.0, _panel.get_global_rect().end.x - 300.0 - _panel.get_global_rect().get_center().x)
-	_toast.offset_top = y
-	_toast.offset_bottom = y
-	_toast.offset_left = shift
-	_toast.offset_right = shift
+	var sub = get_node_or_null("/root/Sfx").get("_sub") if get_node_or_null("/root/Sfx") else null
+	if sub is Control and sub.visible:
+		y = maxf(y, sub.get_global_rect().end.y + 8.0)
+	if _guide and _guide.get("_panel") is Control and _guide._panel.is_visible_in_tree():
+		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
+	var open := _panel.visible
+	if _modal_parent:
+		for c in _modal_parent.get_children():
+			open = open or (c is Control and c.visible)
+	var ceil_y := _march_box.get_global_rect().end.y if _march_box.get_child_count() > 0 else _march_box.position.y
+	var floor_y := ceil_y + 400.0
+	for c in _blockers:
+		if is_instance_valid(c) and c is Minimap:   # (the list keeps closed cards too)
+			floor_y = c.get_global_rect().position.y
+	UiKit.place_toast(_toast, open, y, SIDE, ceil_y, floor_y)
 	var tw := create_tween()
+	_toast_tween = tw
 	tw.tween_interval(2.5)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 

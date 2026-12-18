@@ -6918,6 +6918,26 @@ msgid "%s is away"
 msgstr "%s est absent"
 
 #: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are far weaker than your march."
+msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont bien plus faibles que votre marche."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are weaker than your march."
+msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont plus faibles que votre marche."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are a match for your march."
+msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) valent votre marche."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: the besiegers (strength %d against your %d) are stronger than your march."
+msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont plus forts que votre marche."
+
+#: scripts/world/world_map.gd
+msgid "Your own walls: pick troops to weigh against the besiegers (strength %d)."
+msgstr "Vos propres murs : choisissez des troupes à opposer aux assiégeants (force %d)."
+
+#: scripts/world/world_map.gd
 msgid "No troops at home. Train some in your city."
 msgstr "Aucune troupe au foyer. Entraînes-en dans ta cité."
 

@@ -869,6 +869,26 @@ QA found names put into sentences in the wrong case ("Belagert von Der Eiserne P
   cleared), the battle the unit's live health, damage, defence, range, skill and trait. `HoldCard.held` keeps the
   release of that press from being a tap.
 
+## Toasts, march chips, claims, relief odds (18 Dec 2026, ux, round 3)
+- **One place for toasts** (`UiKit.place_toast`, world and city): with nothing open, centred under the god's subtitle,
+  the attack line and the guide card (world y 184 or lower; city under the status line), wrapped and no wider than the
+  room between the side columns (`SIDE` 340 each), so it never lies on the march list or the navigation. With a panel,
+  a card or a modal open: the lane at the foot of the left column over the map, 22 px, a narrow plaque, its foot on the
+  minimap's top (city: the screen's foot) and never above the march list's foot (when the column is full it slides over
+  the minimap). It is never over a panel's title or first lines. A new toast kills the old one's fade. The label's
+  wrap width is set before its size (an old one-line width held the size: a plaque off the left edge).
+- **March chips** (`CHIP_W` 322, `CHIP_ROOM` 244, clear of an open panel's frame): a long sentence breaks between words onto another line
+  (`_chip_wrap`), 19 px, 17 px when it would need two extra lines; the chip grows as tall as its lines. No more 13 px.
+- **Claims**: a Claim button that cannot be claimed yet has the lock, not the tick (`UiKit._dress`: "Claim" disabled);
+  "Claimed" keeps the tick, greyed. One rule for every Claim (Rites, War Orders, Labours, Saga, Oaths, Deeds, the event,
+  mail).
+- **Breaking a siege at your own place**: the walls line is gone (they are yours); `RELIEF_LINE` gives the besiegers'
+  strength against the march picked and the odds (thresholds of `raid_odds_level`), or asks for troops. Six languages.
+- **Less scrolling, 16:9, larger text**: troop rows have the name and the count on one line and +/- at 28 px;
+  champion rows 4 apart and their intro at 23 px; the god's bodies 66 high; the six Rites/Saga
+  tabs take smaller letters (21 down to 17) to stay on one line. Numbers: see the report.
+- `skin_shots` has `toast_panel`, `toast_free` (world) and `card_toast` (city).
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.
