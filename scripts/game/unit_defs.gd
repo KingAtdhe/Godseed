@@ -276,7 +276,11 @@ const BEHEMOTHS := ["Ashmaw", "DrownedChoir", "Rotroot", "BoneBell", "GildedTyra
 
 ## Today's Behemoth (the GDD rotates them weekly; the prototype changes it every day).
 static func behemoth_today() -> String:
-	return BEHEMOTHS[int(Time.get_datetime_dict_from_system()["weekday"]) % BEHEMOTHS.size()]
+	return BEHEMOTHS[(int(Time.get_datetime_dict_from_system()["weekday"]) + behemoth_shift) % BEHEMOTHS.size()]
+
+
+## Each Age turns the Behemoth order by one (Saga.tick sets it from the Age).
+static var behemoth_shift := 0
 
 
 static func display_name(id: String) -> String:

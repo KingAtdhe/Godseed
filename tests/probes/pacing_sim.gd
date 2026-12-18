@@ -103,6 +103,7 @@ func _session() -> void:
 	for i in g.rites_today().size():
 		g.claim_rite(i)
 	g.claim_rites_bonus()
+	_saga()
 	for i in Events.MILESTONES.size():
 		g.claim_event(i)
 	for st in [1, 3, 4]:
@@ -211,6 +212,50 @@ func _cast_on(id: String, s: Dictionary) -> void:
 		stats["casts"] += 1
 
 
+## The Saga as a keen player meets it (SAGA=0 leaves it alone): claims what is done, answers truces it can pay for,
+## and goes for sieges, caravans, wandering Behemoths and the deep vaults when the march is strong enough.
+func _saga() -> void:
+	if OS.get_environment("SAGA") == "0":
+		return
+	stats["saga_claims"] = int(stats.get("saga_claims", 0)) + Saga.claim_all(g)
+	for m in g.mail:
+		if m.get("kind", "") == "truce" and m["truce"]["answer"] == "":
+			if Saga.answer_truce(g, m, g.can_afford(m["truce"]["cost"])) == "" and m["truce"]["answer"] == "yes":
+				stats["truces"] = int(stats.get("truces", 0)) + 1
+	for id in Saga.map:
+		if g.marches.size() >= g.march_slots() or g.army_size() < 10:
+			return
+		var ev := Saga.event_at(g, id)
+		if ev == "" and Saga.map[id]["kind"] == "ruin" and g.champion_home and g.site_state(id)["alive"] and g.stage() >= 3:
+			ev = "vault"
+		if ev == "" or g.marches.any(func(m): return m["target"] == id):
+			continue
+		var s := gen.site(id)
+		var eb := Saga.event_battle(g, ev, id, int(s.get("level", 1)))
+		var units := {}
+		var left: int = g.march_cap()
+		var order: Array = g.TROOPS.duplicate()
+		order.reverse()
+		for t in order:
+			var k := mini(left, int(g.army[t]))
+			if k > 0 and UnitDefs.TROOPS[t]["cls"] != "siege":
+				units[t] = k
+				left -= k
+		var my := _strength(units, 1, false, g.hero_home, g.champion if g.champion_home else "")
+		var their := _strength(eb["enemy"], int(eb["level"]), eb["site_kind"] != "caravan" and eb["site_kind"] != "siege", false, "")
+		if OS.get_environment("SAGADBG") != "":
+			print("  saga day %d %s at %s my %.0f their %.0f" % [g.day, ev, id, my, their])
+		if my < their * 1.1:
+			continue
+		var path := _route(s)
+		if path.size() < 2:
+			continue
+		var info := {"level": int(s.get("level", 1)), "biome": "grass", "site_kind": s["kind"], "name": id, "tier": s.get("tier", 0),
+				"event": ev}
+		if not g.send_march("attack", id, units, g.hero_home, path, info).is_empty():
+			stats["saga_" + ev] = int(stats.get("saga_" + ev, 0)) + 1
+
+
 func _send_marches() -> void:
 	var home: Vector2 = gen.site("home")["pos"]
 	var tries := 0
@@ -256,7 +301,7 @@ func _send_marches() -> void:
 			elif not gather and st["alive"] and kind in ["lair", "ruin", "city", "pass", "shrine", "behemoth", "gate", "heart"]:
 				if kind == "city" and s["team"] == 0:
 					continue
-				if kind in ["pass", "shrine", "gate", "heart"] and (g.held(s["id"]) or Season.site_block(kind, int(s.get("tier", 0)), g.day) != ""):
+				if kind in ["pass", "shrine", "gate", "heart"] and (g.held(s["id"]) or Season.site_block(kind, int(s.get("tier", 0)), g.day) != "" or Saga.collapsed(s["id"])):
 					continue
 				if kind == "heart" and g.gates_held() < 2:
 					continue
@@ -427,6 +472,7 @@ func _play(dm: String) -> void:
 	reached = {}
 	unreachable = {}
 	gen = WorldGen.new()
+	Saga.patch_map(gen.sites, g.age)
 	var day_secs: float = g.DAY_LENGTH
 	var session_at: Array = []
 	for k in sessions:   # waking hours 8:00-23:00

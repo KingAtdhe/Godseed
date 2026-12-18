@@ -33,8 +33,8 @@ const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
 
 
 ## What guards a place of the map now.
-func guards(level: int, kind: String) -> Dictionary:
-	return garrison(level, kind, BEHEMOTH_HOST[stage()] if kind == "behemoth" else 1.0)
+func guards(level: int, kind: String = "lair") -> Dictionary:
+	return Saga.age_garrison(age, garrison(level, kind, BEHEMOTH_HOST[stage()] if kind == "behemoth" else 1.0))
 
 
 ## The Hollow defending a lair, Pass, shrine or the Behemoth's lair (GDD Content): Husks at Lv 1-2, Stonegrubs
@@ -232,6 +232,7 @@ var story_seen: Array = []        # "<season>:<phase>" chapter beats already tol
 var second := ""                  # the second champion of a march (GDD: a lead and a second champion)
 var second_home := true
 var codex: Array = []             # unlocked Lore pages (carries over between Ages)
+var saga := {}                    # Saga: the late war, quests, map events, Deeds (Saga.fresh(); part carries over)
 signal codex_unlocked(id: String)          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
 
 # ------------------------------------------------------------------------------------------------- saving
@@ -259,7 +260,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
 		"story_seen", "away_owed", "long_build_done", "god_wounded", "rebirths",
-		"body_picked", "presets"]
+		"body_picked", "presets", "saga"]
 
 
 func _init() -> void:
@@ -356,6 +357,7 @@ func _reset() -> void:
 	mail = []
 	_mail_id = 1
 	story_seen = []
+	saga = Saga.fresh()
 
 
 func _ready() -> void:
@@ -509,6 +511,7 @@ func note(event: String, n: int = 1) -> void:
 		if not r["claimed"] and Rites.POOL[r["id"]]["event"] == event and int(r["n"]) < int(r["goal"]):
 			r["n"] = mini(int(r["goal"]), int(r["n"]) + n)
 			hit = true
+	Saga.note(self, event, n)
 	if hit:
 		changed.emit()
 
@@ -687,6 +690,8 @@ const BANNER_COL := {"crimson": Color(0.75, 0.1, 0.12), "azure": Color(0.15, 0.4
 
 
 func banner_colour() -> Color:
+	if Saga.BANNER_COL.has(banner):
+		return Saga.BANNER_COL[banner]
 	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
 
 
@@ -984,17 +989,18 @@ func gates_held() -> int:
 
 
 func _tick_season(delta: float) -> void:
+	Saga.tick(self, delta)
 	var ph := Season.phase(day)
 	if ph["id"] == "shrinewars":
 		_tide_t += delta
 		if _tide_t >= Season.SHRINE_RAID_EVERY:
 			_tide_t = 0.0
-			if randf() < Season.SHRINE_RAID_CHANCE:
+			if randf() < Season.SHRINE_RAID_CHANCE and Saga.raider(self) >= 0:
 				var mine: Array = sites.keys().filter(func(id): return String(id).begins_with("shrine") and sites[id].get("held", false))
 				if not mine.is_empty():
 					var gone: String = mine[randi() % mine.size()]
 					sites[gone]["held"] = false
-					_lost(gone, Season.RIVALS[randi() % Season.RIVALS.size()]["name"])
+					_lost(gone, Season.RIVALS[Saga.raider(self)]["name"])
 	elif ph["id"] == "tide":
 		_tide_t += delta
 		if _tide_t >= Season.TIDE_RAID_EVERY:
@@ -1022,11 +1028,13 @@ func _tick_season(delta: float) -> void:
 		if _gate_t >= Season.GATE_RAID_EVERY:
 			_gate_t = 0.0
 			for id in sites.keys():
-				if (String(id).begins_with("gate") or id == "heart") and sites[id].get("held", false) \
-						and randf() < Season.GATE_RAID_CHANCE:
+				var ri := Saga.raider(self)   # an alliance in truce does not come; one at war comes more often
+				if ri >= 0 and (String(id).begins_with("gate") or id == "heart") and sites[id].get("held", false) \
+						and randf() < Season.GATE_RAID_CHANCE and Saga.event_at(self, id) != "siege":
 					sites[id]["held"] = false
-					_lost(id, Season.RIVALS[randi() % Season.RIVALS.size()]["name"])
+					_lost(id, Season.RIVALS[ri]["name"])
 	elif ph["id"] == "interregnum" and season_result.is_empty():
+		Saga.crown(self)   # the Godwell Crown goes to whoever holds the Heart as Ascension ends
 		_end_season()
 
 
@@ -1061,7 +1069,8 @@ func _end_season() -> void:
 		if standing[i][0] == "You":
 			rank = i + 1
 	var rw: Dictionary = Season.REWARDS[rank - 1]
-	season_result = {"ranks": standing, "rank": rank, "reward": rw}
+	season_result = {"ranks": standing, "rank": rank, "reward": rw, "crown": saga.get("crown", "")}
+	Saga.age_end(self, rank)
 	if rank == 1 and not ascended.has(god_body):
 		ascended.append(god_body)   # the Ascended look for this god, and a statue on the next Age's map
 	var title := "%s of the %s" % [rw["title"], Season.AGES[age]["name"]]   # kept in English; shown through Lang
@@ -1079,7 +1088,7 @@ func _end_season() -> void:
 func new_season() -> void:
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
-			"ascended": ascended, "mail": mail, "_mail_id": _mail_id}
+			"ascended": ascended, "mail": mail, "_mail_id": _mail_id, "saga": Saga.carry(saga)}
 	_reset()
 	for k in keep:
 		set(k, keep[k])
@@ -1571,6 +1580,8 @@ func _arrive(m: Dictionary) -> void:
 ## two that arrive while you are away both wait for their battle.)
 func fight_over(m: Dictionary) -> bool:
 	var s := site_state(m["target"])
+	if m.get("info", {}).get("event", "") == "siege":   # a siege is broken at a place you hold
+		return Saga.event_at(self, m["target"]) != "siege"
 	return m["kind"] == "attack" and (not s["alive"] or s.get("held", false))
 
 
@@ -1615,6 +1626,8 @@ func start_battle(m: Dictionary) -> void:
 	var level: int = m["info"].get("level", 1)
 	if Season.is_phase(day, "tide") and m["info"].get("site_kind", "lair") == "lair":
 		level += Season.TIDE_LEVEL_UP
+	if m["info"].get("site_kind", "lair") == "lair":
+		level += Saga.level_up(self, m["target"])   # a Hollow wave over its sector
 	pending_battle = {
 		"march_id": m["id"], "camp": m["target"], "level": level, "biome": m["info"].get("biome", "grass"),
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
@@ -1625,6 +1638,13 @@ func start_battle(m: Dictionary) -> void:
 		"foe_mods": site_mod(m["target"]), "army_mods": army_mods(m.get("champion", "")),
 		"left": _left_of(m.get("fought", {}), m["units"]),
 	}
+	var ev: String = m["info"].get("event", "")
+	if ev != "":   # a map event: a wandering Behemoth, a caravan, a siege, a ruin's deep vault (Saga)
+		var eb := Saga.event_battle(self, ev, m["target"], int(m["info"].get("level", 1)))
+		if not eb.is_empty():
+			pending_battle["event"] = ev
+			for k in eb:
+				pending_battle[k] = eb[k]
 	var am: Dictionary = pending_battle["army_mods"]
 	am["breach"] = breach(m["units"], m["hero"])
 	# Judgment knocks out part of the garrison (never the boss)
@@ -1703,7 +1723,10 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 			if pending_battle.get("champion", "") != "":
 				note("champion_win")
 			var s := site_state(m["target"])
-			match pending_battle.get("site_kind", "lair"):
+			Saga.battle_won(self, pending_battle)
+			match "event" if pending_battle.has("event") else pending_battle.get("site_kind", "lair"):
+				"event":
+					m["loot"] = Saga.event_loot(self, pending_battle)
 				"pass", "shrine", "gate", "heart":
 					s["held"] = true  # held for your alliance: a Pass lets marches through, a shrine pays Faith
 					pending_fx.append([m["target"], pending_battle.get("site_kind", "pass")])
@@ -1733,6 +1756,10 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 							m["loot"][r] = int(int(m["loot"][r]) * Events.BEHEMOTH_RAID)
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * (1.0 + av("ashcaller")))
+					var lk := Saga.bonus(self, "loot") * (Saga.WAVE_LOOT if Saga.level_up(self, m["target"]) > 0 else 1.0)
+					if lk != 1.0:   # the Age's events, titles, shrine blessings, a Hollow wave
+						for r in m["loot"]:
+							m["loot"][r] = int(int(m["loot"][r]) * lk)
 		var led: String = pending_battle.get("champion", "")
 		if led != "":
 			add_champion_xp(led, Champions.battle_xp(int(pending_battle.get("level", 1)), victory))
@@ -1844,6 +1871,7 @@ func load_game() -> bool:
 		codex.append("god_" + domain)
 	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
 		champs = {champion: Champions.new_entry()}
+	saga = Saga.fix(saga)    # saves from before 18 Dec 2026 have none
 	pending_battle = {}
 	var raw_away := Time.get_unix_time_from_system() - float(d.get("time", 0.0))
 	return_gift = {}
@@ -2004,6 +2032,10 @@ func effect_left(id: String) -> float:
 ## Multipliers from Aspects and active powers. keys: attack, defence (damage taken, < 1 is better), regen (health
 ## share a second in battle), march, gather, train_speed, faith.
 func bonus(key: String) -> float:
+	return _bonus(key) * (Saga.bonus(self, key) if key != "regen" else 1.0)
+
+
+func _bonus(key: String) -> float:
 	match key:
 		"attack":
 			return (1.0 + tech("drill") + tech("emberforged")) * (1.0 + av("warbrand")) * (1.0 + pv("warfire") if has_effect("warfire") else 1.0) * \

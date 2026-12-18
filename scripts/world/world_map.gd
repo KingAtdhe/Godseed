@@ -46,6 +46,7 @@ func _ready() -> void:
 	if _island == null:
 		_island = WorldGen.new()
 	gen = _island
+	Saga.patch_map(gen.sites, Game.age)   # this Age's island: a lair turned to ruins, a Pass collapsed...
 	var t1 := Time.get_ticks_msec()
 	_build_world()
 	var t2 := Time.get_ticks_msec()
@@ -665,6 +666,19 @@ func _mail_panel(open_id: int = -1) -> void:
 					_show_toast(Lang.f("Claimed: %s", _loot_text(got)))
 				_mail_panel(int(m["id"])))
 			cb.disabled = m["claimed"]
+		if m.get("kind", "") == "truce" and m.get("truce", {}).get("answer", "x") == "" and int(m["truce"]["day"]) == Game.day:
+			var row3 := HBoxContainer.new()
+			row3.add_theme_constant_override("separation", 12)
+			_panel_box.add_child(row3)
+			for yes in [true, false]:
+				_button(row3, "Accept the truce" if yes else "Refuse", func():
+					var why := Saga.answer_truce(Game, m, yes)
+					if why != "":
+						_refuse(Lang.t(why))
+					else:
+						SfxBus.play("claim" if yes else "site_lost")
+						_show_toast("Truce made." if yes else "Truce refused. The war goes on.")
+					_mail_panel(int(m["id"]))).custom_minimum_size = Vector2(300, 66)
 	var close := HBoxContainer.new()
 	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
@@ -760,6 +774,8 @@ func _season_panel() -> void:
 		_text(Lang.f("Dominion:  %s", "   ·   ".join(rows)))
 		if ph["id"] == "ascension":
 			_text(Lang.f("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.", int(ph["to"])))
+	for line in Saga.season_lines(Game):
+		_text(line)
 	if not Game.pantheon.is_empty():
 		var pl := PackedStringArray()
 		for e in Game.pantheon:
@@ -785,6 +801,24 @@ func _season_panel() -> void:
 		HoldCard.on(b, Details.banner.bind(bn))
 		if Game.banner == bn[0]:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	for sb in Saga.BANNERS:   # banners won with Deeds
+		var deed := ""
+		for id in Saga.DEEDS:
+			if Saga.DEEDS[id].get("banner", "") == sb[0]:
+				deed = id
+		var ok2: bool = Game.saga["deeds"].has(deed)
+		if not ok2:
+			continue
+		var b2 := _button(brow, sb[1], func():
+			Game.banner = sb[0]
+			_season_panel())
+		b2.custom_minimum_size = Vector2(0, 60)
+		b2.add_theme_font_size_override("font_size", 20)
+		if Game.banner == sb[0]:
+			b2.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	var pw := Saga.powers_text(Game)
+	if pw != "":
+		_text(Lang.f("Powers you hold: %s", pw))
 	var close := HBoxContainer.new()
 	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
@@ -864,6 +898,8 @@ func _season_results() -> void:
 	for i in r["ranks"].size():
 		lines.append(Lang.f("%d.  %s  -  %d Dominion", [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])]))
 	_modal_text(box, "\n".join(lines), 28)
+	if Saga.crown_text(Game) != "":
+		_modal_text(box, Saga.crown_text(Game), 25)
 	_modal_text(box, Lang.f("%s\nYour title: %s. %d Ichor waits in your mail, and %s stands in your Pantheon.", [
 			Season.verdict(r["ranks"][0][0], int(r["rank"])), Game.titles[Game.titles.size() - 1],
 			int(r["reward"]["ichor"]), Game.god_name()]), 26)
@@ -938,7 +974,58 @@ var _rites_shown := ""
 
 
 func _rites_key() -> String:
-	return var_to_str(Game.rites_today()) + str(Game.rites_bonus)
+	return var_to_str(Game.rites_today()) + str(Game.rites_bonus) + str(Saga.ready(Game))
+
+
+var _rites_tab := "rites"
+const RITES_TABS := {"rites": "Rites", "orders": "War Orders", "weekly": "Labours", "saga": "God's saga", "oaths": "Oaths",
+		"deeds": "Deeds"}
+const SAGA_HEAD := {
+	"orders": "War Orders: three a day from day 40 to the end of Ascension. In Ascension each pays Dominion, the score that decides the Age.",
+	"weekly": "Labours of the week: four bigger tasks, new every seven days of the Age.",
+	"oaths": "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good.",
+	"deeds": "Deeds of every Age: each pays Ichor and Sigils and gives a title. Some titles carry a power, some deeds a banner.",
+}
+
+
+## A Saga tab of the Rites panel: War Orders, Labours, the god's saga, champions' oaths, Deeds.
+func _saga_tab(tab: String) -> void:
+	if tab == "saga":
+		var c: Dictionary = Saga.CHAINS.get(Game.domain, {})
+		_title(c.get("name", "Saga"), "rites")
+		_text(Lang.f("Eight steps in %s's voice. Finished, it gives a title, a Codex page and a gift for every Age: %s. Each god has a saga; it waits for you in the Age you play that god again.",
+				[Game.god_name(), Lang.t(c.get("gift_text", ""))]))
+	else:
+		_title(RITES_TABS[tab], "rites")
+		_text(SAGA_HEAD[tab])
+	if tab == "deeds":
+		var p := Saga.powers_text(Game)
+		if p != "":
+			_text(Lang.f("Powers you hold: %s", p))
+	for r in Saga.rows(Game, tab):
+		var row := _row(16)
+		var l := Label.new()
+		l.text = r["text"] if r.get("locked", false) else "%s   %d / %d" % [r["text"], mini(int(r["n"]), int(r["goal"])), int(r["goal"])]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 23)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var done := int(r["n"]) >= int(r["goal"])
+		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if r["claimed"] or r.get("locked", false) else \
+				(Color(0.75, 1.0, 0.7) if done else Color.WHITE))
+		row.add_child(l)
+		if r.get("locked", false):
+			continue
+		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
+			var got := Saga.claim(Game, r["key"])
+			if not got.is_empty():
+				SfxBus.play("claim")
+				_show_toast(Lang.f("Done: %s", _loot_text(got)))
+			_rites_panel())
+		b.custom_minimum_size = Vector2(190, 62)
+		b.disabled = r["claimed"] or not done
+		HoldCard.on(row, Details.reward.bind(r["text"], r["reward"]))
+	_panel.visible = true
 
 
 ## Daily Rites: the day's five quests with progress, a Claim on each, and the Rite of the Day for all five.
@@ -947,6 +1034,26 @@ func _rites_panel() -> void:
 	_panel_site = "rites"
 	selected_march = -1
 	_rites_shown = _rites_key()
+	var tabs: Array = Saga.tabs(Game)
+	if not tabs.has(_rites_tab):
+		_rites_tab = "rites"
+	if not tabs.is_empty():
+		var tr := HFlowContainer.new()
+		tr.custom_minimum_size = Vector2(_w, 0)
+		tr.add_theme_constant_override("h_separation", 8)
+		tr.add_theme_constant_override("v_separation", 8)
+		_panel_box.add_child(tr)
+		for t in ["rites"] + tabs:
+			var tb := _button(tr, RITES_TABS[t], func():
+				_rites_tab = t
+				_rites_panel())
+			tb.custom_minimum_size = Vector2(0, 58)
+			tb.add_theme_font_size_override("font_size", 21)
+			if t == _rites_tab:
+				tb.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	if _rites_tab != "rites":
+		_saga_tab(_rites_tab)
+		return
 	_title(Lang.f("Daily Rites  -  day %d", Game.day), "rites")
 	_text(Lang.f("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
 			"the next day (in %dh %02dm).", [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60]))
@@ -1315,6 +1422,10 @@ func _open_site(s: Dictionary) -> void:
 	_clear_panel()
 	_panel_site = s["id"]
 	selected_march = -1
+	_send_event = {}
+	if _saga_site(s):
+		_panel.visible = true
+		return
 	var st := Game.site_state(s["id"])
 	match s["kind"]:
 		"city":
@@ -1347,7 +1458,7 @@ func _open_site(s: Dictionary) -> void:
 			elif heart and Game.gates_held() < 2:
 				_text("Hold 2 Gates first: only then can the Heart be held.")
 			else:
-				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
+				_army_line(s, Game.guards(s["level"], "pass"), "Guardians")
 				_send_rows("attack", s)
 		"ruin":
 			_title(site_label(s), "ruins")
@@ -1356,7 +1467,7 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_text("What is left of the gods' old houses. A march led by your champion can search them for Sigils and " +
 						"Relics.")
-				_army_line(s, Game.garrison(s["level"]), "Hollow")
+				_army_line(s, Game.guards(s["level"]), "Hollow")
 				_text(Lang.f("Loot: %s", _loot_text(Game.ruin_loot(s["level"]))))
 				if Game.champion == "" or not Game.champion_home:
 					_text("Your champion is away. Ruins need a champion to lead the search.")
@@ -1370,7 +1481,7 @@ func _open_site(s: Dictionary) -> void:
 						Lang.t(" The Hollow Tide may take it back.") if Game.day < 43 else ""]))
 			else:
 				_text(Lang.f("A Hollow Guardian holds the way into the %s. Take the Pass and your marches can go through.", into))
-				_army_line(s, Game.garrison(s["level"], "pass"), "Guardians")
+				_army_line(s, Game.guards(s["level"], "pass"), "Guardians")
 				var why := Season.site_block("pass", int(s["tier"]), Game.day)
 				if why != "":
 					_text(why)
@@ -1385,7 +1496,7 @@ func _open_site(s: Dictionary) -> void:
 						}.get(Game.season_phase()["id"], "")]))
 			else:
 				_text(Lang.f("The Hollow guard it. It pays you %d Faith an hour for as long as you hold it. Rivals want it too.", Game.SHRINE_FAITH))
-				_army_line(s, Game.garrison(s["level"], "shrine"), "Guardians")
+				_army_line(s, Game.guards(s["level"], "shrine"), "Guardians")
 				var why2 := Season.site_block("shrine", 0, Game.day)
 				if why2 != "":
 					_text(why2)
@@ -1400,7 +1511,7 @@ func _open_site(s: Dictionary) -> void:
 				if Game.season_phase()["id"] == "tide":   # as start_battle does
 					lv3 += Season.TIDE_LEVEL_UP
 					_text(Lang.f("The Hollow Tide: this lair fights as level %d, and pays for it.", lv3))
-				_army_line(s, Game.garrison(lv3), "Hollow")
+				_army_line(s, Game.guards(lv3), "Hollow")
 				_text(Lang.f("Loot: %s", _loot_text(Game.loot(lv3))))
 				_send_rows("attack", s)
 		"behemoth":
@@ -1421,7 +1532,79 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_text(Lang.f("%d %s left.", [st["amount"], s["res"]]))
 				_send_rows("gather", s)
+	if s["kind"] == "shrine":
+		var bl := Saga.blessing(Game, s["id"])
+		_text(Lang.f("%s: %s, while you hold it (this Age).", [Lang.t(bl["name"]), Lang.t(bl["text"])]))
+	if s.get("age_new", false):
+		_text(Lang.f("Changed in the %s.", Season.AGES[Game.age]["name"]))
 	_panel.visible = true
+
+
+var _send_event := {}   # what a march sent from the open panel goes for (Saga events), merged into its info
+static var _vault := false
+
+
+## Site panels for the Saga's events: a wandering Behemoth, a caravan, a siege, a collapsed Pass, a ruin's deep vault,
+## a lair in a Hollow wave. True when the panel was made here.
+func _saga_site(s: Dictionary) -> bool:
+	var id: String = s["id"]
+	var ev := Saga.event_at(Game, id)
+	if ev != "":
+		var eb := Saga.event_battle(Game, ev, id, int(s.get("level", 1)))
+		match ev:
+			"wander":
+				_title(Lang.f("%s, wandering", eb["name"]), "lair")
+				_text(Lang.f("A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more.",
+						WorldOverlay._clock(int(Game.saga["wander"]["until"]) - int(Game.clock))))
+			"caravan":
+				var raid: bool = Game.saga["caravan"].get("raid", true)
+				_title(Lang.f("Caravan of %s", eb["name"]) if raid else Lang.t("A caravan in danger"), "fields")
+				_text(Lang.f("It leaves in %s. Raid it: twice a city's plunder and 10 Relics." if raid else \
+						"It falls to the Hollow in %s. Save it: the merchants pay 40 Ichor, Relics, Sigils, resources and a 1-hour speed-up.",
+						WorldOverlay._clock(int(Game.saga["caravan"]["until"]) - int(Game.clock))))
+			"siege":
+				_title(Lang.f("Besieged by %s", eb["name"]), "war")
+				_text(Lang.f("Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them.",
+						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.SIEGE_DOMINION]))
+		_text(Lang.f("%s: %s", [Lang.t("Enemy"), _units_text(eb["enemy"])]))
+		_send_event = {"event": ev}
+		_send_rows("attack", s)
+		return true
+	if s["kind"] == "pass" and Saga.collapsed(id):
+		_title(site_label(s), "pass")
+		_text(Lang.f("This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age.",
+				Season.AGES[Game.age]["name"]))
+		return true
+	if s["kind"] == "ruin" and Game.site_state(id)["alive"] and Game.champion != "" and Game.champion_home:
+		_title(site_label(s), "ruins")
+		_text("What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer.")
+		var row := _row(12)
+		for deep in [false, true]:
+			var b := _button(row, "The deep vault" if deep else "Search the ruins", func():
+				_vault = deep
+				_open_site(s))
+			b.custom_minimum_size = Vector2(0, 60)
+			if deep == _vault:
+				b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		var lv := int(s["level"])
+		if _vault:
+			var eb2 := Saga.event_battle(Game, "vault", id, lv)
+			_text(Lang.f("Hollow: %s", _units_text(eb2["enemy"])) + "\n" + Lang.f("Loot: %s", _loot_text(Saga.vault_loot(Game, lv))) +
+					"\n" + Lang.t("and a Codex tablet while any are left."))
+			_send_event = {"event": "vault"}
+		else:
+			_army_line(s, Game.guards(lv), "Hollow")
+			_text(Lang.f("Loot: %s", _loot_text(Game.ruin_loot(lv))))
+		_send_rows("attack", s)
+		return true
+	if s["kind"] == "lair" and Game.site_state(id)["alive"] and Saga.level_up(Game, id) > 0:
+		var lv2: int = int(s["level"]) + Saga.level_up(Game, id) + (Season.TIDE_LEVEL_UP if Game.season_phase()["id"] == "tide" else 0)
+		_title(site_label(s), "lair")
+		_text(Lang.f("A Hollow wave: this lair fights as level %d for now, and pays half as much loot again.", lv2))
+		_army_line(s, Game.guards(lv2), "Hollow")
+		_send_rows("attack", s)
+		return true
+	return false
 
 
 func _open_march(id: int) -> void:
@@ -2050,6 +2233,7 @@ func _send(kind: String, s: Dictionary) -> void:
 		return
 	var info := {"level": Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else s.get("level", 1), "res": s.get("res", ""), "biome": gen.biome_at(s["pos"]),
 			"site_kind": s["kind"], "name": site_label(s), "tier": s.get("tier", 0)}
+	info.merge(_send_event, true)
 	var m := Game.send_march(kind, s["id"], units, kind == "attack" and _send_hero, path, info)
 	if m.is_empty():
 		_refuse("Choose some troops first.")
@@ -2192,6 +2376,8 @@ static func _loot_text(l: Dictionary) -> String:
 		parts.append(Lang.f("%d [Relic|Relics]", l["relics"]))
 	if int(l.get("ichor", 0)) > 0:
 		parts.append(Lang.f("%d Ichor", l["ichor"]))
+	if int(l.get("dominion", 0)) > 0:
+		parts.append(Lang.f("%d Dominion", l["dominion"]))
 	for k in Game.SPEEDUPS:
 		if int(l.get(k, 0)) > 0:
 			parts.append(Lang.f("%d x %s [1$speed-up|speed-ups]", [l[k], Game.SPEEDUP_NAME[k]]))
@@ -2384,7 +2570,7 @@ func _refresh_hud() -> void:
 		_update_training_line()
 	_update_effects_line()
 	if _rites_btn:
-		var k := Game.rites_ready()
+		var k := Game.rites_ready() + Saga.ready(Game)
 		_rites_btn.text = Lang.f("Daily Rites (%d)", k) if k > 0 else "Daily Rites"
 		_rites_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
