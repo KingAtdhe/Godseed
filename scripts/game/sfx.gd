@@ -60,7 +60,7 @@ var _duck_tw: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Packs.on_load(_streams.clear)   # themes and god lines that came with the extra pack
+	Packs.on_load(func(): _streams.clear())   # themes and god lines that came with the extra pack
 	for b in BUSES:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
