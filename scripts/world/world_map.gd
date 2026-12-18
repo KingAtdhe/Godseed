@@ -37,15 +37,12 @@ var _blockers: Array[Control] = []
 var _send_counts := {}
 var _send_hero := false
 var _leaving := false
-static var _island: WorldGen   # the island never changes: made once, kept while battles and the city are open
 
 
 func _ready() -> void:
 	Game.settle_away()
 	var t0 := Time.get_ticks_msec()
-	if _island == null:
-		_island = WorldGen.new()
-	gen = _island
+	gen = WorldGen.island()
 	Saga.patch_map(gen.sites, Game.age)   # this Age's island: a lair turned to ruins, a Pass collapsed...
 	var t1 := Time.get_ticks_msec()
 	_build_world()
