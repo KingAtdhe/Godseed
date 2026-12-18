@@ -738,6 +738,35 @@ One player against the computer: more to do in an Age and more reason to play th
 - **Texts**: 255 new, all six languages machine-made (no native speaker has read them).
 - **Not done / open**: the god's saga steps that need lords (the simulation never attacks lords, so it stops at step 4 of Ember's saga); no new art or sound (events reuse lairs, fields, ruins and Passes; a collapsed Pass still shows its fortress); no new god voice lines for the saga; Dominion is still hard to win against the rivals' Gate income (the Crown and the Orders narrow it); the deep vault and caravans have no own battle scenery.
 
+## Winning an Age on Dominion, the simulation bot, the first hour (18 Dec 2026, design)
+- **The simulation plays the whole Saga now** (`pacing_sim.gd`): it fights rival lords at 1.25 odds (their plunder valued like
+  a good lair), and in Ascension `_godwell()` comes first in a session: a siege on a Gate or the Heart (the Last Night's
+  decides the Crown) is broken with the god and the strongest full march (`_full_march`: best troops first, siege a tenth);
+  then the nearest free Gate, and the Heart once two are held, each at even odds, taken back at the next session when stormed.
+  Fields are filled before gathering (`init_site`, as the world map does: before, only Verdant's Overgrowth ever brought
+  anything home, so Tide's saga stopped at step 0). `SKILL=0|1|2` (sloppy, attentive, strong): 4 / 5 / 6 sessions a day;
+  sloppy leaves lords, sieges, caravans and vaults alone and wants a 15% edge at the Gates; strong keeps a third Gate
+  against storms. `SEEDS=1,2,3` plays every god with each seed in one run; an `AGE` line per Age gives rank, Dominion of
+  all four, hours the Heart was held, Gates held on average, the Crown, lords, sieges, Dominion from claims, saga step.
+- **Numbers**: a beaten lord rebuilds 12 h (`CITY_RESPAWN`, was 30 min: farmed 7 a day), plunder x0.25 (`LORD_LOOT`; x1 gave
+  Sanctum 25 on day 45, x0.45 day 48-51); the Heart's host 14 (`HEART_HOST`, was 20: 1.55 x a Gate, never taken by a
+  full march; now 1.1 x); War Orders 2.5% of the leader's Dominion (was 3%), a broken siege 1% (was 2%).
+- **Measured** (STEP=20, all five gods; won = most Dominion at the end): attentive (SKILL=1) 10 of 25 Ages at 2.5%
+  (seeds 2-5; seed 3 won 5/5, seeds 2, 4, 5 lost, by 2.6k-52k, several within 5k) plus seed 1 won 5/5 at 2%: about 15
+  of 30. Results go by seed (the storms and sieges), not by god: every god won and lost. Sloppy (SKILL=0, seeds 1-2, 2%):
+  0 of 10, second with 46-60k against 150-165k. Strong (SKILL=2, seeds 1-2, 2%): 10 of 10, 110-158k against 55-106k
+  (Verdant seed 2 by 4k). Attentive: Ascendant day 34-35, Sanctum 25 day 52-56; 220-250 lords, 25-28 sieges broken,
+  Heart held 19-96 h of 288, 1.3-1.7 Gates on average; every god's saga reaches step 8 except Umbra (7).
+- **The first hour**: a third builder while the realm is younger than an hour of game time (`NOVICE_SECS`, first Age only;
+  the HUD's "Builders n/3" shows it, no new text). `FIRST_HOUR=1 CITY=1 WAIT=120`: no stretch over 2 minutes in the first
+  21 minutes for any god (the 2-3.5 minute waits with both builders busy are gone); Verdant's hour ends with 2:20 (was
+  12 min). Still 2-8 minute stretches between minutes 22 and 60 (longest Tide 7:50 at 40-48, Aurum 7:00 at 47-54) with
+  three builders and the research busy for 5-18 minutes: there is then only a march to send (without `CITY` the
+  simulation always had one).
+- **Left**: the Saga's sieges and storms are the only luck in the simulation, so an Age's result depends mostly on the
+  seed; the bot judges battles by `Game.strength`, not the battlefield. Umbra's saga stops at step 7 (defend 3: only a
+  few city attacks come after step 6). Six sessions a day race the economy (Ascendant day 30, Sanctum 25 day 44).
+
 ## The Saga's words (18 Dec 2026, writer)
 Text, data and three small rules; no new art or sound. Words in `scripts/game/saga_text.gd` (`SagaText`), the rules that use them in `saga.gd`.
 - **The five god sagas rewritten** with a turn in the middle, each its god's sin: Kharzul made the knife (step 5-6, Ashmaw ate the forge-city), Merrowen drowned her own court (step 5), Sylvara hid the knife in her roots (step 5-6), Nocthis told the others where to cut (step 5-6), Solenne finds her own one-Age law and keeps it (step 5-6). Counts and goals unchanged. Each saga's end letter now opens with the god's own words (`CHAINS[..]["end"]`).
