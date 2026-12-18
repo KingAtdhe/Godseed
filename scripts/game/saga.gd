@@ -24,7 +24,9 @@ const CROWN := 15000              # the Godwell Crown: Dominion to whoever holds
 const LAST_DAY := 54
 const ASC_END := 54
 const ORDERS_PER_DAY := 3
-const ORDER_DOMINION := 500
+const ORDER_DOMINION := 500      # a War Order in Ascension: this much Dominion or ORDER_SHARE of the leader's
+const ORDER_SHARE := 0.03
+const SIEGE_SHARE := 0.02
 
 ## What the alliances say, each day of the war (mail; the standings follow).
 const WAR_NEWS := {
@@ -209,7 +211,9 @@ const WAVE_LOOT := 1.5
 const CARAVAN_EVERY := 30 * 3600
 const CARAVAN_SECS := 6 * 3600
 const VAULT_UP := 4               # the deep vault of a ruin: levels harder...
+const VAULT_HOST := 2             # ...twice the Hollow...
 const VAULT_LOOT := 2.5           # ...and this much more loot, a Codex tablet and Ichor
+const VAULT_SHUT := 3.0           # the ruin stays empty this many times longer after its vault
 ## Shrine blessings: every shrine pays Faith; each adds one of these while you hold it (they turn each Age).
 const BLESSINGS := [
 	{"name": "Blessing of Plenty", "text": "+6% gathering", "gather": 1.06},
@@ -254,7 +258,7 @@ static func fresh() -> Dictionary:
 			"siege": {}, "orders": [], "orders_day": 0, "orders_bonus": false,
 			"weekly": [], "weekly_week": -1, "weekly_bonus": false,
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
-			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "t": 0.0, "map_told": false}
+			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "t": 0.0, "map_told": false, "vaults": {}}
 
 
 ## An old save (or one from before a key existed): every missing key comes in empty.
@@ -554,7 +558,7 @@ static func event_battle(g, event: String, id: String, level: int) -> Dictionary
 		"caravan":
 			var ring: String = map.get(id, {}).get("ring", "outer")
 			if s["caravan"].get("raid", true):
-				var lv: int = maxi(2, g.lord_level(ring) - 2)
+				var lv: int = maxi(2, g.lord_level("outer") - (1 if ring == "outer" else 0))
 				return {"level": lv, "site_kind": "caravan", "name": s["caravan"]["who"], "enemy": g.lord_army(lv)}
 			var lv2: int = {"outer": 4, "heart": 8}.get(ring, 10) + 1
 			return {"level": lv2, "site_kind": "lair", "name": "Hollow ambush", "enemy": g.guards(lv2, "lair")}
@@ -562,8 +566,10 @@ static func event_battle(g, event: String, id: String, level: int) -> Dictionary
 			var lv3 := siege_level(g)
 			return {"level": lv3, "site_kind": "siege", "name": Season.RIVALS[int(s["siege"]["r"])]["name"], "enemy": g.lord_army(lv3)}
 		"vault":
-			return {"level": level + VAULT_UP, "site_kind": "ruin", "name": "The deep vault",
-					"enemy": g.guards(level + VAULT_UP, "lair")}
+			var e: Dictionary = g.guards(level + VAULT_UP, "lair")
+			for t in e:
+				e[t] = int(e[t]) * VAULT_HOST
+			return {"level": level + VAULT_UP, "site_kind": "ruin", "name": "The deep vault", "enemy": e}
 	return {}
 
 
@@ -576,8 +582,13 @@ static func vault_loot(g, ruin_level: int) -> Dictionary:
 	return out
 
 
+## A ruin's deep vault opens once a day.
+static func vault_open(g, id: String) -> bool:
+	return int(g.saga["vaults"].get(id, 0)) != int(g.day)
+
+
 static func siege_level(g) -> int:
-	return g.lord_level("outer") + (3 if Season.is_phase(g.day, "ascension") else 1)
+	return g.lord_level("outer") + (2 if Season.is_phase(g.day, "ascension") else 1)
 
 
 ## Loot for a won event battle (and its bookkeeping).
@@ -608,9 +619,10 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			var r := int(s["siege"]["r"])
 			out = {"sigils": 6, "relics": 12, "faith": 300}
 			if Season.is_phase(g.day, "ascension"):
-				g.dominion["you"] = float(g.dominion["you"]) + SIEGE_DOMINION
-				g.dominion["r%d" % r] = maxf(0.0, float(g.dominion["r%d" % r]) - SIEGE_DOMINION / 2.0)
-				out["dominion"] = SIEGE_DOMINION
+				var dm := dominion_prize(g, SIEGE_DOMINION, SIEGE_SHARE)
+				g.dominion["you"] = float(g.dominion["you"]) + dm
+				g.dominion["r%d" % r] = maxf(0.0, float(g.dominion["r%d" % r]) - dm / 2.0)
+				out["dominion"] = dm
 			s["siege"] = {}
 			_stat(g, "siege")
 			g.note("siege")
@@ -625,7 +637,8 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			g.note("ruin")
 			var st: Dictionary = g.site_state(pb["camp"])
 			st["alive"] = false
-			st["respawn"] = g.RUIN_RESPAWN
+			st["respawn"] = g.RUIN_RESPAWN * VAULT_SHUT
+			s["vaults"][String(pb["camp"])] = int(g.day)
 	return out
 
 
@@ -968,9 +981,17 @@ static func _roll_orders(g) -> void:
 		s["orders"].append({"id": id, "n": 0, "goal": int(ORDERS[id]["goal"]), "claimed": false})
 
 
+## Dominion as a prize: at least `least`, or this share of the leading rival's (a Keeper far behind can still close in).
+static func dominion_prize(g, least: int, share: float) -> int:
+	var top := 0.0
+	for i in 3:
+		top = maxf(top, float(g.dominion["r%d" % i]))
+	return maxi(least, int(top * share))
+
+
 static func order_reward(g) -> Dictionary:
 	if Season.is_phase(g.day, "ascension"):
-		return {"dominion": ORDER_DOMINION, "sigils": 3}
+		return {"dominion": dominion_prize(g, ORDER_DOMINION, ORDER_SHARE), "sigils": 3}
 	return {"faith": 500, "sigils": 4, "relics": 6}
 
 

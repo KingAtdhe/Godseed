@@ -135,3 +135,6 @@ Steadfast of the Age of the Hunt
 -“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it 
 -world map: generate %d ms, terrain+water %d ms, sites %d ms, nature %d ms, hud %d ms
 Ichor
+-oath:
+-deed:
+-spent truce

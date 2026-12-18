@@ -1565,7 +1565,7 @@ func _saga_site(s: Dictionary) -> bool:
 			"siege":
 				_title(Lang.f("Besieged by %s", eb["name"]), "war")
 				_text(Lang.f("Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them.",
-						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.SIEGE_DOMINION]))
+						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.dominion_prize(Game, Saga.SIEGE_DOMINION, Saga.SIEGE_SHARE)]))
 		_text(Lang.f("%s: %s", [Lang.t("Enemy"), _units_text(eb["enemy"])]))
 		_send_event = {"event": ev}
 		_send_rows("attack", s)
@@ -1575,7 +1575,7 @@ func _saga_site(s: Dictionary) -> bool:
 		_text(Lang.f("This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age.",
 				Season.AGES[Game.age]["name"]))
 		return true
-	if s["kind"] == "ruin" and Game.site_state(id)["alive"] and Game.champion != "" and Game.champion_home:
+	if s["kind"] == "ruin" and Game.site_state(id)["alive"] and Game.champion != "" and Game.champion_home and Saga.vault_open(Game, id):
 		_title(site_label(s), "ruins")
 		_text("What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer.")
 		var row := _row(12)

@@ -226,7 +226,7 @@ func _saga() -> void:
 		if g.marches.size() >= g.march_slots() or g.army_size() < 10:
 			return
 		var ev := Saga.event_at(g, id)
-		if ev == "" and Saga.map[id]["kind"] == "ruin" and g.champion_home and g.site_state(id)["alive"] and g.stage() >= 3:
+		if ev == "" and Saga.map[id]["kind"] == "ruin" and g.champion_home and g.site_state(id)["alive"] and g.stage() >= 3 and Saga.vault_open(g, id):
 			ev = "vault"
 		if ev == "" or g.marches.any(func(m): return m["target"] == id):
 			continue
