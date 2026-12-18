@@ -44,7 +44,7 @@ const WAR_NEWS := {
 	51: {"text": "Four days left. Every siege you break now is Dominion taken from a rival."},
 	52: {"text": "The last white flag of this Age. After this, nobody will ask for peace."},
 	53: {"text": "Tomorrow is the last day. Whoever holds the Heart when day 54 ends wears the Godwell Crown: {crown} Dominion."},
-	54: {"text": "The Last Night. Every alliance at war with you marches on the Heart. Hold it until the day ends."},
+	54: {"text": "The Last Night. If you hold the Heart, an alliance at war with you marches on it. Hold it until the day ends."},
 	55: {"text": "The war is over. The Godwell has chosen, and the island holds its breath."},
 }
 const ORDERS := {
@@ -123,55 +123,60 @@ const KEEPER_SIGIL_EVERY := 5
 ## A saga for each god: eight steps in its voice. "ev" counts events (Game.note), "st" reads the realm.
 const CHAINS := {
 	"ember": {"name": "The Saga of the Burning Hand", "gift": {"attack": 1.05}, "gift_text": "+5% attack in every Age",
-		"title": "Chosen of Kharzul", "page": "saga_ember", "steps": [
-		{"ev": "build", "n": 5, "text": "Raise the forges, Keeper. Five works of stone and fire, and I will know you mean it."},
-		{"ev": "hunt", "n": 10, "text": "The Hollow gnaw at my roots. Burn ten of their lairs, and let the smoke carry my name."},
-		{"st": "stage", "n": 2, "text": "Give me a body. A god without hands cannot hold a hammer."},
-		{"ev": "lord_win", "n": 3, "text": "Your neighbours hoard iron they cannot use. Take it from three of them."},
-		{"ev": "ruin", "n": 3, "text": "My old forges lie in the ruins. Search three, and bring back what the fire left."},
-		{"ev": "behemoth", "n": 1, "text": "A Behemoth wears my brand on its hide. It was mine once. Kill it."},
-		{"ev": "capture", "n": 4, "text": "Four Passes or shrines. Let the island see my banners on its walls."},
-		{"st": "stage", "n": 4, "text": "Make me Ascendant, Keeper, and I will teach this island to burn again."}]},
+		"title": "Chosen of Kharzul", "page": "saga_ember",
+		"end": "“Listen, Keeper. That is not a forge. That is me, laughing. I have not done it since before the knife.”", "steps": [
+		{"ev": "build", "n": 5, "text": "Five works of stone and fire, Keeper. I want to hear hammers before I hear prayers."},
+		{"ev": "hunt", "n": 10, "text": "The Hollow gnaw at my roots like rats at a bellows. Burn ten of their lairs, and let the smoke carry my name."},
+		{"st": "stage", "n": 2, "text": "Give me a body. I have been coals in a pot long enough, and a smith needs hands."},
+		{"ev": "lord_win", "n": 3, "text": "Three of your neighbours hoard iron they do not know how to use. Take it. I will teach it to be useful."},
+		{"ev": "ruin", "n": 3, "text": "My old forges lie in the ruins. Search three. If you find a stone mould shaped like a knife, do not bring it to me. Break it."},
+		{"ev": "behemoth", "n": 1, "text": "So you found it. Yes: I made the knife that killed the Maker. Ashmaw ate the city where I made it, and wears my brand. Kill one Behemoth, and let that fire go out."},
+		{"ev": "capture", "n": 4, "text": "I will not make another knife. I will make walls. Take four Passes or shrines, under banners that guard instead of cut."},
+		{"st": "stage", "n": 4, "text": "Make me Ascendant, Keeper. I broke the world once. This time I will hammer it whole."}]},
 	"tide": {"name": "The Saga of the Drowned Crown", "gift": {"march": 1.08}, "gift_text": "+8% march speed in every Age",
-		"title": "Chosen of Merrowen", "page": "saga_tide", "steps": [
-		{"ev": "gather", "n": 20000, "text": "The tide brings and the tide takes. Bring twenty thousand home from the fields."},
-		{"ev": "power", "n": 5, "text": "Call on me five times. A queen likes to be needed."},
-		{"ev": "hunt", "n": 12, "text": "The Hollow foul my rivers. Twelve lairs, Keeper. Wash them out."},
-		{"st": "stage", "n": 2, "text": "Lift me from the deep. Give me a body the sea will remember."},
-		{"ev": "capture", "n": 3, "text": "Three Passes or shrines. Every wall has a gap, and water finds it."},
-		{"ev": "champion_win", "n": 15, "text": "My champions are restless. Let them lead fifteen victories."},
-		{"ev": "defend", "n": 2, "text": "Twice the land will come against your walls. Twice, be the cliff they break on."},
-		{"st": "stage", "n": 4, "text": "Crown me Ascendant, and every shore of this island will be ours."}]},
+		"title": "Chosen of Merrowen", "page": "saga_tide",
+		"end": "“A crown I can keep, darling. Fancy that. Pass me a towel, I am crying salt again.”", "steps": [
+		{"ev": "gather", "n": 20000, "text": "The tide always comes back with something, darling. Bring twenty thousand home from the fields."},
+		{"ev": "power", "n": 5, "text": "Call on me five times. Shout, if you like. A queen likes to be needed."},
+		{"ev": "hunt", "n": 12, "text": "The Hollow foul my rivers. Twelve lairs, Keeper. Wash them out, and do not wipe your feet."},
+		{"st": "stage", "n": 2, "text": "Lift me out of the deep. Give me a body the sea will remember."},
+		{"ev": "capture", "n": 3, "text": "Three Passes or shrines. Water finds every crack, darling. I should know: on the last day of the war it found the cracks in my own court, and I drowned everyone inside."},
+		{"ev": "champion_win", "n": 15, "text": "Your champions remind me of my court. Let them lead fifteen victories, and come home, every one of them."},
+		{"ev": "defend", "n": 2, "text": "Twice the land will come against your walls. Be the cliff, not the flood. I have been the flood. It is lonely."},
+		{"st": "stage", "n": 4, "text": "Crown me Ascendant, Keeper. This time the crown is for keeping, not for drowning in."}]},
 	"verdant": {"name": "The Saga of the Mother of Roots", "gift": {"gather": 1.08}, "gift_text": "+8% gathering in every Age",
-		"title": "Chosen of Sylvara", "page": "saga_verdant", "steps": [
-		{"ev": "collect", "n": 10, "text": "Tend what you planted, little one. Gather your city's harvest ten times."},
-		{"ev": "train", "n": 100, "text": "A forest needs many trees. Raise a hundred soldiers for me."},
+		"title": "Chosen of Sylvara", "page": "saga_verdant",
+		"end": "“Everything I hid is in the light now, little one. Look how green it is.”", "steps": [
+		{"ev": "collect", "n": 10, "text": "Tend what you planted, little one. Gather your city's harvest ten times, and thank the soil each time."},
+		{"ev": "train", "n": 100, "text": "A forest needs many trees. Raise a hundred soldiers, and feed them well."},
 		{"ev": "heal", "n": 50, "text": "Nothing that grows should be wasted. Heal fifty of your wounded."},
 		{"st": "stage", "n": 2, "text": "Let me stand up out of the soil. Give me a body of bark and leaf."},
-		{"ev": "gather", "n": 60000, "text": "Sixty thousand from the fields. Let the island feed you, and feed me."},
-		{"ev": "ruin", "n": 3, "text": "My old groves are ruins now. Search three, and let the roots remember."},
-		{"st": "sanctum", "n": 18, "text": "Grow your Sanctum to level 18. A tall tree is seen from far away."},
-		{"st": "stage", "n": 4, "text": "Raise me to Ascendant, and the island will bloom from coast to Godwell."}]},
+		{"ev": "gather", "n": 60000, "text": "Bring sixty thousand in from the fields, little one. While you do, I will dig down to my oldest root. Something is buried there that I put there myself."},
+		{"ev": "ruin", "n": 3, "text": "I hid the knife that killed the Maker. In my roots, where nobody would look. I told myself it was only a knife. Search three of my old groves, and see what grew from it."},
+		{"st": "sanctum", "n": 18, "text": "Nothing good grew there. So we will grow something else. Raise your Sanctum to level 18, a tree tall enough to be seen from every ruin."},
+		{"st": "stage", "n": 4, "text": "Raise me to Ascendant, and I will plant this island over again, from coast to Godwell, and hide nothing."}]},
 	"umbra": {"name": "The Saga of the Last Whisper", "gift": {"defence": 0.96}, "gift_text": "troops take 4% less damage in every Age",
-		"title": "Chosen of Nocthis", "page": "saga_umbra", "steps": [
+		"title": "Chosen of Nocthis", "page": "saga_umbra",
+		"end": "“That was the last of my secrets. No. I have one more: I like you, Keeper. Tell no one.”", "steps": [
 		{"ev": "hunt", "n": 15, "text": "Fifteen lairs. The Hollow are dreams that forgot how to end. Teach them."},
-		{"ev": "power", "n": 6, "text": "Say my name in the dark six times. I will answer every time."},
+		{"ev": "power", "n": 6, "text": "Say my name in the dark six times. I always answer. Ask anyone."},
 		{"st": "stage", "n": 2, "text": "Give me a shape. Even a shadow needs something to fall from."},
-		{"ev": "lord_win", "n": 4, "text": "Four lords sleep badly tonight. Visit them."},
-		{"ev": "ruin", "n": 4, "text": "The dead keep secrets in the ruins. Search four, and listen."},
-		{"ev": "behemoth", "n": 2, "text": "Two Behemoths. The bigger they are, the longer their shadow. I want both."},
-		{"ev": "defend", "n": 3, "text": "Let them come to your gates three times, and leave with nothing."},
-		{"st": "stage", "n": 4, "text": "Make me Ascendant, Keeper, and the night will belong to us."}]},
+		{"ev": "lord_win", "n": 4, "text": "Four lords sleep badly tonight. Visit them, and leave the doors as you found them."},
+		{"ev": "ruin", "n": 4, "text": "The dead keep secrets in the ruins. Search four, and listen. One of the secrets is mine. I would rather you heard it from them."},
+		{"ev": "behemoth", "n": 2, "text": "Very well. It was me. I told the others the Maker could die, and where to cut. The Bone Bell tolls that secret every night. Kill two Behemoths, and let some of the noise stop."},
+		{"ev": "defend", "n": 3, "text": "I am done whispering behind doors. Now I guard them. Let them come to your gates three times, and leave with nothing."},
+		{"st": "stage", "n": 4, "text": "Make me Ascendant, Keeper. I will keep the island's secrets this time. Even from myself."}]},
 	"aurum": {"name": "The Saga of the Lawgiver", "gift": {"build_speed": 1.08}, "gift_text": "+8% building speed in every Age",
-		"title": "Chosen of Solenne", "page": "saga_aurum", "steps": [
-		{"ev": "research", "n": 4, "text": "Law begins with learning. Start four research projects."},
-		{"ev": "build", "n": 10, "text": "A city is a law made of stone. Start ten builds."},
+		"title": "Chosen of Solenne", "page": "saga_aurum",
+		"end": "“Let the record show: the Keeper kept every law, even the hard ones. So will I.”", "steps": [
+		{"ev": "research", "n": 4, "text": "Law begins with learning. Start four research projects, and keep the notes."},
+		{"ev": "build", "n": 10, "text": "A city is a law made of stone. Start ten builds: straight walls, true corners."},
 		{"st": "stage", "n": 2, "text": "Give me a body, so that my judgments can walk."},
-		{"ev": "capture", "n": 5, "text": "Five Passes or shrines under my seal. Order spreads outward."},
-		{"ev": "defend", "n": 2, "text": "Two attacks on your walls. Show them that the law does not move."},
-		{"ev": "gate", "n": 2, "text": "Two Gates of the Godwell. The law must stand at the centre."},
-		{"st": "sanctum", "n": 20, "text": "Raise your Sanctum to level 20. Let my court be the tallest on the island."},
-		{"st": "stage", "n": 4, "text": "Make me Ascendant, and I will write the next Age myself."}]},
+		{"ev": "capture", "n": 5, "text": "Five Passes or shrines under my seal. Order spreads outward, one road at a time."},
+		{"ev": "defend", "n": 2, "text": "Hold your walls against two attacks. And Keeper: I found my last law today, carved in a ruin. No god shall rule Vael for longer than one Age. I wrote it. I had forgotten."},
+		{"ev": "gate", "n": 2, "text": "If I win, my own law takes the crown from me when the Age ends. Take two Gates of the Godwell anyway. A law that bends for its maker is no law."},
+		{"st": "sanctum", "n": 20, "text": "Raise your Sanctum to level 20. If I may rule for only one Age, let it be an Age worth remembering."},
+		{"st": "stage", "n": 4, "text": "Make me Ascendant. I will rule for one Age, Keeper, and then I will keep my word. Write that down."}]},
 }
 ## Weekly Labours: four a week (a week of the Age), bigger than the Rites.
 const WEEKLY := {
@@ -296,6 +301,10 @@ static func _now(g) -> int:
 	return int(g.clock)
 
 
+static func _stat_n(g, k: String) -> int:
+	return int(g.saga["stats"].get(k, 0))
+
+
 static func _stat(g, k: String, n: int = 1) -> void:
 	var st: Dictionary = g.saga["stats"]
 	st[k] = int(st.get(k, 0)) + n
@@ -322,9 +331,14 @@ static func tick(g, delta: float) -> void:
 
 static func _tick_boons(g) -> void:
 	var s: Dictionary = g.saga
-	if not s["map_told"] and int(g.season) > 1 and AGE_MAP_TEXT.has(g.age):
+	if not s["map_told"] and int(g.season) > 1 and (AGE_MAP_TEXT.has(g.age) or int(g.season) > Season.AGE_ORDER.size()):
 		s["map_told"] = true
-		g.send_mail(Lang.k("The island has changed"), Lang.k(AGE_MAP_TEXT[g.age]["text"]) + "\n" + Lang.k(AGE_HOLLOW[g.age]["text"]))
+		var told := Lang.k(AGE_MAP_TEXT[g.age]["text"]) if AGE_MAP_TEXT.has(g.age) else Lang.k(SagaText.RETURN_MAP)
+		if int(g.season) > Season.AGE_ORDER.size():   # the five come round again
+			told = Lang.k(SagaText.RETURN, [Season.AGES[g.age]["name"], int(g.season)]) + "\n" + told
+		g.send_mail(Lang.k("The island has changed"), told + "\n" + Lang.k(AGE_HOLLOW[g.age]["text"]))
+	if open(g):
+		g.unlock_lore("age_" + String(g.age))
 	for i in BOON_DAYS.size():
 		if int(g.day) >= BOON_DAYS[i] and not s["boons"].has(i) and int(g.day) <= ASC_END:
 			s["boons"].append(i)
@@ -332,7 +346,7 @@ static func _tick_boons(g) -> void:
 				continue   # a save that slept through it
 			var b: Dictionary = BOONS[g.age][i]
 			s["boon"] = {"i": i, "until": _now(g) + BOON_SECS}
-			g.send_mail(Lang.k("%s: %s", [Season.AGES[g.age]["name"], b["name"]]), Lang.k(b["text"]))
+			g.send_mail(Lang.k("%s: %s", [Season.AGES[g.age]["name"], b["name"]]), Lang.k(SagaText.BOON_LORE[g.age][i]) + "\n" + Lang.k(b["text"]))
 	if not s["boon"].is_empty() and _now(g) >= int(s["boon"]["until"]):
 		s["boon"] = {}
 
@@ -490,26 +504,29 @@ static func _tick_map(g) -> void:
 		nx["wander"] = now + WANDER_EVERY
 		if pick != "":
 			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(int(g.day) + 2) % 5]}
-			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k("%s has left its lair and wanders the land. It stops at a Hollow lair for %d hours. Beat it there for a Behemoth's loot.",
+			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
 					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
+			g.unlock_lore("wander")
 	if s["wave"].is_empty() and now >= int(nx["wave"]):
 		nx["wave"] = now + WAVE_EVERY
 		var sec := randi() % 6
 		s["wave"] = {"sector": sec, "until": now + WAVE_SECS}
-		g.send_mail(Lang.k("A Hollow wave"), Lang.k("The Hollow surge over %s. For %d hours its lairs fight %d levels stronger and pay half as much loot again.",
+		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, int(g.day) / 2 + int(g.season)),
 				[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
+		g.unlock_lore("surge")
 	if s["caravan"].is_empty() and now >= int(nx["caravan"]):
 		nx["caravan"] = now + CARAVAN_EVERY
 		var node := _pick(g, "node", "heart" if int(g.day) >= 15 else "outer")
 		if node != "":
 			var raid := int(g.day / 2) % 2 == 0
-			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid,
-					"who": Season.RIVALS[randi() % Season.RIVALS.size()]["name"]}
+			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
+			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
 			if raid:
 				g.send_mail(Lang.k("A caravan on the road"), Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.",
-						[s["caravan"]["who"], CARAVAN_SECS / 3600]))
+						[s["caravan"]["who"], CARAVAN_SECS / 3600]) + "\n" + Lang.k(SagaText.rival_line(ri, "caravan", int(g.day))))
+				g.unlock_lore(SagaText.RIVAL_VOICE[ri]["page"])
 			else:
-				g.send_mail(Lang.k("A caravan in danger"), Lang.k("The Hollow have trapped a merchants' caravan at a field. Save it within %d hours, and the merchants will pay you well.",
+				g.send_mail(Lang.k("A caravan in danger"), Lang.k(SagaText.pick(SagaText.CARAVAN_SAVE, int(g.day) / 2 + int(g.season)),
 						CARAVAN_SECS / 3600))
 
 
@@ -602,6 +619,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 		"wander":
 			out = g.loot(12, "behemoth", maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6))
 			out["sigils"] = int(out.get("sigils", 0)) + 5
+			g.unlock_lore("deep_" + String(s["wander"]["boss"]))
 			s["wander"] = {}
 			_stat(g, "behemoth")
 			g.note("behemoth")
@@ -633,6 +651,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 				if not g.codex.has(tb):
 					g.unlock_lore(tb)
 					break
+			g.unlock_lore("vaults")
 			_stat(g, "vault")
 			_stat(g, "ruin")
 			g.note("ruin")
@@ -698,7 +717,12 @@ static func _tick_war(g) -> void:
 		return
 	if int(w["news"]) < d and WAR_NEWS.has(d):
 		w["news"] = d
-		g.send_mail(Lang.k("War council, day %d", d), Lang.k(WAR_NEWS[d]["text"], {"crown": CROWN}) + "\n" + standings_k(g))
+		var news: Array = [WAR_NEWS[d]["text"]] + SagaText.WAR_ALT.get(d, [])
+		var body := Lang.k(SagaText.pick(news, int(g.season) - 1), {"crown": CROWN})
+		if d == WAR_DAY:   # the Covenant's own words
+			body += "\n" + Lang.k(SagaText.rival_line(0, "war", int(g.season)))
+			g.unlock_lore(SagaText.RIVAL_VOICE[0]["page"])
+		g.send_mail(Lang.k("War council, day %d", d), body + "\n" + standings_k(g))
 	if d > ASC_END:
 		return
 	if not w["declared"]:
@@ -711,7 +735,9 @@ static func _tick_war(g) -> void:
 			_offer_truce(g, 1)
 		else:
 			w["stance"][1] = "war"
-			g.send_mail(Lang.k("War declared"), Lang.k("%s declares war on you. Their hosts will besiege what you hold too.", Season.RIVALS[1]["name"]))
+			g.send_mail(Lang.k("War declared"), Lang.k("%s declares war on you. Their hosts will besiege what you hold too.", Season.RIVALS[1]["name"]) +
+					"\n" + Lang.k(SagaText.rival_line(1, "war", int(g.season))))
+			g.unlock_lore(SagaText.RIVAL_VOICE[1]["page"])
 	for td in TRUCE_DAYS:
 		if d >= td and not w["offers"].has(td) and d <= td + 1:
 			w["offers"].append(td)
@@ -719,6 +745,8 @@ static func _tick_war(g) -> void:
 			for i in 3:
 				if w["stance"][i] == "war" and now >= int(w["truce"][i]):
 					who = i
+			if w["stance"][1] == "war" and now >= int(w["truce"][1]):
+				who = 1   # the Drowned Moon would rather sign than fight
 			if who < 0:
 				who = 2
 			_offer_truce(g, who)
@@ -747,7 +775,9 @@ static func _tick_war(g) -> void:
 				ends = now + maxi(3600, int(g.DAY_LENGTH - g._day_t) - 60)
 			s["siege"] = {"site": target, "r": r2, "ends": ends, "last": last}
 			g.send_mail(Lang.k("Siege!"), Lang.k("%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them.",
-					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]))
+					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]) + "\n" + Lang.k(SagaText.rival_line(r2, "siege", _stat_n(g, "sieges_seen"))))
+			_stat(g, "sieges_seen")
+			g.unlock_lore(SagaText.RIVAL_VOICE[r2]["page"])
 			if g.has_signal("site_lost"):
 				g.site_lost.emit(target, Lang.f("Besieged by: %s.", Season.RIVALS[r2]["name"]))
 
@@ -780,7 +810,7 @@ static func raider(g, war_only := false) -> int:
 			if st == "war":
 				pool.append(i)
 		else:
-			for k in (3 if st == "war" else 1):
+			for k in ((4 if i == 0 else 3) if st == "war" else 1):   # the Covenant strikes the most
 				pool.append(i)
 	return -1 if pool.is_empty() else pool[randi() % pool.size()]
 
@@ -791,7 +821,8 @@ static func _offer_truce(g, r: int) -> void:
 	# mostly Timber and Stone, a real cost but one a player can pay
 	var cost := {"grain": 200 * lv, "timber": 2000 * lv, "stone": 800 * lv}
 	var m: Dictionary = g.send_mail(Lang.k("A truce offered"), Lang.k("%s offers a truce: for %d hours they will not storm, besiege or take anything of yours. Their price: %s. The offer stands until the day ends.",
-			[Season.RIVALS[r]["name"], TRUCE_SECS / 3600, _cost_k(cost)]))
+			[Season.RIVALS[r]["name"], TRUCE_SECS / 3600, _cost_k(cost)]) + "\n" + Lang.k(SagaText.rival_line(r, "truce", int(g.day) / 4)))
+	g.unlock_lore(SagaText.RIVAL_VOICE[r]["page"])
 	m["kind"] = "truce"
 	m["truce"] = {"r": r, "cost": cost, "day": int(g.day), "answer": ""}
 
@@ -840,6 +871,7 @@ static func crown(g) -> void:
 	var s: Dictionary = g.saga
 	if s["crown"] != "":
 		return
+	g.unlock_lore("crown")
 	if g.held("heart"):
 		s["crown"] = "you"
 		g.dominion["you"] = float(g.dominion["you"]) + CROWN
@@ -1182,7 +1214,7 @@ static func claim(g, key: String) -> Dictionary:
 					g.titles.append(c["title"])
 				g.unlock_lore(c["page"])
 				_stat(g, "sagas")
-				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k("Your god's saga is finished. %s. A new title, a Codex page, and a gift for every Age to come: %s.",
+				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k(c["end"]) + "\n" + Lang.k("Your god's saga is finished. %s. A new title, a Codex page, and a gift for every Age to come: %s.",
 						[c["title"], c["gift_text"]]))
 		"oath":
 			var c2: Dictionary = g.champs.get(arg, {})
@@ -1190,6 +1222,8 @@ static func claim(g, key: String) -> Dictionary:
 				return {}
 			c2["oath"] = true
 			got = OATH_REWARD.duplicate()
+			if SagaText.OATH_LETTERS.has(arg):
+				g.send_mail(Lang.k("An oath kept: %s", UnitDefs.CHAMPIONS[arg]["name"]), Lang.k(SagaText.OATH_LETTERS[arg]["kept"]))
 		"deed":
 			if s["deeds"].has(arg) or deed_count(g, arg) < int(DEEDS[arg]["n"]):
 				return {}
@@ -1246,6 +1280,13 @@ static func _tick_keeper(g) -> void:
 
 static func _tick_deeds(g) -> void:
 	var st: Dictionary = g.saga["stats"]
+	for c in g.champs:   # an oath letter as each champion swears (one a minute, so an old save is not flooded)
+		var cc: Dictionary = g.champs[c]
+		if not cc.get("oath_told", false) and SagaText.OATH_LETTERS.has(c):
+			cc["oath_told"] = true
+			if not cc.get("oath", false):
+				g.send_mail(Lang.k("An oath sworn: %s", UnitDefs.CHAMPIONS[c]["name"]), Lang.k(SagaText.OATH_LETTERS[c]["start"], int(OATHS[oath_kind(c)]["n"])))
+			break
 	var stars := 0
 	var sets := 0
 	for c in g.champs:

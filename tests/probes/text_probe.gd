@@ -149,5 +149,32 @@ func _initialize() -> void:
 		_dump(OS.get_environment("DUMP"))
 	if has_method("_check"):
 		call("_check")
+	_saga_words()
 	print("text probe: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## The Saga's words (SagaText) say what the rules do: each oath letter names its champion's oath, every page they
+## unlock exists, every Behemoth, Age and champion has its text.
+func _saga_words() -> void:
+	var want := {"lead": "victories", "high": "level 8 or more, or Behemoths", "ruin": "ruins", "land": "Passes, shrines or Gates", "lord": "lord"}
+	for id in UnitDefs.CHAMPIONS:
+		_ok(SagaText.BIO.has(id) and SagaText.OATH_LETTERS.has(id), "champion texts for " + id)
+		var st: String = SagaText.OATH_LETTERS.get(id, {}).get("start", "")
+		_ok(st.contains(want[Saga.oath_kind(id)]) and st.count("%d") == 1, "oath letter of %s says its oath (%s)" % [id, Saga.oath_kind(id)])
+	for b in UnitDefs.BEHEMOTHS:
+		_ok(SagaText.WANDER.has(b) and Lore.PAGES.has("deep_" + b), "wandering letter and page for " + b)
+	for a in Season.AGE_ORDER:
+		_ok(Lore.PAGES.has("age_" + a) and SagaText.BOON_LORE[a].size() == Saga.BOONS[a].size(), "Age page and event lines for " + a)
+	for v in SagaText.RIVAL_VOICE:
+		_ok(Lore.PAGES.has(v["page"]), "alliance page " + v["page"])
+	for pg in ["surge", "wander", "vaults", "crown"]:
+		_ok(Lore.PAGES.has(pg), "page " + pg)
+	for d in Saga.WAR_NEWS:
+		_ok(SagaText.WAR_ALT.has(d) and SagaText.WAR_ALT[d].size() == 2, "war council versions for day %d" % d)
+		for t in SagaText.WAR_ALT.get(d, []):
+			_ok(t.contains("{crown}") == String(Saga.WAR_NEWS[d]["text"]).contains("{crown}"), "war council day %d keeps the Crown's number" % d)
+	for t in SagaText.WAVE:
+		_ok(t.count("%d") == 2 and t.count("%s") == 1 and t.contains("half as much loot again"), "wave letter: " + t.left(30))
+	for dm in Saga.CHAINS:
+		_ok(Saga.CHAINS[dm].has("end"), "saga ending for " + dm)
