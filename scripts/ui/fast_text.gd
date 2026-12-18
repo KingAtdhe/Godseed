@@ -15,6 +15,7 @@ static var _glyphs := {}       # font RID -> {size, outline, glyph packed in an 
 static var _fonts := {}        # font RID -> {size -> [subpixel steps, snapped to whole pixels]}
 static var _oversampling := 0.0
 static var _lines := {}        # for `line`: text, size, outline -> Line
+static var _seen := {}         # font RID -> {size, outline -> frame its kept pictures were last found current}
 
 
 static func hook(c: Control) -> void:
@@ -35,6 +36,7 @@ static func _fresh() -> void:
 		_glyphs.clear()
 		_fonts.clear()
 		_lines.clear()
+		_seen.clear()
 
 
 # ------------------------------------------------------------------------------------------------------- letters
@@ -47,6 +49,7 @@ static func _put(into: Dictionary, font: RID, size: int, outline: int, at: Vecto
 	if not _glyphs.has(font):
 		_glyphs[font] = {}
 		_fonts[font] = {}
+		_seen[font] = {}
 	if not _fonts[font].has(size):
 		var sp := ts.font_get_subpixel_positioning(font)
 		var auto := sp == TextServer.SUBPIXEL_POSITIONING_AUTO
@@ -64,8 +67,12 @@ static func _put(into: Dictionary, font: RID, size: int, outline: int, at: Vecto
 		index |= int(floorf(steps * at.x) - steps * floorf(at.x)) << 27
 	var key := index | size << 32 | outline << 44
 	var g: Array = _glyphs[font].get(key, [])
+	var s2 := Vector2i(size, outline)
+	if g.size() > 2 and not _current(font, s2, index, g[0]):
+		g = []
+		_glyphs[font] = {}
+		_fonts[font] = {size: [steps, snap]}
 	if g.is_empty():
-		var s2 := Vector2i(size, outline)
 		var tex := ts.font_get_glyph_texture_rid(font, s2, index)
 		if tex.is_valid():
 			var page := ts.font_get_glyph_texture_size(font, s2, index)
@@ -81,6 +88,27 @@ static func _put(into: Dictionary, font: RID, size: int, outline: int, at: Vecto
 		into[g[0]] = [PackedVector2Array(), PackedVector2Array()]
 	into[g[0]][0].append_array(QuadBatch.corners(Rect2((at.floor() if snap else at) + g[2].position, g[2].size)))
 	into[g[0]][1].append_array(g[1])
+
+
+## Godot throws a size's glyph pages away when the window's scale changes, also when it changes and changes back
+## before anything is drawn (Larger text, a resize), and makes new ones: once a frame for each font size, a kept
+## picture must still be on its page. False (and everything kept forgotten) when it is not.
+static func _current(font: RID, s2: Vector2i, index: int, tex: RID) -> bool:
+	var sk := s2.x | s2.y << 16
+	var frame := Engine.get_frames_drawn()
+	if not _seen.has(font):
+		_seen[font] = {}
+	if int(_seen[font].get(sk, -1)) == frame:
+		return true
+	_seen[font][sk] = frame
+	if TextServerManager.get_primary_interface().font_get_glyph_texture_rid(font, s2, index) == tex:
+		return true
+	_glyphs.clear()
+	_fonts.clear()
+	_lines.clear()
+	_seen.clear()
+	_seen[font] = {sk: frame}
+	return false
 
 
 ## One shaped line at its baseline `at`; `room` > 0 leaves out letters that end beyond it. False = not for us.
@@ -124,6 +152,7 @@ class Line:
 	var size := Vector2.ZERO
 	var ascent := 0.0
 	var face := {}
+	var check := []   # one letter: font, size, index, page (FastText._current)
 
 	func draw(b: QuadBatch, at: Vector2, col: Color) -> void:
 		for tex in face:
@@ -135,7 +164,9 @@ static func line(font: Font, text: String, fs: int) -> Line:
 	_fresh()
 	var key := "%d|%d|%s" % [font.get_instance_id(), fs, text]
 	if _lines.has(key):
-		return _lines[key]
+		var c: Array = _lines[key].check
+		if c.is_empty() or _current(c[0], c[1], c[2], c[3]):
+			return _lines[key]
 	if _lines.size() > 400:   # timers leave old texts behind
 		_lines.clear()
 	var tl := TextLine.new()
@@ -144,6 +175,12 @@ static func line(font: Font, text: String, fs: int) -> Line:
 	l.size = tl.get_size()
 	l.ascent = tl.get_line_ascent()
 	_line(tl.get_rid(), Vector2.ZERO, 0, l.face, {})   # (from the baseline)
+	var ts := TextServerManager.get_primary_interface()
+	for gl in ts.shaped_text_get_glyphs(tl.get_rid()):
+		var tex := ts.font_get_glyph_texture_rid(gl["font_rid"], Vector2i(fs, 0), gl["index"]) if RID(gl["font_rid"]).is_valid() else RID()
+		if tex.is_valid():
+			l.check = [gl["font_rid"], Vector2i(fs, 0), gl["index"], tex]
+			break
 	_lines[key] = l
 	return l
 
