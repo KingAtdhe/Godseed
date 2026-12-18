@@ -913,7 +913,8 @@ func _update_status() -> void:
 	if w > 0:
 		parts.append(Lang.f("Wounded %d", w))
 	_status.text = "   |   ".join(parts)
-	UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 48.0)
+	if is_inside_tree():   # (a refresh can come while the city is being left)
+		UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 48.0)
 
 
 # ------------------------------------------------------------------------------------------------------ input

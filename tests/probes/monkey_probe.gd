@@ -3,6 +3,7 @@ extends SceneTree
 ## errors (grep the output), impossible numbers, buttons off the screen, scenes it cannot leave and leaked nodes.
 ## Also: troops appearing out of a battle, the app closed at any moment (save, load), objects and memory growing.
 ## GOD=umbra (else by seed), LOW=1 low graphics, BIG=1 larger text, --resolution 2400x1080 for a 20:9 phone.
+## PACK_AT=<frame> with GODSEED_NO_PACK=1: the extra pack lands at that frame (stand-ins first, then the real art).
 ## SEED=1 MINUTES=20 STAGE=0..4 godot --headless --path . --fixed-fps 30 -s tests/probes/monkey_probe.gd
 ## With SHOT_DIR and xvfb-run it also saves a picture every 20 s of play.
 var rng := RandomNumberGenerator.new()
@@ -99,6 +100,13 @@ func _physics_process(_d: float) -> bool:
 			print("  f%d in %s, nodes %d, orphans %d, objects %d, resources %d, %.0f MB, day %d" % [f, last_scene, get_node_count(),
 					Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT),
 					Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), OS.get_static_memory_usage() / 1048576.0, g.day])
+	if OS.get_environment("PACK_AT") != "" and f == int(OS.get_environment("PACK_AT")):
+		# the extra pack lands mid-game (start with GODSEED_NO_PACK=1): as Packs.install does after loading it
+		Packs._simulate = false
+		Packs.state = "ready"
+		Packs.progress = 1.0
+		call_group(Packs.GROUP, "_on_pack_loaded")
+		print("  f%d the pack lands in %s" % [f, sc.name])
 	if f % 90 == 0:   # time flies: a minute and a half of realm time every 3 s
 		if sc.name != "Battlefield":
 			for i in 60:

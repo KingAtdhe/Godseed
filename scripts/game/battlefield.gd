@@ -532,7 +532,7 @@ func _end(won: bool) -> void:
 	if _return_btn:
 		_return_btn.text = "Return to map"
 		_return_btn.custom_minimum_size = Vector2(320, 96)
-	_banner.text = "VICTORY" if won else "DEFEAT"
+	_banner.text = "Victory" if won else "Defeat"   # (shown in capitals: the banner is uppercase)
 	_end_art(won)
 	SfxBus.music("")
 	SfxBus.crowd(0.0)
@@ -1105,6 +1105,7 @@ func _build_hud() -> void:
 	_banner.add_theme_constant_override("outline_size", 18)
 	_banner.add_theme_font_override("font", UiKit.display_font(900))
 	UiSkin.gild(_banner)
+	_banner.uppercase = true
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
 	ui.add_child(_banner)
