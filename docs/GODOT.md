@@ -735,6 +735,10 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
   Saga's and the save's size, letters twice on a day, truce and island letters, events, the Crown, locked Codex pages).
   `saga_shots.gd` takes `BIG=1` and names pictures by language. `tests/fixtures/saves/main425_{day45,stage3}.dat`:
   saves made with the code of 425edc9 (main before the Saga).
+- **Measured**: `perf_probe.gd SAGA=1` (day 47, siege, caravan, wanderer, wave): world 320 / 245 / 321 draws (whole,
+  home, Godwell), the same as without (the events have no art of their own). A 30-minute monkey at stage 4 (Umbra,
+  seed 9, 54,000 frames, 100 scenes): 0 bad, 0 script errors, 0 orphan nodes; on the world map objects 4,682 -> 6,031
+  and memory 315 -> 404 MB, back to 313 MB on the title screen (to watch: a longer run to see whether it levels off).
 - **Left**: see the QA report of this round (the simulation gathers nothing from fields, so gather steps of the sagas
   are never reached in `pacing_sim`; a march to a collapsed Pass is stopped only by its site panel).
 
