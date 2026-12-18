@@ -91,6 +91,12 @@ static func start(tree: SceneTree) -> void:
 	_fetch.call_deferred()
 
 
+## URL, or GODSEED_PACK_URL for tests (a local server, a dead address).
+static func url() -> String:
+	var e := OS.get_environment("GODSEED_PACK_URL")
+	return e if e != "" else URL
+
+
 static func retry() -> void:
 	if state == "offline" and _node != null:
 		_fetch()
@@ -110,7 +116,7 @@ static func _fetch() -> void:
 	http.request_completed.connect(_done.bind(http))
 	state = "fetch"
 	progress = 0.0
-	if http.request(URL) != OK:
+	if http.request(url()) != OK:
 		_fail()
 		return
 	var t := Timer.new()

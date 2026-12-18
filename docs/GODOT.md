@@ -394,7 +394,7 @@ Found by reading the GDD's Design tab against the code; one-player rules that we
 - **Settings**: subtitles (every voiced god line, on by default, `Sfx._subtitle`), vibration, larger text (interface x1.15), less motion (no button springs, birds or weather).
 - **Panels scroll** when taller than the screen (`UiKit.scroll_into`): with many troop types the top used to be cut off.
 - Screenshots: `tests/probes/access_shots.gd`. Vibration was not felt on a phone.
-- Still open from the GDD for one player: the first download under 150 MB (about 176 MB, see "Download size"), long-press for details.
+- Still open from the GDD for one player: long-press for details. (The first download under 150 MB: "Download split".)
 
 ## App icon (16 Dec 2026)
 
@@ -684,7 +684,45 @@ APK 546 MB -> about 176 MB (worked out from a full `--export-pack` plus the engi
 - **Animations**: 74 rigs compared with the originals: at most 0.5 degrees off (fingers 1.5). `slash` and `shoot` keep keys only around the window `RiggedUnit` cuts out; if those windows move, change `WINDOWS`. `run` is dropped (nothing plays it).
 - **Measuring**: `tools/apk_report.py <apk or exported .zip> [--top 30]`; the workflow prints it and warns above 150 MB. `tests/probes/size_shots.gd` shoots units, city and world at the closest zooms (sheet `docs/godot_shots/apk_size_sheet.jpg`, before left, after right).
 - **Not checked**: a phone. The software renderer here has no ASTC and unpacks it, so the pictures are right but the phone's own ASTC path was only read in Godot's source.
-- **To get under 150** (not built): keep engine, UI, map, city buildings, Militia to T2, Hollow and the player's first god in the app (about 110 MB) and fetch the rest (Grand buildings, champions, the other domains' gods, voices and themes, T3 to T5, Behemoths: about 65 MB) as one or two `.pck` files after the first start, with `ProjectSettings.load_resource_pack`, or as Play Asset Delivery packs. Needs a host, a progress bar, stand-ins until it lands, and `ResourceLoader.exists` guards.
+- **To get under 150**: built, see "Download split" below.
+
+## Download split (18 Dec 2026)
+The APK (182 MB on the test-apk release, 17 Dec) is cut in two: the app (about 105 MB expected) and one extra pack,
+`godseed_more.zip` (about 72 MB expected), fetched by the game after the first start. Expected from the 17 Dec APK
+(`python3 tools/packs.py --estimate <apk>`); the first GitHub build gives the real numbers (the workflow prints
+`SIZES:` in its log and summary).
+- **Cheap savings first**: the 360 god lines 96 -> 48 kbps mono (7.7 -> 4.8 MB), the five domain themes 160 -> 112
+  kbps (5.7 -> 4.1 MB); `tools/audio/levels.py` re-run: 21 of 271 gains moved more than 0.2 dB (peak-limited voices,
+  the re-encode moved their peaks), the largest `verdant_stage1` 1.1 dB. Nothing else unplayed or doubled was found
+  (238 json reports: 0.06 MB).
+- **The one list**: `tools/packs.py` (`MORE`, `KEEP`): champions but Kael, troops tier 3-5 and the elites, every
+  god's second Awakened body and the Aspect parts, the Behemoths, Grand buildings, the domain themes, the god lines
+  but `god_*`, `*_greet_soft`, `*_stage1`. Run it after adding art there (the workflow does): it writes the APK's
+  exclude list and the "Android pack" preset (selected resources; Godot adds their dependencies). The same globs
+  are in `scripts/game/packs.gd`; `python3 tools/packs.py --check` compares them.
+- **In the game** (`Packs`, `scripts/game/packs.gd`): the title screen calls `Packs.start`: a pack on the phone
+  whose sha256 matches `res://pack_version.txt` (written by the workflow) is loaded at once
+  (`ProjectSettings.load_resource_pack`, never replacing the app's own files); otherwise it is fetched in the
+  background (HTTPRequest to `user://godseed_more.zip.part`, checked by sha256, then kept). The title shows
+  "Fetching the rest of the world: 42%"; offline it says so, tries again every 30 s and on a tap. The fetch
+  goes on across scenes; nothing waits for it. No `pack_version.txt` (the editor, probes, old APKs): nothing fetched.
+- **Address**: `Packs.URL` (the test-apk release asset). Change it there to move the host. Each build's zip
+  differs, so an APK update fetches the pack again.
+- **Stand-ins** until it lands (`UnitDefs.look` / `stand_in`, used by `make`, the statues and the lair bosses): a
+  troop looks like the best of its class below it (T3-T5 and elites down to T2), a champion like Kael (archers:
+  Bowmen, 10% larger), a god's second body like the first (the Kilnwalker as the Flameborn also brings the Fire
+  Burst button until then), a Behemoth like the Pass Guardian. Stats, names and portraits stay their own; Grand
+  buildings show the plain model; parts, themes and lines are skipped (Sfx drops its cache when the pack loads).
+  Units on the field keep their stand-in; the next ones built are real. Use `Packs.has(path)` (not
+  `ResourceLoader.exists`) for anything the pack may hold.
+- **Play Asset Delivery** is not possible here: it needs an .aab built by Gradle bundle tooling with asset-pack
+  modules, which Godot 4.3's export and this workflow do not make.
+- **Checked**: `tests/probes/pack_probe.gd` (every unit, Grand building, part, theme, line with the pack missing,
+  the pack loaded mid-battle; `FETCH=1`: a dead address, then a real fetch from a local server).
+  `GODSEED_NO_PACK=1` makes the pack's files count as missing in the project; `tools/pack_test.sh` exports the
+  real two halves as PC packs, and the probes run from the app pack alone (`--main-pack`).
+  Shots: `docs/godot_shots/pack_battle.jpg` (stand-ins above, the pack loaded below), `pack_title.jpg`.
+- **Not checked**: a phone, the real GitHub download (redirects to its file host), the Android ASTC pack itself.
 
 ## Interface draw calls (17 Dec 2026, technical artist)
 Godot 4.3's canvas renderer makes one draw call of every rectangle a control draws: each letter, each letter's outline,

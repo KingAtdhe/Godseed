@@ -4,7 +4,9 @@ extends SceneTree
 ## Missing: GODSEED_NO_PACK=1 (the pack's files count as missing), or run from an exported app pack
 ## (--main-pack, where they really are missing). PACK_FILE=<exported godseed_more.pck> loads that file midway
 ## (without it, the simulated pack is switched back on).
-## GODSEED_NO_PACK=1 PACK_FILE=build/more.pck godot --headless --path . -s tests/probes/pack_probe.gd
+## GODSEED_NO_PACK=1 PACK_FILE=build/more.zip godot --headless --path . -s tests/probes/pack_probe.gd
+## FETCH=1 (from an app pack made by tools/pack_test.sh, with GODSEED_PACK_URL at a local server): first a dead
+## address (offline, the line says so), then the real one through Packs.retry(), fetched and checked by its sha256.
 var fails := PackedStringArray()
 var f := 0
 var bf: Node
@@ -81,6 +83,10 @@ func _start() -> void:
 
 func _process(_delta: float) -> bool:
 	f += 1
+	if OS.get_environment("FETCH") == "1":
+		if f == 2:
+			_fetch_test()
+		return false
 	if f == 2:
 		_start()
 	if f == 119 or f == 239:
@@ -124,3 +130,38 @@ func _process(_delta: float) -> bool:
 			print("  ", x)
 		quit(1 if fails.size() > 0 else 0)
 	return false
+
+
+## The real fetch: a dead address first (offline, retry), then the server; the game waits for nothing meanwhile.
+func _fetch_test() -> void:
+	var good := OS.get_environment("GODSEED_PACK_URL")
+	print("pack wanted: ", Packs.wanted())
+	_check(not Packs.wanted().is_empty(), "no res://pack_version.txt in this build")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Packs.LOCAL))
+	OS.set_environment("GODSEED_PACK_URL", "http://127.0.0.1:9/none.zip")
+	Packs.start(self)
+	var t0 := Time.get_ticks_msec()
+	while Packs.state != "offline" and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+	print("dead address -> ", Packs.state, ": ", Packs.status_line())
+	_check(Packs.state == "offline", "a dead address did not end offline")
+	OS.set_environment("GODSEED_PACK_URL", good)
+	Packs.retry()
+	t0 = Time.get_ticks_msec()
+	var shown := 0.0
+	while Packs.state == "fetch" and Time.get_ticks_msec() - t0 < 300000:
+		if Packs.progress - shown >= 0.25:
+			shown = Packs.progress
+			print("  ", Packs.status_line())
+		await process_frame
+	print("fetched in %d ms -> %s" % [Time.get_ticks_msec() - t0, Packs.state])
+	_check(Packs.state == "ready", "the fetch did not finish")
+	_check(ResourceLoader.exists(UnitDefs.model_path("Aldric")), "Aldric missing after the fetch")
+	var n := _build_all("fetched")
+	_check(n == 0, "%d stand-ins after the fetch" % n)
+	# the next start finds it on the phone and loads it without fetching (checked by its sha256)
+	_check(FileAccess.get_sha256(Packs.LOCAL) == Packs.wanted()[0], "the kept pack differs")
+	print("pack_probe: %d failed" % fails.size())
+	for x in fails:
+		print("  ", x)
+	quit(1 if fails.size() > 0 else 0)
