@@ -717,6 +717,27 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
   (`hud_draws SWITCH=1`) show 0. Symbols (warning sign, stars, envelope, arrow) are not in Cinzel or the body font:
   they come from the system's fallback font, unchecked on a phone.
 
+## Test round on the Saga (18 Dec 2026, QA)
+- **A wanderer or caravan that left** (fixed): a march sent to a wandering Behemoth or a caravan that left before it came
+  (or that a first march had beaten) fought with a script error (`Saga.event_battle` read an emptied event) and a plain
+  lair or field battle. Now `Game.fight_over` turns it back like a siege that ended; `event_battle` / `event_loot` are
+  safe on an emptied event (a battle resumed after closing the app).
+- **Map events without the world map** (fixed): `Saga.map` was filled only by the world map, so time away played while
+  loading (before the map opens) and a session spent in the city brought no wanderers, waves or caravans, and after a
+  new Age it kept the old Age's island until the map opened. Now `Saga._tick_map` patches the shared island
+  (`WorldGen.island()`, which the world map uses too) when the map is empty or of another Age.
+- **Every Behemoth wanders** (fixed): the wanderer was `BEHEMOTHS[(day + 2) % 5]`; every 40 h is 5 days in 3 steps, so
+  only 3 of the 5 ever came and the Codex pages of Ashmaw and Rotroot could not be reached. Now each in turn
+  (lifetime count `saga.stats.wanders`).
+- **Probes**: `saga_edges.gd` (events that leave, two marches to one wanderer, a siege on a place lost, all in truce,
+  truce and Keeper rewards answered twice and across a save, a collapsed Pass, closing in a siege battle with a truce
+  letter waiting; 27 checks). `saga_ages.gd` (GODS=a,b,c: three whole Ages of the simulation in a row; per Age the
+  Saga's and the save's size, letters twice on a day, truce and island letters, events, the Crown, locked Codex pages).
+  `saga_shots.gd` takes `BIG=1` and names pictures by language. `tests/fixtures/saves/main425_{day45,stage3}.dat`:
+  saves made with the code of 425edc9 (main before the Saga).
+- **Left**: see the QA report of this round (the simulation gathers nothing from fields, so gather steps of the sagas
+  are never reached in `pacing_sim`; a march to a collapsed Pass is stopped only by its site panel).
+
 ## Size that counts, raid bosses, closing in battle, pacing (18 Dec 2026, design)
 - **Size counts truthfully.** A battle field holds at most 2 x `UnitDefs.LINE` (21) troops plus leaders (43 measured at most), shared between the sides (`UnitDefs.lineup`, `room_for`: every type in its share, at least one of each). Each one shown carries the rest of its type in full (health and damage x sent / shown; `CROWD` and the square root are gone), and the leaders of an army (your god and champions, a host's boss) grow with it: x troops / 21, never below 1, so a battle of 200 a side plays like the measured 21-a-side bench. The battle's top line counts the troops behind those shown. Survivors and losses come from `Battlefield._state()`.
 - **Weights from real battles** (`tests/probes/truth_probe.gd`: one army against another grown to a ratio of `Game.strength`; "even at" 1.00 = true). `UnitDefs.weight` = `TIER_STAT` x `CLASS_WORTH` (infantry 0.95, cavalry 1, archers 1.1, siege 0.6), the Hollow by level (`level_worth`), a boss with its host. Even at (the player's side keeps a ~5% edge): the same T3 army at 18, 54 and 216 a side 1.04 / 1.05 / 1.05; T2 v T3, T4 v T3, T5 v T4 1.06-1.10; lairs Lv 6 / 10 / 14, a Gate, a Behemoth 0.94-0.98 after the new Hollow weights. `Game.defence_strength()` adds the god (`GOD_WORTH` 0.15) and champion (`CHAMPION_WORTH` 0.15) and takes the square root of attack / defence bonuses and Walls; `raid_odds` and the defence fought without you use it.

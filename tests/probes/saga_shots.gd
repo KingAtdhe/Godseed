@@ -14,7 +14,7 @@ var fails := 0
 func _shot(tag: String) -> void:
 	if out == "":
 		return
-	root.get_texture().get_image().save_png(out + "/saga_%s.png" % tag)
+	root.get_texture().get_image().save_png(out + "/saga_%s_%s%s.png" % [Lang.code, tag, "_big" if GameSettings.big_text else ""])
 
 
 func _ok(ok: bool, what: String) -> void:
@@ -42,6 +42,8 @@ func _physics_process(_d: float) -> bool:
 		1:
 			game = root.get_node("Game")
 			game._reset()
+			GameSettings.big_text = OS.get_environment("BIG") != ""   # BIG=1: larger text
+			GameSettings.apply()
 			game.tut = -1
 			game.faith_total = 900000
 			game.day = 47
