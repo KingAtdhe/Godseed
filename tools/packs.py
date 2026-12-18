@@ -2,7 +2,9 @@
 """The download split: what the APK holds and what comes later in the extra pack (godseed_more.zip).
 
   python3 tools/packs.py              writes both presets in export_presets.cfg ("Android" = the APK,
-                                      "Android pack" = the extra pack) from MORE below. The workflow runs it.
+                                      "Android pack" = the extra pack) from MORE below. Run it on an imported
+                                      project (the GLB textures exist only then) and commit the result; the
+                                      workflow runs it again after its import.
   python3 tools/packs.py --estimate X.apk   what the split would weigh, read from a built APK (or .zip)
   python3 tools/packs.py --list       the files of the extra pack
 

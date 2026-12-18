@@ -77,11 +77,15 @@ jobs:
       - name: Plain export (no Gradle, no plugin)
         if: github.event_name != 'push' && !inputs.gradle
         run: sed -i 's/use_gradle_build=true/use_gradle_build=false/' export_presets.cfg
-      - name: Download split (what goes in the extra pack, tools/packs.py)
-        run: python3 tools/packs.py
       - name: Import assets
         # SLIM: textures, animations and meshes cut down for the phone (tools/slim_import.gd)
         run: SLIM=1 GODOT=~/godot/Godot_v4.3-stable_linux.x86_64 timeout 5400 tools/import.sh
+      - name: Download split (what goes in the extra pack, tools/packs.py)
+        # after the import: the textures Godot pulls out of the GLBs exist only then (they are not committed).
+        # The slim step read the committed lists; new art not in them was slimmed as shipped, so nothing is missed.
+        run: |
+          python3 tools/packs.py
+          git diff --stat export_presets.cfg
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
