@@ -334,6 +334,8 @@ func cue(n: String) -> void:
 		return
 	_cue_ms = Time.get_ticks_msec()
 	cues_heard.append(n)
+	if cues_heard.size() > 200:   # a long session: keep the latest
+		cues_heard.remove_at(0)
 	var c: Array = CUES[n]
 	if float(c[1]) > 0.0:
 		get_tree().create_timer(float(c[1])).timeout.connect(play.bind(c[0]))

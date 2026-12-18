@@ -137,9 +137,9 @@ func _measure(r: int) -> void:
 	print("round %d  %s" % [r, now])
 	if r == 2:
 		base["round"] = now
-	if r == 7:   # about 50 small objects a battle stay (no nodes, no memory to speak of): known, see GODOT.md
+	if r == 7:   # the ~50 objects a round that stayed were rim copies (Look.rim, fixed 18 Dec): now flat
 		for k in now:
-			if float(now[k]) > float(base["round"][k]) * 1.05 + (400 if k == "objects" else 5):
+			if float(now[k]) > float(base["round"][k]) * 1.02 + (100 if k == "objects" else 5):
 				fails += 1
 				print("LEAK  %s: %d in round 2, %d in round 7" % [k, base["round"][k], now[k]])
 

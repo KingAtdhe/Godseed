@@ -62,8 +62,10 @@ func _ready() -> void:
 	Game.built.connect(_on_built)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	SfxBus.ambient("city")
-	Game.mail_came.connect(func(_m): SfxBus.soft("mail"))
-	Game.march_home.connect(func(_m): SfxBus.play("march_home"))
+	# methods, not lambdas: a lambda that does not use `self` stays connected to Game after the city is freed
+	# (one more "mail" sound per visit, for the whole session)
+	Game.mail_came.connect(_on_mail)
+	Game.march_home.connect(_on_march_home)
 	Game.raid_coming.connect(_on_raid_coming)
 	_on_changed()
 	_offer_notifications()   # the build finished while you were elsewhere
@@ -842,6 +844,14 @@ func _chatter() -> void:
 
 
 ## After the first long build, once: shall the phone tell you about the next one?
+func _on_mail(_m: Variant) -> void:
+	SfxBus.soft("mail")
+
+
+func _on_march_home(_m: Variant) -> void:
+	SfxBus.play("march_home")
+
+
 func _offer_notifications() -> void:
 	if Notify.should_offer(Game):
 		Notify.offer(_ui)

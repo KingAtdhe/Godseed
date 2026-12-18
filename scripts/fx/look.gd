@@ -89,6 +89,7 @@ const DOMAIN_MAIN := {"ember": Color(0.71, 0.28, 0.18), "tide": Color(0.18, 0.43
 		"umbra": Color(0.29, 0.21, 0.38), "aurum": Color(0.18, 0.31, 0.6)}
 
 static var _rim_cache := {}       # source material -> its rim-lit copy (shared by every instance)
+static var _rim_new := 0          # copies made since the cache was last swept
 static var _shade_mat: ShaderMaterial
 static var _pool_mats := {}
 
@@ -132,6 +133,12 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 				continue
 			var key := src.get_instance_id()
 			if not _rim_cache.has(key):
+				_rim_new += 1
+				if _rim_new >= 64:   # each battle loads the models again, with new materials: forget the copies of
+					_rim_new = 0     # freed ones (they kept those models' textures in memory too)
+					for k in _rim_cache.keys():
+						if not is_instance_id_valid(k):
+							_rim_cache.erase(k)
 				var m := src.duplicate() as StandardMaterial3D
 				m.rim_enabled = true
 				m.rim = amount

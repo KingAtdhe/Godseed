@@ -742,6 +742,26 @@ Where a whole march stands (god and champion along): Gate, tier 3 -0.55, tier 4 
 - **Left**: see the QA report of this round (the simulation gathers nothing from fields, so gather steps of the sagas
   are never reached in `pacing_sim`; a march to a collapsed Pass is stopped only by its site panel).
 
+## Long sessions: what leaked (18 Dec 2026, QA)
+- **Rim copies** (fixed, the leak): `Look.rim` kept one rim-lit copy per source material, keyed by its instance id,
+  for ever. Each battle and each city visit loads the models again with new materials, so the cache grew about 18
+  copies a battle (3,550 after a 90-minute monkey) and kept those models' textures in memory. Now every 64 new
+  copies the cache drops those whose source is gone. That was also the ~50 objects a round in `tour_probe` (now flat).
+- **Lambdas on Game** (fixed): `WorldMap` and `CityView` connected `func(_m): SfxBus...` to `Game.mail_came` /
+  `march_home`. A lambda that does not use `self` is not tied to the scene, so it stayed connected after the scene was
+  freed: one more connection (and one more mail sound) per visit. Now methods. Rule: connect a scene to Game, Sfx or
+  the window with a method, or disconnect on exit (as `UiKit.scroll_into` does).
+- Android back closes the top card (it closed the oldest one when cards were stacked). `Sfx.cues_heard` keeps 200.
+- **Measured** (`monkey_probe LOG=1 SEED=9 STAGE=4 MINUTES=90`, the same 73 battles and 134 map visits both times),
+  world map, minutes 2 / 20 / 42 / 60 / 85: objects before 4,793 / 5,761 / 6,777 / 7,477 / 8,839, after
+  4,787 / 4,831 / 5,150 / 4,967 / 5,349; memory before 321 / 367 / 403 / 428 / 474 MB, after 321 / 266 / 359 / 313 /
+  380 MB (it moves with the models and sounds loaded, no climb). `leak_probe MODE=battles` 40 rounds: +20 objects a
+  round before, flat after. Idle, zoom and pan, marches, panels (cards closed): flat before and after.
+- Caches that grow and stop: FastText glyphs (about 3,200 kept letters), `Sfx._streams` (each sound once, ~75),
+  Lang (capped 3,000), FastText lines (capped 400). Cards left open stack (each is a few hundred nodes) until closed.
+- **Probes**: `leak_probe.gd` (MODE=idle|panels|marches|zoom|battles|mix, a census every game minute, LEVEL/CLIMB at
+  the end), `leak_census.gd` (monitors, every static cache, Game's connections, tweens), `monkey_probe LOG=1`.
+
 ## Size that counts, raid bosses, closing in battle, pacing (18 Dec 2026, design)
 - **Size counts truthfully.** A battle field holds at most 2 x `UnitDefs.LINE` (21) troops plus leaders (43 measured at most), shared between the sides (`UnitDefs.lineup`, `room_for`: every type in its share, at least one of each). Each one shown carries the rest of its type in full (health and damage x sent / shown; `CROWD` and the square root are gone), and the leaders of an army (your god and champions, a host's boss) grow with it: x troops / 21, never below 1, so a battle of 200 a side plays like the measured 21-a-side bench. The battle's top line counts the troops behind those shown. Survivors and losses come from `Battlefield._state()`.
 - **Weights from real battles** (`tests/probes/truth_probe.gd`: one army against another grown to a ratio of `Game.strength`; "even at" 1.00 = true). `UnitDefs.weight` = `TIER_STAT` x `CLASS_WORTH` (infantry 0.95, cavalry 1, archers 1.1, siege 0.6), the Hollow by level (`level_worth`), a boss with its host. Even at (the player's side keeps a ~5% edge): the same T3 army at 18, 54 and 216 a side 1.04 / 1.05 / 1.05; T2 v T3, T4 v T3, T5 v T4 1.06-1.10; lairs Lv 6 / 10 / 14, a Gate, a Behemoth 0.94-0.98 after the new Hollow weights. `Game.defence_strength()` adds the god (`GOD_WORTH` 0.15) and champion (`CHAMPION_WORTH` 0.15) and takes the square root of attack / defence bonuses and Walls; `raid_odds` and the defence fought without you use it.
