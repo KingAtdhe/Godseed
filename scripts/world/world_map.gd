@@ -2233,7 +2233,7 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 					_refuse(Lang.f("A march holds %d troops (War Camp %d).", [Game.march_cap(), Game.level("warcamp")]))
 					return
 				_send_counts[t] = clampi(int(_send_counts[t]) + dir * by, 0, mini(Game.army[t], int(_send_counts[t]) + maxi(0, Game.march_cap() - sent)))
-				refresh.call(), Vector2(60, 56), 36)
+				refresh.call(), Vector2(60, 56), 28)   # (36 made each row of a whole army 10 units taller)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
 	refresh.call()
 
@@ -2364,8 +2364,8 @@ const MARCH_LINE := {
 	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
 	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
-const CHIP_W := 352.0     # a march chip: the left column and a little of the gap beside the panel
-const CHIP_ROOM := 274.0  # room for the text of a march chip (CHIP_W less the icon and margins)
+const CHIP_W := 322.0     # a march chip: the left column, clear of an open panel's frame
+const CHIP_ROOM := 244.0  # room for the text of a march chip (CHIP_W less the icon and margins)
 var _w := 1200.0         # width of what is in the open panel
 
 

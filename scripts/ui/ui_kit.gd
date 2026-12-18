@@ -325,19 +325,22 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 ## Never over a panel's title or first lines. Larger text is the window's scale, so the numbers stay as they are.
 static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: float = 0.0, floor_y: float = 0.0) -> void:
 	var view := t.get_viewport_rect().size
-	var fs := 24 if lane else 30
+	var fs := 22 if lane else 30
 	t.add_theme_font_size_override("font_size", fs)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiSkin.backed(t, 32.0 if lane else 60.0, 10.0 if lane else 14.0)   # a narrow lane keeps its room for the words
 	var font := t.get_theme_font("font")
 	var sb := t.get_theme_stylebox("normal")
 	var pad := sb.get_minimum_size() if sb else Vector2.ZERO
-	var room := side - 32.0 if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
+	var room := side - 24.0 if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
 	var w := minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, room - pad.x)
 	var h := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + pad.y
 	t.anchor_left = 0.0
 	t.anchor_right = 0.0
 	t.anchor_top = 0.0
 	t.anchor_bottom = 0.0
+	t.grow_horizontal = Control.GROW_DIRECTION_END
+	t.grow_vertical = Control.GROW_DIRECTION_END
 	var at := Vector2((view.x - w - pad.x) * 0.5, y)
 	if lane:
 		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
@@ -346,6 +349,9 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.offset_top = at.y
 	t.offset_right = at.x + w + pad.x
 	t.offset_bottom = at.y + h
+	t.custom_minimum_size = Vector2(w + pad.x, 0.0)   # wrapped at this width, never at a stale one
+	t.size = Vector2(w + pad.x, h)
+	t.update_minimum_size()   # the wrap or the width just changed: an old size must not hold
 	t.size = Vector2(w + pad.x, h)
 	t.get_parent().move_child(t, -1)   # over a modal's backdrop too
 

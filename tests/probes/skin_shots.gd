@@ -87,6 +87,12 @@ func _setup() -> void:
 		_add(func(): current_scene._hud.get_child(-1).queue_free(), 1, "speedup_end")
 		for p in ["rites", "mail", "event", "season", "heroes", "powers"]:
 			_add(func(): current_scene.call("_%s_panel" % p), 3, "panel_" + p)
+		_add(func():   # a toast with a tall panel open: in the lane at the foot of the left column, off the title
+			current_scene._season_panel()
+			current_scene._show_toast("Event reward: 300 grain, 2 Sigils, 1 Relic and a 1-hour speed-up"), 3, "toast_panel")
+		_add(func():
+			current_scene._close_panel()
+			current_scene._show_toast("Event reward: 300 grain, 2 Sigils, 1 Relic and a 1-hour speed-up"), 3, "toast_free")
 		_add(func(): current_scene._mail_panel(int(g.mail[0]["id"])), 3, "panel_letter")
 		_add(func(): current_scene._codex_panel(g.codex[0]), 3, "panel_codex")
 		_add(func(): current_scene._champion_panel(g.champion), 3, "panel_champion")
@@ -112,6 +118,7 @@ func _setup() -> void:
 		_add(func(): current_scene._open("academy"), 3, "card_academy")
 		_add(func(): current_scene._open("sanctum"), 3, "card_sanctum")
 		_add(func(): current_scene._open("farm"), 3, "card_farm")
+		_add(func(): current_scene._show_toast("Farm reached level 9."), 3, "card_toast")
 		_add(func():
 			current_scene._close()
 			current_scene._show_toast("Collected 480 grain")
