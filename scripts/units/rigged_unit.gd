@@ -81,8 +81,19 @@ const BEAST_RATE := 2.2
 const BEAST_HIT := 0.55
 ## Ground speed (m/s) of the four-legged walk clips at 1x, measured at the hooves. Negative: the clip was made for
 ## the other end of the animal and plays backwards. (Two-legged rigs: from the drift of the hips.)
-const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.8, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.35,
-		"VerdantHuntmother": -0.42, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.6}
+## (18 Dec 2026: Knights' horse, Huntmother and Bone Bell re-measured on the foot in contact, tests/probes/feet_probe.gd.)
+const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.15, "StormridersMount": 1.35,
+		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.32}
+## Two-legged rigs whose hips drift further than their feet step (tiny root feet): the clip they walk with and the
+## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
+const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39]}
+
+
+static func _stride_of(scene: PackedScene) -> Array:
+	for k in STRIDE:
+		if scene != null and k in scene.resource_path:
+			return STRIDE[k]
+	return []
 
 
 static func _pace_of(scene: PackedScene) -> float:
@@ -132,6 +143,10 @@ func _alias_clips() -> void:
 		for k in ["Idle", "Walk", "Attack", "Hit"]:
 			map[k] = cyc
 		map.erase("Death")
+	var stride := _stride_of(model_scene)
+	if not stride.is_empty() and not horse and lib.has_animation(stride[0]):
+		map["Walk"] = stride[0]
+		_natural_walk = stride[1]
 	var bake := _baked()
 	if bake != "" and lib.has_animation("idle") and not lib.has_animation("Attack"):
 		var pb := PoseBake.new(skel, model, lib.get_animation("idle"))
@@ -162,9 +177,9 @@ func _alias_clips() -> void:
 		var pace := _pace_of(model_scene)
 		clip_speed["Idle"] = 0.12 * signf(pace)
 		clip_speed["Attack"] = BEAST_RATE * signf(pace)
-		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 2.4)
+		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 3.6)
 	elif not horse:
-		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.5)
+		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.7)
 
 
 ## The Tripo walk/run presets carry the hips forward; the unit moves itself, so remove that drift (shared
@@ -323,7 +338,7 @@ func _process(delta: float) -> void:
 	if horse == null:
 		return
 	if horse_anim:
-		horse_anim.speed_scale = clampf(move_speed / _horse_pace, 0.6, 2.6) if alive and is_moving_state() else 0.0
+		horse_anim.speed_scale = clampf(move_speed / _horse_pace / maxf(scale.x, 0.1), 0.6, 3.3) if alive and is_moving_state() else 0.0
 	if _horse_spine >= 0 and alive:
 		var g := _horse_skel.global_transform * _horse_skel.get_bone_global_pose(_horse_spine)
 		var now := to_local(g.origin)

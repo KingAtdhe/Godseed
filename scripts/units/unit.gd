@@ -175,6 +175,8 @@ func play(s: String, blend: float = -1.0) -> void:
 	var rate: float = clip_speed.get(s, 1.0)
 	if is_moving_state() and _speed0 > 0.0:   # powers and Aspects change the pace after the clip was matched to it
 		rate *= move_speed / _speed0
+	if is_moving_state():   # a grown god (node scale 1.15 / 1.3) takes longer strides: fewer of them
+		rate /= maxf(scale.x, 0.1)
 	anim.play(clip_prefix + s, blend_time if blend < 0.0 else blend, rate)
 
 
