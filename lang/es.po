@@ -3634,6 +3634,10 @@ msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guar
 msgstr "Una caravana de %s:art descansa %d horas en un campo, cargada de mercancías. Tiene pocos guardias. Saquéala."
 
 #: scripts/game/saga.gd
+msgid "You are in a truce with them: raiding it breaks your word, and they will remember."
+msgstr "Tienes una tregua con ellos: asaltarla rompe tu palabra, y lo recordarán."
+
+#: scripts/game/saga.gd
 msgid "A caravan in danger"
 msgstr "Una caravana en peligro"
 
@@ -4730,8 +4734,8 @@ msgid "“A truce kept is a contract, and the Covenant honours contracts. From t
 msgstr "«Una tregua cumplida es un contrato, y el Pacto honra sus contratos. Desde hoy nuestros estandartes están junto a los tuyos. No me hagas lamentar la tinta. Varga Ironvow, tu aliada.»"
 
 #: scripts/game/saga_two.gd
-msgid "“You took our Timber's worth of peace and broke it on our lords. The Covenant does not forget a broken contract. Neither do I. Varga.”"
-msgstr "«Compraste nuestra paz con madera y la rompiste contra nuestros señores. El Pacto no olvida un contrato roto. Yo tampoco. Varga.»"
+msgid "“You took our Timber's worth of peace and broke it on our caravans. The Covenant does not forget a broken contract. Neither do I. Varga.”"
+msgstr "«Compraste nuestra paz con madera y la rompiste contra nuestras caravanas. El Pacto no olvida un contrato roto. Yo tampoco. Varga.»"
 
 #: scripts/game/saga_two.gd
 msgid "“Two sieges broken. My engineers are dead or ashamed. I am going home to Anvilhold's ashes to think. Keep the field, Keeper; you earned it. Varga.”"
@@ -4762,8 +4766,8 @@ msgid "“Dear Keeper, you signed and you kept your word to the letter. I shall 
 msgstr "«Querido Guardián, firmaste y cumpliste tu palabra al pie de la letra. Tendré que comprarle a mi hermana una perla nueva. Desde hoy la Casa te cuenta entre sus amigos. Lady Ondine Moonmere.»"
 
 #: scripts/game/saga_two.gd
-msgid "“Dear Keeper, you signed our peace and then raided our lords under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”"
-msgstr "«Querido Guardián, firmaste nuestra paz y luego asaltaste a nuestros señores bajo ella. La luna no olvida ninguna deuda. Me temo que yo tampoco. Ondine.»"
+msgid "“Dear Keeper, you signed our peace and then raided our caravans under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”"
+msgstr "«Querido Guardián, firmaste nuestra paz y luego asaltaste nuestras caravanas bajo ella. La luna no olvida ninguna deuda. Me temo que yo tampoco. Ondine.»"
 
 #: scripts/game/saga_two.gd
 msgid "“Our sieges broke on your walls, Keeper, twice. I have lost the wager and my sister is unbearable. Well played. Ondine.”"

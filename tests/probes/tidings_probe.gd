@@ -165,9 +165,9 @@ func _process(_d: float) -> bool:
 		if how in ["ally", "betray"]:
 			rs["truce"] = true
 			w["truce"][0] = int(g.clock) + 3600
-		if how == "betray":
-			for k in 2:
-				Saga.battle_won(g, {"site_kind": "city", "level": 5})
+		if how == "betray":   # their caravan raided during the truce
+			g.saga["caravan"] = {"site": "x", "until": int(g.clock) + 3600, "raid": true, "who": Season.RIVALS[0]["name"]}
+			Saga.event_loot(g, {"event": "caravan", "level": 5})
 		if how == "defeat":
 			rs["broke"] = 2
 		var letters := 0

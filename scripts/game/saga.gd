@@ -559,6 +559,7 @@ static func spawn_wander(g) -> bool:
 		var pick := _pick(g, "lair", "heart" if int(g.day) >= 12 else "outer")
 		if pick != "":
 			# each in turn (by the day it was 3 of the 5 only: 40 h is 5 days in 3 steps, so two Codex pages never came)
+			s["next"]["wander"] = maxi(int(s["next"]["wander"]), now + WANDER_EVERY / 2)
 			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(_stat_n(g, "wanders") + int(g.season)) % 5]}
 			_stat(g, "wanders")
 			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
@@ -578,7 +579,10 @@ static func spawn_wave(g) -> bool:
 	if true:
 		var sec := randi() % 6
 		s["wave"] = {"sector": sec, "until": now + WAVE_SECS}
-		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, int(g.day) / 2 + int(g.season)),
+		_stat(g, "wave_n")
+		var wn := _stat_n(g, "wave_n") + int(g.season)
+		s["next"]["wave"] = maxi(int(s["next"]["wave"]), now + WAVE_EVERY / 2)   # a tiding's wave: the timed one waits
+		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, wn),
 				[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
 		g.unlock_lore("surge")
 		_cue(g, "hollow_wave")
@@ -596,15 +600,19 @@ static func spawn_caravan(g, raid: bool) -> bool:
 	if true:
 		var node := _pick(g, "node", "heart" if int(g.day) >= 15 else "outer")
 		if node != "":
+			s["next"]["caravan"] = maxi(int(s["next"]["caravan"]), now + CARAVAN_EVERY / 2)
 			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
 			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
 			_cue(g, "caravan")
 			if raid:
 				g.send_mail(Lang.k("A caravan on the road"), Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.",
-						[s["caravan"]["who"], CARAVAN_SECS / 3600]) + "\n" + Lang.k(SagaText.rival_line(ri, "caravan", int(g.day))))
+						[s["caravan"]["who"], CARAVAN_SECS / 3600]) + "\n" + Lang.k(SagaText.rival_line(ri, "caravan", int(g.day))) +
+						("\n" + Lang.k("You are in a truce with them: raiding it breaks your word, and they will remember.") if in_truce(g, ri) else ""))
 				g.unlock_lore(SagaText.RIVAL_VOICE[ri]["page"])
 			else:
-				g.send_mail(Lang.k("A caravan in danger"), Lang.k(SagaText.pick(SagaText.CARAVAN_SAVE, int(g.day) / 2 + int(g.season)),
+				_stat(g, "saved_n")
+				var sn := _stat_n(g, "saved_n") + int(g.season)
+				g.send_mail(Lang.k("A caravan in danger"), Lang.k(SagaText.pick(SagaText.CARAVAN_SAVE, sn),
 						CARAVAN_SECS / 3600))
 			return true
 	return false
@@ -709,6 +717,9 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 		"caravan":
 			_cue(g, "caravan_raided" if s["caravan"].get("raid", true) else "caravan_saved")
 			if s["caravan"].get("raid", true):
+				for r in 3:   # an alliance's caravan raided while you are in truce with it: a betrayal (its story ends so)
+					if Season.RIVALS[r]["name"] == s["caravan"].get("who", "") and in_truce(g, r):
+						s["rivals"][r]["tlords"] = int(s["rivals"][r]["tlords"]) + 1
 				out = g.lord_loot(lv)
 				for r in out:
 					out[r] = int(out[r]) * 2
@@ -773,8 +784,6 @@ static func battle_won(g, pb: Dictionary) -> void:
 			var rs: Dictionary = g.saga["rivals"][r]
 			if int(rs["start"]) > 0 and rs["end"] == "":
 				rs["lords"] = int(rs["lords"]) + 1
-				if in_truce(g, r):
-					rs["tlords"] = int(rs["tlords"]) + 1
 	var led: String = pb.get("champion", "")
 	if led == "" or not g.champs.has(led):
 		return
@@ -1500,7 +1509,7 @@ const RIVAL_STEPS := 3
 
 static func rival_ending(g, r: int) -> String:
 	var rs: Dictionary = g.saga["rivals"][r]
-	if rs["truce"] and int(rs["tlords"]) >= 2:
+	if rs["truce"] and int(rs["tlords"]) >= 1:   # raided its caravan during its truce
 		return "betray"
 	if rs["truce"]:
 		return "ally"

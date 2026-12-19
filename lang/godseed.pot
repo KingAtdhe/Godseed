@@ -3634,6 +3634,10 @@ msgid "A caravan of %s rests at a field for %d hours, heavy with goods. Its guar
 msgstr ""
 
 #: scripts/game/saga.gd
+msgid "You are in a truce with them: raiding it breaks your word, and they will remember."
+msgstr ""
+
+#: scripts/game/saga.gd
 msgid "A caravan in danger"
 msgstr ""
 
@@ -4730,7 +4734,7 @@ msgid "“A truce kept is a contract, and the Covenant honours contracts. From t
 msgstr ""
 
 #: scripts/game/saga_two.gd
-msgid "“You took our Timber's worth of peace and broke it on our lords. The Covenant does not forget a broken contract. Neither do I. Varga.”"
+msgid "“You took our Timber's worth of peace and broke it on our caravans. The Covenant does not forget a broken contract. Neither do I. Varga.”"
 msgstr ""
 
 #: scripts/game/saga_two.gd
@@ -4762,7 +4766,7 @@ msgid "“Dear Keeper, you signed and you kept your word to the letter. I shall 
 msgstr ""
 
 #: scripts/game/saga_two.gd
-msgid "“Dear Keeper, you signed our peace and then raided our lords under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”"
+msgid "“Dear Keeper, you signed our peace and then raided our caravans under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”"
 msgstr ""
 
 #: scripts/game/saga_two.gd

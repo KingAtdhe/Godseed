@@ -69,15 +69,15 @@ const BANNER_COL := {"forge": Color(0.75, 0.22, 0.12), "pearl": Color(0.92, 0.94
 		"lamp": Color(0.45, 0.3, 0.62), "law": Color(0.95, 0.78, 0.35)}
 
 ## Each rival alliance's own story while you are at war with them (or they bargain with you): three letters from
-## their leader, then an ending by what you did. Accepted their truce and kept it: alliance. Accepted it and then beat
-## their lords during it: betrayal. Broke two of their sieges: defeat. Else they boast.
+## their leader, then an ending by what you did. Accepted their truce and kept it: alliance. Accepted it and then raided
+## one of their caravans during it (the caravan letter warns): betrayal. Broke two of their sieges: defeat. Else they boast.
 const RIVAL_SAGA := [
 	{"name": "The Marshal's Last Campaign", "ch": [
 		"“Keeper. You will have heard of me. Twenty years I have marched for the Covenant, and never lost a field. I do not intend to start with you. Varga Ironvow.”",
 		"“My father was a smith in Anvilhold. Ashmaw ate the city, and him in it. I was nine. I learned that iron is the only thing that stays. That is why we keep what we take. Varga.”",
 		"“My captains say you fight well. My captains are paid to say what is true. I find that I would rather not have heard it. Varga.”"],
 		"ally": "“A truce kept is a contract, and the Covenant honours contracts. From today our banners stand beside yours. Do not make me regret the ink. Varga Ironvow, your ally.”",
-		"betray": "“You took our Timber's worth of peace and broke it on our lords. The Covenant does not forget a broken contract. Neither do I. Varga.”",
+		"betray": "“You took our Timber's worth of peace and broke it on our caravans. The Covenant does not forget a broken contract. Neither do I. Varga.”",
 		"defeat": "“Two sieges broken. My engineers are dead or ashamed. I am going home to Anvilhold's ashes to think. Keep the field, Keeper; you earned it. Varga.”",
 		"triumph": "“The campaign is over and the Covenant still stands where it stood. Twenty years, and never lost a field. Varga Ironvow.”"},
 	{"name": "The Lady's Wager", "ch": [
@@ -85,7 +85,7 @@ const RIVAL_SAGA := [
 		"“The House of the Drowned Moon was a court once, under the sea, before Merrowen drowned it. We are what floated up. We are very good at floating. Ondine.”",
 		"“My sister says you are winning. My sister is a liar, but she is rarely wrong. How tiresome. Ondine.”"],
 		"ally": "“Dear Keeper, you signed and you kept your word to the letter. I shall have to buy my sister a new pearl. From now on the House counts you a friend. Lady Ondine Moonmere.”",
-		"betray": "“Dear Keeper, you signed our peace and then raided our lords under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”",
+		"betray": "“Dear Keeper, you signed our peace and then raided our caravans under it. The moon forgets no debt. Neither, I am afraid, do I. Ondine.”",
 		"defeat": "“Our sieges broke on your walls, Keeper, twice. I have lost the wager and my sister is unbearable. Well played. Ondine.”",
 		"triumph": "“The war is over and the House is still afloat. My sister owes me a pearl. Do write. Ondine.”"},
 	{"name": "The Thorn's Bargain", "ch": [
