@@ -810,7 +810,7 @@ already shipped (no new pictures, no new models, 0 credits).
   the besieged place behind the besiegers (Pass fortress, shrine, Gate or the Sanctum), their palisade with gaps,
   two war camps, banners, fires; **the Last Night**: the same before the Sanctum at night (moonlight, fires, torches).
 - **Checked**: `tests/probes/saga_look.gd` (xvfb, `SHOT_DIR`, `QUALITY=low`, `ONLY=`): every mark near and far, the
-  war light and its return in truce, the four battles front and back, draw calls per picture.
+  war light and its return in truce, the four battles front and back, draw calls per picture. Sheets: `docs/godot_shots/saga_look_map.jpg` (before left, after right), `saga_look_battles.jpg`.
 - **Not done**: the battles' grass tufts still show on the vault's basalt; no phone measured.
 
 ## Winning an Age on Dominion, the simulation bot, the first hour (18 Dec 2026, design)
