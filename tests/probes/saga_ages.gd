@@ -50,7 +50,7 @@ func _age_report(n: int, mail0: int) -> void:
 	var twice := []
 	for m in new_mail:
 		var key := "%d|%s|%s" % [int(m["day"]), Lang.show(String(m["title"])), Lang.show(String(m["text"]))]
-		if seen.has(key) and not twice.has(key.left(80)):
+		if seen.has(key) and not twice.has(key.left(80)) and not key.contains("Defence report"):   # two attacks, two reports
 			twice.append(key.left(80))
 		seen[key] = true
 	var titles: Dictionary = {}
@@ -66,10 +66,33 @@ func _age_report(n: int, mail0: int) -> void:
 	_ok(sg["boons"].size() == 3, "Age %d: three Age events %s" % [n, sg["boons"]])
 	_ok(sg["crown"] != "", "Age %d: the Crown went to %s" % [n, sg["crown"]])
 	_ok(int(titles.get("The island has changed", 0)) == (0 if n == 1 else 1), "Age %d: the island letter %d time(s)" % [n, int(titles.get("The island has changed", 0))])
-	_ok(int(titles.get("A truce offered", 0)) == 3, "Age %d: 3 truce letters (%d)" % [n, int(titles.get("A truce offered", 0))])
+	# 3 truce days, and on day 46 the Drowned Moon offers one instead of war when you hold 2 Gates
+	_ok(int(titles.get("A truce offered", 0)) in [3, 4], "Age %d: 3 or 4 truce letters (%d)" % [n, int(titles.get("A truce offered", 0))])
+	# what makes this Age its own: its Hollow, its map, its page, its events (19 Dec 2026)
+	var kind: String = Saga.AGE_HOLLOW[g.age]["kind"]
+	var gar := Saga.age_garrison(g.age, {"Husk": 20})
+	_ok(kind == "Husk" or int(gar.get(kind, 0)) > 0, "Age %d (%s): its Hollow %s in a garrison %s" % [n, g.age, kind, gar])
+	var changed := 0
+	for e in Saga.AGE_MAP[g.age]:
+		var id: String = e["swap"][0] if e.has("swap") else e["id"]
+		if Saga.map.has(id) and (e.has("collapse") and Saga.collapsed(id) or e.has("to") and Saga.map[id]["kind"] == e["to"] or e.has("swap")):
+			changed += 1
+	_ok(changed == Saga.AGE_MAP[g.age].size(), "Age %d (%s): %d of %d island changes in place" % [n, g.age, changed, Saga.AGE_MAP[g.age].size()])
+	_ok(g.codex.has("age_" + g.age) or not Lore.PAGES.has("age_" + g.age), "Age %d: its Codex page age_%s opened" % [n, g.age])
+	var boon_names: Array = Saga.BOONS[g.age].map(func(b): return b["name"])
+	_ok(boon_names.all(func(b): return titles.keys().any(func(t): return String(t).ends_with(b))), "Age %d: its three events came %s" % [n, boon_names])
+	var tid: Array = new_mail.filter(func(m): return m.get("kind", "") == "tiding")
+	var tid_ids := {}
+	for m in tid:
+		tid_ids[m["tiding"]["id"]] = true
+	print("  tidings %d letters, %d kinds, answered %d; alliances' stories %s" % [tid.size(), tid_ids.size(),
+			tid.filter(func(m): return int(m["tiding"]["answer"]) >= 0 and int(m["tiding"]["answer"]) < 99).size(),
+			sg["rivals"].map(func(r): return r["end"])])
+	_ok(tid_ids.size() >= 20, "Age %d: %d kinds of tidings" % [n, tid_ids.size()])
+	_ok(sg["rivals"][0]["end"] != "", "Age %d: the Covenant's story ended (%s)" % [n, sg["rivals"][0]["end"]])
 	_ok(sg["siege"].is_empty() or g.held(sg["siege"]["site"]), "Age %d: no siege left on a place not held %s" % [n, sg["siege"]])
 	for dm in sg["chain"]:
-		_ok(int(sg["chain"][dm]["step"]) <= 8, "saga %s step %d of 8" % [dm, int(sg["chain"][dm]["step"])])
+		_ok(int(sg["chain"][dm]["step"]) <= 8 and (not dm.ends_with("_2") or int(sg["chain"].get(dm.trim_suffix("_2"), {}).get("step", 0)) >= 8), "saga %s step %d of 8" % [dm, int(sg["chain"][dm]["step"])])
 	var deed_mail := int(titles.get("A Deed done", 0))
 	print("  deed letters %d, sim %s" % [deed_mail, stats])
 	came.clear()
