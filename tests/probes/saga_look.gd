@@ -151,7 +151,21 @@ func _physics_process(_d: float) -> bool:
 			elif j == SETTLE - 1:
 				_shot(views[i][0])
 				i += 1
+		elif k > 30 and phase == "world" and not has_meta("truce"):
+			var sl: Node = sc.find_child("SagaLook*", false, false)
+			for c in sc.get_children():
+				if c.has_method("_mood"):
+					sl = c
+			print("WAR LIGHT at war: %.2f  sun %s" % [sl._war, sl._sun.light_color])
+			for r in 3:
+				game.saga["war"]["truce"][r] = int(game.clock) + 99999
+			set_meta("truce", f)
+		elif k > 30 and f - int(get_meta("truce")) < 200:
+			pass
 		elif k > 30:
+			for c in sc.get_children():
+				if c.has_method("_mood"):
+					print("WAR LIGHT in truce: %.2f  sun %s (calm %s)" % [c._war, c._sun.light_color, c._calm["sun"]])
 			phase = "battle"
 			i = 0
 			if battles.is_empty():

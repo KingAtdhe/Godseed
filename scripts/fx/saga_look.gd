@@ -466,8 +466,8 @@ func _caravan(id: String, raid: bool, who: String) -> Node3D:
 		root.add_child(w)
 		w.scale = Vector3.ONE * 1.15
 		MapProps._far_cull(w, 170.0)
-		_wagons.append([w, path, 0.3 + 0.16 * i])
-		_place_wagon(w, path, 0.3 + 0.16 * i)
+		_wagons.append([w, path, 0.2 + 0.24 * i])
+		_place_wagon(w, path, 0.2 + 0.24 * i)
 	if not raid:
 		MapProps._begin()
 		for i in 4:   # the Hollow's crystals pushing up round the field: it needs saving
@@ -484,12 +484,12 @@ static func wagon(col: Color) -> Node3D:
 	var wood := MapProps.tmat("T_WoodPlanks", 1.0)
 	var dark := MapProps.tmat("T_Timber", 1.0, Color(0.45, 0.36, 0.3))
 	var cloth := MapProps.tmat("T_Cloth", 0.6, col.lightened(0.1))
-	MapProps._box(w, Vector3(1.5, 0.45, 2.8), wood, Vector3(0, 0.62, 0))
+	MapProps._box(w, Vector3(1.6, 0.45, 2.8), wood, Vector3(0, 0.62, 0))
 	for sx in [-1.0, 1.0]:
 		MapProps._box(w, Vector3(0.1, 0.4, 2.8), wood, Vector3(0.72 * sx, 1.05, 0))
 		for sz in [-0.9, 0.9]:
 			MapProps._cyl(w, 0.48, 0.48, 0.14, dark, Vector3(0.85 * sx, 0.48, sz), 10, Vector2(0, PI * 0.5))
-	MapProps._cyl(w, 0.74, 0.74, 2.0, cloth, Vector3(0, 1.0, -0.35), 10, Vector2(PI * 0.5, 0))
+	MapProps._cyl(w, 0.7, 0.7, 1.6, cloth, Vector3(0, 0.88, -0.5), 8, Vector2(PI * 0.5, 0))
 	MapProps._box(w, Vector3(0.6, 0.5, 0.6), dark, Vector3(0.25, 1.15, 1.05), 0.3)
 	MapProps._box(w, Vector3(0.08, 0.08, 1.6), dark, Vector3(0, 0.6, 2.1))   # the shaft
 	MapProps._finish(w)

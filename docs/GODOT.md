@@ -783,6 +783,36 @@ One player against the computer: more to do in an Age and more reason to play th
 - **Texts**: 255 new, all six languages machine-made (no native speaker has read them).
 - **Not done / open**: the god's saga steps that need lords (the simulation never attacks lords, so it stops at step 4 of Ember's saga); no new art or sound (events reuse lairs, fields, ruins and Passes; a collapsed Pass still shows its fortress); no new god voice lines for the saga; Dominion is still hard to win against the rivals' Gate income (the Crown and the Orders narrow it); the deep vault and caravans have no own battle scenery.
 
+## The Saga's look (18 Dec 2026, technical artist)
+Every Saga event has a mark on the map and its battles their own scenery, made from the models, textures and sprites
+already shipped (no new pictures, no new models, 0 credits).
+- **Map** (`SagaLook`, `scripts/fx/saga_look.gd`, a node the world map adds after its sites): reads `Game.saga` twice
+  a second and rebuilds only the mark whose state changed. A **collapsed Pass**: the fortress sunk 3.4 m, squashed
+  and leaning, its tower drums and slate roofs fallen across the road, a rubble mound wall to wall, dust (High), a dark
+  ring; its plaque shows only the name on grey. A **siege**: a ring and ten banners in the alliance's colour, their war
+  camp outside, three campfires, a smoke column seen across the island; the plaque turns the alliance's colour.
+  **Alliance colours** (`SagaLook.ALLY_COL`, after their letters): Covenant iron-rust, the Drowned Moon grey-violet
+  wax, the Thornbound green. **Wandering Behemoth**: the beast (its rigged model, idling) on the lair, a violet ring
+  and beam. **Hollow wave**: a purple ring and violet mist (High) over every living lair of the sector. **Caravan**:
+  three wagons (planks, wheels, a cloth cover in the owner's colour) rolling up and down the field's road, a ring;
+  a caravan to save has Hollow crystals round its field. **Deep vaults**: an open stair framed in stone with cyan
+  light welling up beside every ruin whose vault is open today (a cyan beam far out). **Blessings**: a beam and ring
+  per shrine in the blessing's colour. **The Crown**: a turning gold crown and beam over the Heart (the alliance's
+  colour if they wear it). **The war**: while an alliance is at war (not in truce) the sky greys, the air browns, the
+  sun warms and dims 12% over 3 s, and back. Event sites keep their plaques when zoomed far out.
+- **Cheap**: rings and beams go through `SagaLook.glow` (any number in one draw each, colour and strength in the vertex
+  colour; `shaders/saga_ring.gdshader`, `saga_beam.gdshader`); vault frames, rubble, banners and wagons are merged per
+  material; wagons, the war camp, the Behemoth and mist are not drawn beyond 160-200 m.
+- **Battles** (`SagaScene`, `scripts/fx/saga_scene.gd`; `Battlefield` asks `SagaScene.decor` before its usual
+  scenery and calls `SagaScene.mood` after its light): a **caravan** fight on a road down the field with the wagons
+  stopped behind the guards, one overturned, spilled crates, the owner's banners; a **deep vault** underground: basalt
+  floor, black air, cave spires and hanging teeth, Hollow crystals, three cyan lights, no weather; a **siege relief**:
+  the besieged place behind the besiegers (Pass fortress, shrine, Gate or the Sanctum), their palisade with gaps,
+  two war camps, banners, fires; **the Last Night**: the same before the Sanctum at night (moonlight, fires, torches).
+- **Checked**: `tests/probes/saga_look.gd` (xvfb, `SHOT_DIR`, `QUALITY=low`, `ONLY=`): every mark near and far, the
+  war light and its return in truce, the four battles front and back, draw calls per picture.
+- **Not done**: the battles' grass tufts still show on the vault's basalt; no phone measured.
+
 ## Winning an Age on Dominion, the simulation bot, the first hour (18 Dec 2026, design)
 - **The simulation plays the whole Saga now** (`pacing_sim.gd`): it fights rival lords at 1.25 odds (their plunder valued like
   a good lair), and in Ascension `_godwell()` comes first in a session: a siege on a Gate or the Heart (the Last Night's
