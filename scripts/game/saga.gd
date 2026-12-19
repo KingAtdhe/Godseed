@@ -717,9 +717,12 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 		"caravan":
 			_cue(g, "caravan_raided" if s["caravan"].get("raid", true) else "caravan_saved")
 			if s["caravan"].get("raid", true):
-				for r in 3:   # an alliance's caravan raided while you are in truce with it: a betrayal (its story ends so)
+				for r in 3:   # an alliance's caravan raided while you are in truce with it: the truce breaks, a siege comes
 					if Season.RIVALS[r]["name"] == s["caravan"].get("who", "") and in_truce(g, r):
 						s["rivals"][r]["tlords"] = int(s["rivals"][r]["tlords"]) + 1
+						s["war"]["truce"][r] = 0
+						s["war"]["stance"][r] = "war"
+						s["next"]["siege"] = mini(int(s["next"]["siege"]), _now(g))
 				out = g.lord_loot(lv)
 				for r in out:
 					out[r] = int(out[r]) * 2
@@ -1497,8 +1500,7 @@ static func _tick_rivals(g) -> void:
 		if int(rs["start"]) == 0 or rs["end"] != "":
 			continue
 		var ch := int(rs["ch"])
-		var ends := mini(int(rs["start"]) + RIVAL_STEPS * SagaTwo.RIVAL_DAYS, SagaTwo.RIVAL_END)
-		if d >= ends:
+		if d >= SagaTwo.RIVAL_END:   # the story ends with the war (an earlier end let an alliance stop the war: Sanctum 25 two days early)
 			_rival_end(g, r)
 		elif ch < 3 and d >= int(rs["start"]) + ch * SagaTwo.RIVAL_DAYS:
 			_rival_letter(g, r, ch)
@@ -1526,20 +1528,11 @@ static func _rival_end(g, r: int) -> void:
 	var st: Dictionary = SagaTwo.RIVAL_SAGA[r]
 	var loot: Dictionary = SagaTwo.RIVAL_REWARD[how].duplicate()
 	match how:
-		"ally":
-			s["war"]["stance"][r] = "ally"
-			if not s["siege"].is_empty() and int(s["siege"]["r"]) == r:
-				s["siege"] = {}
 		"defeat":
 			var k := "r%d" % r
 			var dm := float(g.dominion.get(k, 0.0)) * 0.05   # a twentieth of their Dominion is yours
 			g.dominion[k] = float(g.dominion[k]) - dm
-			if Season.is_phase(g.day, "ascension"):
-				loot["dominion"] = int(dm)
-		"betray":
-			s["war"]["stance"][r] = "war"
-			s["war"]["truce"][r] = 0
-			s["next"]["siege"] = mini(int(s["next"]["siege"]), _now(g))
+			loot["dominion"] = int(dm)
 	var note := String(SagaTwo.RIVAL_NOTE[how])
 	var body := Lang.k(st[how]) + ("\n" + Lang.k(note) if note != "" else "")
 	var m: Dictionary = g.send_mail(Lang.k("%s: the end", st["name"]), body)

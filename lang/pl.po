@@ -4810,16 +4810,16 @@ msgid "“Another Age, another profit. No hard feelings, friend. Grell Thornhand
 msgstr "„Kolejna Era, kolejny zysk. Bez urazy, przyjacielu. Grell Thornhand.”"
 
 #: scripts/game/saga_two.gd
-msgid "Their alliance is with you now: they will not raid, besiege or storm your places for the rest of the Age."
-msgstr "Ich sojusz stoi teraz po twojej stronie: do końca Ery nie będą łupić, oblegać ani szturmować twoich miejsc."
+msgid "Their alliance is with you now: a gift came with the letter."
+msgstr "Ich sojusz stoi teraz po twojej stronie: z listem przyszedł dar."
 
 #: scripts/game/saga_two.gd
 msgid "They are beaten, and their Dominion pays for it."
 msgstr "Są pokonani, a ich Dominacja za to płaci."
 
 #: scripts/game/saga_two.gd
-msgid "They will not forgive it: their next siege comes at once."
-msgstr "Nie wybaczą tego: ich następne oblężenie nadchodzi od razu."
+msgid "They did not forgive it: the truce broke that day, and their siege came at once."
+msgstr "Nie wybaczyli tego: rozejm pękł tego dnia, a ich oblężenie przyszło od razu."
 
 #: scripts/game/season.gd
 msgid "Awakening"

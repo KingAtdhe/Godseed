@@ -99,10 +99,10 @@ const RIVAL_SAGA := [
 ]
 const RIVAL_DAYS := 3            # a letter every so many days from the start of the story
 const RIVAL_END := 55            # the war's last day: every story still open ends here
-const RIVAL_REWARD := {"ally": {"ichor": 40, "h1": 1}, "defeat": {"sigils": 15, "relics": 20}, "betray": {"sigils": 8}, "triumph": {}}
+const RIVAL_REWARD := {"ally": {"ichor": 60, "h1": 2}, "defeat": {"sigils": 15, "relics": 20}, "betray": {"sigils": 8}, "triumph": {}}
 const RIVAL_NOTE := {
-	"ally": "Their alliance is with you now: they will not raid, besiege or storm your places for the rest of the Age.",
+	"ally": "Their alliance is with you now: a gift came with the letter.",
 	"defeat": "They are beaten, and their Dominion pays for it.",
-	"betray": "They will not forgive it: their next siege comes at once.",
+	"betray": "They did not forgive it: the truce broke that day, and their siege came at once.",
 	"triumph": "",
 }

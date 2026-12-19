@@ -4810,7 +4810,7 @@ msgid "“Another Age, another profit. No hard feelings, friend. Grell Thornhand
 msgstr ""
 
 #: scripts/game/saga_two.gd
-msgid "Their alliance is with you now: they will not raid, besiege or storm your places for the rest of the Age."
+msgid "Their alliance is with you now: a gift came with the letter."
 msgstr ""
 
 #: scripts/game/saga_two.gd
@@ -4818,7 +4818,7 @@ msgid "They are beaten, and their Dominion pays for it."
 msgstr ""
 
 #: scripts/game/saga_two.gd
-msgid "They will not forgive it: their next siege comes at once."
+msgid "They did not forgive it: the truce broke that day, and their siege came at once."
 msgstr ""
 
 #: scripts/game/season.gd

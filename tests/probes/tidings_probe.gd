@@ -183,9 +183,9 @@ func _process(_d: float) -> bool:
 			for k in 200:
 				if Saga.raider(g) == 0:
 					hits += 1
-			_ok(w["stance"][0] == "ally" and hits == 0, "ally: the Covenant never strikes again (%d of 200)" % hits)
+			_ok(g.mail.any(func(m): return m["loot"].get("h1", 0) == 2), "ally: the gift came with the last letter")
 		if how == "betray":
-			_ok(w["stance"][0] == "war" and int(g.saga["next"]["siege"]) <= int(g.clock), "betray: a siege comes at once")
+			_ok(w["stance"][0] == "war" and int(w["truce"][0]) == 0, "betray: the truce broke at the raid")
 
 	# 7. the first hour's free speed-up
 	g._reset()
