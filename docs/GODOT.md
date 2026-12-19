@@ -1195,10 +1195,12 @@ Rules and words in `scripts/game/tidings.gd` (`Tidings`) and `scripts/game/saga_
   (`SagaTwo.BANNERS`, chosen in the Season panel with the Deed banners, `Saga.banner_won`), 30 Sigils, 100 Ichor and an
   8-hour speed-up. New events counted: `tiding`, `vault`; new step reading: `st: gates`.
 - **The alliances' stories** (`SagaTwo.RIVAL_SAGA`): from the day an alliance goes to war with you (or offers a truce),
-  three letters from its leader 3 days apart, then the ending: took its truce and beat 2+ of the lords during it ->
-  betrayal (war again, a siege at once); took its truce -> alliance (it never raids or besieges again this Age; Ichor,
-  a 1-hour speed-up); broke 2 of its sieges -> defeat (a twentieth of its Dominion is yours in Ascension; Sigils, Relics);
-  else it boasts. Season panel: "allied with you".
+  three letters from its leader 3 days apart, and the ending with the war (day 55): took its truce and raided its
+  caravan during it -> betrayal (the caravan letter warns; the truce breaks at the raid and its siege comes at once);
+  took its truce and kept it -> alliance (60 Ichor, two 1-hour speed-ups); broke 2 of its sieges -> defeat (a twentieth
+  of its Dominion is yours; Sigils, Relics); else it boasts. A first version ended the story after 9 days and an
+  alliance stopped its sieges for the rest of the war: sieges fell from 25 to 15 an Age and Sanctum 25 came 2-4 days
+  early (pacing_sim), so the endings now change nothing in the war itself.
 - **Ages 4 and 5 played through** (`saga_ages.gd GODS=ember,aurum,ember,aurum,ember,aurum`, six Ages): new checks per
   Age: its Hollow kind in a garrison, every island change of `AGE_MAP` in place, its Codex page, its three events, >= 20
   kinds of tidings, the Covenant's story ended. The probe's old "3 truce letters" now allows 4 (day 46's Moon truce when

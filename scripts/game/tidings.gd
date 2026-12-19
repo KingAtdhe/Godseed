@@ -10,8 +10,8 @@ class_name Tidings
 ## State: g.saga["tidings"] (Saga.fresh/fix/carry). This script must not name the autoload: rules take the state as `g`.
 
 const FIRST_AT := [25 * 60, 47 * 60]   # the first Age's first hour: two tidings in its quiet stretches (pacing_sim FIRST_HOUR)
-const EVERY_MIN := 20 * 3600
-const EVERY_MAX := 28 * 3600
+const EVERY_MIN := 24 * 3600     # 20-28 h brought Sanctum 25 four days early (pacing_sim); about 45 an Age now
+const EVERY_MAX := 32 * 3600
 const LASTS := 86400               # a letter can be answered this long; then its default (if any) happens
 const MOOD_SECS := 12 * 3600
 const FREE_MAX := 8
@@ -23,19 +23,19 @@ const FREE_UNTIL := 3600.0
 ## lose, take, spawn, odds, fail, default}]}. Amounts of grain/timber/stone/ore/faith are per Sanctum level.
 const POOL := {
 	"merchant": {"title": "A merchant from the far coast", "text": "A merchant with a string of mules asks to trade at your gate. He wants Timber and pays in Stone, and he says he knows a fair price when he sees one.",
-		"opts": [{"b": "Trade Timber for Stone", "pay": {"timber": 300}, "get": {"stone": 220}, "done": "The mules leave lighter, and your quarry yard is fuller."},
+		"opts": [{"b": "Trade Timber for Stone", "pay": {"timber": 300}, "get": {"stone": 150}, "done": "The mules leave lighter, and your quarry yard is fuller."},
 				{"b": "Send him on", "done": "The merchant shrugs and takes the coast road."}]},
 	"lost_champion": {"title": "A champion, lost", "text": "A wounded champion of a fallen city limps to your gate. She asks for bread, a bed and a week. She says she can pay you back in her own coin.",
 		"opts": [{"b": "Shelter her", "pay": {"grain": 200}, "get": {"sigils": 6}, "done": "She leaves at dawn, healed, and leaves her seal behind: Sigils for your champions."},
 				{"b": "Close the gate", "done": "She limps on. Your watchmen do not look at each other."}]},
 	"festival": {"title": "The harvest festival", "text": "The farmers want a festival. They will dance either way, but they would dance harder with your Grain on the tables.",
-		"opts": [{"b": "Pay for the feast", "pay": {"grain": 250}, "mood": {"production": 1.15}, "done": "The feast is loud and long. For half a day your fields and camps make 15% more."},
-				{"b": "Tax the fair", "get": {"grain": 200}, "mood": {"train_speed": 0.9}, "done": "The tax is paid, and the barracks sulk: for half a day troops train 10% slower."}]},
+		"opts": [{"b": "Pay for the feast", "pay": {"grain": 400}, "mood": {"production": 1.15}, "done": "The feast is loud and long. For half a day your fields and camps make 15% more."},
+				{"b": "Tax the fair", "get": {"grain": 150}, "mood": {"train_speed": 0.9}, "done": "The tax is paid, and the barracks sulk: for half a day troops train 10% slower."}]},
 	"plague": {"title": "Sickness in the barracks", "text": "A fever runs through the barracks. The healers can stop it, if they have Grain for broth and the sick are kept apart. Left alone, it will take some of your troops.",
 		"opts": [{"b": "Pay the healers", "pay": {"grain": 250}, "done": "The fever breaks. Nobody died."},
 				{"b": "Let it run its course", "lose": 0.03, "default": true, "done": "The fever burns out, and takes some of your troops with it."}]},
 	"meteor": {"title": "A star fell", "text": "A star fell in the hills last night. It is still warm. The miners want to dig it out; the priests want to leave it where the sky put it.",
-		"opts": [{"b": "Dig it out", "pay": {"timber": 200}, "get": {"ore": 200, "relics": 6}, "done": "The star is iron all through. Ore for the forge, and Relics in the core."},
+		"opts": [{"b": "Dig it out", "pay": {"timber": 250}, "get": {"ore": 150, "relics": 6}, "done": "The star is iron all through. Ore for the forge, and Relics in the core."},
 				{"b": "Leave it as a sign", "mood": {"faith": 1.2}, "done": "Pilgrims come to see it: for half a day every source of Faith pays 20% more."}]},
 	"deserters": {"title": "A deserter army", "text": "A company of deserters camps in sight of your walls. Their captain says they are tired of fighting for lords who never paid them. They would fight for you, for bread.",
 		"opts": [{"b": "Take them in", "pay": {"grain": 150}, "troops": 3, "done": "The deserters swear to your banner. Your army is larger."},
@@ -56,17 +56,17 @@ const POOL := {
 		"opts": [{"b": "Build levees", "pay": {"stone": 150}, "done": "The levees hold. The river goes back to its bed."},
 				{"b": "Let the river take its share", "take": {"grain": 300}, "default": true, "done": "The water takes the low granaries and the Grain in them."}]},
 	"bandits": {"title": "Bandits on the road", "text": "Bandits hold the timber road and stop every cart. Your garrison could clear them out, or you could pay them to move on.",
-		"opts": [{"b": "Send the garrison", "odds": 0.7, "get": {"timber": 300}, "done": "The bandits run, and leave their loot behind.",
+		"opts": [{"b": "Send the garrison", "odds": 0.6, "get": {"timber": 200}, "done": "The bandits run, and leave their loot behind.",
 					"fail": {"lose": 0.02, "done": "The bandits were more than the scouts said. Your garrison comes back smaller."}},
 				{"b": "Pay them off", "pay": {"grain": 150}, "done": "The bandits take the Grain and the road is open again."}]},
 	"oracle": {"title": "An oracle at the well", "text": "An old woman at the well says she can see how long things will take, and make them shorter, for a little Faith.",
-		"opts": [{"b": "Pay for a reading", "pay": {"faith": 30}, "get": {"h1": 1}, "done": "She looks at your builders and laughs. You get a one-hour speed-up."},
+		"opts": [{"b": "Pay for a reading", "pay": {"faith": 80}, "get": {"h1": 1}, "done": "She looks at your builders and laughs. You get a one-hour speed-up."},
 				{"b": "Send her away", "done": "She leaves, still laughing."}]},
 	"tracks": {"title": "Behemoth tracks", "text": "Herders found tracks as wide as a hut. Something huge passed in the night. You could follow it, or hide the herds and wait.", "map": true,
 		"opts": [{"b": "Follow the tracks", "spawn": "wander", "done": "Your scouts found it: a Behemoth stands at a lair for a few hours. Find it on the world map."},
 				{"b": "Hide the herds", "mood": {"production": 1.05}, "done": "The herds stay safe and fat: for half a day your fields and camps make 5% more."}]},
 	"envoy": {"title": "An envoy asks for passage", "text": "An envoy of %s asks to cross your lands with a column of carts. They offer Grain for the right, and swear the carts hold nothing but goods.", "rival": true,
-		"opts": [{"b": "Let them pass", "get": {"grain": 250}, "mood": {"defence": 1.05}, "done": "The carts roll through. Your captains count soldiers among the drivers: for half a day your troops take 5% more damage."},
+		"opts": [{"b": "Let them pass", "get": {"grain": 150}, "mood": {"defence": 1.05}, "done": "The carts roll through. Your captains count soldiers among the drivers: for half a day your troops take 5% more damage."},
 				{"b": "Search the carts", "odds": 0.5, "get": {"ore": 150, "sigils": 4}, "done": "Under the cloth: weapons. You keep them, and the envoy leaves without a word.",
 					"fail": {"done": "Grain, nothing but Grain. The envoy leaves offended."}}]},
 	"scholars": {"title": "Scholars from the ruins", "text": "Scholars ask for money to dig in an old ruin outside your walls. They are sure there is something down there. Scholars are always sure.",
@@ -88,10 +88,10 @@ const POOL := {
 		"opts": [{"b": "Hold a vigil", "pay": {"grain": 120}, "mood": {"faith": 1.15}, "done": "The vigil lasts until dawn: for half a day Faith pays 15% more."},
 				{"b": "Declare a holiday", "pay": {"grain": 120}, "mood": {"build_speed": 1.1}, "done": "Rested builders work harder: for half a day they build 10% faster."}]},
 	"refugees": {"title": "Refugees from the west", "text": "Families from a burned city ask to settle by your walls. They are hungry, but they know how to work a field.",
-		"opts": [{"b": "Take them in", "pay": {"grain": 200}, "mood": {"production": 1.1}, "done": "They work hard: for half a day your fields and camps make 10% more."},
+		"opts": [{"b": "Take them in", "pay": {"grain": 350}, "mood": {"production": 1.1}, "done": "They work hard: for half a day your fields and camps make 10% more."},
 				{"b": "Point them to the alliances", "done": "They walk on, to cities richer than yours."}]},
 	"scouts": {"title": "Rival scouts caught", "text": "Your watch caught scouts of %s mapping your walls. Their alliance will pay to have them back. Or you could let them go, and let them tell what they saw.", "rival": true,
-		"opts": [{"b": "Ask a ransom", "get": {"timber": 200, "stone": 80}, "done": "The ransom came in carts, with a cold letter."},
+		"opts": [{"b": "Ask a ransom", "get": {"timber": 120, "stone": 50}, "done": "The ransom came in carts, with a cold letter."},
 				{"b": "Show them the walls and let them go", "mood": {"defence": 0.95}, "done": "They saw strong walls and they will say so: for half a day your troops take 5% less damage."}]},
 	"cartographer": {"title": "A cartographer's maps", "text": "A cartographer offers maps of the island's back roads, drawn by her own feet. With them your marches would find the short ways.",
 		"opts": [{"b": "Buy her maps", "pay": {"timber": 150}, "mood": {"march": 1.15}, "done": "The maps are good: for half a day your marches move 15% faster."},
