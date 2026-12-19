@@ -1199,3 +1199,46 @@ Nobody listened: levels measured, moments counted by probe.
 - **War drums** (`ambient/war`, 25 s loop, bed at -28 LUFS, under the biome bed): a second Ambient layer, on in the world map while `Saga.at_war` (an alliance at war and not in truce, days 40-55), off in a truce, after Ascension and when the map closes. No war variants of the themes: music costs 750 credits a piece.
 - **Checked**: `saga_sound_probe.gd` (new, 24 cue tables with file and level; a first Age by the Saga clock sends war 2, sieges 6, falls 6, truces 3, Behemoths 30, waves 20, caravans 39, Age events 3, Keeper and oath; siege broken, caravan saved, blessing once each; the island letter in the second Age; drums off day 39, on day 41, off day 56 and in a truce; a burst of 5 sounds once): 0 failed. `silence_probe` silent 0, 24 cues sent and 24 in the table (it now checks both ways). `sound_probe` 6.4 sounds a second, at most 13 voices; `BIG=1` 8.8 a second, at most 15, 514 held back (unchanged). `check_scripts` 0 failed, `saga_text_probe` 0 failed, `age_probe` pass, `packs.py --check` ok.
 - **Not checked**: the Last Night and Crown cues by a probe (the code path is one line each); how the cues sit over the map's music on a phone speaker.
+
+## Tidings, second sagas, the alliances' stories, the first hour (19 Dec 2026, design)
+Rules and words in `scripts/game/tidings.gd` (`Tidings`) and `scripts/game/saga_two.gd` (`SagaTwo`); state inside `Game.saga`
+(`tidings`, `rivals`, chain keys `<god>_2`), so old saves load (`Saga.fix` fills them) and `Saga.carry` keeps which tidings were seen.
+- **The day's tidings**: 24 short choices (a merchant, a lost champion, a festival, a plague, a fallen star, deserters, a
+  Hollow nest, a lost caravan, pilgrims, a smith, a flood, bandits, an oracle, Behemoth tracks, an envoy, scholars, a
+  drought, a tournament, a Hollow fog, a relic, two moons, refugees, rival scouts, a cartographer). One letter a day
+  (20-28 h apart) with 2 buttons in Mail; amounts of Grain/Timber/Stone/Ore/Faith x Sanctum level. Answers pay or
+  give, set a 12-hour mood (+-5-20% of production, Faith, attack, damage taken, march, build or training speed, read by
+  `Saga.bonus`), add or lose troops, or wake a map event at once (`Saga.spawn_wave / spawn_caravan / spawn_wander`, the
+  same markers and site panels as the timed ones; those three need days 6-54). Unanswered after 24 h, a letter's
+  `default` answer happens (plague, flood, drought, fog). The pool turns by lifetime count: Age 1 shows all 24 in 55
+  days, each 2-3 times; the next Age opens with other ones.
+- **The first hour**: tidings at 25:00 and 47:00 of the first Age; from minute 20 to 60, every 4 minutes that all
+  builders and the research are busy, "A builders' blessing" brings a 5-minute speed-up by mail (at most 8).
+  `FIRST_HOUR=1 CITY=1 WAIT=120 DOMAIN=all pacing_sim.gd` (the bot answers tidings and uses the speed-up on the shortest
+  build over 2 min): the longest stretch with nothing to do between minutes 22 and 60 is now 3:55 for every god (was up
+  to 7:50 Tide, 7:00 Aurum, 7:50 Ember); 80-90 acting moments in the hour.
+- **Second god sagas** (8 steps, open when the first is finished, in that god's voice, other kinds of goal): Kharzul humbles
+  Marshal Varga (lords, caravans, sieges, Behemoths, Gates; gift +10% Hollow loot), Merrowen looks for her lost pearl
+  (ruins, tidings, caravans, a deep vault, the Drowned Choir; +8% training speed), Sylvara grafts a bough with Kharzul
+  (a pact; harvests, tidings, lairs, champions, defence, healing; +6% production), Nocthis steals Lady Ondine's lamp
+  (+6% Faith), Solenne writes a second law with Kharzul (+6% attack). The end: a title, a banner of its own
+  (`SagaTwo.BANNERS`, chosen in the Season panel with the Deed banners, `Saga.banner_won`), 30 Sigils, 100 Ichor and an
+  8-hour speed-up. New events counted: `tiding`, `vault`; new step reading: `st: gates`.
+- **The alliances' stories** (`SagaTwo.RIVAL_SAGA`): from the day an alliance goes to war with you (or offers a truce),
+  three letters from its leader 3 days apart, and the ending with the war (day 55): took its truce and raided its
+  caravan during it -> betrayal (the caravan letter warns; the truce breaks at the raid and its siege comes at once);
+  took its truce and kept it -> alliance (60 Ichor, two 1-hour speed-ups); broke 2 of its sieges -> defeat (a twentieth
+  of its Dominion is yours; Sigils, Relics); else it boasts. A first version ended the story after 9 days and an
+  alliance stopped its sieges for the rest of the war: sieges fell from 25 to 15 an Age and Sanctum 25 came 2-4 days
+  early (pacing_sim), so the endings now change nothing in the war itself.
+- **Ages 4 and 5 played through** (`saga_ages.gd GODS=ember,aurum,ember,aurum,ember,aurum`, six Ages): new checks per
+  Age: its Hollow kind in a garrison, every island change of `AGE_MAP` in place, its Codex page, its three events, >= 20
+  kinds of tidings, the Covenant's story ended. The probe's old "3 truce letters" now allows 4 (day 46's Moon truce when
+  you hold 2 Gates) and two Tide defence reports on one day (two attacks).
+- **Probes**: `tidings_probe.gd` (every answer of every tiding, defaults, the pool over two Ages, a letter across a
+  save, each second saga to its end, the four endings, the free speed-up; 180 checks).
+- **Texts**: 246 new, six languages machine-made (no native speaker has read them). Rival names in a sentence go in
+  brackets in translations (no case forms needed).
+- **Not done**: no art or sound of their own (the tidings reuse Mail and the map events' markers); the second sagas'
+  rewards are a gift, a banner and resources, not a new Aspect or champion; the bot never meets a tiding's map event on
+  purpose (it treats them like the timed ones).

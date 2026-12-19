@@ -108,6 +108,7 @@ func _session() -> void:
 		g.claim_rite(i)
 	g.claim_rites_bonus()
 	_godwell()
+	_tidings()
 	_saga()
 	for i in Events.MILESTONES.size():
 		g.claim_event(i)
@@ -215,6 +216,28 @@ func _champions() -> void:
 func _cast_on(id: String, s: Dictionary) -> void:
 	if g.power_state(id) == "ready" and g.cast_power(id, s, [s["id"]]) == "":
 		stats["casts"] += 1
+
+
+## The day's tidings (Tidings): an attentive player answers each with the first answer it can pay for; a sloppy one
+## (SKILL=0) leaves them, and their defaults happen. Mail gifts are claimed and speed-ups used on the longest build.
+func _tidings() -> void:
+	for m in g.mail:
+		if m.get("kind", "") == "tiding" and int(m["tiding"]["answer"]) < 0 and skill > 0:
+			var opts := Tidings.buttons(g, m)
+			for i in opts.size():
+				if opts[i][1] == "" and Tidings.answer(g, m, i)[0] == "":
+					stats["tidings"] = int(stats.get("tidings", 0)) + 1
+					break
+		if not m["claimed"] and m["loot"].has("m5"):
+			g.claim_mail(int(m["id"]))
+	if int(g.speedups.get("m5", 0)) > 0 and g.clock < Tidings.FREE_UNTIL + 600:
+		var best := ""   # the shortest build that is still over 2 minutes: a builder comes free sooner
+		for j in g.build_queue:
+			var left: float = g.timer_left("build:" + j["id"])
+			if left > 120.0 and (best == "" or left < g.timer_left(best)):
+				best = "build:" + j["id"]
+		if best != "" and g.use_speedup(best, "m5"):
+			stats["hurries"] = int(stats.get("hurries", 0)) + 1
 
 
 ## The Saga as a keen player meets it (SAGA=0 leaves it alone): claims what is done, answers truces it can pay for,
@@ -523,7 +546,7 @@ func _mmss(t: float) -> String:
 
 
 func _busy_sig() -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d" % [stats["builds"], stats["research"], 0, 0 if OS.get_environment("CITY") != "" else stats["sent"], stats["casts"], stats["stars"],
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d" % [stats.get("hurries", 0) + stats.get("tidings", 0), stats["builds"], stats["research"], 0, 0 if OS.get_environment("CITY") != "" else stats["sent"], stats["casts"], stats["stars"],
 			stats["gear"], stats["recruits"]]
 
 

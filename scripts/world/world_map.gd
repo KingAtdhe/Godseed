@@ -684,6 +684,22 @@ func _mail_panel(open_id: int = -1) -> void:
 						SfxBus.cue("truce" if yes else "truce_refused")
 						_show_toast("Truce made." if yes else "Truce refused. The war goes on.")
 					_mail_panel(int(m["id"]))).custom_minimum_size = Vector2(300, 66)
+		if m.get("kind", "") == "tiding":   # the day's tidings: a short choice
+			var opts := Tidings.buttons(Game, m)
+			for i in opts.size():
+				var row4 := HBoxContainer.new()
+				_panel_box.add_child(row4)
+				var tb := _button(row4, opts[i][0], func():
+					var res := Tidings.answer(Game, m, i)
+					if res[0] != "":
+						_refuse(Lang.t(res[0]))
+					else:
+						SfxBus.play("claim")
+						_show_toast(res[1])
+					_mail_panel(int(m["id"])))
+				tb.custom_minimum_size = Vector2(_w, 66)
+				tb.clip_text = true
+				tb.disabled = opts[i][1] != ""
 	var close := HBoxContainer.new()
 	close.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(close)
@@ -810,13 +826,8 @@ func _season_panel() -> void:
 		HoldCard.on(b, Details.banner.bind(bn))
 		if Game.banner == bn[0]:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	for sb in Saga.BANNERS:   # banners won with Deeds
-		var deed := ""
-		for id in Saga.DEEDS:
-			if Saga.DEEDS[id].get("banner", "") == sb[0]:
-				deed = id
-		var ok2: bool = Game.saga["deeds"].has(deed)
-		if not ok2:
+	for sb in Saga.BANNERS + SagaTwo.BANNERS:   # banners won with Deeds and second sagas
+		if not Saga.banner_won(Game, sb[0]):
 			continue
 		var b2 := _button(brow, sb[1], func():
 			Game.banner = sb[0]
@@ -1007,7 +1018,7 @@ const SAGA_HEAD := {
 ## A Saga tab of the Rites panel: War Orders, Labours, the god's saga, champions' oaths, Deeds.
 func _saga_tab(tab: String) -> void:
 	if tab == "saga":
-		var c: Dictionary = Saga.CHAINS.get(Game.domain, {})
+		var c: Dictionary = Saga.chain_def(Game)
 		_title(c.get("name", "Saga"), "rites")
 		_text(Lang.f("Eight steps in %s's voice. Finished, it gives a title, a Codex page and a gift for every Age: %s. Each god has a saga; it waits for you in the Age you play that god again.",
 				[Game.god_name(), Lang.t(c.get("gift_text", ""))]))
