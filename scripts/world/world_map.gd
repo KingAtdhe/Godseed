@@ -629,7 +629,16 @@ func _update_guide() -> void:
 
 # ------------------------------------------------------------------------------------------------------ mail
 
-## The mailbox: newest first; tap one to read it and take what it carries.
+## A letter that still waits for an answer today (a tiding's choice, a truce offer).
+func mail_waits(m: Dictionary) -> bool:
+	if m.get("kind", "") == "tiding":
+		return not Tidings.buttons(Game, m).is_empty()
+	return m.get("kind", "") == "truce" and m.get("truce", {}).get("answer", "x") == "" and int(m["truce"]["day"]) == Game.day
+
+
+## The mailbox: letters waiting for an answer first, then newest first; tap one to read it and take what it carries.
+## (QA 21 Dec 2026: only 8 rows show, and in the war a day brings 8-12 letters, so a tiding fell off the list before it
+## ran out and its default happened unseen.)
 func _mail_panel(open_id: int = -1) -> void:
 	_clear_panel()
 	_panel_site = "mail"
@@ -638,7 +647,7 @@ func _mail_panel(open_id: int = -1) -> void:
 	if Game.mail.is_empty():
 		_text("Nothing yet. Reports, rewards and the Age's story arrive here.")
 	var shown := 0
-	for m in Game.mail:
+	for m in Game.mail.filter(mail_waits) + Game.mail.filter(func(x): return not mail_waits(x)):
 		if shown >= 8 or open_id >= 0:
 			break   # an open letter has the panel to itself
 		shown += 1
@@ -934,6 +943,7 @@ func _season_results() -> void:
 			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]]), 25)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
+	box.get_meta("backdrop").set_meta("on_back", Callable())   # back keeps the Age's results open (it never came back)
 	UiKit.button(cc, "Begin the next Age", func():
 		UiKit.close_modal(box)
 		Game.new_season()
@@ -1208,10 +1218,12 @@ func _champion_joins() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cc := CenterContainer.new()
 	box.add_child(cc)
-	UiKit.button(cc, "Welcome", func():
+	var go := func():
 		UiKit.close_modal(box)
 		SfxBus.play("click")
-		Game.set_tut(Tutorial.HUNT), 320, 80)
+		Game.set_tut(Tutorial.HUNT)
+	box.get_meta("backdrop").set_meta("on_back", go)   # Android back: the same as the button (QA 21 Dec 2026)
+	UiKit.button(cc, "Welcome", go, 320, 80)
 
 
 func _first_faith() -> void:
@@ -1222,9 +1234,11 @@ func _first_faith() -> void:
 	_modal_text(box, Lang.f("Your hunt brought home %d Faith, and your seed drank it. Faith is how a god grows: at %d Faith earned (and Sanctum level 5) your seed becomes a Sapling, with new troops and its first Aspect.", [Game.tut_faith, UnitDefs.STAGE_FAITH[1]]), 26)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
-	UiKit.button(cc, "Onward", func():
+	var go := func():
 		UiKit.close_modal(box)
-		Game.set_tut(Tutorial.GATHER), 320, 80)
+		Game.set_tut(Tutorial.GATHER)
+	box.get_meta("backdrop").set_meta("on_back", go)
+	UiKit.button(cc, "Onward", go, 320, 80)
 
 
 func _realm_is_yours() -> void:
@@ -1241,10 +1255,12 @@ func _realm_is_yours() -> void:
 	_modal_text(box, "Your first Daily Rites are waiting: five tasks a day, each with a reward.", 26)
 	var cc := CenterContainer.new()
 	box.add_child(cc)
-	UiKit.button(cc, "See the Daily Rites", func():
+	var go := func():
 		UiKit.close_modal(box)
 		Game.set_tut(-1)
-		_rites_panel(), 420, 80)
+		_rites_panel()
+	box.get_meta("backdrop").set_meta("on_back", go)   # back left the tutorial at DONE for good: no Saga, Mail, Rites
+	UiKit.button(cc, "See the Daily Rites", go, 420, 80)
 
 
 var _built_domain := "ember"
@@ -2857,6 +2873,11 @@ func _notification(what: int) -> void:
 		for i in range(_blockers.size() - 1, -1, -1):   # the top card first
 			var c: Control = _blockers[i]
 			if is_instance_valid(c) and c is ColorRect and not c.is_queued_for_deletion():
+				if c.has_meta("on_back"):   # a card whose button moves the game on: back does what it does (or nothing)
+					var cb: Callable = c.get_meta("on_back")
+					if cb.is_valid():
+						cb.call()
+					return
 				c.queue_free()
 				return
 		if _panel.visible:

@@ -1242,3 +1242,30 @@ Rules and words in `scripts/game/tidings.gd` (`Tidings`) and `scripts/game/saga_
 - **Not done**: no art or sound of their own (the tidings reuse Mail and the map events' markers); the second sagas'
   rewards are a gift, a banner and resources, not a new Aspect or champion; the bot never meets a tiding's map event on
   purpose (it treats them like the timed ones).
+
+## Test round on rounds 36-37 (21 Dec 2026, qa)
+- **Android back on cards that move the game on** (fixed, serious): back freed the top card, so on "Your realm is
+  yours" the tutorial stayed at DONE for good: no Saga, tidings, raids, story; Mail, Rites and Event buttons hidden. A
+  save closed on that card (set_tut saves at once) did the same. Now a card may carry `on_back` (meta on its backdrop):
+  the champion card, the first Faith and "Your realm is yours" do what their button does; the Age's results card stays
+  (empty Callable). `load_game` turns a saved DONE into -1 (the card's gift was already paid).
+- **Tidings of the last Age** (fixed): the clock starts at 0 each Age and the mail is kept, so a letter from day 54-55
+  stayed answerable for ~55 days of the next Age (a nest woke a wave on day 1) and its default fell on the new army.
+  `Tidings.stale` (until more than a day ahead of the clock): no buttons, no answer, closed without its default.
+- **Map tidings on day 54** (fixed): answered a day later they woke a wave, caravan or Behemoth on day 55; now map
+  tidings come on days 6-53 only. **The same tiding two days running** (fixed): after a full round all counts are
+  equal; `tidings.last` is skipped (old saves: `Saga.fix` adds it).
+- **Tidings out of reach in Mail** (fixed): Mail shows 8 rows; in a simulated Age (ember, STEP=20) 12 of 48 tidings had
+  8-12 newer letters within their day (all in the war or around day 5). Letters waiting for an answer (a tiding, today's
+  truce) now head the list (`world_map.mail_waits`), and a read but unanswered tiding is never pruned by `MAIL_KEEP`.
+- **Probes**: `qa38_tidings.gd` (21 checks: old-Age letter, day-54 pick, no repeat over 109 picks, moods across a save,
+  a default while away 2.5 days, betrayal after/during the truce and by another alliance's caravan, a truce lifting
+  only its own siege, a story across a save, the mailbox keep), `qa38_back.gd` (12 checks, the real world map),
+  `qa38_mailbox.gd` (letters after each tiding in a whole Age), `qa38_shots.gd` (xvfb: Mail list, a tiding, its toast,
+  a march chip; BIG, 20:9, GODSEED_LANG), `qa38_fixture.gd` wrote `tests/fixtures/saves/r37_day46.dat` (main's
+  format: open tiding, mood, truce letter, stories, second saga at step 3, siege, caravan, wave).
+- **Seen, not changed**: moods do not stack, the newest replaces the last (a default bane can replace a paid mood in
+  the first hour, when two letters are 22 minutes apart); an alliance whose story starts on day 52 gets one letter and
+  its end on day 55; a toast shown just before a panel opens stays over the panel's header (Codex toast, 20:9 BIG); in
+  the Mail list a tiding's title is in the body font, others in Cinzel capitals; the vault battle's back view shows the
+  ruin chapel and a tree above the "underground" floor; the wave/wander ring has a jagged edge where it meets rock.
