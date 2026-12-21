@@ -59,11 +59,15 @@ func _cursed(m: Dictionary) -> float:
 func _resolve(m: Dictionary) -> void:
 	g.start_battle(m)
 	var pb: Dictionary = g.pending_battle
+	if "kin" in OS.get_environment("NOMORE") and (pb.has("brood") or pb.has("chief")):
+		pb.erase("brood")
+		pb.erase("chief")
+		pb["foe_mods"] = g.site_mod(pb["camp"])
 	var hollow: bool = pb.get("site_kind", "lair") != "city"
 	var mods: Dictionary = pb["army_mods"]
 	var ours := _strength(pb["player"], 1, false, pb["hero"], pb.get("champion", "")) * \
 			sqrt(float(mods.get("attack", 1.0)) / float(mods.get("defence", 1.0)))
-	var theirs := _strength(pb["enemy"], int(pb["level"]), hollow, false, "") * _cursed(pb["foe_mods"])
+	var theirs := (_strength(pb["enemy"], int(pb["level"]), hollow, false, "") + HollowKin.chief_strength(pb)) * _cursed(pb["foe_mods"])
 	if pb["army_mods"].has("breach"):
 		theirs *= _walls(pb["site_kind"], int(pb["level"]), float(pb["army_mods"]["breach"]))
 	var won := ours >= theirs
@@ -100,6 +104,8 @@ func _route(s: Dictionary) -> PackedVector2Array:
 
 ## An active player's session: collect, claim, build, research, train, send marches.
 func _session() -> void:
+	if "vows" in OS.get_environment("NOMORE"):
+		g.saga["vow_n"] = {}
 	for id in Divine.ORDER[g.domain]:   # powers without a target; the rest when a march goes out
 		if Divine.POWERS[id]["target"] == "" and id != "veilstep" and g.power_state(id) == "ready" and g.cast_power(id) == "":
 			stats["casts"] += 1
@@ -615,6 +621,10 @@ func _play(dm: String) -> void:
 	held_min = {"heart": 0.0, "gates": 0.0}
 	gen = WorldGen.new()
 	Saga.patch_map(gen.sites, g.age)
+	var nomore := OS.get_environment("NOMORE")   # measuring: NOMORE=tidings,ageev leaves the 21 Dec content out
+	Tidings._all = Tidings.POOL.duplicate() if "tidings" in nomore else {}
+	if "ageev" in nomore:
+		g.saga["age_ev"] = [0, 1]
 	var day_secs: float = g.DAY_LENGTH
 	var session_at: Array = []
 	for k in sessions:   # waking hours 8:00-23:00
@@ -669,6 +679,11 @@ func _play(dm: String) -> void:
 			dm, skill, run_seed, rank, "WON" if rank == 1 else "lost", int(g.dominion["you"]), int(g.dominion["r0"]),
 			int(g.dominion["r1"]), int(g.dominion["r2"]), held_min["heart"] / 60.0, held_min["gates"] / (12.0 * 1440.0),
 			g.saga["crown"], stats["lords"], int(stats.get("saga_siege", 0)), int(stats.get("claim_dom", 0)), _saga_step()])
+	var vw := PackedStringArray()
+	for v in SagaMore.vows_of(dm):
+		vw.append("%s %d/%d%s" % [v["id"], SagaMore.progress(g, v), int(v["n"]), " KEPT" if SagaMore.kept(g, v["id"]) else ""])
+	print("VOWS %-8s %s  age events %d  chiefs %d  oaths2 %d  tidings %d" % [dm, ", ".join(vw), int(g.saga["stats"].get("age_ev", 0)),
+			int(g.saga["stats"].get("chiefs", 0)), int(g.saga["stats"].get("oaths2", 0)), int(stats.get("tidings", 0))])
 	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [
 			dm, picks, reached.get(1, "-"), reached.get(2, "-"), reached.get(3, "-"), reached.get(4, "-"),
 			sanctum25 if sanctum25 > 0 else "-", g.level("sanctum"), g.faith_total / 1000, stats["raids"], stats["raids_lost"],

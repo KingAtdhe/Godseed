@@ -25,7 +25,7 @@ const LAST_DAY := 54
 const ASC_END := 54
 const ORDERS_PER_DAY := 3
 const ORDER_DOMINION := 500      # a War Order in Ascension: this much Dominion or ORDER_SHARE of the leader's
-const ORDER_SHARE := 0.025        # was 0.03 (with sieges at 0.02 the attentive bot won ~80%); 0.02 gave 8 of 20
+const ORDER_SHARE := 0.0275       # 21 Dec: 0.025 won 4 of 20 Ages (seeds 1-4), 0.03 won 18 of 30 (seeds 1-6); 0.02 gave 8 of 20 on 18 Dec
 const SIEGE_SHARE := 0.01
 
 ## What the alliances say, each day of the war (mail; the standings follow).
@@ -115,6 +115,7 @@ const TITLE_POWERS := {
 	"Siege-breaker": {"text": "troops take 2% less damage", "defence": 0.98},
 	"Lord-breaker": {"text": "+3% march speed", "march": 1.03},
 	"Delver": {"text": "+3% building speed", "build_speed": 1.03},
+	"Chiefbane": {"text": "+3% training speed", "train_speed": 1.03},
 }
 const PANTHEON_PER_GOD := 0.02    # production for each different god in your Pantheon
 const KEEPER_SIGIL_EVERY := 5
@@ -245,13 +246,14 @@ const DEEDS := {
 	"oaths": {"stat": "oaths", "n": 5, "title": "Friend of Champions", "text": "See %d champions keep their oaths"},
 	"stars": {"stat": "stars", "n": 1, "title": "Starmaker", "text": "Raise %d champion to 5 stars"},
 	"sets": {"stat": "sets", "n": 1, "title": "Master Smith", "text": "Forge %d champion a full set of Emberforged gear"},
+	"chiefs": {"stat": "chiefs", "n": 10, "title": "Chiefbane", "text": "Beat %d named chiefs of the Hollow"},
 }
 const DEED_REWARD := {"ichor": 50, "sigils": 10}
 const BANNERS := [["bone", "Behemoth bone"], ["iron", "Siege iron"], ["crown", "Godwell crown"], ["saga", "Saga silver"]]
 const BANNER_COL := {"bone": Color(0.88, 0.84, 0.72), "iron": Color(0.35, 0.37, 0.42), "crown": Color(1.0, 0.62, 0.1),
 		"saga": Color(0.8, 0.85, 0.95)}
 
-const CARRY := ["chain", "stats", "deeds", "keeper_paid", "oaths_told"]
+const CARRY := ["chain", "stats", "deeds", "keeper_paid", "oaths_told", "vows"]
 static var map := {}
 static var map_age := ""          # the Age `map` was patched for
 static var _t := 0.0              # time since the rules last looked (not saved: a save round trip must not change)              # site id -> {kind, pos, ring, level}: the island as this Age has it (patch_map)
@@ -266,7 +268,8 @@ static func fresh() -> Dictionary:
 			"weekly": [], "weekly_week": -1, "weekly_bonus": false,
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
 			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}, "oaths_told": [],
-			"tidings": Tidings.fresh(), "rivals": [_rival0(), _rival0(), _rival0()]}
+			"tidings": Tidings.fresh(), "rivals": [_rival0(), _rival0(), _rival0()],
+			"age_ev": [], "vow_n": {}, "vows": [], "vow_told": false}
 
 
 static func _rival0() -> Dictionary:
@@ -339,6 +342,7 @@ static func tick(g, delta: float) -> void:
 	_tick_war(g)
 	_tick_rivals(g)
 	Tidings.tick(g)
+	SagaMore.tick(g)
 	if open(g):
 		_tick_keeper(g)
 		_tick_deeds(g)
@@ -401,6 +405,7 @@ static func bonus(g, key: String) -> float:
 	var b := boon(g)
 	k *= float(b.get(key, 1.0))
 	k *= Tidings.mood(g, key)
+	k *= SagaMore.bonus(g, key)
 	for id in g.sites:
 		if String(id).begins_with("shrine") and g.sites[id].get("held", false):
 			k *= float(blessing(g, id).get(key, 1.0))
@@ -439,6 +444,7 @@ static func powers_text(g) -> String:
 	for dm in g.saga["chain"]:
 		if int(g.saga["chain"][dm].get("step", 0)) >= 8 and not chain_of(dm).is_empty():
 			out.append(Lang.f("%s: %s", [Lang.t(chain_of(dm)["title"]), Lang.t(chain_of(dm)["gift_text"])]))
+	out.append_array(SagaMore.powers(g))
 	var gods := {}
 	for e in g.pantheon:
 		gods[e.get("domain", "")] = true
@@ -548,7 +554,7 @@ static func _tick_map(g) -> void:
 
 
 ## A wandering Behemoth now (the map events' clock, or a tiding); false when one already walks or no lair is free.
-static func spawn_wander(g) -> bool:
+static func spawn_wander(g, told := true) -> bool:
 	var s: Dictionary = g.saga
 	var now := _now(g)
 	if not s["wander"].is_empty():
@@ -562,8 +568,9 @@ static func spawn_wander(g) -> bool:
 			s["next"]["wander"] = maxi(int(s["next"]["wander"]), now + WANDER_EVERY / 2)
 			s["wander"] = {"site": pick, "until": now + WANDER_SECS, "boss": UnitDefs.BEHEMOTHS[(_stat_n(g, "wanders") + int(g.season)) % 5]}
 			_stat(g, "wanders")
-			g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
-					[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
+			if told:   # an Age event (SagaMore) writes its own letter
+				g.send_mail(Lang.k("A Behemoth wanders"), Lang.k(SagaText.WANDER[s["wander"]["boss"]],
+						[UnitDefs.HOLLOW[s["wander"]["boss"]]["name"], WANDER_SECS / 3600]))
 			g.unlock_lore("wander")
 			_cue(g, "behemoth")
 			return true
@@ -571,7 +578,7 @@ static func spawn_wander(g) -> bool:
 
 
 ## A Hollow wave over a sector now; false when one is already on.
-static func spawn_wave(g) -> bool:
+static func spawn_wave(g, told := true) -> bool:
 	var s: Dictionary = g.saga
 	var now := _now(g)
 	if not s["wave"].is_empty():
@@ -582,15 +589,16 @@ static func spawn_wave(g) -> bool:
 		_stat(g, "wave_n")
 		var wn := _stat_n(g, "wave_n") + int(g.season)
 		s["next"]["wave"] = maxi(int(s["next"]["wave"]), now + WAVE_EVERY / 2)   # a tiding's wave: the timed one waits
-		g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, wn),
-				[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
+		if told:
+			g.send_mail(Lang.k("A Hollow wave"), Lang.k(SagaText.pick(SagaText.WAVE, wn),
+					[SECTOR_NAMES[sec], WAVE_SECS / 3600, WAVE_UP]))
 		g.unlock_lore("surge")
 		_cue(g, "hollow_wave")
 	return true
 
 
 ## A caravan to raid (a rival's) or save (from the Hollow) now; false when one is already on the road.
-static func spawn_caravan(g, raid: bool) -> bool:
+static func spawn_caravan(g, raid: bool, told := true) -> bool:
 	var s: Dictionary = g.saga
 	var now := _now(g)
 	if not s["caravan"].is_empty():
@@ -604,7 +612,10 @@ static func spawn_caravan(g, raid: bool) -> bool:
 			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
 			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
 			_cue(g, "caravan")
-			if raid:
+			if not told:
+				if not raid:
+					_stat(g, "saved_n")
+			elif raid:
 				g.send_mail(Lang.k("A caravan on the road"), Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.",
 						[s["caravan"]["who"], CARAVAN_SECS / 3600]) + "\n" + Lang.k(SagaText.rival_line(ri, "caravan", int(g.day))) +
 						("\n" + Lang.k("You are in a truce with them: raiding it breaks your word, and they will remember.") if in_truce(g, ri) else ""))
@@ -632,7 +643,12 @@ static func level_up(g, id: String) -> int:
 	var w: Dictionary = g.saga["wave"]
 	if w.is_empty() or _now(g) >= int(w["until"]) or not map.has(id) or map[id]["kind"] != "lair":
 		return 0
-	return WAVE_UP if sector_of(map[id]["pos"]) == int(w["sector"]) else 0
+	return int(w.get("up", WAVE_UP)) if sector_of(map[id]["pos"]) == int(w["sector"]) else 0
+
+
+## The loot of a lair a Hollow wave floods (an Age's own wave pays more).
+static func wave_loot(g, id: String) -> float:
+	return float(g.saga["wave"].get("loot", WAVE_LOOT)) if level_up(g, id) > 0 else 1.0
 
 
 ## A Pass this Age's storms or ash closed: it cannot be taken until the next Age.
@@ -661,15 +677,15 @@ static func event_battle(g, event: String, id: String, level: int) -> Dictionary
 	match event:
 		"wander":
 			var host := maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6)
-			return {"level": 12, "site_kind": "behemoth", "name": UnitDefs.HOLLOW[s["wander"]["boss"]]["name"],
-					"enemy": {s["wander"]["boss"]: 1, "Husk": int(10 * host), "Rotwing": int(4 * host), "HollowKnight": int(3 * host)}}
+			return SagaMore.battle(s["wander"], {"level": 12, "site_kind": "behemoth", "name": UnitDefs.HOLLOW[s["wander"]["boss"]]["name"],
+					"enemy": {s["wander"]["boss"]: 1, "Husk": int(10 * host), "Rotwing": int(4 * host), "HollowKnight": int(3 * host)}})
 		"caravan":
 			var ring: String = map.get(id, {}).get("ring", "outer")
 			if s["caravan"].get("raid", true):
 				var lv: int = maxi(2, g.lord_level("outer") - (1 if ring == "outer" else 0))
-				return {"level": lv, "site_kind": "caravan", "name": s["caravan"]["who"], "enemy": g.lord_army(lv)}
+				return SagaMore.battle(s["caravan"], {"level": lv, "site_kind": "caravan", "name": s["caravan"]["who"], "enemy": g.lord_army(lv)})
 			var lv2: int = {"outer": 4, "heart": 8}.get(ring, 10) + 1
-			return {"level": lv2, "site_kind": "lair", "name": "Hollow ambush", "enemy": g.guards(lv2, "lair")}
+			return SagaMore.battle(s["caravan"], {"level": lv2, "site_kind": "lair", "name": "Hollow ambush", "enemy": g.guards(lv2, "lair")})
 		"siege":
 			var lv3 := siege_level(g)
 			return {"level": lv3, "site_kind": "siege", "name": Season.RIVALS[int(s["siege"]["r"])]["name"], "enemy": g.lord_army(lv3)}
@@ -705,6 +721,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 	var ev: String = pb["event"]
 	var lv := int(pb["level"])
 	var out := {}
+	var age_ev: Dictionary = s.get(ev, {}).duplicate() if ev in ["wander", "caravan"] else {}   # an Age's own event (SagaMore)
 	match ev:
 		"wander":
 			out = g.loot(12, "behemoth", maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6))
@@ -760,7 +777,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			st["alive"] = false
 			st["respawn"] = g.RUIN_RESPAWN * VAULT_SHUT
 			s["vaults"][String(pb["camp"])] = int(g.day)
-	return out
+	return SagaMore.loot(g, age_ev, out)
 
 
 ## Every won battle: counts for sagas, Labours, oaths and Deeds that the plain events don't tell apart.
@@ -792,6 +809,7 @@ static func battle_won(g, pb: Dictionary) -> void:
 		return
 	var c: Dictionary = g.champs[led]
 	if c.get("oath", false):
+		SagaMore.count_oath2(c, led, kind, lv)
 		return
 	var ok := false
 	match oath_kind(led):
@@ -1057,6 +1075,7 @@ static func note(g, event: String, n: int) -> void:
 	var s: Dictionary = g.saga
 	if s.is_empty():
 		return
+	SagaMore.note(g, event, n)
 	var ch := _chain(g)
 	if not ch.is_empty():
 		var step: Dictionary = chain_def(g)["steps"][int(ch["step"])]
@@ -1104,6 +1123,8 @@ static func chain_def(g) -> Dictionary:
 
 ## A banner you may fly: the Deeds' and the second sagas'.
 static func banner_won(g, id: String) -> bool:
+	if id.begins_with("vow_"):
+		return SagaMore.banner_won(g, id)
 	for dm in SagaTwo.CHAINS:
 		if SagaTwo.CHAINS[dm]["banner"] == id:
 			return int(g.saga["chain"].get(dm + "_2", {}).get("step", 0)) >= 8
@@ -1232,6 +1253,7 @@ static func rows(g, tab: String) -> Array:
 				out.append({"key": "oath:" + id, "text": Lang.f(o["text"], [UnitDefs.CHAMPIONS[id]["name"], int(o["n"])]) + " " +
 						Lang.t("Kept: +5% health and damage for good."), "n": int(cc.get("oath_n", 0)), "goal": int(o["n"]),
 						"claimed": cc.get("oath", false), "reward": OATH_REWARD})
+			out.append_array(SagaMore.oath_rows(g))
 		"deeds":
 			for id in DEEDS:
 				var dd: Dictionary = DEEDS[id]
@@ -1243,7 +1265,7 @@ static func rows(g, tab: String) -> Array:
 
 
 static func _banner_name(id: String) -> String:
-	for b in BANNERS + SagaTwo.BANNERS:
+	for b in BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS:
 		if b[0] == id:
 			return b[1]
 	return id
@@ -1303,7 +1325,7 @@ static func ready(g) -> int:
 	for id in DEEDS:
 		if not s["deeds"].has(id) and deed_count(g, id) >= int(DEEDS[id]["n"]):
 			k += 1
-	return k
+	return k + SagaMore.oaths_ready(g)
 
 
 static func tabs(g) -> Array:
@@ -1388,6 +1410,9 @@ static func claim(g, key: String) -> Dictionary:
 			got = OATH_REWARD.duplicate()
 			if SagaText.OATH_LETTERS.has(arg):
 				g.send_mail(Lang.k("An oath kept: %s", UnitDefs.CHAMPIONS[arg]["name"]), Lang.k(SagaText.OATH_LETTERS[arg]["kept"]))
+			SagaMore.swear_oath2(g, arg)
+		"oath2":
+			got = SagaMore.claim_oath2(g, arg)
 		"deed":
 			if s["deeds"].has(arg) or deed_count(g, arg) < int(DEEDS[arg]["n"]):
 				return {}

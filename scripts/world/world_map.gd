@@ -795,7 +795,7 @@ func _season_panel() -> void:
 		_text(Lang.f("Dominion:  %s", "   ·   ".join(rows)))
 		if ph["id"] == "ascension":
 			_text(Lang.f("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.", int(ph["to"])))
-	for line in Saga.season_lines(Game):
+	for line in Saga.season_lines(Game) + SagaMore.season_lines(Game):
 		_text(line)
 	if not Game.pantheon.is_empty():
 		var pl := PackedStringArray()
@@ -826,7 +826,7 @@ func _season_panel() -> void:
 		HoldCard.on(b, Details.banner.bind(bn))
 		if Game.banner == bn[0]:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	for sb in Saga.BANNERS + SagaTwo.BANNERS:   # banners won with Deeds and second sagas
+	for sb in Saga.BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS:   # banners won with Deeds, second sagas and vows
 		if not Saga.banner_won(Game, sb[0]):
 			continue
 		var b2 := _button(brow, sb[1], func():
@@ -1010,7 +1010,7 @@ const RITES_TABS := {"rites": "Rites", "orders": "War Orders", "weekly": "Labour
 const SAGA_HEAD := {
 	"orders": "War Orders: three a day from day 40 to the end of Ascension. In Ascension each pays Dominion, the score that decides the Age.",
 	"weekly": "Labours of the week: four bigger tasks, new every seven days of the Age.",
-	"oaths": "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good.",
+	"oaths": "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good, and they swear a deeper one, worth 3% more.",
 	"deeds": "Deeds of every Age: each pays Ichor and Sigils and gives a title. Some titles carry a power, some deeds a banner.",
 }
 
@@ -1484,6 +1484,13 @@ func hold_details(p: Vector2) -> Variant:
 		stats.append(["Held by", Lang.t("You") if Game.held(s["id"]) else Lang.t("the Hollow")])
 	elif s["kind"] in ["lair", "behemoth", "ruin"] and not st["alive"]:
 		stats.append(["State", Lang.t("cleared")])
+	elif s["kind"] == "lair":   # today's brood and chief (HollowKin)
+		var bd := HollowKin.brood(Game, s["id"], int(s.get("level", 1)))
+		if bd != "":
+			stats.append(["Brood", Lang.t(HollowKin.BROODS[bd]["name"])])
+		var ch := HollowKin.chief(Game, s["id"], int(s.get("level", 1)), Game.guards(int(s.get("level", 1))))
+		if not ch.is_empty():
+			stats.append(["Chief", Lang.t(ch["name"])])
 	return {"title": site_label(s), "stats": stats, "lines": ["Tap to open it."]}
 
 
@@ -1583,6 +1590,9 @@ func _open_site(s: Dictionary) -> void:
 					lv3 += Season.TIDE_LEVEL_UP
 					_text(Lang.f("The Hollow Tide: this lair fights as level %d, and pays for it.", lv3))
 				_army_line(s, Game.guards(lv3), "Hollow")
+				var kin := HollowKin.panel_line(Game, s["id"], lv3)   # today's brood and chief
+				if kin != "":
+					_text(kin)
 				_text(Lang.f("Loot: %s", _loot_text(Game.loot(lv3))))
 				_send_rows("attack", s)
 		"behemoth":

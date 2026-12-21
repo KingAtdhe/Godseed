@@ -1627,139 +1627,139 @@ msgstr "In ricerca"
 
 #: scripts/game/hollow_kin.gd
 msgid "Frenzied"
-msgstr ""
+msgstr "Frenetici"
 
 #: scripts/game/hollow_kin.gd
-msgid "they strike a fifth harder and have a tenth less health; loot +10%"
-msgstr ""
+msgid "they strike a fifth harder and have a tenth less health; loot +5%"
+msgstr "colpiscono un quinto più forte e hanno un decimo di vita in meno; bottino +5%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Stone-shelled"
-msgstr ""
+msgstr "Guscio di pietra"
 
 #: scripts/game/hollow_kin.gd
 msgid "a quarter more health and slower feet; loot +15%"
-msgstr ""
+msgstr "un quarto di vita in più e zampe più lente; bottino +15%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Starving"
-msgstr ""
+msgstr "Affamati"
 
 #: scripts/game/hollow_kin.gd
 msgid "a fifth less health and a tenth less damage; loot -20%"
-msgstr ""
+msgstr "un quinto di vita e un decimo di danno in meno; bottino −20%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Gilded"
-msgstr ""
+msgstr "Dorati"
 
 #: scripts/game/hollow_kin.gd
-msgid "a tenth more health; loot +40%"
-msgstr ""
+msgid "a tenth more health; loot +30%"
+msgstr "un decimo di vita in più; bottino +30%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Swift"
-msgstr ""
+msgstr "Lesti"
 
 #: scripts/game/hollow_kin.gd
-msgid "a third faster and a tenth harder; loot +10%"
-msgstr ""
+msgid "a third faster and a tenth harder; loot +5%"
+msgstr "un terzo più veloci e un decimo più forti; bottino +5%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Dreaming"
-msgstr ""
+msgstr "Sognanti"
 
 #: scripts/game/hollow_kin.gd
 msgid "half asleep: they take 15% more damage; loot -10%"
-msgstr ""
+msgstr "mezzo addormentati: subiscono il 15% di danni in più; bottino −10%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Old Gristle"
-msgstr ""
+msgstr "Vecchio Cartilagine"
 
 #: scripts/game/hollow_kin.gd
 msgid "mother of a thousand Husks"
-msgstr ""
+msgstr "madre di mille Gusci"
 
 #: scripts/game/hollow_kin.gd
 msgid "Hollow Tom"
-msgstr ""
+msgstr "Tom il Vuoto"
 
 #: scripts/game/hollow_kin.gd
 msgid "who still wears his farmer's hat"
-msgstr ""
+msgstr "che porta ancora il suo cappello da contadino"
 
 #: scripts/game/hollow_kin.gd
 msgid "who ate a quarry"
-msgstr ""
+msgstr "che ha divorato una cava"
 
 #: scripts/game/hollow_kin.gd
 msgid "the Pale Queen"
-msgstr ""
+msgstr "la Regina Pallida"
 
 #: scripts/game/hollow_kin.gd
 msgid "who sleeps under the fields"
-msgstr ""
+msgstr "che dorme sotto i campi"
 
 #: scripts/game/hollow_kin.gd
 msgid "first of the ash wings"
-msgstr ""
+msgstr "prima delle ali di cenere"
 
 #: scripts/game/hollow_kin.gd
 msgid "Mother Carrion"
-msgstr ""
+msgstr "Madre Carogna"
 
 #: scripts/game/hollow_kin.gd
 msgid "who never lands"
-msgstr ""
+msgstr "che non si posa mai"
 
 #: scripts/game/hollow_kin.gd
 msgid "Ser Vantor"
-msgstr ""
+msgstr "Ser Vantor"
 
 #: scripts/game/hollow_kin.gd
 msgid "who keeps an oath to nobody"
-msgstr ""
+msgstr "che tiene un giuramento a nessuno"
 
 #: scripts/game/hollow_kin.gd
 msgid "the Black Warden"
-msgstr ""
+msgstr "il Guardiano Nero"
 
 #: scripts/game/hollow_kin.gd
 msgid "who once guarded a god"
-msgstr ""
+msgstr "che un tempo vegliava su un dio"
 
 #: scripts/game/hollow_kin.gd
 msgid "the Sleepless One"
-msgstr ""
+msgstr "l'Insonne"
 
 #: scripts/game/hollow_kin.gd
 msgid "who weaves your worst night"
-msgstr ""
+msgstr "che tesse la tua notte peggiore"
 
 #: scripts/game/hollow_kin.gd
 msgid "Lady Murmur"
-msgstr ""
+msgstr "Dama Mormorio"
 
 #: scripts/game/hollow_kin.gd
 msgid "who sings in empty houses"
-msgstr ""
+msgstr "che canta nelle case vuote"
 
 #: scripts/game/hollow_kin.gd
 msgid "A %s brood today: %s."
-msgstr ""
+msgstr "Oggi una covata (%s): %s."
 
 #: scripts/game/hollow_kin.gd
 msgid "Led by %s, %s: one of the %s, as strong as %d more of them. Beat it for Sigils, Relics and Ichor."
-msgstr ""
+msgstr "Guidati da %s, %s: uno dei %s, forte quanto altri %d di loro. Sconfiggilo per sigilli, reliquie e Icore."
 
 #: scripts/game/hollow_kin.gd
 msgid "A %s brood: %s."
-msgstr ""
+msgstr "Una covata (%s): %s."
 
 #: scripts/game/hollow_kin.gd
 msgid "%s leads them."
-msgstr ""
+msgstr "%s li guida."
 
 #: scripts/game/lore.gd
 msgid "The myth"
@@ -3303,7 +3303,7 @@ msgstr "+3% di velocità di costruzione"
 
 #: scripts/game/saga.gd
 msgid "+3% training speed"
-msgstr ""
+msgstr "+3% velocità di addestramento"
 
 #: scripts/game/saga.gd
 msgid "The Saga of the Burning Hand"
@@ -3735,11 +3735,11 @@ msgstr "Forgia per %d campione un set completo Forgiato nella brace"
 
 #: scripts/game/saga.gd
 msgid "Chiefbane"
-msgstr ""
+msgstr "Flagello dei capi"
 
 #: scripts/game/saga.gd
 msgid "Beat %d named chiefs of the Hollow"
-msgstr ""
+msgstr "Sconfiggi %d capi dei Vuoti con un nome"
 
 #: scripts/game/saga.gd
 msgid "Behemoth bone"
@@ -3951,19 +3951,19 @@ msgstr "%s: la fine"
 
 #: scripts/game/saga_more.gd
 msgid "The Golden Caravan"
-msgstr ""
+msgstr "La Carovana d'Oro"
 
 #: scripts/game/saga_more.gd
 msgid "The richest caravan of the Age left the Golden Vale, wagons heavy with seed corn, and the Hollow smelled it. Save it, and the merchants will share."
-msgstr ""
+msgstr "La carovana più ricca dell'Era ha lasciato la Valle d'Oro, con i carri carichi di grano da semina, e i Vuoti l'hanno fiutata. Salvala, e i mercanti divideranno."
 
 #: scripts/game/saga_more.gd
 msgid "The Locust Year"
-msgstr ""
+msgstr "L'Anno delle Locuste"
 
 #: scripts/game/saga_more.gd
-msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, twice the loot, for six hours."
-msgstr ""
+msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot, for six hours."
+msgstr "Locuste dei Vuoti si alzano dai campi pieni in una nuvola che si sente. Le loro tane si gonfiano di raccolto rubato: un livello più dure e tre quarti di bottino in più, per sei ore."
 
 #: scripts/game/saga_more.gd
 msgid "Ashmaw"
@@ -3971,367 +3971,367 @@ msgstr "Fauci di cenere"
 
 #: scripts/game/saga_more.gd
 msgid "Ashmaw walks"
-msgstr ""
+msgstr "Fauci di Cenere cammina"
 
 #: scripts/game/saga_more.gd
 msgid "The ash clouds part and Ashmaw comes down from the mountain, hungry for another city. Its host is bigger than any wanderer's, and so is its hoard."
-msgstr ""
+msgstr "Le nubi di cenere si aprono e Fauci di Cenere scende dalla montagna, affamato di un'altra città. La sua schiera è più grande di quella di ogni errante, e così il suo tesoro."
 
 #: scripts/game/saga_more.gd
 msgid "The Cinder Convoy"
-msgstr ""
+msgstr "Il Convoglio di Scorie"
 
 #: scripts/game/saga_more.gd
 msgid "The Iron Covenant is moving forge-iron through the ash, under a heavy guard. Whoever takes the convoy takes the Ore."
-msgstr ""
+msgstr "Il Patto di Ferro trasporta ferro da forgia attraverso la cenere, sotto forte scorta. Chi prende il convoglio prende il minerale."
 
 #: scripts/game/saga_more.gd
 msgid "The Thunder Brood"
-msgstr ""
+msgstr "La Covata del Tuono"
 
 #: scripts/game/saga_more.gd
 msgid "Lightning hatched a brood in the hills. The Hollow it woke are three levels harder for six hours, and their lairs pay twice."
-msgstr ""
+msgstr "Un fulmine ha schiuso una covata sulle colline. I Vuoti che ha svegliato sono tre livelli più duri per sei ore, e le loro tane rendono il doppio."
 
 #: scripts/game/saga_more.gd
 msgid "Wreck on the strand"
-msgstr ""
+msgstr "Naufragio sulla spiaggia"
 
 #: scripts/game/saga_more.gd
 msgid "A treasure ship broke on the rocks in the night. Its crew dragged the chests to a field, and the Hollow are coming up the beach after them."
-msgstr ""
+msgstr "Una nave del tesoro si è spezzata sugli scogli nella notte. L'equipaggio ha trascinato i forzieri in un campo, e i Vuoti risalgono la spiaggia dietro di loro."
 
 #: scripts/game/saga_more.gd
 msgid "The Iron Convoy"
-msgstr ""
+msgstr "Il Convoglio di Ferro"
 
 #: scripts/game/saga_more.gd
 msgid "Marshal Varga sends her new blades to the front in one long convoy, guarded like a city. Break it, and arm your own."
-msgstr ""
+msgstr "La maresciallo Varga manda le sue nuove lame al fronte in un lungo convoglio, sorvegliato come una città. Spezzalo, e arma i tuoi."
 
 #: scripts/game/saga_more.gd
 msgid "The Black Escort"
-msgstr ""
+msgstr "La Scorta Nera"
 
 #: scripts/game/saga_more.gd
 msgid "A Behemoth walks the iron roads with an escort of Hollow Knights in black plate, more than anyone has seen together."
-msgstr ""
+msgstr "Un Behemoth percorre le strade di ferro con una scorta di Cavalieri Vuoti in armatura nera, più di quanti se ne siano mai visti insieme."
 
 #: scripts/game/saga_more.gd
 msgid "The Great Hunt"
-msgstr ""
+msgstr "La Grande Caccia"
 
 #: scripts/game/saga_more.gd
 msgid "The horns of the Hunt sound across the island. A Behemoth has been driven out into the open, and the one who kills it takes twice the trophy."
-msgstr ""
+msgstr "I corni della Caccia suonano su tutta l'isola. Un Behemoth è stato stanato all'aperto, e chi lo uccide prende un trofeo doppio."
 
 #: scripts/game/saga_more.gd
 msgid "The Blood Brood"
-msgstr ""
+msgstr "La Covata di Sangue"
 
 #: scripts/game/saga_more.gd
 msgid "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder for six hours, and pay two and a half times."
-msgstr ""
+msgstr "La Luna di Sangue sveglia una covata in una parte dell'isola. Le sue tane sono due livelli più dure per sei ore e rendono due volte e mezza."
 
 #: scripts/game/saga_more.gd
 msgid "For %d hours, over %s."
-msgstr ""
+msgstr "Per %d ore, su: %s."
 
 #: scripts/game/saga_more.gd
 msgid "%s waits at a lair for %d hours. Find it on the world map."
-msgstr ""
+msgstr "%s attende presso una tana per %d ore. Trovalo sulla mappa del mondo."
 
 #: scripts/game/saga_more.gd
 msgid "It waits at a field for %d hours. Find it on the world map."
-msgstr ""
+msgstr "Attende in un campo per %d ore. Trovala sulla mappa del mondo."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to lead %d victories more."
-msgstr ""
+msgstr "%s ha giurato un giuramento più profondo: guidare altre %d vittorie."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to beat %d more lairs of level 8 or more, or Behemoths."
-msgstr ""
+msgstr "%s ha giurato un giuramento più profondo: sconfiggere altre %d tane di livello 8 o più, o Behemoth."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to search %d ruins more."
-msgstr ""
+msgstr "%s ha giurato un giuramento più profondo: esplorare altre %d rovine."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to take %d more Passes, shrines or Gates."
-msgstr ""
+msgstr "%s ha giurato un giuramento più profondo: prendere altri %d passi, santuari o Porte."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to beat %d rival lords more."
-msgstr ""
+msgstr "%s ha giurato un giuramento più profondo: sconfiggere altri %d signori rivali."
 
 #: scripts/game/saga_more.gd
 msgid "“I kept my word, Keeper, and found it was too small for me. Give me %d more victories to lead, and I will grow into a bigger one.”"
-msgstr ""
+msgstr "«Ho mantenuto la parola, Custode, e ho visto che era troppo piccola per me. Dammi altre %d vittorie da guidare, e crescerò fino a una più grande.»"
 
 #: scripts/game/saga_more.gd
 msgid "“Lairs are easy now. I want the deep ones, the old ones, the ones the Behemoths sleep in. %d of them, Keeper.”"
-msgstr ""
+msgstr "«Le tane ormai sono facili. Voglio quelle profonde, quelle antiche, quelle dove dormono i Behemoth. %d di quelle, Custode.»"
 
 #: scripts/game/saga_more.gd
 msgid "“The ruins talk to me now. There are %d more that have not finished their story. Let me hear the ends.”"
-msgstr ""
+msgstr "«Le rovine ora mi parlano. Ce ne sono altre %d che non hanno finito la loro storia. Fammi sentire i finali.»"
 
 #: scripts/game/saga_more.gd
 msgid "“Land is the only thing on this island that stays where you leave it. Let me take %d more places and hold them for you.”"
-msgstr ""
+msgstr "«La terra è l'unica cosa su quest'isola che resta dove la lasci. Lasciami prendere altri %d luoghi e tenerli per te.»"
 
 #: scripts/game/saga_more.gd
 msgid "“The lords still laugh at us in their halls. %d more of them, Keeper, and the laughing stops.”"
-msgstr ""
+msgstr "«I signori ridono ancora di noi nelle loro sale. Altri %d di loro, Custode, e le risate finiscono.»"
 
 #: scripts/game/saga_more.gd
 msgid "“Two oaths kept, Keeper. I have nothing left to swear. Only to fight, and to come home.”"
-msgstr ""
+msgstr "«Due giuramenti mantenuti, Custode. Non mi resta nulla da giurare. Solo combattere, e tornare a casa.»"
 
 #: scripts/game/saga_more.gd
 msgid "A deeper oath: %s"
-msgstr ""
+msgstr "Un giuramento più profondo: %s"
 
 #: scripts/game/saga_more.gd
 msgid "Kept: +3% health and damage more, for good."
-msgstr ""
+msgstr "Mantenuto: +3% di vita e danni in più, per sempre."
 
 #: scripts/game/saga_more.gd
 msgid "A deeper oath kept: %s"
-msgstr ""
+msgstr "Un giuramento più profondo mantenuto: %s"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Open Forge"
-msgstr ""
+msgstr "Il Voto della Forgia Aperta"
 
 #: scripts/game/saga_more.gd
-msgid "Burn %d Hollow lairs in one Age."
-msgstr ""
+msgid "Burn %d Hollow lairs in one Age"
+msgstr "Brucia %d tane dei Vuoti in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Forge-sworn"
-msgstr ""
+msgstr "Giurato della forgia"
 
 #: scripts/game/saga_more.gd
 msgid "+3% loot from the Hollow"
-msgstr ""
+msgstr "+3% bottino dai Vuoti"
 
 #: scripts/game/saga_more.gd
 msgid "“Swear it with me, Keeper: every lair on this island, burned, and burned again. I will keep the count.”"
-msgstr ""
+msgstr "«Giuralo con me, Custode: ogni tana di quest'isola, bruciata, e bruciata ancora. Terrò io il conto.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Short Fuse"
-msgstr ""
+msgstr "Il Voto della Miccia Corta"
 
 #: scripts/game/saga_more.gd
-msgid "Raise your god to Ascendant by day %d."
-msgstr ""
+msgid "Raise your god to Ascendant by day %d"
+msgstr "Rendi il tuo dio Ascendente entro il giorno %d"
 
 #: scripts/game/saga_more.gd
 msgid "Kindled"
-msgstr ""
+msgstr "Acceso"
 
 #: scripts/game/saga_more.gd
 msgid "“A slow fire is a cold fire. Make me Ascendant before the Gates even open, and I will remember it in every Age.”"
-msgstr ""
+msgstr "«Un fuoco lento è un fuoco freddo. Fammi Ascendente prima ancora che le Porte si aprano, e me ne ricorderò in ogni Era.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Open Roads"
-msgstr ""
+msgstr "Il Voto delle Strade Aperte"
 
 #: scripts/game/saga_more.gd
-msgid "Raid or save %d caravans in one Age."
-msgstr ""
+msgid "Raid or save %d caravans in one Age"
+msgstr "Saccheggia o salva %d carovane in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Roadwarden"
-msgstr ""
+msgstr "Guardastrade"
 
 #: scripts/game/saga_more.gd
 msgid "“Everything on this island that moves belongs to me a little, darling. Swear to meet every caravan on the road.”"
-msgstr ""
+msgstr "«Tutto ciò che si muove su quest'isola mi appartiene un po', tesoro. Giura di andare incontro a ogni carovana sulla strada.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Unbroken Shore"
-msgstr ""
+msgstr "Il Voto della Riva Intatta"
 
 #: scripts/game/saga_more.gd
-msgid "Break %d sieges in one Age."
-msgstr ""
+msgid "Break %d sieges in one Age"
+msgstr "Spezza %d assedi in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Shorekeeper"
-msgstr ""
+msgstr "Guardariva"
 
 #: scripts/game/saga_more.gd
 msgid "“My court drowned because nobody held the shore. Swear to me that nobody will take what is yours this Age.”"
-msgstr ""
+msgstr "«La mia corte è annegata perché nessuno teneva la riva. Giurami che in quest'Era nessuno prenderà ciò che è tuo.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Full Basket"
-msgstr ""
+msgstr "Il Voto della Cesta Piena"
 
 #: scripts/game/saga_more.gd
-msgid "Bring %d in from the fields in one Age."
-msgstr ""
+msgid "Bring %d in from the fields in one Age"
+msgstr "Porta %d dai campi in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Harvest-sworn"
-msgstr ""
+msgstr "Giurato del raccolto"
 
 #: scripts/game/saga_more.gd
 msgid "+3% gathering"
-msgstr ""
+msgstr "+3% raccolta"
 
 #: scripts/game/saga_more.gd
 msgid "“Little one, swear me a harvest. Not a good one: the biggest this island has ever carried home.”"
-msgstr ""
+msgstr "«Piccolo, giurami un raccolto. Non uno buono: il più grande che quest'isola abbia mai portato a casa.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Mended"
-msgstr ""
+msgstr "Il Voto dei Guariti"
 
 #: scripts/game/saga_more.gd
-msgid "Heal %d wounded in one Age."
-msgstr ""
+msgid "Heal %d wounded in one Age"
+msgstr "Guarisci %d feriti in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Mender of Sylvara"
-msgstr ""
+msgstr "Guaritore di Sylvara"
 
 #: scripts/game/saga_more.gd
 msgid "+2% production"
-msgstr ""
+msgstr "+2% produzione"
 
 #: scripts/game/saga_more.gd
 msgid "“Every one of them grew from something, little one. Swear to me that you will mend them, not bury them.”"
-msgstr ""
+msgstr "«Ognuno di loro è cresciuto da qualcosa, piccolo. Giurami che li guarirai, non che li seppellirai.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Quiet Halls"
-msgstr ""
+msgstr "Il Voto delle Sale Silenziose"
 
 #: scripts/game/saga_more.gd
-msgid "Beat %d rival lords in one Age."
-msgstr ""
+msgid "Beat %d rival lords in one Age"
+msgstr "Sconfiggi %d signori rivali in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Hall-breaker"
-msgstr ""
+msgstr "Spezzasale"
 
 #: scripts/game/saga_more.gd
 msgid "+3% Faith"
-msgstr ""
+msgstr "+3% fede"
 
 #: scripts/game/saga_more.gd
 msgid "“The lords sleep badly when I am near, Keeper. Swear to visit every hall on the island, and to leave it quieter.”"
-msgstr ""
+msgstr "«I signori dormono male quando sono vicino, Custode. Giura di visitare ogni sala dell'isola, e di lasciarla più silenziosa.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Listening Dark"
-msgstr ""
+msgstr "Il Voto del Buio che Ascolta"
 
 #: scripts/game/saga_more.gd
-msgid "Answer %d of the day's tidings in one Age."
-msgstr ""
+msgid "Answer %d of the day's tidings in one Age"
+msgstr "Rispondi a %d notizie del giorno in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Listener in the Dark"
-msgstr ""
+msgstr "Colui che ascolta nel buio"
 
 #: scripts/game/saga_more.gd
 msgid "+2% building speed"
-msgstr ""
+msgstr "+2% velocità di costruzione"
 
 #: scripts/game/saga_more.gd
 msgid "“Everything the island says is a secret to someone. Swear to answer all of it, and I will tell you which ones matter.”"
-msgstr ""
+msgstr "«Tutto ciò che l'isola dice è un segreto per qualcuno. Giura di rispondere a tutto, e ti dirò cosa conta.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Early Law"
-msgstr ""
+msgstr "Il Voto della Legge Precoce"
 
 #: scripts/game/saga_more.gd
-msgid "Raise the Sanctum to level %d by day %d."
-msgstr ""
+msgid "Raise the Sanctum to level %d by day %d"
+msgstr "Porta il Sacrario al livello %d entro il giorno %d"
 
 #: scripts/game/saga_more.gd
 msgid "Lawgiver"
-msgstr ""
+msgstr "Legislatore"
 
 #: scripts/game/saga_more.gd
 msgid "“A law that comes late is a law nobody keeps. Swear to finish the Sanctum before the Age is old, Keeper.”"
-msgstr ""
+msgstr "«Una legge che arriva tardi è una legge che nessuno rispetta. Giura di finire il Sacrario prima che l'Era invecchi, Custode.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Square Stone"
-msgstr ""
+msgstr "Il Voto della Pietra Squadrata"
 
 #: scripts/game/saga_more.gd
-msgid "Start %d builds in one Age."
-msgstr ""
+msgid "Start %d builds in one Age"
+msgstr "Avvia %d costruzioni in una sola Era"
 
 #: scripts/game/saga_more.gd
 msgid "Mason of Solenne"
-msgstr ""
+msgstr "Muratore di Solenne"
 
 #: scripts/game/saga_more.gd
 msgid "+2% training speed"
-msgstr ""
+msgstr "+2% velocità di addestramento"
 
 #: scripts/game/saga_more.gd
 msgid "“Square and true, Keeper, every stone. Swear me a city that never stops growing this Age.”"
-msgstr ""
+msgstr "«Squadrata e dritta, Custode, ogni pietra. Giurami una città che in quest'Era non smetta mai di crescere.»"
 
 #: scripts/game/saga_more.gd
 msgid "Kharzul's vow"
-msgstr ""
+msgstr "Voto di Kharzul"
 
 #: scripts/game/saga_more.gd
 msgid "Merrowen's vow"
-msgstr ""
+msgstr "Voto di Merrowen"
 
 #: scripts/game/saga_more.gd
 msgid "Sylvara's vow"
-msgstr ""
+msgstr "Voto di Sylvara"
 
 #: scripts/game/saga_more.gd
 msgid "Nocthis's vow"
-msgstr ""
+msgstr "Voto di Nocthis"
 
 #: scripts/game/saga_more.gd
 msgid "Solenne's vow"
-msgstr ""
+msgstr "Voto di Solenne"
 
 #: scripts/game/saga_more.gd
 msgid "%s's vows"
-msgstr ""
+msgstr "Voti di %s"
 
 #: scripts/game/saga_more.gd
 msgid "Keep a vow and its title and gift stay with you in every Age. Keep both, and fly the god's vow banner."
-msgstr ""
+msgstr "Mantieni un voto, e il suo titolo e il suo dono restano con te in ogni Era. Mantienili entrambi, e issa lo stendardo del voto del dio."
 
 #: scripts/game/saga_more.gd
 msgid "A vow kept: %s"
-msgstr ""
+msgstr "Un voto mantenuto: %s"
 
 #: scripts/game/saga_more.gd
 msgid "%s. A new title, %s, and a gift in every Age to come: %s."
-msgstr ""
+msgstr "%s. Un nuovo titolo, %s, e un dono in ogni Era a venire: %s."
 
 #: scripts/game/saga_more.gd
 msgid "Both of %s's vows are kept: the vow banner is yours to fly."
-msgstr ""
+msgstr "Entrambi i voti di %s sono mantenuti: lo stendardo del voto è tuo."
 
 #: scripts/game/saga_more.gd
 msgid "kept"
-msgstr ""
+msgstr "mantenuto"
 
 #: scripts/game/saga_more.gd
 msgid "broken this Age"
-msgstr ""
+msgstr "infranto in quest'Era"
 
 #: scripts/game/saga_more.gd
 msgid "%d of %d"
@@ -4339,11 +4339,11 @@ msgstr "%d di %d"
 
 #: scripts/game/saga_more.gd
 msgid "%s's vows:  %s"
-msgstr ""
+msgstr "Voti di %s:  %s"
 
 #: scripts/game/saga_more.gd
 msgid "Vows kept over every Age: %d of %d."
-msgstr ""
+msgstr "Voti mantenuti in tutte le Ere: %d su %d."
 
 #: scripts/game/saga_text.gd
 msgid "What we take, we keep."
@@ -8694,8 +8694,8 @@ msgid "Labours of the week: four bigger tasks, new every seven days of the Age."
 msgstr "Fatiche della settimana: quattro compiti più grandi, nuovi ogni sette giorni dell'Era."
 
 #: scripts/world/world_map.gd
-msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good."
-msgstr "Ogni campione ha fatto un giuramento. Guidalo perché lo mantenga: un giuramento mantenuto lo rende più forte del 5% per sempre."
+msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good, and they swear a deeper one, worth 3% more."
+msgstr "Ogni campione ha fatto un giuramento. Guidalo perché lo mantenga: un giuramento mantenuto lo rende più forte del 5% per sempre, e ne giura uno più profondo, che vale un altro 3%."
 
 #: scripts/world/world_map.gd
 msgid "Deeds of every Age: each pays Ichor and Sigils and gives a title. Some titles carry a power, some deeds a banner."
@@ -8864,6 +8864,14 @@ msgstr "Stato"
 #: scripts/world/world_map.gd
 msgid "cleared"
 msgstr "ripulito"
+
+#: scripts/world/world_map.gd
+msgid "Brood"
+msgstr "Covata"
+
+#: scripts/world/world_map.gd
+msgid "Chief"
+msgstr "Capo"
 
 #: scripts/world/world_map.gd
 msgid "Tap to open it."

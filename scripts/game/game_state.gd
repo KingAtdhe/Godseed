@@ -700,6 +700,8 @@ func banner_colour() -> Color:
 		return Saga.BANNER_COL[banner]
 	if SagaTwo.BANNER_COL.has(banner):
 		return SagaTwo.BANNER_COL[banner]
+	if SagaMore.BANNER_COL.has(banner):
+		return SagaMore.BANNER_COL[banner]
 	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
 
 
@@ -1654,6 +1656,7 @@ func start_battle(m: Dictionary) -> void:
 			pending_battle["event"] = ev
 			for k in eb:
 				pending_battle[k] = eb[k]
+	HollowKin.apply(self, pending_battle)   # today's brood and chief at a lair
 	var am: Dictionary = pending_battle["army_mods"]
 	am["breach"] = breach(m["units"], m["hero"])
 	# Judgment knocks out part of the garrison (never the boss)
@@ -1765,7 +1768,8 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 							m["loot"][r] = int(int(m["loot"][r]) * Events.BEHEMOTH_RAID)
 					if has_aspect("ashcaller"):
 						m["loot"]["faith"] = int(m["loot"]["faith"] * (1.0 + av("ashcaller")))
-					var lk := Saga.bonus(self, "loot") * (Saga.WAVE_LOOT if Saga.level_up(self, m["target"]) > 0 else 1.0)
+					m["loot"] = HollowKin.loot(self, pending_battle, m["loot"])
+					var lk := Saga.bonus(self, "loot") * Saga.wave_loot(self, m["target"])
 					if lk != 1.0:   # the Age's events, titles, shrine blessings, a Hollow wave
 						for r in m["loot"]:
 							m["loot"][r] = int(int(m["loot"][r]) * lk)

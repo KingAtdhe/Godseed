@@ -1630,7 +1630,7 @@ msgid "Frenzied"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
-msgid "they strike a fifth harder and have a tenth less health; loot +10%"
+msgid "they strike a fifth harder and have a tenth less health; loot +5%"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
@@ -1654,7 +1654,7 @@ msgid "Gilded"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
-msgid "a tenth more health; loot +40%"
+msgid "a tenth more health; loot +30%"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
@@ -1662,7 +1662,7 @@ msgid "Swift"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
-msgid "a third faster and a tenth harder; loot +10%"
+msgid "a third faster and a tenth harder; loot +5%"
 msgstr ""
 
 #: scripts/game/hollow_kin.gd
@@ -3962,7 +3962,7 @@ msgid "The Locust Year"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, twice the loot, for six hours."
+msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot, for six hours."
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4106,7 +4106,7 @@ msgid "The Vow of the Open Forge"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Burn %d Hollow lairs in one Age."
+msgid "Burn %d Hollow lairs in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4126,7 +4126,7 @@ msgid "The Vow of the Short Fuse"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Raise your god to Ascendant by day %d."
+msgid "Raise your god to Ascendant by day %d"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4142,7 +4142,7 @@ msgid "The Vow of the Open Roads"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Raid or save %d caravans in one Age."
+msgid "Raid or save %d caravans in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4158,7 +4158,7 @@ msgid "The Vow of the Unbroken Shore"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Break %d sieges in one Age."
+msgid "Break %d sieges in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4174,7 +4174,7 @@ msgid "The Vow of the Full Basket"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Bring %d in from the fields in one Age."
+msgid "Bring %d in from the fields in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4194,7 +4194,7 @@ msgid "The Vow of the Mended"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Heal %d wounded in one Age."
+msgid "Heal %d wounded in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4214,7 +4214,7 @@ msgid "The Vow of the Quiet Halls"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Beat %d rival lords in one Age."
+msgid "Beat %d rival lords in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4234,7 +4234,7 @@ msgid "The Vow of the Listening Dark"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Answer %d of the day's tidings in one Age."
+msgid "Answer %d of the day's tidings in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4254,7 +4254,7 @@ msgid "The Vow of the Early Law"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Raise the Sanctum to level %d by day %d."
+msgid "Raise the Sanctum to level %d by day %d"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -4270,7 +4270,7 @@ msgid "The Vow of the Square Stone"
 msgstr ""
 
 #: scripts/game/saga_more.gd
-msgid "Start %d builds in one Age."
+msgid "Start %d builds in one Age"
 msgstr ""
 
 #: scripts/game/saga_more.gd
@@ -8694,7 +8694,7 @@ msgid "Labours of the week: four bigger tasks, new every seven days of the Age."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good."
+msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good, and they swear a deeper one, worth 3% more."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -8863,6 +8863,14 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "cleared"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Brood"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Chief"
 msgstr ""
 
 #: scripts/world/world_map.gd
