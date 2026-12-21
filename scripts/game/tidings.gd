@@ -7,6 +7,8 @@ class_name Tidings
 ## Age, so each Age opens with ones the player has not had yet.
 ## Also the first hour's free speed-up: in the first Age's first hour, each time every builder and the research are
 ## busy, a 5-minute speed-up comes by mail (at most FREE_MAX, one per FREE_EVERY).
+## More tidings (21 Dec 2026) in TidingsMore.POOL: ones for one Age, one god or the war, and answers that come back
+## days later ("later"); all() reads both pools.
 ## State: g.saga["tidings"] (Saga.fresh/fix/carry). This script must not name the autoload: rules take the state as `g`.
 
 const FIRST_AT := [25 * 60, 47 * 60]   # the first Age's first hour: two tidings in its quiet stretches (pacing_sim FIRST_HOUR)
@@ -100,13 +102,33 @@ const POOL := {
 
 
 static func fresh() -> Dictionary:
-	return {"next": 0, "count": {}, "mood": {}, "free": 0, "free_next": 0}
+	return {"next": 0, "count": {}, "mood": {}, "free": 0, "free_next": 0, "later": []}
 
 
-## A tiding the realm can have today (map events only on their days; the first hour only plain ones).
+static var _all := {}
+
+
+## Every tiding: POOL and TidingsMore.POOL.
+static func all() -> Dictionary:
+	if _all.is_empty():
+		_all = POOL.duplicate()
+		_all.merge(TidingsMore.POOL)
+	return _all
+
+
+## A tiding the realm can have today (map events only on their days; the first hour only plain ones; one Age, one god,
+## the war; answers that come back are never drawn).
 static func _can(g, id: String) -> bool:
-	var e: Dictionary = POOL[id]
+	var e: Dictionary = all()[id]
 	if e.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) > Saga.ASC_END):
+		return false
+	if e.get("follow", false):
+		return false
+	if e.has("age") and e["age"] != String(g.age):
+		return false
+	if e.has("god") and e["god"] != String(g.domain):
+		return false
+	if e.get("war", false) and (int(g.day) < Saga.WAR_DAY or int(g.day) > Saga.ASC_END):
 		return false
 	return true
 
@@ -116,7 +138,7 @@ static func pick(g) -> String:
 	var t: Dictionary = g.saga["tidings"]
 	var best := ""
 	var best_k := 1 << 30
-	var ids: Array = POOL.keys()
+	var ids: Array = all().keys()
 	for i in ids.size():
 		var id: String = ids[(i + int(g.season) * 7) % ids.size()]
 		if not _can(g, id):
@@ -136,11 +158,17 @@ static func tick(g) -> void:
 		t["mood"] = {}
 	for m in g.mail:   # letters left unanswered: their default happens
 		if m.get("kind", "") == "tiding" and int(m["tiding"]["answer"]) < 0 and now >= int(m["tiding"]["until"]):
-			var e: Dictionary = POOL.get(m["tiding"]["id"], {})
+			var e: Dictionary = all().get(m["tiding"]["id"], {})
 			m["tiding"]["answer"] = 99
 			for i in e.get("opts", []).size():
 				if e["opts"][i].get("default", false):
 					_apply(g, m, i)
+	for l in t["later"].duplicate():   # an answer that comes back
+		if now >= int(l[1]):
+			t["later"].erase(l)
+			var le: Dictionary = all().get(String(l[0]), {})
+			if not le.is_empty() and not (le.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) > Saga.ASC_END)):
+				send(g, String(l[0]), int(l[2]))
 	if int(t["next"]) == 0:
 		t["next"] = (FIRST_AT[0] if int(g.season) <= 1 and now < FIRST_AT[0] else now + 2 * 3600)
 	if now < int(t["next"]) or int(g.day) > Saga.ASC_END + 1:
@@ -151,27 +179,28 @@ static func tick(g) -> void:
 	send(g, pick(g))
 
 
-static func send(g, id: String) -> Dictionary:
-	if not POOL.has(id):
+static func send(g, id: String, r: int = -1) -> Dictionary:
+	if not all().has(id):
 		return {}
-	var e: Dictionary = POOL[id]
+	var e: Dictionary = all()[id]
 	var t: Dictionary = g.saga["tidings"]
 	t["count"][id] = int(t["count"].get(id, 0)) + 1
-	var r := randi() % Season.RIVALS.size()
+	if r < 0 or r >= Season.RIVALS.size():
+		r = randi() % Season.RIVALS.size()
 	var body := Lang.k(e["text"], Season.RIVALS[r]["name"]) if e.get("rival", false) else Lang.k(e["text"])
 	var m: Dictionary = g.send_mail(Lang.k(e["title"]), body + "\n" + Lang.k("Answer within a day."))
 	m["kind"] = "tiding"
-	m["tiding"] = {"id": id, "until": int(g.clock) + LASTS, "answer": -1}
+	m["tiding"] = {"id": id, "until": int(g.clock) + LASTS, "answer": -1, "r": r}
 	return m
 
 
 ## The buttons of an open tiding letter: [[label, why-not or ""], ...] ([] when answered or run out).
 static func buttons(g, m: Dictionary) -> Array:
 	var td: Dictionary = m.get("tiding", {})
-	if td.is_empty() or int(td["answer"]) >= 0 or int(g.clock) >= int(td["until"]) or not POOL.has(td["id"]):
+	if td.is_empty() or int(td["answer"]) >= 0 or int(g.clock) >= int(td["until"]) or not all().has(td["id"]):
 		return []
 	var out: Array = []
-	for o in POOL[td["id"]]["opts"]:
+	for o in all()[td["id"]]["opts"]:
 		var cost := _scale(g, o.get("pay", {}))
 		var why := ""
 		if not g.can_afford(cost):
@@ -190,7 +219,7 @@ static func answer(g, m: Dictionary, i: int) -> Array:
 		return ["Already answered.", ""]
 	if int(g.clock) >= int(td["until"]):
 		return ["The offer has run out.", ""]
-	var o: Dictionary = POOL[td["id"]]["opts"][i]
+	var o: Dictionary = all()[td["id"]]["opts"][i]
 	var cost := _scale(g, o.get("pay", {}))
 	if not cost.is_empty() and not g.spend(cost, 1, "spent_tidings"):
 		return ["Not enough resources", ""]
@@ -204,7 +233,9 @@ static func answer(g, m: Dictionary, i: int) -> Array:
 
 ## What an answer does; the outcome is added to the letter. Returns the outcome text (translated).
 static func _apply(g, m: Dictionary, i: int) -> String:
-	var o: Dictionary = POOL[m["tiding"]["id"]]["opts"][i]
+	var o: Dictionary = all()[m["tiding"]["id"]]["opts"][i]
+	if o.has("later"):   # set before the odds: the story comes back either way
+		g.saga["tidings"]["later"].append([String(o["later"][0]), int(g.clock) + int(o["later"][1]) * 86400, int(m["tiding"].get("r", -1))])
 	if o.has("odds") and randf() >= float(o["odds"]):
 		o = o.get("fail", {})
 	var got := _scale(g, o.get("get", {}))
@@ -230,7 +261,24 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 	if o.has("mood"):
 		var md: Dictionary = o["mood"].duplicate()
 		g.saga["tidings"]["mood"] = {"mods": md, "until": int(g.clock) + MOOD_SECS}
+	if o.has("xp") and g.champion != "":
+		g.add_champion_xp(g.champion, int(o["xp"]) * Champions.battle_xp(_lv(g), true))
+	if o.has("heal"):
+		var healed := 0
+		for tp in g.wounded.keys():
+			var n := int(ceil(int(g.wounded[tp]) * float(o["heal"])))
+			if n <= 0:
+				continue
+			g.wounded[tp] = int(g.wounded[tp]) - n
+			if int(g.wounded[tp]) <= 0:
+				g.wounded.erase(tp)
+			g.army[tp] = int(g.army.get(tp, 0)) + n
+			healed += n
+		if healed > 0:
+			g.note("heal", healed)
 	match o.get("spawn", ""):
+		"raid":
+			Saga.spawn_caravan(g, true)
 		"wave":
 			Saga.spawn_wave(g)
 		"save":
