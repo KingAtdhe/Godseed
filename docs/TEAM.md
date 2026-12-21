@@ -38,10 +38,16 @@ Each worktree needs its own save folder: set XDG_DATA_HOME.
 - animator: sliding feet gone, smooth blends, stand-ins fight with their own moves.
 - localization: Polish; notification channel names translated (built by the workflow).
 
-## Next jobs
+## Done 18-19 Dec (all on main, see HANDOFF items 34-37)
+Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, names in sentences, memory leak fix, toasts/chips/claim locks, daily tidings, second sagas, alliance stories, first-hour speed-ups, Ages 4-6 tested.
+
+## Next jobs (from 21 Dec 2026)
 | Role | Job |
 |---|---|
-| animator (done) | Riders fall with their horse; Tempest timing. Left: the Paragons' horse needs a re-rig or a new walk (Tripo/Blender) |
-| qa-tester (done) | Day-two test round: three bugs fixed (boxes instead of letters after a scale change, VICTORY untranslated, a city error) |
-| ux-engineer | City names hidden behind the right-hand buttons; glued march chip text |
+| build-engineer | When GitHub Actions builds again (billing): check the APK and the 68 MB pack; run the APK on an Android emulator here with the pack download; a two-minute phone checklist for Saba to use only if she wants |
+| gameplay-designer + writer | More content: more tidings and events per Age, more champion and Hollow variety, a reason to replay each god; keep pacing and the attentive win rate near half |
+| ux-engineer | Champions list and full-army attack still scroll at 16:9 with larger text; siege relief line wraps to 4 lines |
+| technical-artist | Vault battle shows grass tufts on basalt; siege camp can sit on a slope; champion skills close up |
+| sound-designer | A sound for each tiding and second-saga step; war versions of themes only if credits allow (750 each) |
+| qa-tester | Full test round on rounds 36-37 (tidings, second sagas, alliance stories, Saga look) |
 | everyone | Native readers for six languages; a real phone |
