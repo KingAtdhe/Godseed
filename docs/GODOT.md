@@ -1627,3 +1627,51 @@ state as `g`); state `Game.missions` (saved). The tab and its Go button are the 
   `Missions.claim(g)` -> [message, "mission" / "chapter" / "chain"] (["", ""] when nothing is done); `Missions.ready(g)`
   for the badge; `Missions.tick(g)`. Only hookups outside missions.gd: Game (state, save, note, tick, next Age, banner
   colour), `Saga.banner_won`, the Season panel's banner list.
+
+## Missions tab (22 Dec 2026, ux)
+Saba: "a mission tab: touched, it takes you to the next mission; done, it rewards you; then, if you have the
+requirements, the next one starts". `scripts/ui/mission_card.gd` (`MissionCard`, names Game: scenes only, like Details)
+on the rules of `Missions`.
+- **The button**: "Missions" in the world map's right-hand column (second, under My city) and in the city's (under
+  Research), the column's skin, the banner icon. A thin gold progress bar along its foot (have / need), a red badge
+  with "!" that pulses when a mission waits to be claimed, and the need in a word or two when the chain waits ("Day
+  15", "Sanctum 12", "All done"). Hidden during the tutorial, like Rites and Mail. Its hold card: chapter, mission
+  n of 86, done / need or when it opens, the reward. Column foot measured: world 11 buttons end at y 926 of 1080 (larger text at 16:9:
+  926 of 939, the tightest case), city 4 buttons end at 404.
+- **The card** (`MissionCard.open(scene)`, a modal over the scene, 900 wide): the chapter strip ("Chapter 3 of 10:
+  The Hunt Widens", rites painting, X), the god's line, "Mission 21 of 86", the title (Cinzel, gold), how to do it, a
+  progress bar with "have / need" on it, the reward as pictures and numbers (resources, Ichor, Sigils, Relics,
+  speed-ups, the champion's portrait, the banner; "Reward and the chapter's gifts" on a chapter's last one) and one
+  big button: **Go** while not done, **Claim** when done, **Close** while it waits ("Opens on day 15 of the Age." in amber with the
+  lock) or when the Age's chain is over. Android back and the X close it (world: the
+  modal's backdrop; city: a new `_modal` / `_modal_parent` like the world map's, back closes the top card first).
+- **Go** (`scene.mission_go(go)`; `MissionCard.pending` carries it over a scene change; `MissionCard.went` for probes):
+  `city` opens the city with the camera on the building, its card open and a gold glow (the Walls, which have no plot,
+  at the wall ring's gate); `site` centres the map on the nearest place of that kind and level that your marches can
+  reach (beyond a Pass you hold), not beaten or held yet, opens its panel and glows (`MissionCard.find_site`: lairs at
+  the level they fight at now, `Saga.lair_level`; caravans and sieges where `Saga.event_at` puts them; a vault = a
+  ruin whose deep vault is open, its panel opens on the vault; a rival lord = a city of another team); none on the
+  map: a toast "There is none on the map right now." + the mission's how-to; no lair high enough: the strongest
+  there is and a toast that the Tide and Hollow waves raise them; `panel` opens Powers, God & champion, Mail, Season
+  or the Rites panel on its tab (rites / saga); `world` the map on the city.
+- **Claim**: `Missions.claim`, the claim chime (a chapter: and the Deed cue; the chain: the saga's-end cue), the
+  message in a toast and on the card in green, and the card refills at once with the next mission (Go) or its wait.
+  A chapter's end gets the victory painting and "Chapter complete!", the next chapter's title over its line, and the
+  card glows up once (not with reduced motion).
+- **Toasts** (`MissionCard.watch`, once a second in both scenes; the state it last saw is static, so a scene change
+  does not repeat one): "Mission done: X. Claim it in Missions." (with the order-done sound) when the running one is
+  done, "A new mission: X" when a waiting one starts by itself. A claim that starts the next one says nothing more.
+- **Also**: the city's wall ring is tappable (it opens the Walls card: the Walls missions had no way to it);
+  `UiKit.BUTTON_ICONS` a two-letter word ("Go") matches only itself, so "God's saga" keeps no icon; the city's toast
+  goes to the lane beside a card over the city too.
+- **Probe** `tests/probes/missions_ui.gd` (real touches; headless for the sweep, xvfb for shots, BIG=1,
+  GODSEED_LANG, SWEEP=0 = shots only): the button in both columns, the columns fit, hold card, hidden in the
+  tutorial, the card's title / bar / reward, Go to the Sanctum from the map, the done toast and badge in the city,
+  Claim pays 200 Grain and shows the next mission, back closes in both scenes, a chapter's end pays its Sigils and
+  shows its strip, the wait (button "Day 5", card text), the toast when it starts, the chain's end; then Go for all
+  36 kinds of target in the chain (13 buildings from the city, 23 places and panels from the map, the first across
+  the scene change), lairs Lv 9 in the Tide, a caravan that is gone. Sheet `docs/godot_shots/missions_ui_sheet.jpg` (1280x720 en / de, normal and larger;
+  2400x1080 en normal and de larger: the 2400x1080 runs take 15-25 min each under lavapipe).
+- **Left**: lairs of level 10 exist only in the Tide (days 36-42) or a Hollow wave (the map's lairs go up to 8), so
+  "Defeat 3 lairs of level 10 or more" (Ascension, day 40-50) may wait long (design); the 22 new texts (21 + the lair toast) are
+  machine-made in six languages; nobody has played the tab on a phone.

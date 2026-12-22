@@ -489,9 +489,10 @@ static func press_juice(b: BaseButton) -> void:
 		tw.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
-## What a button does, as a picture: the start of its text -> art/ui/icons. The first match wins.
+## What a button does, as a picture: the start of its text -> art/ui/icons. The first match wins; a word of two
+## letters ("Go") only matches the whole text.
 const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["Enter city", "ui_city"], ["World map", "ui_map"], ["Whole map", "ui_map"],
-	["Daily Rites", "ui_rites"], ["See the Daily", "ui_rites"], ["Mail", "ui_mail"], ["Weekly event", "ui_event"],
+	["Missions", "ui_banner"], ["Go", "ui_map"], ["Daily Rites", "ui_rites"], ["See the Daily", "ui_rites"], ["Mail", "ui_mail"], ["Weekly event", "ui_event"],
 	["Season", "ui_season"], ["God & champion", "ui_god"], ["Powers", "ui_powers"], ["Godwell", "ui_godwell"],
 	["Menu", "ui_menu"], ["Settings", "ui_menu"], ["Research", "ui_codex"], ["Codex", "ui_codex"],
 	["Attack", "ui_attack"], ["Battle test", "ui_attack"], ["Gather", "ui_gather"], ["Collect", "ui_gather"],
@@ -523,7 +524,7 @@ static func _dress(b: Button) -> void:
 	if not b is OptionButton:
 		var en := Lang.en(b.text)   # (the pictures go by the English words)
 		for e in BUTTON_ICONS:
-			if en.begins_with(e[0]):
+			if en.begins_with(e[0]) and (e[0].length() > 2 or en == e[0]):   # "Go" only for itself, not "God's saga"
 				b.icon = Icons.res(e[1])
 				# the tick only on a reward you can take now or took (greyed); one not earned yet has the lock
 				if e[0] == "Claim" and en.begins_with("Claim") and not en.begins_with("Claimed") and b.disabled:
