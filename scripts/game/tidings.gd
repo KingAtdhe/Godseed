@@ -164,8 +164,10 @@ static func tick(g) -> void:
 	var t: Dictionary = g.saga["tidings"]
 	var now := int(g.clock)
 	_free_speedup(g, t, now)
-	if not t["mood"].is_empty() and now >= int(t["mood"]["until"]):
-		t["mood"] = {}
+	fix_mood(t)
+	for side in t["mood"].keys():
+		if now >= int(t["mood"][side]["until"]):
+			t["mood"].erase(side)
 	for m in g.mail:   # letters left unanswered: their default happens
 		if m.get("kind", "") == "tiding" and int(m["tiding"]["answer"]) < 0 and stale(g, m["tiding"]):
 			m["tiding"]["answer"] = 99   # the last Age's letter: its Age is over, nothing happens
@@ -273,8 +275,7 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 				continue
 			g.army[tp] = int(g.army[tp]) - int(floor(int(g.army[tp]) * float(o["lose"])))
 	if o.has("mood"):
-		var md: Dictionary = o["mood"].duplicate()
-		g.saga["tidings"]["mood"] = {"mods": md, "until": int(g.clock) + MOOD_SECS}
+		set_mood(g, o["mood"])
 	if o.has("xp") and g.champion != "":
 		g.add_champion_xp(g.champion, int(o["xp"]) * Champions.battle_xp(_lv(g), true))
 	if o.has("heal"):
@@ -306,12 +307,77 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 	return Lang.t(done)
 
 
-## A multiplier from the day's mood (Saga.bonus multiplies it in).
+## Moods (22 Dec 2026): a boon and a bane sit side by side, each for MOOD_SECS. A new boon replaces only the boon and a
+## new bane only the bane, so an unanswered letter's default (a bane) never wipes out a boon the player paid for.
+## State: tidings.mood = {"boon": {mods, until}, "bane": {mods, until}} (either may be missing).
+static func set_mood(g, md: Dictionary) -> void:
+	var t: Dictionary = g.saga["tidings"]
+	fix_mood(t)
+	for side in ["boon", "bane"]:
+		var part := {}
+		for k in md:
+			if good(String(k), float(md[k])) == (side == "boon"):
+				part[k] = float(md[k])
+		if not part.is_empty():
+			t["mood"][side] = {"mods": part, "until": int(g.clock) + MOOD_SECS}
+
+
+## Whether a mood's multiplier helps ("defence" is damage taken: lower is better, as in Game.bonus).
+static func good(key: String, v: float) -> bool:
+	return v < 1.0 if key == "defence" else v > 1.0
+
+
+## A save from before 22 Dec 2026 held one mood as {mods, until}: it becomes the boon or the bane.
+static func fix_mood(t: Dictionary) -> void:
+	var md: Variant = t.get("mood", {})
+	if typeof(md) != TYPE_DICTIONARY:
+		t["mood"] = {}
+		return
+	if md.has("mods"):
+		var old: Dictionary = md
+		t["mood"] = {}
+		for k in old["mods"]:
+			var side := "boon" if good(String(k), float(old["mods"][k])) else "bane"
+			if not t["mood"].has(side):
+				t["mood"][side] = {"mods": {}, "until": int(old.get("until", 0))}
+			t["mood"][side]["mods"][k] = float(old["mods"][k])
+
+
+## A multiplier from the day's moods (Saga.bonus multiplies it in): the boon times the bane.
 static func mood(g, key: String) -> float:
-	var md: Dictionary = g.saga.get("tidings", {}).get("mood", {})
-	if md.is_empty() or int(g.clock) >= int(md["until"]):
-		return 1.0
-	return float(md["mods"].get(key, 1.0))
+	var t: Dictionary = g.saga.get("tidings", {})
+	var md: Dictionary = t.get("mood", {})
+	if md.has("mods"):
+		fix_mood(t)
+		md = t["mood"]
+	var k := 1.0
+	for side in md:
+		if int(g.clock) < int(md[side]["until"]):
+			k *= float(md[side]["mods"].get(key, 1.0))
+	return k
+
+
+const MOOD_WORDS := {"production": "Fields and camps %s", "train_speed": "Training %s", "build_speed": "Building %s",
+		"march": "March speed %s", "faith": "Faith %s", "attack": "Attack %s", "defence": "Damage taken %s", "loot": "Lair loot %s"}
+
+
+## The moods in words for the Season panel: "Mood of the realm: Attack +8% (11 h) · Training -10% (6 h)", or "".
+static func mood_line(g) -> String:
+	var t: Dictionary = g.saga.get("tidings", {})
+	fix_mood(t)
+	var parts := PackedStringArray()
+	for side in ["boon", "bane"]:
+		var md: Dictionary = t.get("mood", {}).get(side, {})
+		if md.is_empty() or int(g.clock) >= int(md["until"]):
+			continue
+		var h := maxi(1, int(ceil((int(md["until"]) - int(g.clock)) / 3600.0)))
+		for k in md["mods"]:
+			var pct := int(round((float(md["mods"][k]) - 1.0) * 100.0))
+			var word: String = MOOD_WORDS.get(k, "%s")
+			parts.append(Lang.f("%s%d%% (%d h)", [Lang.f(word, "+" if pct > 0 else "-"), absi(pct), h]))
+	if parts.is_empty():
+		return ""
+	return Lang.f("Mood of the realm: %s", "   ·   ".join(parts))
 
 
 static func _lv(g) -> int:

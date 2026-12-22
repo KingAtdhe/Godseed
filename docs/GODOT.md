@@ -1388,3 +1388,51 @@ Five things seen in the Saga's places and in battle, fixed in scripts and shader
 - **Pictures**: `docs/godot_shots/art_r39_sheet.jpg` (before left, after right, High and Low).
 - **Not done**: the Godwell Gate door keeps its gold runes underground; a Rotwing chief's crown is seen only when the
   camera looks up at it; no phone measured.
+
+## Tide, moods, late stories (22 Dec 2026, design)
+- **The simulation now plays the same Age the same way every time** (`pacing_sim.gd`). Two things made a seed play out
+  differently from run to run: every sound took random pitch and variant from the shared random numbers, and whether a
+  Saga cue sounded went by the wall clock (`Sfx.cue`, 1.2 s gap), so the storms, sieges and gate raids shifted; and
+  timers `_reset` leaves alone (`_tide_t`, `_gate_t`, `Saga._t`...) carried over from the Age played before. Tide seed 1
+  lost 97k v 145k alone and won 124k v 118k after Ember; two identical 30-day runs ended with 337k and 305k Faith. Now
+  the sim silences `Sfx` (`_away`), zeroes those timers, and the weekly events follow the simulated days (`event_clock`,
+  from a Wednesday; before, the real clock kept one event window all Age; `EVFREEZE=1` brings that back). `DOMAIN` takes
+  a list (`ember,tide`). New lines: `GW` (Godwell turns too weak, Gates and Heart lost), `UP` (how often each power is
+  still working when a battle starts), `EVENTS` (milestones claimed: 30 / 27 / 21 / 11 / 6 of 32 windows).
+- **Tide on Dominion**: the "2 of 12" was mostly that noise (Tide always ran second, after Ember's leftovers). On the
+  repaired sim, before this round (attentive, STEP=20, seeds 1-12, Dominion you / best rival): Ember 9 of 12 (1.06),
+  Tide 5 (0.95), Verdant 5 (1.02), Umbra 8 (1.05), Aurum 6 (1.02); 33 of 60. Without the Crown's 15,000 (which decides
+  most Ages) Tide still trailed: 0.96 +-0.03 against 0.98-1.01, and it broke the fewest sieges (24.9 against 26.1-26.8).
+  Why: Tide's Sapling Aspects were worth nearly nothing to a player who checks in every few hours. March speed only
+  brings a march home sooner, before the next visit anyway, and Pearlkeeper's +15% gathering raises what a march can
+  carry, while the field is what runs out (Tide with Pearlkeeper played every seed exactly as with Wavecaller). Fogbank
+  12 s and Undertow 15% were tried and did not help (4 of 12, 0.91): the bot's battles are decided by strength, and the
+  mods only spare troops.
+- **The change** (`divine.gd`, `saga.gd`): Wavecaller (Tide, Sapling A) also makes a broken siege pay 20% more Dominion
+  (`Saga.siege_prize`, which the siege's site panel shows too), Tide's vow and saga being the siege-breaker's;
+  Pearlkeeper (B) adds +5% city production. After (seeds 1-12): Ember 9 (1.06), **Tide 7 (1.00)**, Verdant 5 (1.02),
+  Umbra 8 (1.04), Aurum 6 (1.02): 35 of 60 (58%). Tide with Pearlkeeper (`PICKS=1000`): 5 of 12 (0.96), as Tide was.
+  Every god wins and loses; Ember is first and Verdant last, both within a 12-Age seed's luck.
+- **Pacing** (same runs): before Ascendant day 33.5-34.4, Sanctum 25 day 50.1-52.4 (mean 51.4); after 33.7-34.4,
+  50.4-53.2 (mean 51.9; one Umbra Age ended at Sanctum 24). The old sim at the same rules read 51-54: the repaired one
+  reads about a day earlier, from the weekly events and the steadier luck, not from these changes. Not retuned. Trimming
+  the events' 1 h and 8 h speed-ups was tried and changed nothing (Ember's 12 Ages identical): the Sanctum waits for
+  resources, not time.
+- **Moods side by side** (`Tidings.set_mood`, `mood`, `mood_line`, `fix_mood`): a mood is a boon or a bane (by the sign
+  of each multiplier; "defence" is damage taken, lower is better). One of each lasts 12 h; a new boon replaces only the
+  boon, a new bane only the bane, so a letter left unanswered (a default is always a bane) no longer wipes out a mood
+  the player paid for. State `tidings.mood = {boon: {mods, until}, bane: {...}}`; a save with the old single mood is
+  split by `Saga.fix` (and read as it is until then). The Season panel shows them: "Mood of the realm: Attack +8% (9 h)
+  · Fields and camps -15% (12 h)" (`content_shots` in English and German looked at: one line at 1600x900).
+- **Late alliance stories** (`Saga.rival_gap`, `rival_parts`): the letters come every 3 days, every 2 or 1 when fewer
+  days are left before the end on day 55; with 2 days left only parts 1-2, with 1 day part 1; none from day 55. Start
+  on day 40: 40, 43, 46, end 55 (as before); 47: 47, 49, 51; 52: 52, 53, 54 (was 52 and the end); 53: 53, 54; 54: 54.
+- **Checked**: `qa38_tidings` (moods: boon replaced by a boon, a default bane 22 minutes later beside the paid boon,
+  a bane replacing a bane, both across a save and gone after 12 h, an old save's mood split, the panel line; a story
+  from days 40, 47, 52, 53, 54, 55), `content_probe` (siege prize 1,000 / 1,200 with Wavecaller and the panel's number,
+  Pearlkeeper +5% production, the Aspect texts), `content_shots` (Season panel with a boon and a bane), `tidings`,
+  `save`, `oldsave` (r37 fixture with an old mood), `troops`, `text`, `lang`, `tutorial`, `age`, `saga_text`,
+  `saga_edges`, `check_scripts` 0 failed. 12 new or changed texts in six languages, machine-made.
+- **Left**: 12 seeds per god is still a wide net (an Age turns on the Crown); real battles were not re-run for the new
+  Pearlkeeper (economy only) or Wavecaller (Dominion only), so `gods_probe` is unchanged by them; the sim still ignores
+  archer, cavalry and god-body mods in its battles, and never casts targeted powers on Gates.

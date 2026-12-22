@@ -2074,7 +2074,7 @@ func _bonus(key: String) -> float:
 			return (1.0 + tech("masonry") + tech("gildedlaw")) * (1.0 + av("magistrate", 1)) * \
 					(1.0 + pv("edict") if has_effect("edict") else 1.0)
 		"production":
-			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots")) * (1.0 + av("harvestheart", 1))
+			return (1.0 + lead_talent("production")) * (1.0 + tech("husbandry") + tech("deeproots")) * (1.0 + av("harvestheart", 1) + av("pearlkeeper", 1))
 		"faith":
 			return float(Season.AGES[age].get("faith", 1.0)) * (1.0 + tech("devotion")) * (1.0 + pv("worldtree") if has_effect("worldtree") else 1.0) * (1.0 + av("arbiter") if has_effect("edict") else 1.0)
 	return 1.0

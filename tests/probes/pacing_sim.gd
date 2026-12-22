@@ -7,7 +7,8 @@ extends SceneTree
 ## ("todo" rows), so empty days show.
 ## godot --headless --path . -s tests/probes/pacing_sim.gd        (SESSIONS=5 DAYS=56 STEP=5)
 ##   DOMAIN=ember|tide|verdant|umbra|aurum|all   PICKS=0000 (Aspect A or B at Sapling, Awakened, Exalted, Ascendant)
-##   QUIET=1: only the summary line
+##   QUIET=1: only the summary line   DOMAIN=ember,tide: a list   EVFREEZE=1: one weekly event window all Age (before 22 Dec)
+##   The same seed plays the same Age every time (22 Dec 2026: sounds silenced, leftover timers zeroed).
 var g: Node
 var gen: WorldGen
 var step := 5.0
@@ -64,6 +65,10 @@ func _resolve(m: Dictionary) -> void:
 		pb.erase("chief")
 		pb["foe_mods"] = g.site_mod(pb["camp"])
 	var hollow: bool = pb.get("site_kind", "lair") != "city"
+	stats["fights"] = int(stats.get("fights", 0)) + 1
+	for id in Divine.ORDER[g.domain]:   # how often each power is still working when a battle starts
+		if g.has_effect(id, String(pb["camp"])) or g.has_effect(id) and Divine.POWERS[id]["target"] == "":
+			stats["up_" + id] = int(stats.get("up_" + id, 0)) + 1
 	var mods: Dictionary = pb["army_mods"]
 	var ours := _strength(pb["player"], 1, false, pb["hero"], pb.get("champion", "")) * \
 			sqrt(float(mods.get("attack", 1.0)) / float(mods.get("defence", 1.0)))
@@ -117,7 +122,8 @@ func _session() -> void:
 	_tidings()
 	_saga()
 	for i in Events.MILESTONES.size():
-		g.claim_event(i)
+		if not g.claim_event(i).is_empty():
+			stats["ev%d" % i] = int(stats.get("ev%d" % i, 0)) + 1
 	for st in [1, 3, 4]:
 		g.pick_aspect(st, int(picks[st - 1]))
 	if g.stage() >= 2 and not g.body_picked:
@@ -337,6 +343,8 @@ func _godwell() -> void:
 				"name": sg["site"], "tier": ss.get("tier", 0), "event": "siege"}).is_empty():
 			stats["saga_siege"] = int(stats.get("saga_siege", 0)) + 1
 	var tries := 0
+	if g.marches.size() >= g.march_slots() and (g.gates_held() < 2 or not g.held("heart")):
+		stats["gw_busy"] = int(stats.get("gw_busy", 0)) + 1
 	while g.marches.size() < g.march_slots() and tries < 4:
 		tries += 1
 		var going: Array = g.marches.filter(func(m): return m["phase"] != "back" and (String(m["target"]).begins_with("gate") or m["target"] == "heart"))
@@ -363,6 +371,7 @@ func _godwell() -> void:
 		if OS.get_environment("GATEDBG") != "":
 			print("  godwell day %d %s my %.0f their %.0f god %s held %d heart %s" % [g.day, target, my, their, god, g.gates_held(), g.held("heart")])
 		if my < their * edge:
+			stats["gw_weak"] = int(stats.get("gw_weak", 0)) + 1
 			return
 		var path := _route(s)
 		if path.size() < 2:
@@ -484,7 +493,7 @@ func _initialize() -> void:
 	if OS.get_environment("SESSIONS") == "":
 		sessions = [4, 5, 6][skill]
 	var dm := OS.get_environment("DOMAIN")
-	domains = UnitDefs.DOMAIN_ORDER.duplicate() if dm == "all" else ([dm] if dm != "" else ["ember"])
+	domains = UnitDefs.DOMAIN_ORDER.duplicate() if dm == "all" else (Array(dm.split(",")) if dm != "" else ["ember"])
 	if OS.get_environment("SEEDS") != "":   # SEEDS=1,2,3: every god with every seed (Ages with other luck)
 		var runs: Array = []
 		for sd in OS.get_environment("SEEDS").split(","):
@@ -494,6 +503,8 @@ func _initialize() -> void:
 
 
 func _step() -> void:
+	# the weekly events follow the simulated days, not today's date (EVFREEZE=1: one window all Age, as before 22 Dec)
+	g.event_clock = EVENT_EPOCH + (0.0 if OS.get_environment("EVFREEZE") != "" else float(g.clock))
 	g._process(step)
 	if Season.is_phase(g.day, "ascension"):
 		held_min["gates"] += g.gates_held() * step / 60.0
@@ -581,9 +592,20 @@ func _process(_d: float) -> bool:
 	if gen == null:
 		g.battle_ready.connect(_resolve)
 		g.raid_coming.connect(func(_r): stats["raids"] += 1)
+		g.site_lost.connect(_site_lost)
+		# nobody listens (22 Dec 2026): a sound takes random pitch and takes from the shared random numbers, and whether
+		# it plays goes by the wall clock, so the same seed played out differently from run to run
+		var sfx := root.get_node_or_null("Sfx")
+		if sfx != null:
+			sfx.set("_away", true)
 	var dm: String = domains.pop_front()
 	_play(dm)
 	return domains.is_empty()
+
+
+func _site_lost(id: String, _why: String) -> void:
+	if id.begins_with("gate") or id == "heart":
+		stats["gw_lost"] = int(stats.get("gw_lost", 0)) + 1
 
 
 func _saga_step() -> String:
@@ -598,6 +620,7 @@ func _say(t: String) -> void:
 
 
 var run_seed := 1
+const EVENT_EPOCH := 1797638400.0   # a Wednesday (UTC), as rites_probe uses
 
 
 func _play(dm: String) -> void:
@@ -607,6 +630,12 @@ func _play(dm: String) -> void:
 		dm = dm.get_slice(":", 0)
 	seed(run_seed)
 	g._reset()
+	# timers _reset leaves alone (22 Dec 2026): without this an Age played after another had other storms and gate
+	# raids than the same Age played alone (Tide seed 1: lost 97k v 145k alone, won 124k v 118k after Ember)
+	for v in ["_tide_t", "_gate_t", "_heal_t", "_upkeep_t", "_faith_t", "_autosave_t"]:
+		g.set(v, 0.0)
+	Saga._t = 0.0
+	g.event_clock = EVENT_EPOCH
 	g.ledger = {}
 	g.tut = -1
 	g.playing = false
@@ -679,6 +708,14 @@ func _play(dm: String) -> void:
 			dm, skill, run_seed, rank, "WON" if rank == 1 else "lost", int(g.dominion["you"]), int(g.dominion["r0"]),
 			int(g.dominion["r1"]), int(g.dominion["r2"]), held_min["heart"] / 60.0, held_min["gates"] / (12.0 * 1440.0),
 			g.saga["crown"], stats["lords"], int(stats.get("saga_siege", 0)), int(stats.get("claim_dom", 0)), _saga_step()])
+	print("GW %-8s seed %d  weak %d  busy %d  sent %d  army %d  strength %.0f  slots %d  cap %d  lost %d  gw lost %d" % [dm, run_seed, int(stats.get("gw_weak", 0)),
+			int(stats.get("gw_busy", 0)), int(stats.get("godwell", 0)), g.army_size(), g.strength(g.army), g.march_slots(), g.march_cap(), stats["lost"], int(stats.get("gw_lost", 0))])
+	var up := PackedStringArray()
+	for id in Divine.ORDER[dm]:
+		up.append("%s %.0f%%" % [id, 100.0 * int(stats.get("up_" + id, 0)) / maxf(1, int(stats.get("fights", 0)))])
+	print("EVENTS %-8s milestones claimed %s (of %d windows)" % [dm, [int(stats.get("ev0", 0)), int(stats.get("ev1", 0)), int(stats.get("ev2", 0)),
+			int(stats.get("ev3", 0)), int(stats.get("ev4", 0))], days * 4 / 7])
+	print("UP %-8s seed %d  battles %d  power working at the battle: %s" % [dm, run_seed, int(stats.get("fights", 0)), ", ".join(up)])
 	var vw := PackedStringArray()
 	for v in SagaMore.vows_of(dm):
 		vw.append("%s %d/%d%s" % [v["id"], SagaMore.progress(g, v), int(v["n"]), " KEPT" if SagaMore.kept(g, v["id"]) else ""])

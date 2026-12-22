@@ -83,8 +83,8 @@ const ASPECTS := {
 		4: [{"id": "suneater", "name": "Sun-Eater", "amt": [0.25], "text": "Cataclysm reaches 3 tiles instead of 2 and burns {0%}% of their health"},
 			{"id": "worldsmith", "name": "Worldsmith", "amt": [0.1], "text": "for {mins} min after Cataclysm, your troops take {0%}% less damage"}]},
 	"tide": {
-		1: [{"id": "wavecaller", "name": "Wavecaller", "amt": [0.15, 0.1], "text": "+{0%}% march speed, and your archers deal {1%}% more damage"},
-			{"id": "pearlkeeper", "name": "Pearlkeeper", "amt": [0.15], "text": "+{0%}% gathering"}],
+		1: [{"id": "wavecaller", "name": "Wavecaller", "amt": [0.15, 0.1, 0.2], "text": "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"},
+			{"id": "pearlkeeper", "name": "Pearlkeeper", "amt": [0.15, 0.05], "text": "+{0%}% gathering, +{1%}% city production"}],
 		2: [{"id": "leviathan", "name": "Leviathan", "amt": [0.2], "text": "a sea-serpent body with more health than most; your god's march moves {0%}% faster"},
 			{"id": "tempest", "name": "Tempest", "amt": [0.15], "text": "a storm-spirit body that fights from afar; divine powers recharge {0%}% faster"}],
 		3: [{"id": "undertow", "name": "Undertow", "amt": [0.3, 0.1], "text": "under Stormroad the enemies you fight deal {1%}% less damage and move {0%}% slower"},

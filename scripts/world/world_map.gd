@@ -812,6 +812,9 @@ func _season_panel() -> void:
 		_text(Lang.f("Dominion:  %s", "   ·   ".join(rows)))
 		if ph["id"] == "ascension":
 			_text(Lang.f("Whoever is first when day %d ends takes the Godwell. The Heart pays as much as six Gates.", int(ph["to"])))
+	var mood := Tidings.mood_line(Game)   # the tidings' boon and bane, side by side
+	if mood != "":
+		_text(mood)
 	for line in Saga.season_lines(Game) + SagaMore.season_lines(Game):
 		_text(line)
 	if not Game.pantheon.is_empty():
@@ -1670,7 +1673,7 @@ func _saga_site(s: Dictionary) -> bool:
 			"siege":
 				_title(Lang.f("Besieged by %s", eb["name"]), "war")
 				_text(Lang.f("Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them.",
-						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.dominion_prize(Game, Saga.SIEGE_DOMINION, Saga.SIEGE_SHARE)]))
+						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.siege_prize(Game)]))
 		_text(Lang.f("%s: %s", [Lang.t("Enemy"), _units_text(eb["enemy"])]))
 		_send_event = {"event": ev}
 		_send_rows("attack", s)

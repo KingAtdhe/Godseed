@@ -293,6 +293,7 @@ static func fix(s: Variant) -> Dictionary:
 	for k in f["tidings"]:
 		if not s["tidings"].has(k) or typeof(s["tidings"][k]) != typeof(f["tidings"][k]):
 			s["tidings"][k] = f["tidings"][k]
+	Tidings.fix_mood(s["tidings"])   # one mood (before 22 Dec 2026) -> a boon and a bane
 	if s["rivals"].size() != 3:
 		s["rivals"] = f["rivals"]
 	return s
@@ -753,7 +754,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 			var r := int(s["siege"].get("r", 0))
 			out = {"sigils": 6, "relics": 12, "faith": 300}
 			if Season.is_phase(g.day, "ascension"):
-				var dm := dominion_prize(g, SIEGE_DOMINION, SIEGE_SHARE)
+				var dm := siege_prize(g)
 				g.dominion["you"] = float(g.dominion["you"]) + dm
 				g.dominion["r%d" % r] = maxf(0.0, float(g.dominion["r%d" % r]) - dm / 2.0)
 				out["dominion"] = dm
@@ -1194,6 +1195,11 @@ static func dominion_prize(g, least: int, share: float) -> int:
 	return maxi(least, int(top * share))
 
 
+## Dominion for breaking a siege in Ascension (Tide's Wavecaller adds a share, 22 Dec 2026).
+static func siege_prize(g) -> int:
+	return int(dominion_prize(g, SIEGE_DOMINION, SIEGE_SHARE) * (1.0 + g.av("wavecaller", 2)))
+
+
 static func order_reward(g) -> Dictionary:
 	if Season.is_phase(g.day, "ascension"):
 		return {"dominion": dominion_prize(g, ORDER_DOMINION, ORDER_SHARE), "sigils": 3}
@@ -1500,7 +1506,7 @@ static func age_end(g, _rank: int) -> void:
 ## An alliance's story begins when it goes to war with you or bargains with you (a truce offer).
 static func _rival_start(g, r: int) -> void:
 	var rs: Dictionary = g.saga["rivals"][r]
-	if int(rs["start"]) > 0 or int(g.day) > SagaTwo.RIVAL_END:
+	if int(rs["start"]) > 0 or int(g.day) >= SagaTwo.RIVAL_END:   # on the last day there is no story left to tell
 		return
 	rs["start"] = int(g.day)
 	_rival_letter(g, r, 0)
@@ -1527,8 +1533,19 @@ static func _tick_rivals(g) -> void:
 		var ch := int(rs["ch"])
 		if d >= SagaTwo.RIVAL_END:   # the story ends with the war (an earlier end let an alliance stop the war: Sanctum 25 two days early)
 			_rival_end(g, r)
-		elif ch < 3 and d >= int(rs["start"]) + ch * SagaTwo.RIVAL_DAYS:
+		elif ch < rival_parts(int(rs["start"])) and d >= int(rs["start"]) + ch * rival_gap(int(rs["start"])):
 			_rival_letter(g, r, ch)
+
+
+## A story that starts late is told faster (22 Dec 2026; one that began on day 52 got one letter, then its end on day
+## 55): the letters every RIVAL_DAYS days, closer together when fewer days are left (2 or 1), and with only one or two
+## days left the last letters are left out; the end letter always comes on day RIVAL_END.
+static func rival_gap(start: int) -> int:
+	return clampi((SagaTwo.RIVAL_END - start) / RIVAL_STEPS, 1, SagaTwo.RIVAL_DAYS)
+
+
+static func rival_parts(start: int) -> int:
+	return clampi(SagaTwo.RIVAL_END - start, 0, RIVAL_STEPS)
 
 
 const RIVAL_STEPS := 3

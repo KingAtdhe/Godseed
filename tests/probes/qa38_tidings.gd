@@ -86,24 +86,48 @@ func _process(_d: float) -> bool:
 		last = id
 	_ok(twice.is_empty(), "109 tidings in a row, none twice running %s" % [twice])
 
-	# 4. moods: the newest replaces the last; kept across a save; an Age boon multiplies in
+	# 4. moods (22 Dec 2026): a boon and a bane side by side; a new boon replaces the boon, a bane only the bane; a
+	# default bane never wipes out a paid boon; kept across a save; an old save's single mood is split
 	_setup(20)
 	var mf: Dictionary = Tidings.send(g, "festival")
 	Tidings.answer(g, mf, 0)
 	var prod1 := Saga.bonus(g, "production")
 	var ms: Dictionary = Tidings.send(g, "smith")
 	Tidings.answer(g, ms, 0)
-	print("      festival production x%.2f, then the smith: production x%.2f attack x%.2f (one mood at a time)" % [prod1,
+	print("      festival production x%.2f, then the smith: production x%.2f attack x%.2f (a new boon replaces the boon)" % [prod1,
 			Saga.bonus(g, "production"), Saga.bonus(g, "attack")])
-	_ok(is_equal_approx(prod1, 1.15) and is_equal_approx(Saga.bonus(g, "attack"), 1.08), "moods: festival x1.15, then the smith's x1.08 replaces it")
+	_ok(is_equal_approx(prod1, 1.15) and is_equal_approx(Saga.bonus(g, "attack"), 1.08) and is_equal_approx(Saga.bonus(g, "production"), 1.0),
+			"moods: festival x1.15, then the smith's boon x1.08 replaces it")
+	g.clock += 22 * 60   # the first hour's two letters come 22 minutes apart: the second left alone, its default a bane
+	var mdr: Dictionary = Tidings.send(g, "drought")
+	mdr["tiding"]["until"] = int(g.clock)
+	Tidings.tick(g)
+	print("      the drought's default 22 min later: attack x%.2f production x%.2f, %s" % [Saga.bonus(g, "attack"), Saga.bonus(g, "production"),
+			Tidings.mood_line(g)])
+	_ok(int(mdr["tiding"]["answer"]) == 99 and is_equal_approx(Saga.bonus(g, "attack"), 1.08) and is_equal_approx(Saga.bonus(g, "production"), 0.85),
+			"a default bane sits beside the paid boon (attack x1.08 kept, production x0.85)")
+	_ok(Tidings.mood_line(g).contains("+8%") and Tidings.mood_line(g).contains("-15%"), "the Season panel's mood line shows both")
+	var mfg: Dictionary = Tidings.send(g, "fog")   # "Wait it out": defence x1.08, a bane
+	Tidings.answer(g, mfg, Tidings.all()["fog"]["opts"].size() - 1)
+	_ok(is_equal_approx(Saga.bonus(g, "attack"), 1.08) and is_equal_approx(Saga.bonus(g, "production"), 1.0) and is_equal_approx(Saga.bonus(g, "defence"), 1.08),
+			"a new bane replaces only the bane (defence x%.2f, production x%.2f, attack x%.2f)" % [Saga.bonus(g, "defence"), Saga.bonus(g, "production"), Saga.bonus(g, "attack")])
 	g.save_game()
 	g._reset()
 	g.load_game()
 	g.tut = -1
-	_ok(is_equal_approx(Saga.bonus(g, "attack"), 1.08), "the mood is kept across a save (attack x%.2f)" % Saga.bonus(g, "attack"))
+	_ok(is_equal_approx(Saga.bonus(g, "attack"), 1.08) and is_equal_approx(Saga.bonus(g, "defence"), 1.08),
+			"both moods are kept across a save (attack x%.2f, defence x%.2f)" % [Saga.bonus(g, "attack"), Saga.bonus(g, "defence")])
 	g.clock += Tidings.MOOD_SECS + 61
 	Tidings.tick(g)
-	_ok(is_equal_approx(Saga.bonus(g, "attack"), 1.0) and g.saga["tidings"]["mood"].is_empty(), "and it ends after %d h" % (Tidings.MOOD_SECS / 3600))
+	_ok(is_equal_approx(Saga.bonus(g, "attack"), 1.0) and g.saga["tidings"]["mood"].is_empty() and Tidings.mood_line(g) == "",
+			"and they end after %d h" % (Tidings.MOOD_SECS / 3600))
+	g.saga["tidings"]["mood"] = {"mods": {"attack": 1.08, "production": 0.9}, "until": int(g.clock) + 3600}   # a save before 22 Dec
+	Saga.fix(g.saga)
+	var mo: Dictionary = g.saga["tidings"]["mood"]
+	_ok(mo.has("boon") and mo.has("bane") and is_equal_approx(Saga.bonus(g, "attack"), 1.08) and is_equal_approx(Saga.bonus(g, "production"), 0.9),
+			"an old save's single mood becomes a boon and a bane %s" % [mo])
+	g.saga["tidings"]["mood"] = {"mods": {"faith": 1.2}, "until": int(g.clock) + 3600}   # not yet fixed: still read
+	_ok(is_equal_approx(Saga.bonus(g, "faith"), 1.2), "an unconverted old mood still counts (faith x%.2f)" % Saga.bonus(g, "faith"))
 
 	# 5. a letter left alone while away for days (time away in steps): its default bane starts when it ran out
 	_setup(20)
@@ -125,7 +149,7 @@ func _process(_d: float) -> bool:
 		var mood: Dictionary = g.saga["tidings"]["mood"]
 		print("      2.5 days away: drought answer %s, mood %s, clock %d" % [back.get("tiding", {}).get("answer", "?"), mood, int(g.clock)])
 		_ok(not back.is_empty() and int(back["tiding"]["answer"]) == 99, "a drought left alone while away: its default happened")
-		_ok(mood.is_empty() or int(mood["until"]) <= int(back["tiding"]["until"]) + Tidings.MOOD_SECS + 120,
+		_ok(mood.is_empty() or int(mood.get("bane", {}).get("until", 0)) <= int(back["tiding"]["until"]) + Tidings.MOOD_SECS + 120,
 				"its bane lasts 12 h from the letter's end, not from coming back")
 	else:
 		print("      (save is not a text Dictionary: away check skipped)")
@@ -184,6 +208,25 @@ func _process(_d: float) -> bool:
 		g.day = d
 		Saga._tick_rivals(g)
 	_ok(rs8["end"] == "defeat" and g.mail.size() - n0 == 2, "and it ends as %s with %d more letters" % [rs8["end"], g.mail.size() - n0])
+
+	# 8b. a story that starts late (22 Dec 2026): told faster, every letter before the end on day RIVAL_END
+	for start in [40, 47, 52, 53, 54, 55]:
+		_setup(start)
+		_war(["war", "wary", "wary"])
+		var n1: int = g.mail.size()
+		var days_of := PackedStringArray()
+		for d in range(start, 57):
+			g.day = d
+			var before: int = g.mail.size()
+			Saga._tick_rivals(g)
+			for i in g.mail.size() - before:
+				days_of.append(str(d))
+		var rs9: Dictionary = g.saga["rivals"][0]
+		var want: int = {40: 4, 47: 4, 52: 4, 53: 3, 54: 2, 55: 0}[start]
+		print("      story from day %d: letters on days %s, end %s" % [start, ",".join(days_of), rs9["end"]])
+		_ok(g.mail.size() - n1 == want and (want == 0 or days_of[days_of.size() - 1] == str(SagaTwo.RIVAL_END)) and \
+				(want < 3 or days_of[days_of.size() - 2] != str(SagaTwo.RIVAL_END)),
+				"a story from day %d: %d letters, the parts before day %d's end" % [start, g.mail.size() - n1, SagaTwo.RIVAL_END])
 
 	# 9. a tiding read but not answered stays in the mailbox while 45 read letters come after it (MAIL_KEEP 40)
 	_setup(45)
