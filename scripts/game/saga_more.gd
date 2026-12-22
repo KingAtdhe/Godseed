@@ -393,6 +393,8 @@ static func season_lines(g) -> Array:
 			st = Lang.t("kept")
 		elif broken(g, v):
 			st = Lang.t("broken this Age")
+		elif v.get("st", "") == "stage":   # a stage by its name, not its number ("0 of 4")
+			st = Lang.f("now: %s", UnitDefs.STAGES[g.stage()])
 		else:
 			st = Lang.f("%d of %d", [mini(progress(g, v), int(v["n"])), int(v["n"])])
 		rows.append(Lang.f("%s (%s): %s", [Lang.t(v["name"]), _goal_text(v), st]))

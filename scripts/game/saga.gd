@@ -269,7 +269,7 @@ static func fresh() -> Dictionary:
 			"boons": [], "boon": {}, "wander": {}, "wave": {}, "caravan": {},
 			"next": {"wander": 0, "wave": 0, "caravan": 0, "siege": 0}, "crown": "", "map_told": false, "vaults": {}, "oaths_told": [],
 			"tidings": Tidings.fresh(), "rivals": [_rival0(), _rival0(), _rival0()],
-			"age_ev": [], "vow_n": {}, "vows": [], "vow_told": false}
+			"age_ev": [], "vow_n": {}, "vows": [], "vow_told": false, "chief_down": {}}
 
 
 static func _rival0() -> Dictionary:
