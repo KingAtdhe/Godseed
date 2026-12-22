@@ -1024,6 +1024,36 @@ GitHub build gives the real one (the workflow prints `SIZES:` in its log and sum
   Shots: `docs/godot_shots/pack_battle.jpg` (stand-ins above, the pack loaded below), `pack_title.jpg`.
 - **Not checked**: a phone, the real GitHub download (redirects to its file host), the Android ASTC pack itself.
 
+## Export check (22 Dec 2026, round 43)
+Rounds 34-42 had never been exported (GitHub builds nothing since 18 Dec, account billing). Done by hand on a fresh
+clone: `SLIM=1` import, `tools/packs.py`, both Android presets with Godot's own templates.
+- **The export works.** Import 8 min with no errors, slimming 541.7 -> 179.7 MB (1,124 files, the same as in the last
+  GitHub build), 35 min on one core. Every `.import` in the APK and the pack points at a file that is there.
+- **Sizes against the last release (425edc9: APK 108.8 MB, pack 67.5 MB)**: the app's own files grew by 81 files and
+  1.4 MB packed (sounds 0.6, texts in six languages 0.4, scripts), so the Gradle APK should be about 110 MB; the pack
+  is the same (67.5 MB). The plain (not Gradle) APK made here is 132.5 MB because it stores the art unpacked.
+- **The extra pack could not reach a phone**: the repository is private, and its release files answer 404 to anyone not
+  signed in, so the split build would show stand-ins for good (every new champion as Kael, no T3-T5 troops, no Grand
+  buildings) and "The rest of the world waits for a connection". The workflow now looks at that: while the
+  repository is private it builds one APK with everything (`tools/packs.py --whole`, about 177 MB) and no
+  `pack_version.txt`, so nothing is fetched. Once it is public it splits again and then fetches the pack without
+  signing in, to prove a phone can. **To get back under 150 MB**: a public repository, or the pack on a public host
+  (`Packs.URL`) and `SPLIT` set to true.
+- **Workflow**: pinned to `ubuntu-26.04` (what `ubuntu-latest` was in the last good build), actions moved to their Node 24
+  versions (checkout, setup-java, cache v5, gh-release v3; GitHub is dropping Node 20), and it stops if
+  `packs.py` and `packs.gd` disagree. A build takes 30 minutes, 24 of them the import; every push to the branch that touches code costs that.
+- **`tests/probes/load_probe.gd`**: how long title, world, city and battle take to open and the memory after each, from
+  the project or from an exported pack.
+  Two runs each on this machine (software renderer, two frames of about 1.3 s included), code of the last APK -> now,
+  first visit: world 5.8-6.7 -> 5.2-8.8 s, city 4.3-4.4 -> 4.3-4.4 s, battle 3.1-3.5 -> 3.9-4.3 s. Memory of
+  the process after all four twice: 992-1,005 -> 1,016-1,048 MB; video memory the same (world 207, city 215, battle
+  246 MB). The scripts take about 0.2-0.3 s longer to load at the start (Saga, tidings, missions).
+- **Played from the exported packs** (`tools/pack_test.sh`, the app pack alone in an empty folder): title, world, city
+  and battle with pictures, 20 minutes of `monkey_probe` (109 visits, bad 0), `pack_probe` (46 stand-ins, none after
+  the pack loads mid-battle in 22 ms) and its `FETCH=1` (dead address, then a real fetch from a local server).
+- **Not checked**: the Gradle build with the notification plugin (Google's and Maven's servers are not reachable from
+  the build machine; neither its scripts nor the plugin changed since the last good build), and a phone.
+
 ## Interface draw calls (17 Dec 2026, technical artist)
 Godot 4.3's canvas renderer makes one draw call of every rectangle a control draws: each letter, each letter's outline,
 each piece of a plate, each map dot. A nav button cost about 30 calls, the world map at home about 1,000 of its 1,190.
