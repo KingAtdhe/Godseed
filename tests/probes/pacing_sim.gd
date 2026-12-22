@@ -112,7 +112,8 @@ func _session() -> void:
 	if "vows" in OS.get_environment("NOMORE"):
 		g.saga["vow_n"] = {}
 	for id in Divine.ORDER[g.domain]:   # powers without a target; the rest when a march goes out
-		if Divine.POWERS[id]["target"] == "" and id != "veilstep" and g.power_state(id) == "ready" and g.cast_power(id) == "":
+		var veil: bool = id == "veilstep" and not (OS.get_environment("MISSIONS") == "follow" and Missions._def(g).get("ev", "") == "power")
+		if Divine.POWERS[id]["target"] == "" and not veil and g.power_state(id) == "ready" and g.cast_power(id) == "":
 			stats["casts"] += 1
 	g.collect_all()
 	for i in g.rites_today().size():
@@ -121,6 +122,7 @@ func _session() -> void:
 	_godwell()
 	_tidings()
 	_saga()
+	_missions()
 	for i in Events.MILESTONES.size():
 		if not g.claim_event(i).is_empty():
 			stats["ev%d" % i] = int(stats.get("ev%d" % i, 0)) + 1
@@ -140,6 +142,8 @@ func _session() -> void:
 		var sb: String = g.build_block("sanctum")
 		if sb == "":
 			best = "sanctum"
+		elif _mission_build() != "":   # MISSIONS=follow: the mission's building next, as its Go button leads
+			best = _mission_build()
 		elif sb == "Not enough resources" and OS.get_environment("FIRST_HOUR") == "":   # a focused player saves for the Sanctum
 			break
 		else:
@@ -201,6 +205,41 @@ func _session() -> void:
 		stats["ranks"] += 1
 	# marches: gather with a third, hunt with the rest
 	_send_marches()
+
+
+## The mission chain (MISSIONS=0 leaves it alone): every mission done is claimed; the day each chapter ends is kept.
+var chapter_days := []
+
+
+func _missions() -> void:
+	if OS.get_environment("MISSIONS") == "0":
+		return
+	var guard := 0
+	while Missions.ready(g) and guard < 20:
+		guard += 1
+		var cur := Missions.current(g)
+		Missions.claim(g)
+		stats["missions"] = int(stats.get("missions", 0)) + 1
+		var back: String = OS.get_environment("MISSBACK")   # measuring: MISSBACK=res,speed takes those rewards back
+		for k in cur["reward"]:
+			if ("res" in back and k in ["grain", "timber", "stone", "ore"]) or ("speed" in back and k in ["m5", "h1", "h8"]):
+				if k in g.resources:
+					g.resources[k] = int(g.resources[k]) - int(cur["reward"][k])
+				else:
+					g.speedups[k] = int(g.speedups[k]) - int(cur["reward"][k])
+		if OS.get_environment("MISSDBG") != "":
+			print("  mission day %d %s" % [g.day, cur["id"]])
+		if cur["chapter_end"]:
+			chapter_days.append(int(g.day))
+
+
+func _mission_build() -> String:
+	if OS.get_environment("MISSIONS") != "follow":
+		return ""
+	var d: Dictionary = Missions._def(g)
+	if not g.missions["on"] or d.get("k", "") != "lv" or d["b"] == "sanctum" or g.level(d["b"]) >= int(d["n"]):
+		return ""
+	return d["b"] if g.build_block(d["b"]) == "" else ""
 
 
 ## Sigils into the lead's stars, then into a second champion; Relics into the lead's gear; talents into the Field.
@@ -502,7 +541,12 @@ func _initialize() -> void:
 		domains = runs
 
 
+var s25_at := 0.0         # the game clock when the Sanctum reached 25 (finer than the day)
+
+
 func _step() -> void:
+	if s25_at == 0.0 and g.level("sanctum") >= 25:
+		s25_at = g.clock
 	# the weekly events follow the simulated days, not today's date (EVFREEZE=1: one window all Age, as before 22 Dec)
 	g.event_clock = EVENT_EPOCH + (0.0 if OS.get_environment("EVFREEZE") != "" else float(g.clock))
 	g._process(step)
@@ -648,6 +692,8 @@ func _play(dm: String) -> void:
 	reached = {}
 	unreachable = {}
 	held_min = {"heart": 0.0, "gates": 0.0}
+	chapter_days = []
+	s25_at = 0.0
 	gen = WorldGen.new()
 	Saga.patch_map(gen.sites, g.age)
 	var nomore := OS.get_environment("NOMORE")   # measuring: NOMORE=tidings,ageev leaves the 21 Dec content out
@@ -721,6 +767,9 @@ func _play(dm: String) -> void:
 		vw.append("%s %d/%d%s" % [v["id"], SagaMore.progress(g, v), int(v["n"]), " KEPT" if SagaMore.kept(g, v["id"]) else ""])
 	print("VOWS %-8s %s  age events %d  chiefs %d  oaths2 %d  tidings %d" % [dm, ", ".join(vw), int(g.saga["stats"].get("age_ev", 0)),
 			int(g.saga["stats"].get("chiefs", 0)), int(g.saga["stats"].get("oaths2", 0)), int(stats.get("tidings", 0))])
+	var mc := Missions.current(g)
+	print("MISSIONS %-8s claimed %d, chapters ended on days %s, now at %s (%d/%d) %s; Sanctum 25 at day %.2f" % [dm, int(stats.get("missions", 0)),
+			chapter_days, mc["id"], int(mc["have"]), int(mc["need"]), mc["waiting"], 1.0 + s25_at / g.DAY_LENGTH if s25_at > 0.0 else 0.0])
 	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [
 			dm, picks, reached.get(1, "-"), reached.get(2, "-"), reached.get(3, "-"), reached.get(4, "-"),
 			sanctum25 if sanctum25 > 0 else "-", g.level("sanctum"), g.faith_total / 1000, stats["raids"], stats["raids_lost"],

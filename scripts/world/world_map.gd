@@ -846,7 +846,7 @@ func _season_panel() -> void:
 		HoldCard.on(b, Details.banner.bind(bn))
 		if Game.banner == bn[0]:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	for sb in Saga.BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS:   # banners won with Deeds, second sagas and vows
+	for sb in Saga.BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS + Missions.BANNERS:   # banners won with Deeds, second sagas and vows
 		if not Saga.banner_won(Game, sb[0]):
 			continue
 		var b2 := _button(brow, sb[1], func():

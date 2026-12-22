@@ -238,6 +238,7 @@ var story_seen: Array = []        # "<season>:<phase>" chapter beats already tol
 var second := ""                  # the second champion of a march (GDD: a lead and a second champion)
 var second_home := true
 var codex: Array = []             # unlocked Lore pages (carries over between Ages)
+var missions := {}                # the mission chain (Missions.fresh(); the banner and the count of Ages carry over)
 var saga := {}                    # Saga: the late war, quests, map events, Deeds (Saga.fresh(); part carries over)
 signal codex_unlocked(id: String)          # the last defence fought without you: {won, lord, lost, plunder}                # the first hunt's Faith, for the FAITH step's line
 
@@ -266,7 +267,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
 		"story_seen", "away_owed", "long_build_done", "god_wounded", "rebirths",
-		"body_picked", "presets", "saga"]
+		"body_picked", "presets", "saga", "missions"]
 
 
 func _init() -> void:
@@ -364,6 +365,7 @@ func _reset() -> void:
 	_mail_id = 1
 	story_seen = []
 	saga = Saga.fresh()
+	missions = Missions.fresh()
 
 
 func _ready() -> void:
@@ -518,6 +520,7 @@ func note(event: String, n: int = 1) -> void:
 			r["n"] = mini(int(r["goal"]), int(r["n"]) + n)
 			hit = true
 	Saga.note(self, event, n)
+	Missions.note(self, event, n)
 	if hit:
 		changed.emit()
 
@@ -702,6 +705,8 @@ func banner_colour() -> Color:
 		return SagaTwo.BANNER_COL[banner]
 	if SagaMore.BANNER_COL.has(banner):
 		return SagaMore.BANNER_COL[banner]
+	if Missions.BANNER_COL.has(banner):
+		return Missions.BANNER_COL[banner]
 	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
 
 
@@ -1000,6 +1005,8 @@ func gates_held() -> int:
 
 func _tick_season(delta: float) -> void:
 	Saga.tick(self, delta)
+	if int(clock) != int(clock - delta):
+		Missions.tick(self)   # a waiting mission starts when its need is met
 	var ph := Season.phase(day)
 	if ph["id"] == "shrinewars":
 		_tide_t += delta
@@ -1098,7 +1105,8 @@ func _end_season() -> void:
 func new_season() -> void:
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
-			"ascended": ascended, "mail": mail, "_mail_id": _mail_id, "saga": Saga.carry(saga)}
+			"ascended": ascended, "mail": mail, "_mail_id": _mail_id, "saga": Saga.carry(saga),
+			"missions": Missions.carry(missions)}
 	_reset()
 	for k in keep:
 		set(k, keep[k])
@@ -1886,6 +1894,7 @@ func load_game() -> bool:
 	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
 		champs = {champion: Champions.new_entry()}
 	saga = Saga.fix(saga)    # saves from before 18 Dec 2026 have none
+	missions = Missions.fix(d.get("missions", {}), self)   # saves from before 22 Dec 2026: the chapter reached
 	if tut == Tutorial.DONE:   # closed on "Your realm is yours" (its gift is paid): the tutorial is over (QA 21 Dec 2026)
 		tut = -1
 	pending_battle = {}

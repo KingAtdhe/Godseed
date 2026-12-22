@@ -1137,6 +1137,8 @@ static func chain_def(g) -> Dictionary:
 static func banner_won(g, id: String) -> bool:
 	if id.begins_with("vow_"):
 		return SagaMore.banner_won(g, id)
+	if Missions.BANNER_COL.has(id):
+		return Missions.banner_won(g, id)
 	for dm in SagaTwo.CHAINS:
 		if SagaTwo.CHAINS[dm]["banner"] == id:
 			return int(g.saga["chain"].get(dm + "_2", {}).get("step", 0)) >= 8

@@ -1,0 +1,228 @@
+extends SceneTree
+## The mission chain (not shipped): plays the whole chain for each god through the real rules (builds and stages as
+## state, events through Game.note with the battle that is being settled, Aspects, bodies, stars and recruits through
+## Game's own calls), checking for each mission that it waits while its need is unmet and starts by itself after,
+## that events from before it started do not count, that it is not done before its goal, that the claim pays and moves
+## on, and that its Go points at a real place. Then: a save in the middle, the end of the chain, the next Age, and every
+## old save in tests/fixtures/saves. Prints MISSIONS PASS or MISSIONS FAIL. Writes user://save.dat.
+## godot --headless --path . --fixed-fps 30 -s tests/probes/missions_probe.gd
+const PANELS := ["powers", "heroes", "mail", "season", "rites"]
+const SITES := ["lair", "node", "pass", "shrine", "ruin", "behemoth", "gate", "heart", "city", "caravan", "siege", "vault"]
+var fails := 0
+var g: Node
+
+
+func _ok(ok: bool, what: String) -> void:
+	if not ok:
+		print("FAIL  " + what)
+		fails += 1
+
+
+func _note(d: Dictionary, n: int) -> void:
+	var ev: String = d.get("ev", "")
+	if d["k"] == "vow":
+		ev = Missions._vow(g)["ev"]
+	g.pending_battle = {"level": int(d.get("lv", 1)), "site_kind": "lair"}
+	g.note(ev, n)
+	g.pending_battle = {}
+
+
+## Makes the realm meet mission d.
+func _meet(d: Dictionary) -> void:
+	var need: int = Missions._goal(g, d)
+	match d["k"]:
+		"lv":
+			g.buildings[d["b"]] = maxi(int(g.buildings.get(d["b"], 0)), need)
+			g.buildings["sanctum"] = maxi(int(g.buildings["sanctum"]), need)
+		"stage":
+			g.faith_total = maxi(g.faith_total, UnitDefs.STAGE_FAITH[need])
+			g.buildings["sanctum"] = maxi(int(g.buildings["sanctum"]), 5 * need)
+		"aspect":
+			_ok(g.pick_aspect(need, 1), "%s: Aspect picked" % d["id"])
+		"body":
+			_ok(g.set_god_body(UnitDefs.DOMAINS[g.domain]["bodies"][1]), "%s: body picked" % d["id"])
+		"champ":
+			g.champs[g.champion]["lv"] = need
+		"stars":
+			while int(g.champs[g.champion]["stars"]) < need:
+				g.sigils += Champions.STAR_COST[int(g.champs[g.champion]["stars"])]
+				_ok(g.star_up(g.champion) == "", "%s: star up" % d["id"])
+		"gear":
+			g.buildings["forge"] = maxi(int(g.buildings.get("forge", 0)), 9)
+			while Missions._have(g, d) < need:
+				for s in Champions.SLOTS:
+					if Missions._have(g, d) < need:
+						var t := int(g.champs[g.champion]["gear"][s]) + 1
+						var c := Champions.gear_cost(t)
+						g.relics += int(c["relics"])
+						g.resources["ore"] = int(g.resources["ore"]) + int(c["ore"])
+						_ok(g.forge_gear(g.champion, s) == "", "%s: gear forged" % d["id"])
+		"champs":
+			for id in UnitDefs.CHAMPION_ORDER:
+				if g.champs.size() < need and not g.champs.has(id):
+					g.sigils += 40
+					_ok(g.recruit(id) == "", "%s: recruit" % d["id"])
+		"rank":
+			var p: String = Divine.ORDER[g.domain][0]
+			g.resources["faith"] = int(g.resources["faith"]) + 100000
+			_ok(g.buy_rank(p) == "", "%s: rank bought" % d["id"])
+		"hold":
+			var k := 1
+			while Missions._have(g, d) < need:
+				g.sites["%s_%d" % [d["site"], k] if d["site"] != "shrine" else "shrine%d" % k] = {"alive": true, "held": true}
+				k += 1
+		"gates":
+			for k in need:
+				g.sites["gate%d" % k] = {"alive": true, "held": true}
+		"saga":
+			g.saga["chain"][g.domain] = {"step": need, "n": 0}
+		"end":
+			g._end_season()
+		"ev", "vow":
+			_note(d, need - 1)
+			_ok(not Missions.current(g)["done"], "%s: not done one short" % d["id"])
+			if d.has("lv"):   # a lair below the level does not count
+				g.pending_battle = {"level": int(d["lv"]) - 1, "site_kind": "lair"}
+				g.note(String(d["ev"]), 1)
+				g.pending_battle = {}
+				_ok(not Missions.current(g)["done"], "%s: a lower level does not count" % d["id"])
+			_note(d, 1)
+
+
+func _go_ok(go: Dictionary) -> bool:
+	match go.get("to", ""):
+		"city":
+			return Buildings.DEFS.has(go.get("building", ""))
+		"site":
+			return SITES.has(go.get("site", "")) and go.has("level")
+		"panel":
+			return PANELS.has(go.get("panel", ""))
+		"world":
+			return true
+	return false
+
+
+func _play_chain(dm: String, save_at: int) -> void:
+	seed(7)
+	g._reset()
+	g.new_game()
+	g.playing = false
+	g.set_domain(dm)
+	g.champion = Tutorial.first_champion(dm)
+	g.champs = {g.champion: Champions.new_entry()}
+	var cur: Dictionary = Missions.current(g)
+	_ok(cur["id"] == Missions.CHAIN[0]["id"] and cur["waiting"] != "", "%s: waits for the tutorial (%s)" % [dm, cur["waiting"]])
+	g.note("collect", 5)
+	g._process(1.0)
+	_ok(not g.missions["on"], "%s: does not start during the tutorial" % dm)
+	g.tut = -1
+	g._process(1.0)
+	_ok(g.missions["on"] and Missions.current(g)["waiting"] == "", "%s: starts by itself after the tutorial" % dm)
+	g.resources = {"grain": 0, "timber": 0, "stone": 0, "ore": 0, "faith": 0}
+	var claimed := 0
+	var chapters := 0
+	var guard := 0
+	while Missions.current(g)["id"] != "" and guard < 200:
+		guard += 1
+		cur = Missions.current(g)
+		var i: int = cur["index"] - 1
+		var d: Dictionary = Missions.CHAIN[i]
+		_ok(cur["title"] != "" and cur["text"] != "" and cur["chapter_title"] != "" and cur["reward_text"] != "",
+				"%s %s: words" % [dm, d["id"]])
+		_ok(_go_ok(cur["go"]), "%s %s: go %s" % [dm, d["id"], cur["go"]])
+		var r: Dictionary = d.get("req", {})
+		if int(r.get("day", 0)) > g.day:
+			_ok(cur["waiting"] != "" and not g.missions["on"], "%s %s: waits for day %d" % [dm, d["id"], r["day"]])
+			if d["k"] == "ev":   # an event before it starts does not count
+				_note(d, Missions._goal(g, d))
+			g.day = int(r["day"])
+			g._process(1.0)
+			_ok(g.missions["on"] and Missions.current(g)["waiting"] == "", "%s %s: starts by itself on day %d" % [dm, d["id"], g.day])
+		_ok(g.missions["on"], "%s %s: running" % [dm, d["id"]])
+		if d["k"] in ["ev", "vow"]:
+			_ok(int(Missions.current(g)["have"]) == 0, "%s %s: counts from zero (%d)" % [dm, d["id"], Missions.current(g)["have"]])
+		_meet(d)
+		cur = Missions.current(g)
+		_ok(cur["done"] and Missions.ready(g), "%s %s: done (%d / %d)" % [dm, d["id"], cur["have"], cur["need"]])
+		var grain0 := int(g.resources["grain"])
+		var ichor0: int = g.ichor
+		var champs0: int = g.champs.size()
+		var out: Array = Missions.claim(g)
+		claimed += 1
+		_ok(out[0] != "" and out[1] in ["mission", "chapter", "chain"], "%s %s: claim says %s" % [dm, d["id"], out])
+		_ok(int(g.resources["grain"]) - grain0 == int(cur["reward"]["grain"]), "%s %s: Grain paid" % [dm, d["id"]])
+		_ok(g.ichor - ichor0 == int(cur["reward"].get("ichor", 0)), "%s %s: Ichor paid" % [dm, d["id"]])
+		if String(cur["reward"].get("champion", "")) != "":
+			_ok(g.champs.size() == champs0 + 1 and g.champs.has(cur["reward"]["champion"]), "%s %s: champion joined" % [dm, d["id"]])
+		if cur["chapter_end"]:
+			chapters += 1
+			_ok(out[1] != "mission", "%s %s: chapter's sound" % [dm, d["id"]])
+		_ok(Missions.claim(g)[0] == "" or Missions.current(g)["done"], "%s %s: a claim pays once" % [dm, d["id"]])
+		if claimed == save_at:
+			if Missions.CHAIN[i + 1]["k"] in ["ev", "vow"] and g.missions["on"]:
+				_note(Missions.CHAIN[i + 1], 1)   # a count in the middle of a mission
+			var mid: Dictionary = g.missions.duplicate(true)
+			g.save_game()
+			g.missions = Missions.fresh()
+			_ok(g.load_game(), "%s: loads in the middle" % dm)
+			_ok(g.missions["id"] == mid["id"] and int(g.missions["n"]) == int(mid["n"]) and g.missions["on"] == mid["on"] \
+					and int(g.missions["claimed"]) == int(mid["claimed"]), "%s: the mission survives a save (%s)" % [dm, g.missions])
+			g.tut = -1
+			g.playing = false
+			g.missions["n"] = 0   # the next checks count from zero again
+	_ok(claimed == Missions.CHAIN.size(), "%s: all %d missions claimed (%d)" % [dm, Missions.CHAIN.size(), claimed])
+	_ok(chapters == Missions.CHAPTERS.size(), "%s: %d chapters" % [dm, chapters])
+	cur = Missions.current(g)
+	_ok(cur["id"] == "" and cur["waiting"] != "" and not Missions.ready(g) and Missions.claim(g)[0] == "", "%s: the end of the chain" % dm)
+	_ok(Saga.banner_won(g, "keeper"), "%s: the Keeper's banner is won" % dm)
+	print("  %s: %d missions, %d chapters, now: %s" % [dm, claimed, chapters, cur["waiting"]])
+	# the next Age: the chain starts again at chapter 1, the banner stays
+	g.new_season()
+	g.playing = false
+	_ok(g.missions["id"] == Missions.CHAIN[0]["id"] and g.missions["banner"] and int(g.missions["ages"]) == 1, "%s: next Age starts again" % dm)
+	g._process(1.0)
+	_ok(g.missions["on"], "%s: next Age's first mission runs" % dm)
+
+
+func _old_saves() -> void:
+	var dir := "res://tests/fixtures/saves"
+	for file in DirAccess.get_files_at(dir):
+		if not file.ends_with(".dat"):
+			continue
+		var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(dir + "/" + file))
+		_ok(not d.has("missions"), file + ": an old save")
+		d["time"] = Time.get_unix_time_from_system() - 30.0
+		var f := FileAccess.open("user://save.dat", FileAccess.WRITE)
+		f.store_buffer(var_to_bytes(d))
+		f.close()
+		_ok(g.load_game(), file + " loads")
+		g.playing = false
+		g._process(1.0)
+		var cur: Dictionary = Missions.current(g)
+		_ok(cur["id"] != "" and cur["title"] != "", file + ": a mission")
+		print("  %s: day %d, Sanctum %d -> chapter %d, %s (%d / %d) %s" % [file, g.day, g.level("sanctum"), cur["chapter"], cur["title"],
+				cur["have"], cur["need"], cur["waiting"]])
+		g.save_game()
+		_ok(g.load_game() and g.missions["id"] == cur["id"], file + ": saved and loaded again")
+		g.playing = false
+
+
+func _process(_d: float) -> bool:
+	g = root.get_node("Game")
+	var k := 0
+	for dm in UnitDefs.DOMAIN_ORDER:
+		k += 1
+		_play_chain(dm, 10 + 15 * k)
+	_old_saves()
+	# every mission's words exist for each god and language
+	for code in ["de", "fr", "es", "it", "pt_BR", "pl"]:
+		Lang.use(code)
+		for i in Missions.CHAIN.size():
+			g.missions = Missions.fresh()
+			g.missions["id"] = Missions.CHAIN[i]["id"]
+			g.missions["on"] = true
+			var cur: Dictionary = Missions.current(g)
+			_ok(not "%" in cur["title"] and not "%" in cur["reward_text"], "%s %s: filled" % [code, cur["id"]])
+	Lang.use("en")
+	print("MISSIONS %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
+	return true

@@ -2909,6 +2909,498 @@ msgstr "Słońce zachodzi nad tą Erą. Dotrzymaliśmy przysięgi, Strażniku."
 msgid "The Age is judged, and not in our favour. We accept the verdict. We will appeal."
 msgstr "Era osądzona, i nie na naszą korzyść. Przyjmujemy wyrok. Złożymy odwołanie."
 
+#: scripts/game/missions.gd
+msgid "The First Root"
+msgstr "Pierwszy korzeń"
+
+#: scripts/game/missions.gd
+msgid "“A seed in the ash, Keeper. Small. Hungry. Yours. Build around me, and I will grow.”"
+msgstr "„Ziarno w popiele, Strażniku. Małe. Głodne. Twoje. Buduj wokół mnie, a urosnę.”"
+
+#: scripts/game/missions.gd
+msgid "A Sapling Stirs"
+msgstr "Sadzonka się budzi"
+
+#: scripts/game/missions.gd
+msgid "“I can feel the sun now. Give me a Sanctum worth growing in, and let me reach for it.”"
+msgstr "„Czuję już słońce. Daj mi Sanktuarium, w którym warto rosnąć, i pozwól mi po nie sięgnąć.”"
+
+#: scripts/game/missions.gd
+msgid "The Hunt Widens"
+msgstr "Łowy się poszerzają"
+
+#: scripts/game/missions.gd
+msgid "“The Hollow nest wherever we are not. Go where they are, Keeper, and come back with more than you took.”"
+msgstr "„Wydrążeni gnieżdżą się wszędzie, gdzie nas nie ma. Idź tam, gdzie są, Strażniku, i wróć z większym łupem, niż zabrałeś.”"
+
+#: scripts/game/missions.gd
+msgid "A Body for the God"
+msgstr "Ciało dla boga"
+
+#: scripts/game/missions.gd
+msgid "“Roots, then hands. Raise me high enough, and I will walk with your marches.”"
+msgstr "„Najpierw korzenie, potem ręce. Wznieś mnie dość wysoko, a pójdę z twoimi marszami.”"
+
+#: scripts/game/missions.gd
+msgid "The Keeper's Roads"
+msgstr "Drogi Strażnika"
+
+#: scripts/game/missions.gd
+msgid "“Every road out of your city is a promise. Keep them open, and let the lords learn your banner.”"
+msgstr "„Każda droga z twojego miasta to obietnica. Trzymaj je otwarte i niech władcy poznają twój sztandar.”"
+
+#: scripts/game/missions.gd
+msgid "The Shrine Wars"
+msgstr "Wojny o chramy"
+
+#: scripts/game/missions.gd
+msgid "“The shrines are singing, Keeper, and not for me. Not yet. Take them, and let them learn my name.”"
+msgstr "„Chramy śpiewają, Strażniku, i nie dla mnie. Jeszcze nie. Zdobądź je, niech poznają moje imię.”"
+
+#: scripts/game/missions.gd
+msgid "Deep Places"
+msgstr "Głębokie miejsca"
+
+#: scripts/game/missions.gd
+msgid "“The old world is still down there, under the ruins. Go deep, and bring back what the Hollow guard.”"
+msgstr "„Stary świat wciąż jest tam w dole, pod ruinami. Zejdź głęboko i przynieś to, czego strzegą Wydrążeni.”"
+
+#: scripts/game/missions.gd
+msgid "The Hollow Tide"
+msgstr "Fala Wydrążonych"
+
+#: scripts/game/missions.gd
+msgid "“Here it comes: the whole Hollow, all at once. Stand, Keeper. Stand, and I will stand with you.”"
+msgstr "„Nadchodzi: wszyscy Wydrążeni naraz. Stój, Strażniku. Stój, a ja stanę z tobą.”"
+
+#: scripts/game/missions.gd
+msgid "Ascension"
+msgstr "Wniebowstąpienie"
+
+#: scripts/game/missions.gd
+msgid "“The Gates are open. Everything we built was for this. Walk to the Godwell, and take what is ours.”"
+msgstr "„Bramy są otwarte. Wszystko, co zbudowaliśmy, było dla tej chwili. Idź do Boskiego Źródła i weź, co nasze.”"
+
+#: scripts/game/missions.gd
+msgid "The Godwell's Choice"
+msgstr "Wybór Boskiego Źródła"
+
+#: scripts/game/missions.gd
+msgid "“The Godwell will choose before the Age is out. Let it find us standing at its edge.”"
+msgstr "„Boskie Źródło wybierze, zanim skończy się Era. Niech nas zastanie stojących na jego krawędzi.”"
+
+#: scripts/game/missions.gd
+msgid "Raise the %s to level %d"
+msgstr "%s: rozbuduj do poziomu %d"
+
+#: scripts/game/missions.gd
+msgid "Build the %s"
+msgstr "%s: zbuduj"
+
+#: scripts/game/missions.gd
+msgid "Tap it in your city, then Upgrade. A building can't rise above the Sanctum."
+msgstr "Dotknij go w mieście, potem Ulepsz. Żaden budynek nie przerośnie Sanktuarium."
+
+#: scripts/game/missions.gd
+msgid "Raise your god to %s"
+msgstr "Wznieś swojego boga do etapu: %s"
+
+#: scripts/game/missions.gd
+msgid "Faith from the Hollow, shrines and the Temple grows your god. The Sanctum must be high enough too."
+msgstr "Wiara z Wydrążonych, chramów i Świątyni daje wzrost twojemu bogu. Sanktuarium też musi być dość wysokie."
+
+#: scripts/game/missions.gd
+msgid "Choose your god's Aspect at %s"
+msgstr "Wybierz Aspekt swojego boga: %s"
+
+#: scripts/game/missions.gd
+msgid "Open Powers & Aspects and pick one of the two. The pick holds for the Age."
+msgstr "Otwórz Moce i Aspekty i wybierz jeden z dwóch. Wybór obowiązuje przez całą Erę."
+
+#: scripts/game/missions.gd
+msgid "Choose your god's body"
+msgstr "Wybierz ciało swojego boga"
+
+#: scripts/game/missions.gd
+msgid "Open God & champion: the god you raise walks to war in the body you choose."
+msgstr "Otwórz Bóg i czempion: bóg, którego wychowujesz, pójdzie na wojnę w wybranym ciele."
+
+#: scripts/game/missions.gd
+msgid "Raise your champion to level %d"
+msgstr "Rozwiń czempiona do poziomu %d"
+
+#: scripts/game/missions.gd
+msgid "A champion learns in every battle they lead."
+msgstr "Czempion uczy się w każdej bitwie, którą prowadzi."
+
+#: scripts/game/missions.gd
+msgid "Give a champion %d [star|stars]"
+msgstr "Daj czempionowi gwiazdki: %d"
+
+#: scripts/game/missions.gd
+msgid "Stars cost Sigils, from the Hollow, ruins and Passes. Open God & champion."
+msgstr "Gwiazdki kosztują Pieczęcie z Wydrążonych, ruin i Przełęczy. Otwórz Bóg i czempion."
+
+#: scripts/game/missions.gd
+msgid "Forge your champion's gear: %d [tier|tiers] in all"
+msgstr "Wykuj ekwipunek czempiona, stopnie łącznie: %d"
+
+#: scripts/game/missions.gd
+msgid "Forge a piece of gear for your champion"
+msgstr "Wykuj część ekwipunku dla czempiona"
+
+#: scripts/game/missions.gd
+msgid "The Forge makes gear from Relics and Ore. Open God & champion."
+msgstr "Kuźnia wykuwa ekwipunek z Relikwii i rudy. Otwórz Bóg i czempion."
+
+#: scripts/game/missions.gd
+msgid "Have %d champions in your service"
+msgstr "Miej czempionów na służbie: %d"
+
+#: scripts/game/missions.gd
+msgid "Recruit champions with Sigils in God & champion."
+msgstr "Werbuj czempionów za Pieczęcie w Bóg i czempion."
+
+#: scripts/game/missions.gd
+msgid "Raise a divine power to rank %d"
+msgstr "Podnieś boską moc do rangi %d"
+
+#: scripts/game/missions.gd
+msgid "After Ascendant, Faith buys power ranks in Powers & Aspects."
+msgstr "Po Wzniesionym Wiara kupuje rangi mocy w Moce i Aspekty."
+
+#: scripts/game/missions.gd
+msgid "Hold %d Gates at the same time"
+msgstr "Utrzymaj %d Bramy jednocześnie"
+
+#: scripts/game/missions.gd
+msgid "Gates are taken from the Hollow and the alliances. Hold them, and win them back when they fall."
+msgstr "Bramy odbiera się Wydrążonym i sojuszom. Utrzymuj je i odbijaj, gdy padną."
+
+#: scripts/game/missions.gd
+msgid "Finish %d steps of your god's saga"
+msgstr "Ukończ kroki sagi swojego boga: %d"
+
+#: scripts/game/missions.gd
+msgid "Your god's saga is in the Daily Rites, on the God's saga tab."
+msgstr "Saga twojego boga jest w Obrzędach dnia, w karcie Saga boga."
+
+#: scripts/game/missions.gd
+msgid "Work toward your vow: %s"
+msgstr "Pracuj nad ślubowaniem: %s"
+
+#: scripts/game/missions.gd
+msgid "Your god's vows are in the Season panel. This is a twentieth of one."
+msgstr "Ślubowania twojego boga są w panelu Sezon. To jedna dwudziesta jednego z nich."
+
+#: scripts/game/missions.gd
+msgid "See the Age to its end"
+msgstr "Dotrwaj do końca Ery"
+
+#: scripts/game/missions.gd
+msgid "When Ascension is over, the Godwell chooses. Hold on to the last day."
+msgstr "Gdy Wniebowstąpienie się skończy, Boskie Źródło wybiera. Wytrwaj do ostatniego dnia."
+
+#: scripts/game/missions.gd
+msgid "Start %d builds or upgrades"
+msgstr "Rozpocznij budowy lub ulepszenia: %d"
+
+#: scripts/game/missions.gd
+msgid "Tap a building in your city."
+msgstr "Dotknij budynku w mieście."
+
+#: scripts/game/missions.gd
+msgid "Collect your city's output %d times"
+msgstr "Zbierz produkcję miasta tyle razy: %d"
+
+#: scripts/game/missions.gd
+msgid "Collect your city's output"
+msgstr "Zbierz produkcję miasta"
+
+#: scripts/game/missions.gd
+msgid "Farms, camps and the Temple fill up. Tap Collect in your city."
+msgstr "Farmy, obozy i Świątynia się zapełniają. Dotknij Zbierz w mieście."
+
+#: scripts/game/missions.gd
+msgid "Train %d troops"
+msgstr "Wyszkol żołnierzy: %d"
+
+#: scripts/game/missions.gd
+msgid "Open the Barracks or the Archery Range in your city."
+msgstr "Otwórz Koszary lub Strzelnicę w mieście."
+
+#: scripts/game/missions.gd
+msgid "Defeat %d Hollow lairs"
+msgstr "Pokonaj legowiska Wydrążonych: %d"
+
+#: scripts/game/missions.gd
+msgid "Tap a lair on the world map and attack it."
+msgstr "Dotknij legowiska na mapie świata i zaatakuj je."
+
+#: scripts/game/missions.gd
+msgid "Defeat %d Hollow [lair|lairs] of level %d or more"
+msgstr "Pokonaj legowiska Wydrążonych: %d (poziom %d lub wyżej)"
+
+#: scripts/game/missions.gd
+msgid "Stronger lairs lie further in: beyond the Passes, and near the shrines."
+msgstr "Silniejsze legowiska są dalej w głębi: za Przełęczami i blisko chramów."
+
+#: scripts/game/missions.gd
+msgid "Bring home %d resources from fields"
+msgstr "Przynieś z pól surowce: %d"
+
+#: scripts/game/missions.gd
+msgid "Tap a field on the world map and send gatherers."
+msgstr "Dotknij pola na mapie świata i wyślij zbieraczy."
+
+#: scripts/game/missions.gd
+msgid "Start %d research"
+msgstr "Rozpocznij badania: %d"
+
+#: scripts/game/missions.gd
+msgid "Start a research"
+msgstr "Rozpocznij badanie"
+
+#: scripts/game/missions.gd
+msgid "Open the Academy in your city."
+msgstr "Otwórz Akademię w mieście."
+
+#: scripts/game/missions.gd
+msgid "Answer %d [tiding|tidings]"
+msgstr "Odpowiedz na wieści: %d"
+
+#: scripts/game/missions.gd
+msgid "Answer one of the day's tidings"
+msgstr "Odpowiedz na jedną z wieści dnia"
+
+#: scripts/game/missions.gd
+msgid "The day's tidings come by Mail. Choose one of the two answers."
+msgstr "Wieści dnia przychodzą Pocztą. Wybierz jedną z dwóch odpowiedzi."
+
+#: scripts/game/missions.gd
+msgid "Cast a divine power %d times"
+msgstr "Użyj boskiej mocy tyle razy: %d"
+
+#: scripts/game/missions.gd
+msgid "Cast a divine power"
+msgstr "Użyj boskiej mocy"
+
+#: scripts/game/missions.gd
+msgid "Open Powers & Aspects. Some powers are cast on a place of the map."
+msgstr "Otwórz Moce i Aspekty. Niektóre moce rzuca się na miejsce na mapie."
+
+#: scripts/game/missions.gd
+msgid "Claim %d Daily Rites"
+msgstr "Odbierz Obrzędy dnia: %d"
+
+#: scripts/game/missions.gd
+msgid "Open the Daily Rites and claim the ones you have done."
+msgstr "Otwórz Obrzędy dnia i odbierz te wykonane."
+
+#: scripts/game/missions.gd
+msgid "Heal %d wounded troops"
+msgstr "Wylecz rannych żołnierzy: %d"
+
+#: scripts/game/missions.gd
+msgid "Wounded troops go to the Hospital. It heals them while you play."
+msgstr "Ranne oddziały trafiają do Lecznicy. Leczy je, gdy grasz."
+
+#: scripts/game/missions.gd
+msgid "Take %d Passes or shrines"
+msgstr "Zdobądź Przełęcze lub chramy: %d"
+
+#: scripts/game/missions.gd
+msgid "Take a Pass or shrine"
+msgstr "Zdobądź Przełęcz lub chram"
+
+#: scripts/game/missions.gd
+msgid "Tap a Pass or a shrine on the world map and attack its Hollow."
+msgstr "Dotknij Przełęczy lub chramu na mapie świata i zaatakuj jego Wydrążonych."
+
+#: scripts/game/missions.gd
+msgid "Take an Outer Pass"
+msgstr "Zdobądź Zewnętrzną Przełęcz"
+
+#: scripts/game/missions.gd
+msgid "The Passes in the first wall open on day 5. Holding one opens the way inward."
+msgstr "Przełęcze w pierwszym murze otwierają się 5. dnia. Utrzymanie jednej otwiera drogę w głąb."
+
+#: scripts/game/missions.gd
+msgid "Take an Inner Pass"
+msgstr "Zdobądź Wewnętrzną Przełęcz"
+
+#: scripts/game/missions.gd
+msgid "The Passes in the second wall lead to the shrines and the Godwell."
+msgstr "Przełęcze w drugim murze prowadzą do chramów i Boskiego Źródła."
+
+#: scripts/game/missions.gd
+msgid "Take a shrine"
+msgstr "Zdobądź chram"
+
+#: scripts/game/missions.gd
+msgid "A shrine pays Faith every hour you hold it, and gives a blessing."
+msgstr "Chram płaci Wiarę za każdą godzinę, gdy go trzymasz, i daje błogosławieństwo."
+
+#: scripts/game/missions.gd
+msgid "Beat %d rival lords"
+msgstr "Pokonaj rywalizujących władców: %d"
+
+#: scripts/game/missions.gd
+msgid "Beat a rival lord"
+msgstr "Pokonaj rywalizującego władcę"
+
+#: scripts/game/missions.gd
+msgid "Rival lords' cities stand on the world map. Their plunder is rich."
+msgstr "Miasta rywalizujących władców stoją na mapie świata. Ich łupy są bogate."
+
+#: scripts/game/missions.gd
+msgid "Win %d battles led by your champion"
+msgstr "Wygraj bitwy prowadzone przez czempiona: %d"
+
+#: scripts/game/missions.gd
+msgid "Send your champion with a march."
+msgstr "Wyślij czempiona z marszem."
+
+#: scripts/game/missions.gd
+msgid "Search %d ruins"
+msgstr "Przeszukaj ruiny: %d"
+
+#: scripts/game/missions.gd
+msgid "Search a ruin"
+msgstr "Przeszukaj ruinę"
+
+#: scripts/game/missions.gd
+msgid "Ruins lie in the Heartlands. Only a march with a champion can search them."
+msgstr "Ruiny leżą w Sercu Krain. Tylko marsz z czempionem może je przeszukać."
+
+#: scripts/game/missions.gd
+msgid "Raid or save %d [caravan|caravans]"
+msgstr "Złup lub ocal %d [karawanę|karawany|karawan]"
+
+#: scripts/game/missions.gd
+msgid "Caravans cross the island from day 6. Their road is marked on the map."
+msgstr "Karawany przemierzają wyspę od 6. dnia. Ich droga jest zaznaczona na mapie."
+
+#: scripts/game/missions.gd
+msgid "Win %d defences of your city"
+msgstr "Wygraj obrony miasta: %d"
+
+#: scripts/game/missions.gd
+msgid "Defend your city"
+msgstr "Obroń swoje miasto"
+
+#: scripts/game/missions.gd
+msgid "Rival lords and the Hollow Tide march on your city. Win when they come."
+msgstr "Rywalizujący władcy i Fala Wydrążonych idą na twoje miasto. Wygraj, gdy przyjdą."
+
+#: scripts/game/missions.gd
+msgid "Beat %d named chiefs of the Hollow"
+msgstr "Pokonaj nazwanych wodzów Wydrążonych: %d"
+
+#: scripts/game/missions.gd
+msgid "Beat a named chief of the Hollow"
+msgstr "Pokonaj nazwanego wodza Wydrążonych"
+
+#: scripts/game/missions.gd
+msgid "Some days a lair is led by a named chief. Its panel says so."
+msgstr "Niektórych dni legowiskiem dowodzi nazwany wódz. Jego panel to mówi."
+
+#: scripts/game/missions.gd
+msgid "Break into %d deep vaults"
+msgstr "Włam się do głębokich krypt: %d"
+
+#: scripts/game/missions.gd
+msgid "Break into a deep vault"
+msgstr "Włam się do głębokiej krypty"
+
+#: scripts/game/missions.gd
+msgid "From Exalted, a ruin's deep vault can be opened by a march with a champion."
+msgstr "Od Wywyższonego marsz z czempionem może otworzyć głęboką kryptę ruiny."
+
+#: scripts/game/missions.gd
+msgid "Slay %d Behemoths"
+msgstr "Zabij Behemoty: %d"
+
+#: scripts/game/missions.gd
+msgid "Slay a Behemoth"
+msgstr "Zabij Behemota"
+
+#: scripts/game/missions.gd
+msgid "The Behemoth's lair is a raid for a whole march, with the god and a champion."
+msgstr "Legowisko Behemota to rajd dla całego marszu, z bogiem i czempionem."
+
+#: scripts/game/missions.gd
+msgid "Break %d [siege|sieges]"
+msgstr "Przerwij %d [oblężenie|oblężenia|oblężeń]"
+
+#: scripts/game/missions.gd
+msgid "From day 40 the alliances besiege what you hold. March on the siege camp."
+msgstr "Od 40. dnia sojusze oblegają to, co trzymasz. Maszeruj na obóz oblężniczy."
+
+#: scripts/game/missions.gd
+msgid "Take %d Gates or the Heart"
+msgstr "Zdobądź Bramy lub Serce: %d"
+
+#: scripts/game/missions.gd
+msgid "Take a Gate of the Godwell"
+msgstr "Zdobądź Bramę Boskiego Źródła"
+
+#: scripts/game/missions.gd
+msgid "The Gates open in Ascension, on day 43."
+msgstr "Bramy otwierają się we Wniebowstąpieniu, 43. dnia."
+
+#: scripts/game/missions.gd
+msgid "Keeper's road"
+msgstr "Droga Strażnika"
+
+#: scripts/game/missions.gd
+msgid "Finish the first lessons."
+msgstr "Najpierw ukończ pierwsze lekcje."
+
+#: scripts/game/missions.gd
+msgid "Opens on day %d of the Age."
+msgstr "Otwiera się w dniu Ery: %d."
+
+#: scripts/game/missions.gd
+msgid "Needs your god at %s."
+msgstr "Wymaga boga na etapie: %s."
+
+#: scripts/game/missions.gd
+msgid "Needs the Sanctum at level %d."
+msgstr "Wymaga Sanktuarium na poziomie %d."
+
+#: scripts/game/missions.gd
+msgid "%d Ichor"
+msgstr "%d Ichoru"
+
+#: scripts/game/missions.gd
+msgid "%d x %s [1$speed-up|speed-ups]"
+msgstr "%d x %s przyspieszenia"
+
+#: scripts/game/missions.gd
+msgid "a champion joins you: %s"
+msgstr "dołącza czempion: %s"
+
+#: scripts/game/missions.gd
+msgid "a banner: %s"
+msgstr "sztandar: %s"
+
+#: scripts/game/missions.gd
+msgid "Every mission of this Age is done. The chain begins again with the next Age."
+msgstr "Każda misja tej Ery jest wykonana. Łańcuch zacznie się od nowa w następnej Erze."
+
+#: scripts/game/missions.gd
+msgid "Mission done: %s"
+msgstr "Misja wykonana: %s"
+
+#: scripts/game/missions.gd
+msgid "Every mission of the Age is done: %s"
+msgstr "Każda misja Ery jest wykonana: %s"
+
+#: scripts/game/missions.gd
+msgid "Chapter done: %s. %s"
+msgstr "Rozdział wykonany: %s. %s"
+
 #: scripts/game/notify.gd
 msgid "Building done"
 msgstr "Budowa zakończona"
@@ -2964,58 +3456,6 @@ msgstr "Pobieranie reszty świata: %d%%"
 #: scripts/game/packs.gd
 msgid "The rest of the world waits for a connection (tap to retry)"
 msgstr "Reszta świata czeka na połączenie (dotknij, by ponowić)"
-
-#: scripts/game/rites.gd
-msgid "Defeat %d Hollow lairs"
-msgstr "Pokonaj legowiska Wydrążonych: %d"
-
-#: scripts/game/rites.gd
-msgid "Bring home %d resources from fields"
-msgstr "Przynieś z pól surowce: %d"
-
-#: scripts/game/rites.gd
-msgid "Train %d troops"
-msgstr "Wyszkol żołnierzy: %d"
-
-#: scripts/game/rites.gd
-msgid "Start %d builds or upgrades"
-msgstr "Rozpocznij budowy lub ulepszenia: %d"
-
-#: scripts/game/rites.gd
-msgid "Collect your city's output %d times"
-msgstr "Zbierz produkcję miasta tyle razy: %d"
-
-#: scripts/game/rites.gd
-msgid "Cast a divine power %d times"
-msgstr "Użyj boskiej mocy tyle razy: %d"
-
-#: scripts/game/rites.gd
-msgid "Cast a divine power"
-msgstr "Użyj boskiej mocy"
-
-#: scripts/game/rites.gd
-msgid "Start %d research"
-msgstr "Rozpocznij badania: %d"
-
-#: scripts/game/rites.gd
-msgid "Start a research"
-msgstr "Rozpocznij badanie"
-
-#: scripts/game/rites.gd
-msgid "Heal %d wounded troops"
-msgstr "Wylecz rannych żołnierzy: %d"
-
-#: scripts/game/rites.gd
-msgid "Take %d Passes or shrines"
-msgstr "Zdobądź Przełęcze lub chramy: %d"
-
-#: scripts/game/rites.gd
-msgid "Take a Pass or shrine"
-msgstr "Zdobądź Przełęcz lub chram"
-
-#: scripts/game/rites.gd
-msgid "Win %d battles led by your champion"
-msgstr "Wygraj bitwy prowadzone przez czempiona: %d"
 
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
@@ -3080,26 +3520,6 @@ msgstr "Ostatnia Noc. Jeśli Serce jest twoje, przymierze w wojnie z tobą rusza
 #: scripts/game/saga.gd
 msgid "The war is over. The Godwell has chosen, and the island holds its breath."
 msgstr "Wojna skończona. Boskie Źródło wybrało, a wyspa wstrzymuje oddech."
-
-#: scripts/game/saga.gd
-msgid "Hold %d Gates at the same time"
-msgstr "Utrzymaj %d Bramy jednocześnie"
-
-#: scripts/game/saga.gd
-msgid "Break %d [siege|sieges]"
-msgstr "Przerwij %d [oblężenie|oblężenia|oblężeń]"
-
-#: scripts/game/saga.gd
-msgid "Beat %d rival lords"
-msgstr "Pokonaj rywalizujących władców: %d"
-
-#: scripts/game/saga.gd
-msgid "Take %d Gates or the Heart"
-msgstr "Zdobądź Bramy lub Serce: %d"
-
-#: scripts/game/saga.gd
-msgid "Raid or save %d [caravan|caravans]"
-msgstr "Złup lub ocal %d [karawanę|karawany|karawan]"
 
 #: scripts/game/saga.gd
 msgid "Stonegrub"
@@ -3546,10 +3966,6 @@ msgid "Make me Ascendant. I will rule for one Age, Keeper, and then I will keep 
 msgstr "Uczyń mnie Wzniesioną. Będę rządzić przez jedną Erę, Strażniku, a potem dotrzymam słowa. Zapisz to."
 
 #: scripts/game/saga.gd
-msgid "Search %d ruins"
-msgstr "Przeszukaj ruiny: %d"
-
-#: scripts/game/saga.gd
 msgid "%s swore to lead %d victories."
 msgstr "Przysięga: %s. Poprowadzić zwycięstwa: %d."
 
@@ -3650,10 +4066,6 @@ msgid "Behemoth-slayer"
 msgstr "Pogromca Behemotów"
 
 #: scripts/game/saga.gd
-msgid "Slay %d Behemoths"
-msgstr "Zabij Behemoty: %d"
-
-#: scripts/game/saga.gd
 msgid "Delver"
 msgstr "Grotołaz"
 
@@ -3680,10 +4092,6 @@ msgstr "Złup lub ocal karawany: %d"
 #: scripts/game/saga.gd
 msgid "Vault-diver"
 msgstr "Nurek Krypt"
-
-#: scripts/game/saga.gd
-msgid "Break into %d deep vaults"
-msgstr "Włam się do głębokich krypt: %d"
 
 #: scripts/game/saga.gd
 msgid "Veteran of Ages"
@@ -3736,10 +4144,6 @@ msgstr "Czempioni z pełnym zestawem kutym w żarze: %d"
 #: scripts/game/saga.gd
 msgid "Chiefbane"
 msgstr "Pogromca wodzów"
-
-#: scripts/game/saga.gd
-msgid "Beat %d named chiefs of the Hollow"
-msgstr "Pokonaj nazwanych wodzów Wydrążonych: %d"
 
 #: scripts/game/saga.gd
 msgid "Behemoth bone"
@@ -5378,16 +5782,8 @@ msgid "The inner Passes and the shrines open. A shrine pays Faith while you hold
 msgstr "Otwierają się wewnętrzne Przełęcze i chramy. Chram daje Wiarę, póki go trzymasz, a co {shrine_h} godz. wrogi sojusz może przyjść i ci go odebrać."
 
 #: scripts/game/season.gd
-msgid "The Hollow Tide"
-msgstr "Fala Wydrążonych"
-
-#: scripts/game/season.gd
 msgid "Lairs grow {up} levels stronger and fill up faster. Every {tide_h} hours the Hollow take back a Pass or a shrine. About once a day a horde marches on your city, bigger each time, the last one with a Behemoth."
 msgstr "Legowiska rosną o {up} poz. i szybciej się zapełniają. Co {tide_h} godz. Wydrążeni odbierają Przełęcz lub chram. Mniej więcej raz dziennie horda maszeruje na twoje miasto, za każdym razem większa, ostatnia z Behemotem."
-
-#: scripts/game/season.gd
-msgid "Ascension"
-msgstr "Wniebowstąpienie"
 
 #: scripts/game/season.gd
 msgid "The Godwell's Gates open. Each Gate earns 1 Dominion a minute, the Heart 6 for whoever also holds 2 Gates. Rivals storm what you hold. The most Dominion at the end wins the Age, and that can be a rival."
@@ -7560,14 +7956,6 @@ msgstr "Więcej idzie na marne: machiny są słabe przeciw wojskom za murem."
 #: scripts/ui/details.gd
 msgid "x%s %s"
 msgstr "x%s %s"
-
-#: scripts/ui/details.gd
-msgid "%d Ichor"
-msgstr "%d Ichoru"
-
-#: scripts/ui/details.gd
-msgid "%d x %s [1$speed-up|speed-ups]"
-msgstr "%d x %s przyspieszenia"
 
 #: scripts/ui/details.gd
 msgid "a %s (not built)"
