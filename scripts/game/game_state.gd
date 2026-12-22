@@ -604,7 +604,7 @@ func send_mail(title: String, text: String, loot: Dictionary = {}) -> Dictionary
 	while mail.size() > MAIL_KEEP:   # the oldest read ones go first
 		var drop := -1
 		for i in range(mail.size() - 1, -1, -1):
-			if mail[i]["read"] and mail[i]["claimed"]:
+			if mail[i]["read"] and mail[i]["claimed"] and int(mail[i].get("tiding", {}).get("answer", 0)) >= 0:   # not a tiding still open
 				drop = i
 				break
 		mail.remove_at(drop if drop >= 0 else mail.size() - 1)
@@ -1881,6 +1881,8 @@ func load_game() -> bool:
 	if not d.has("champs"):  # saves from before champions grew: keep the champion they had
 		champs = {champion: Champions.new_entry()}
 	saga = Saga.fix(saga)    # saves from before 18 Dec 2026 have none
+	if tut == Tutorial.DONE:   # closed on "Your realm is yours" (its gift is paid): the tutorial is over (QA 21 Dec 2026)
+		tut = -1
 	pending_battle = {}
 	var raw_away := Time.get_unix_time_from_system() - float(d.get("time", 0.0))
 	return_gift = {}

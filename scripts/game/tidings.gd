@@ -100,14 +100,22 @@ const POOL := {
 
 
 static func fresh() -> Dictionary:
-	return {"next": 0, "count": {}, "mood": {}, "free": 0, "free_next": 0}
+	return {"next": 0, "count": {}, "mood": {}, "free": 0, "free_next": 0, "last": ""}
 
 
 ## A tiding the realm can have today (map events only on their days; the first hour only plain ones).
 static func _can(g, id: String) -> bool:
 	var e: Dictionary = POOL[id]
-	if e.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) > Saga.ASC_END):
+	# its answer can come a day later, and the map events end with day ASC_END (QA 21 Dec 2026: a day-54 nest woke a
+	# Hollow wave on day 55)
+	if e.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) >= Saga.ASC_END):
 		return false
+	return true
+
+
+## A letter written under another Age's clock (the clock starts again at 0 each Age, the mail is kept): run out.
+static func stale(g, td: Dictionary) -> bool:
+	return int(td.get("until", 0)) > int(g.clock) + LASTS
 	return true
 
 
@@ -122,6 +130,8 @@ static func pick(g) -> String:
 		if not _can(g, id):
 			continue
 		var k := int(t["count"].get(id, 0)) * 100 + (i * 37 + int(g.day)) % 100
+		if id == String(t.get("last", "")):   # never the same two days running (after a full round all counts are equal)
+			k += 1 << 20
 		if k < best_k:
 			best_k = k
 			best = id
@@ -135,6 +145,9 @@ static func tick(g) -> void:
 	if not t["mood"].is_empty() and now >= int(t["mood"]["until"]):
 		t["mood"] = {}
 	for m in g.mail:   # letters left unanswered: their default happens
+		if m.get("kind", "") == "tiding" and int(m["tiding"]["answer"]) < 0 and stale(g, m["tiding"]):
+			m["tiding"]["answer"] = 99   # the last Age's letter: its Age is over, nothing happens
+			continue
 		if m.get("kind", "") == "tiding" and int(m["tiding"]["answer"]) < 0 and now >= int(m["tiding"]["until"]):
 			var e: Dictionary = POOL.get(m["tiding"]["id"], {})
 			m["tiding"]["answer"] = 99
@@ -157,6 +170,7 @@ static func send(g, id: String) -> Dictionary:
 	var e: Dictionary = POOL[id]
 	var t: Dictionary = g.saga["tidings"]
 	t["count"][id] = int(t["count"].get(id, 0)) + 1
+	t["last"] = id
 	var r := randi() % Season.RIVALS.size()
 	var body := Lang.k(e["text"], Season.RIVALS[r]["name"]) if e.get("rival", false) else Lang.k(e["text"])
 	var m: Dictionary = g.send_mail(Lang.k(e["title"]), body + "\n" + Lang.k("Answer within a day."))
@@ -168,7 +182,7 @@ static func send(g, id: String) -> Dictionary:
 ## The buttons of an open tiding letter: [[label, why-not or ""], ...] ([] when answered or run out).
 static func buttons(g, m: Dictionary) -> Array:
 	var td: Dictionary = m.get("tiding", {})
-	if td.is_empty() or int(td["answer"]) >= 0 or int(g.clock) >= int(td["until"]) or not POOL.has(td["id"]):
+	if td.is_empty() or int(td["answer"]) >= 0 or int(g.clock) >= int(td["until"]) or stale(g, td) or not POOL.has(td["id"]):
 		return []
 	var out: Array = []
 	for o in POOL[td["id"]]["opts"]:
@@ -188,7 +202,7 @@ static func answer(g, m: Dictionary, i: int) -> Array:
 	var td: Dictionary = m.get("tiding", {})
 	if td.is_empty() or int(td["answer"]) >= 0:
 		return ["Already answered.", ""]
-	if int(g.clock) >= int(td["until"]):
+	if int(g.clock) >= int(td["until"]) or stale(g, td):
 		return ["The offer has run out.", ""]
 	var o: Dictionary = POOL[td["id"]]["opts"][i]
 	var cost := _scale(g, o.get("pay", {}))
