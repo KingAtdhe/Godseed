@@ -41,13 +41,18 @@ Each worktree needs its own save folder: set XDG_DATA_HOME.
 ## Done 18-19 Dec (all on main, see HANDOFF items 34-37)
 Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, names in sentences, memory leak fix, toasts/chips/claim locks, daily tidings, second sagas, alliance stories, first-hour speed-ups, Ages 4-6 tested.
 
+## Done 21-22 Dec (HANDOFF item 38, on claude/godseed-assets)
+- qa-tester: test round on rounds 36-37, five bugs fixed (Android back froze the tutorial for good, stale and repeated tidings, Mail order).
+- gameplay-designer (+ writer's voice): 34 tidings, Age events, broods and chiefs, second oaths, god vows; War Orders 3%.
+
 ## Next jobs (from 21 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the APK and the 68 MB pack; run the APK on an Android emulator here with the pack download; a two-minute phone checklist for Saba to use only if she wants |
-| gameplay-designer + writer | More content: more tidings and events per Age, more champion and Hollow variety, a reason to replay each god; keep pacing and the attentive win rate near half |
-| ux-engineer | Champions list and full-army attack still scroll at 16:9 with larger text; siege relief line wraps to 4 lines |
-| technical-artist | Vault battle shows grass tufts on basalt; siege camp can sit on a slope; champion skills close up |
+| gameplay-designer | Tide on Dominion (won 2 of 12 Ages); moods should not be overwritten by a default; numbers with separators |
+| writer | Read the 350 new texts against the GDD and the god voices; an alliance story that starts on day 52 |
+| ux-engineer | Champions list and full-army attack still scroll at 16:9 with larger text; siege relief line wraps to 4 lines; Codex toast over panel headers; tiding titles in Mail in Cinzel |
+| technical-artist | Vault battle shows grass tufts on basalt and a chapel and tree behind; siege camp can sit on a slope; jagged wave ring on rock; champion skills close up |
 | sound-designer | A sound for each tiding and second-saga step; war versions of themes only if credits allow (750 each) |
-| qa-tester | Full test round on rounds 36-37 (tidings, second sagas, alliance stories, Saga look) |
+| qa-tester | Test round on round 38 content (vows, chiefs, follow-up tidings) |
 | everyone | Native readers for six languages; a real phone |
