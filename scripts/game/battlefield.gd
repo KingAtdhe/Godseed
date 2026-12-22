@@ -369,6 +369,7 @@ func _spawn_camp_battle() -> void:
 
 
 var champ2: Unit
+var _chief: Unit                   # the lair's named chief, if it has one
 
 
 ## A lair's named chief (HollowKin): one of its kind, bigger, carrying CHIEF_ADD more of them (health and damage of
@@ -376,7 +377,7 @@ var champ2: Unit
 func _make_chief() -> void:
 	var c: Dictionary = camp.get("chief", {})
 	var line := HollowKin.battle_line(camp)
-	if not c.is_empty():
+	if not c.is_empty() and not _left.get("chief_down", false):   # (a chief that fell before the app closed stays down)
 		for u in _units(1):
 			if String(u.get_meta("type", "")) != c["kind"]:
 				continue
@@ -389,6 +390,7 @@ func _make_chief() -> void:
 			u.bar_height = u.bar_height * HollowKin.CHIEF_SCALE + 0.2
 			u.display_name = Lang.t(c["name"])
 			u.set_meta("chief", true)
+			_chief = u
 			ChiefLook.wear(u)   # a violet rim, a circle under it, a crown of crystals
 			SfxBus.chief(u)     # its call after the opening drums, its fall
 			break
@@ -459,6 +461,8 @@ func _state() -> Dictionary:
 			out["mine" if team == 0 else "foes"][t] = [maxi(1, int(round(n * each))), float(sum[team][t][1]) / n]
 	for k in [["hero", hero], ["champ", champ], ["second", champ2]]:
 		out[k[0]] = k[1].hp / k[1].max_hp if is_instance_valid(k[1]) and k[1].alive else 0.0
+	if not camp.get("chief", {}).is_empty() and (_left.get("chief_down", false) or not (is_instance_valid(_chief) and _chief.alive)):
+		out["chief_down"] = true
 	return out
 
 

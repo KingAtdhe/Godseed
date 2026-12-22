@@ -1512,10 +1512,11 @@ func hold_details(p: Vector2) -> Variant:
 	elif s["kind"] in ["lair", "behemoth", "ruin"] and not st["alive"]:
 		stats.append(["State", Lang.t("cleared")])
 	elif s["kind"] == "lair":   # today's brood and chief (HollowKin)
-		var bd := HollowKin.brood(Game, s["id"], int(s.get("level", 1)))
+		var lvk := Saga.lair_level(Game, s["id"], int(s.get("level", 1)))   # the level it fights at, as start_battle
+		var bd := HollowKin.brood(Game, s["id"], lvk)
 		if bd != "":
 			stats.append(["Brood", Lang.t(HollowKin.BROODS[bd]["name"])])
-		var ch := HollowKin.chief(Game, s["id"], int(s.get("level", 1)), Game.guards(int(s.get("level", 1))))
+		var ch := HollowKin.chief(Game, s["id"], lvk, Game.guards(lvk))
 		if not ch.is_empty():
 			stats.append(["Chief", Lang.t(ch["name"])])
 	return {"title": site_label(s), "stats": stats, "lines": ["Tap to open it."]}
@@ -1612,9 +1613,8 @@ func _open_site(s: Dictionary) -> void:
 			if not st["alive"]:
 				_text(Lang.f("Cleared. The Hollow gather here again in %s.", WorldOverlay._clock(st["respawn"])))
 			else:
-				var lv3: int = s["level"]
-				if Game.season_phase()["id"] == "tide":   # as start_battle does
-					lv3 += Season.TIDE_LEVEL_UP
+				var lv3: int = Saga.lair_level(Game, s["id"], int(s["level"]))   # the Tide and a Hollow wave, as start_battle
+				if Game.season_phase()["id"] == "tide":
 					_text(Lang.f("The Hollow Tide: this lair fights as level %d, and pays for it.", lv3))
 				_army_line(s, Game.guards(lv3), "Hollow")
 				var kin := HollowKin.panel_line(Game, s["id"], lv3)   # today's brood and chief
