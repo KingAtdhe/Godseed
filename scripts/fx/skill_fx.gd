@@ -77,7 +77,7 @@ static func burst(parent: Node, pos: Vector3, col: Color, size: float = 1.0) -> 
 
 
 ## Floating name over a unit (skill names, "+120 Faith"). Its size is set for the battle's usual view (30 m or more
-## away) and shrinks for a camera zoomed in closer (down to 40% at 12 m), so a close look is not one big word.
+## away) and shrinks for a camera zoomed in closer (down to 55% at 16 m and nearer), so a close look is not one big word.
 static func label(parent: Node, u: Node3D, text: String, col: Color, height: float = -1.0) -> void:
 	var l := Label3D.new()
 	l.text = text
@@ -91,7 +91,7 @@ static func label(parent: Node, u: Node3D, text: String, col: Color, height: flo
 	var h: float = height if height > 0.0 else (float(bh) if bh != null else 2.0) + 0.6
 	l.global_position = u.global_position + Vector3.UP * h
 	var cam := l.get_viewport().get_camera_3d()
-	var k := 1.0 if cam == null else clampf(cam.global_position.distance_to(l.global_position) / 30.0, 0.4, 1.0)
+	var k := 1.0 if cam == null else clampf(cam.global_position.distance_to(l.global_position) / 30.0, 0.55, 1.0)
 	l.pixel_size = 0.008 * k
 	var tw := l.create_tween().set_parallel(true)
 	tw.tween_property(l, "global_position:y", l.global_position.y + 1.4 * k, 1.3)

@@ -1328,3 +1328,36 @@ everything rides on the Mail letter, the map events' markers and battle scenery,
   the simulation always plays the Age of Plenty, so the other Ages' events were only run by the probe; the vow numbers
   come from the attentive bot (a real player may find Tide's and Umbra's second vows harder or easier); amounts show
   without thousands separators ("220000").
+
+## Look round 39 (22 Dec 2026, technical artist)
+Five things seen in the Saga's places and in battle, fixed in scripts and shaders (no new pictures or models, 0 credits).
+- **The deep vault reads as underground everywhere**: `Battlefield` dresses a vault battle as `"cave"` (`SagaScene.kind`
+  = vault): no grass tufts or flowers, dark grey rocks, grey cave spires round the edge instead of the biome's trees.
+  `SagaScene._vault` no longer puts the ruin (chapel, tree, mossy plinth) behind the Hollow: a sealed door (the Godwell
+  Gate's arch at 0.62) set in a wall of cave spires, with Hollow crystals at the wall's foot. Front view 268 -> 251
+  draws, back view 94 -> 87 (High); Low 169 -> 163, 61 -> 60.
+- **Siege camps on flat ground** (`SagaLook.camp_spot`, `rise`, `seat`, `lean`, `trees_of`): the camp is pitched on the
+  flattest dry ground 7-20 m outside the banners (72 spots tried), off the roads, clear of other sites and of the map's
+  trees (read from the forest MultiMeshes), leaning to the side it stood on before; it sits between the lowest point
+  and the middle of its footprint and leans at most 6 degrees with what slope is left. Ground rise under the camp
+  (`art39_shots.gd SET=camps`, all 25 sites a siege can fall on): shrines 9.8-12.8 m -> 0.2-0.6 m (they stood on the
+  mountain walls), gates up to 3.5 -> 0.5 m, Passes up to 5.4 -> 0.7 m, worst 1.7 m (pass1_3 in its notch, leaned).
+- **Rings that lie on the ground** (`SagaLook.ring` / `glow` with `gen`, `_disc`): the siege, wave, wandering-Behemoth,
+  caravan and blessing rings are discs whose points follow the terrain 0.3 m over it (a point every ~1.4 m, nine
+  circles dense at the band), not flat planes that hills and rock cut into jagged arcs. Same shader, same one draw.
+- **Champion skills close up** (`art39_shots.gd SET=skills`, all 25 in the real battlefield, two pictures each): the
+  skill's name was a giant word at the camera's closest zoom and ran off the screen; it now shrinks with the camera
+  (`SkillFX.label`, full size from 30 m, 55% from 16 m in). A volley's ring opened round the shooter; it now marks
+  where the volley falls, 4 m wide as its reach. Skill rings are painted (`SkillFX.ring(..., paint)`): added light was
+  near invisible on snow. On the caravan road the units' blue and red rings were under the road (0.03 under 0.03-0.05):
+  the road now lies at 0.012 / 0.02. No clipping, missing texture or effect under the ground otherwise.
+- **Named chiefs** (`ChiefLook`, `shaders/chief_rim.gdshader`): a violet wash and breathing rim over its kind's model
+  (kept between hit flashes as `rest_overlay`), a slowly turning violet circle under it (the Umbra circle, painted), a
+  crown of five Hollow crystals that follows its head bone (HeadTop_End, Head, Head_0) or the top of a Rotwing's or
+  Dreamweaver's model; all go when it falls. +2 draws in a chief's battle (only there).
+- **Measured** (`draw_census.gd`, 1600x900, before -> after): battle 267 -> 267, world (home) 245 -> 245. `saga_look`
+  map views at High: near views within +-2; far views that now hold shrine0's moved camp +4 to +9 (wander far 311 ->
+  320); battles: vault lower, the rest the same.
+- **Pictures**: `docs/godot_shots/art_r39_sheet.jpg` (before left, after right, High and Low).
+- **Not done**: the Godwell Gate door keeps its gold runes underground; a Rotwing chief's crown is seen only when the
+  camera looks up at it; no phone measured.
