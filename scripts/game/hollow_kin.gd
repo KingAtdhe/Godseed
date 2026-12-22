@@ -14,7 +14,7 @@ const BROODS := {
 	"stoneshell": {"name": "Stone-shelled", "text": "a quarter more health and slower feet; loot +15%", "hp": 1.25, "speed": 0.85, "loot": 1.15},
 	"starving": {"name": "Starving", "text": "a fifth less health and a tenth less damage; loot -20%", "hp": 0.8, "dmg": 0.9, "loot": 0.8},
 	"gilded": {"name": "Gilded", "text": "a tenth more health; loot +30%", "hp": 1.1, "loot": 1.3},
-	"swift": {"name": "Swift", "text": "a third faster and a tenth harder; loot +5%", "speed": 1.3, "dmg": 1.1, "loot": 1.05},
+	"swift": {"name": "Swift", "text": "30% faster on their feet and a tenth harder; loot +5%", "speed": 1.3, "dmg": 1.1, "loot": 1.05},
 	"dreaming": {"name": "Dreaming", "text": "half asleep: they take 15% more damage; loot -10%", "def": 0.85, "loot": 0.9},
 }
 const BROOD_ORDER := ["frenzied", "stoneshell", "starving", "gilded", "swift", "dreaming"]
