@@ -91,6 +91,10 @@ func _ready() -> void:
 				continue
 			_on_battle_ready(m)
 			break
+	if not MissionCard.pending.is_empty() and MissionCard.pending.get("to", "") != "city":   # Go from the city's Missions
+		var go := MissionCard.pending
+		MissionCard.pending = {}
+		mission_go.call_deferred(go)
 	if Game.has_meta("open_city_panel"):  # "Train" from a building in the city
 		_train_class = Game.get_meta("open_city_panel")
 		Game.remove_meta("open_city_panel")
@@ -499,6 +503,8 @@ func _process(_delta: float) -> void:
 	if _listen_t <= 0.0:
 		_listen_t = 1.0
 		_listen()
+		MissionCard.refresh(_missions_btn)
+		MissionCard.watch(self)
 	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
 	# it never lies on the panel's header; back to the middle when they close
 	if _toast and _toast.modulate.a > 0.01 and _toast_open() != _toast_lane:
@@ -561,6 +567,70 @@ func _process(_delta: float) -> void:
 				var cc := CenterContainer.new()
 				box.add_child(cc)
 				UiKit.button(cc, "Onward", func(): UiKit.close_modal(box), 320, 80)
+
+
+# ------------------------------------------------------------------------------------------------------ missions
+
+## The Missions tab: the mission card (MissionCard).
+func _missions_card() -> void:
+	MissionCard.open(self)
+
+
+## Go: where the running mission is done. The city on its building, the nearest such place on the map (centred, its
+## panel open, a glow on it), or the panel or tab it names.
+func mission_go(go: Dictionary) -> void:
+	match String(go.get("to", "world")):
+		"city":
+			MissionCard.pending = go
+			_leaving = true
+			get_tree().change_scene_to_file(CITY)
+		"panel":
+			match String(go.get("panel", "")):
+				"powers":
+					_powers_panel()
+				"heroes":
+					_heroes_panel()
+				"mail":
+					_mail_panel()
+				"season":
+					_season_panel()
+				"rites":
+					_rites_tab = String(go.get("tab", "rites"))
+					_rites_panel()
+		"site":
+			var s := MissionCard.find_site(gen.sites, go, gen.site("home")["pos"])
+			if s.is_empty():
+				_close_panel()
+				_show_toast(Lang.t("There is none on the map right now.") + " " + Missions.current(Game)["text"])
+				return
+			_vault = String(go.get("site", "")) == "vault"   # the ruin's panel opens on its deep vault
+			var p: Vector2 = s["pos"]
+			if cam.distance > 110.0:   # from the whole map: close enough to see it
+				cam.zoom_by(90.0 / cam.distance)
+			cam.look_at_point(Vector3(p.x, 0, p.y + cam.distance * 0.22))   # above the panel that opens
+			_open_site(s)
+			if s["kind"] == "lair" and Saga.lair_level(Game, s["id"], int(s["level"])) < int(go.get("level", 0)):
+				_show_toast(Lang.f("No lair of level %d or more on the map now. The Hollow Tide and Hollow waves raise them.",
+						int(go.get("level", 0))))
+			if site_nodes.has(s["id"]):
+				SkillFX.burst(self, site_top(s), Color(1.0, 0.85, 0.4), 2.2)
+			MissionCard.went["at"] = s["id"]
+			_above_panel(site_top(s))
+		_:
+			_close_panel()
+			_go_home()
+
+
+## Once the panel has its size: moves the map so `at` stands in the room between the top bar and the panel, not under it.
+func _above_panel(at: Vector3) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not _panel.visible or cam.is_position_behind(at):
+		return
+	var top := _panel.get_global_rect().position.y
+	var p := cam.unproject_position(at)
+	if top < 190.0 or p.y < top - 30.0:
+		return   # no room (a tall panel with larger text), or it stands clear already
+	cam.pan_screen(p, Vector2(p.x, maxf(130.0, top * 0.55)))
 
 
 # ------------------------------------------------------------------------------------------------------ tutorial
@@ -1277,6 +1347,7 @@ func _realm_is_yours() -> void:
 var _built_domain := "ember"
 var _hud: CanvasLayer
 var _rites_btn: Button
+var _missions_btn: Button
 var _ichor_label: Label
 var _event_btn: Button
 var _mail_btn: Button
@@ -2648,6 +2719,9 @@ func _build_hud() -> void:
 	ui.add_child(nav)
 	_blockers.append(nav)
 	_nav_button(nav, "My city", _go_home)
+	_nav_button(nav, "Missions", _missions_card)
+	_missions_btn = nav.get_child(nav.get_child_count() - 1)
+	MissionCard.dress(_missions_btn)
 	_nav_button(nav, "Daily Rites", _rites_panel)
 	_rites_btn = nav.get_child(nav.get_child_count() - 1)
 	_nav_button(nav, "Mail", _mail_panel)
@@ -2750,6 +2824,7 @@ func _refresh_hud() -> void:
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 	_update_effects_line()
+	MissionCard.refresh(_missions_btn)
 	if _rites_btn:
 		var k := Game.rites_ready() + Saga.ready(Game)
 		_rites_btn.text = Lang.f("Daily Rites (%d)", k) if k > 0 else "Daily Rites"

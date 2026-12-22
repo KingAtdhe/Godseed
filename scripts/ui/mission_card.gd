@@ -1,0 +1,421 @@
+class_name MissionCard
+extends RefCounted
+## The Missions tab (22 Dec 2026, ux; Saba: "a mission tab: touched, it takes you to the next mission; done, it rewards
+## you; then, if you have the requirements, the next one starts"). The button in the right-hand column of the world map
+## and the city (a thin progress bar on it, a badge when a mission waits to be claimed, the day or need it waits for),
+## its hold card, the card it opens (chapter, mission, progress, reward with icons, one big Go / Claim button) and the
+## toasts when a waiting mission starts or a mission is done. The rules are Missions (scripts/game/missions.gd).
+## A scene that shows the tab gives: `_modal(title, width, head) -> VBoxContainer` (a card over the screen whose
+## backdrop the Android back closes), `mission_go(go: Dictionary)` (takes the player there) and `_show_toast(text)`.
+## Names Game, so only scenes may use it (like Details).
+
+const WIDTH := 900
+## Where Go took the player last (probes): {"to": .., "building" / "site" / "panel": ..}.
+static var went := {}
+## A Go that needs the other scene: the world map or the city does it when it opens.
+static var pending := {}
+## The mission as the toasts last saw it: "id|running|done" ("" = not looked yet).
+static var _seen := ""
+static var claims := 0     # probes
+
+
+# ------------------------------------------------------------------------------------------------------ the button
+
+## Dresses a column button as the Missions tab: the progress bar along its foot, the badge, the short need.
+static func dress(b: Button) -> void:
+	b.name = "Missions"
+	var bar := ProgressBar.new()
+	bar.name = "Bar"
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_left = 0.0
+	bar.anchor_right = 1.0
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = 62.0      # under the words, clear of the icon and the plate's ends
+	bar.offset_right = -22.0
+	bar.offset_top = -17.0
+	bar.offset_bottom = -7.0
+	bar.custom_minimum_size = Vector2(0, 10)
+	b.add_child(bar)
+	var need := Label.new()   # what the chain waits for, short ("Day 15"), a tag on the top right corner; the card says it whole
+	need.name = "Need"
+	need.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	need.anchor_left = 1.0
+	need.anchor_right = 1.0
+	need.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	need.offset_right = 2.0
+	need.offset_top = -16.0
+	need.add_theme_font_size_override("font_size", 19)
+	need.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
+	need.add_theme_color_override("font_outline_color", Color.BLACK)
+	need.add_theme_constant_override("outline_size", 3)
+	UiSkin.backed(need, 10.0, 1.0)
+	b.add_child(need)
+	var badge := TextureRect.new()   # a mission is done: claim it
+	badge.name = "Badge"
+	badge.texture = UiKit._dot(34, Color(0.86, 0.2, 0.14))
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.anchor_left = 1.0
+	badge.anchor_right = 1.0
+	badge.offset_left = -30.0
+	badge.offset_right = 4.0
+	badge.offset_top = -8.0
+	badge.offset_bottom = 26.0
+	var mark := Label.new()
+	mark.text = "!"
+	mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mark.add_theme_font_size_override("font_size", 24)
+	mark.add_theme_color_override("font_outline_color", Color(0.3, 0.02, 0.0))
+	mark.add_theme_constant_override("outline_size", 4)
+	mark.auto_translate = false
+	badge.add_child(mark)
+	b.add_child(badge)
+	HoldCard.on(b, details)
+	refresh(b)
+
+
+## Brings the button up to date (the scenes call it twice a second and on every change).
+static func refresh(b: Button) -> void:
+	if b == null or not is_instance_valid(b):
+		return
+	b.visible = Game.tut < 0   # like Rites, Mail and the event: not during the first lessons
+	if not b.visible:
+		return
+	var cur := Missions.current(Game)
+	var bar := b.get_node("Bar") as ProgressBar
+	var need := b.get_node("Need") as Label
+	var badge := b.get_node("Badge") as Control
+	badge.visible = bool(cur["done"])
+	var running: bool = cur["id"] != "" and cur["waiting"] == ""
+	bar.visible = running and not cur["done"]
+	if bar.visible:
+		bar.max_value = maxi(1, int(cur["need"]))
+		bar.value = int(cur["have"])
+	need.text = short_need(cur) if not running else ""
+	need.visible = need.text != ""
+	if badge.visible and not GameSettings.reduce_motion and not badge.has_meta("tw"):
+		var tw := badge.create_tween().set_loops()
+		badge.set_meta("tw", tw)
+		badge.pivot_offset = Vector2(17, 17)
+		tw.tween_property(badge, "scale", Vector2(1.15, 1.15), 0.45)
+		tw.tween_property(badge, "scale", Vector2.ONE, 0.45)
+
+
+## What the chain waits for, in a word or two for the button ("Day 15", "Sanctum 12"); "" when it does not wait.
+static func short_need(cur: Dictionary) -> String:
+	if cur["id"] == "":
+		return Lang.t("All done") if Game.tut < 0 else ""
+	if cur["waiting"] == "":
+		return ""
+	var req: Dictionary = {}
+	for d in Missions.CHAIN:
+		if d["id"] == cur["id"]:
+			req = d.get("req", {})
+	if int(req.get("day", 0)) > Game.day:
+		return Lang.f("Day %d", int(req["day"]))
+	if int(req.get("sanctum", 0)) > Game.level("sanctum"):
+		return Lang.f("Sanctum %d", int(req["sanctum"]))
+	if int(req.get("stage", 0)) > Game.stage():
+		return Lang.t(UnitDefs.STAGES[int(req["stage"])])
+	return ""
+
+
+## The button's hold card.
+static func details() -> Dictionary:
+	var cur := Missions.current(Game)
+	var lines: Array = ["Your god's missions, one at a time. Tap for the mission: Go takes you there, Claim takes the reward and the next one starts."]
+	var stats := []
+	if cur["id"] != "":
+		stats.append(["Chapter", Lang.f("%d of %d: %s", [int(cur["chapter"]), int(cur["chapters"]), cur["chapter_title"]])])
+		stats.append(["Mission", Lang.f("%d of %d", [int(cur["index"]), int(cur["count"])])])
+		lines.push_front(cur["title"])
+		if cur["waiting"] != "":
+			stats.append(["Opens", cur["waiting"]])
+		else:
+			stats.append(["Done", Lang.f("%d of %d", [int(cur["have"]), int(cur["need"])])])
+		lines.append(Lang.f("Pays: %s.", cur["reward_text"]))
+	else:
+		lines.append(cur["waiting"])
+	return {"title": "Missions", "icon": Icons.res("ui_banner"), "stats": stats, "lines": lines,
+			"good": Lang.t("Done: claim the reward.") if cur["done"] else ""}
+
+
+# ------------------------------------------------------------------------------------------------------ the toasts
+
+## Toasts when a waiting mission starts by itself and when the running one is done (once each). Scenes call it once
+## a second; the first look after a start only remembers.
+static func watch(host: Node) -> void:
+	if Game.tut >= 0 or not Game.playing:
+		return
+	var cur := Missions.current(Game)
+	var key := _key(cur)
+	if _seen == "" or key == _seen:
+		_seen = key
+		return
+	var old := _seen.split("|")
+	_seen = key
+	if cur["id"] == "":
+		return
+	if cur["done"] and not (old[0] == cur["id"] and old[2] == "1"):
+		host._show_toast(Lang.f("Mission done: %s. Claim it in Missions.", cur["title"]))
+		SfxBus.play("order_done")
+	elif cur["waiting"] == "" and not cur["done"] and old[0] == cur["id"] and old[1] == "0":
+		host._show_toast(Lang.f("A new mission: %s", cur["title"]))
+
+
+static func _key(cur: Dictionary) -> String:
+	return "%s|%d|%d" % [cur["id"], 1 if cur["waiting"] == "" else 0, 1 if cur["done"] else 0]
+
+
+# ------------------------------------------------------------------------------------------------------ the card
+
+## Opens the mission card over the scene (`host._modal`). Returns its box.
+static func open(host: Node, done_now: String = "") -> VBoxContainer:
+	var box: VBoxContainer = host._modal("", WIDTH)
+	box.name = "MissionCard"
+	box.add_theme_constant_override("separation", 12)
+	box.get_child(0).visible = false   # (the modal's own title: the card draws its own strip)
+	_fill(host, box, done_now)
+	return box
+
+
+## (Re)fills the card: the chapter strip, the god's line, the mission, its progress, the reward and the button.
+## `done_now`: the claim just made ("mission" / "chapter" / "chain") and its message, as "sound|message".
+static func _fill(host: Node, box: VBoxContainer, done_now: String) -> void:
+	for i in range(box.get_child_count() - 1, 0, -1):   # keep the modal's hidden title
+		var c := box.get_child(i) as Control
+		c.visible = false   # (out of the layout now, freed at the frame's end: the pressed button's tween ends with it)
+		c.name = "old%d" % i
+		c.queue_free()
+	var cur := Missions.current(Game)
+	var big := done_now.get_slice("|", 0) in ["chapter", "chain"]
+	var w := float(WIDTH) - 110.0
+	var head := Lang.f("Chapter %d of %d: %s", [int(cur["chapter"]), int(cur["chapters"]), cur["chapter_title"]]) \
+			if cur["id"] != "" else Lang.t("Missions")
+	if big:   # a chapter's end: its own strip, the victory painting
+		head = Lang.t("Chapter complete!") if done_now.get_slice("|", 0) == "chapter" else Lang.t("Every mission of the Age is done!")
+	var strip := UiSkin.header(box, head, "victory" if big else "rites", 32, 96.0)
+	strip.name = "Head"
+	UiKit.shrink(strip, w - 100.0)
+	UiKit.close_x(strip, func(): UiKit.close_modal(box))
+	if done_now != "":
+		var got := UiKit.label(box, done_now.get_slice("|", 1), 24, Color(0.75, 1.0, 0.7))
+		got.name = "Got"
+		got.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		got.custom_minimum_size = Vector2(w, 0)
+		got.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if cur["id"] == "":   # the chain of this Age is finished
+		var l := UiKit.label(box, cur["waiting"], 26)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(w, 0)
+		_big_button(box, "Close", func(): UiKit.close_modal(box))
+		return
+	if big:   # the next chapter begins: its title over its line
+		var nt := UiKit.label(box, Lang.f("Chapter %d of %d: %s", [int(cur["chapter"]), int(cur["chapters"]), cur["chapter_title"]]),
+				28, UiKit.GOLD, true)
+		nt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nt.custom_minimum_size = Vector2(w, 0)
+		UiKit.shrink(nt, w)
+	var line := UiKit.label(box, cur["chapter_text"], 22, Color(0.86, 0.8, 0.68))
+	line.name = "Line"
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size = Vector2(w, 0)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var n := UiKit.label(box, Lang.f("Mission %d of %d", [int(cur["index"]), int(cur["count"])]), 20, Color(0.7, 0.68, 0.62))
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var title := UiKit.label(box, cur["title"], 30, UiKit.GOLD, true)
+	title.name = "Title"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(w, 0)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var text := UiKit.label(box, cur["text"], 23, Color(0.9, 0.88, 0.84))
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(w, 0)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if cur["waiting"] != "":   # it waits: what for, and the button only closes
+		var wrow := HBoxContainer.new()
+		wrow.alignment = BoxContainer.ALIGNMENT_CENTER
+		wrow.add_theme_constant_override("separation", 10)
+		box.add_child(wrow)
+		wrow.add_child(UiKit.picture(Icons.res("ui_lock"), 36))
+		var wl := UiKit.label(wrow, cur["waiting"], 25, Color(1.0, 0.78, 0.5))   # "Opens on day 15 of the Age."
+		wl.name = "Waiting"
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		wl.custom_minimum_size = Vector2(minf(w - 50.0, 760.0), 0)
+		_rewards(box, cur, w)
+		_big_button(box, "Close", func(): UiKit.close_modal(box))
+		return
+	var prow := HBoxContainer.new()   # the progress bar, have / need on it
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(prow)
+	var bar := ProgressBar.new()
+	bar.name = "Progress"
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(minf(w, 620.0), 40)
+	bar.max_value = maxi(1, int(cur["need"]))
+	bar.value = int(cur["have"])
+	prow.add_child(bar)
+	var pl := Label.new()
+	pl.name = "Count"
+	pl.text = Lang.f("%d / %d", [int(cur["have"]), int(cur["need"])])
+	pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pl.add_theme_font_size_override("font_size", 22)
+	pl.add_theme_color_override("font_outline_color", Color.BLACK)
+	pl.add_theme_constant_override("outline_size", 6)
+	bar.add_child(pl)
+	_rewards(box, cur, w)
+	if cur["done"]:
+		_big_button(box, "Claim", func(): _claim(host, box))
+	else:
+		_big_button(box, "Go", func():
+			UiKit.close_modal(box)
+			went = cur["go"].duplicate()
+			# after the press's own little animation: a scene change in the middle of it leaves its tween orphaned
+			host.get_tree().create_timer(0.08).timeout.connect(host.mission_go.bind(cur["go"])))
+
+
+static func _big_button(box: VBoxContainer, text: String, cb: Callable) -> Button:
+	var cc := CenterContainer.new()
+	box.add_child(cc)
+	var b := UiKit.button(cc, text, cb, 420, 84)
+	b.name = "Main"
+	return b
+
+
+## The reward as pictures and numbers (the chapter's gifts too on its last mission).
+static func _rewards(box: VBoxContainer, cur: Dictionary, w: float) -> void:
+	var head := UiKit.label(box, "Reward and the chapter's gifts" if cur["chapter_end"] else "Reward", 20, Color(0.7, 0.68, 0.62))
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var flow := HFlowContainer.new()
+	flow.name = "Reward"
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.custom_minimum_size = Vector2(w, 0)
+	flow.add_theme_constant_override("h_separation", 22)
+	flow.add_theme_constant_override("v_separation", 6)
+	box.add_child(flow)
+	HoldCard.on(flow, {"title": "Reward", "icon": Icons.res("ui_check"), "lines": [Lang.f("Pays: %s.", cur["reward_text"])]})
+	var r: Dictionary = cur["reward"]
+	var items := []
+	for k in Missions.RES:
+		if int(r.get(k, 0)) > 0:
+			items.append([Icons.res(k), Lang.group(int(r[k]))])
+	if int(r.get("ichor", 0)) > 0:
+		items.append([Icons.res("ichor"), Lang.group(int(r["ichor"]))])
+	if int(r.get("sigils", 0)) > 0:
+		items.append([Icons.res("ui_sigil"), Lang.group(int(r["sigils"]))])
+	if int(r.get("relics", 0)) > 0:
+		items.append([Icons.res("ui_relic"), Lang.group(int(r["relics"]))])
+	for k in Missions.SPEEDUP_NAME:
+		if int(r.get(k, 0)) > 0:
+			items.append([Icons.res("speedup"), Lang.f("%d x %s", [int(r[k]), Lang.t(Missions.SPEEDUP_NAME[k])])])
+	if r.has("champion"):
+		if String(r["champion"]) != "":
+			items.append([Icons.portrait(r["champion"]), Lang.t(UnitDefs.CHAMPIONS[r["champion"]]["name"])])
+		else:   # every champion of that kind is yours: Sigils instead
+			items.append([Icons.res("ui_sigil"), "20"])
+	if String(r.get("banner", "")) != "":
+		items.append([Icons.res("ui_banner"), Lang.t(Missions.BANNERS[0][1])])
+	for it in items:
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 6)
+		flow.add_child(cell)
+		if it[0] != null:
+			cell.add_child(UiKit.picture(it[0], 40))
+		var l := UiKit.label(cell, it[1], 24, Color(1.0, 0.95, 0.85))
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.auto_translate = false
+
+
+## Claim: pays (Missions.claim), the sound and the toast, then the card shows the next mission at once.
+static func _claim(host: Node, box: VBoxContainer) -> void:
+	var got := Missions.claim(Game)
+	if got[0] == "":
+		return
+	claims += 1
+	match got[1]:
+		"chapter":
+			SfxBus.play("claim")
+			SfxBus.cue("deed")
+		"chain":
+			SfxBus.play("claim")
+			SfxBus.cue("saga_end")
+		_:
+			SfxBus.play("claim")
+	_seen = _key(Missions.current(Game))   # the next one started with the claim: no toast for it
+	host._show_toast(got[0])
+	_fill(host, box, "%s|%s" % [got[1], got[0]])
+	if got[1] != "mission" and not GameSettings.reduce_motion:   # a chapter's end: the card glows up once
+		var card := box.get_parent() as Control
+		card.pivot_offset = card.size * 0.5
+		card.modulate = Color(1.6, 1.4, 0.9)
+		card.scale = Vector2(1.04, 1.04)
+		var tw := card.create_tween().set_parallel()
+		tw.tween_property(card, "modulate", Color.WHITE, 0.8)
+		tw.tween_property(card, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# ------------------------------------------------------------------------------------------------------ Go
+
+## The place on the map a mission's Go points at: of that kind and at least that level, the nearest to the city among
+## those your marches can reach (beyond a Pass you hold), not yet beaten or held; a Saga event where it is now. {} =
+## none on the map now.
+static func find_site(sites: Array, go: Dictionary, home: Vector2) -> Dictionary:
+	var kind: String = go.get("site", "lair")
+	var lv := int(go.get("level", 0))
+	var heart := false
+	var shrine := false
+	for s in sites:
+		if s["kind"] == "pass" and Game.held(s["id"]):
+			heart = heart or int(s["tier"]) == 1
+			shrine = shrine or int(s["tier"]) == 2
+	var best := {}
+	var best_score := INF
+	for s in sites:
+		var id: String = s["id"]
+		var fresh := true   # still to do (alive, not held)
+		match kind:
+			"caravan", "siege":
+				if Saga.event_at(Game, id) != kind:
+					continue
+			"vault":
+				if s["kind"] != "ruin" or not Game.site_state(id)["alive"] or not Saga.vault_open(Game, id):
+					continue
+			"city":
+				if s["kind"] != "city" or int(s.get("team", 0)) == 0:
+					continue
+				fresh = Game.site_state(id)["alive"]
+			"gate":
+				if s["kind"] != "gate":
+					continue
+				fresh = not Game.held(id)
+			"pass", "shrine":
+				if s["kind"] != kind or int(s.get("level", 0)) < lv or (kind == "pass" and Saga.collapsed(id)):
+					continue
+				fresh = not Game.held(id)
+			"lair":   # at the level it fights at now (the Tide, a Hollow wave), as the mission counts it
+				if s["kind"] != "lair":
+					continue
+				var at := Saga.lair_level(Game, id, int(s.get("level", 1)))
+				fresh = Game.site_state(id)["alive"]
+				if at < lv:   # none high enough: the strongest there is, last
+					if not fresh:
+						continue
+					fresh = false
+			_:
+				if s["kind"] != kind or int(s.get("level", 0)) < lv:
+					continue
+				fresh = Game.site_state(id)["alive"]
+		var ring := WorldGen.ring_of(s["pos"])
+		var reach := ring == "outer" or (ring == "heart" and heart) or (ring in ["shrine", "godwell"] and heart and shrine)
+		var score: float = (s["pos"] as Vector2).distance_to(home) + (0.0 if fresh else 5000.0) + (0.0 if reach else 2000.0)
+		if kind == "lair" and Saga.lair_level(Game, id, int(s.get("level", 1))) < lv:
+			score += 20000.0 - 1000.0 * Saga.lair_level(Game, id, int(s.get("level", 1)))
+		if score < best_score:
+			best_score = score
+			best = s
+	return best

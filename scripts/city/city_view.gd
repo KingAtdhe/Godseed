@@ -37,6 +37,9 @@ var _refresh_t := 0.0
 var _shown_levels := {}
 var _guide: Guide
 var _planting := false
+var _missions_btn: Button
+var _modal_parent: Control
+var _watch_t := 1.0
 
 
 ## When the god last greeted the Keeper on entering the city (ms; a greeting at most every 3 minutes).
@@ -70,6 +73,10 @@ func _ready() -> void:
 	Game.raid_coming.connect(_on_raid_coming)
 	_on_changed()
 	_offer_notifications()   # the build finished while you were elsewhere
+	if MissionCard.pending.get("to", "") == "city":   # Go from the world map's Missions
+		var go := MissionCard.pending
+		MissionCard.pending = {}
+		mission_go.call_deferred(go)
 
 
 # ------------------------------------------------------------------------------------------------------ world
@@ -871,14 +878,20 @@ func _on_changed() -> void:
 	_update_status()
 	_update_mood()
 	_update_god()
+	MissionCard.refresh(_missions_btn)
 
 
 func _process(delta: float) -> void:
 	_scale_labels()
-	if _toast and _toast.modulate.a > 0.01 and _panel.visible != _toast_lane:   # a card opened under a toast
+	if _toast and _toast.modulate.a > 0.01 and _card_open() != _toast_lane:   # a card opened under a toast
 		_place_toast()
 	if _guide:
 		_update_guide()
+	_watch_t -= delta
+	if _watch_t <= 0.0:
+		_watch_t = 1.0
+		MissionCard.refresh(_missions_btn)
+		MissionCard.watch(self)
 	_refresh_t -= delta
 	if _refresh_t > 0.0:
 		return
@@ -1034,6 +1047,8 @@ func _tap(p: Vector2) -> void:
 		if d < r and d < best_d:
 			best_d = d
 			best = id
+	if best == "" and absf(gp.length() - WALL_R) < 6.0:   # the wall ring (it has no plot; Walls missions need its card)
+		best = "walls"
 	if best == "":
 		_close()
 	else:
@@ -1114,6 +1129,8 @@ func _build_hud() -> void:
 			SfxBus.play("collect")
 			_show_toast(Lang.f("Collected %s", _res_text(got))), 284, 72)
 	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
+	_missions_btn = UiKit.button(nav, "Missions", func(): MissionCard.open(self), 284, 72)
+	MissionCard.dress(_missions_btn)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
@@ -1165,19 +1182,34 @@ func _show_toast(t: String) -> void:
 var _toast_lane := false   # the toast on screen was put in the lane beside an open card
 
 
+## Is a building's card or a card over the city open (the toast then goes to the lane beside it)?
+func _card_open() -> bool:
+	var open := _panel.visible
+	if _modal_parent:
+		for c in _modal_parent.get_children():
+			open = open or (c is Control and not c.is_queued_for_deletion())
+	return open
+
+
 func _place_toast() -> void:
-	_toast_lane = _panel.visible
+	_toast_lane = _card_open()
 	# one place (UiKit.place_toast): under the status line with nothing open; with a panel open, the lane at the foot
 	# of the left column, beside the panel
 	var y := maxf(132.0, _status.get_global_rect().end.y + 10.0) if _status.visible else 132.0
 	if _guide and _guide._panel.is_visible_in_tree():
 		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
 	var view := _toast.get_viewport_rect().size
-	UiKit.place_toast(_toast, _panel.visible, y, 340.0, y, view.y - 20.0)
+	UiKit.place_toast(_toast, _toast_lane, y, 340.0, y, view.y - 20.0)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _modal_parent and _modal_parent.get_child_count() > 0:   # a card over the city (Missions): back closes it
+			var top := _modal_parent.get_child(_modal_parent.get_child_count() - 1)
+			if not top.is_queued_for_deletion():
+				SfxBus.play("panel_close")
+				top.queue_free()
+				return
 		if _panel.visible:
 			_close()
 		else:
@@ -1190,6 +1222,46 @@ static func _res_text(c: Dictionary) -> String:
 		if int(c.get(r, 0)) > 0:
 			parts.append(Lang.f("%d %s", [int(c[r]), r]))
 	return ", ".join(parts)
+
+
+# ------------------------------------------------------------------------------------------------------ missions
+
+## A card over the city (UiKit.modal; the Missions card): its backdrop keeps taps off the city, back closes it.
+func _modal(title: String, width: int = 860, head: String = "") -> VBoxContainer:
+	if _modal_parent == null:
+		_modal_parent = Control.new()
+		_modal_parent.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_modal_parent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ui.add_child(_modal_parent)
+		_ui.move_child(_modal_parent, _toast.get_index())   # the toast stays on top
+	var box := UiKit.modal(_modal_parent, title, width, head)
+	for i in range(_blockers.size() - 1, -1, -1):   # closed cards leave the list
+		if not is_instance_valid(_blockers[i]):
+			_blockers.remove_at(i)
+	_blockers.append(box.get_meta("backdrop"))
+	return box
+
+
+## Go from the Missions card: a building here opens its card with the camera on it and a glow; anything else is on
+## the world map (MissionCard.pending carries it there).
+func mission_go(go: Dictionary) -> void:
+	if String(go.get("to", "")) != "city":
+		MissionCard.pending = go
+		get_tree().change_scene_to_file(WORLD)
+		return
+	var id := String(go.get("building", "sanctum"))
+	if not Buildings.DEFS.has(id):
+		return
+	var at := Vector2(0, WALL_R) if id == "walls" else (plots[id]["pos"] as Vector2) if plots.has(id) else Vector2.ZERO
+	if cam.distance > 100.0:
+		cam.zoom_by(80.0 / cam.distance)
+	cam.look_at_point(Vector3(at.x, 0, at.y + cam.distance * 0.12))   # above the card that opens
+	_open(id)
+	var glow := Vector3(at.x, 6.0, at.y)
+	if plots.has(id) and plots[id].get("node") is Node3D:
+		glow = (plots[id]["node"] as Node3D).global_position + Vector3.UP * 6.0
+	SkillFX.burst(self, glow, Color(1.0, 0.85, 0.4), 2.2)
+	MissionCard.went["at"] = id
 
 
 # ------------------------------------------------------------------------------------------------------ cards

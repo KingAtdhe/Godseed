@@ -150,6 +150,10 @@ msgid "Research"
 msgstr "Investigación"
 
 #: scripts/city/city_view.gd
+msgid "Missions"
+msgstr "Misiones"
+
+#: scripts/city/city_view.gd
 msgid "Upgrading to %d: %s left"
 msgstr "Mejora a %d: quedan %s"
 
@@ -8765,6 +8769,90 @@ msgstr "Plantar esta semilla"
 msgid "Plant the %s seed"
 msgstr "Plantar la semilla: %s"
 
+#: scripts/ui/mission_card.gd
+msgid "All done"
+msgstr "Todo hecho"
+
+#: scripts/ui/mission_card.gd
+msgid "Day %d"
+msgstr "Día %d"
+
+#: scripts/ui/mission_card.gd
+msgid "Sanctum %d"
+msgstr "Sagrario %d"
+
+#: scripts/ui/mission_card.gd
+msgid "Your god's missions, one at a time. Tap for the mission: Go takes you there, Claim takes the reward and the next one starts."
+msgstr "Las misiones de tu dios, una a una. Toca para ver la misión: Ir te lleva allí, Recibir toma la recompensa y empieza la siguiente."
+
+#: scripts/ui/mission_card.gd
+msgid "Chapter"
+msgstr "Capítulo"
+
+#: scripts/ui/mission_card.gd
+msgid "%d of %d: %s"
+msgstr "%d de %d: %s"
+
+#: scripts/ui/mission_card.gd
+msgid "Mission"
+msgstr "Misión"
+
+#: scripts/ui/mission_card.gd
+msgid "Opens"
+msgstr "Se abre"
+
+#: scripts/ui/mission_card.gd
+msgid "Done"
+msgstr "Listo"
+
+#: scripts/ui/mission_card.gd
+msgid "Done: claim the reward."
+msgstr "Hecha: recibe la recompensa."
+
+#: scripts/ui/mission_card.gd
+msgid "Mission done: %s. Claim it in Missions."
+msgstr "Misión hecha: %s. Recíbela en Misiones."
+
+#: scripts/ui/mission_card.gd
+msgid "A new mission: %s"
+msgstr "Una nueva misión: %s"
+
+#: scripts/ui/mission_card.gd
+msgid "Chapter %d of %d: %s"
+msgstr "Capítulo %d de %d: %s"
+
+#: scripts/ui/mission_card.gd
+msgid "Chapter complete!"
+msgstr "¡Capítulo completo!"
+
+#: scripts/ui/mission_card.gd
+msgid "Every mission of the Age is done!"
+msgstr "¡Todas las misiones de la Era están hechas!"
+
+#: scripts/ui/mission_card.gd
+msgid "Close"
+msgstr "Cerrar"
+
+#: scripts/ui/mission_card.gd
+msgid "Mission %d of %d"
+msgstr "Misión %d de %d"
+
+#: scripts/ui/mission_card.gd
+msgid "Claim"
+msgstr "Recibir"
+
+#: scripts/ui/mission_card.gd
+msgid "Go"
+msgstr "Ir"
+
+#: scripts/ui/mission_card.gd
+msgid "Reward and the chapter's gifts"
+msgstr "Recompensa y dones del capítulo"
+
+#: scripts/ui/mission_card.gd
+msgid "Reward"
+msgstr "Recompensa"
+
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"
 msgstr "Acelerar: %s"
@@ -8784,10 +8872,6 @@ msgstr "Usar"
 #: scripts/ui/speedup_modal.gd
 msgid "Finish now: %d Ichor"
 msgstr "Terminar ya: %d de Icor"
-
-#: scripts/ui/speedup_modal.gd
-msgid "Close"
-msgstr "Cerrar"
 
 #: scripts/ui/title.gd
 msgid "Plant a god. Take the Godwell."
@@ -8888,10 +8972,6 @@ msgstr "Menos movimiento"
 #: scripts/ui/ui_kit.gd
 msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
 msgstr "La calidad baja dibuja el 3D al 75 % de resolución y sin sombras: más fluido en móviles antiguos. Avisos: obras terminadas, ataques en camino (máximo 3 al día, sin contar ataques)."
-
-#: scripts/ui/ui_kit.gd
-msgid "Done"
-msgstr "Listo"
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -9050,6 +9130,14 @@ msgid "Onward"
 msgstr "Adelante"
 
 #: scripts/world/world_map.gd
+msgid "There is none on the map right now."
+msgstr "Ahora no hay ninguno en el mapa."
+
+#: scripts/world/world_map.gd
+msgid "No lair of level %d or more on the map now. The Hollow Tide and Hollow waves raise them."
+msgstr "Ahora no hay ninguna guarida de nivel %d o más en el mapa. La Marea de los Huecos y sus oleadas las elevan."
+
+#: scripts/world/world_map.gd
 msgid "Enter your city to go on."
 msgstr "Entra en tu ciudad para seguir."
 
@@ -9072,10 +9160,6 @@ msgstr "Adjunto: %s"
 #: scripts/world/world_map.gd
 msgid "Claimed"
 msgstr "Recibido"
-
-#: scripts/world/world_map.gd
-msgid "Claim"
-msgstr "Recibir"
 
 #: scripts/world/world_map.gd
 msgid "Claimed: %s"
