@@ -32,6 +32,7 @@ var _t := 0.0
 var _keys := {}            # mark -> what it was built from
 var _marks := {}           # mark -> Node3D
 var _wagons: Array = []    # [node, path, phase]
+var _trees := PackedVector2Array()   # the world map's trees (x, z), read once for siege camps
 
 
 func setup(w: Node3D) -> void:
@@ -137,21 +138,65 @@ func _site_pos(id: String) -> Vector3:
 
 # ------------------------------------------------------------------------------------------------ pieces
 
-## A ring painted on the ground (radius r), visible from far.
-static func ring(parent: Node3D, at: Vector3, r: float, col: Color, strength: float = 1.0) -> MeshInstance3D:
+## A ring painted on the ground (radius r), visible from far. With `gen` it lies on the terrain (a disc whose
+## points follow the ground) instead of a flat plane that hills and rock cut through; `origin` is where the parent
+## will stand in the world.
+static func ring(parent: Node3D, at: Vector3, r: float, col: Color, strength: float = 1.0, gen: WorldGen = null,
+		origin := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(r * 2.0, r * 2.0)
-	mi.mesh = pm
+	if gen != null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_disc(st, at, r, Color.WHITE, gen, origin)
+		mi.mesh = st.commit()
+	else:
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(r * 2.0, r * 2.0)
+		mi.mesh = pm
+		mi.position = at + Vector3(0, 0.35, 0)
 	var m := ShaderMaterial.new()
 	m.shader = RING
 	m.set_shader_parameter("colour", col)
 	m.set_shader_parameter("strength", strength)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = at + Vector3(0, 0.35, 0)
 	parent.add_child(mi)
 	return mi
+
+
+## The fractions of the radius where a draped ring has its circles of points: dense where the band is.
+const DISC_RINGS := [0.0, 0.3, 0.55, 0.72, 0.8, 0.86, 0.92, 0.97, 1.0]
+const DRAPE := 0.3   # metres over the ground
+
+
+## A ring's disc lying on the terrain: points every ~1.4 m round (the terrain's grid is 1.6 m), each DRAPE over the
+## ground at its spot, UVs as the flat plane's, so saga_ring.gdshader draws the same band.
+static func _disc(st: SurfaceTool, at: Vector3, r: float, col: Color, gen: WorldGen, origin: Vector3) -> void:
+	var seg := clampi(int(TAU * r / 1.4), 32, 96)
+	var pts := []
+	for ri in DISC_RINGS.size():
+		var row := []
+		var f: float = DISC_RINGS[ri]
+		for k in (1 if ri == 0 else seg):
+			var a := TAU * k / seg
+			var o := Vector2(cos(a), sin(a)) * f * r
+			var w := Vector3(origin.x + at.x + o.x, 0, origin.z + at.z + o.y)
+			var y := gen.height_at(w.x, w.z) - origin.y + DRAPE
+			row.append([Vector3(at.x + o.x, y, at.z + o.y), Vector2(0.5 + 0.5 * o.x / r, 0.5 + 0.5 * o.y / r)])
+		pts.append(row)
+	var tris := []
+	for k in seg:   # the middle fan
+		var n := (k + 1) % seg
+		tris.append_array([pts[0][0], pts[1][k], pts[1][n]])
+	for ri in range(1, pts.size() - 1):
+		for k in seg:
+			var n := (k + 1) % seg
+			tris.append_array([pts[ri][k], pts[ri + 1][k], pts[ri + 1][n], pts[ri][k], pts[ri + 1][n], pts[ri][n]])
+	for v in tris:
+		st.set_color(col)
+		st.set_uv(v[1])
+		st.set_normal(Vector3.UP)
+		st.add_vertex(v[0])
 
 
 ## A soft column of light (additive, brightest at its foot), h metres tall.
@@ -179,7 +224,8 @@ static func beam(parent: Node3D, at: Vector3, r: float, h: float, col: Color, st
 
 ## Many rings and beams in one draw each: rings [[at, r, col, strength]], beams [[at, r, h, col, strength]] (the
 ## colour and strength ride in the vertex colour, strength / 2 in alpha).
-static func glow(parent: Node3D, rings: Array, beams: Array) -> void:
+## With `gen` the rings lie on the terrain (see ring); `origin` is where the parent stands in the world.
+static func glow(parent: Node3D, rings: Array, beams: Array, gen: WorldGen = null, origin := Vector3.ZERO) -> void:
 	if not rings.is_empty():
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -187,6 +233,9 @@ static func glow(parent: Node3D, rings: Array, beams: Array) -> void:
 			var at: Vector3 = g[0] + Vector3(0, 0.35, 0)
 			var r: float = g[1]
 			var c := Color(g[2], float(g[3]) * 0.5)
+			if gen != null:
+				_disc(st, g[0], r, c, gen, origin)
+				continue
 			var q := [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]
 			var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 			for k in [0, 1, 2, 0, 2, 3]:
@@ -378,7 +427,7 @@ func _siege(id: String, r: int) -> Node3D:
 	var big := id == "heart" or id.begins_with("gate")
 	var rad := 15.0 if big else 11.5
 	root.position = c
-	ring(root, Vector3.ZERO, rad + 2.0, col, 1.2)
+	ring(root, Vector3.ZERO, rad + 2.0, col, 1.2, world.gen, c)
 	# banners on stakes all round, in the alliance's colour (two draws for all)
 	MapProps._begin()
 	for i in 10:
@@ -389,26 +438,126 @@ func _siege(id: String, r: int) -> Node3D:
 			g.y = world.gen.height_at(p.x, p.y) - c.y
 		MapProps._banner(root, g, col, 3.4)
 	MapProps._finish(root)
-	# their camp outside, campfires between the camp and the walls
-	var out := Vector2(c.x, c.z).normalized() if Vector2(c.x, c.z).length() > 1.0 else Vector2(0, 1)
-	var cp := Vector2(c.x, c.z) + out.rotated(0.5) * (rad + 7.0)
+	# their camp outside on the flattest ground near (camp_spot), campfires between the camp and the walls
+	if _trees.is_empty():
+		_trees = trees_of(world)
+	var cp := camp_spot(world.gen, id, rad, _trees)
+	var c2 := Vector2(c.x, c.z)
+	var ca := (cp - c2).normalized()
 	var camp := MapProps.camp(2, hash(id))
-	camp.position = _ground(cp) - c
-	camp.rotation.y = atan2(-out.x, -out.y)
+	camp.position = Vector3(cp.x, seat(world.gen, cp, CAMP_R), cp.y) - c
+	camp.basis = lean(world.gen, cp, CAMP_R) * Basis(Vector3.UP, atan2(-ca.x, -ca.y))   # its gate toward the place it besieges
 	root.add_child(camp)
 	MapProps._far_cull(camp, 200.0)
 	for i in 3:
-		var a2 := atan2(out.y, out.x) + (i - 1) * 0.55
-		var fp := Vector2(c.x, c.z) + Vector2(cos(a2), sin(a2)) * (rad - 2.0)
+		var a2 := atan2(ca.y, ca.x) + (i - 1) * 0.55
+		var fp := c2 + Vector2(cos(a2), sin(a2)) * (rad - 2.0)
 		fire(root, _ground(fp) - c + Vector3(0, 0.3, 0))
 	column(root, Vector3(0, 4.0 if not big else 10.0, 0), 1.4 if big else 1.1)
 	return root
 
 
+## The war camp's footprint (MapProps.camp at scale 1: palisade and tents), metres from its middle.
+const CAMP_R := 6.5
+
+
+## How much the ground rises and falls under a round footprint of radius r at p (highest minus lowest of 17 points).
+static func rise(gen: WorldGen, p: Vector2, r: float) -> float:
+	var lo := gen.height_at(p.x, p.y)
+	var hi := lo
+	for f in [0.5, 1.0]:
+		for k in 8:
+			var q: Vector2 = p + Vector2.from_angle(TAU * k / 8.0) * r * float(f)
+			var h := gen.height_at(q.x, q.y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	return hi - lo
+
+
+## The height to set a footprint at so no edge floats: between its lowest point and its middle.
+static func seat(gen: WorldGen, p: Vector2, r: float) -> float:
+	var lo := gen.height_at(p.x, p.y)
+	var sum := lo
+	for k in 8:
+		var q := p + Vector2.from_angle(TAU * k / 8.0) * r
+		var h := gen.height_at(q.x, q.y)
+		lo = minf(lo, h)
+		sum += h
+	return lerpf(lo, sum / 9.0, 0.4)
+
+
+## A footprint's lean to the ground's mean slope under it, at most 0.1 rad (6 degrees), so what is left of a slope
+## (a Pass in its mountain notch) neither buries one side nor lifts the other.
+static func lean(gen: WorldGen, p: Vector2, r: float) -> Basis:
+	var gx := (gen.height_at(p.x + r, p.y) - gen.height_at(p.x - r, p.y)) / (2.0 * r)
+	var gz := (gen.height_at(p.x, p.y + r) - gen.height_at(p.x, p.y - r)) / (2.0 * r)
+	var n := Vector3(-gx, 1.0, -gz).normalized()
+	var ang := minf(acos(clampf(n.y, -1.0, 1.0)), 0.1)
+	var axis := Vector3.UP.cross(n)
+	return Basis() if ang < 0.005 or axis.length() < 0.0001 else Basis(axis.normalized(), ang)
+
+
+## Where the world map's trees stand (x, z), from its near-tree MultiMeshes (tree.gdshader), so a camp is not
+## pitched among trunks.
+static func trees_of(w: Node) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for n in w.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		var sm := mmi.material_override as ShaderMaterial
+		if sm == null or sm.shader == null or not sm.shader.resource_path.ends_with("tree.gdshader") or mmi.visibility_range_begin > 0.0:
+			continue
+		var mm := mmi.multimesh
+		for k in mm.instance_count:
+			var o: Vector3 = mmi.transform * mm.get_instance_transform(k).origin
+			out.append(Vector2(o.x, o.z))
+	return out
+
+
+## Where a besieging alliance pitches its camp round a site: the flattest dry ground 7-20 m outside the ring of
+## banners (radius rad), off the roads, out of the woods and clear of other sites, leaning toward the side away from the island's middle
+## (where it stood before, which on some sites was a mountainside).
+static func camp_spot(gen: WorldGen, id: String, rad: float, trees := PackedVector2Array()) -> Vector2:
+	var st: Dictionary = gen.site(id)
+	var c: Vector2 = Vector2.ZERO if st.is_empty() else st["pos"]
+	var out := c.normalized() if c.length() > 1.0 else Vector2(0, 1)
+	var best := c + out.rotated(0.5) * (rad + 7.0)
+	var best_s := INF
+	var near_trees := PackedVector2Array()
+	for t in trees:
+		if t.distance_to(c) < rad + 20.0 + CAMP_R + 1.0:
+			near_trees.append(t)
+	for d in [7.0, 9.5, 12.5, 16.0, 20.0]:
+		for ai in 24:
+			var a := 0.5 + TAU * ai / 24.0
+			var p: Vector2 = c + out.rotated(a) * (rad + float(d))
+			var low := INF
+			for k in 9:
+				var q: Vector2 = p if k == 8 else p + Vector2.from_angle(TAU * k / 8.0) * CAMP_R
+				low = minf(low, gen.height_at(q.x, q.y))
+			if low < 0.45 or (gen.core_mask(p.x, p.y) > 0.3 and low < WorldGen.LAVA_Y + 0.3):
+				continue   # water or lava under it
+			var near := false
+			for o in gen.sites:
+				if o["id"] != id and (o["pos"] as Vector2).distance_to(p) < CAMP_R + 7.0:
+					near = true
+					break
+			if near:
+				continue
+			var sc: float = rise(gen, p, CAMP_R) + 0.04 * (float(d) - 7.0) + 0.35 * absf(wrapf(a - 0.5, -PI, PI)) / PI
+			sc += 0.6 * clampf(1.0 - gen.road_at(p.x, p.y) / CAMP_R, 0.0, 1.0)
+			for t in near_trees:
+				if t.distance_to(p) < CAMP_R + 0.8:
+					sc += 0.5   # a tree inside the palisade
+			if sc < best_s:
+				best_s = sc
+				best = p
+	return best
+
+
 func _wander(id: String, boss: String) -> Node3D:
 	var root := Node3D.new()
 	root.position = _site_pos(id)
-	glow(root, [[Vector3.ZERO, 10.0, VIOLET, 1.4]], [[Vector3.ZERO, 2.2, 38.0, VIOLET, 1.0]])
+	glow(root, [[Vector3.ZERO, 10.0, VIOLET, 1.4]], [[Vector3.ZERO, 2.2, 38.0, VIOLET, 1.0]], world.gen, root.position)
 	var d: Dictionary = UnitDefs.look(boss)
 	var path: String = d.get("sk", d.get("sm", ""))
 	if path != "" and ResourceLoader.exists(path):
@@ -436,7 +585,7 @@ func _wave(key: String) -> Node3D:
 		rings.append([at, 11.0, Color(0.42, 0.2, 0.62), 1.5])
 		if Life.high():
 			mist(root, at + Vector3(0, 1.6, 0), Vector3(14, 2.5, 14), Color(0.3, 0.16, 0.42, 0.55), 10).visibility_range_end = 160.0
-	glow(root, rings, [])
+	glow(root, rings, [], world.gen)
 	return root
 
 
@@ -450,7 +599,7 @@ func _caravan(id: String, raid: bool, who: String) -> Node3D:
 		if Season.RIVALS[i]["name"] == who:
 			r = i
 	var col: Color = ALLY_COL[r] if raid else Color(0.9, 0.82, 0.6)
-	ring(root, _site_pos(id), 10.0, col if raid else GOLD, 1.1)
+	ring(root, _site_pos(id), 10.0, col if raid else GOLD, 1.1, world.gen)
 	# the road from the main road to the field (its spur), wagons rolling up and down it
 	var p0: Vector2 = site["pos"]
 	var path := PackedVector2Array()
@@ -572,7 +721,7 @@ func _blessings() -> Node3D:
 		var at := _site_pos(site["id"])
 		beams.append([at + Vector3(0, 2.6, 0), 0.8, 18.0, col, 1.0])
 		rings.append([at, 6.5, col, 0.9])
-	glow(root, rings, beams)
+	glow(root, rings, beams, world.gen)
 	return root
 
 
