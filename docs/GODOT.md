@@ -1466,7 +1466,9 @@ de, fr, es, it, pt_BR, pl (168, machine-made like the rest; `lang.py --check` cl
   lairs" does everywhere in the game; not changed here. The 25 champions share five deeper-oath letters by kind.
 - **Checked**: `check_scripts` 70 scripts 0 failed; `text_probe` 456 checks 0 failed; `lang_probe` 96 checks 0 failed;
   `saga_text_probe`, `tidings_probe`, `content_probe` pass. Not checked: the new lines on screen (no `lang_shots` run);
-  every changed text is within about 15 letters of the old one. No native speaker has read the translations.
+  besides the Swift brood (+9, lair panel and battle line) and three deeper-oath rows (same length, Oaths tab) all are
+  Mail letters or answer buttons; 22 are within 15 letters of the old text, the longest
+  growth is the Black Escort letter (+33). No native speaker has read the translations.
 
 ## Sounds for tidings, vows and chiefs (22 Dec 2026, sound designer)
 
