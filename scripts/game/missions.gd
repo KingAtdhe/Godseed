@@ -34,25 +34,25 @@ class_name Missions
 
 const CHAPTERS := [
 	{"title": "The First Root", "text": "“A seed in the ash, Keeper. Small. Hungry. Yours. Build around me, and I will grow.”",
-		"old": 1, "res": 200, "end": {"sigils": 5, "relics": 5, "ichor": 25, "h1": 1}},
+		"old": 1, "grain": 200, "end": {"sigils": 5, "relics": 5, "ichor": 25, "h1": 1}},
 	{"title": "A Sapling Stirs", "text": "“I can feel the sun now. Give me a Sanctum worth growing in, and let me reach for it.”",
-		"old": 3, "res": 300, "end": {"sigils": 6, "relics": 8, "ichor": 30, "h1": 1}},
+		"old": 3, "grain": 300, "end": {"sigils": 6, "relics": 8, "ichor": 30, "h1": 1}},
 	{"title": "The Hunt Widens", "text": "“The Hollow nest wherever we are not. Go where they are, Keeper, and come back with more than you took.”",
-		"old": 5, "res": 400, "end": {"sigils": 8, "relics": 10, "ichor": 30, "h1": 1}},
+		"old": 5, "grain": 400, "end": {"sigils": 8, "relics": 10, "ichor": 30, "h1": 1}},
 	{"title": "A Body for the God", "text": "“Roots, then hands. Raise me high enough, and I will walk with your marches.”",
-		"old": 8, "res": 500, "ore": 100, "end": {"sigils": 10, "relics": 12, "ichor": 40, "h1": 1, "champion": "rare"}},
+		"old": 8, "grain": 500, "end": {"sigils": 10, "relics": 12, "ichor": 40, "h1": 1, "champion": "rare"}},
 	{"title": "The Keeper's Roads", "text": "“Every road out of your city is a promise. Keep them open, and let the lords learn your banner.”",
-		"old": 10, "res": 600, "ore": 120, "end": {"sigils": 12, "relics": 14, "ichor": 40, "h1": 2}},
+		"old": 10, "grain": 600, "end": {"sigils": 12, "relics": 14, "ichor": 40, "h1": 2}},
 	{"title": "The Shrine Wars", "text": "“The shrines are singing, Keeper, and not for me. Not yet. Take them, and let them learn my name.”",
-		"old": 12, "res": 700, "ore": 140, "end": {"sigils": 14, "relics": 16, "ichor": 50, "h1": 2}},
+		"old": 12, "grain": 700, "end": {"sigils": 14, "relics": 16, "ichor": 50, "h1": 2}},
 	{"title": "Deep Places", "text": "“The old world is still down there, under the ruins. Go deep, and bring back what the Hollow guard.”",
-		"old": 15, "res": 800, "ore": 160, "end": {"sigils": 16, "relics": 18, "ichor": 50, "h1": 2}},
+		"old": 15, "grain": 800, "end": {"sigils": 16, "relics": 18, "ichor": 50, "h1": 2}},
 	{"title": "The Hollow Tide", "text": "“Here it comes: the whole Hollow, all at once. Stand, Keeper. Stand, and I will stand with you.”",
-		"old": 18, "res": 900, "ore": 180, "end": {"sigils": 18, "relics": 20, "ichor": 60, "h1": 2, "champion": "epic"}},
+		"old": 18, "grain": 900, "end": {"sigils": 18, "relics": 20, "ichor": 60, "h1": 2, "champion": "epic"}},
 	{"title": "Ascension", "text": "“The Gates are open. Everything we built was for this. Walk to the Godwell, and take what is ours.”",
-		"old": 20, "res": 1000, "ore": 200, "end": {"sigils": 20, "relics": 22, "ichor": 60, "h1": 3}},
+		"old": 20, "grain": 1000, "end": {"sigils": 20, "relics": 22, "ichor": 60, "h1": 3}},
 	{"title": "The Godwell's Choice", "text": "“The Godwell will choose before the Age is out. Let it find us standing at its edge.”",
-		"old": 22, "res": 1000, "ore": 220, "end": {"sigils": 25, "relics": 25, "ichor": 100, "h8": 1, "banner": "keeper"}},
+		"old": 22, "grain": 1000, "end": {"sigils": 25, "relics": 25, "ichor": 100, "h8": 1, "banner": "keeper"}},
 ]
 
 ## The chain, in order. k = what is measured:
@@ -478,23 +478,19 @@ static func _go(d: Dictionary) -> Dictionary:
 	return {"to": "world"}
 
 
-## What a mission pays: resources of its chapter, a little Faith, Ichor and a 5-minute speed-up.
+## What a mission pays: its chapter's Grain, a little Faith, Ichor and a 5-minute speed-up. No Timber, Stone or Ore:
+## the Sanctum waits for those, and paying them brought Sanctum 25 up to half a day earlier (pacing_sim, 22 Dec 2026).
 static func reward(i: int) -> Dictionary:
 	var c: Dictionary = CHAPTERS[int(CHAIN[i]["ch"])]
-	var k := int(c["res"])
-	var r := {"grain": k, "timber": k, "stone": int(k * 0.4 / 10) * 10, "faith": FAITH * (int(CHAIN[i]["ch"]) + 1),
-			"ichor": 5, "m5": 1}
-	if c.has("ore"):
-		r["ore"] = int(c["ore"])
-	return r
+	var k := int(c["grain"])
+	return {"grain": k, "faith": FAITH * (int(CHAIN[i]["ch"]) + 1), "ichor": 5, "m5": 1}
 
 
-## The chapter's reward, paid with its last mission: twice a mission's resources and the chapter's gifts.
+## The chapter's reward, paid with its last mission: twice a mission's Grain and Faith, and the chapter's gifts.
 static func chapter_reward(ch: int) -> Dictionary:
 	var r := reward(_first_of(ch))
-	for k in ["grain", "timber", "stone", "ore", "faith"]:
-		if r.has(k):
-			r[k] = int(r[k]) * 2
+	for k in ["grain", "faith"]:
+		r[k] = int(r[k]) * 2
 	r.erase("m5")
 	r.erase("ichor")
 	for k in CHAPTERS[ch]["end"]:

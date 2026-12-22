@@ -768,8 +768,8 @@ func _play(dm: String) -> void:
 	print("VOWS %-8s %s  age events %d  chiefs %d  oaths2 %d  tidings %d" % [dm, ", ".join(vw), int(g.saga["stats"].get("age_ev", 0)),
 			int(g.saga["stats"].get("chiefs", 0)), int(g.saga["stats"].get("oaths2", 0)), int(stats.get("tidings", 0))])
 	var mc := Missions.current(g)
-	print("MISSIONS %-8s claimed %d, chapters ended on days %s, now at %s (%d/%d) %s; Sanctum 25 at day %.2f" % [dm, int(stats.get("missions", 0)),
-			chapter_days, mc["id"], int(mc["have"]), int(mc["need"]), mc["waiting"], 1.0 + s25_at / g.DAY_LENGTH if s25_at > 0.0 else 0.0])
+	print("MISSIONS %-8s claimed %d, chapters ended on days %s, now at %s (%d/%d) %s; Sanctum 25 after %.2f days" % [dm, int(stats.get("missions", 0)),
+			chapter_days, mc["id"], int(mc["have"]), int(mc["need"]), mc["waiting"], s25_at / g.DAY_LENGTH])
 	print("SUMMARY %-8s %s  Sapling %s  Awakened %s  Exalted %s  Ascendant %s  Sanctum 25 %s (ends at %d)  Faith %dk  raids %d lost %d  Dominion %d v %d" % [
 			dm, picks, reached.get(1, "-"), reached.get(2, "-"), reached.get(3, "-"), reached.get(4, "-"),
 			sanctum25 if sanctum25 > 0 else "-", g.level("sanctum"), g.faith_total / 1000, stats["raids"], stats["raids_lost"],
