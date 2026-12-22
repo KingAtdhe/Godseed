@@ -65,13 +65,13 @@ func _process(_d: float) -> bool:
 
 	# 2. a map tiding (a wave, a caravan, a Behemoth) is not sent when its answer could fall after the map events' days
 	_setup(Saga.ASC_END)
-	for id in Tidings.POOL:
-		g.saga["tidings"]["count"][id] = 0 if Tidings.POOL[id].get("map", false) else 5
+	for id in Tidings.all():
+		g.saga["tidings"]["count"][id] = 0 if Tidings.all()[id].get("map", false) else 5
 	var p54 := Tidings.pick(g)
-	_ok(not Tidings.POOL[p54].get("map", false), "day %d: the pick is no map tiding (%s)" % [Saga.ASC_END, p54])
+	_ok(not Tidings.all()[p54].get("map", false), "day %d: the pick is no map tiding (%s)" % [Saga.ASC_END, p54])
 	g.day = Saga.MAP_FROM
 	var p6 := Tidings.pick(g)
-	_ok(Tidings.POOL[p6].get("map", false), "day %d: a map tiding can come (%s)" % [Saga.MAP_FROM, p6])
+	_ok(Tidings.all()[p6].get("map", false), "day %d: a map tiding can come (%s)" % [Saga.MAP_FROM, p6])
 
 	# 3. never the same tiding two days running (after a full round every count is equal)
 	_setup(1)
