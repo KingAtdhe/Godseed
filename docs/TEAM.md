@@ -49,15 +49,19 @@ Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, n
 - ux-engineer: Champions list fits, relief line, toasts off headers, Mail font, grouped numbers.
 - technical-artist: cave vault, flat siege camps, draped rings, skill close-ups, chief look.
 
+## Done 22 Dec (HANDOFF item 40)
+- gameplay-designer: steady pacing simulation, Tide's Aspects, moods side by side, late alliance stories.
+- sound-designer: 11 sounds for tidings, vows, chiefs, Age events and saga steps (44 credits).
+
 ## Next jobs (from 21 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the APK and the 68 MB pack; run the APK on an Android emulator here with the pack download; a two-minute phone checklist for Saba to use only if she wants |
-| gameplay-designer | Tide on Dominion (won 2 of 12 Ages); moods should not be overwritten by a default; numbers with separators |
+| gameplay-designer | Sanctum 25 near day 52 on the steadier simulation: decide whether to slow the late economy a little; overall win rate 58% |
 | writer | Read the 350 new texts against the GDD and the god voices; an alliance story that starts on day 52 |
 | ux-engineer | Academy card scrolls slightly at 16:9 with larger text; screenshots in fr, es, it, pt_BR, pl |
 | technical-artist | Vault door's gold runes and dim rock wall; Rotwing chief crown |
 | animator | Benedikt's staff detached in a skill frame |
-| sound-designer | A sound for each tiding and second-saga step; war versions of themes only if credits allow (750 each) |
+| sound-designer | War versions of themes only if credits allow (750 each) |
 | qa-tester | Test round on round 38 content (vows, chiefs, follow-up tidings) |
 | everyone | Native readers for six languages; a real phone |
