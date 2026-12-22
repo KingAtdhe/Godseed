@@ -40,6 +40,7 @@ static func fire(u: Unit, target: Unit) -> void:
 			ImpactFX.spawn(parent, at + Vector3.UP * 0.8, "hit", 2.2)
 			col = Color(1.0, 0.45, 0.2)
 		"volley":
+			at = target.global_position   # the ring marks where the volley falls, as wide as it reaches
 			var hit := 0
 			for e in _near(u, target.global_position, 4.0, true):
 				if u.ranged:   # a missile for each of them, and it hurts when it arrives
@@ -63,7 +64,7 @@ static func fire(u: Unit, target: Unit) -> void:
 			for a in _near(u, u.global_position, 8.0, false):
 				a.buff(1.0 + RALLY * pw, 1.0, BUFF_SECS)
 			col = Color(1.0, 0.6, 0.85)
-	SkillFX.ring(parent, at, col, 8.0 if u.skill in ["heal", "guard", "rally"] else 3.0)
+	SkillFX.ring(parent, at, col, {"heal": 8.0, "guard": 8.0, "rally": 8.0, "volley": 4.0}.get(u.skill, 3.0), 0.8, "ring_shock", true)
 	SkillFX.label(parent, u, u.skill_name, col)
 	SfxBus.play_at("skill_" + u.skill, u.global_position)
 

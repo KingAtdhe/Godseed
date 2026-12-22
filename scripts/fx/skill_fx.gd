@@ -16,16 +16,18 @@ static func circle_of(dm: String) -> String:
 	return "circle_" + dm if dm in ["ember", "tide", "verdant", "umbra", "aurum"] else "ring_shock"
 
 
-## A ring of light that grows from the unit to radius r and fades.
-static func ring(parent: Node, pos: Vector3, col: Color, r: float = 3.0, dur: float = 0.8, sprite: String = "ring_shock") -> SkillFX:
+## A ring of light that grows from the unit to radius r and fades. paint: drawn over the ground instead of added to
+## it (added light all but vanishes on snow and sunlit grass; champions' skills paint theirs).
+static func ring(parent: Node, pos: Vector3, col: Color, r: float = 3.0, dur: float = 0.8, sprite: String = "ring_shock",
+		paint := false) -> SkillFX:
 	var f := SkillFX.new()
 	f._r = r
 	f._dur = dur
 	f._turn = 0.9 if sprite.begins_with("circle") else 0.0
 	parent.add_child(f)
-	f.global_position = Vector3(pos.x, 0.06, pos.z)
+	f.global_position = Vector3(pos.x, 0.06, pos.z)   # over the ground, the caravan road (0.02) and the vault floor
 	# a god's circle is painted, not added: added light all but vanished over sunlit grass
-	var painted := sprite.begins_with("circle")
+	var painted := sprite.begins_with("circle") or paint
 	f._mesh = UiSkin.decal(sprite, Color(col.r, col.g, col.b) * 1.25 if painted else col, not painted)
 	f._mat = f._mesh.material_override
 	f.add_child(f._mesh)
@@ -74,7 +76,8 @@ static func burst(parent: Node, pos: Vector3, col: Color, size: float = 1.0) -> 
 	ring(parent, pos, col, 4.0 * size, 1.0)
 
 
-## Floating name over a unit (skill names, "+120 Faith").
+## Floating name over a unit (skill names, "+120 Faith"). Its size is set for the battle's usual view (30 m or more
+## away) and shrinks for a camera zoomed in closer (down to 40% at 12 m), so a close look is not one big word.
 static func label(parent: Node, u: Node3D, text: String, col: Color, height: float = -1.0) -> void:
 	var l := Label3D.new()
 	l.text = text
@@ -82,14 +85,16 @@ static func label(parent: Node, u: Node3D, text: String, col: Color, height: flo
 	l.no_depth_test = true
 	l.font_size = 72
 	l.outline_size = 14
-	l.pixel_size = 0.008
 	l.modulate = col
 	parent.add_child(l)
 	var bh: Variant = u.get("bar_height")
 	var h: float = height if height > 0.0 else (float(bh) if bh != null else 2.0) + 0.6
 	l.global_position = u.global_position + Vector3.UP * h
+	var cam := l.get_viewport().get_camera_3d()
+	var k := 1.0 if cam == null else clampf(cam.global_position.distance_to(l.global_position) / 30.0, 0.4, 1.0)
+	l.pixel_size = 0.008 * k
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "global_position:y", l.global_position.y + 1.4, 1.3)
+	tw.tween_property(l, "global_position:y", l.global_position.y + 1.4 * k, 1.3)
 	tw.tween_property(l, "modulate:a", 0.0, 1.3).set_delay(0.5)
 	tw.chain().tween_callback(l.queue_free)
 

@@ -2,7 +2,8 @@ class_name SagaScene
 extends RefCounted
 ## Scenery for the Saga's battles (technical artist, 18 Dec 2026), built from the models the map already has:
 ##   caravan     a road across the field, the wagons stopped behind their guards, crates, the alliance's banners
-##   vault       underground: black air, cave spires all round, Hollow crystals giving cyan light, the ruin behind
+##   vault       underground: black air, cave spires all round, Hollow crystals giving cyan light, a sealed door
+##               in the rock behind (no grass or trees: Battlefield dresses it as "cave")
 ##   siege       relief: the besieged place behind the besiegers, their palisade and camp, banners in their colour
 ##   Last Night  the siege on the Heart at night: moonlight, the Sanctum behind them, campfires and torches
 ## Battlefield calls decor() for the thing behind the enemy and mood() once its air and sun exist.
@@ -95,7 +96,7 @@ static func _caravan(camp: Dictionary) -> Node3D:
 	pm.size = Vector2(9, 130)
 	road.mesh = pm
 	road.material_override = MapProps.tmat("T_Soil", 3.0, Color(0.95, 0.85, 0.7))
-	road.position = Vector3(0, 0.03, 0)
+	road.position = Vector3(0, 0.012, 0)   # under the units' rings (0.03) and the skill rings (0.06)
 	road.rotation.y = 0.06
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(road)
@@ -104,7 +105,7 @@ static func _caravan(camp: Dictionary) -> Node3D:
 	vm.size = Vector2(3.2, 130)
 	ruts.mesh = vm
 	ruts.material_override = MapProps.tmat("T_Cobblestone", 2.0, Color(0.72, 0.66, 0.58))
-	ruts.position = Vector3(0, 0.05, 0)
+	ruts.position = Vector3(0, 0.02, 0)
 	ruts.rotation.y = 0.06
 	ruts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(ruts)
@@ -143,12 +144,28 @@ static func _vault(camp: Dictionary) -> Node3D:
 	floor.material_override = MapProps.tmat("T_Basalt", 5.0, Color(0.55, 0.56, 0.62))
 	floor.position.y = 0.02
 	root.add_child(floor)
-	var ru := MapProps.ruin(hash(camp.get("camp", "ruin")))
-	ru.scale = Vector3.ONE * 2.2
-	ru.position = Vector3(0, -0.4, -24)
-	root.add_child(ru)
+	# behind the Hollow: the vault's own sealed door (the Godwell Gate's arch and runes) in a wall of rock, crystals
+	# lighting its foot; the ruin's chapel and trees stay on the surface, far above
+	var door := MapProps.gate()
+	door.scale = Vector3.ONE * 0.62
+	door.position = Vector3(0, -0.3, -27)
+	root.add_child(door)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 23
+	var wall: Array[Transform3D] = []
+	for i in 22:   # the cave's back wall, the door set into it
+		var x := -46.0 + i * 4.4 + rng.randf_range(-1.2, 1.2)
+		if absf(x) < 5.5:
+			continue
+		var z := -30.0 - rng.randf_range(0.0, 3.0) - absf(x) * 0.1
+		wall.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(2.6, 3.8),
+				rng.randf_range(3.6, 5.4) - absf(x) * 0.01, rng.randf_range(2.4, 3.4))), Vector3(x, -0.5, z)))
+	for i in 8:   # boulders fallen from the roof, either side of the door
+		var side := -1.0 if i % 2 == 0 else 1.0
+		wall.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.0, 1.6),
+				rng.randf_range(0.5, 0.9), rng.randf_range(1.0, 1.6))), Vector3(side * rng.randf_range(7.0, 16.0), -0.6,
+				rng.randf_range(-28.0, -23.0))))
+	root.add_child(MapProps.spires(wall, Color(0.52, 0.55, 0.64), 0.12))
 	# the cave: dark spires closing in on every side, the lane left open
 	var xf: Array[Transform3D] = []
 	for i in 46:
@@ -167,6 +184,9 @@ static func _vault(camp: Dictionary) -> Node3D:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var p3 := Vector3(side * rng.randf_range(16, 26), 0, rng.randf_range(-26, 30))
 		MapProps._crystals(root, p3 + Vector3(0, -0.2, 0), rng.randf_range(2.0, 4.2), rng.randf() * TAU)
+	for x in [-30.0, -19.0, -9.0, 9.0, 19.0, 30.0]:   # and along the foot of the back wall, so the rock reads
+		MapProps._crystals(root, Vector3(x + rng.randf_range(-1.5, 1.5), -0.2, -28.0 - absf(x) * 0.1), rng.randf_range(2.2, 3.6),
+				rng.randf() * TAU)
 	MapProps._finish(root)
 	return root
 

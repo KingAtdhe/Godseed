@@ -127,10 +127,11 @@ func _build_world() -> void:
 	pm.material = GroundMat.make(biome)
 	ground.mesh = pm
 	add_child(ground)
-	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)
-	_edges(biome)  # pollen, dust, snow, mist or embers drifting over the field
+	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)   # pollen, dust, snow, mist or embers drifting over the field
+	var cave := SagaScene.kind(camp) == "vault"   # underground: stone all round, nothing that grows
+	_edges("cave" if cave else biome)
 
-	_dress(biome)
+	_dress("cave" if cave else biome)
 	SagaScene.mood(camp, self, e, sun)
 
 	cam = RTSCamera.new()
@@ -144,8 +145,8 @@ func _dress(biome: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var lists := [[[], []], [[], []], [[], []]]
-	var rock: Color = {"ember": Color(0.11, 0.09, 0.085), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74)}.get(
-			biome, Color(0.82, 0.84, 0.78))
+	var rock: Color = {"ember": Color(0.11, 0.09, 0.085), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74),
+			"cave": Color(0.34, 0.36, 0.42)}.get(biome, Color(0.82, 0.84, 0.78))
 	var blade: Color = {"steppe": Color(0.5, 0.37, 0.13), "marsh": Color(0.24, 0.27, 0.1)}.get(biome, Color(0.14, 0.26, 0.06))
 	for i in 620:
 		var p := Vector3(rng.randf_range(-48, 48), 0, rng.randf_range(-48, 48))
@@ -161,7 +162,7 @@ func _dress(biome: String) -> void:
 				lists[2][0].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.25, 0.25), rng.randf() * TAU, 0)).scaled(
 						Vector3(r, r * rng.randf_range(0.5, 0.85), r * rng.randf_range(0.7, 1.3))), at))
 				lists[2][1].append(rock * rng.randf_range(0.8, 1.1))
-		elif not biome in ["snow", "ember"]:
+		elif not biome in ["snow", "ember", "cave"]:
 			var bloom := biome == "grass" and rng.randf() < 0.16
 			var petal: Color = [Color(0.85, 0.82, 0.7), Color(0.85, 0.62, 0.12), Color(0.5, 0.35, 0.75)][rng.randi() % 3]
 			for q in rng.randi_range(2, 6):
@@ -175,7 +176,8 @@ func _dress(biome: String) -> void:
 
 
 ## Dressed field edges (art direction step 5): trees by biome round the battlefield, the fighting area left clear.
-## Snow gets snow-capped pines, ember black basalt spires, grass and marsh mixed woods, steppe a few oaks.
+## Snow gets snow-capped pines, ember black basalt spires, grass and marsh mixed woods, steppe a few oaks; a deep
+## vault ("cave") grey cave spires.
 func _edges(biome: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
@@ -183,7 +185,7 @@ func _edges(biome: String) -> void:
 	var cols := PackedColorArray()
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
-	var count: int = {"steppe": 26, "ember": 34}.get(biome, 60)
+	var count: int = {"steppe": 26, "ember": 34, "cave": 40}.get(biome, 60)
 	var tries := 0
 	while xf.size() < count and tries < 3000:
 		tries += 1
@@ -200,11 +202,11 @@ func _edges(biome: String) -> void:
 				kinds.append(0 if rng.randf() < 0.6 else 1); snow.append(0.0); cols.append(Color(0.5, 0.58, 0.44))
 			_:
 				kinds.append(0 if rng.randf() < 0.35 else 1); snow.append(0.0); cols.append(Color(0.5, 0.58, 0.42))
-	if biome == "ember":
+	if biome in ["ember", "cave"]:
 		for i in xf.size():
 			xf[i] = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(0.8, 1.6),
 					rng.randf_range(0.9, 2.2), rng.randf_range(0.8, 1.6))), xf[i].origin)
-		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34), 0.15))
+		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.05))
 	else:
 		add_child(MapProps.forest(xf, cols, kinds, snow))
 
@@ -387,6 +389,7 @@ func _make_chief() -> void:
 			u.bar_height = u.bar_height * HollowKin.CHIEF_SCALE + 0.2
 			u.display_name = Lang.t(c["name"])
 			u.set_meta("chief", true)
+			ChiefLook.wear(u)   # a violet rim, a circle under it, a crown of crystals
 			break
 	if line != "":
 		_banner_note(line)
