@@ -1110,16 +1110,16 @@ msgid "Wavecaller"
 msgstr "Evocaonde"
 
 #: scripts/game/divine.gd
-msgid "+{0%}% march speed, and your archers deal {1%}% more damage"
-msgstr "+{0%}% velocità di marcia, e i tuoi arcieri infliggono il {1%}% di danni in più"
+msgid "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"
+msgstr "+{0%}% velocità di marcia, i tuoi arcieri infliggono il {1%}% di danni in più, e un assedio che spezzi dà il {2%}% di Supremazia in più"
 
 #: scripts/game/divine.gd
 msgid "Pearlkeeper"
 msgstr "Custode delle perle"
 
 #: scripts/game/divine.gd
-msgid "+{0%}% gathering"
-msgstr "+{0%}% raccolta"
+msgid "+{0%}% gathering, +{1%}% city production"
+msgstr "+{0%}% raccolta, +{1%}% produzione della città"
 
 #: scripts/game/divine.gd
 msgid "Leviathan"
@@ -6174,6 +6174,46 @@ msgid "Answer within a day."
 msgstr "Rispondi entro un giorno."
 
 #: scripts/game/tidings.gd
+msgid "Fields and camps %s"
+msgstr "Campi e accampamenti: %s"
+
+#: scripts/game/tidings.gd
+msgid "Training %s"
+msgstr "Addestramento: %s"
+
+#: scripts/game/tidings.gd
+msgid "Building %s"
+msgstr "Costruzione: %s"
+
+#: scripts/game/tidings.gd
+msgid "March speed %s"
+msgstr "Velocità di marcia: %s"
+
+#: scripts/game/tidings.gd
+msgid "Faith %s"
+msgstr "Fede: %s"
+
+#: scripts/game/tidings.gd
+msgid "Attack %s"
+msgstr "Attacco: %s"
+
+#: scripts/game/tidings.gd
+msgid "Damage taken %s"
+msgstr "Danni subiti: %s"
+
+#: scripts/game/tidings.gd
+msgid "Lair loot %s"
+msgstr "Bottino delle tane: %s"
+
+#: scripts/game/tidings.gd
+msgid "%s%d%% (%d h)"
+msgstr "%s%d%% (%d h)"
+
+#: scripts/game/tidings.gd
+msgid "Mood of the realm: %s"
+msgstr "Umore del regno: %s"
+
+#: scripts/game/tidings.gd
 msgid "A builders' blessing"
 msgstr "Una benedizione per i costruttori"
 
@@ -9118,6 +9158,10 @@ msgid "Your god and champion"
 msgstr "Il tuo dio e il campione"
 
 #: scripts/world/world_map.gd
+msgid "Awakened: %s"
+msgstr "Risvegliato: %s"
+
+#: scripts/world/world_map.gd
 msgid "%s, %s. Stage: %s (%d Faith earned%s)."
 msgstr "%s, %s. Stadio: %s (%d di fede guadagnata%s)."
 
@@ -9128,10 +9172,6 @@ msgstr ", il prossimo a %d"
 #: scripts/world/world_map.gd
 msgid "Chosen for this Age."
 msgstr "Scelto per quest'Era."
-
-#: scripts/world/world_map.gd
-msgid "Awakened: %s"
-msgstr "Risvegliato: %s"
 
 #: scripts/world/world_map.gd
 msgid "Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d."
@@ -9156,14 +9196,6 @@ msgstr "Il tuo campione è in marcia."
 #: scripts/world/world_map.gd
 msgid "%s joins you."
 msgstr "%s si unisce a te."
-
-#: scripts/world/world_map.gd
-msgid "%s - %s, %s. Skill: %s.%s"
-msgstr "%s - %s, %s. Abilità: %s.%s"
-
-#: scripts/world/world_map.gd
-msgid "  (away with a march)"
-msgstr "  (in marcia)"
 
 #: scripts/world/world_map.gd
 msgid "No second champion"

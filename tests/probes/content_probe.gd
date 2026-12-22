@@ -288,6 +288,26 @@ func _process(_d: float) -> bool:
 	_ok(g.saga["vows"] == ["umbra_lords"] and int(g.saga["vow_n"]["umbra_tidings"]) == 7 and g.saga["age_ev"] == [0] and
 			g.saga["tidings"]["later"].size() == 1 and int(g.champs[g.champion]["oath2_n"]) == 3 and SagaMore.bonus(g, "faith") > 1.02,
 			"a save keeps vows, their counts, the Age events done, a tiding to come back and a deeper oath")
+	# 6. Tide (22 Dec 2026): Wavecaller makes a broken siege pay 20% more Dominion (and the site panel says so);
+	# Pearlkeeper adds 5% city production; neither touches another god
+	var prize := {}
+	for case in [["tide", 0], ["tide", 1], ["ember", 0]]:
+		_setup(46, case[0])
+		g.buildings["sanctum"] = 20
+		g.faith_total = 3000000
+		g.dominion = {"you": 50000.0, "r0": 100000.0, "r1": 20000.0, "r2": 10000.0}
+		g.pick_aspect(1, int(case[1]))
+		g.saga["siege"] = {"site": "gate0", "r": 0, "ends": int(g.clock) + 3600, "last": false}
+		var d0 := float(g.dominion["you"])
+		var shown := Saga.siege_prize(g)   # what the siege's site panel says before the march
+		Saga.event_loot(g, {"event": "siege", "level": 10})
+		prize["%s%d" % case] = [int(float(g.dominion["you"]) - d0), shown, g.bonus("production")]
+	print("      siege prize, production: Wavecaller %s, Pearlkeeper %s, Ember %s" % [prize["tide0"], prize["tide1"], prize["ember0"]])
+	_ok(int(prize["tide0"][0]) == 1200 and int(prize["tide0"][1]) == 1200 and int(prize["tide1"][0]) == 1000 and int(prize["ember0"][0]) == 1000,
+			"a broken siege pays 1% of the leader (1,000), with Wavecaller 1,200; the panel's number agrees")
+	_ok(is_equal_approx(float(prize["tide1"][2]), 1.05 * float(prize["ember0"][2])) and is_equal_approx(float(prize["tide0"][2]), float(prize["ember0"][2])),
+			"Pearlkeeper: +5%% city production (x%.3f against x%.3f)" % [float(prize["tide1"][2]), float(prize["ember0"][2])])
+	_ok(Divine.aspect("tide", 1, 0)["text"].contains("20") and Divine.aspect("tide", 1, 1)["text"].contains("5"), "the Aspect texts carry the numbers")
 	print("CONTENT PASS" if fails == 0 else "CONTENT FAIL (%d)" % fails)
 	quit(1 if fails else 0)
 	return true

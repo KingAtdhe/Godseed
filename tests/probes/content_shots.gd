@@ -74,6 +74,9 @@ func _physics_process(_d: float) -> bool:
 			game.banner = "vow_verdant"
 			game.set_domain("ember")
 			game.note("hunt", 37)
+			Tidings.set_mood(game, {"attack": 1.08})   # a paid boon and a default bane side by side (22 Dec 2026)
+			game.clock += 3 * 3600
+			Tidings.set_mood(game, {"production": 0.85})
 			current_scene._season_panel()
 		120:
 			_shot("season_vows")
