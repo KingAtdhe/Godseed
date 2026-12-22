@@ -53,15 +53,21 @@ Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, n
 - gameplay-designer: steady pacing simulation, Tide's Aspects, moods side by side, late alliance stories.
 - sound-designer: 11 sounds for tidings, vows, chiefs, Age events and saga steps (44 credits).
 
+## Done 22 Dec (HANDOFF item 41)
+- qa-tester: test round on rounds 38-40, five bugs fixed (chief re-rolled after closing the app, panel vs battle chief, wrong alliance's caravan, day-55 follow-up, 5 px scroll).
+- writer: 358 new texts read, 29 rewritten, 168 translations redone.
+
 ## Next jobs (from 21 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the APK and the 68 MB pack; run the APK on an Android emulator here with the pack download; a two-minute phone checklist for Saba to use only if she wants |
 | gameplay-designer | Sanctum 25 near day 52 on the steadier simulation: decide whether to slow the late economy a little; overall win rate 58% |
-| writer | Read the 350 new texts against the GDD and the god voices; an alliance story that starts on day 52 |
+| writer | Deeper-oath letters in each champion's own voice (25 champions share five) |
+| ux-engineer (2) | Ember's day-33 vow shows a stage number as progress; tiding "find it on the map" when the event already stands |
+| gameplay-designer (2) | The moneylender's return lost at the Age's end |
 | ux-engineer | Academy card scrolls slightly at 16:9 with larger text; screenshots in fr, es, it, pt_BR, pl |
 | technical-artist | Vault door's gold runes and dim rock wall; Rotwing chief crown |
 | animator | Benedikt's staff detached in a skill frame |
 | sound-designer | War versions of themes only if credits allow (750 each) |
-| qa-tester | Test round on round 38 content (vows, chiefs, follow-up tidings) |
+| qa-tester | Longer monkey runs (30 min per god) on the merged rounds 38-41 |
 | everyone | Native readers for six languages; a real phone |
