@@ -14,8 +14,8 @@ SFX = [   # loudest 400 ms
     (-24.0, "panel_open panel_close research select order_move"),
     (-22.0, "click order_attack mail collect tap_*"),
     (-20.5, "swing swing_spear hit hit_shield hit_light arrow_hit bow crossbow sling hollow_attack hooves"),
-    (-19.0, "error train build_start forge speedup claim spell ram catapult hit_structure death hollow_death order_done blessing oath caravan"),
-    (-17.0, "boulder collapse skill* march_* build_done site_lost battle_start roar siege_broken truce vault_open deed age_gong island_change"),
+    (-19.0, "error train build_start forge speedup claim spell ram catapult hit_structure death hollow_death order_done blessing oath caravan tiding tiding_return tiding_good tiding_bad saga_step"),
+    (-17.0, "boulder collapse skill* march_* build_done site_lost battle_start roar siege_broken truce vault_open deed age_gong island_change vow_sworn vow_kept vow_broken chief_call chief_fall saga_told"),
     (-15.0, "alarm hollow_horn capture champion stage_up seed_root victory defeat god_fall fire_burst power_* war_declared siege_start last_night crown_won crown_lost"),
 ]
 
@@ -52,4 +52,5 @@ for kind in ("music", "ambient", "sfx", "voice"):
         line += r + ", "
     out += [line.rstrip(), "\t},"]
 out += ["}", "", "", "static func gain(kind: String, n: String) -> float:", "\treturn float(GAIN[kind].get(n, 0.0))", ""]
-open(os.path.join(ROOT, "..", "scripts", "game", "sound_levels.gd"), "w").write("\n".join(out))
+# normpath: audio/ may be a link to another checkout, whose scripts/ must not be written
+open(os.path.normpath(os.path.join(ROOT, "..", "scripts", "game", "sound_levels.gd")), "w").write("\n".join(out))

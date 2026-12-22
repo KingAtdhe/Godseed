@@ -69,3 +69,31 @@ static func war_bed(on: bool) -> void:
 	var s := _sfx()
 	if s:
 		s.war_bed(on)
+
+
+## A tiding answered (world_map's Mail): "tiding_good" or "tiding_bad" by what the answer did. Bad: troops lost, goods
+## taken, a mood that hurts (less of something, or more damage taken), or the odds went against you (the outcome text
+## is the failure's). Everything else (gains, a good mood, a map event woken, a polite no) is good.
+static func tiding_tone(id: String, i: int, done: String) -> String:
+	var e: Dictionary = Tidings.all().get(id, {})
+	if e.is_empty() or i < 0 or i >= e["opts"].size():
+		return "tiding_good"
+	var o: Dictionary = e["opts"][i]
+	if o.has("fail") and done != "" and done == Lang.t(String(o["fail"].get("done", ""))):
+		o = o["fail"]
+	if o.has("lose") or o.has("take"):
+		return "tiding_bad"
+	var md: Dictionary = o.get("mood", {})
+	for k in md:
+		var v := float(md[k])
+		if (k == "defence" and v > 1.0) or (k != "defence" and v < 1.0):
+			return "tiding_bad"
+	return "tiding_good"
+
+
+## A lair's named chief stands in this battle (Battlefield._make_chief): its call after the opening drums, a sound of
+## its own when it falls.
+static func chief(u: Node) -> void:
+	cue("chief")
+	if u != null and u.has_signal("died"):
+		u.connect("died", func(_who): cue("chief_fall"), CONNECT_ONE_SHOT)

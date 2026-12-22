@@ -320,11 +320,29 @@ const CUES := {
 	"blessing": ["blessing", 1.5, ""], "age_event": ["age_gong", 0.0, ""], "island_change": ["island_change", 0.0, ""],
 	"oath": ["oath", 0.0, ""], "oath_kept": ["champion", 0.0, ""], "deed": ["deed", 0.0, ""],
 	"saga_end": ["deed", 0.0, "aspect"], "keeper": ["build_done", 0.0, ""],
+	# 22 Dec 2026: tidings, vows, chiefs, the Age's own events, the second saga (ElevenLabs sound v3, `sfx_22dec`)
+	"tiding": ["tiding", 0.0, ""], "tiding_return": ["tiding_return", 0.0, "", "tiding", 1.1],
+	"tiding_good": ["tiding_good", 0.0, ""], "tiding_bad": ["tiding_bad", 0.0, ""], "tiding_lapsed": ["tiding_bad", 0.0, ""],
+	"vow_told": ["vow_sworn", 0.0, ""], "vow_kept": ["vow_kept", 0.0, "", "deed", 2.2], "vow_broken": ["vow_broken", 0.0, ""],
+	"chief": ["chief_call", 1.8, ""], "chief_fall": ["chief_fall", 0.0, ""],
+	"age_event_wave": ["age_gong", 0.0, "", "hollow_horn", 1.4], "age_event_wander": ["age_gong", 0.0, "", "roar", 1.4],
+	"age_event_caravan": ["age_gong", 0.0, "", "caravan", 1.2],
+	"saga_step": ["saga_step", 0.0, ""], "saga2_end": ["saga_told", 0.0, "aspect"],
+}
+## A cue's own pitch and level for a file it shares with another moment ([pitch, dB] for the first file, then the second):
+## a lapsed tiding is the bad answer lower and softer, the return's second letter is higher and quieter, the Age's own
+## events take the gong a little lower than the timed Age events so the two do not sound the same, the vow's Deed tail
+## (it gives a title) sits under its choir.
+const CUE_TONE := {
+	"tiding_lapsed": [0.86, -2.0], "tiding_return": [1.0, 0.0, 1.12, -5.0],
+	"age_event_wave": [0.9, 0.0, 1.0, -3.0], "age_event_wander": [0.9, 0.0, 1.1, -4.0], "age_event_caravan": [0.9, 0.0, 1.0, -2.0],
+	"vow_kept": [1.0, 0.0, 1.0, -6.0],
 }
 var _cue_ms := -100000   # when the last cue sounded: a letter's ping or a claim's chime that comes with it gives way
 var cues_heard: Array[String] = []   # for probes
 const CUE_GAP := 1200     # ms: a burst (a save catching up on hours away) sounds once, the big moments always
-const CUE_ALWAYS := ["war_declared", "siege_start", "last_night", "crown_won", "crown_lost", "truce", "truce_refused", "vault"]
+const CUE_ALWAYS := ["war_declared", "siege_start", "last_night", "crown_won", "crown_lost", "truce", "truce_refused", "vault",
+		"tiding_good", "tiding_bad", "chief", "chief_fall", "vow_broken", "saga2_end"]
 
 
 func cue(n: String) -> void:
@@ -337,12 +355,14 @@ func cue(n: String) -> void:
 	if cues_heard.size() > 200:   # a long session: keep the latest
 		cues_heard.remove_at(0)
 	var c: Array = CUES[n]
+	var tone: Array = CUE_TONE.get(n, [1.0, 0.0, 1.0, 0.0])
 	if float(c[1]) > 0.0:
-		get_tree().create_timer(float(c[1])).timeout.connect(play.bind(c[0]))
+		get_tree().create_timer(float(c[1])).timeout.connect(play.bind(c[0], float(tone[1]), float(tone[0])))
 	else:
-		play(c[0])
+		play(c[0], float(tone[1]), float(tone[0]))
 	if c.size() > 3:
-		get_tree().create_timer(float(c[4])).timeout.connect(play.bind(c[3]))
+		var t2: Array = tone if tone.size() > 3 else [1.0, 0.0, 1.0, 0.0]
+		get_tree().create_timer(float(c[4])).timeout.connect(play.bind(c[3], float(t2[3]), float(t2[2])))
 	if c[2] != "":   # the god has a word for it, after the sound
 		var g := get_node_or_null("/root/Game")
 		if g != null and String(g.get("domain")) != "":

@@ -711,7 +711,7 @@ func _mail_panel(open_id: int = -1) -> void:
 					if res[0] != "":
 						_refuse(Lang.t(res[0]))
 					else:
-						SfxBus.play("claim")
+						SfxBus.cue(SfxBus.tiding_tone(String(m["tiding"]["id"]), i, res[1]))   # "tiding_good" / "tiding_bad"
 						_show_toast(res[1])
 					_mail_panel(int(m["id"])))
 				tb.custom_minimum_size = Vector2(_w, 66)

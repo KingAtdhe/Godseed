@@ -390,6 +390,7 @@ func _make_chief() -> void:
 			u.display_name = Lang.t(c["name"])
 			u.set_meta("chief", true)
 			ChiefLook.wear(u)   # a violet rim, a circle under it, a crown of crystals
+			SfxBus.chief(u)     # its call after the opening drums, its fall
 			break
 	if line != "":
 		_banner_note(line)

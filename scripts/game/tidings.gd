@@ -176,12 +176,14 @@ static func tick(g) -> void:
 			for i in e.get("opts", []).size():
 				if e["opts"][i].get("default", false):
 					_apply(g, m, i)
+					Saga._cue(g, "tiding_lapsed")
 	for l in t["later"].duplicate():   # an answer that comes back
 		if now >= int(l[1]):
 			t["later"].erase(l)
 			var le: Dictionary = all().get(String(l[0]), {})
 			if not le.is_empty() and not (le.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) > Saga.ASC_END)):
 				send(g, String(l[0]), int(l[2]))
+				Saga._cue(g, "tiding_return")
 	if int(t["next"]) == 0:
 		t["next"] = (FIRST_AT[0] if int(g.season) <= 1 and now < FIRST_AT[0] else now + 2 * 3600)
 	if now < int(t["next"]) or int(g.day) > Saga.ASC_END + 1:
@@ -190,6 +192,7 @@ static func tick(g) -> void:
 	if int(g.season) <= 1 and now < FIRST_AT[1]:
 		t["next"] = FIRST_AT[1]
 	send(g, pick(g))
+	Saga._cue(g, "tiding")
 
 
 static func send(g, id: String, r: int = -1) -> Dictionary:
