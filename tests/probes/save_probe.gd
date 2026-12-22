@@ -121,6 +121,13 @@ func _process(_d: float) -> bool:
 		else:
 			_check(g.army_size() == strong and g.raid.get("name", "") == "Lord Hrafn" and g.raid["army"] == {"Militia": 3},
 					"closed and reopened at once: army home, the same attack to fight again")
+	# a field that grows back has its whole harvest at once, not only after the map is opened again
+	_realm(g)
+	g.sites["outer_node0"] = {"alive": false, "respawn": 0.5, "amount": 0, "held": false}
+	g._process(1.0)
+	var size := int(WorldGen.island().site("outer_node0")["size"])
+	_check(g.sites["outer_node0"]["alive"] and int(g.sites["outer_node0"]["amount"]) == size and size > 0,
+			"a field grown back holds %d (%d)" % [size, g.sites["outer_node0"]["amount"]])
 	# 6. clock set back, broken and foreign saves
 	_realm(g)
 	g.save_game()

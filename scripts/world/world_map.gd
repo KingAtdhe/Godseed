@@ -579,6 +579,8 @@ func _missions_card() -> void:
 ## Go: where the running mission is done. The city on its building, the nearest such place on the map (centred, its
 ## panel open, a glow on it), or the panel or tab it names.
 func mission_go(go: Dictionary) -> void:
+	if not is_inside_tree() or _leaving:   # Go waits 0.08 s for the button: the scene may have left for a battle by then
+		return
 	match String(go.get("to", "world")):
 		"city":
 			MissionCard.pending = go
@@ -1010,7 +1012,7 @@ func _season_results() -> void:
 		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
 	elif crown == "you":
 		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "win"))
-	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1000, "season")
+	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1180, "season")   # wide: with the missions' line and larger text it must fit 939
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
 		lines.append(Lang.f("%d.  %s  -  %d Dominion", [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])]))
@@ -1022,6 +1024,11 @@ func _season_results() -> void:
 			int(r["reward"]["ichor"]), Game.god_name()]), 26)
 	_modal_text(box, Lang.f("A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.", [
 			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]]), 25)
+	var paid := Missions.settle(Game)   # the last mission is "See the Age to its end": this card is the only place left to pay it
+	if not paid.is_empty():
+		box.add_theme_constant_override("separation", 12)
+		_modal_text(box, "\n".join(paid), 24)
+		(box.get_child(box.get_child_count() - 1) as Label).add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
 	var cc := CenterContainer.new()
 	box.add_child(cc)
 	box.get_meta("backdrop").set_meta("on_back", Callable())   # back keeps the Age's results open (it never came back)
@@ -1080,7 +1087,9 @@ func _defence_report() -> void:
 
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
-	if not s.is_empty():
+	if not s.is_empty() and Game.held(id):   # a siege begins there (Saga): still yours, its way still open
+		_show_toast(Lang.f("%s: %s", [site_label(s), why]))
+	elif not s.is_empty():
 		gen.set_pass_open(id, false)   # only Passes have a way to shut
 		_show_toast(Lang.f("%s lost. %s", [site_label(s), why]))
 		SfxBus.soft("site_lost")   # a siege's start has its own sound

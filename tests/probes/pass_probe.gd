@@ -39,6 +39,8 @@ func _process(_d: float) -> bool:
 			change_scene_to_file(WORLD)
 		30:
 			_ok(_way(), "a Pass held: the way is open")
+			g.site_lost.emit(outer_passes[0], "Besieged.")   # Saga says a siege's start with the same signal
+			_ok(_way() and not "lost" in current_scene._toast.text, "besieged, still held: the way stays open (%s)" % current_scene._toast.text)
 			g.sites[outer_passes[0]]["held"] = false
 			g.site_lost.emit(outer_passes[0], "QA.")
 			_ok(not _way(), "lost while the map is open: shut")

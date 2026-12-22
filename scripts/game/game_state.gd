@@ -1103,6 +1103,7 @@ func _end_season() -> void:
 ## The next Age (GDD "What carries over"): champions, Ichor, speed-ups, titles and the Pantheon stay; the city,
 ## troops, research and the Godseed start again. The player chooses a god again.
 func new_season() -> void:
+	Missions.settle(self)   # a mission done and not claimed is paid with the old Age (Ichor, a champion, the banner)
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
 			"ascended": ascended, "mail": mail, "_mail_id": _mail_id, "saga": Saga.carry(saga),
@@ -1456,7 +1457,9 @@ func _tick_sites(delta: float) -> void:
 			s["respawn"] -= delta
 			if s["respawn"] <= 0.0:
 				s["alive"] = true
-				s["amount"] = 0  # the world map refills fields to their size
+				# a field grows back whole at once: the world map fills fields only as it opens, so one that grew back
+				# under an open map (or while you were away) stood there with 0 and sent gatherers home empty-handed
+				s["amount"] = int(WorldGen.island().site(id).get("size", 0)) if "_node" in String(id) else 0
 				changed.emit()
 
 

@@ -915,7 +915,8 @@ static func _tick_war(g) -> void:
 				ends = now + maxi(3600, int(g.DAY_LENGTH - g._day_t) - 60)
 			s["siege"] = {"site": target, "r": r2, "ends": ends, "last": last}
 			g.send_mail(Lang.k("Siege!"), Lang.k("%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them.",
-					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]) + "\n" + Lang.k(SagaText.rival_line(r2, "siege", _stat_n(g, "sieges_seen"))))
+					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]) + "\n" + Lang.k(SagaText.rival_line(r2, "siege", _stat_n(g, SagaText.RIVAL_VOICE[r2]["page"]))))   # each leader's own turn: two sieges by one of them on a day read alike
+			_stat(g, SagaText.RIVAL_VOICE[r2]["page"])
 			_stat(g, "sieges_seen")
 			_cue(g, "last_night" if last else "siege_start")
 			g.unlock_lore(SagaText.RIVAL_VOICE[r2]["page"])
