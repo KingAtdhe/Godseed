@@ -1867,12 +1867,18 @@ func _city_panel() -> void:
 		if _w >= 1080.0:   # larger text at 16:9: the words need the room
 			b.icon = Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
 			b.expand_icon = true
+		var fs := 21   # "Belagerung" ran over the plate's ends
+		while fs > 15 and UiKit.display_font(700).get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (_w - 32.0) / 5.0 - (56.0 if _w < 1080.0 else 100.0):
+			fs -= 1
+		b.add_theme_font_size_override("font_size", fs)
 		if c == _train_class:
 			b.add_theme_stylebox_override("normal", UiSkin.plate("button_pressed", 12.0, 10.0))
 			b.add_theme_color_override("font_color", Color.WHITE)
 	# the class's five tiers, two columns where they fit
 	_train_rows.clear()
-	var cols := 2 if _w >= 1080.0 else 1
+	# (a second column only where a price of four resources still has room beside this language's Train buttons)
+	_train_bw = maxf(112.0, UiKit.display_font(700).get_string_size(Lang.f("Train %d", 5), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 42.0)
+	var cols := 2 if (_w - 14.0) * 0.5 - 106.0 - 2.0 * _train_bw >= 225.0 else 1
 	var grid := _grid(cols)
 	for t in Game.TROOPS:
 		var d: Dictionary = UnitDefs.TROOPS[t]
@@ -1886,6 +1892,7 @@ func _city_panel() -> void:
 	_update_training_line()
 
 
+var _train_bw := 112.0       # how wide a Train button is in this language
 var _train_rows: Array = []      # [troop, its home-count label, its cost box, its Train buttons, the price's room]
 
 
@@ -1932,7 +1939,7 @@ func _troop_row(parent: Control, t: String, width: float) -> void:
 		var why := UiKit.label(lock, Details.unlock_text(t), 21, Color(0.8, 0.74, 0.62))
 		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_train_rows.append([t, home, cost, btns, width - 76.0 - 2.0 * 112.0 - 3.0 * 10.0])
+	_train_rows.append([t, home, cost, btns, width - 106.0 - 2.0 * _train_bw])
 
 
 ## A price as icons and numbers, red where the stock is short.
@@ -1979,7 +1986,7 @@ func _heroes_panel() -> void:
 			_heroes_panel())
 		b.custom_minimum_size = Vector2(0, 62)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 23)
+		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 20)
 		HoldCard.on(b, Details.domain.bind(dm))
 		b.disabled = dm != Game.domain and not Game.can_change_domain()
 		b.icon = Icons.domain(dm)
@@ -2125,7 +2132,7 @@ func _talent_rows(id: String) -> void:
 			b.set_meta("bare", true)
 			UiSkin.clear_ends(b, 0.0, true)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
-			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else 18)
+			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else (18 if _w >= 1080.0 else 17))
 			UiKit.wrap_text(b, (_w - 130.0 - 32.0) / 4.0)
 			HoldCard.on(b, Details.talent.bind(id, t))
 			if rk > 0:
@@ -2160,6 +2167,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 		var b := _button(tabs, tb[1], func(): _champion_panel(id, tb[0]))
 		b.custom_minimum_size = Vector2(minf(360.0, (_w - 330.0) / 2.0), 62)   # the star-up button stands beside them
 		b.add_theme_font_size_override("font_size", 22)
+		b.set_meta("fit_w", b.custom_minimum_size.x)
 		if tb[0] == tab:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	if tab == "talents":
@@ -2191,6 +2199,7 @@ func _champion_panel(id: String, tab := "growth") -> void:
 				_show_toast(why)
 			_champion_panel(id))
 		sb.custom_minimum_size = Vector2(300, 64)
+		sb.set_meta("fit_w", _w - 2.0 * minf(360.0, (_w - 330.0) / 2.0) - 20.0)   # what the tabs leave
 		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_text(Lang.f("Gear (forged at the Forge, Forge level %d):", Game.level("forge")))
 	for slot in Champions.SLOTS:
@@ -2836,6 +2845,7 @@ func _nav_button(parent: Control, text: String, cb: Callable) -> void:
 	b.add_theme_font_size_override("font_size", 20)  # Cinzel runs wide
 	b.add_theme_constant_override("icon_max_width", 46)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.set_meta("fit_w", 290.0)   # a long word (Polish, French) made the whole column wider, into the panels
 
 
 func _refresh_hud() -> void:
@@ -2856,16 +2866,19 @@ func _refresh_hud() -> void:
 	if _rites_btn:
 		var k := Game.rites_ready() + Saga.ready(Game)
 		_rites_btn.text = Lang.f("Daily Rites (%d)", k) if k > 0 else "Daily Rites"
+		UiKit.fit_button(_rites_btn)
 		_rites_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
 			_rites_panel()
 	if _mail_btn:
 		var km := Game.mail_unread()
 		_mail_btn.text = Lang.f("Mail (%d)", km) if km > 0 else "Mail"
+		UiKit.fit_button(_mail_btn)
 		_mail_btn.visible = Game.tut < 0
 	if _event_btn:
 		var ke := Game.event_ready()
 		_event_btn.text = Lang.f("Weekly event (%d)", ke) if ke > 0 else "Weekly event"
+		UiKit.fit_button(_event_btn)
 		_event_btn.visible = Game.tut < 0
 		if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
 			_event_panel()
@@ -3168,6 +3181,7 @@ func _powers_panel() -> void:
 					_refuse(w)
 				_powers_panel())
 			rb.add_theme_font_size_override("font_size", 21)
+			rb.set_meta("fit_w", _w - 88.0 - 250.0 - 32.0)
 			rb.disabled = why != ""
 	_aspect_rows()
 	_panel.visible = true
@@ -3313,7 +3327,7 @@ func _aspect_rows() -> void:
 				_powers_panel())
 			b.custom_minimum_size = Vector2(0, 70)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.add_theme_font_size_override("font_size", 22)
+			b.add_theme_font_size_override("font_size", 22 if _w >= 1080.0 else 19)
 			HoldCard.on(b, Details.aspect.bind(st, pick))
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			UiKit.wrap_text(b, (_w - 150.0 - 20.0) * 0.5)

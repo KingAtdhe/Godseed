@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every screen in another language (not shipped): pictures, and a list of what does not fit or has no translation.
 ## GODSEED_LANG=de [BIG=1] [WIDE=1] [SHOT_DIR=out [EACH=<part of a name>]] [xvfb-run -a] godot [--headless] --path . --resolution 1600x900 --fixed-fps 10 -s tests/probes/lang_shots.gd
+## STEPS=map,gate,ruin plays only those screens; SIZES=1 prints what stands in each panel and how wide.
 ## GODSEED_LANG=eo is the pseudo-language: every text we have is 40% longer and stands between ‹ ›; a text without
 ## them is not in the translation files ("UNKNOWN").
 ## DUMP=1 prints every text (to compare two versions in English).
@@ -140,6 +141,10 @@ func _layout(n: String) -> void:
 		var pn = _w().get(name) if _w() else null
 		if pn is Control and pn.is_visible_in_tree():
 			var pr: Rect2 = pn.get_global_rect()
+			if OS.has_environment("SIZES"):
+				print("panel %s, room %s asked %s, holds %s" % [pn.size, pn.get_child(0).size, pn.get_child(0).custom_minimum_size, pn.get_child(0).get_child(0).get_combined_minimum_size()])
+				for c in pn.get_child(0).get_child(0).get_children():
+					print("   %s %s %s" % [c.get_class(), c.size, c.get_combined_minimum_size()])
 			for b in btns:
 				if not pn.is_ancestor_of(b) and top == root and pr.intersection(b.get_global_rect()).get_area() > 60.0:
 					_bad("OVER", n, "panel / " + _said(b), "%s" % pr.intersection(b.get_global_rect()))
@@ -459,6 +464,9 @@ func _realm() -> void:
 func _process(_d: float) -> bool:
 	if g == null:
 		_setup()
+		if OS.has_environment("STEPS"):   # only these screens (a comma list of names; "map" opens the world)
+			var only := OS.get_environment("STEPS").split(",")
+			steps = steps.filter(func(s): return s[2] in only)
 	wait -= 1
 	if wait > 0:
 		return false

@@ -1399,7 +1399,7 @@ func _open(id: String) -> void:
 				_show_toast(r)
 			else:
 				SfxBus.play("build_start")
-				_open(id), 300, 76)
+				_open(id), 300 if id != "academy" else 240, 76)
 		b.disabled = why != ""
 		HoldCard.on(row2, Details.building.bind(id, _effect))
 		if why != "":
@@ -1453,8 +1453,8 @@ func _research_rows(row: HBoxContainer) -> void:
 		_research_fs = 21
 	if not Game.research_job.is_empty():
 		# beside Upgrade: a row of its own made the card scroll at 16:9 with larger text
-		var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 340, 76)
-		sb.add_theme_font_size_override("font_size", 24)
+		var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 280, 76)
+		sb.add_theme_font_size_override("font_size", 20)
 		row.move_child(sb, 1 if row.get_child_count() > 2 else -1)
 	var grid := GridContainer.new()
 	var cols := 3 if _room() >= 1000.0 else 2

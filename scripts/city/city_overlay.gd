@@ -41,16 +41,18 @@ func _draw() -> void:
 		_name(b, font, fs, view, l.global_position, l.text, l.modulate, l.get_meta("busy", false))
 	if walls.is_valid():
 		var w: Array = walls.call()
-		_name(b, font, fs, view, w[0], w[1], Color(1.0, 0.85, 0.45) if w[2] else Color.WHITE, w[2])
+		_name(b, font, fs, view, w[0], w[1], Color(1.0, 0.85, 0.45) if w[2] else Color.WHITE, w[2], true)
 	b.flush()
 
 
-func _name(b: QuadBatch, font: Font, fs: int, view: Rect2, at3: Vector3, text: String, col: Color, busy: bool) -> void:
+func _name(b: QuadBatch, font: Font, fs: int, view: Rect2, at3: Vector3, text: String, col: Color, busy: bool, keep := false) -> void:
 	if cam.is_position_behind(at3):
 		return
 	var p := cam.unproject_position(at3)
 	if not view.has_point(p):
 		return
+	if keep:   # the gatehouse stands on the screen's lower edge in the overview: its name stays whole above it
+		p.y = minf(p.y, get_viewport_rect().size.y - 26.0)
 	var bg := Color(0.1, 0.2, 0.42, 0.85)
 	if busy:
 		bg = Color(0.45, 0.27, 0.06, 0.9)

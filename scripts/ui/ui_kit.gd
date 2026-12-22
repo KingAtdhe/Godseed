@@ -412,19 +412,26 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	sc.scroll_deadzone = 16
 	panel.add_child(sc)
 	sc.add_child(box)
+	# back to its smallest size, growing up from the bottom edge, once the frame's sizes are final: a width that was only
+	# there for a moment (a button before its letters were set, last panel's scroll bar) stayed on the panel, over the
+	# buttons on the right
+	var settle := func():
+		if not is_instance_valid(sc) or not sc.is_inside_tree():
+			return
+		sc.update_minimum_size()
+		panel.reset_size()
+		panel.offset_left = 0.0
+		panel.offset_right = 0.0
+		panel.offset_top = -20.0
+		panel.offset_bottom = -20.0
 	var fit := func():
 		if not is_instance_valid(sc) or not sc.is_inside_tree():
 			return
 		var need := box.get_combined_minimum_size()
 		var room := sc.get_viewport_rect().size.y - 130.0
 		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
-		# it still counts the scroll bar of a moment ago until it has its new height: once more in the next frame
-		if not sc.get_tree().process_frame.is_connected(sc.update_minimum_size):
-			sc.get_tree().process_frame.connect(sc.update_minimum_size, CONNECT_ONE_SHOT)
-		panel.offset_left = 0.0   # back to its smallest size: it grows up from the bottom edge
-		panel.offset_right = 0.0
-		panel.offset_top = -20.0
-		panel.offset_bottom = -20.0
+		if not sc.get_tree().process_frame.is_connected(settle):
+			sc.get_tree().process_frame.connect(settle, CONNECT_ONE_SHOT)
 	box.minimum_size_changed.connect(func(): fit.call_deferred())
 	sc.get_v_scroll_bar().visibility_changed.connect(func(): fit.call_deferred())
 	var view := panel.get_viewport()
@@ -567,7 +574,7 @@ static func wrap_text(b: Button, width: float = 0.0) -> void:
 	var sb := b.get_theme_stylebox("normal")
 	var h := b.get_theme_font("font").get_multiline_string_size(b.atr(b.text), HORIZONTAL_ALIGNMENT_LEFT,
 			float(b.get_meta("wrap_w")) - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 2.0, b.get_theme_font_size("font_size")).y
-	b.custom_minimum_size.y = maxf(THUMB, ceilf(h + sb.get_margin(SIDE_TOP) + sb.get_margin(SIDE_BOTTOM) - 6.0))
+	b.custom_minimum_size.y = maxf(THUMB, ceilf(h + sb.get_margin(SIDE_TOP) + sb.get_margin(SIDE_BOTTOM)))
 
 
 static func _dress(b: Button) -> void:
@@ -601,11 +608,21 @@ static func _dress(b: Button) -> void:
 				break
 	UiSkin.clear_ends(b, b.custom_minimum_size.y)
 	wrap_text(b)
-	if b.has_meta("fit_w"):   # a column of buttons: letters small enough for its width
-		var fs := b.get_theme_font_size("font_size")
-		while fs > 18 and b.get_combined_minimum_size().x > float(b.get_meta("fit_w")):
-			fs -= 1
-			b.add_theme_font_size_override("font_size", fs)
+	fit_button(b, true)
+
+
+## Keeps a button no wider than its "fit_w" meta: smaller letters, down to 15, for a longer text (again when it changes).
+static func fit_button(b: Button, again := false) -> void:
+	if not b.has_meta("fit_w") or (not again and b.get_meta("fit_for", "") == b.text):
+		return
+	b.set_meta("fit_for", b.text)
+	if not b.has_meta("letters"):
+		b.set_meta("letters", b.get_theme_font_size("font_size"))
+	var fs: int = b.get_meta("letters")
+	b.add_theme_font_size_override("font_size", fs)
+	while fs > 15 and b.get_combined_minimum_size().x > float(b.get_meta("fit_w")):
+		fs -= 1
+		b.add_theme_font_size_override("font_size", fs)
 
 
 ## Cinzel is for titles and short buttons; a button carrying a sentence or two lines reads better in the body sans.
