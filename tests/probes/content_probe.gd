@@ -212,6 +212,8 @@ func _process(_d: float) -> bool:
 	Saga.claim(g, "oath:" + cid)
 	_ok(c.get("oath", false) and g.mail.size() >= n1 + 1 and Lang.show(g.mail[0]["title"]).contains("deeper oath") and
 			SagaMore.oath_rows(g).size() == 1, "first oath kept: the deeper oath is sworn by letter (%s)" % Lang.show(g.mail[0]["text"]).left(90))
+	var own: String = SagaText.OATH2_LETTERS[cid]["start"] % SagaMore.oath2_goal(cid)
+	_ok(Lang.show(g.mail[0]["text"]).begins_with(own), "the deeper oath letter is %s's own, with its count %d" % [cid, SagaMore.oath2_goal(cid)])
 	var kind_for := {"lead": "lair", "high": "behemoth", "ruin": "ruin", "land": "pass", "lord": "city"}
 	for i in SagaMore.oath2_goal(cid) + 3:
 		Saga.battle_won(g, {"site_kind": kind_for[k2], "level": 9, "champion": cid, "camp": "x"})
@@ -221,6 +223,7 @@ func _process(_d: float) -> bool:
 	var p2: float = Champions.power(c, false)["hp"]
 	_ok(not got.is_empty() and c["oath2"] and is_equal_approx(p2 / p1, 1.0 + Champions.OATH2_POWER) and Saga.claim(g, "oath2:" + cid).is_empty() and
 			int(g.saga["stats"]["oaths2"]) == 1, "deeper oath kept: %s, power %.3f -> %.3f -> %.3f, once" % [got, p0, p1, p2])
+	_ok(Lang.show(g.mail[0]["text"]) == SagaText.OATH2_LETTERS[cid]["kept"], "the kept letter is %s's own: %s" % [cid, Lang.show(g.mail[0]["text"]).left(60)])
 
 	# 4. the gods' vows
 	for dm in SagaMore.VOWS:

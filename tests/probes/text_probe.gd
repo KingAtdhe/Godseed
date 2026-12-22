@@ -162,6 +162,18 @@ func _saga_words() -> void:
 		_ok(SagaText.BIO.has(id) and SagaText.OATH_LETTERS.has(id), "champion texts for " + id)
 		var st: String = SagaText.OATH_LETTERS.get(id, {}).get("start", "")
 		_ok(st.contains(want[Saga.oath_kind(id)]) and st.count("%d") == 1, "oath letter of %s says its oath (%s)" % [id, Saga.oath_kind(id)])
+		# the deeper oath in the champion's own voice: its own kind, one count, a kept letter, not the shared one
+		var k2 := SagaMore.oath2_kind(id)
+		var want2: String = {"lead": "victories", "high": "level 8 or more, or Behemoths", "ruin": "ruins", "land": "Passes, shrines or Gates", "lord": "lords"}[k2]
+		var o2: Dictionary = SagaText.OATH2_LETTERS.get(id, {})
+		var s2: String = o2.get("start", "")
+		var e2: String = o2.get("kept", "")
+		_ok(s2.contains(want2) and s2.count("%d") == 1 and s2.count("%") == 1 and e2 != "" and not e2.contains("%") and
+				SagaMore.oath2_letter(id, "start") == s2 and SagaMore.oath2_letter(id, "kept") == e2 and s2 != SagaMore.OATH2_SWORN[k2] and
+				e2 != SagaMore.OATH2_KEPT and s2.length() <= 160 and e2.length() <= 140,
+				"deeper-oath letters of %s in its own voice (%s, %d): %d / %d letters" % [id, k2, SagaMore.oath2_goal(id), s2.length(), e2.length()])
+	_ok(SagaText.OATH2_LETTERS.size() == UnitDefs.CHAMPIONS.size() and SagaMore.oath2_letter("nobody", "kept") == SagaMore.OATH2_KEPT,
+			"every champion has its own deeper-oath letters (%d), a missing one falls back to the shared" % SagaText.OATH2_LETTERS.size())
 	for b in UnitDefs.BEHEMOTHS:
 		_ok(SagaText.WANDER.has(b) and Lore.PAGES.has("deep_" + b), "wandering letter and page for " + b)
 	for a in Season.AGE_ORDER:
