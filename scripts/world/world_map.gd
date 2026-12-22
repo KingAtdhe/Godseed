@@ -579,6 +579,8 @@ func _missions_card() -> void:
 ## Go: where the running mission is done. The city on its building, the nearest such place on the map (centred, its
 ## panel open, a glow on it), or the panel or tab it names.
 func mission_go(go: Dictionary) -> void:
+	if not is_inside_tree() or _leaving:   # Go waits 0.08 s for the button: the scene may have left for a battle by then
+		return
 	match String(go.get("to", "world")):
 		"city":
 			MissionCard.pending = go

@@ -106,6 +106,21 @@ func _run() -> void:
 	game.pending_battle = {}
 	_ok(int(Missions.current(game)["have"]) == 1, "after the Tide a level 8 lair counts")
 
+	# ---- "Take 2 Gates or the Heart" with every Gate held already: the Heart, and no dead end
+	_realm("g_gates2", 51)
+	Missions.tick(game)
+	for k in 5:
+		game.site_state("gate%d" % k)["held"] = true
+	_ok(not Missions.current(game)["done"], "5 Gates held before it started: not done")
+	var gen := WorldGen.island()
+	game.site_state("pass1_0")["held"] = true
+	game.site_state("pass2_0")["held"] = true
+	var at: Dictionary = MC.find_site(gen.sites, {"site": "gate", "level": 0}, gen.site("home")["pos"])
+	_ok(at["id"] == "gate5", "Go: %s, the one not yet held" % at["id"])
+	game.site_state("gate5")["held"] = true
+	_ok(MC.find_site(gen.sites, {"site": "gate", "level": 0}, gen.site("home")["pos"])["id"] == "heart", "all six held: Go leads to the Heart")
+	_ok(Missions.current(game)["done"], "all six held: done, not stuck until one falls")
+
 	# ---- the tutorial ends: the first mission starts and says so
 	_realm("r_sanctum2", 1)
 	game.buildings["sanctum"] = 1

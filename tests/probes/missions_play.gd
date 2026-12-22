@@ -8,7 +8,7 @@ extends "res://tests/probes/missions_ui.gd"
 ## The app is closed at bad moments all along (a done mission not claimed, the battle just won, right after the claim).
 ## At the end the Age ends on the world map with the last mission not claimed: its reward must not be lost; then the next
 ## Age's first missions.
-## GODS=ember,umbra FROM=<mission id> TO=<mission id> AGE2=<missions of the next Age, 9> BIG=1 LOW=1
+## GODS=ember,umbra SAVE=<file of tests/fixtures/saves> FROM=<mission id> TO=<mission id> AGE2=<missions of the next Age, 9> BIG=1 LOW=1
 ## godot --headless --path . --resolution 1600x900 --fixed-fps 30 -s tests/probes/missions_play.gd   (6-10 min a god)
 var stuck := []
 var log_f := 0
@@ -44,6 +44,14 @@ func _god(dm: String) -> void:
 	for t in ["Militia", "Slinger"]:
 		if game.army.has(t):
 			game.army[t] = 10
+	var old := OS.get_environment("SAVE")   # an old save goes on from the chapter it gets
+	if old != "":
+		var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes("res://tests/fixtures/saves/" + old))
+		d["time"] = Time.get_unix_time_from_system() - 30.0
+		var f := FileAccess.open("user://save.dat", FileAccess.WRITE)
+		f.store_buffer(var_to_bytes(d))
+		f.close()
+		_ok(game.load_game(), "%s loads: day %d, Sanctum %d, mission %s" % [old, game.day, game.level("sanctum"), Missions.current(game)["title"]])
 	var from := OS.get_environment("FROM")
 	if from != "":
 		_jump(from)
@@ -280,6 +288,9 @@ func _mission(id: String) -> bool:
 			await _wait(3)
 			var paid: int = int(game.ichor) - ichor
 			var steps := int(game.missions["claimed"]) - claimed
+			if steps == 0 and round_ < 5:   # a defence report or a story card came over it just then: read it, tap again
+				await _read_cards()
+				continue
 			_ok(steps >= 1 and (paid == pay or steps > 1), "%-14s claimed (%d Ichor) after %.1f h, %.0f s%s" % [id, paid,
 					(game.clock - day0) / 3600.0, (Time.get_ticks_msec() - t0) / 1000.0, why])
 			if randf() < 0.2:
@@ -376,7 +387,7 @@ func _do(cur: Dictionary) -> String:
 			if not await _press(["Claim"], _only_claim(sc._panel)):
 				return "no Claim on the saga tab"
 		"vow":
-			game.note(Missions._vow(game)["ev"], 1)
+			game.note(Missions._vow(game)["ev"], maxi(1, Missions._goal(game, d) / 3))
 		"hold", "gates":
 			return await _attack()
 		"ev":

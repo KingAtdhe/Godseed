@@ -1697,5 +1697,13 @@ probe. `GODS=ember,umbra FROM=/TO=<mission id> BIG=1 LOW=1 WIDE=1`. `qa43_missio
 - **Fields that grew back were empty.** A field's harvest was filled only as the world map opened, so one that grew back
   under an open map (2 minutes after it was emptied) stood there with "0 grain left", and gatherers came home with
   nothing; Go for "Bring home 10,000 resources" led to such a field. It is filled as it grows back (`save_probe`).
+- **"Take N Gates"** with all six held had nothing left to take until a rival stormed one: it is done then
+  (`Missions._have`), and Go also offers the Heart, which counts, once you hold 2 Gates.
+- **Go while the map leaves for a battle** ran on a scene already out of the tree (two script errors in a monkey run): dropped.
 - **The first mission says so**: "A new mission: ..." as the tutorial ends (`MissionCard.watch`).
+- **Siege letters**: each alliance leader's lines take their own turn, so two sieges by one of them on a day no longer read
+  word for word the same (`saga_ages` found it).
+- **Played**: Ember, Umbra (20:9, larger text, low graphics), Tide, Verdant and Aurum, all 86 missions each by hand and 9
+  of the next Age, about 106 checks each, the app closed about 50 times an Age, nothing lost or paid twice;
+  `SAVE=day16.dat` and `day44.dat` go on from the chapter they get.
 - **Note for probes**: headless runs have a square 1920x1920 screen whatever `--resolution` says; set `root.size`.

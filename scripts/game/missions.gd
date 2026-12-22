@@ -365,6 +365,8 @@ static func _have(g, d: Dictionary) -> int:
 	match d["k"]:
 		"ev", "vow":
 			n = int(g.missions["n"]) if g.missions["on"] else 0
+			if d.get("ev", "") == "gate" and int(g.gates_held()) >= 6:   # none left to take: they are all yours
+				n = _goal(g, d)
 		"lv":
 			n = int(g.level(d["b"]))
 		"stage":

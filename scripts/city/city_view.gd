@@ -1245,6 +1245,8 @@ func _modal(title: String, width: int = 860, head: String = "") -> VBoxContainer
 ## Go from the Missions card: a building here opens its card with the camera on it and a glow; anything else is on
 ## the world map (MissionCard.pending carries it there).
 func mission_go(go: Dictionary) -> void:
+	if not is_inside_tree():   # Go waits 0.08 s for the button: the scene may have left for a battle by then
+		return
 	if String(go.get("to", "")) != "city":
 		MissionCard.pending = go
 		get_tree().change_scene_to_file(WORLD)

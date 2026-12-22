@@ -393,7 +393,7 @@ static func find_site(sites: Array, go: Dictionary, home: Vector2) -> Dictionary
 					continue
 				fresh = Game.site_state(id)["alive"]
 			"gate":
-				if s["kind"] != "gate":
+				if s["kind"] != "gate" and not (s["kind"] == "heart" and Game.gates_held() >= 2):   # the Heart counts too
 					continue
 				fresh = not Game.held(id)
 			"pass", "shrine":
@@ -418,6 +418,8 @@ static func find_site(sites: Array, go: Dictionary, home: Vector2) -> Dictionary
 		var score: float = (s["pos"] as Vector2).distance_to(home) + (0.0 if fresh else 5000.0) + (0.0 if reach else 2000.0)
 		if kind == "lair" and Saga.lair_level(Game, id, int(s.get("level", 1))) < lv:
 			score += 20000.0 - 1000.0 * Saga.lair_level(Game, id, int(s.get("level", 1)))
+		if s["kind"] == "heart":   # its guardians are the strongest: a Gate first while one is left
+			score += 1000.0
 		if score < best_score:
 			best_score = score
 			best = s
