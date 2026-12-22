@@ -1662,8 +1662,8 @@ msgid "Swift"
 msgstr "Lesti"
 
 #: scripts/game/hollow_kin.gd
-msgid "a third faster and a tenth harder; loot +5%"
-msgstr "un terzo più veloci e un decimo più forti; bottino +5%"
+msgid "30% faster on their feet and a tenth harder; loot +5%"
+msgstr "più veloci del 30% e un decimo più forti; bottino +5%"
 
 #: scripts/game/hollow_kin.gd
 msgid "Dreaming"
@@ -3962,8 +3962,8 @@ msgid "The Locust Year"
 msgstr "L'Anno delle Locuste"
 
 #: scripts/game/saga_more.gd
-msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot, for six hours."
-msgstr "Locuste dei Vuoti si alzano dai campi pieni in una nuvola che si sente. Le loro tane si gonfiano di raccolto rubato: un livello più dure e tre quarti di bottino in più, per sei ore."
+msgid "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot."
+msgstr "Locuste dei Vuoti si alzano dai campi pieni in una nuvola che si sente. Le loro tane si gonfiano di raccolto rubato: un livello più dure e tre quarti di bottino in più."
 
 #: scripts/game/saga_more.gd
 msgid "Ashmaw"
@@ -3990,8 +3990,8 @@ msgid "The Thunder Brood"
 msgstr "La Covata del Tuono"
 
 #: scripts/game/saga_more.gd
-msgid "Lightning hatched a brood in the hills. The Hollow it woke are three levels harder for six hours, and their lairs pay twice."
-msgstr "Un fulmine ha schiuso una covata sulle colline. I Vuoti che ha svegliato sono tre livelli più duri per sei ore, e le loro tane rendono il doppio."
+msgid "Lightning hatched a brood in the night. The Hollow it woke are three levels harder, and their lairs pay twice."
+msgstr "Un fulmine ha schiuso una covata nella notte. I Vuoti che ha svegliato sono tre livelli più duri, e le loro tane rendono il doppio."
 
 #: scripts/game/saga_more.gd
 msgid "Wreck on the strand"
@@ -4014,8 +4014,8 @@ msgid "The Black Escort"
 msgstr "La Scorta Nera"
 
 #: scripts/game/saga_more.gd
-msgid "A Behemoth walks the iron roads with an escort of Hollow Knights in black plate, more than anyone has seen together."
-msgstr "Un Behemoth percorre le strade di ferro con una scorta di Cavalieri Vuoti in armatura nera, più di quanti se ne siano mai visti insieme."
+msgid "A Behemoth walks the iron roads with six Hollow Knights in black plate at its side, an escort nobody has seen before. Its hoard is half as big again."
+msgstr "Un Behemoth percorre le strade di ferro con sei Cavalieri Vuoti in armatura nera al suo fianco, una scorta mai vista prima. Il suo tesoro è grande la metà in più."
 
 #: scripts/game/saga_more.gd
 msgid "The Great Hunt"
@@ -4030,8 +4030,8 @@ msgid "The Blood Brood"
 msgstr "La Covata di Sangue"
 
 #: scripts/game/saga_more.gd
-msgid "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder for six hours, and pay two and a half times."
-msgstr "La Luna di Sangue sveglia una covata in una parte dell'isola. Le sue tane sono due livelli più dure per sei ore e rendono due volte e mezza."
+msgid "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder, and pay two and a half times."
+msgstr "La Luna di Sangue sveglia una covata in una parte dell'isola. Le sue tane sono due livelli più dure e rendono due volte e mezza."
 
 #: scripts/game/saga_more.gd
 msgid "For %d hours, over %s."
@@ -4046,7 +4046,7 @@ msgid "It waits at a field for %d hours. Find it on the world map."
 msgstr "Attende in un campo per %d ore. Trovala sulla mappa del mondo."
 
 #: scripts/game/saga_more.gd
-msgid "%s swore a deeper oath: to lead %d victories more."
+msgid "%s swore a deeper oath: to lead %d more victories."
 msgstr "%s ha giurato un giuramento più profondo: guidare altre %d vittorie."
 
 #: scripts/game/saga_more.gd
@@ -4054,7 +4054,7 @@ msgid "%s swore a deeper oath: to beat %d more lairs of level 8 or more, or Behe
 msgstr "%s ha giurato un giuramento più profondo: sconfiggere altre %d tane di livello 8 o più, o Behemoth."
 
 #: scripts/game/saga_more.gd
-msgid "%s swore a deeper oath: to search %d ruins more."
+msgid "%s swore a deeper oath: to search %d more ruins."
 msgstr "%s ha giurato un giuramento più profondo: esplorare altre %d rovine."
 
 #: scripts/game/saga_more.gd
@@ -4062,7 +4062,7 @@ msgid "%s swore a deeper oath: to take %d more Passes, shrines or Gates."
 msgstr "%s ha giurato un giuramento più profondo: prendere altri %d passi, santuari o Porte."
 
 #: scripts/game/saga_more.gd
-msgid "%s swore a deeper oath: to beat %d rival lords more."
+msgid "%s swore a deeper oath: to beat %d more rival lords."
 msgstr "%s ha giurato un giuramento più profondo: sconfiggere altri %d signori rivali."
 
 #: scripts/game/saga_more.gd
@@ -4078,8 +4078,8 @@ msgid "“The ruins talk to me now. There are %d more that have not finished the
 msgstr "«Le rovine ora mi parlano. Ce ne sono altre %d che non hanno finito la loro storia. Fammi sentire i finali.»"
 
 #: scripts/game/saga_more.gd
-msgid "“Land is the only thing on this island that stays where you leave it. Let me take %d more places and hold them for you.”"
-msgstr "«La terra è l'unica cosa su quest'isola che resta dove la lasci. Lasciami prendere altri %d luoghi e tenerli per te.»"
+msgid "“Land is the only thing on this island that stays where you leave it. Let me take %d more places for you.”"
+msgstr "«La terra è l'unica cosa su quest'isola che resta dove la lasci. Lasciami prendere altri %d luoghi per te.»"
 
 #: scripts/game/saga_more.gd
 msgid "“The lords still laugh at us in their halls. %d more of them, Keeper, and the laughing stops.”"
@@ -4166,8 +4166,8 @@ msgid "Shorekeeper"
 msgstr "Guardariva"
 
 #: scripts/game/saga_more.gd
-msgid "“My court drowned because nobody held the shore. Swear to me that nobody will take what is yours this Age.”"
-msgstr "«La mia corte è annegata perché nessuno teneva la riva. Giurami che in quest'Era nessuno prenderà ciò che è tuo.»"
+msgid "“I drowned my own court rather than lose a shore, darling. Find a drier way: swear that no siege of theirs stands this Age.”"
+msgstr "«Ho annegato la mia stessa corte piuttosto che perdere una riva, tesoro. Trova una via più asciutta: giura che nessun loro assedio reggerà in quest'Era.»"
 
 #: scripts/game/saga_more.gd
 msgid "The Vow of the Full Basket"
@@ -4200,10 +4200,6 @@ msgstr "Guarisci %d feriti in una sola Era"
 #: scripts/game/saga_more.gd
 msgid "Mender of Sylvara"
 msgstr "Guaritore di Sylvara"
-
-#: scripts/game/saga_more.gd
-msgid "+2% production"
-msgstr "+2% produzione"
 
 #: scripts/game/saga_more.gd
 msgid "“Every one of them grew from something, little one. Swear to me that you will mend them, not bury them.”"
@@ -6282,8 +6278,8 @@ msgid "Rebuild it"
 msgstr "Ricostruirlo"
 
 #: scripts/game/tidings_more.gd
-msgid "New stone, new rails: for half a day your marches move 10% faster."
-msgstr "Pietra nuova, parapetti nuovi: per mezza giornata le tue marce vanno il 10% più veloci."
+msgid "New stone, new rails: for twelve hours your marches move 10% faster."
+msgstr "Pietra nuova, parapetti nuovi: per dodici ore le tue marce vanno il 10% più veloci."
 
 #: scripts/game/tidings_more.gd
 msgid "Let it stand"
@@ -6318,8 +6314,8 @@ msgid "Pay him to leave"
 msgstr "Pagarlo perché se ne vada"
 
 #: scripts/game/tidings_more.gd
-msgid "He takes the Grain, and sings about your meanness in the next town."
-msgstr "Prende il grano e canta della tua avarizia nella città successiva."
+msgid "He takes the Grain, and sings of your meanness in every tavern south of here."
+msgstr "Prende il grano e canta della tua avarizia in ogni taverna a sud di qui."
 
 #: scripts/game/tidings_more.gd
 msgid "A hermit on the mountain"
@@ -6438,8 +6434,8 @@ msgid "Accept the duel"
 msgstr "Accettare il duello"
 
 #: scripts/game/tidings_more.gd
-msgid "Your champion wins, barely, and learns a great deal. She hands over her seal: Sigils for your champions."
-msgstr "Il tuo campione vince, per un soffio, e impara molto. Lei consegna il suo sigillo: sigilli per i tuoi campioni."
+msgid "Your champion wins, barely, and learns a great deal. She pries the seal off her broken shield and gives it up: Sigils to spend."
+msgstr "Il tuo campione vince, per un soffio, e impara molto. Lei stacca il sigillo dal suo scudo rotto e lo cede: sigilli da spendere."
 
 #: scripts/game/tidings_more.gd
 msgid "Your champion loses, and learns from it. She laughs, takes nothing, and walks on."
@@ -6450,8 +6446,8 @@ msgid "Refuse the duel"
 msgstr "Rifiutare il duello"
 
 #: scripts/game/tidings_more.gd
-msgid "She spits on the road and walks on."
-msgstr "Sputa sulla strada e prosegue."
+msgid "She spits in the dust and goes looking for braver gates."
+msgstr "Sputa nella polvere e va a cercare porte più coraggiose."
 
 #: scripts/game/tidings_more.gd
 msgid "A drillmaster for hire"
@@ -6466,8 +6462,8 @@ msgid "Hire him"
 msgstr "Assumerlo"
 
 #: scripts/game/tidings_more.gd
-msgid "He shouts all day: for half a day your troops train 15% faster."
-msgstr "Urla tutto il giorno: per mezza giornata le tue truppe si addestrano il 15% più veloci."
+msgid "He shouts from dawn to dusk: for twelve hours your troops train 15% faster."
+msgstr "Urla dall'alba al tramonto: per dodici ore le tue truppe si addestrano il 15% più veloci."
 
 #: scripts/game/tidings_more.gd
 msgid "Our sergeants will do"
@@ -6498,8 +6494,8 @@ msgid "We have healers"
 msgstr "Abbiamo i nostri guaritori"
 
 #: scripts/game/tidings_more.gd
-msgid "She drives her cart to the next town."
-msgstr "Porta il suo carro alla città successiva."
+msgid "She clicks her tongue at your Hospital and drives on."
+msgstr "Schiocca la lingua davanti al tuo ospedale e tira dritto."
 
 #: scripts/game/tidings_more.gd
 msgid "A mine shaft caved in"
@@ -6522,16 +6518,16 @@ msgid "Seal the shaft"
 msgstr "Sigillare il pozzo"
 
 #: scripts/game/tidings_more.gd
-msgid "The shaft is sealed. The city mourns: for half a day your builders work 10% slower."
-msgstr "Il pozzo viene sigillato. La città è in lutto: per mezza giornata i tuoi costruttori lavorano il 10% più lenti."
+msgid "The shaft is sealed. The city mourns: for twelve hours your builders work 10% slower."
+msgstr "Il pozzo viene sigillato. La città è in lutto: per dodici ore i tuoi costruttori lavorano il 10% più lenti."
 
 #: scripts/game/tidings_more.gd
 msgid "Kharzul's cold anvil"
 msgstr "L'incudine fredda di Kharzul"
 
 #: scripts/game/tidings_more.gd
-msgid "“My anvil is cold, Keeper. Feed it Ore and I will put fire in every blade you own. Feed it nothing and I will sulk, and you will hear me sulk.”"
-msgstr "«La mia incudine è fredda, Custode. Nutrila di minerale e metterò fuoco in ogni lama che possiedi. Non darle nulla e terrò il broncio, e mi sentirai tenere il broncio.»"
+msgid "“My anvil is cold, Keeper, and a cold anvil shames us both. Feed it Ore and every blade you own will bite. Starve it, and my smoke will choke your builders.”"
+msgstr "«La mia incudine è fredda, Custode, e un'incudine fredda fa vergogna a entrambi. Nutrila di minerale e ogni tua lama morderà. Lasciala a digiuno, e il mio fumo soffocherà i tuoi costruttori.»"
 
 #: scripts/game/tidings_more.gd
 msgid "Feed the anvil"
@@ -6546,8 +6542,8 @@ msgid "The anvil can wait"
 msgstr "L'incudine può aspettare"
 
 #: scripts/game/tidings_more.gd
-msgid "Kharzul sulks. The forges smoke and the builders cough: for half a day they work 5% slower."
-msgstr "Kharzul tiene il broncio. Le forge fumano e i costruttori tossiscono: per mezza giornata lavorano il 5% più lenti."
+msgid "Kharzul's anger smokes the forges black. The builders cough: for twelve hours they work 5% slower."
+msgstr "L'ira di Kharzul annerisce di fumo le forge. I costruttori tossiscono: per dodici ore lavorano il 5% più lenti."
 
 #: scripts/game/tidings_more.gd
 msgid "Merrowen's favour"
@@ -6570,8 +6566,8 @@ msgid "Still water for the fields"
 msgstr "Acqua ferma per i campi"
 
 #: scripts/game/tidings_more.gd
-msgid "The fields drink deep: for half a day they make 10% more."
-msgstr "I campi bevono a fondo: per mezza giornata producono il 10% in più."
+msgid "The fields drink deep: for half a day your fields and camps make 10% more."
+msgstr "I campi bevono a fondo: per mezza giornata i tuoi campi e accampamenti producono il 10% in più."
 
 #: scripts/game/tidings_more.gd
 msgid "Sylvara's grove"
@@ -6666,8 +6662,8 @@ msgid "Feed it to the herds"
 msgstr "Darlo alle mandrie"
 
 #: scripts/game/tidings_more.gd
-msgid "The herds grow fat: for half a day your fields and camps make 5% more."
-msgstr "Le mandrie ingrassano: per mezza giornata i tuoi campi e accampamenti producono il 5% in più."
+msgid "The cattle eat like lords: for twelve hours your fields and camps make 5% more."
+msgstr "Il bestiame mangia come un signore: per dodici ore i tuoi campi e accampamenti producono il 5% in più."
 
 #: scripts/game/tidings_more.gd
 msgid "Ash in the wells"
@@ -6706,8 +6702,8 @@ msgid "Gather the humming glass"
 msgstr "Raccogliere il vetro che ronza"
 
 #: scripts/game/tidings_more.gd
-msgid "The glass hums in the forge. Relics for your champions, and the priests are pleased."
-msgstr "Il vetro ronza nella forgia. Reliquie per i tuoi campioni, e i sacerdoti sono contenti."
+msgid "The glass sings in the forge. The smiths get their Relics, the priests their Faith."
+msgstr "Il vetro canta nella forgia. I fabbri hanno le loro reliquie, i sacerdoti la loro fede."
 
 #: scripts/game/tidings_more.gd
 msgid "Leave it to the storm"
@@ -6730,8 +6726,8 @@ msgid "Dig up the market"
 msgstr "Scavare il mercato"
 
 #: scripts/game/tidings_more.gd
-msgid "Ore by the cartload, and a market full of holes: for half a day your fields and camps make 5% less."
-msgstr "Minerale a carrettate, e un mercato pieno di buche: per mezza giornata i tuoi campi e accampamenti producono il 5% in meno."
+msgid "Ore piles up in the square, and the stalls stand in mud: for half a day your fields and camps make 5% less."
+msgstr "Il minerale si ammucchia in piazza e le bancarelle stanno nel fango: per mezza giornata i tuoi campi e accampamenti producono il 5% in meno."
 
 #: scripts/game/tidings_more.gd
 msgid "Leave the market be"
@@ -6754,8 +6750,8 @@ msgid "Blow the horn"
 msgstr "Suonare il corno"
 
 #: scripts/game/tidings_more.gd
-msgid "The note goes on and on. Something answers: a Behemoth stands at a lair for a few hours. Find it on the world map."
-msgstr "La nota non finisce più. Qualcosa risponde: un Behemoth sta presso una tana per qualche ora. Trovalo sulla mappa del mondo."
+msgid "The note rolls on and on, and something in the hills answers. A Behemoth has come down to a lair: its letter says where."
+msgstr "La nota rotola senza fine, e qualcosa sulle colline risponde. Un Behemoth è sceso a una tana: la sua lettera dice dove."
 
 #: scripts/game/tidings_more.gd
 msgid "Hang it in the temple"
@@ -6770,16 +6766,16 @@ msgid "Sellswords between masters"
 msgstr "Mercenari senza padrone"
 
 #: scripts/game/tidings_more.gd
-msgid "A company of sellswords that fought for %s is between masters. They will fight for you until the war ends, for Grain and Ore paid up front."
-msgstr "Una compagnia di mercenari che combatteva per %s è rimasta senza padrone. Combatteranno per te fino alla fine della guerra, per grano e minerale pagati in anticipo."
+msgid "A company of sellswords that fought for %s is between masters. They will march under your banner for Grain and Ore, paid up front."
+msgstr "Una compagnia di mercenari che combatteva per %s è rimasta senza padrone. Marceranno sotto il tuo stendardo per grano e minerale, pagati in anticipo."
 
 #: scripts/game/tidings_more.gd
 msgid "Hire them"
 msgstr "Assoldarli"
 
 #: scripts/game/tidings_more.gd
-msgid "Their captain swears on his purse. Your army is larger."
-msgstr "Il loro capitano giura sulla sua borsa. Il tuo esercito è più grande."
+msgid "Their captain swears on his purse, and his company falls in behind your banner."
+msgstr "Il loro capitano giura sulla sua borsa, e la sua compagnia si schiera dietro il tuo stendardo."
 
 #: scripts/game/tidings_more.gd
 msgid "Send them away"
@@ -6830,8 +6826,8 @@ msgid "The temple is full that night: for half a day every source of Faith pays 
 msgstr "Il tempio è pieno quella notte: per mezza giornata ogni fonte di fede rende il 15% in più."
 
 #: scripts/game/tidings_more.gd
-msgid "Keep the door shut"
-msgstr "Tenere la porta chiusa"
+msgid "Keep the granary shut"
+msgstr "Tenere chiuso il granaio"
 
 #: scripts/game/tidings_more.gd
 msgid "Their sons are in your barracks, and they heard: for half a day troops train 10% slower."
@@ -6982,8 +6978,8 @@ msgid "Refuse to pay"
 msgstr "Rifiutarsi di pagare"
 
 #: scripts/game/tidings_more.gd
-msgid "His hired men take Grain from the granaries, and more besides. The farmers are frightened: for half a day your fields make 10% less."
-msgstr "I suoi sgherri prendono grano dai granai, e altro ancora. I contadini hanno paura: per mezza giornata i tuoi campi producono il 10% in meno."
+msgid "His hired men take Grain from the granaries, and more besides. The farmers are frightened: for half a day your fields and camps make 10% less."
+msgstr "I suoi sgherri prendono grano dai granai, e altro ancora. I contadini hanno paura: per mezza giornata i tuoi campi e accampamenti producono il 10% in meno."
 
 #: scripts/game/tidings_more.gd
 msgid "The miners' vein"

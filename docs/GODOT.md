@@ -1437,6 +1437,37 @@ Five things seen in the Saga's places and in battle, fixed in scripts and shader
   Pearlkeeper (economy only) or Wavecaller (Dominion only), so `gods_probe` is unchanged by them; the sim still ignores
   archer, cavalry and god-body mods in its battles, and never casts targeted powers on Gates.
 
+## Words for round 38-40 content (22 Dec 2026, writer)
+Read: all 358 player texts added in rounds 38-40 (`tidings_more.gd`, `saga_more.gd`, `hollow_kin.gd`, the deeper oaths,
+the vows, the mood line, the Tide Aspect texts, the Deed and Oaths lines), against the GDD voices (Kharzul proud and
+hungry, Merrowen restless and teasing, Sylvara patient, Nocthis quiet and cunning, Solenne stern), the rules and the Saga
+story and Codex. 29 English texts changed (28 new strings, one moved to an existing one); their translations redone in
+de, fr, es, it, pt_BR, pl (168, machine-made like the rest; `lang.py --check` clean, 2501 of 2501 in each).
+- **Rule and number fixes (7)**: Swift broods were "a third faster" (`speed` 1.3): now 30%. The Black Escort letter now
+  says six Hollow Knights (`add`) and a hoard half as big again (`loot_k` 1.5); neither was said. Merrowen's still water
+  and the moneylender's raid said "your fields" for the `production` mood (fields and camps): now both. Sylvara's mended
+  vow gift read "+2% production": now "+2% city production", the words Steward and Pearlkeeper use. The sellswords
+  "fight for you until the war ends", but the troops stay: now they march under your banner. The bone horn's answer
+  said "a few hours" (the wanderer stays 8): it now points to the Behemoth's own letter, which gives the hours.
+- **Story**: Merrowen's siege vow said her court drowned "because nobody held the shore"; the Saga and the Codex say she
+  drowned it herself. Now: "I drowned my own court rather than lose a shore, darling."
+- **Doubled words**: the three Age waves said "for six hours" and the letter's own line then says "For 6 hours, over
+  ..." (the hours left the story; the line reads `Saga.WAVE_SECS`); the Thunder Brood hatched "in the hills" whatever
+  sector it fell on. Phrases already in the first 24 tidings: the duel's "Sigils for your champions" (the lost champion's),
+  "Your army is larger" (the deserters'), "drives to the next town" (the smith's), "walks on" twice in one letter,
+  "Keep the door shut" beside "Keep the gate shut", "the herds grow fat"; and six "for half a day" became "for twelve
+  hours" (the same 12 h, `Tidings.MOOD_SECS`), so a page of Mail does not read the same line over.
+- **Voice**: Kharzul's cold anvil sulked twice ("I will sulk, and you will hear me sulk"): he is proud, not petulant,
+  so a cold anvil shames them both and his smoke chokes the builders. The deeper oaths read "%d victories more", "%d
+  ruins more", "%d rival lords more": now "%d more ...". The land oath dropped "and hold them" (taking counts).
+- **Left as is, checked**: every other amount against its rule (tiding moods and odds, `later` days, `xp`, `heal`, the
+  Age events' `up`, `loot`, `loot_k`, `host`, the vows' goals and gifts, the chiefs' strength and loot, the deeper oath
+  +3%). The vow of the Open Forge counts every won battle but Passes and shrines (`note("hunt")`), as "Defeat %d Hollow
+  lairs" does everywhere in the game; not changed here. The 25 champions share five deeper-oath letters by kind.
+- **Checked**: `check_scripts` 70 scripts 0 failed; `text_probe` 456 checks 0 failed; `lang_probe` 96 checks 0 failed;
+  `saga_text_probe`, `tidings_probe`, `content_probe` pass. Not checked: the new lines on screen (no `lang_shots` run);
+  every changed text is within about 15 letters of the old one. No native speaker has read the translations.
+
 ## Sounds for tidings, vows and chiefs (22 Dec 2026, sound designer)
 
 Nobody listened: levels measured, moments counted by probe; a spectrum check only says the bad answer and the broken

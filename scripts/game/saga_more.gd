@@ -17,7 +17,7 @@ const AGE_EVENTS := {
 		{"id": "golden_caravan", "slot": "caravan", "raid": false, "name": "The Golden Caravan", "extra": {"ichor": 20, "relics": 10, "sigils": 4},
 			"text": "The richest caravan of the Age left the Golden Vale, wagons heavy with seed corn, and the Hollow smelled it. Save it, and the merchants will share."},
 		{"id": "locusts", "slot": "wave", "name": "The Locust Year", "up": 1, "loot": 1.75,
-			"text": "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot, for six hours."}],
+			"text": "Hollow locusts rise out of the full fields in a cloud you can hear. Their lairs swell with stolen harvest: one level harder, and three quarters more loot."}],
 	"ash": [
 		{"id": "ashmaw_walks", "slot": "wander", "boss": "Ashmaw", "host": 1.25, "loot_k": 1.5, "name": "Ashmaw walks",
 			"text": "The ash clouds part and Ashmaw comes down from the mountain, hungry for another city. Its host is bigger than any wanderer's, and so is its hoard."},
@@ -25,19 +25,19 @@ const AGE_EVENTS := {
 			"text": "The Iron Covenant is moving forge-iron through the ash, under a heavy guard. Whoever takes the convoy takes the Ore."}],
 	"storms": [
 		{"id": "thunder_wave", "slot": "wave", "name": "The Thunder Brood", "up": 3, "loot": 2.0,
-			"text": "Lightning hatched a brood in the hills. The Hollow it woke are three levels harder for six hours, and their lairs pay twice."},
+			"text": "Lightning hatched a brood in the night. The Hollow it woke are three levels harder, and their lairs pay twice."},
 		{"id": "wreck", "slot": "caravan", "raid": false, "name": "Wreck on the strand", "extra": {"ichor": 40, "relics": 10},
 			"text": "A treasure ship broke on the rocks in the night. Its crew dragged the chests to a field, and the Hollow are coming up the beach after them."}],
 	"iron": [
 		{"id": "iron_convoy", "slot": "caravan", "raid": true, "who": 0, "host": 1.25, "extra": {"ore": 200, "sigils": 8}, "name": "The Iron Convoy",
 			"text": "Marshal Varga sends her new blades to the front in one long convoy, guarded like a city. Break it, and arm your own."},
 		{"id": "knight_behemoth", "slot": "wander", "add": {"HollowKnight": 6}, "loot_k": 1.5, "name": "The Black Escort",
-			"text": "A Behemoth walks the iron roads with an escort of Hollow Knights in black plate, more than anyone has seen together."}],
+			"text": "A Behemoth walks the iron roads with six Hollow Knights in black plate at its side, an escort nobody has seen before. Its hoard is half as big again."}],
 	"hunt": [
 		{"id": "great_hunt", "slot": "wander", "loot_k": 2.0, "name": "The Great Hunt",
 			"text": "The horns of the Hunt sound across the island. A Behemoth has been driven out into the open, and the one who kills it takes twice the trophy."},
 		{"id": "blood_wave", "slot": "wave", "name": "The Blood Brood", "up": 2, "loot": 2.5,
-			"text": "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder for six hours, and pay two and a half times."}],
+			"text": "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder, and pay two and a half times."}],
 }
 
 
@@ -133,17 +133,17 @@ static func loot(g, ev: Dictionary, out: Dictionary) -> Dictionary:
 ## Once a champion has kept its oath it swears a deeper one: another kind (two along OATH_ORDER), half as much again.
 ## Kept: +3% health and damage more for good (Champions.OATH2_POWER).
 const OATH2_TEXT := {
-	"lead": "%s swore a deeper oath: to lead %d victories more.",
+	"lead": "%s swore a deeper oath: to lead %d more victories.",
 	"high": "%s swore a deeper oath: to beat %d more lairs of level 8 or more, or Behemoths.",
-	"ruin": "%s swore a deeper oath: to search %d ruins more.",
+	"ruin": "%s swore a deeper oath: to search %d more ruins.",
 	"land": "%s swore a deeper oath: to take %d more Passes, shrines or Gates.",
-	"lord": "%s swore a deeper oath: to beat %d rival lords more.",
+	"lord": "%s swore a deeper oath: to beat %d more rival lords.",
 }
 const OATH2_SWORN := {
 	"lead": "“I kept my word, Keeper, and found it was too small for me. Give me %d more victories to lead, and I will grow into a bigger one.”",
 	"high": "“Lairs are easy now. I want the deep ones, the old ones, the ones the Behemoths sleep in. %d of them, Keeper.”",
 	"ruin": "“The ruins talk to me now. There are %d more that have not finished their story. Let me hear the ends.”",
-	"land": "“Land is the only thing on this island that stays where you leave it. Let me take %d more places and hold them for you.”",
+	"land": "“Land is the only thing on this island that stays where you leave it. Let me take %d more places for you.”",
 	"lord": "“The lords still laugh at us in their halls. %d more of them, Keeper, and the laughing stops.”",
 }
 const OATH2_KEPT := "“Two oaths kept, Keeper. I have nothing left to swear. Only to fight, and to come home.”"
@@ -235,13 +235,13 @@ const VOWS := {
 			"say": "“Everything on this island that moves belongs to me a little, darling. Swear to meet every caravan on the road.”"},
 		{"id": "tide_sieges", "name": "The Vow of the Unbroken Shore", "text": "Break %d sieges in one Age", "ev": "siege", "n": 28,
 			"title": "Shorekeeper", "gift": {"defence": 0.98}, "gift_text": "troops take 2% less damage",
-			"say": "“My court drowned because nobody held the shore. Swear to me that nobody will take what is yours this Age.”"}],
+			"say": "“I drowned my own court rather than lose a shore, darling. Find a drier way: swear that no siege of theirs stands this Age.”"}],
 	"verdant": [
 		{"id": "verdant_gather", "name": "The Vow of the Full Basket", "text": "Bring %d in from the fields in one Age", "ev": "gather", "n": 220000,
 			"title": "Harvest-sworn", "gift": {"gather": 1.03}, "gift_text": "+3% gathering",
 			"say": "“Little one, swear me a harvest. Not a good one: the biggest this island has ever carried home.”"},
 		{"id": "verdant_heal", "name": "The Vow of the Mended", "text": "Heal %d wounded in one Age", "ev": "heal", "n": 2000,
-			"title": "Mender of Sylvara", "gift": {"production": 1.02}, "gift_text": "+2% production",
+			"title": "Mender of Sylvara", "gift": {"production": 1.02}, "gift_text": "+2% city production",
 			"say": "“Every one of them grew from something, little one. Swear to me that you will mend them, not bury them.”"}],
 	"umbra": [
 		{"id": "umbra_lords", "name": "The Vow of the Quiet Halls", "text": "Beat %d rival lords in one Age", "ev": "lord_win", "n": 200,
