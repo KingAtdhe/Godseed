@@ -1675,3 +1675,5 @@ on the rules of `Missions`.
 - **Left**: lairs of level 10 exist only in the Tide (days 36-42) or a Hollow wave (the map's lairs go up to 8), so
   "Defeat 3 lairs of level 10 or more" (Ascension, day 40-50) may wait long (design); the 22 new texts (21 + the lair toast) are
   machine-made in six languages; nobody has played the tab on a phone.
+- **Producer, 22 Dec:** `a_hunt10` (Ascension, chapter 8) asks for lairs of level 8 or more, not 10: outside the Hollow Tide
+  and Hollow waves the map's lairs stop at level 8, so the mission could wait for days. The id is kept for saves.

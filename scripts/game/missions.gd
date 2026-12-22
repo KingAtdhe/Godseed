@@ -158,7 +158,7 @@ const CHAIN := [
 	{"id": "a_champwin10", "ch": 8, "k": "ev", "ev": "champion_win", "n": 10},
 	{"id": "a_sanctum22", "ch": 8, "k": "lv", "b": "sanctum", "n": 22},
 	{"id": "a_gates3", "ch": 8, "k": "ev", "ev": "gate", "n": 3},
-	{"id": "a_hunt10", "ch": 8, "k": "ev", "ev": "hunt", "n": 3, "lv": 10},
+	{"id": "a_hunt10", "ch": 8, "k": "ev", "ev": "hunt", "n": 3, "lv": 8},
 	# 10 The Godwell's Choice: day 50 to the end
 	{"id": "g_sanctum23", "ch": 9, "k": "lv", "b": "sanctum", "n": 23},
 	{"id": "g_sieges2", "ch": 9, "k": "ev", "ev": "siege", "n": 2},
