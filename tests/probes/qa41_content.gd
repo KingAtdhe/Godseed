@@ -287,6 +287,29 @@ func _process(_d: float) -> bool:
 	var oc2: Dictionary = g.champs[g.champion]
 	_ok(oc2.get("oath", false) and int(oc2.get("oath2_n", 0)) == SagaMore.oath2_goal(g.champion) - 1, "a deeper oath's count carries over a save and an Age (%d of %d)" % [int(oc2.get("oath2_n", 0)), SagaMore.oath2_goal(g.champion)])
 
+	# 12. Tide with each Aspect (every pick of tiers 1, 3, 4 and both bodies): a broken siege pays 20% more only with
+	# Wavecaller, production +5% only with Pearlkeeper, the Aspect texts read their numbers
+	var bad := PackedStringArray()
+	var n12 := 0
+	for a1 in 2:
+		for a3 in 2:
+			for a4 in 2:
+				for body in UnitDefs.DOMAINS["tide"]["bodies"]:
+					_setup(46, "tide")
+					g.faith_total = 9000000
+					g.god_body = body
+					g.aspects = {1: a1, 3: a3, 4: a4}
+					var base_p: int = Saga.dominion_prize(g, Saga.SIEGE_DOMINION, Saga.SIEGE_SHARE)
+					var want_k := 1.2 if a1 == 0 else 1.0
+					if Saga.siege_prize(g) != int(base_p * want_k):
+						bad.append("prize %d/%d %s" % [a1, a3, body])
+					var pr: float = g.bonus("production")
+					g.aspects = {1: 1 - a1, 3: a3, 4: a4}
+					var pr2: float = g.bonus("production")
+					if a1 == 1 and not is_equal_approx(pr / pr2, 1.05):
+						bad.append("production %.3f/%.3f" % [pr, pr2])
+					n12 += 1
+	_ok(bad.is_empty(), "Tide: %d Aspect picks, Wavecaller's siege prize and Pearlkeeper's production as written %s" % [n12, bad])
 	_battle_part()
 	return false
 

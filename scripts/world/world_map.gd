@@ -1874,7 +1874,9 @@ func _heroes_panel() -> void:
 		UiKit.close_x(UiSkin.header(_panel_box, Lang.t("Your god and champion"), "gods", 34, 76.0), _close_panel)
 	else:
 		_title("Your god and champion", "gods")
-	_panel_box.add_theme_constant_override("separation", 6)   # (back to 10 in _clear_panel)
+	# (back to 10 in _clear_panel); 4 with the gods' row: with larger text in fr, es, it, pt_BR and pl the paragraph
+	# takes three lines and the list scrolled by 5 px (QA 22 Dec 2026, 2400x1080)
+	_panel_box.add_theme_constant_override("separation", 4 if choosing else 6)
 	var dom := _row(8)
 	for dm in (UnitDefs.DOMAIN_ORDER if Game.can_change_domain() else []):
 		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
