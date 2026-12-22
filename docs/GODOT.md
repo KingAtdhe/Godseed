@@ -1242,3 +1242,62 @@ Rules and words in `scripts/game/tidings.gd` (`Tidings`) and `scripts/game/saga_
 - **Not done**: no art or sound of their own (the tidings reuse Mail and the map events' markers); the second sagas'
   rewards are a gift, a banner and resources, not a new Aspect or champion; the bot never meets a tiding's map event on
   purpose (it treats them like the timed ones).
+
+## More content (21 Dec 2026, design)
+Rules and words in `scripts/game/tidings_more.gd` (`TidingsMore`), `saga_more.gd` (`SagaMore`) and `hollow_kin.gd`
+(`HollowKin`); state inside `Game.saga` (`age_ev`, `vow_n`, `vows`, `vow_told`, `tidings.later`) and on each champion
+(`oath2`, `oath2_n`), so old saves load (`Saga.fix` fills them, `Saga.carry` keeps the kept vows). No new art or sound:
+everything rides on the Mail letter, the map events' markers and battle scenery, and the site panels.
+- **34 more tidings** (58 in all, `Tidings.all()` reads both pools): 12 for any day (a talking well, a Hollow whelp, a
+  failing bridge, a bard, a hermit, dice, wolves, a moneylender, a wandering champion's duel, a drillmaster, a healer, a
+  caved-in mine), one written by each god (`god`), one for each Age (`age`), six for the war from day 40 (`war`:
+  sellswords, a spy, war widows, a defecting captain, forges at night, a banner for the Gates), and six that come
+  back 2-3 days after an answer (`follow`, the answer's `later`: the well remembers, the whelp has grown, the
+  moneylender returns and takes 800 Grain a level if unpaid, the miners' vein, Sylvara's grove, the captain's maps
+  with a rival caravan to raid). New answer kinds: `later`, `xp` (champion learns n won battles' worth), `heal` (a
+  share of the wounded), `spawn: raid`. Age 1 shows 44 of them for a god in 55 days, each once or twice.
+- **Two map events of each Age's own** (`SagaMore.AGE_EVENTS`, days 17 and 34; a slot taken waits, a save that slept
+  through skips): the Golden Caravan and the Locust Year (Plenty), Ashmaw walks and the Cinder Convoy (Ash), the Thunder
+  Brood and a wreck on the strand (Storms), the Iron Convoy and the Black Escort (Iron), the Great Hunt and the Blood
+  Brood (Hunt). Each rides on a timed event's slot (`wander`, `caravan`, `wave`; same marker, site panel and battle
+  scenery) with its own letter, a bigger host (`host`, `add`), harder or richer lairs (`up`, `loot`) and more loot
+  (`loot_k`, `extra`; `SagaMore.battle` / `SagaMore.loot` from `Saga.event_battle` / `event_loot`).
+- **Broods and chiefs** (`HollowKin`, read from site, Age and day, nothing saved): 35% of lairs of level 3+ hold a brood
+  each day, Frenzied, Stone-shelled, Starving, Gilded, Swift or Dreaming (health, damage, speed, toughness through
+  `foe_mods`; loot x0.8-1.3; their mean strength about x1.0, loot about x1.04). 20% of lairs of level 6+ are led by one
+  of ten named chiefs (two per Hollow kind, an epithet each): one unit 1.35x the size with the health and damage of 4
+  more of its kind, named over its head; 2 Sigils, 4 Relics, 5 Ichor; a Deed for 10 (title Chiefbane, +3% training).
+  The lair panel and hold card say what waits; the battle's top line names them; the simulation weighs the chief.
+- **Deeper oaths**: a champion who has kept its oath swears another kind (two along `Saga.OATH_ORDER`), 1.5x the count
+  (letter in its voice by kind); kept: +3% health and damage for good (`Champions.OATH2_POWER`), 15 Sigils, 15 Relics,
+  20 Ichor. A second row per champion in the Oaths tab.
+- **Two vows per god** (`SagaMore.VOWS`), sworn in every Age you raise that god until kept, told by letter on day 2
+  and shown in the Season panel (progress, kept, or broken past its day): one a keen player keeps, one a stretch.
+  Ember: 250 lairs in an Age / Ascendant by day 33. Tide: 22 caravans / 28 sieges broken. Verdant: 220,000 gathered /
+  2,000 healed. Umbra: 200 lords / 55 tidings answered. Aurum: Sanctum 25 by day 52 / 180 builds. Kept: a title, a
+  gift in every Age after (+2-3% of loot, attack, march, defence, gathering, production, Faith, building or training),
+  40 Ichor and 10 Sigils; both kept: the god's vow banner (`SagaMore.BANNERS`, chosen in the Season panel).
+- **Measured** (`pacing_sim.gd` STEP=20, all five gods, attentive; it answers each tiding with the first answer it can
+  pay for, plays the Age events like the timed ones and weighs the chiefs; the Age is Plenty): before, seeds 1-4,
+  Ascendant day 34-35, Sanctum 25 day 52-56 (mean 53.8), 4 of 20 Ages won. After, seeds 1-6: Ascendant 34-36,
+  Sanctum 25 day 51-56 (mean 53.0; Ember and Verdant about 1.5 days earlier, Tide, Umbra, Aurum unchanged), 53-58
+  tidings answered, 2 Age events, 14-20 chiefs, 1 deeper oath kept, vows kept: Ember 1 of 2 (Ascendant reached day 35,
+  not 33), Tide 1-2, Verdant 2, Umbra 1-2, Aurum 1-2 (Sanctum 25 by 52 in half the runs). The win rate was 4 of 20
+  before this round, so War Orders pay 3% of the leader's Dominion again (`Saga.ORDER_SHARE`, was 2.5%): 31 of 60
+  Ages won (seeds 1-6: 18 of 30, seeds 7-12: 13 of 30; 0.0275 won 9 of 30, 0.029 8 of 30: the seeds' storms and
+  sieges decide most of it). By god over the 60: Verdant 9, Umbra 8, Ember 6, Aurum 6, Tide 2 of 12; Tide is the one
+  to look at next. NOMORE=tidings,ageev,kin,vows
+  leaves parts of this round out of the simulation for measuring.
+- **Probes**: `content_probe.gd` (new: every Age event on its day and slot, a busy slot, a missed day; each brood's mods
+  and loot, the chiefs' share, strength, loot and Deed; the deeper oath sworn, counted, kept once; every vow counted or
+  met by its day, broken after it, title, gift, reward, banner, Season lines, carried, only the god you raise; Saga.fix
+  and a save round trip), `tidings_probe.gd` (every answer of all 58, the filters by god, Age and war, the six that
+  come back and a default), `content_shots.gd` (xvfb: a follow-up letter, an Age event letter, the vows letter, the
+  Season panel with vows and a vow banner, a lair with a brood and a chief, the chief in battle; sheet
+  `docs/godot_shots/content_r38_sheet.jpg`). A save of the version
+  before this round: `tests/fixtures/saves/main_r37_day44.dat` (`fixture_save.gd`), loaded by `oldsave_probe`.
+- **Texts**: about 350 new, six languages machine-made (no native speaker has read them).
+- **Not done**: no art or sound of their own (a chief is its kind's model, bigger; no sound for a tiding or a vow);
+  the simulation always plays the Age of Plenty, so the other Ages' events were only run by the probe; the vow numbers
+  come from the attentive bot (a real player may find Tide's and Umbra's second vows harder or easier); amounts show
+  without thousands separators ("220000").

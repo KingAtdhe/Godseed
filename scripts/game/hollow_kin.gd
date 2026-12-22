@@ -126,5 +126,6 @@ static func battle_line(pb: Dictionary) -> String:
 		parts.append(Lang.f("A %s brood: %s.", [Lang.t(BROODS[b]["name"]), Lang.t(BROODS[b]["text"])]))
 	var c: Dictionary = pb.get("chief", {})
 	if not c.is_empty():
-		parts.append(Lang.f("%s leads them.", Lang.t(c["name"])))
+		var lead := Lang.f("%s leads them.", Lang.t(c["name"]))
+		parts.append(lead.left(1).to_upper() + lead.substr(1))   # "the Black Warden" starts the sentence
 	return "  ".join(parts)
