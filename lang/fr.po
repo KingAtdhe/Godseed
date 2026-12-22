@@ -4993,6 +4993,206 @@ msgstr "« Les seigneurs rivaux ont enfreint les vieilles lois de la route. Je j
 msgid "“Judgment is done. The record shows every verdict, and the oath is kept.”"
 msgstr "« Le jugement est rendu. Le registre montre chaque verdict, et le serment est tenu. »"
 
+#: scripts/game/saga_text.gd
+msgid "“My father's sword is dull from use, Keeper. They say Kharzul's own anvils lie in the ruins. I swear to search %d of them and find one worth the edge.”"
+msgstr "« L'épée de mon père s'est émoussée à l'usage, Gardien. On dit que les enclumes de Kharzul gisent dans les ruines. Je jure de fouiller %d ruines et d'en trouver une digne du fil. »"
+
+#: scripts/game/saga_text.gd
+msgid "“I found one of Kharzul's anvils in the last ruin and gave my father's sword a new edge. Two oaths kept, and I still charge first.”"
+msgstr "« J'ai trouvé une enclume de Kharzul dans la dernière ruine et redonné un fil à l'épée de mon père. Deux serments tenus, et je charge toujours le premier. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The giants broke on my shield. Now give me a gate to hold, like the one that burned. %d Passes, shrines or Gates, Keeper, and I stand in each.”"
+msgstr "« Les géants se sont brisés sur mon bouclier. Donne-moi une porte à tenir, comme celle qui a brûlé. %d cols, sanctuaires ou Portes, Gardien, et je tiens chacun. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every one is taken and held. No gate burns while I stand in it. And no, I have not let go of the shield.”"
+msgstr "« Tous sont pris et tenus. Aucune porte ne brûle tant que je m'y tiens. Et non, je n'ai pas lâché le bouclier. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The rival lords have built themselves fine halls. I pull down what others build. %d lords, Keeper, and I will whistle the whole way.”"
+msgstr "« Les seigneurs rivaux se sont bâti de belles salles. Moi, j'abats ce que les autres bâtissent. %d seigneurs, Gardien, et je sifflerai tout du long. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Their halls are rubble and their banners are kindling. Two oaths kept. I whistled, I promise you.”"
+msgstr "« Leurs salles sont en gravats et leurs bannières font du petit bois. Deux serments tenus. J'ai sifflé, promis. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The beacons are lit, but a fire must be fed. Let me lead %d victories, Keeper, and open every one with a burning arrow.”"
+msgstr "« Les fanaux sont allumés, mais un feu doit être nourri. Laisse-moi mener %d victoires, Gardien, et ouvrir chacune d'une flèche ardente. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every victory had its burning arrow. The recruits say I breathe fire now. I have stopped telling them otherwise.”"
+msgstr "« Chaque victoire a eu sa flèche ardente. Les recrues disent que je crache le feu, maintenant. J'ai cessé de les contredire. »"
+
+#: scripts/game/saga_text.gd
+msgid "“After the lords, the big Hollow. One Behemoth would feed a camp for a year. %d lairs of level 8 or more, or Behemoths, and I bring the pot.”"
+msgstr "« Après les seigneurs, les grands Creux. Un Béhémoth nourrirait un camp pendant un an. %d repaires de niveau 8 ou plus, ou Béhémoths, et j'apporte la marmite. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The giants are down, and I sang over every one. Nobody would let me cook a Behemoth. I did ask. Second oath kept.”"
+msgstr "« Les géants sont tombés, et j'ai chanté sur chacun. Personne ne m'a laissé cuisiner un Béhémoth. J'ai pourtant demandé. Second serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The sea left ships on dry land once, and the ruins kept them. I swear to search %d ruins and give every lost crew a proper farewell.”"
+msgstr "« La mer a jadis laissé des navires sur la terre ferme, et les ruines les ont gardés. Je jure de fouiller %d ruines et d'offrir à chaque équipage perdu un vrai adieu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every wreck searched, every crew sent off with salt and a song. Merrowen will know them. Odrin keeps his word twice.”"
+msgstr "« Chaque épave fouillée, chaque équipage salué de sel et de chant. Merrowen les reconnaîtra. Odrin tient parole deux fois. »"
+
+#: scripts/game/saga_text.gd
+msgid "“High places want lightning rods. I swear to take %d Passes, shrines or Gates, and plant a rod on each, so the storm knows where to strike.”"
+msgstr "« Les hauteurs veulent des paratonnerres. Je jure de prendre %d cols, sanctuaires ou Portes, et d'y planter une tige, pour que l'orage sache où frapper. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every height is ours and every rod has been struck. The ships are safe, the enemy is not. Oath kept, hair still up.”"
+msgstr "« Chaque hauteur est à nous et chaque tige a été frappée. Les navires sont saufs, l'ennemi non. Serment tenu, cheveux toujours dressés. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The rival lords sail as if the sea were theirs. Nothing gets past a breakwater, Keeper. I swear to beat %d of those lords.”"
+msgstr "« Les seigneurs rivaux naviguent comme si la mer était à eux. Rien ne passe un brise-lames, Gardien. Je jure de battre %d de ces seigneurs. »"
+
+#: scripts/game/saga_text.gd
+msgid "“They came at me like waves and went back like foam. My anchor has a few new dents. Second oath kept.”"
+msgstr "« Ils sont venus comme des vagues et repartis comme de l'écume. Mon ancre a quelques bosses de plus. Second serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The roads are open, so let us use them. I swear to lead %d victories, Keeper, and reach every field before the enemy does.”"
+msgstr "« Les routes sont ouvertes, alors servons-nous-en. Je jure de mener %d victoires, Gardien, et d'arriver sur chaque champ avant l'ennemi. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every victory led, and I was never late for one. The wind is tired. I am not. Two oaths kept, on time.”"
+msgstr "« Chaque victoire menée, et je n'ai été en retard pour aucune. Le vent est fatigué. Pas moi. Deux serments tenus, à l'heure. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Big fish need patience. I swear to bring down %d lairs of level 8 or more, or Behemoths. I wait, Keeper, and then I do not.”"
+msgstr "« Les gros poissons demandent de la patience. Je jure d'abattre %d repaires de niveau 8 ou plus, ou Béhémoths. J'attends, Gardien, et puis plus du tout. »"
+
+#: scripts/game/saga_text.gd
+msgid "“I waited, and then I did not. The giants are down. My father would have called it a good season.”"
+msgstr "« J'ai attendu, et puis plus du tout. Les géants sont tombés. Mon père aurait parlé d'une bonne saison. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Sylvara's first healers left their herbs in the ruins. I swear to search %d ruins before I forget what the herbs were for.”"
+msgstr "« Les premières guérisseuses de Sylvara ont laissé leurs herbes dans les ruines. Je jure de fouiller %d ruines avant d'oublier à quoi servaient ces herbes. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every ruin searched. I found the herbs, and I remembered. Flowers grow in the rubble now. Two oaths kept.”"
+msgstr "« Chaque ruine fouillée. J'ai trouvé les herbes, et je me suis souvenue. Des fleurs poussent dans les gravats maintenant. Deux serments tenus. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The herd needs pasture, and pasture needs holding. I swear to take %d Passes, shrines or Gates, and let the herd graze on each.”"
+msgstr "« Le troupeau a besoin de pâture, et une pâture, ça se tient. Je jure de prendre %d cols, sanctuaires ou Portes, et d'y faire paître le troupeau. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The herd grazes on every one of them. Anybody who wants them back can ask the bulls. Oath kept.”"
+msgstr "« Le troupeau broute sur chacun d'eux. Qui veut les reprendre n'a qu'à demander aux taureaux. Serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The rival lords burn Sylvara's groves for their hearths. I swear to beat %d of those lords, Keeper. One thorn each should do.”"
+msgstr "« Les seigneurs rivaux brûlent les bosquets de Sylvara dans leurs foyers. Je jure de battre %d de ces seigneurs, Gardien. Une épine chacun devrait suffire. »"
+
+#: scripts/game/saga_text.gd
+msgid "“It was one thorn each. Mostly. The groves will grow back, and the lords will not. Second oath kept.”"
+msgstr "« Ce fut une épine chacun. Presque. Les bosquets repousseront, les seigneurs non. Second serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“My roots are down. Now let me lead, slow and sure: %d victories, Keeper, and the forest walking behind me.”"
+msgstr "« Mes racines sont plantées. Laisse-moi mener maintenant, lent et sûr : %d victoires, Gardien, et la forêt en marche derrière moi. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every victory led. Trees are slow, but they do not stop. My bark is thicker for it. Oath kept.”"
+msgstr "« Chaque victoire menée. Les arbres sont lents, mais ils ne s'arrêtent pas. Mon écorce en est plus épaisse. Serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Big things never look down. I swear to bring down %d lairs of level 8 or more, or Behemoths, from a hole nobody finds.”"
+msgstr "« Les grosses bêtes ne regardent jamais en bas. Je jure d'abattre %d repaires de niveau 8 ou plus, ou Béhémoths, depuis un trou que personne ne trouve. »"
+
+#: scripts/game/saga_text.gd
+msgid "“None of them looked down. All of them fell over. Can I go back in my hole now? For real this time?”"
+msgstr "« Aucun n'a regardé en bas. Tous sont tombés. Je peux retourner dans mon trou ? Pour de vrai, cette fois ? »"
+
+#: scripts/game/saga_text.gd
+msgid "“My family's tomb lies in one of the ruins, and I am not in it. I swear to search %d ruins and find out who is.”"
+msgstr "« Le tombeau de ma famille gît dans une des ruines, et je n'y suis pas. Je jure de fouiller %d ruines et de découvrir qui y est. »"
+
+#: scripts/game/saga_text.gd
+msgid "“I found the tomb. It was empty, which explains a great deal. The oath is kept. My brother need not know.”"
+msgstr "« J'ai trouvé le tombeau. Il était vide, ce qui explique bien des choses. Le serment est tenu. Mon frère n'a pas besoin de le savoir. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Passes and shrines have the best locks on the island. I swear to take %d Passes, shrines or Gates. You will not see me open them.”"
+msgstr "« Les cols et les sanctuaires ont les meilleures serrures de l'île. Je jure de prendre %d cols, sanctuaires ou Portes. Tu ne me verras pas les ouvrir. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every lock picked, every gate yours, and nobody saw a thing. Oath kept, Keeper. You are welcome.”"
+msgstr "« Chaque serrure crochetée, chaque porte à toi, et personne n'a rien vu. Serment tenu, Gardien. De rien. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The dead in the ruins gave me names: the lords who put them there. I swear to beat %d rival lords and tell the dead it is done.”"
+msgstr "« Les morts des ruines m'ont donné des noms : les seigneurs qui les y ont mis. Je jure de battre %d seigneurs rivaux et de dire aux morts que c'est fait. »"
+
+#: scripts/game/saga_text.gd
+msgid "“I told them. They were quiet for the first time in years. Two oaths kept, and the graves are resting.”"
+msgstr "« Je le leur ai dit. Pour la première fois depuis des années, ils se sont tus. Deux serments tenus, et les tombes reposent. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The roads are lit. Now let me walk ahead of the army: %d victories, Keeper, and every enemy sees its worst night before it sees us.”"
+msgstr "« Les routes sont éclairées. Laisse-moi marcher devant l'armée : %d victoires, Gardien, et chaque ennemi voit sa pire nuit avant de nous voir. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every victory led, every enemy shown its worst night. Mine is behind me now. Oath kept.”"
+msgstr "« Chaque victoire menée, chaque ennemi a vu sa pire nuit. La mienne est derrière moi. Serment tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The lantern burns the Hollow. The biggest Hollow too, I bet. I swear to beat %d lairs of level 8 or more, or Behemoths!”"
+msgstr "« La lanterne brûle les Creux. Les plus gros aussi, je parie. Je jure de battre %d repaires de niveau 8 ou plus, ou Béhémoths ! »"
+
+#: scripts/game/saga_text.gd
+msgid "“The giants were scared of the lantern too! Two oaths kept. Now can I keep the lantern?”"
+msgstr "« Les géants avaient peur de la lanterne aussi ! Deux serments tenus. Je peux garder la lanterne, maintenant ? »"
+
+#: scripts/game/saga_text.gd
+msgid "“The order's first chapter-houses are ruins now. I swear to search %d ruins and bring back our first rule, word for word.”"
+msgstr "« Les premières commanderies de l'ordre sont des ruines. Je jure de fouiller %d ruines et de rapporter notre première règle, mot pour mot. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The first rule is found and sealed. The order stands on it again. The oath is kept, by the law and by the spear.”"
+msgstr "« La première règle est retrouvée et scellée. L'ordre se tient de nouveau sur elle. Le serment est tenu, par la loi et par la lance. »"
+
+#: scripts/game/saga_text.gd
+msgid "“A shield needs a wall behind it. I swear to take %d Passes, shrines or Gates, so my soldiers have somewhere safe to stand.”"
+msgstr "« Un bouclier a besoin d'un mur derrière lui. Je jure de prendre %d cols, sanctuaires ou Portes, pour que mes soldats aient où se tenir à l'abri. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every one taken, and nobody behind me fell. Two oaths, and not one grave. Kept.”"
+msgstr "« Tous pris, et personne derrière moi n'est tombé. Deux serments, et pas une tombe. Tenu. »"
+
+#: scripts/game/saga_text.gd
+msgid "“I have the old laws copied, and the rival lords have broken most of them. I swear to beat %d lords and read them the charges.”"
+msgstr "« J'ai copié les anciennes lois, et les seigneurs rivaux en ont enfreint la plupart. Je jure de battre %d seigneurs et de leur lire l'acte d'accusation. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The charges were read and the lords beaten. Not one charge was about goats. Second oath kept, in writing.”"
+msgstr "« Les accusations sont lues et les seigneurs battus. Aucune ne parlait de chèvres. Second serment tenu, par écrit. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Three routs turned, and I am not finished. I swear to lead %d victories, Keeper. My knees will complain. Ignore them.”"
+msgstr "« Trois déroutes retournées, et je n'ai pas fini. Je jure de mener %d victoires, Gardien. Mes genoux vont se plaindre. Ne les écoute pas. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Every victory led and not one rout. My knees did complain. I ignored them. Two oaths kept.”"
+msgstr "« Chaque victoire menée, et pas une déroute. Mes genoux se sont plaints. Je ne les ai pas écoutés. Deux serments tenus. »"
+
+#: scripts/game/saga_text.gd
+msgid "“The worst Hollow answer to no law. I swear to bring down %d lairs of level 8 or more, or Behemoths. Some cases need a heavy sentence.”"
+msgstr "« Les pires Creux ne répondent à aucune loi. Je jure d'abattre %d repaires de niveau 8 ou plus, ou Béhémoths. Certaines affaires exigent une lourde peine. »"
+
+#: scripts/game/saga_text.gd
+msgid "“Sentence carried out on every one. The court rises. Two oaths kept, and the record is closed.”"
+msgstr "« La sentence est exécutée sur chacun. La cour se lève. Deux serments tenus, et le dossier est clos. »"
+
 #: scripts/game/saga_two.gd
 msgid "The Saga of the Cold Forge"
 msgstr "La Saga de la Forge Froide"

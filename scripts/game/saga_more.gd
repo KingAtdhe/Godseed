@@ -159,6 +159,15 @@ static func oath2_goal(id: String) -> int:
 	return int(ceil(int(Saga.OATHS[oath2_kind(id)]["n"]) * 1.5))
 
 
+## The champion's own deeper-oath letter (SagaText.OATH2_LETTERS), "start" (%d: the goal) or "kept"; the shared one by
+## kind if it has none.
+static func oath2_letter(id: String, part: String) -> String:
+	var own: String = SagaText.OATH2_LETTERS.get(id, {}).get(part, "")
+	if own != "":
+		return own
+	return OATH2_SWORN[oath2_kind(id)] if part == "start" else OATH2_KEPT
+
+
 ## A won battle counts for the deeper oath of a champion whose first is kept (Saga.battle_won).
 static func count_oath2(c: Dictionary, id: String, kind: String, lv: int) -> void:
 	if c.get("oath2", false):
@@ -181,7 +190,8 @@ static func count_oath2(c: Dictionary, id: String, kind: String, lv: int) -> voi
 
 ## The deeper oath is sworn as the first is kept (Saga.claim "oath").
 static func swear_oath2(g, id: String) -> void:
-	g.send_mail(Lang.k("A deeper oath: %s", UnitDefs.CHAMPIONS[id]["name"]), Lang.k(OATH2_SWORN[oath2_kind(id)], oath2_goal(id)) + "\n" +
+	var said := oath2_letter(id, "start")
+	g.send_mail(Lang.k("A deeper oath: %s", UnitDefs.CHAMPIONS[id]["name"]), Lang.k(said, oath2_goal(id)) + "\n" +
 			Lang.k(OATH2_TEXT[oath2_kind(id)], [UnitDefs.CHAMPIONS[id]["name"], oath2_goal(id)]))
 
 
@@ -204,7 +214,8 @@ static func claim_oath2(g, id: String) -> Dictionary:
 	c["oath2"] = true
 	Saga._stat(g, "oaths2")
 	Saga._cue(g, "oath_kept")
-	g.send_mail(Lang.k("A deeper oath kept: %s", UnitDefs.CHAMPIONS[id]["name"]), Lang.k(OATH2_KEPT))
+	var said := oath2_letter(id, "kept")
+	g.send_mail(Lang.k("A deeper oath kept: %s", UnitDefs.CHAMPIONS[id]["name"]), Lang.k(said))
 	return OATH2_REWARD.duplicate()
 
 

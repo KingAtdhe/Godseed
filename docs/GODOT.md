@@ -1505,6 +1505,27 @@ de, fr, es, it, pt_BR, pl (168, machine-made like the rest; `lang.py --check` cl
   Mail letters or answer buttons; 22 are within 15 letters of the old text, the longest
   growth is the Black Escort letter (+33). No native speaker has read the translations.
 
+## Champions' deeper oaths in their own voices (22 Dec 2026, writer)
+The 25 champions shared five deeper-oath letters (one per kind) and one kept letter. Now each has its own pair, in the
+voice of its card line and first-oath letters, carrying on from the first oath (Kael's father's sword, Dorran's burning
+gate, Pip's hole, Corin's lantern, Iria's goats).
+- **Where**: `SagaText.OATH2_LETTERS` (`"start"` with one `%d`, `"kept"`), read by `SagaMore.oath2_letter(id, part)`
+  for the sworn and the kept Mail letters; a champion missing there falls back to the shared `OATH2_SWORN[kind]` /
+  `OATH2_KEPT`. The Oaths tab row (`OATH2_TEXT`) is unchanged. The count is `SagaMore.oath2_goal` (1.5x `Saga.OATHS`:
+  18 victories, 9 lairs of level 8+ or Behemoths, 6 ruins, 6 Passes/shrines/Gates, 6 lords); each letter names its
+  champion's deeper kind (`oath2_kind`, two along `OATH_ORDER`), never the first. Same length as before: sworn 108-151
+  letters (the shared ones 105-135), kept 81-131 (shared 88).
+- **Translations**: 50 texts in de, fr, es, it, pt_BR, pl, machine-made like the rest; in Polish and the Romance
+  languages the past tense follows the champion's gender; Polish counts use the genitive plural, right for 6, 9 and
+  18 (change the goals and those need plural brackets). `lang.py --check` clean, 2551 of 2551 in each.
+- **Checked**: `text_probe` 482 checks 0 failed (26 new: each champion has its own pair, the sworn one names its deeper
+  kind with one `%d`, the kept one has no placeholder, neither is the shared text, both within 160/140 letters; the
+  fallback); `content_probe` pass (new: Dorran's sworn letter is his own with 6, his kept letter is his own);
+  `saga_text_probe`, `lang_probe` (96, 0 failed), `check_scripts` 70 scripts 0 failed. With `GODSEED_LANG=pl` the
+  content probe's mail shows Dorran's Polish letter (that probe compares English, so it fails there by design).
+- **Not checked**: the letters on screen (no `lang_shots` or Mail screenshot run; they are Mail letters of the same
+  length as before). No native speaker has read the translations.
+
 ## Sounds for tidings, vows and chiefs (22 Dec 2026, sound designer)
 
 Nobody listened: levels measured, moments counted by probe; a spectrum check only says the bad answer and the broken
