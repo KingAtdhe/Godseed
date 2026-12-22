@@ -1677,3 +1677,25 @@ on the rules of `Missions`.
   machine-made in six languages; nobody has played the tab on a phone.
 - **Producer, 22 Dec:** `a_hunt10` (Ascension, chapter 8) asks for lairs of level 8 or more, not 10: outside the Hollow Tide
   and Hollow waves the map's lairs stop at level 8, so the mission could wait for days. The id is kept for saves.
+
+## Test round 43: the mission chain by hand (22 Dec 2026, qa)
+`tests/probes/missions_play.gd` plays the chain as a player does: a real tap on Missions, on Go, on the button that does
+the thing, the battle, the march home, Claim (tapped twice), and the app closed at bad moments (about 50 times an Age).
+Only what takes days is handed over (resources, Faith, Sigils, XP, a build's time, the days), and battles are won by the
+probe. `GODS=ember,umbra FROM=/TO=<mission id> BIG=1 LOW=1 WIDE=1`. `qa43_missions.gd` checks the Age's end.
+- **The last mission could not be claimed.** "See the Age to its end" is done the moment the Age ends, and at that moment
+  the results card covers the world map with one button, "Begin the next Age", which starts the chain again: the 105
+  Ichor, the 8-hour speed-up and the Keeper's road banner were lost, like any mission done and not claimed (a champion of
+  chapter 4 or 8). `Missions.settle(g)` pays them: the results card calls it and says it in green, `Game.new_season`
+  calls it too. Paid once, also when the app is closed on the card. The card is 1,180 wide so it fits with larger text.
+- **Lairs of level 9** (`t_hunt9`) exist only in the Hollow Tide and Hollow waves (the map has one lair of level 8 and none
+  above). A player who came to it after day 42, or an old save of day 44, waited for a wave in the right sector. Outside
+  the Tide the mission now asks for level 8 (`Missions._lair_lv`: title, count and Go).
+- **A besieged Pass shut its own way.** `Saga` tells of a siege's start with the `site_lost` signal, and the open world map
+  took it for a loss: "Outer Pass lost. Besieged by: ...", and no march could go through until the map was opened again,
+  not even to missions beyond it. Now a place you still hold stays open and the toast says it is besieged (`pass_probe`).
+- **Fields that grew back were empty.** A field's harvest was filled only as the world map opened, so one that grew back
+  under an open map (2 minutes after it was emptied) stood there with "0 grain left", and gatherers came home with
+  nothing; Go for "Bring home 10,000 resources" led to such a field. It is filled as it grows back (`save_probe`).
+- **The first mission says so**: "A new mission: ..." as the tutorial ends (`MissionCard.watch`).
+- **Note for probes**: headless runs have a square 1920x1920 screen whatever `--resolution` says; set `root.size`.
