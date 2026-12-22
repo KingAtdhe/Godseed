@@ -5,6 +5,9 @@
                                       "Android pack" = the extra pack) from MORE below. Run it on an imported
                                       project (the GLB textures exist only then) and commit the result; the
                                       workflow runs it again after its import.
+  python3 tools/packs.py --whole      no split: the "Android" preset carries the extra pack's files too (the workflow
+                                      does this while the repository is private: a phone cannot fetch the pack from
+                                      a private release, it would show stand-ins for good). Do not commit the result.
   python3 tools/packs.py --estimate X.apk   what the split would weigh, read from a built APK (or .zip)
   python3 tools/packs.py --list       the files of the extra pack
 
@@ -92,12 +95,12 @@ def pack_files():
     return out
 
 
-def write_presets():
+def write_presets(whole=False):
     path = os.path.join(ROOT, "export_presets.cfg")
     text = open(path).read()
     files = pack_files()
     # APK: the art of the pack is excluded by its own names (one entry a file, exact)
-    excl = NEVER + ", " + ", ".join(files)
+    excl = NEVER if whole else NEVER + ", " + ", ".join(files)
     text = re.sub(r'(\[preset\.0\][^\[]*?exclude_filter=)"[^"]*"', lambda m: m.group(1) + '"%s"' % excl, text, count=1)
     # the pack preset: preset.0 copied, selected resources only (their dependencies come with them)
     text = re.split(r"\n\[preset\.1\]", text)[0].rstrip() + "\n"
@@ -113,7 +116,7 @@ def write_presets():
                   % ", ".join('"res://%s"' % f for f in files), head, count=1)
     text += "\n[preset.1]\n\n" + head.strip() + "\n\n[preset.1.options]\n\n" + opts.strip() + "\n"
     open(path, "w").write(text)
-    print("export_presets.cfg: %d files in the extra pack" % len(files))
+    print("export_presets.cfg: %d files in the extra pack%s" % (len(files), ", all of them in the APK as well" if whole else ""))
 
 
 def estimate(apk):
@@ -159,5 +162,5 @@ if __name__ == "__main__":
     elif "--check" in sys.argv:
         sys.exit(0 if check() else 1)
     else:
-        write_presets()
-        check()
+        write_presets("--whole" in sys.argv)
+        sys.exit(0 if check() else 1)

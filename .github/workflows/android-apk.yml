@@ -19,19 +19,24 @@ concurrency:
   cancel-in-progress: true
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04   # the last good build ran on it; ubuntu-latest moves by itself
     timeout-minutes: 120
+    env:
+      # A phone fetches godseed_more.zip from the release without signing in, which only a public repository allows
+      # (a private one answers 404 and the game would show stand-ins for good). While the repository is private the
+      # APK carries everything instead (tools/packs.py --whole, about 68 MB more) and nothing is fetched.
+      SPLIT: ${{ !github.event.repository.private }}
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - name: Cache Godot and export templates
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot
@@ -84,7 +89,7 @@ jobs:
         # after the import: the textures Godot pulls out of the GLBs exist only then (they are not committed).
         # The slim step read the committed lists; new art not in them was slimmed as shipped, so nothing is missed.
         run: |
-          python3 tools/packs.py
+          if [ "$SPLIT" = true ]; then python3 tools/packs.py; else python3 tools/packs.py --whole; fi
           git diff --stat export_presets.cfg
       - name: Export APK
         env:
@@ -94,20 +99,31 @@ jobs:
         run: |
           mkdir -p build
           G=~/godot/Godot_v4.3-stable_linux.x86_64
-          # the extra pack first: the APK carries its sha256 and size (res://pack_version.txt, read by Packs)
-          $G --headless --path . --export-pack "Android pack" build/godseed_more.zip
-          test -s build/godseed_more.zip
-          echo "$(sha256sum build/godseed_more.zip | cut -d' ' -f1) $(stat -c %s build/godseed_more.zip)" > pack_version.txt
-          cat pack_version.txt
+          rm -f pack_version.txt   # without it the game fetches nothing
+          if [ "$SPLIT" = true ]; then
+            # the extra pack first: the APK carries its sha256 and size (res://pack_version.txt, read by Packs)
+            $G --headless --path . --export-pack "Android pack" build/godseed_more.zip
+            test -s build/godseed_more.zip
+            echo "$(sha256sum build/godseed_more.zip | cut -d' ' -f1) $(stat -c %s build/godseed_more.zip)" > pack_version.txt
+            cat pack_version.txt
+          fi
           $G --headless --path . --export-debug "Android" build/godseed.apk
           ls -la build
           test -s build/godseed.apk
-          unzip -l build/godseed.apk | grep -q 'assets/pack_version.txt'
-          echo "== the extra pack (fetched after the first start)"
-          python3 tools/apk_report.py build/godseed_more.zip
+          unzip -l build/godseed.apk > apk_files.txt
+          if [ "$SPLIT" = true ]; then
+            grep -q 'assets/pack_version.txt' apk_files.txt
+            echo "== the extra pack (fetched after the first start)"
+            python3 tools/apk_report.py build/godseed_more.zip
+            MORE="extra pack $(( $(stat -c %s build/godseed_more.zip) / 1000000 )) MB"
+          else
+            if grep -q 'assets/pack_version.txt' apk_files.txt; then echo 'pack_version.txt in an APK without a pack'; exit 1; fi
+            grep -q 'assets/art/champions/champ_aldric/SK_Aldric.glb.import' apk_files.txt   # an extra pack file
+            MORE="no extra pack: the repository is private, a phone could not fetch it"
+          fi
           echo "== the APK"
           python3 tools/apk_report.py build/godseed.apk --top 20 --warn-above 150
-          echo "SIZES: APK $(( $(stat -c %s build/godseed.apk) / 1000000 )) MB, extra pack $(( $(stat -c %s build/godseed_more.zip) / 1000000 )) MB" | tee -a $GITHUB_STEP_SUMMARY
+          echo "SIZES: APK $(( $(stat -c %s build/godseed.apk) / 1000000 )) MB, $MORE" | tee -a $GITHUB_STEP_SUMMARY
       - name: Check that the plugin is in the APK
         if: github.event_name == 'push' || inputs.gradle
         run: |
@@ -124,7 +140,7 @@ jobs:
       # account's artifact storage quota and failed every build from 13 Dec 2026 evening.
       - name: Publish to the test-apk release
         if: github.event_name == 'push' || inputs.gradle
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: test-apk
           name: GODSEED test APK
@@ -136,5 +152,10 @@ jobs:
           body: |
             Debug-signed test build of GODSEED from ${{ github.ref_name }} (${{ github.sha }}).
             Install on an Android phone (arm64). Updated automatically on every push to the branch.
-            godseed_more.zip is fetched by the game itself after the first start (champions, higher tiers, second
-            god bodies, Behemoths, Grand buildings, themes, voices); nothing to install by hand.
+            ${{ env.SPLIT == 'true' && 'godseed_more.zip is fetched by the game itself after the first start (champions, higher tiers, second god bodies, Behemoths, Grand buildings, themes, voices); nothing to install by hand.' || 'Everything is in this APK (the repository is private, so a phone could not fetch godseed_more.zip; that file belongs to an older build).' }}
+      - name: Can a phone fetch the pack
+        if: (github.event_name == 'push' || inputs.gradle) && env.SPLIT == 'true'
+        run: |
+          URL=$(grep -oP '^const URL := "\K[^"]+' scripts/game/packs.gd)
+          curl -sSfL --retry 5 --retry-delay 10 --retry-all-errors -o fetched.zip "$URL"
+          test "$(sha256sum fetched.zip | cut -d' ' -f1)" = "$(cut -d' ' -f1 pack_version.txt)"
