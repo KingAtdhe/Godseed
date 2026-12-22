@@ -1537,3 +1537,72 @@ vow sit low (centroid 790 / 310 Hz) and the letter and the good answer high (4,0
   `check_scripts` 0 failed; save, oldsave, troops, tidings, content, qa38_tidings pass.
 - **Not checked**: how any of it sounds (nobody can listen here), the chief's call over a Behemoth's horn and roar (a
   chief stands only at lairs), the cues on a phone speaker.
+
+## Missions (22 Dec 2026, design)
+Saba: "a mission tab: touched, it takes you to the next mission; done, it rewards you; then, if you have the
+requirements, the next one starts". Rules, content and API in `scripts/game/missions.gd` (`Missions`, takes the game
+state as `g`); state `Game.missions` (saved). The tab and its Go button are the interface's job (not built yet).
+- **The chain**: 86 missions in 10 chapters, one open at a time, from the end of the tutorial to the end of the Age:
+  The First Root (first hour: Sanctum 2-3, collect, train, hunt, Farm, gather, Academy, research), A Sapling Stirs
+  (Lumber Camp, a tiding, Hospital, War Camp, Sanctum 5, Sapling, its Aspect, a power, 3 Rites), The Hunt Widens
+  (Temple 4, lairs Lv 3+, Quarry, 50 troops, champion Lv 5, healing, an Outer Pass from day 5, a lord, Sanctum 8,
+  champion wins), A Body for the God (Sanctum 10, Awakened, the body, Mine, Forge, gear, a ruin, a caravan from day 6,
+  a star), The Keeper's Roads (Barracks 8, research, lairs Lv 5+, Walls 8, Storehouse 5, 3 lords, a twentieth of the
+  god's counted vow, Sanctum 12, 10,000 gathered), The Shrine Wars (a shrine from day 15, an Inner Pass, Sanctum 14-15,
+  tidings, champion Lv 15, Exalted, its Aspect, 3 champions), Deep Places (a deep vault, 3 stars, lairs Lv 8+, Academy
+  12, 4 saga steps, a Behemoth, 2 ruins, Sanctum 18, 6 gear tiers), The Hollow Tide (from day 36: Walls 14, lairs Lv 9+,
+  100 healed, Sanctum 19-20, Ascendant, its Aspect, 4 stars), Ascension (a power at rank 2, a siege from day 40, lords,
+  a Gate from day 43, 2 Gates held at once, champion wins, Sanctum 22, 3 Gates, lairs Lv 10+), The Godwell's Choice
+  (Sanctum 23, 2 sieges, 2 Gates from day 50, 2 lords, the Age's end on day 55). Each chapter has a title and a line in
+  the god's voice (one line for all gods: "Keeper", no name).
+- **Goals**: a state (building level, stage, Aspect, body, champion level / stars / gear, champions owned, power rank,
+  Gates held, Passes or shrines held, saga steps, the Age over) or a count of `Game.note` events made after the mission
+  started (`Missions.note`, called by `Game.note`; lairs "of level N or more" read the battle being settled). A met goal
+  stays met until claimed (`ok`). Passes and shrines are "held" goals, so a realm that holds them all already is not
+  stuck. Defences, named chiefs and "train N" were tried and taken out: a defence fought while away counts only
+  against the Hollow Tide, a chief is luck, and a full army trains nothing (the bot sat on them for 10-20 days).
+- **Needs**: some missions need a day of the Age (`req`: day 5, 6, 15, 36, 40, 43, 50, 55); stages and Sanctum levels
+  come in as goals instead. A mission that waits says so ("Opens on day 15 of the Age.", "Finish the first lessons."
+  during the tutorial) and `Missions.tick` (Game, once a game second) starts it when the need is met.
+- **Rewards** (`Missions.reward`, `chapter_reward`): each mission its chapter's Grain (200 .. 1,000), Faith 15 x
+  chapter, 5 Ichor and a 5-minute speed-up. A chapter's last mission also pays twice that Grain and Faith, Sigils 5-25,
+  Relics 5-25, Ichor 25-100 and 1-3 one-hour speed-ups; chapter 4 a Rare champion of your god's domain, chapter 8 an
+  Epic one (20 Sigils when you have them all), chapter 10 an 8-hour speed-up and the **Keeper's road** banner (violet;
+  kept in every Age, chosen in the Season panel with the others). Over the chain: about 66,000 Grain, 8,400 Faith,
+  915 Ichor, 86 five-minute and 15 one-hour speed-ups, one of 8 hours, 134 Sigils, 150 Relics.
+- **Why only Grain** (pacing_sim STEP=20, all five gods, "Sanctum 25 after N days", a new finer line in `MISSIONS`):
+  without missions 49.80 / 50.65 / 49.33 / 54.66 / 50.96 (Ember, Tide, Verdant, Umbra, Aurum). Missions paying
+  Grain, Timber (equal), Stone (40%) and Ore, claimed by a bot that plays as before: 49.80 / 50.49 / 48.80 / 54.34 /
+  50.65, up to half a day early (Verdant's summary day 50 -> 49); with Timber, Stone and Ore taken back (`MISSBACK=res`)
+  it was on time again, and taking the speed-ups back instead changed nothing (the Sanctum waits for Timber and Stone,
+  not for time). A first version with twice the resources made Verdant and Umbra a day early. So missions pay Grain,
+  which the Sanctum does not use. Now: 49.96 / 50.80 / 49.33 / 54.66 / 50.96 (none earlier), Ascendant day 34 / 34 /
+  34 / 35 / 34 (was 34 / 34 / 34 / 35 / 33). That bot claims 58 missions (27 for Umbra, whose bot never casts Veilstep).
+  `MISSIONS=follow` (builds the mission's building first, casts Veilstep for a power mission) claims all 86, the
+  chapters ending on days 3, 5, 8-10, 9-11, 22-25, 23-27, 29-39, 38-41, 46-48 and 55; it reaches Sanctum 25 after
+  52.33 / 52.96 / 50.96 / 55.49 / 53.33 days (0.8-2.5 later: Barracks 8, Walls 8 and 14, Storehouse 5 and Academy 12
+  take Timber and Stone from the Sanctum), Ascendant day 35 / 35 / 34 / 35 / 34.
+- **Checked**: `missions_probe` (each god plays the chain to its end: waits during the tutorial and starts by itself
+  after it, waits for its day and starts on it, an event before the start does not count, one short is not done, a lower
+  lair does not count, the claim pays Grain and Ichor once, champions join, chapter and chain sounds, every Go points at a
+  real building, kind of place or panel, a save in the middle keeps the count, the end and the banner, the next Age starts
+  again; the ten fixtures load and get a chapter; every mission's title filled in six languages). `check_scripts` 0
+  failed; save, oldsave, troops, text, lang, tutorial (Ember, 16 shots, 1651 s on this machine), tidings, content pass.
+  97 new texts in six languages, machine-made (no native speaker has read them).
+- **Left**: the tab, the Go button and a claim sound (interface; `claim` returns "mission" / "chapter" / "chain" for
+  it). The chapter lines are one voice for all five gods. Nothing tells the player when a mission starts by itself
+  (a toast or the badge is the interface's choice). In the next Age the chain starts again at chapter 1 with the same
+  rewards; a player who finished it early in an Age has nothing more until the next. The bot's `MISSIONS=follow` is a
+  stand-in for a player who taps Go; nobody has played the chain by hand.
+- **Next Age**: the chain starts again at chapter 1 (the city starts again too, so every goal is true again); the banner
+  and the count of Ages (`ages`) stay (`Missions.carry` in `Game.new_season`).
+- **Old saves** (`Missions.fix`): a save without missions starts at the last chapter whose Sanctum level (`old`) and
+  first need it meets, with nothing paid for the ones before (day 3 fixture -> chapter 5, day 16 -> 7, day 44 -> 8-10).
+- **API** (head of missions.gd): `Missions.current(g)` -> {id, index, count, chapter, chapters, chapter_title,
+  chapter_text, chapter_end, title, text (how to do it), have, need, done, reward, reward_text, waiting, go};
+  `go` is {"to": "city", "building": id} | {"to": "site", "site": "lair" / "node" / "pass" / "shrine" / "ruin" /
+  "behemoth" / "gate" / "city" (a rival lord) / "caravan" / "siege" / "vault", "level": lowest that counts} |
+  {"to": "panel", "panel": "powers" / "heroes" / "mail" / "season" / "rites", "tab": "saga" / "rites"} | {"to": "world"}.
+  `Missions.claim(g)` -> [message, "mission" / "chapter" / "chain"] (["", ""] when nothing is done); `Missions.ready(g)`
+  for the badge; `Missions.tick(g)`. Only hookups outside missions.gd: Game (state, save, note, tick, next Age, banner
+  colour), `Saga.banner_won`, the Season panel's banner list.
