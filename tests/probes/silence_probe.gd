@@ -63,8 +63,14 @@ func _names() -> void:
 			if line.contains("_cue(g, \"last_night\" if last else \"siege_start\")"):
 				cued["last_night"] = f
 				cued["siege_start"] = f
-			for k in ["caravan_raided", "caravan_saved", "crown_won", "crown_lost", "truce_refused"]:
+			for k in ["caravan_raided", "caravan_saved", "crown_won", "crown_lost", "truce_refused", "saga2_end"]:
 				if line.contains("\"%s\"" % k) and line.contains("cue("):
+					cued[k] = f
+			if line.contains("\"age_event_\" + String(e[\"slot\"])"):   # SagaMore: the Age's own events by slot
+				for k in ["age_event_wave", "age_event_wander", "age_event_caravan"]:
+					cued[k] = f
+			for k in ["tiding_good", "tiding_bad"]:   # SfxBus.tiding_tone -> SfxBus.cue in world_map
+				if line.contains("return \"%s\"" % k) and f.ends_with("sfx_bus.gd"):
 					cued[k] = f
 	var files := {}
 	for f in DirAccess.get_files_at("res://audio/sfx"):

@@ -93,7 +93,8 @@ static func start_age_event(g, i: int) -> bool:
 				where += "\n" + Lang.k("You are in a truce with them: raiding it breaks your word, and they will remember.")
 	g.send_mail(Lang.k("%s: %s", [Season.AGES[g.age]["name"], e["name"]]), Lang.k(e["text"]) + "\n" + where)
 	Saga._stat(g, "age_ev")
-	Saga._cue(g, "age_event")
+	var cue_n := "age_event_" + String(e["slot"])   # age_event_wave / _wander / _caravan (Sfx.CUES)
+	Saga._cue(g, cue_n)
 	return true
 
 
@@ -305,6 +306,9 @@ static func note(g, event: String, n: int) -> void:
 			g.saga["vow_n"][v["id"]] = int(g.saga["vow_n"].get(v["id"], 0)) + n
 
 
+static var _broke_heard := {}
+
+
 static func _tick_vows(g) -> void:
 	var s: Dictionary = g.saga
 	if not Saga.open(g):
@@ -320,6 +324,12 @@ static func _tick_vows(g) -> void:
 				lines.append(Lang.k(v["say"]) + "\n" + Lang.k("%s: %s", [v["name"], _goal_text(v, true)]))
 		g.send_mail(Lang.k("%s's vows", _god(g)), "\n\n".join(lines) + "\n" +
 				Lang.k("Keep a vow and its title and gift stay with you in every Age. Keep both, and fly the god's vow banner."))
+		Saga._cue(g, "vow_told")
+	for v in vs:   # a vow with a day just broken: its sound on the day after (once a session; nothing saved)
+		var bk := "%d:%s" % [int(g.season), v["id"]]
+		if broken(g, v) and int(g.day) == int(v["by"]) + 1 and not _broke_heard.has(bk):
+			_broke_heard[bk] = true
+			Saga._cue(g, "vow_broken")
 	for v in vs:
 		if kept(g, v["id"]) or broken(g, v):
 			continue
@@ -328,7 +338,7 @@ static func _tick_vows(g) -> void:
 			if not g.titles.has(v["title"]):
 				g.titles.append(v["title"])
 			Saga._stat(g, "vows")
-			Saga._cue(g, "deed")
+			Saga._cue(g, "vow_kept")
 			var both := vs.all(func(w): return kept(g, w["id"]))
 			g.send_mail(Lang.k("A vow kept: %s", v["name"]), Lang.k("%s. A new title, %s, and a gift in every Age to come: %s.",
 					[_goal_text(v, true), v["title"], v["gift_text"]]) + ("\n" + Lang.k("Both of %s's vows are kept: the vow banner is yours to fly.", _god(g)) if both else ""),

@@ -414,5 +414,80 @@
    }
   },
   "credits": 96.7
+ },
+ "sfx_22dec": {
+  "model": "eleven_text_to_sound_v3",
+  "date": "2026-12-22",
+  "flow": "yhIvIft8Jqxr8voOJoor",
+  "takes": "one take each (generations_count 1), prompt influence 0.3",
+  "credits": 44,
+  "files": {
+   "sfx/tiding": {
+    "id": "YutwRGvfAnXZgs2v7TuH",
+    "sec": 2,
+    "credits": 3,
+    "prompt": "A sealed letter arrives: a parchment letter is unfolded with a crisp paper rustle, a wax seal cracks, one small bright hand bell rings softly, medieval, short"
+   },
+   "sfx/tiding_good": {
+    "id": "IXEfWcu6wG52j9eczCkF",
+    "sec": 2,
+    "credits": 3,
+    "prompt": "Good news answered: a wax seal stamped firmly on parchment, then a warm rising major arpeggio on a small harp with a soft bright chime, pleased, fantasy, short"
+   },
+   "sfx/tiding_bad": {
+    "id": "FcpgadRfYzEiMyuAEmLb",
+    "sec": 2,
+    "credits": 3,
+    "prompt": "Bad news: a wax seal stamped on parchment, then a low dull bronze bell tolls once and a soft descending minor cello note, regret, ominous, fantasy, short"
+   },
+   "sfx/tiding_return": {
+    "id": "K5783FKKxzybi88nVuql",
+    "sec": 2,
+    "credits": 3,
+    "prompt": "A messenger returns with an answer: quick footsteps on stone, three knocks on a heavy wooden door, a letter handed over with a paper rustle, medieval, short"
+   },
+   "sfx/vow_sworn": {
+    "id": "X1evTfoQ85W95BIkFJDc",
+    "sec": 3,
+    "credits": 5,
+    "prompt": "A sacred vow is sworn before a god: one deep temple bell toll, a wordless low choir hums a solemn held chord that swells, a breath of wind, grave and holy, orchestral"
+   },
+   "sfx/vow_kept": {
+    "id": "f5OdQFPxBl9wyrGESpnx",
+    "sec": 3,
+    "credits": 5,
+    "prompt": "A sacred vow is kept: a wordless choir resolves upward into a radiant major chord, a temple bell rings bright, golden shimmer of chimes, fulfilled, divine, short"
+   },
+   "sfx/vow_broken": {
+    "id": "RAiieKLSXof5MDY2lFmX",
+    "sec": 2.5,
+    "credits": 4,
+    "prompt": "A sacred vow is broken: a stone tablet cracks and splits, a low choir note sinks and fades into a dark drone, one muffled deep drum, sorrowful, fantasy"
+   },
+   "sfx/chief_call": {
+    "id": "augnqpGBvuKeZZcBMcvR",
+    "sec": 2.5,
+    "credits": 4,
+    "prompt": "A monster chieftain challenges the battlefield: a deep inhuman guttural war cry from a huge creature, with a ringing crystalline shimmer under it, menacing, fantasy creature, no words"
+   },
+   "sfx/chief_fall": {
+    "id": "CIWRGLzZaK84BKZgcDZ8",
+    "sec": 2.5,
+    "credits": 4,
+    "prompt": "A monster chieftain falls: a huge creature lets out a long dying groan, its heavy body thuds to the ground, and a crown of crystals shatters with a bright glassy burst, fantasy"
+   },
+   "sfx/saga_step": {
+    "id": "2AiAryj6groRHKtAZSqH",
+    "sec": 2,
+    "credits": 3,
+    "prompt": "A chapter of a legend turns: a heavy old book page turns, then a short noble phrase on a lyre and a soft horn note, storytelling, fantasy, short"
+   },
+   "sfx/saga_told": {
+    "id": "vnnkySL56zBOkHLYSOMp",
+    "sec": 4,
+    "credits": 7,
+    "prompt": "A legend is fully told: a heavy book closes with a soft thud, then a noble horn and wordless choir rise to a warm held final chord, epic but gentle ending, orchestral"
+   }
+  }
  }
 }

@@ -1436,3 +1436,36 @@ Five things seen in the Saga's places and in battle, fixed in scripts and shader
 - **Left**: 12 seeds per god is still a wide net (an Age turns on the Crown); real battles were not re-run for the new
   Pearlkeeper (economy only) or Wavecaller (Dominion only), so `gods_probe` is unchanged by them; the sim still ignores
   archer, cavalry and god-body mods in its battles, and never casts targeted powers on Gates.
+
+## Sounds for tidings, vows and chiefs (22 Dec 2026, sound designer)
+
+Nobody listened: levels measured, moments counted by probe; a spectrum check only says the bad answer and the broken
+vow sit low (centroid 790 / 310 Hz) and the letter and the good answer high (4,090 / 910 Hz).
+- **Moments, all through `Sfx.cue`** (`Sfx.CUES`, a new `CUE_TONE` gives a cue its own pitch and dB for a shared file):
+  a tiding letter arrives `tiding` (Tidings.tick, the daily letter); one comes back `tiding_return` (a knock, then the
+  letter 1.1 s later, higher and 5 dB softer); answered `tiding_good` / `tiding_bad` (world_map Mail, in place of the
+  claim chime; `SfxBus.tiding_tone` decides: troops lost, goods taken, a mood that hurts, or the odds' failure text is
+  bad, everything else good); left to lapse `tiding_lapsed` (the bad answer at x0.86, -2 dB). Vows: told `vow_told`
+  (the day-2 letter), kept `vow_kept` (its own choir, the Deed horn 2.2 s later at -6 dB, as it gives a title; was
+  the Deed sound alone), broken `vow_broken` on the day after its last day (Ember's Ascendant by 33, Aurum's Sanctum
+  by 52; once a session, nothing saved). Named chief: `SfxBus.chief(u)` from `Battlefield._make_chief`: its call
+  1.8 s in (after the opening drums), its fall when it dies. The Age's own events (round 38) `age_event_wave /
+  _wander / _caravan`: the Age gong at x0.9 with the Hollow horn, the roar or the caravan 1.2-1.4 s behind (the timed
+  Age events keep the gong alone). Sagas: each step claimed `saga_step` (both sagas), the second saga's end
+  `saga2_end` (its own close with the god's `aspect` line; the first saga's end keeps the Deed).
+- **New files** (ElevenLabs sound v3, one take each, 44 credits by the account counter, 45.8 by listed price; ids
+  and prompts in `tools/audio/source/elevenlabs.json` `sfx_22dec`): at -19 (loudest 400 ms) `tiding`, `tiding_return`,
+  `tiding_good`, `tiding_bad`, `saga_step`; at -17 `vow_sworn`, `vow_kept`, `vow_broken`, `chief_call`, `chief_fall`,
+  `saga_told` (-18.8: its peak cap holds it 1.2 dB under). Peaks after gain -1.0 to -7.8 dB. **Reused**: `age_gong`,
+  `hollow_horn`, `roar`, `caravan`, `deed`.
+- **`levels.py`** wrote `sound_levels.gd` through `audio/..`, which in a worktree whose `audio/` is a link lands in the
+  other checkout; the path is now normalised first.
+- **Checked**: `saga_sound_probe` 0 failed (new: a first Age sends tiding 45-47, tiding_lapsed 7, vow_told 1,
+  vow_broken 1, age_event_caravan 1, age_event_wave 1; a tiding with `later` comes back with its cue; 11 answers sound
+  good or bad as meant, the bandits' odds both ways; vow kept, broken once; every Age's own event by slot (wave 3,
+  wander 3, caravan 4); the second saga 7 steps and its own end; a lair battle with a chief (Battlefield scene): its
+  call and its fall heard). `silence_probe` silent 0, 39 cues sent and 39 in the table. `sound_probe` 2.9-3.8 sounds a
+  second, at most 16 voices (the same as the base commit without these changes, 2.9 and 16, on this loaded machine).
+  `check_scripts` 0 failed; save, oldsave, troops, tidings, content, qa38_tidings pass.
+- **Not checked**: how any of it sounds (nobody can listen here), the chief's call over a Behemoth's horn and roar (a
+  chief stands only at lairs), the cues on a phone speaker.

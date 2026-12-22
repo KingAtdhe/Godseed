@@ -1387,13 +1387,15 @@ static func claim(g, key: String) -> Dictionary:
 			ch["step"] = int(ch["step"]) + 1
 			ch["n"] = 0
 			got = chain_reward(int(ch["step"]))
+			if int(ch["step"]) < 8:
+				_cue(g, "saga_step")
 			if int(ch["step"]) >= 8 and ckey.ends_with("_2"):   # the second saga's end: a gift, a title, a banner
 				if not g.titles.has(c["title"]):
 					g.titles.append(c["title"])
 				for k2 in SagaTwo.END_REWARD:
 					got[k2] = int(got.get(k2, 0)) + int(SagaTwo.END_REWARD[k2])
 				_stat(g, "sagas")
-				_cue(g, "saga_end")
+				_cue(g, "saga2_end")
 				g.send_mail(Lang.k("%s is told", c["name"]), Lang.k(c["end"]) + "\n" + Lang.k("Your god's second saga is finished. %s. A new title, a banner of your own (%s), and a gift for every Age to come: %s.",
 						[c["title"], _banner_name(c["banner"]), c["gift_text"]]))
 			elif int(ch["step"]) >= 8:   # the saga's end: a gift for every Age, a title, a Codex page
