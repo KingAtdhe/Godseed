@@ -1103,6 +1103,7 @@ func _end_season() -> void:
 ## The next Age (GDD "What carries over"): champions, Ichor, speed-ups, titles and the Pantheon stay; the city,
 ## troops, research and the Godseed start again. The player chooses a god again.
 func new_season() -> void:
+	Missions.settle(self)   # a mission done and not claimed is paid with the old Age (Ichor, a champion, the banner)
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
 			"ascended": ascended, "mail": mail, "_mail_id": _mail_id, "saga": Saga.carry(saga),

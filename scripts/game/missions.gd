@@ -29,6 +29,7 @@ class_name Missions
 ##   Missions.ready(g) -> bool         a mission waits to be claimed (the tab's badge)
 ##   Missions.claim(g) -> Array        [message, sound] after paying; ["", ""] when nothing was ready. sound is
 ##                                     "mission", "chapter" or "chain" (the last one of the Age)
+##   Missions.settle(g) -> Array       the Age is over: pays what is done and not claimed; what each claim said
 ##   Missions.tick(g)                  starts a waiting mission when its need is met (Game calls it once a second)
 ##   Missions.note(g, event, n)        counts an event (Game.note calls it)
 
@@ -326,9 +327,19 @@ static func note(g, event: String, n: int) -> void:
 		return
 	if ev != event:
 		return
-	if d.has("lv") and int(g.pending_battle.get("level", 0)) < int(d["lv"]):   # the battle being settled (Game.finish_battle notes before it clears)
+	if d.has("lv") and int(g.pending_battle.get("level", 0)) < _lair_lv(g, d):   # the battle being settled (Game.finish_battle notes before it clears)
 		return
 	m["n"] = mini(_goal(g, d), int(m["n"]) + n)
+
+
+const MAP_LAIR := 8                # the strongest lairs of the map outside the Hollow Tide and Hollow waves
+
+
+## The lowest lair level that counts: a mission of the Tide asks for level 9, which only the Tide and Hollow waves have.
+## A player who comes to it later (or loads an older save on day 44) gets the map's strongest instead of a dead end.
+static func _lair_lv(g, d: Dictionary) -> int:
+	var lv := int(d["lv"])
+	return lv if Season.is_phase(int(g.day), "tide") else mini(lv, MAP_LAIR)
 
 
 ## The god's counted vow (the first with an event).
@@ -407,7 +418,7 @@ static func _title(g, d: Dictionary) -> String:
 		"ev":
 			var w := _words(d)
 			if d.has("lv") and d["ev"] == "hunt":
-				return Lang.f(w["title"], [n, int(d["lv"])])
+				return Lang.f(w["title"], [n, _lair_lv(g, d)])
 			if n == 1 and w.has("one"):
 				return Lang.t(w["one"])
 			if not "%" in String(w["title"]):
@@ -580,6 +591,8 @@ static func current(g) -> Dictionary:
 	out["reward"] = r
 	out["reward_text"] = reward_text(r)
 	out["go"] = _go(d)
+	if d.has("lv"):
+		out["go"]["level"] = _lair_lv(g, d)
 	return out
 
 
@@ -625,6 +638,19 @@ static func claim(g) -> Array:
 		tick(g)
 	g.changed.emit()
 	return [msg, sound]
+
+
+## The Age is over: a mission that is done and not claimed is paid now (Game.new_season starts the chain again, and the
+## results card on the world map leaves no way to the Missions button). Returns what each claim said.
+static func settle(g) -> Array:
+	var out := []
+	for i in CHAIN.size():
+		tick(g)
+		var got := claim(g)
+		if got[0] == "":
+			break
+		out.append(got[0])
+	return out
 
 
 static func banner_won(g, id: String) -> bool:

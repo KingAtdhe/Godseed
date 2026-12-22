@@ -148,10 +148,13 @@ static func details() -> Dictionary:
 ## Toasts when a waiting mission starts by itself and when the running one is done (once each). Scenes call it once
 ## a second; the first look after a start only remembers.
 static func watch(host: Node) -> void:
-	if Game.tut >= 0 or not Game.playing:
+	if not Game.playing:
 		return
 	var cur := Missions.current(Game)
 	var key := _key(cur)
+	if Game.tut >= 0:   # the first mission waits for the first lessons: its toast comes as they end
+		_seen = key
+		return
 	if _seen == "" or key == _seen:
 		_seen = key
 		return

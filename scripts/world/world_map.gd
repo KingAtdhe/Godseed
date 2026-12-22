@@ -1010,7 +1010,7 @@ func _season_results() -> void:
 		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
 	elif crown == "you":
 		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "win"))
-	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1000, "season")
+	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1180, "season")   # wide: with the missions' line and larger text it must fit 939
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
 		lines.append(Lang.f("%d.  %s  -  %d Dominion", [i + 1, r["ranks"][i][0], int(r["ranks"][i][1])]))
@@ -1022,6 +1022,10 @@ func _season_results() -> void:
 			int(r["reward"]["ichor"]), Game.god_name()]), 26)
 	_modal_text(box, Lang.f("A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again.", [
 			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]]), 25)
+	var paid := Missions.settle(Game)   # the last mission is "See the Age to its end": this card is the only place left to pay it
+	if not paid.is_empty():
+		_modal_text(box, "\n".join(paid), 24)
+		(box.get_child(box.get_child_count() - 1) as Label).add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
 	var cc := CenterContainer.new()
 	box.add_child(cc)
 	box.get_meta("backdrop").set_meta("on_back", Callable())   # back keeps the Age's results open (it never came back)
