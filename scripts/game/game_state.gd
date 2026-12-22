@@ -1457,7 +1457,9 @@ func _tick_sites(delta: float) -> void:
 			s["respawn"] -= delta
 			if s["respawn"] <= 0.0:
 				s["alive"] = true
-				s["amount"] = 0  # the world map refills fields to their size
+				# a field grows back whole at once: the world map fills fields only as it opens, so one that grew back
+				# under an open map (or while you were away) stood there with 0 and sent gatherers home empty-handed
+				s["amount"] = int(WorldGen.island().site(id).get("size", 0)) if "_node" in String(id) else 0
 				changed.emit()
 
 

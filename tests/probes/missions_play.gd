@@ -300,7 +300,7 @@ func _mission(id: String) -> bool:
 		var r: String = await _do(cur)
 		if r != "" and round_ in [3, 20, 59]:
 			print("  %s round %d: %s | %s" % [id, round_, r, _panel_text().left(500)])
-	_ok(false, "%s cannot be done by hand" % id)
+	_ok(false, "%s cannot be done by hand: %d / %d" % [id, Missions.current(game)["have"], Missions.current(game)["need"]])
 	return false
 
 
@@ -351,7 +351,7 @@ func _do(cur: Dictionary) -> String:
 				return "no Forge"
 			if Missions._have(game, d) == had:   # a tier above 1 needs a higher Forge (the toast says so)
 				forge_said = _toast_en()
-				game.buildings["forge"] = 5
+				game.buildings["forge"] = 15
 		"champs":
 			var name := ""
 			for c in UnitDefs.CHAMPION_ORDER:
@@ -446,7 +446,10 @@ func _do(cur: Dictionary) -> String:
 				"gather":
 					if not await _press(["Gather"], sc._panel):
 						return "no Gather"
+					var had := int(game.missions["n"])
 					await _ff(20000, func(): return game.marches.is_empty())
+					if OS.get_environment("TALK") != "":
+						print("  gathered %d at %s, marches %s" % [int(game.missions["n"]) - had, MC.went.get("at", ""), game.marches.size()])
 				_:
 					return await _attack()
 	return ""
@@ -514,9 +517,14 @@ func _age_end(dm: String) -> void:
 	game.day = 55
 	for i in 4:
 		game._process(1.0)
-	await _wait(20)
+	for i in 20:   # (a lord may be at the gate just then: the defence first)
+		await _wait(20)
+		if _busy():
+			await _battle()
+		elif _find(current_scene, func(n): return n is Button and Lang.en(n.text) == "Begin the next Age") != null:
+			break
 	_ok(not game.season_result.is_empty(), "%s: the Age ended on day 55" % dm)
-	print("  results: %s" % str(_texts(current_scene._modal_parent, [])).left(700))
+	print("  results: %s" % str(_texts(root, []).slice(-30)).left(700))
 	_ok(await _press(["Begin the next Age"], current_scene), "%s: Begin the next Age" % dm)
 	await _wait(40)
 	_ok(bool(game.missions["banner"]) and int(game.speedups.get("h8", 0)) > h8 and game.ichor > ichor,
@@ -529,6 +537,9 @@ func _age_end(dm: String) -> void:
 		await _wait(5)
 		await _press(["Plant "], sc)
 		await _wait(60)
+	for i in 5:   # the defence's report lay over the results
+		if game.season == 1:
+			await _read_cards()
 	var n := int(OS.get_environment("AGE2")) if OS.get_environment("AGE2") != "" else 9
 	for i in n:
 		var id: String = Missions.current(game)["id"]

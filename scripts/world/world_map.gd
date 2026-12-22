@@ -1024,6 +1024,7 @@ func _season_results() -> void:
 			Season.AGES[Season.age_for(Game.season + 1)]["name"], Season.AGES[Season.age_for(Game.season + 1)]["text"]]), 25)
 	var paid := Missions.settle(Game)   # the last mission is "See the Age to its end": this card is the only place left to pay it
 	if not paid.is_empty():
+		box.add_theme_constant_override("separation", 12)
 		_modal_text(box, "\n".join(paid), 24)
 		(box.get_child(box.get_child_count() - 1) as Label).add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
 	var cc := CenterContainer.new()
@@ -1084,7 +1085,9 @@ func _defence_report() -> void:
 
 func _on_site_lost(id: String, why: String) -> void:
 	var s := gen.site(id)
-	if not s.is_empty():
+	if not s.is_empty() and Game.held(id):   # a siege begins there (Saga): still yours, its way still open
+		_show_toast(Lang.f("%s: %s", [site_label(s), why]))
+	elif not s.is_empty():
 		gen.set_pass_open(id, false)   # only Passes have a way to shut
 		_show_toast(Lang.f("%s lost. %s", [site_label(s), why]))
 		SfxBus.soft("site_lost")   # a siege's start has its own sound
