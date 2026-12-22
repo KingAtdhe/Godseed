@@ -875,6 +875,8 @@ func _on_changed() -> void:
 
 func _process(delta: float) -> void:
 	_scale_labels()
+	if _toast and _toast.modulate.a > 0.01 and _panel.visible != _toast_lane:   # a card opened under a toast
+		_place_toast()
 	if _guide:
 		_update_guide()
 	_refresh_t -= delta
@@ -1153,6 +1155,18 @@ func _show_toast(t: String) -> void:
 	_toast.modulate.a = 1.0
 	if _toast_tween:
 		_toast_tween.kill()
+	_place_toast()
+	var tw := create_tween()
+	_toast_tween = tw
+	tw.tween_interval(2.2)
+	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+var _toast_lane := false   # the toast on screen was put in the lane beside an open card
+
+
+func _place_toast() -> void:
+	_toast_lane = _panel.visible
 	# one place (UiKit.place_toast): under the status line with nothing open; with a panel open, the lane at the foot
 	# of the left column, beside the panel
 	var y := maxf(132.0, _status.get_global_rect().end.y + 10.0) if _status.visible else 132.0
@@ -1160,10 +1174,6 @@ func _show_toast(t: String) -> void:
 		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
 	var view := _toast.get_viewport_rect().size
 	UiKit.place_toast(_toast, _panel.visible, y, 340.0, y, view.y - 20.0)
-	var tw := create_tween()
-	_toast_tween = tw
-	tw.tween_interval(2.2)
-	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 
 
 func _notification(what: int) -> void:

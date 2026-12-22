@@ -499,6 +499,10 @@ func _process(_delta: float) -> void:
 	if _listen_t <= 0.0:
 		_listen_t = 1.0
 		_listen()
+	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
+	# it never lies on the panel's header; back to the middle when they close
+	if _toast and _toast.modulate.a > 0.01 and _toast_open() != _toast_lane:
+		_place_toast()
 	# march views follow Game.marches
 	for m in Game.marches:
 		if not march_views.has(m["id"]):
@@ -647,6 +651,7 @@ func _mail_panel(open_id: int = -1) -> void:
 	if Game.mail.is_empty():
 		_text("Nothing yet. Reports, rewards and the Age's story arrive here.")
 	var shown := 0
+	var row_font := UiKit.display_font(700)
 	for m in Game.mail.filter(mail_waits) + Game.mail.filter(func(x): return not mail_waits(x)):
 		if shown >= 8 or open_id >= 0:
 			break   # an open letter has the panel to itself
@@ -661,6 +666,9 @@ func _mail_panel(open_id: int = -1) -> void:
 		b.custom_minimum_size = Vector2(_w, 62)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# every letter's title in the Cinzel of the buttons, long or short (a long tiding title took the body sans)
+		b.add_theme_font_override("font", row_font)
 		b.add_theme_font_size_override("font_size", 22)
 	for m in Game.mail:
 		if int(m["id"]) != open_id:
@@ -1858,15 +1866,18 @@ func _heroes_panel() -> void:
 	_clear_panel()
 	_panel_site = ""
 	selected_march = -1
-	_title("Your god and champion", "gods")
-	_text(Lang.f("%s, %s. Stage: %s (%d Faith earned%s).", [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
-			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else Lang.f(", next at %d", UnitDefs.STAGE_FAITH[Game.stage() + 1])]) + ("" if Game.can_change_domain() else " " + Lang.t("Chosen for this Age.")))
+	var choosing := Game.can_change_domain()   # stage 0: a row of the five gods too, so a lower header
+	if choosing:
+		UiKit.close_x(UiSkin.header(_panel_box, Lang.t("Your god and champion"), "gods", 34, 76.0), _close_panel)
+	else:
+		_title("Your god and champion", "gods")
+	_panel_box.add_theme_constant_override("separation", 6)   # (back to 10 in _clear_panel)
 	var dom := _row(8)
 	for dm in (UnitDefs.DOMAIN_ORDER if Game.can_change_domain() else []):
 		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
 			Game.set_domain(dm)
 			_heroes_panel())
-		b.custom_minimum_size = Vector2(0, 70)
+		b.custom_minimum_size = Vector2(0, 62)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 23)
 		HoldCard.on(b, Details.domain.bind(dm))
@@ -1885,7 +1896,7 @@ func _heroes_panel() -> void:
 			if Game.voice_body() != "":
 				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
 			_heroes_panel())
-		b.custom_minimum_size = Vector2(0, 66)
+		b.custom_minimum_size = Vector2(0, 62)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 21)
 		HoldCard.on(b, Details.god_body.bind(body))
@@ -1893,9 +1904,17 @@ func _heroes_panel() -> void:
 		b.expand_icon = true
 		if body == Game.god_body:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	_text(Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics]) + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils."), 23)
+	# the god and the champions in one paragraph under the god's bodies, and the lead's line beside the buttons at the
+	# foot: the list fits at 16:9 with larger text (it scrolled, 930 against 809)
+	var about := Lang.f("%s, %s. Stage: %s (%d Faith earned%s).", [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
+			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else Lang.f(", next at %d", UnitDefs.STAGE_FAITH[Game.stage() + 1])]) + ("" if choosing else " " + Lang.t("Chosen for this Age.")) + " " + \
+			Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics])
+	var tap := about + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils.")
+	# with the five gods' row, a fourth line would make the list scroll (German): the hint goes, the hold cards stay
+	var four: bool = ThemeDB.fallback_font.get_multiline_string_size(tap, HORIZONTAL_ALIGNMENT_LEFT, _w, 22).y > 3.5 * ThemeDB.fallback_font.get_height(22)
+	_text(about if choosing and four else tap, 22)
 	var grid := _grid(5, 8)
-	grid.add_theme_constant_override("v_separation", 4)   # 25 champions in five rows: close together
+	grid.add_theme_constant_override("v_separation", 2)   # 25 champions in five rows: close together
 	for c in UnitDefs.CHAMPION_ORDER:
 		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
 		var b := Button.new()
@@ -1907,15 +1926,15 @@ func _heroes_panel() -> void:
 			b.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
 		b.icon = Icons.portrait(c)
 		b.expand_icon = true
-		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 78)   # two lines of a name and a price
-		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), CHAMP_CELL_H)   # two lines of a name and a price
+		b.add_theme_font_size_override("font_size", 18)
 		if Lang.code != "en":   # "20 Pieczęci" beside the portrait: smaller letters rather than cut ones (larger text too)
 			var need := 0.0
 			for line in b.text.split("\n"):
-				need = maxf(need, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x)
-			var room := b.custom_minimum_size.x - 86.0
+				need = maxf(need, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+			var room := b.custom_minimum_size.x - 76.0
 			if need > room:
-				b.add_theme_font_size_override("font_size", maxi(14, int(20.0 * room / need)))
+				b.add_theme_font_size_override("font_size", maxi(14, int(18.0 * room / need)))
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		HoldCard.on(b, Details.champion.bind(c))
@@ -1942,16 +1961,12 @@ func _heroes_panel() -> void:
 					_show_toast(Lang.f("%s joins you.", cd["name"]))
 					_heroes_panel())
 		grid.add_child(b)
-	var ch: Dictionary = UnitDefs.CHAMPIONS.get(Game.champion, {})
-	if not ch.is_empty():
-		_text(Lang.f("%s - %s, %s. Skill: %s.%s", [ch["name"], ch["rarity"], UnitDefs.DOMAINS[ch["domain"]]["name"],
-				ch["skill_name"], "" if Game.champion_home else Lang.t("  (away with a march)")]))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_panel_box.add_child(row)
 	var ob := OptionButton.new()
 	ob.add_theme_font_size_override("font_size", 22)
-	ob.custom_minimum_size = Vector2(330, 70)
+	ob.custom_minimum_size = Vector2(330, 62)
 	ob.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE   # a hold shows its details, not the list
 	ob.add_item("No second champion")
 	ob.set_item_metadata(0, "")
@@ -1971,7 +1986,9 @@ func _heroes_panel() -> void:
 			_refuse(why)
 		_heroes_panel())
 	row.add_child(ob)
-	_button(row, "Train champion", func(): _champion_panel(Game.champion))
+	_button(row, "Train champion", func(): _champion_panel(Game.champion)).custom_minimum_size = Vector2(200, 62)
+	# the lead is the gold name in the list; its rarity, domain and skill are on its hold card and in Train champion
+	# (the line "Kael Ashbrand - Legendary, ..." under the list cost the room the list needed)
 	_panel.visible = true
 
 
@@ -2194,7 +2211,14 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var wall_lv: int = Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else int(s.get("level", 1))
 	var relief: bool = _send_event.get("event", "") == "siege"
+	# the walls (or, at your own place, the besiegers and the odds) on a line of their own under the button, the
+	# panel's whole width: beside the button it took a narrow column and four lines
+	var walls := UiKit.label(_panel_box, "", 23, Color(0.8, 0.9, 1.0))
+	walls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	walls.custom_minimum_size = Vector2(_w, 0)
+	walls.visible = false
 	if kind == "attack" and not relief:
+		HoldCard.on(walls, Details.walls.bind(s["kind"], wall_lv))
 		HoldCard.on(info, Details.walls.bind(s["kind"], wall_lv))
 	var counts := {}   # type -> its count label
 	var hero_box := []
@@ -2226,7 +2250,9 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 				if Game.second != "" and Game.second_home:
 					leads.append(Game.second)
 			info.text = Lang.f("Sending %d / %d troops", [total, Game.march_cap()]) + \
-					("\n" + Lang.f("Led by %s", ", ".join(leads)) if not leads.is_empty() else "") + ("\n" + wl if wl != "" else "")
+					("\n" + Lang.f("Led by %s", ", ".join(leads)) if not leads.is_empty() else "")
+			walls.text = wl
+			walls.visible = wl != ""
 	if kind == "attack" and Game.hero_home:
 		var hb := CheckButton.new()
 		hb.text = Lang.f("%s leads", Game.god_name())
@@ -2403,6 +2429,7 @@ func _clear_panel() -> void:
 		SfxBus.play("panel_open")
 	# as wide as fits between the minimap and the navigation, so a panel covers neither
 	_w = clampf(_panel.get_viewport_rect().size.x - 2.0 * SIDE - 78.0, 720.0, 1240.0)
+	_panel_box.add_theme_constant_override("separation", 10)
 	for c in _panel_box.get_children():
 		c.queue_free()
 		_panel_box.remove_child(c)
@@ -2420,6 +2447,7 @@ const MARCH_LINE := {
 	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
 	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
+const CHAMP_CELL_H := 62.0  # a champion in the Champions list: portrait, name and level or price (was 78)
 const CHIP_W := 322.0     # a march chip: the left column, clear of an open panel's frame
 const CHIP_ROOM := 244.0  # room for the text of a march chip (CHIP_W less the icon and margins)
 var _w := 1200.0         # width of what is in the open panel
@@ -2828,6 +2856,26 @@ func _show_toast(t: String) -> void:
 	_toast.modulate.a = 1.0
 	if _toast_tween:
 		_toast_tween.kill()
+	_place_toast()
+	var tw := create_tween()
+	_toast_tween = tw
+	tw.tween_interval(2.5)
+	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+## Is a panel, a card or a modal open (the toast then goes to the lane at the foot of the left column)?
+func _toast_open() -> bool:
+	var open := _panel.visible
+	if _modal_parent:
+		for c in _modal_parent.get_children():
+			open = open or (c is Control and c.visible)
+	return open
+
+
+var _toast_lane := false   # where the toast on screen was put: in the lane (a panel was open) or free
+
+
+func _place_toast() -> void:
 	# one place (UiKit.place_toast): under the subtitle and the attack line with nothing open; with a panel or a card
 	# open, the lane at the foot of the left column, between the marches and the minimap
 	var y := 184.0
@@ -2836,20 +2884,14 @@ func _show_toast(t: String) -> void:
 		y = maxf(y, sub.get_global_rect().end.y + 8.0)
 	if _guide and _guide.get("_panel") is Control and _guide._panel.is_visible_in_tree():
 		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
-	var open := _panel.visible
-	if _modal_parent:
-		for c in _modal_parent.get_children():
-			open = open or (c is Control and c.visible)
+	var open := _toast_open()
+	_toast_lane = open
 	var ceil_y := _march_box.get_global_rect().end.y if _march_box.get_child_count() > 0 else _march_box.position.y
 	var floor_y := ceil_y + 400.0
 	for c in _blockers:
 		if is_instance_valid(c) and c is Minimap:   # (the list keeps closed cards too)
 			floor_y = c.get_global_rect().position.y
 	UiKit.place_toast(_toast, open, y, SIDE, ceil_y, floor_y)
-	var tw := create_tween()
-	_toast_tween = tw
-	tw.tween_interval(2.5)
-	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 
 
 # ------------------------------------------------------------------------------------------------------ menus

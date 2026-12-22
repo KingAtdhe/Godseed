@@ -919,6 +919,33 @@ QA found names put into sentences in the wrong case ("Belagert von Der Eiserne P
   tabs take smaller letters (21 down to 17) to stay on one line. Numbers: see the report.
 - `skin_shots` has `toast_panel`, `toast_free` (world) and `card_toast` (city).
 
+## Interface round 39 (22 Dec 2026, ux)
+- **Champions list fits** at 16:9 and 20:9 with larger text, English and German, also at stage 0 with the five gods'
+  row (was 930 against 809 room, 1000 at stage 0): the god's bodies come first, then one paragraph (the god, the
+  champions, Sigils and Relics, 22 px), champion cells 62 high (`CHAMP_CELL_H`, was 78; 18 px), rows 2 apart, the
+  panel's rows 6 apart (`_clear_panel` puts 10 back), the second-champion and Train buttons 62. The lead's line
+  ("Kael Ashbrand - Legendary, ...") is gone: the lead is the gold name, its details on its hold card and in Train
+  champion. At stage 0 the header is 76 high and, when the paragraph would take a fourth line, the "Tap yours..." hint
+  is left out.
+- **Full-army attack**: a whole army (18-21 kinds) cannot fit (1297 against 809), so the list still scrolls, but
+  Attack, the god's toggle, the three marches, Save and Clear are on top and on screen without scrolling (checked).
+- **The walls line** (and at your own place the relief line, `RELIEF_LINE`) is a label of its own under the Attack
+  row, the panel's whole width, 23 px: 1-2 lines (was 4-5 in the narrow column beside the button). It keeps the
+  walls' hold card.
+- **Toasts off panel headers**: `_place_toast` is split from `_show_toast` (world and city). `_process` re-places a
+  toast still showing when a panel, card or modal opened or closed under it (`_toast_lane`), so a "New Codex page"
+  toast fired as a site opens goes to the lane at the foot of the left column.
+- **Mail rows** all in the buttons' Cinzel (one `UiKit.display_font(700)` per list, ellipsis when long); a title over
+  24 letters took the body sans before (`UiKit._body_font_if_long`).
+- **Big numbers grouped**: `Lang.group(n)`: from 10,000 up (four figures stay as they are, like the top bar's "8450"),
+  "220,000" in English, "220.000" in de, es, it, pt_BR, "220 000" with a no-break space in fr and pl (both fonts have
+  it). `Lang.f`/`k` use it for every `%d` and every whole number in `%s` or `{name}`, so vows, tiding costs, Dominion,
+  Faith earned and the rest need no change; `Lang.en` gives the English grouping. The top bar keeps `UiKit.short`.
+- **Probe** `tests/probes/ux39_shots.gd` (xvfb; BIG=1, GODSEED_LANG, any window): Champions list fits (and at stage
+  0), the full-army panel's main buttons in view, the relief line at most 2 lines, a Codex toast off the header of a
+  panel opened just after it, one font for every Mail row, a vow at "123,456 of 220,000" in the language's grouping,
+  the no-break space in both fonts. Sheet: `docs/godot_shots/ux_r39_sheet.jpg`.
+
 ## Phone performance (13 Dec 2026)
 - **Textures** import VRAM-compressed (project `importer_defaults`); Godot's headless import otherwise left the GLB-extracted textures lossless (uncompressed in memory). UI icons and portraits keep lossless via their committed `.import` files. Weapons are 512 px, world models 1024 px.
 - **LODs**: Godot's own LODs barely reduce the Tripo meshes (UV seams everywhere), so world models and trees have hand-made far LODs (`tools/blender/make_far_lod.py` -> `SM_*_far.glb`, no images; `MapProps._add_far_lod` puts the near material on them, switch at 95 m). Trees: near / far MultiMesh per 48 m chunk, none beyond 250 m. City houses hide beyond 190 m.

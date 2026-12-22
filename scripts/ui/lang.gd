@@ -143,6 +143,20 @@ static func num(s: String) -> String:
 	return s if code in ["en", PSEUDO] else s.replace(".", ",")
 
 
+## A whole number as the language groups it, from 10,000 up (four figures stay as they are, like the top bar's
+## "8450"): "220,000", "220.000" in German, Spanish, Italian and Portuguese, "220 000" (no-break space) in French and Polish.
+static func group(n: int, english := false) -> String:
+	var s := str(absi(n))
+	if absi(n) < 10000:
+		return str(n)
+	var sep := "," if english or code in ["en", PSEUDO] else (char(0xA0) if code in ["fr", "pl"] else ".")
+	var out := ""
+	while s.length() > 3:
+		out = sep + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+
 ## The English of a text made by t() or f(); other texts as they are. For icons, the tutorial pointer and probes.
 static func en(s: String) -> String:
 	if not _rev.has(s):
@@ -242,7 +256,7 @@ static func _fill(s: String, a: Variant, english: bool) -> String:
 					if not (v is String) or (v as String).is_valid_int():
 						last = v
 				else:
-					var w: String = p[2] % v
+					var w: String = group(int(v), english) if p[0] == "d" and p[2] == "%d" and (v is int or v is float) else p[2] % v
 					out.append(w if english or p[0] != "f" else num(w))
 					last = v
 	return "".join(out)
@@ -251,6 +265,8 @@ static func _fill(s: String, a: Variant, english: bool) -> String:
 static func _word(v: Variant, english: bool) -> String:
 	if v is String or v is StringName:
 		return en(v) if english else t(v)
+	if v is int:
+		return group(v, english)
 	return str(v) if english or not v is float else num(str(v))
 
 
