@@ -6,6 +6,7 @@ extends RefCounted
 const GOLD := Color(1.0, 0.85, 0.55)
 const INK := Color(0.1, 0.09, 0.09, 0.92)
 const THUMB := 60.0        # the smallest control, in canvas units
+const CARDS := &"ui_cards"   # every open modal card's backdrop
 static var _display: Font
 
 
@@ -44,14 +45,14 @@ static func label(parent: Node, text: String, size: int = 26, col: Color = Color
 	return l
 
 
-## Other languages need more room than English: sets the label's letters small enough for one line of `room` units, down
-## to 65% of their size. English keeps its size.
+## Sets the label's letters small enough for one line of `room` units, down to 65% of their size (every language: the
+## march list cut "Longbows" and "Ember Sapling" in English).
 static func shrink(l: Label, room: float) -> void:
 	if not l.has_meta("letters"):
 		l.set_meta("letters", l.get_theme_font_size("font_size"))
 	var full: int = l.get_meta("letters")
 	var want := full
-	if Lang.code != "en" and room > 1.0:
+	if room > 1.0:
 		var need := l.get_theme_font("font").get_string_size(l.atr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
 		if need > room:
 			want = maxi(int(full * 0.65), int(floorf(full * room / need)))
@@ -124,6 +125,7 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 	back.color = Color(0, 0, 0, 0.55)
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_STOP
+	back.add_to_group(CARDS)
 	parent.add_child(back)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -141,18 +143,39 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 		var t := label(box, title, 44, GOLD, true)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.set_meta("backdrop", back)
-	if Lang.code != "en":   # a card grown taller than the screen by longer words: smaller letters, three steps at most
-		card.resized.connect(func():
-			if card.size.y <= card.get_viewport_rect().size.y - 8.0 or int(card.get_meta("steps", 0)) >= 3:
-				return
-			card.set_meta("steps", int(card.get_meta("steps", 0)) + 1)
-			(func():
-				if is_instance_valid(card):
-					for l in card.find_children("*", "Label", true, false):
-						l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 0.92))
-			).call_deferred())
+	# a card grown taller than the screen (longer words, larger text): smaller letters, three steps at most
+	card.resized.connect(func():
+		if card.size.y <= card.get_viewport_rect().size.y - 8.0 or int(card.get_meta("steps", 0)) >= 3:
+			return
+		card.set_meta("steps", int(card.get_meta("steps", 0)) + 1)
+		(func():
+			if is_instance_valid(card):
+				for l in card.find_children("*", "Label", true, false):
+					l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 0.92))
+		).call_deferred())
 	SfxBus.play("panel_open")
 	return box
+
+
+## Android back while a card is open, on every screen: the topmost card closes, whoever opened it (the speed-up card and
+## the title's Settings were not known to the scenes: back closed the panel under them, or the whole game). A card whose
+## button moves the game on gives its backdrop an "on_back" meta: back does that (an empty Callable: nothing).
+## True when a card took the press.
+static func back_closes_card(tree: SceneTree) -> bool:
+	var top: Control = null
+	for n in tree.get_nodes_in_group(CARDS):   # in the order they are drawn
+		if n is Control and not n.is_queued_for_deletion() and n.is_visible_in_tree():
+			top = n
+	if top == null:
+		return false
+	if top.has_meta("on_back"):
+		var cb: Callable = top.get_meta("on_back")
+		if cb.is_valid():
+			cb.call()
+		return true
+	SfxBus.play("panel_close")
+	top.queue_free()
+	return true
 
 
 static func close_modal(box: Control) -> void:
@@ -323,7 +346,9 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 ## over the map, its foot on `floor_y` (the minimap's top in the world) and never above `ceil_y` (the march list's
 ## foot); when the column is full it slides down over the minimap rather than up onto the marches.
 ## Never over a panel's title or first lines. Larger text is the window's scale, so the numbers stay as they are.
-static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: float = 0.0, floor_y: float = 0.0) -> void:
+## `free`: how wide the lane is, up to the left edge of what is open (lane_free); a text of more than one line gets the
+## square panel, not the plaque: the plaque's pointed ends grow with its height and ran through the words.
+static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: float = 0.0, floor_y: float = 0.0, free: float = 0.0) -> void:
 	var view := t.get_viewport_rect().size
 	var fs := 22 if lane else 30
 	t.add_theme_font_size_override("font_size", fs)
@@ -332,8 +357,16 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	var font := t.get_theme_font("font")
 	var sb := t.get_theme_stylebox("normal")
 	var pad := sb.get_minimum_size() if sb else Vector2.ZERO
-	var room := side - 24.0 if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
-	var w := minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, room - pad.x)
+	var room := maxf(side - 24.0, minf(free, LANE_MAX)) if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
+	var one := font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0
+	if one > room - pad.x:
+		sb = UiSkin.panel("panel", 22.0)
+		t.add_theme_stylebox_override("normal", sb)
+		pad = sb.get_minimum_size()
+	var w := minf(one, room - pad.x)
+	if lane and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y > 4.5 * font.get_height(fs):
+		fs = 20   # a long one in a narrow lane
+		t.add_theme_font_size_override("font_size", fs)
 	var h := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + pad.y
 	t.anchor_left = 0.0
 	t.anchor_right = 0.0
@@ -356,6 +389,22 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.get_parent().move_child(t, -1)   # over a modal's backdrop too
 
 
+const LANE_MAX := 520.0
+
+
+## The room left of whatever is open (`panel`, and every card over the screen), from the screen's edge: the toast's lane.
+static func lane_free(panel: Control) -> float:
+	var view := panel.get_viewport_rect().size.x
+	var left := view
+	var open: Array = [panel] if panel.is_visible_in_tree() else []
+	for n in panel.get_tree().get_nodes_in_group(CARDS):
+		if n is Control and n.is_visible_in_tree() and not n.is_queued_for_deletion() and n.get_child_count() > 0:
+			open.append(n.get_child(0).get_child(0))   # backdrop, centring box, card
+	for c in open:   # both kinds stand in the middle; a card opened this moment has no place yet, only its width
+		left = minf(left, (view - maxf(c.size.x, c.get_combined_minimum_size().x)) * 0.5)
+	return left - 16.0 - 10.0
+
+
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
 static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var sc := ScrollContainer.new()
@@ -369,11 +418,15 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 		var need := box.get_combined_minimum_size()
 		var room := sc.get_viewport_rect().size.y - 130.0
 		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
+		# it still counts the scroll bar of a moment ago until it has its new height: once more in the next frame
+		if not sc.get_tree().process_frame.is_connected(sc.update_minimum_size):
+			sc.get_tree().process_frame.connect(sc.update_minimum_size, CONNECT_ONE_SHOT)
 		panel.offset_left = 0.0   # back to its smallest size: it grows up from the bottom edge
 		panel.offset_right = 0.0
 		panel.offset_top = -20.0
 		panel.offset_bottom = -20.0
 	box.minimum_size_changed.connect(func(): fit.call_deferred())
+	sc.get_v_scroll_bar().visibility_changed.connect(func(): fit.call_deferred())
 	var view := panel.get_viewport()
 	view.size_changed.connect(fit)
 	sc.tree_exiting.connect(func(): view.size_changed.disconnect(fit))   # the window outlives this screen
@@ -504,11 +557,25 @@ const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["En
 	["Save and exit", "ui_march"], ["Resume", "ui_banner"]]
 
 
+## A button whose text wraps, `width` wide (its "wrap_w" meta): as high as its lines need. Godot counts them before the
+## button has its width, so a third line ran over the frame (the Academy, the Aspects in German).
+static func wrap_text(b: Button, width: float = 0.0) -> void:
+	if width > 0.0:
+		b.set_meta("wrap_w", width)
+	if not b.has_meta("wrap_w"):
+		return
+	var sb := b.get_theme_stylebox("normal")
+	var h := b.get_theme_font("font").get_multiline_string_size(b.atr(b.text), HORIZONTAL_ALIGNMENT_LEFT,
+			float(b.get_meta("wrap_w")) - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 2.0, b.get_theme_font_size("font_size")).y
+	b.custom_minimum_size.y = maxf(THUMB, ceilf(h + sb.get_margin(SIDE_TOP) + sb.get_margin(SIDE_BOTTOM) - 6.0))
+
+
 static func _dress(b: Button) -> void:
 	if not is_instance_valid(b):
 		return
 	b.custom_minimum_size = b.custom_minimum_size.max(Vector2(THUMB, THUMB))   # (sizes are set after adding it)
 	if b.has_meta("bare"):
+		wrap_text(b)
 		return
 	_body_font_if_long(b)
 	if b is CheckButton:
@@ -533,6 +600,12 @@ static func _dress(b: Button) -> void:
 					b.add_theme_constant_override("icon_max_width", clampi(int(b.get_theme_font_size("font_size") * 1.6), 28, 46))
 				break
 	UiSkin.clear_ends(b, b.custom_minimum_size.y)
+	wrap_text(b)
+	if b.has_meta("fit_w"):   # a column of buttons: letters small enough for its width
+		var fs := b.get_theme_font_size("font_size")
+		while fs > 18 and b.get_combined_minimum_size().x > float(b.get_meta("fit_w")):
+			fs -= 1
+			b.add_theme_font_size_override("font_size", fs)
 
 
 ## Cinzel is for titles and short buttons; a button carrying a sentence or two lines reads better in the body sans.

@@ -507,7 +507,7 @@ func _process(_delta: float) -> void:
 		MissionCard.watch(self)
 	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
 	# it never lies on the panel's header; back to the middle when they close
-	if _toast and _toast.modulate.a > 0.01 and _toast_open() != _toast_lane:
+	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and UiKit.lane_free(_panel) < _toast_room - 1.0)):
 		_place_toast()
 	# march views follow Game.marches
 	for m in Game.marches:
@@ -539,6 +539,7 @@ func _process(_delta: float) -> void:
 		_raid_label.text = ""
 	# the left column, one under the other: active powers, the attack on its way, your marches
 	var y := 72.0
+	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: a line that reaches it goes under it
 	for l in [_effects_label, _raid_label]:
 		if l == null:
 			continue
@@ -547,6 +548,8 @@ func _process(_delta: float) -> void:
 		l.visible = l.text != ""
 		if l.visible:
 			l.reset_size()
+			if sub is Control and sub.visible and sub.get_global_rect().intersects(Rect2(Vector2(16, y), l.size)):
+				y = sub.get_global_rect().end.y + 6.0
 			l.position = Vector2(16, y)
 			y += l.size.y + 6.0
 	_march_box.position.y = y + 8.0
@@ -1203,6 +1206,7 @@ func _rites_panel() -> void:
 		var l := Label.new()
 		l.text = "%s   %d / %d" % [Rites.text(r), int(r["n"]), int(r["goal"])]
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long rite takes two lines; it pushed the panel wider
 		l.add_theme_font_size_override("font_size", 25)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var done := int(r["n"]) >= int(r["goal"])
@@ -1882,7 +1886,7 @@ func _city_panel() -> void:
 	_update_training_line()
 
 
-var _train_rows: Array = []      # [troop, its home-count label, its cost box, its Train buttons]
+var _train_rows: Array = []      # [troop, its home-count label, its cost box, its Train buttons, the price's room]
 
 
 ## One troop to train: portrait, name and how many are home, its price, Train 1 and 5 (or what opens it), always in
@@ -1928,19 +1932,30 @@ func _troop_row(parent: Control, t: String, width: float) -> void:
 		var why := UiKit.label(lock, Details.unlock_text(t), 21, Color(0.8, 0.74, 0.62))
 		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_train_rows.append([t, home, cost, btns])
+	_train_rows.append([t, home, cost, btns, width - 76.0 - 2.0 * 112.0 - 3.0 * 10.0])
 
 
 ## A price as icons and numbers, red where the stock is short.
-static func _price(box: HBoxContainer, c: Dictionary) -> void:
+## `room`: the width it has; four resources (siege, tier 5) take smaller letters and pictures, or they pushed the whole
+## panel wider, over the buttons on the right.
+static func _price(box: HBoxContainer, c: Dictionary, room: float = 0.0) -> void:
 	for n in box.get_children():
 		box.remove_child(n)
 		n.queue_free()
+	var fs := 22
+	while room > 0.0 and fs > 15:
+		var need := 0.0
+		for r in Game.RES:
+			if int(c.get(r, 0)) > 0:
+				need += fs + 6.0 + 8.0 + ThemeDB.fallback_font.get_string_size("%d " % int(c[r]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 1.0
+		if need <= room:
+			break
+		fs -= 1
 	for r in Game.RES:
 		if int(c.get(r, 0)) <= 0:
 			continue
-		box.add_child(UiKit.picture(Icons.res(r), 28))
-		var l := UiKit.label(box, "%d " % int(c[r]), 22, Color(0.92, 0.88, 0.8) if int(Game.resources[r]) >= int(c[r]) else Color(1.0, 0.5, 0.42))
+		box.add_child(UiKit.picture(Icons.res(r), fs + 6))
+		var l := UiKit.label(box, "%d " % int(c[r]), fs, Color(0.92, 0.88, 0.8) if int(Game.resources[r]) >= int(c[r]) else Color(1.0, 0.5, 0.42))
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
@@ -2111,6 +2126,7 @@ func _talent_rows(id: String) -> void:
 			UiSkin.clear_ends(b, 0.0, true)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
 			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else 18)
+			UiKit.wrap_text(b, (_w - 130.0 - 32.0) / 4.0)
 			HoldCard.on(b, Details.talent.bind(id, t))
 			if rk > 0:
 				b.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
@@ -2233,7 +2249,7 @@ func _update_training_line() -> void:
 		r[1].text = str(home) if home > 0 else ""
 		if r[3].is_empty():
 			continue
-		_price(r[2], Game.cost_of(r[0]))
+		_price(r[2], Game.cost_of(r[0]), r[4])
 		r[3][0].disabled = not Game.can_afford(Game.cost_of(r[0]), 1)
 		r[3][1].disabled = not Game.can_afford(Game.cost_of(r[0]), 5)
 
@@ -2567,7 +2583,9 @@ func _cell(parent: Control, width: float, gap: int = 10) -> HBoxContainer:
 ## A panel's title; `head` puts it on a painted strip (UiSkin.header).
 func _title(t: String, head: String = "") -> void:
 	if head != "":
-		UiKit.close_x(UiSkin.header(_panel_box, t, head), _close_panel)
+		var h := UiSkin.header(_panel_box, t, head)
+		UiKit.shrink(h, _w - 84.0 - 62.0)   # beside the X: a long title ("Zeitalter 1: ...") made the whole panel wider
+		UiKit.close_x(h, _close_panel)
 		return
 	var l := Label.new()
 	l.text = t
@@ -2754,10 +2772,11 @@ func _build_hud() -> void:
 	_raid_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_raid_label.add_theme_constant_override("outline_size", 6)
 	_raid_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	var warn := StyleBoxEmpty.new()
-	warn.content_margin_left = 44   # the horn stands there
-	_raid_label.add_theme_stylebox_override("normal", warn)
-	_raid_label.add_child(UiKit.picture(Icons.res("ui_horn"), 36))
+	UiSkin.backed(_raid_label, 30.0, 8.0)   # a plaque like the powers' line: red words straight on the grass were hard to read
+	_raid_label.get_theme_stylebox("normal").content_margin_left = 72.0   # the horn stands there
+	var horn := UiKit.picture(Icons.res("ui_horn"), 36)
+	horn.position = Vector2(28, 8)
+	_raid_label.add_child(horn)
 	HoldCard.on(_raid_label, Details.raid)
 	ui.add_child(_raid_label)
 	_blockers.append(_raid_label)
@@ -2961,6 +2980,7 @@ func _toast_open() -> bool:
 	return open
 
 
+var _toast_room := 0.0     # how wide the lane was then: a wider panel or card since, and it is put there again
 var _toast_lane := false   # where the toast on screen was put: in the lane (a panel was open) or free
 
 
@@ -2980,7 +3000,8 @@ func _place_toast() -> void:
 	for c in _blockers:
 		if is_instance_valid(c) and c is Minimap:   # (the list keeps closed cards too)
 			floor_y = c.get_global_rect().position.y
-	UiKit.place_toast(_toast, open, y, SIDE, ceil_y, floor_y)
+	_toast_room = UiKit.lane_free(_panel)
+	UiKit.place_toast(_toast, open, y, SIDE, ceil_y, floor_y, _toast_room)
 
 
 # ------------------------------------------------------------------------------------------------------ menus
@@ -3011,16 +3032,8 @@ func _modal_text(box: VBoxContainer, t: String, size: int = 27) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Android back: the menu (or close the open card / panel)
-		for i in range(_blockers.size() - 1, -1, -1):   # the top card first
-			var c: Control = _blockers[i]
-			if is_instance_valid(c) and c is ColorRect and not c.is_queued_for_deletion():
-				if c.has_meta("on_back"):   # a card whose button moves the game on: back does what it does (or nothing)
-					var cb: Callable = c.get_meta("on_back")
-					if cb.is_valid():
-						cb.call()
-					return
-				c.queue_free()
-				return
+		if UiKit.back_closes_card(get_tree()):   # the top card first
+			return
 		if _panel.visible:
 			_close_panel()
 		else:
@@ -3113,6 +3126,7 @@ func _powers_panel() -> void:
 		head.text = Lang.t(p["name"]) + ("  " + Lang.f("(rank %d)", rk) if rk > 1 else "") + "   " + \
 				Lang.f("lasts %s, recharges %s" if dur > 0.0 else "recharges %2$s", [WorldOverlay._clock(dur), WorldOverlay._clock(Game.power_recharge(id))])
 		head.add_theme_font_size_override("font_size", 28)
+		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
 		col.add_child(head)
@@ -3302,6 +3316,7 @@ func _aspect_rows() -> void:
 			b.add_theme_font_size_override("font_size", 22)
 			HoldCard.on(b, Details.aspect.bind(st, pick))
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			UiKit.wrap_text(b, (_w - 150.0 - 20.0) * 0.5)
 			var picked: bool = Game.aspects.has(st) and int(Game.aspects[st]) == pick
 			b.disabled = Game.stage() < st or picked or (Game.aspects.has(st) and Game.rebirths <= 0)
 			if picked:

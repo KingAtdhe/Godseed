@@ -196,13 +196,23 @@ static func _fill(host: Node, box: VBoxContainer, done_now: String) -> void:
 	var cur := Missions.current(Game)
 	var big := done_now.get_slice("|", 0) in ["chapter", "chain"]
 	var w := float(WIDTH) - 110.0
-	var head := Lang.f("Chapter %d of %d: %s", [int(cur["chapter"]), int(cur["chapters"]), cur["chapter_title"]]) \
-			if cur["id"] != "" else Lang.t("Missions")
+	var head: String = cur["chapter_title"] if cur["id"] != "" else Lang.t("Missions")
 	if big:   # a chapter's end: its own strip, the victory painting
 		head = Lang.t("Chapter complete!") if done_now.get_slice("|", 0) == "chapter" else Lang.t("Every mission of the Age is done!")
 	var strip := UiSkin.header(box, head, "victory" if big else "rites", 32, 96.0)
 	strip.name = "Head"
-	UiKit.shrink(strip, w - 100.0)
+	UiKit.shrink(strip, w - 170.0)   # clear of the X and the strip's margins
+	if cur["id"] != "" and not big:   # "Chapter 1 of 10" small over the chapter's title: in one line it ran to the X
+		var num := UiKit.label(strip.get_parent(), Lang.f("Chapter %d of %d", [int(cur["chapter"]), int(cur["chapters"])]), 21, Color(1.0, 0.93, 0.8))
+		num.name = "Chapter"
+		num.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.95))
+		num.add_theme_constant_override("outline_size", 8)
+		num.size_flags_vertical = Control.SIZE_FILL
+		var up := StyleBoxEmpty.new()
+		up.content_margin_left = 24.0
+		up.content_margin_top = 12.0
+		num.add_theme_stylebox_override("normal", up)
+		strip.get_theme_stylebox("normal").content_margin_top = 26.0
 	UiKit.close_x(strip, func(): UiKit.close_modal(box))
 	if done_now != "":
 		var got := UiKit.label(box, done_now.get_slice("|", 1), 24, Color(0.75, 1.0, 0.7))

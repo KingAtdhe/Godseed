@@ -8818,10 +8818,6 @@ msgid "A new mission: %s"
 msgstr ""
 
 #: scripts/ui/mission_card.gd
-msgid "Chapter %d of %d: %s"
-msgstr ""
-
-#: scripts/ui/mission_card.gd
 msgid "Chapter complete!"
 msgstr ""
 
@@ -8830,7 +8826,15 @@ msgid "Every mission of the Age is done!"
 msgstr ""
 
 #: scripts/ui/mission_card.gd
+msgid "Chapter %d of %d"
+msgstr ""
+
+#: scripts/ui/mission_card.gd
 msgid "Close"
+msgstr ""
+
+#: scripts/ui/mission_card.gd
+msgid "Chapter %d of %d: %s"
 msgstr ""
 
 #: scripts/ui/mission_card.gd

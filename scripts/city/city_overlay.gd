@@ -4,6 +4,7 @@ extends Control
 ## what can be built, amber while a builder is at work. The text comes from each plot's label (city_view._update_label).
 
 var plots: Dictionary
+var walls: Callable        # -> [Vector3, text, busy]: the wall ring's plaque over the gatehouse (it has no plot)
 var cam: Camera3D
 var blockers: Array = []   # the HUD (top bar, buttons, cards): a plaque under one moves aside a little or is left out
 
@@ -35,20 +36,29 @@ func _draw() -> void:
 	var b := QuadBatch.new(get_canvas_item())
 	for id in plots:
 		var l: Label3D = plots[id].get("label")
-		if l == null or l.text == "" or not is_instance_valid(l) or cam.is_position_behind(l.global_position):
+		if l == null or l.text == "" or not is_instance_valid(l):
 			continue
-		var p := cam.unproject_position(l.global_position)
-		if not view.has_point(p):
-			continue
-		var bg := Color(0.1, 0.2, 0.42, 0.85)
-		if l.get_meta("busy", false):
-			bg = Color(0.45, 0.27, 0.06, 0.9)
-		elif Lang.en(l.text).begins_with("Build "):
-			bg = Color(0.14, 0.26, 0.1, 0.8)
-		var at := _clear_of_hud(p, FastText.line(font, l.text, fs).size + Vector2(44, 16))
-		if at.x > -1e8:
-			UiSkin.plaque(b, font, at, l.text, l.modulate, bg, fs)
+		_name(b, font, fs, view, l.global_position, l.text, l.modulate, l.get_meta("busy", false))
+	if walls.is_valid():
+		var w: Array = walls.call()
+		_name(b, font, fs, view, w[0], w[1], Color(1.0, 0.85, 0.45) if w[2] else Color.WHITE, w[2])
 	b.flush()
+
+
+func _name(b: QuadBatch, font: Font, fs: int, view: Rect2, at3: Vector3, text: String, col: Color, busy: bool) -> void:
+	if cam.is_position_behind(at3):
+		return
+	var p := cam.unproject_position(at3)
+	if not view.has_point(p):
+		return
+	var bg := Color(0.1, 0.2, 0.42, 0.85)
+	if busy:
+		bg = Color(0.45, 0.27, 0.06, 0.9)
+	elif Lang.en(text).begins_with("Build "):
+		bg = Color(0.14, 0.26, 0.1, 0.8)
+	var at := _clear_of_hud(p, FastText.line(font, text, fs).size + Vector2(44, 16))
+	if at.x > -1e8:
+		UiSkin.plaque(b, font, at, text, col, bg, fs)
 
 
 ## Where a plaque of `size` centred at `p` can stand clear of the HUD: moved out from under a control by at most
