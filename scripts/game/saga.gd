@@ -599,7 +599,7 @@ static func spawn_wave(g, told := true) -> bool:
 
 
 ## A caravan to raid (a rival's) or save (from the Hollow) now; false when one is already on the road.
-static func spawn_caravan(g, raid: bool, told := true) -> bool:
+static func spawn_caravan(g, raid: bool, told := true, who := -1) -> bool:
 	var s: Dictionary = g.saga
 	var now := _now(g)
 	if not s["caravan"].is_empty():
@@ -611,6 +611,8 @@ static func spawn_caravan(g, raid: bool, told := true) -> bool:
 		if node != "":
 			s["next"]["caravan"] = maxi(int(s["next"]["caravan"]), now + CARAVAN_EVERY / 2)
 			var ri := 2 if randf() < SagaText.THORN_CARAVANS else randi() % Season.RIVALS.size()   # the Thornbound run the roads
+			if who >= 0 and who < Season.RIVALS.size():   # a tiding that names the alliance (the captain's maps)
+				ri = who
 			s["caravan"] = {"site": node, "until": now + CARAVAN_SECS, "raid": raid, "who": Season.RIVALS[ri]["name"]}
 			_cue(g, "caravan")
 			if not told:
@@ -645,6 +647,15 @@ static func level_up(g, id: String) -> int:
 	if w.is_empty() or _now(g) >= int(w["until"]) or not map.has(id) or map[id]["kind"] != "lair":
 		return 0
 	return int(w.get("up", WAVE_UP)) if sector_of(map[id]["pos"]) == int(w["sector"]) else 0
+
+
+## The level a lair fights at now: the Tide's and a Hollow wave's levels on top (start_battle, and the lair's panel and
+## hold card, so today's chief and brood there are the battle's; QA 22 Dec 2026).
+static func lair_level(g, id: String, base: int) -> int:
+	var lv := base
+	if Season.is_phase(int(g.day), "tide"):
+		lv += Season.TIDE_LEVEL_UP
+	return lv + level_up(g, id)
 
 
 ## The loot of a lair a Hollow wave floods (an Age's own wave pays more).

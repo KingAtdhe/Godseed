@@ -183,7 +183,9 @@ static func tick(g) -> void:
 		if now >= int(l[1]):
 			t["later"].erase(l)
 			var le: Dictionary = all().get(String(l[0]), {})
-			if not le.is_empty() and not (le.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) > Saga.ASC_END)):
+			# a map follow-up comes on days MAP_FROM..ASC_END-1 only, as _can: answered a day later it must not wake
+			# an event after the map events' days (QA 22 Dec 2026)
+			if not le.is_empty() and not (le.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) >= Saga.ASC_END)):
 				send(g, String(l[0]), int(l[2]))
 				Saga._cue(g, "tiding_return")
 	if int(t["next"]) == 0:
@@ -296,7 +298,7 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 			g.note("heal", healed)
 	match o.get("spawn", ""):
 		"raid":
-			Saga.spawn_caravan(g, true)
+			Saga.spawn_caravan(g, true, true, int(m["tiding"].get("r", -1)))   # the alliance the letter names
 		"wave":
 			Saga.spawn_wave(g)
 		"save":

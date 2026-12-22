@@ -66,19 +66,20 @@ static func chief(g, id: String, level: int, gar: Dictionary, kind: String = "la
 	return {"kind": t2, "name": nm[0], "epithet": nm[1]}
 
 
-## Puts today's brood and chief into a lair battle (Game.start_battle; not for map events).
-static func apply(g, pb: Dictionary) -> void:
+## Puts today's brood and chief into a lair battle (Game.start_battle; not for map events). `kept`: the brood and chief
+## of a battle the app was closed in ({brood, chief}, saved with the march), which fight on whatever the day.
+static func apply(g, pb: Dictionary, kept: Dictionary = {}) -> void:
 	if pb.has("event") or pb.get("site_kind", "") != "lair":
 		return
 	var id: String = pb["camp"]
-	var b := brood(g, id, int(pb["level"]))
+	var b: String = String(kept["brood"]) if kept.has("brood") else brood(g, id, int(pb["level"]))
 	if b != "":
 		pb["brood"] = b
 		var fm: Dictionary = pb["foe_mods"]
 		for k in ["hp", "dmg", "speed", "def"]:
 			if BROODS[b].has(k):
 				fm[k] = float(fm.get(k, 1.0)) * float(BROODS[b][k])
-	var c := chief(g, id, int(pb["level"]), pb["enemy"])
+	var c: Dictionary = kept["chief"] if kept.has("chief") else chief(g, id, int(pb["level"]), pb["enemy"])
 	if not c.is_empty():
 		pb["chief"] = c
 

@@ -1270,6 +1270,41 @@ Rules and words in `scripts/game/tidings.gd` (`Tidings`) and `scripts/game/saga_
   rewards are a gift, a banner and resources, not a new Aspect or champion; the bot never meets a tiding's map event on
   purpose (it treats them like the timed ones).
 
+## Test round on rounds 38-40 (22 Dec 2026, qa)
+- **A chief battle the app was closed in** (fixed): the battle went on from where it stood, but `start_battle` rolled
+  the lair's brood and chief again from the day it was opened, so after midnight another chief (or none, or a brood)
+  stood there, and a chief already killed stood up again in its kind's first unit. `save_game` now keeps the march's
+  `kin` ({brood, chief}) beside `fought`, `HollowKin.apply(g, pb, kept)` uses it, and `Battlefield._state` says
+  `chief_down` so `_make_chief` leaves a fallen chief down (its loot and Chiefbane count stay).
+- **The lair panel and hold card read another chief than the battle** (fixed): they rolled the chief and brood at the
+  lair's own level, the battle at the level a Hollow wave raises it to (+1 to +3, the Age's own waves): in a +3 wave 109
+  of 520 lair-days showed another chief or brood. `Saga.lair_level` (the Tide and the wave) is used by `start_battle`,
+  the lair panel (its army, chief, brood and loot lines) and the hold card.
+- **The captain's maps** (fixed): `defector_back` names an alliance but its raid caravan was any alliance's (one you
+  may be in a truce with: raiding it is a betrayal). `Saga.spawn_caravan(..., who)` takes the letter's rival.
+- **A map follow-up on day 54** (fixed): a follow-up that wakes a map event could still come on day 54 and be answered
+  on day 55 (r38 fixed the same for the daily pick); now days 6-53, as `Tidings._can`.
+- **Champions list at stage 0** (fixed): with larger text at 2400x1080 it scrolled by 5 px in fr, es, it, pt_BR and pl
+  (the paragraph takes three lines; English and German fit). The panel's rows are 4 apart while the gods' row shows.
+- **Probe** `tests/probes/qa41_content.gd`: a follow-up across a save, a new Age dropping a pending one and running out
+  the moneylender's letter, his default with 300 Grain a level (takes it all, never below 0, bane x0.9), paying back
+  with 10 Grain refused, hermit XP with and without a champion, the healer (30 of 100), the grove with no wounded, the
+  captain's maps for each alliance, no map follow-up on day 54, each Age's day-17 event after 3 days away from day 16
+  (once, one letter), the panel's level/chief/brood in a wave against `start_battle` (520 lair-days), a chief across a
+  save and the next day, vows kept in one Age and their gift under another god, not sworn again, Ember's broken vow
+  sworn again next Age, a deeper oath's count across a save and an Age, Tide's 16 Aspect picks (siege prize, Pearlkeeper
+  production), and in the real Battlefield a fallen chief kept down when the battle resumes.
+- **Played**: `monkey_probe` 3 minutes per god (ember stage 0, tide LOW stage 1, verdant stage 2, umbra BIG stage 3,
+  aurum stage 4): bad 0, no script errors, 200-284 MB on the world map, no orphans. `oldsave_probe` all ten fixtures.
+  `ux39_shots` BIG at 2400x1080 in fr, es, it, pt_BR, pl, en: grouping "220 000" / "220.000" right, Mail rows in one
+  font, toasts off headers, relief line 1 line.
+- **Seen, not changed**: Ember's vow "Ascendant by day 33" shows its progress as a stage number ("0 of 4"); a tiding
+  that wakes a wanderer or caravan while one is already on says "find it on the world map" and nothing new comes (as
+  the r37 tidings); the follow-up after time away arrives on return and its day to answer starts then; the moneylender
+  is dropped with any pending follow-up when the Age ends (the loan is kept).
+- **Not checked**: sounds (nobody can listen), a phone, monkey runs longer than 3 minutes, the Champions list in de/fr
+  at 1600x720.
+
 ## Test round on rounds 36-37 (21 Dec 2026, qa)
 - **Android back on cards that move the game on** (fixed, serious): back freed the top card, so on "Your realm is
   yours" the tutorial stayed at DONE for good: no Saga, tidings, raids, story; Mail, Rites and Event buttons hidden. A

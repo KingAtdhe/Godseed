@@ -1635,10 +1635,8 @@ func march_by_id(id: int) -> Dictionary:
 ## Opens the battle for a march that reached its camp.
 func start_battle(m: Dictionary) -> void:
 	var level: int = m["info"].get("level", 1)
-	if Season.is_phase(day, "tide") and m["info"].get("site_kind", "lair") == "lair":
-		level += Season.TIDE_LEVEL_UP
 	if m["info"].get("site_kind", "lair") == "lair":
-		level += Saga.level_up(self, m["target"])   # a Hollow wave over its sector
+		level = Saga.lair_level(self, m["target"], level)   # the Tide, a Hollow wave over its sector
 	pending_battle = {
 		"march_id": m["id"], "camp": m["target"], "level": level, "biome": m["info"].get("biome", "grass"),
 		"site_kind": m["info"].get("site_kind", "lair"), "name": m["info"].get("name", ""),
@@ -1656,7 +1654,7 @@ func start_battle(m: Dictionary) -> void:
 			pending_battle["event"] = ev
 			for k in eb:
 				pending_battle[k] = eb[k]
-	HollowKin.apply(self, pending_battle)   # today's brood and chief at a lair
+	HollowKin.apply(self, pending_battle, m.get("kin", {}) if m.has("fought") else {})   # today's brood and chief at a lair
 	var am: Dictionary = pending_battle["army_mods"]
 	am["breach"] = breach(m["units"], m["hero"])
 	# Judgment knocks out part of the garrison (never the boss)
@@ -1715,6 +1713,7 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 				lost[t] = int(m["units"][t]) - kept[t]
 		m["units"] = kept
 		m.erase("fought")
+		m.erase("kin")
 		var walk := _settle_losses(lost, pending_battle.get("site_kind", "lair"))
 		for t in walk:
 			m["units"][t] += walk[t]
@@ -1817,6 +1816,8 @@ func save_game() -> void:
 		for m in d["marches"]:
 			if m["id"] == pending_battle["march_id"]:
 				m["fought"] = fought
+				# the brood and chief it was fighting, not the ones a lair holds on the day it is opened again
+				m["kin"] = {"brood": pending_battle.get("brood", ""), "chief": pending_battle.get("chief", {}).duplicate()}
 	if pending_battle.get("defend", false):
 		# A defence is being fought: the whole home army stands in pending_battle, which is not saved. Save it back at
 		# home with the attackers at the gates: back within BATTLE_WAITS you fight on from where it stood, later your
