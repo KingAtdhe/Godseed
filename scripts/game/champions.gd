@@ -21,6 +21,7 @@ const PASSIVES := {
 }
 const SET_POWER := 0.02           # a full gear set: health and damage a tier of its lowest piece
 const OATH_POWER := 0.05          # a champion's oath kept (Saga.OATHS)
+const OATH2_POWER := 0.03         # ...and its deeper oath (SagaMore)
 const KINSHIP := 0.1              # a champion of your god's domain: health and damage
 const SLOTS := ["weapon", "armor", "charm"]
 const SLOT_NAME := {"weapon": "Weapon", "armor": "Armour", "charm": "Charm"}
@@ -87,7 +88,8 @@ static func forge_needed(t: int) -> int:
 ## Health and damage multipliers for the champion unit.
 static func power(c: Dictionary, kin: bool) -> Dictionary:
 	var base := (1.0 + 0.02 * (int(c["lv"]) - 1)) * (1.0 + 0.1 * (int(c["stars"]) - 1)) * (1.0 + KINSHIP if kin else 1.0)
-	base *= (1.0 + SET_POWER * set_tier(c)) * (1.0 + OATH_POWER if c.get("oath", false) else 1.0)
+	base *= (1.0 + SET_POWER * set_tier(c)) * (1.0 + OATH_POWER if c.get("oath", false) else 1.0) * \
+			(1.0 + OATH2_POWER if c.get("oath2", false) else 1.0)
 	return {"hp": base * (1.0 + 0.1 * int(c["gear"]["armor"])),
 			"dmg": base * (1.0 + 0.08 * int(c["gear"]["weapon"])) * (1.0 + talent(c, "dmg"))}
 

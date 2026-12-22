@@ -353,6 +353,7 @@ func _spawn_camp_battle() -> void:
 	for u in _units(0) + _units(1):   # nothing to ram on the field: Rams fight with the rest
 		u.siege_only = false
 	_apply_divine()
+	_make_chief()
 	if not _left.is_empty():
 		_wear(hero, "hero")
 		_wear(champ, "champ")
@@ -366,6 +367,29 @@ func _spawn_camp_battle() -> void:
 
 
 var champ2: Unit
+
+
+## A lair's named chief (HollowKin): one of its kind, bigger, carrying CHIEF_ADD more of them (health and damage of
+## one of its kind as the battle shows them, before the crowd it stands for), with its name over its head.
+func _make_chief() -> void:
+	var c: Dictionary = camp.get("chief", {})
+	var line := HollowKin.battle_line(camp)
+	if not c.is_empty():
+		for u in _units(1):
+			if String(u.get_meta("type", "")) != c["kind"]:
+				continue
+			var k: float = maxf(1.0, float(_crowd[1].get(c["kind"], 1.0)))
+			var add := float(HollowKin.CHIEF_ADD)
+			u.max_hp += add * u.max_hp / k   # as much health and damage as `add` more of its kind together
+			u.hp = u.max_hp
+			u.damage += add * u.damage / k
+			u.scale *= HollowKin.CHIEF_SCALE
+			u.bar_height = u.bar_height * HollowKin.CHIEF_SCALE + 0.2
+			u.display_name = Lang.t(c["name"])
+			u.set_meta("chief", true)
+			break
+	if line != "":
+		_banner_note(line)
 
 
 ## Troops in an army list, its boss left out.

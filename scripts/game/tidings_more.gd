@@ -1,0 +1,132 @@
+class_name TidingsMore
+## More of the day's tidings (21 Dec 2026, design): 28 more letters and 6 that come back days later, in the same
+## two-button form as Tidings.POOL (which reads them through Tidings.all()). Besides the keys there:
+##   "age": "ash"        only in an Age of that kind
+##   "god": "ember"      only while you raise that god (the god writes it)
+##   "war": true         only from day Saga.WAR_DAY to the end of Ascension
+##   "follow": true      never drawn from the pool: it comes back after an answer's "later"
+## and in an answer:
+##   "later": [id, days] the tiding `id` comes back this many days later (same rival, if it names one)
+##   "xp": n             your champion learns n times what a won battle at your Sanctum level teaches
+##   "heal": share       this share of your wounded stand up again (counted as healed)
+##   "spawn": "raid"     a rival's caravan to raid, now (as the timed ones)
+## Amounts of grain/timber/stone/ore/faith are per Sanctum level, as in Tidings.POOL.
+
+const POOL := {
+	# ------------------------------------------------------------------------------------------- any day
+	"well_spirit": {"title": "A voice in the old well", "text": "Children say the old well in the market talks at night. The priests say it is a spirit, and that it is thirsty for Faith, not water.",
+		"opts": [{"b": "Pour Faith into the well", "pay": {"faith": 40}, "later": ["well_back", 2], "done": "The well drinks the Faith and goes quiet. Something down there owes you now."},
+				{"b": "Cap the well", "pay": {"stone": 50}, "done": "The masons cap the well. The market is quiet at night again."}]},
+	"whelp": {"title": "A Hollow whelp that does not bite", "text": "Hunters brought back a Hollow whelp no bigger than a dog. It does not bite. It follows the children and eats ash. The priests want it dead.",
+		"opts": [{"b": "Let the children keep it", "pay": {"grain": 100}, "later": ["whelp_back", 3], "done": "The whelp sleeps in the barracks straw. Nobody is quite comfortable."},
+				{"b": "Give it to the priests", "get": {"faith": 30}, "done": "The priests burn it at noon. The children do not speak to you for a day."}]},
+	"bridge": {"title": "The old bridge groans", "text": "The stone bridge on the east road groans under every cart. The masons say it will hold for a season, or a week. They are not sure which.",
+		"opts": [{"b": "Rebuild it", "pay": {"stone": 120, "timber": 60}, "mood": {"march": 1.1}, "done": "New stone, new rails: for half a day your marches move 10% faster."},
+				{"b": "Let it stand", "odds": 0.6, "done": "The bridge groans on. Carts cross it one at a time.",
+					"fail": {"take": {"timber": 150}, "done": "The bridge fell, with a timber cart on it. The river has the Timber now."}}]},
+	"bard": {"title": "A bard at the gate", "text": "A bard wants to stay the winter and make a song of your god's deeds. He eats a lot, and he sings louder than he eats.",
+		"opts": [{"b": "Keep him for the winter", "pay": {"grain": 180}, "mood": {"faith": 1.1}, "done": "The song is long and mostly true: for half a day every source of Faith pays 10% more."},
+				{"b": "Pay him to leave", "pay": {"grain": 40}, "done": "He takes the Grain, and sings about your meanness in the next town."}]},
+	"hermit": {"title": "A hermit on the mountain", "text": "A hermit sends word that he will teach your champion one thing, once. He asks for Faith, and for the champion to come alone.",
+		"opts": [{"b": "Send your champion", "pay": {"faith": 50}, "xp": 3, "done": "Your champion comes back quieter, and better: three battles' worth of learning in one night."},
+				{"b": "Champions do not climb", "done": "The hermit does not send word again."}]},
+	"dice": {"title": "Dice in the barracks", "text": "A travelling gambler has a dice game going with your captains. Now he wants to play your treasurer, for Ore.",
+		"opts": [{"b": "Let the treasurer play", "odds": 0.5, "get": {"ore": 120}, "done": "The treasurer wins. The gambler leaves with empty pockets.",
+					"fail": {"take": {"ore": 60}, "done": "The gambler wins, and leaves with Ore he never dug."}},
+				{"b": "Run him out of town", "done": "The captains grumble, and the dice go back in the drawer."}]},
+	"wolves": {"title": "Wolves at the herds", "text": "A pack of grey wolves takes a calf every night. The herders want soldiers; the carpenters say a good fence costs less.",
+		"opts": [{"b": "Hunt the wolves", "odds": 0.75, "get": {"grain": 150, "relics": 3}, "done": "The pack is gone, and the pelts sell well.",
+					"fail": {"lose": 0.01, "done": "The wolves were cleverer than the hunters. Not all of them came back."}},
+				{"b": "Build fences", "pay": {"timber": 120}, "mood": {"production": 1.05}, "done": "The fences go up and the herds grow fat: for half a day your fields and camps make 5% more."}]},
+	"debt": {"title": "A moneylender's offer", "text": "A moneylender from the coast offers Grain now, against a promise. In three days he will come back for more than he gave.",
+		"opts": [{"b": "Take the loan", "get": {"grain": 500}, "later": ["debt_back", 3], "done": "The Grain is in your granaries. The moneylender writes your name in a small black book."},
+				{"b": "We pay our own way", "done": "He bows and goes, to try the next city."}]},
+	"duel": {"title": "A wandering champion's challenge", "text": "A wandering champion with a broken shield stands at your gate. She wants to fight your best, alone, at noon. She says she has never lost.",
+		"opts": [{"b": "Accept the duel", "odds": 0.6, "get": {"sigils": 6}, "xp": 2, "done": "Your champion wins, barely, and learns a great deal. She hands over her seal: Sigils for your champions.",
+					"fail": {"xp": 1, "done": "Your champion loses, and learns from it. She laughs, takes nothing, and walks on."}},
+				{"b": "Refuse the duel", "done": "She spits on the road and walks on."}]},
+	"drillmaster": {"title": "A drillmaster for hire", "text": "An old drillmaster who trained the guards of three kings offers to drill your recruits for a day, for Grain and a bed.",
+		"opts": [{"b": "Hire him", "pay": {"grain": 200}, "mood": {"train_speed": 1.15}, "done": "He shouts all day: for half a day your troops train 15% faster."},
+				{"b": "Our sergeants will do", "done": "He takes his stick and his shouting elsewhere."}]},
+	"healer": {"title": "A travelling healer", "text": "A healer with a cart of herbs offers to work in your Hospital for a day. She wants Faith, because, she says, herbs do not work without it.",
+		"opts": [{"b": "Let her work", "pay": {"faith": 40}, "heal": 0.3, "done": "She works all night. A third of your wounded walk back to the barracks."},
+				{"b": "We have healers", "done": "She drives her cart to the next town."}]},
+	"mine": {"title": "A mine shaft caved in", "text": "A shaft of the old mine caved in with miners inside. You can hear them knocking. Digging them out takes Timber for props.",
+		"opts": [{"b": "Dig them out", "pay": {"timber": 150}, "later": ["miners_back", 2], "done": "The props hold and the miners come up blinking. They say they saw something down there."},
+				{"b": "Seal the shaft", "mood": {"build_speed": 0.9}, "default": true, "done": "The shaft is sealed. The city mourns: for half a day your builders work 10% slower."}]},
+
+	# ------------------------------------------------------------------------------------------- the god writes
+	"kharzul_anvil": {"god": "ember", "title": "Kharzul's cold anvil", "text": "“My anvil is cold, Keeper. Feed it Ore and I will put fire in every blade you own. Feed it nothing and I will sulk, and you will hear me sulk.”",
+		"opts": [{"b": "Feed the anvil", "pay": {"ore": 100}, "mood": {"attack": 1.1}, "done": "The forge roars all day: for half a day your troops strike 10% harder."},
+				{"b": "The anvil can wait", "mood": {"build_speed": 0.95}, "default": true, "done": "Kharzul sulks. The forges smoke and the builders cough: for half a day they work 5% slower."}]},
+	"merrowen_tide": {"god": "tide", "title": "Merrowen's favour", "text": "“A favour, darling. I can make the rivers run your way for half a day, or keep them still so your fields can drink. Not both. Even I have rules.”",
+		"opts": [{"b": "Rivers that run our way", "mood": {"march": 1.2}, "done": "The rivers carry your marches: for half a day they move 20% faster."},
+				{"b": "Still water for the fields", "mood": {"production": 1.1}, "done": "The fields drink deep: for half a day they make 10% more."}]},
+	"sylvara_grove": {"god": "verdant", "title": "Sylvara's grove", "text": "“Little one, plant me a grove by the walls. A small one. Give it Timber for a fence and three days, and it will give you something back.”",
+		"opts": [{"b": "Plant the grove", "pay": {"timber": 200}, "later": ["grove_back", 3], "done": "Saplings by the wall, a fence round them. Sylvara hums."},
+				{"b": "No room by the walls", "done": "“Then I will plant it somewhere else,” she says, and you feel her look away."}]},
+	"nocthis_secret": {"god": "umbra", "rival": true, "title": "Nocthis has a secret", "text": "“I heard something in the dark about %s, Keeper. It costs Faith to repeat. Secrets are not free between friends. Especially between friends.”",
+		"opts": [{"b": "Buy the secret", "pay": {"faith": 60}, "get": {"sigils": 5}, "mood": {"defence": 0.92}, "done": "Now you know where they strike, and when: for half a day your troops take 8% less damage."},
+				{"b": "Keep your Faith", "done": "“As you like,” says Nocthis. He sounds pleased. He usually does."}]},
+	"solenne_court": {"god": "aurum", "title": "Solenne holds court", "text": "“The farmers and the masons quarrel over the market square, Keeper. Judge them. The law must favour one; justice will forgive you.”",
+		"opts": [{"b": "Favour the farmers", "mood": {"production": 1.1}, "done": "The farmers keep the square: for half a day your fields and camps make 10% more."},
+				{"b": "Favour the masons", "mood": {"build_speed": 1.1}, "done": "The masons keep the square: for half a day your builders work 10% faster."}]},
+
+	# ------------------------------------------------------------------------------------------- one Age only
+	"plenty_glut": {"age": "plenty", "title": "Granaries to the roof", "text": "The Age of Plenty has filled every granary to the roof, and the Grain at the bottom is rotting. Traders will take it for Timber and Stone, at a poor price.",
+		"opts": [{"b": "Trade the old Grain", "pay": {"grain": 400}, "get": {"timber": 150, "stone": 100}, "done": "The old Grain goes out by the cartload, and Timber and Stone come in."},
+				{"b": "Feed it to the herds", "mood": {"production": 1.05}, "done": "The herds grow fat: for half a day your fields and camps make 5% more."}]},
+	"ash_wells": {"age": "ash", "title": "Ash in the wells", "text": "Ash fell all night and lies grey in every well. The water tastes of cinders, and the troops will not drink it.",
+		"opts": [{"b": "Line the wells with Stone", "pay": {"stone": 140}, "done": "Clean stone, clean water. The troops drink."},
+				{"b": "Drink it anyway", "mood": {"train_speed": 0.9}, "default": true, "done": "The troops drink, and cough: for half a day they train 10% slower."}]},
+	"storm_glass": {"age": "storms", "title": "Glass in the dunes", "text": "Lightning struck the dunes all night. This morning the beach is covered in green glass, and some of it hums.",
+		"opts": [{"b": "Gather the humming glass", "pay": {"timber": 120}, "get": {"relics": 10, "faith": 20}, "done": "The glass hums in the forge. Relics for your champions, and the priests are pleased."},
+				{"b": "Leave it to the storm", "done": "The next tide takes the glass back."}]},
+	"iron_vein": {"age": "iron", "title": "Iron under the market", "text": "Workmen digging a drain under the market struck iron. The vein runs right under the stalls.",
+		"opts": [{"b": "Dig up the market", "pay": {"timber": 150}, "get": {"ore": 220}, "mood": {"production": 0.95}, "done": "Ore by the cartload, and a market full of holes: for half a day your fields and camps make 5% less."},
+				{"b": "Leave the market be", "get": {"faith": 25}, "done": "The traders thank you with a gift to the temple."}]},
+	"hunt_horn": {"age": "hunt", "map": true, "title": "The bone horn", "text": "Hunters found a horn of bone in a lair. They say whoever blows it calls a Behemoth, and whoever kills that Behemoth is remembered.",
+		"opts": [{"b": "Blow the horn", "spawn": "wander", "done": "The note goes on and on. Something answers: a Behemoth stands at a lair for a few hours. Find it on the world map."},
+				{"b": "Hang it in the temple", "get": {"faith": 40}, "done": "The horn hangs over the altar. Pilgrims come to look at it."}]},
+
+	# ------------------------------------------------------------------------------------------- the war (day 40 on)
+	"war_mercs": {"war": true, "rival": true, "title": "Sellswords between masters", "text": "A company of sellswords that fought for %s is between masters. They will fight for you until the war ends, for Grain and Ore paid up front.",
+		"opts": [{"b": "Hire them", "pay": {"grain": 300, "ore": 80}, "troops": 4, "done": "Their captain swears on his purse. Your army is larger."},
+				{"b": "Send them away", "done": "They ride off to find a richer war."}]},
+	"war_spy": {"war": true, "rival": true, "title": "A cook with news", "text": "A woman who says she cooks for %s offers to tell you where their next host will strike. She wants Faith, and a house far from the war.",
+		"opts": [{"b": "Pay her", "pay": {"faith": 60}, "mood": {"defence": 0.9}, "done": "Her news was good: for half a day your troops take 10% less damage."},
+				{"b": "Hold her as a spy", "get": {"sigils": 3}, "done": "She carried a captain's seal. You keep it, and her."}]},
+	"war_widows": {"war": true, "title": "The war widows", "text": "Women whose husbands fell in the war stand at the granary door. They ask for Grain for the winter, and they will not leave without an answer.",
+		"opts": [{"b": "Open the granary", "pay": {"grain": 300}, "mood": {"faith": 1.15}, "done": "The temple is full that night: for half a day every source of Faith pays 15% more."},
+				{"b": "Keep the door shut", "mood": {"train_speed": 0.9}, "default": true, "done": "Their sons are in your barracks, and they heard: for half a day troops train 10% slower."}]},
+	"war_defector": {"war": true, "rival": true, "title": "A captain changes sides", "text": "A captain of %s rode in alone at night. He offers their war plans for a place in your army. He may be lying.",
+		"opts": [{"b": "Take him in", "later": ["defector_back", 2], "done": "He gives you a roll of maps and one name. In two days you will know whether they were true."},
+				{"b": "Send him back in chains", "get": {"sigils": 3}, "done": "His alliance pays for him in Sigils, and says nothing else."}]},
+	"war_forge": {"war": true, "title": "Forges through the night", "text": "The smiths offer to keep the forges lit all night, for the war. They need Timber for the fires.",
+		"opts": [{"b": "Keep the forges lit", "pay": {"timber": 250}, "mood": {"attack": 1.06, "train_speed": 1.1}, "done": "Hammers all night: for half a day your troops strike 6% harder and train 10% faster."},
+				{"b": "Let them sleep", "done": "The forges go dark at sunset, as always."}]},
+	"war_banner": {"war": true, "title": "A banner for the Gates", "text": "The weavers made a war banner for the Godwell's Gates, gold on black. Flying it would tell the island who means to hold them.",
+		"opts": [{"b": "Fly it at the Gates", "pay": {"faith": 80}, "mood": {"attack": 1.05, "defence": 0.95}, "done": "The banner flies: for half a day your troops strike 5% harder and take 5% less damage."},
+				{"b": "Keep it folded", "done": "The banner goes into a chest, for a better day."}]},
+
+	# ------------------------------------------------------------------------------------------- they come back
+	"well_back": {"follow": true, "title": "The well remembers", "text": "The old well spoke again last night, clearly this time. It remembers your Faith and offers a gift: quick hands for your builders, or its blessing on your altar.",
+		"opts": [{"b": "Ask for quick hands", "get": {"h1": 1}, "done": "Something laughs in the water. You get a one-hour speed-up."},
+				{"b": "Ask for a blessing", "mood": {"faith": 1.2}, "done": "The altar shines wet: for half a day every source of Faith pays 20% more."}]},
+	"whelp_back": {"follow": true, "title": "The whelp has grown", "text": "The Hollow whelp is as big as a pony now, and it sniffs at the hills. The hunters think it smells its own kind. It would lead them there.",
+		"opts": [{"b": "Let it lead the hunters", "odds": 0.7, "get": {"relics": 10, "sigils": 4}, "done": "It led them to a nest full of stolen gear, and came home wagging its ash-grey tail.",
+					"fail": {"lose": 0.01, "done": "It led them to its mother. The hunters who came back will not talk about it."}},
+				{"b": "Set it free", "mood": {"loot": 1.1}, "done": "It looks back once, and runs. For half a day the Hollow seem distracted: their lairs pay 10% more."}]},
+	"debt_back": {"follow": true, "title": "The moneylender returns", "text": "The moneylender is back with his black book. He wants his Grain, with interest, as promised. If you will not pay, his men will take it.",
+		"opts": [{"b": "Pay him back", "pay": {"grain": 650}, "done": "Paid in full. He crosses out your name, a little sadly."},
+				{"b": "Refuse to pay", "take": {"grain": 800}, "mood": {"production": 0.9}, "default": true, "done": "His hired men take Grain from the granaries, and more besides. The farmers are frightened: for half a day your fields make 10% less."}]},
+	"miners_back": {"follow": true, "title": "The miners' vein", "text": "The miners you dug out went back down without being asked. Where the shaft fell, they found a vein of ore. They want props and a share.",
+		"opts": [{"b": "Props and a share", "pay": {"timber": 100}, "get": {"ore": 250}, "done": "The vein is rich: Ore comes up by the cartload."},
+				{"b": "Close the mine for good", "get": {"stone": 80}, "done": "The miners shrug and quarry stone instead."}]},
+	"grove_back": {"follow": true, "title": "Sylvara's grove is grown", "text": "“My grove is grown, little one. Feel it breathe. Will you take its fruit, or let it sing to your wounded?”",
+		"opts": [{"b": "Take the fruit", "get": {"grain": 400, "faith": 40}, "done": "Baskets of fruit for the granary, and the first of it on the altar."},
+				{"b": "Let it sing", "heal": 0.4, "done": "The grove sings all night. Two in five of your wounded wake up healed."}]},
+	"defector_back": {"follow": true, "rival": true, "map": true, "title": "The captain's maps", "text": "The captain's maps show a supply road of %s. If they are true, a caravan is on it today.",
+		"opts": [{"b": "Ambush the road", "spawn": "raid", "done": "The maps were true. Your scouts found the caravan: raid it on the world map."},
+				{"b": "Burn the maps", "get": {"faith": 20}, "done": "The maps burn. The captain swears they were true; you will never know."}]},
+}
