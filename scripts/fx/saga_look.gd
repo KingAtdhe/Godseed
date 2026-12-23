@@ -567,11 +567,7 @@ func _wander(id: String, boss: String) -> Node3D:
 		b.position.y = 0.8 if d.get("float", "") == "" else 2.0
 		root.add_child(b)
 		var ap: AnimationPlayer = b.find_child("AnimationPlayer", true, false)
-		if ap != null and not ap.get_animation_list().is_empty():
-			var list := ap.get_animation_list()
-			var clip: String = "idle" if list.has("idle") else String(list[0])
-			ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			ap.play(clip, -1.0, 0.6)
+		RiggedUnit.stand(ap)
 		MapProps._far_cull(b, 170.0)
 	return root
 

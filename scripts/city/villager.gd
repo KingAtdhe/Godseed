@@ -12,6 +12,8 @@ var _dir := 1.0
 var _wait := 0.0
 var _side := 0.0       # walk a little to one side of the centre line
 var _anim: AnimationPlayer
+var _yaw := 0.0
+var _placed := false
 
 
 func setup(model: Node3D, pts: Array[Vector2], start: float, side: float) -> void:
@@ -25,7 +27,9 @@ func setup(model: Node3D, pts: Array[Vector2], start: float, side: float) -> voi
 	_anim = players[0] if not players.is_empty() else null
 	if _anim:
 		_in_place(_anim)
-		_anim.speed_scale = speed / 1.0   # the preset walk covers about 1 m/s
+		for n in _anim.get_animation_list():   # steps as long as the way he goes
+			if String(n).to_lower().contains("walk"):
+				_anim.speed_scale = speed / maxf(float(_anim.get_animation(n).get_meta("pace", 0.0)) * model.scale.x, 0.5)
 	_play("walk")
 
 
@@ -46,6 +50,7 @@ static func _in_place(ap: AnimationPlayer) -> void:
 			var p0: Vector3 = a.track_get_key_value(ti, 0)
 			var p1: Vector3 = a.track_get_key_value(ti, nk - 1)
 			var drift := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
+			a.set_meta("pace", drift.length() / maxf(a.length, 0.01))
 			var t0 := a.track_get_key_time(ti, 0)
 			var t1 := a.track_get_key_time(ti, nk - 1)
 			for k in nk:
@@ -68,6 +73,8 @@ func _process(delta: float) -> void:
 		return
 	if _wait > 0.0:
 		_wait -= delta
+		if _wait < 0.9:   # about face before the first step back (it used to snap round)
+			rotation.y = rotate_toward(rotation.y, _yaw + PI, 4.0 * delta)
 		if _wait <= 0.0:
 			_play("walk")
 		return
@@ -86,6 +93,8 @@ func _process(delta: float) -> void:
 			var fwd := (path[i] - path[i - 1]).normalized() * _dir
 			var side := Vector2(-fwd.y, fwd.x) * _side
 			position = Vector3(p.x + side.x, position.y, p.y + side.y)
-			rotation.y = atan2(fwd.x, fwd.y)   # the model faces +Z
+			_yaw = atan2(-fwd.y, fwd.x)   # the model faces +X (they walked the streets sideways until 23 Dec 2026)
+			rotation.y = _yaw if delta > 0.5 or not _placed else rotate_toward(rotation.y, _yaw, 4.0 * delta)
+			_placed = true
 			return
 		acc += seg

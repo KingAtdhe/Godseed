@@ -25,7 +25,9 @@ var _spine_rest := Vector3.ZERO
 var _seat_y := 0.0
 var _horse_pace := 1.0
 var _natural_walk := 1.0
-## Weapons kept upright in the world (bows, staves, lanterns): [node, attachment, info, kind, grip offset].
+var _natural_run := 0.0
+## Weapons kept upright in the world (bows, staves, lanterns): [node, attachment, info, kind, grip offset, size when
+## attached, its place in the hand, string side].
 var _upright: Array = []
 
 
@@ -157,11 +159,15 @@ func _alias_clips() -> void:
 		var cyc: String = "walk" if lib.has_animation("walk") else lib.get_animation_list()[0]
 		for k in ["Idle", "Walk", "Attack", "Hit"]:
 			map[k] = cyc
+		if _open_ended(lib.get_animation(cyc)):   # the Drowned Choir's "march" is one slow turn, not a cycle
+			lib.get_animation(cyc).set_meta("there_and_back", true)
 		map.erase("Death")
 	var stride := _stride_of(model_scene)
 	if not stride.is_empty() and not horse and lib.has_animation(stride[0]):
 		map["Walk"] = stride[0]
 		_natural_walk = stride[1]
+		if stride[0] == "run":
+			_natural_run = stride[1]
 	var bake := _baked()
 	if bake != "" and lib.has_animation("idle") and not lib.has_animation("Attack"):
 		var pb := PoseBake.new(skel, model, lib.get_animation("idle"))
@@ -187,7 +193,10 @@ func _alias_clips() -> void:
 	for st in map:
 		var clip: String = map[st]
 		if lib.has_animation(clip) and not lib.has_animation(st):
-			lib.add_animation(st, lib.get_animation(clip))
+			var a := lib.get_animation(clip)
+			if beast and st in ["Attack", "Hit"]:   # a blow ends, the same cycle walked does not: a clip of its own
+				a = a.duplicate()
+			lib.add_animation(st, a)
 	if beast:
 		var pace := _pace_of(model_scene)
 		clip_speed["Idle"] = 0.12 * signf(pace)
@@ -216,10 +225,13 @@ func _make_in_place() -> void:
 			var p0: Vector3 = a.track_get_key_value(ti, 0)
 			var p1: Vector3 = a.track_get_key_value(ti, nk - 1)
 			var drift := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
-			if n == "walk":   # kept on the shared clip: the second unit of a type finds the drift already gone
+			if n in ["walk", "run"]:   # kept on the shared clip: the second unit of a type finds the drift already gone
 				if not a.has_meta("in_place"):
 					a.set_meta("drift", drift.length() / maxf(a.length, 0.01))
-				_natural_walk = float(a.get_meta("drift", 0.0)) * sk_scale
+				if n == "walk":
+					_natural_walk = float(a.get_meta("drift", 0.0)) * sk_scale
+				else:
+					_natural_run = float(a.get_meta("drift", 0.0)) * sk_scale
 			if a.has_meta("in_place"):
 				continue
 			var t0 := a.track_get_key_time(ti, 0)
@@ -266,6 +278,28 @@ func _window(lib: AnimationLibrary, src: String, t0: float, t1: float) -> Animat
 					v = a.scale_track_interpolate(ti, t)
 			out.track_insert_key(nt, t - t0, v)
 	return out
+
+
+## A model shown standing on the map (the Behemoth's lair, a story's boss): its idle, or for one with only a walk cycle
+## that cycle so slow that it breathes instead of treading on the spot.
+static func stand(ap: AnimationPlayer) -> void:
+	if ap == null or ap.get_animation_list().is_empty():
+		return
+	var list := ap.get_animation_list()
+	var clip: String = "idle" if list.has("idle") else String(list[0])
+	var a := ap.get_animation(clip)
+	a.loop_mode = Animation.LOOP_PINGPONG if _open_ended(a) else Animation.LOOP_LINEAR
+	ap.play(clip, -1.0, 0.6 if clip == "idle" else 0.15)
+
+
+## True when a clip ends in another pose than it starts in: looped, it would snap back each time round.
+static func _open_ended(a: Animation) -> bool:
+	for ti in a.get_track_count():
+		var n := a.track_get_key_count(ti)
+		if a.track_get_type(ti) == Animation.TYPE_ROTATION_3D and n > 1 \
+				and (a.track_get_key_value(ti, 0) as Quaternion).angle_to(a.track_get_key_value(ti, n - 1)) > 0.12:
+			return true
+	return false
 
 
 ## The cast preset walks about a metre away and back: the caster left its own shadow. A quarter of that stays.
@@ -358,6 +392,19 @@ func _process(delta: float) -> void:
 		var g := _horse_skel.global_transform * _horse_skel.get_bone_global_pose(_horse_spine)
 		var now := to_local(g.origin)
 		model.position = Vector3(_spine_rest.x, _seat_y + (now.y - _spine_rest.y), _spine_rest.z)
+
+
+## On the world map those on foot run: the presets' run covers 3.4 to 4.1 m/s, a march (6 m/s, bodies x1.35) needs 4.4.
+func _travel_state() -> String:
+	return "Run" if horse == null and not beast and _natural_run > 0.1 and has_state("Run") else _move_state()
+
+
+func travel(ground: float) -> void:
+	if _travel_state() == "Run":
+		clip_speed["Run"] = clampf(ground / maxf(scale.x, 0.1) / _natural_run, 0.5, TRAVEL_MAX)
+	super.travel(ground)
+	if horse:   # a horse's legs follow `move_speed` in _process
+		move_speed = ground
 
 
 ## Between two blows archers and spears stay in their stance.
@@ -467,6 +514,20 @@ func _settle() -> void:
 		create_tween().tween_property(model, "position:y", model.position.y + by, a.length * 0.7)
 
 
+## Beasts too wide to lie on their side go down where they stand (on its flank the Ashmaw stood on two feet and the
+## Drowned Choir was a column): [tilt, how much of its height is left, how far it sinks (model metres)].
+const SLUMP := {"Ashmaw": [0.16, 0.55, -0.1], "DrownedChoir": [0.08, 0.42, 0.0], "BoneBell": [0.5, 0.75, -0.9]}
+
+
+## Height of the lowest joint under the model's origin when it is rolled by `z`.
+func _lowest(z: float) -> float:
+	var b: Basis = Basis.from_euler(Vector3(0, model.rotation.y, z)) * Basis.from_scale(model.scale)
+	var low := INF
+	for i in skel.get_bone_count():
+		low = minf(low, (b * model.to_local(skel.global_transform * skel.get_bone_global_pose(i).origin)).y)
+	return low
+
+
 func _on_died() -> void:
 	if _lunge:
 		_lunge.kill()
@@ -474,9 +535,18 @@ func _on_died() -> void:
 		_drop(l[0], l[1], (_spine_rest.y + 1.75 * model_scale) if horse else NAN)
 	_settle()
 	if beast and model:
+		var fall: Array = [PI * 0.45, 1.0, NAN]
+		for k in SLUMP:
+			if model_scene != null and k in model_scene.resource_path:
+				fall = SLUMP[k]
+		var y := model_offset.y + (radius * 0.5 if is_nan(fall[2]) else float(fall[2]) * model_scale)
+		if model_scene != null and "Huntmother" in model_scene.resource_path:   # slim: her flank on the grass (an antler takes the lowest joint)
+			y = model_offset.y - 0.14 - _lowest(fall[0])
 		var tw := create_tween().set_parallel(true)
-		tw.tween_property(model, "rotation:z", PI * 0.45, 1.0).set_ease(Tween.EASE_IN)
-		tw.tween_property(model, "position", model_offset + Vector3.UP * radius * 0.5, 1.0)   # it lies on its flank, not in the ground
+		tw.tween_property(model, "rotation:z", fall[0], 1.0).set_ease(Tween.EASE_IN)
+		tw.tween_property(model, "rotation:x", 0.0, 0.3)
+		tw.tween_property(model, "scale:y", model_scale * float(fall[1]), 1.0).set_ease(Tween.EASE_IN)
+		tw.tween_property(model, "position", Vector3(model_offset.x, y, model_offset.z), 1.0)   # it lies on its flank, not in the ground
 		if anim:
 			anim.speed_scale = 0.0
 		return
@@ -560,7 +630,9 @@ func _keep_upright(u: Array) -> void:
 	var w: Node3D = u[0]
 	var att: Node3D = u[1]
 	var info: Dictionary = u[2]
-	var want: float = u[5]
+	# the unit's size now: a god grows, a chief and a city god are scaled after they are built (their staves, scythes and
+	# spears kept the size of a new unit: at Ascendant the 20 m city god carried a 2 m scythe)
+	var want := global_basis.get_scale().x * model_scale
 	if not is_instance_valid(w) or not alive:
 		return
 	var e: Vector3 = info["e"]
@@ -640,6 +712,15 @@ func _attach_weapon(path: String, kind: String) -> void:
 	var want := global_basis.get_scale().x * model_scale
 	var k := want / maxf(s_bone, 0.000001)   # weapon size in metres, whatever the armature scale is
 	w.transform = WeaponFit.grip_transform(info, kind, k, s_bone / maxf(want, 0.000001))
+	var hold := WeaponFit.grip_offset * k   # where it is held, in the bone's units
+	if kind == "pole" and "staff" in path.to_lower() and not GripPose.NOT_FOR.any(func(n): return n in path):
+		var grip := GripPose.new().measure(skel, path)
+		if grip.hold != Vector3.INF:   # in the closed hand, not across the wrist
+			w.position += grip.hold - hold
+			hold = grip.hold
+			skel.add_child(grip)
+		else:
+			grip.free()
 	if kind in ["bow", "pole", "lance"]:
 		_long.append([w, info])
 	# bows, staves and lanterns stay upright whatever the wrist does (a bow held vertical, a staff planted); spears
@@ -653,7 +734,7 @@ func _attach_weapon(path: String, kind: String) -> void:
 		for n in STRING_FIRST:
 			if n in path:
 				flip = -1.0
-		_upright.append([w, att, info, as_kind, WeaponFit.grip_offset * k, want, w.transform, flip])
+		_upright.append([w, att, info, as_kind, hold, want, w.transform, flip])
 	_thrusts = _thrusts or (_baked() == "thrust" and as_kind in ["spear", "lance"])
 	if kind in ["bow", "crossbow"] and _nock == null and projectile_kind in ["arrow", "bolt"]:
 		_make_arrow()

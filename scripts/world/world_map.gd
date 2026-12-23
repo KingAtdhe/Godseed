@@ -2955,11 +2955,11 @@ func _update_march_list() -> void:
 		var left := 0.0
 		match m["phase"]:
 			"out":
-				left = (m["length"] - m["dist"]) / Game.MARCH_SPEED
+				left = (m["length"] - m["dist"]) / (Game.MARCH_SPEED * Game.march_speed(m))
 			"work":
 				left = m["work"]
 			"back":
-				left = m["dist"] / Game.MARCH_SPEED
+				left = m["dist"] / (Game.MARCH_SPEED * Game.march_speed(m))
 		var label := Lang.f(lines.get(m["phase"], MARCH_LINE[""][m["phase"]]), [site_label(s), WorldOverlay._clock(left)])
 		if i < _march_buttons.size():
 			# a long place name (most languages): the sentence breaks between words onto a second line, the time

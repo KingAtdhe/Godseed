@@ -3,7 +3,7 @@ extends Unit
 ## A unit from a static model with procedural animation: the siege engines (Catapults, Trebuchets, Siege Towers,
 ## Titan Engines) and the two god bodies with no skeleton (the Leviathan and the Tempest). An AnimationPlayer with
 ## Idle / Walk / Attack / Hit / Death clips is built in code, so the Unit state machine runs them like any other.
-##   siege   : rocks on its wheels while it rolls, recoils when it throws, tips over when destroyed
+##   siege   : rocks on its wheels while it rolls, recoils when it throws, falls on its side when destroyed
 ##   serpent : the Leviathan rears and sways
 ##   storm   : the Tempest spins as a waterspout, bobbing in the air, and whirls faster when it strikes
 
@@ -23,7 +23,12 @@ var static_weapons: Array = []
 
 func _prepare_model() -> void:
 	model.name = "Model"
-	model.rotation.y += model_turn
+	if arm != "":   # ARMS are measured in the untouched model
+		model.rotation.y += model_turn
+	else:   # turned inside the model node, so that its x axis stays the one it pitches about
+		for c in model.get_children():
+			if c is Node3D:
+				(c as Node3D).transform = Transform3D(Basis(Vector3.UP, model_turn), Vector3.ZERO) * (c as Node3D).transform
 	for p in static_weapons:
 		if ResourceLoader.exists(p):
 			var w: Node3D = (load(p) as PackedScene).instantiate()
@@ -79,7 +84,7 @@ func _prepare_model() -> void:
 				var sw: float = ARMS[arm]["swing"]
 				for k in [[0.0, 0.0], [0.18, sw * 0.9], [0.26, sw], [0.45, sw * 0.96], [1.35, 0.0]]:
 					th.track_insert_key(tr, k[0], k[1])
-	lib.add_animation("Death", _topple(1.6, base_y))
+	lib.add_animation("Death", _topple(1.6, base_y) if float_style in ["storm", "wing", "ghost", "serpent", "sway"] else _fall_over(base_y))
 	ap.add_animation_library("", lib)
 	anim = ap
 	hit_time = 0.22 if ranged else STRIKE
@@ -166,6 +171,13 @@ func _strike(len: float, y: float, reach: float) -> Animation:
 
 ## An engine's stone leaves at the top of the arm.
 func _muzzle() -> Vector3:
+	if arm == "" and unit_class == "siege" and model != null:   # the Titan Engine: the mouth of its cannon
+		var tip := Vector3.ZERO
+		var fwd := model.global_basis.inverse() * -global_basis.z
+		for p in _hull():
+			if p.dot(fwd) > tip.dot(fwd):
+				tip = p
+		return model.global_transform * tip
 	if arm == "" or model == null:
 		return super._muzzle()
 	return model.global_transform * ((ARMS[arm]["hinge"] as Vector3) + Vector3.UP * 1.7)
@@ -216,6 +228,48 @@ func _dive(len: float, y: float) -> Animation:
 	_track(a, "position:y", [[0.0, y], [STRIKE, y - 1.6], [len, y]])
 	_track(a, "position:z", [[0.0, 0.0], [STRIKE * 0.5, 0.3], [STRIKE, -1.2], [len, 0.0]])
 	_track(a, "rotation:x", [[0.0, 0.0], [STRIKE * 0.5, -0.2], [STRIKE, 0.5], [len, 0.0]])
+	return a
+
+
+## Points of the model (its own space), for resting it on the ground and for the cannon's mouth. Kept per model.
+static var _hulls := {}
+
+func _hull() -> PackedVector3Array:
+	var key := model_scene.resource_path
+	if not _hulls.has(key):
+		var pts := PackedVector3Array()
+		var inv := model.global_transform.affine_inverse()
+		for m in model.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			var xf := inv * mi.global_transform
+			for si in mi.mesh.get_surface_count():
+				var vs: PackedVector3Array = mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+				for i in range(0, vs.size(), maxi(1, vs.size() / 1500)):
+					pts.append(xf * vs[i])
+		_hulls[key] = pts
+	return _hulls[key]
+
+
+## An engine goes over on its side and stays on the ground all the way: it used to lean at 34 degrees
+## with its wheels sunk in the grass.
+func _fall_over(y: float) -> Animation:
+	var a := Animation.new()
+	a.length = 1.6
+	var turn := []
+	var up := []
+	for k in 17:
+		var t := 1.5 * k / 16.0
+		var z := 1.42 * pow(minf(t / 1.0, 1.0), 2.4)
+		if t > 1.0:   # it lands, and rocks once
+			z -= 0.09 * sin(PI * (t - 1.0) / 0.5)
+		var low := 0.0
+		var b := Basis(Vector3(0, 0, 1), z)
+		for p in _hull():
+			low = minf(low, (b * p).y)
+		turn.append([t, z])
+		up.append([t, y - low * model_scale - 0.05])
+	_track(a, "rotation:z", turn)
+	_track(a, "position:y", up)
 	return a
 
 
