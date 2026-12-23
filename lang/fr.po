@@ -1207,7 +1207,7 @@ msgstr "+{0%} % de ressources récoltées, +{1%} % de production de la cité"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Ami des bêtes"
+msgstr "Amie des bêtes"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1259,7 +1259,7 @@ msgstr "tant que l'Arbre-monde se dresse, tes troupes infligent +{0%} % de dég
 
 #: scripts/game/divine.gd
 msgid "Gravekeeper"
-msgstr "Fossoyeur"
+msgstr "Garde-tombes"
 
 #: scripts/game/divine.gd
 msgid "{0%}% of the troops you lose on a march walk home with it"
@@ -1323,7 +1323,7 @@ msgstr "pendant l'Éclipse, {0%} % des troupes que tu perds en marche rentrent 
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
-msgstr "Magistrat"
+msgstr "Magistrate"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
@@ -8287,11 +8287,11 @@ msgstr "Toutes les troupes en mangent. Paie aussi les troupes, les soins et la r
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, research, infantry, archers and siege."
-msgstr "Paie les bâtiments, la recherche, l'infanterie, les archers et le siège."
+msgstr "Paie les bâtiments, la recherche, l'infanterie, les archers et les engins de siège."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, cavalry and siege."
-msgstr "Paie les bâtiments, la cavalerie et le siège."
+msgstr "Paie les bâtiments, la cavalerie et les engins de siège."
 
 #: scripts/ui/details.gd
 msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
@@ -8371,15 +8371,15 @@ msgstr "les alliés proches infligent %d %% de dégâts en plus pendant %d s."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
-msgstr "Leurs murs tombent devant ton siège."
+msgstr "Leurs murs tombent devant tes engins de siège."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Les murs arrêtent %d %% de tes dégâts : amène du siège."
+msgstr "Les murs arrêtent %d %% de tes dégâts : amène des engins de siège."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Les murs arrêtent encore %d %% (%d %% sans siège)."
+msgstr "Les murs arrêtent encore %d %% (%d %% sans engin de siège)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8403,11 +8403,11 @@ msgstr "Les Cols, les Portes, le Cœur et les cités des seigneurs ont des murs.
 
 #: scripts/ui/details.gd
 msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
-msgstr "Le siège dans la marche les abat. Ils disparaissent quand le siège en fait un dixième, pesé par palier : un engin pour dix troupes du même palier."
+msgstr "Les engins de siège de la marche les abattent. Ils disparaissent quand ces engins en font un dixième, pesé par palier : un engin pour dix troupes du même palier."
 
 #: scripts/ui/details.gd
 msgid "More than that is wasted: siege is weak against the troops behind the wall."
-msgstr "Au-delà, c'est du gâchis : le siège est faible contre les troupes derrière le mur."
+msgstr "Au-delà, c'est du gâchis : ces engins sont faibles contre les troupes derrière le mur."
 
 #: scripts/ui/details.gd
 msgid "x%s %s"
@@ -8583,7 +8583,7 @@ msgstr "Tant que dure la Marée, une horde vient environ une fois par jour, chac
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Les troupes à la maison, ton dieu, ton champion et les remparts défendent. Rappelle tes marches avant leur arrivée."
+msgstr "Les troupes à la maison, ton dieu, ton champion et les remparts défendent. Rappelle tes marches avant que l'ennemi n'arrive."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8711,7 +8711,7 @@ msgstr "%s (ils infligent %d %% de plus)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
-msgstr "murs (un dixième de siège dans la marche les abat)"
+msgstr "murs (un dixième d'engins de siège dans la marche les abat)"
 
 #: scripts/ui/details.gd
 msgid "troops of every kind (x%s damage)"

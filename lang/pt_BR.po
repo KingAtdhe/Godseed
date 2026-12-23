@@ -15,7 +15,7 @@ msgstr "Lanceiro a pé"
 
 #: one
 msgid "Shieldwarden"
-msgstr "Porta-escudo"
+msgstr "Guarda de escudo"
 
 #: one
 msgid "Templar"
@@ -1207,7 +1207,7 @@ msgstr "+{0%}% de recursos coletados, +{1%}% de produção da cidade"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Amigo das feras"
+msgstr "Amiga das feras"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1259,7 +1259,7 @@ msgstr "enquanto a Árvore do mundo estiver de pé, suas tropas causam +{0%}% de
 
 #: scripts/game/divine.gd
 msgid "Gravekeeper"
-msgstr "Coveiro"
+msgstr "Guarda-tumbas"
 
 #: scripts/game/divine.gd
 msgid "{0%}% of the troops you lose on a march walk home with it"
@@ -1323,7 +1323,7 @@ msgstr "durante o Eclipse, {0%}% das tropas que você perde numa marcha voltam p
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
-msgstr "Magistrado"
+msgstr "Magistrada"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
@@ -1355,7 +1355,7 @@ msgstr "um corpo de espírito solar alado que luta de longe; suas tropas ganham 
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
-msgstr "Árbitro"
+msgstr "Árbitra"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
@@ -1367,11 +1367,11 @@ msgstr "o Escudo solar dura metade a mais e barra {0%}%"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
-msgstr "Portador da aurora"
+msgstr "Portadora da aurora"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
-msgstr "enquanto o Julgamento durar, seu exército cura {0%}% em cada batalha, assim que for ferido"
+msgstr "enquanto o Julgamento durar, seu exército recupera {0%}% da vida em cada batalha, depois de ferido"
 
 #: scripts/game/divine.gd
 msgid "Highsun"
@@ -7999,7 +7999,7 @@ msgstr "Lanceiros a pé"
 
 #: scripts/game/unit_defs.gd
 msgid "Shieldwardens"
-msgstr "Escudeiros"
+msgstr "Guardas de escudo"
 
 #: scripts/game/unit_defs.gd
 msgid "Templars"
@@ -8287,11 +8287,11 @@ msgstr "Todas as tropas comem. Também paga tropas, curas e pesquisa."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, research, infantry, archers and siege."
-msgstr "Paga construções, pesquisa, infantaria, arqueiros e cerco."
+msgstr "Paga construções, pesquisa, infantaria, arqueiros e máquinas de cerco."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, cavalry and siege."
-msgstr "Paga construções, cavalaria e cerco."
+msgstr "Paga construções, cavalaria e máquinas de cerco."
 
 #: scripts/ui/details.gd
 msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
@@ -8339,7 +8339,7 @@ msgstr "Traço: raio em cada golpe, %d%% mais dano, e mais veloz que outros cava
 
 #: scripts/ui/details.gd
 msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
-msgstr "Traço: luta com força total contra tropas, ao contrário de outros cercos, e cura %d%% da vida por segundo."
+msgstr "Traço: luta com força total contra tropas, ao contrário de outras máquinas de cerco, e recupera %d%% da vida por segundo."
 
 #: scripts/ui/details.gd
 msgid "Trait: locked shields take %d%% less damage."
@@ -8371,15 +8371,15 @@ msgstr "aliados próximos causam %d%% mais dano por %d s."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
-msgstr "Os muros deles caem diante do seu cerco."
+msgstr "Os muros deles caem diante das suas máquinas de cerco."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Os muros barram %d%% do seu dano: leve cerco."
+msgstr "Os muros barram %d%% do seu dano: leve máquinas de cerco."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Os muros ainda barram %d%% (%d%% sem cerco)."
+msgstr "Os muros ainda barram %d%% (%d%% sem máquinas de cerco)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8403,11 +8403,11 @@ msgstr "Passagens, Portões, o Coração e as cidades dos senhores têm muros. E
 
 #: scripts/ui/details.gd
 msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
-msgstr "O cerco na marcha os derruba. Eles somem quando o cerco é um décimo dela, pesado por grau: uma máquina a cada dez tropas do mesmo grau."
+msgstr "As máquinas de cerco da marcha os derrubam. Eles somem quando elas são um décimo da marcha, pesado por grau: uma máquina a cada dez tropas do mesmo grau."
 
 #: scripts/ui/details.gd
 msgid "More than that is wasted: siege is weak against the troops behind the wall."
-msgstr "Mais que isso é desperdício: o cerco é fraco contra as tropas atrás do muro."
+msgstr "Mais que isso é desperdício: as máquinas são fracas contra as tropas atrás do muro."
 
 #: scripts/ui/details.gd
 msgid "x%s %s"
@@ -8583,7 +8583,7 @@ msgstr "Enquanto a Maré durar, uma horda vem cerca de uma vez por dia, cada uma
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Defendem as tropas em casa, seu deus, seu campeão e as muralhas. Chame suas marchas de volta antes que cheguem."
+msgstr "Defendem as tropas em casa, seu deus, seu campeão e as muralhas. Chame suas marchas de volta antes que o inimigo chegue."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8711,7 +8711,7 @@ msgstr "%s (causam %d%% mais)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
-msgstr "muros (um décimo da marcha em cerco os derruba)"
+msgstr "muros (um décimo de máquinas de cerco na marcha os derruba)"
 
 #: scripts/ui/details.gd
 msgid "troops of every kind (x%s damage)"

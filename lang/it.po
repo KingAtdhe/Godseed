@@ -15,7 +15,7 @@ msgstr "Picchiere"
 
 #: one
 msgid "Shieldwarden"
-msgstr "Portascudo"
+msgstr "Guardia con scudo"
 
 #: one
 msgid "Templar"
@@ -1207,7 +1207,7 @@ msgstr "+{0%}% risorse raccolte, +{1%}% produzione della città"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Amico delle bestie"
+msgstr "Amica delle bestie"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1215,7 +1215,7 @@ msgstr "+{0%}% vita della cavalleria"
 
 #: scripts/game/divine.gd
 msgid "Elderwood"
-msgstr "Vecchioquercia"
+msgstr "Quercia antica"
 
 #: scripts/game/divine.gd
 msgid "a great-tree body; your god takes {0%}% less damage"
@@ -1323,7 +1323,7 @@ msgstr "durante l'Eclissi il {0%}% delle truppe perse in marcia torna a casa con
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
-msgstr "Magistrato"
+msgstr "Magistrata"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
@@ -1355,7 +1355,7 @@ msgstr "un corpo di spirito solare alato che combatte da lontano; le tue truppe 
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
-msgstr "Arbitro"
+msgstr "Arbitra"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
@@ -1367,7 +1367,7 @@ msgstr "lo Scudo solare dura la metà in più e ferma il {0%}%"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
-msgstr "Portatore dell'alba"
+msgstr "Portatrice dell'alba"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
@@ -7999,7 +7999,7 @@ msgstr "Picchieri"
 
 #: scripts/game/unit_defs.gd
 msgid "Shieldwardens"
-msgstr "Scudieri"
+msgstr "Guardie con scudo"
 
 #: scripts/game/unit_defs.gd
 msgid "Templars"
@@ -8287,11 +8287,11 @@ msgstr "Lo mangiano tutte le truppe. Paga anche truppe, cure e ricerca."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, research, infantry, archers and siege."
-msgstr "Paga edifici, ricerca, fanteria, arcieri e assedio."
+msgstr "Paga edifici, ricerca, fanteria, arcieri e macchine d'assedio."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, cavalry and siege."
-msgstr "Paga edifici, cavalleria e assedio."
+msgstr "Paga edifici, cavalleria e macchine d'assedio."
 
 #: scripts/ui/details.gd
 msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
@@ -8339,7 +8339,7 @@ msgstr "Tratto: un fulmine in ogni colpo, %d%% di danni in più, e più veloce d
 
 #: scripts/ui/details.gd
 msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
-msgstr "Tratto: combatte le truppe a piena forza, a differenza dell'altro assedio, e si cura del %d%% della vita al secondo."
+msgstr "Tratto: combatte le truppe a piena forza, a differenza delle altre macchine d'assedio, e si cura del %d%% della vita al secondo."
 
 #: scripts/ui/details.gd
 msgid "Trait: locked shields take %d%% less damage."
@@ -8371,15 +8371,15 @@ msgstr "gli alleati vicini infliggono il %d%% di danni in più per %d s."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
-msgstr "Le loro mura cadono davanti al tuo assedio."
+msgstr "Le loro mura cadono davanti alle tue macchine d'assedio."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Le mura fermano il %d%% dei tuoi danni: porta assedio."
+msgstr "Le mura fermano il %d%% dei tuoi danni: porta macchine d'assedio."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Le mura fermano ancora il %d%% (%d%% senza assedio)."
+msgstr "Le mura fermano ancora il %d%% (%d%% senza macchine d'assedio)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8403,11 +8403,11 @@ msgstr "Passi, Porte, il Cuore e le città dei signori hanno mura. Crescono con 
 
 #: scripts/ui/details.gd
 msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
-msgstr "L'assedio nella marcia le abbatte. Spariscono quando ne è un decimo, pesato per grado: una macchina ogni dieci truppe dello stesso grado."
+msgstr "Le macchine d'assedio della marcia le abbattono. Spariscono quando le macchine ne sono un decimo, pesato per grado: una macchina ogni dieci truppe dello stesso grado."
 
 #: scripts/ui/details.gd
 msgid "More than that is wasted: siege is weak against the troops behind the wall."
-msgstr "Di più è sprecato: l'assedio è debole contro le truppe dietro le mura."
+msgstr "Di più è sprecato: le macchine sono deboli contro le truppe dietro le mura."
 
 #: scripts/ui/details.gd
 msgid "x%s %s"
@@ -8583,7 +8583,7 @@ msgstr "Finché dura la Marea arriva un'orda circa una volta al giorno, ognuna p
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Difendono le truppe in città, il tuo dio, il tuo campione e le mura. Richiama le marce prima che arrivino."
+msgstr "Difendono le truppe in città, il tuo dio, il tuo campione e le mura. Richiama le marce prima che arrivi il nemico."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8711,7 +8711,7 @@ msgstr "%s (infliggono il %d%% in più)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
-msgstr "mura (un decimo della marcia in assedio le abbatte)"
+msgstr "mura (un decimo di macchine d'assedio nella marcia le abbatte)"
 
 #: scripts/ui/details.gd
 msgid "troops of every kind (x%s damage)"
@@ -8831,7 +8831,7 @@ msgstr "Lancialo, poi tocca un campo di risorse."
 
 #: scripts/ui/details.gd
 msgid "Works for your whole realm at once."
-msgstr "Agisce subito su tutto il tuo regno."
+msgstr "Agisce in una volta su tutto il tuo regno."
 
 #: scripts/ui/details.gd
 msgid "Pick one of the two; the pick holds for the Age."

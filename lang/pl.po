@@ -1135,7 +1135,7 @@ msgstr "przez {mins} min po Kataklizmie twoje wojska otrzymują o {0%}% mniej ob
 
 #: scripts/game/divine.gd
 msgid "Wavecaller"
-msgstr "Wołający Fale"
+msgstr "Wołająca Fale"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"
@@ -1143,7 +1143,7 @@ msgstr "+{0%}% szybkości marszu, twoi łucznicy zadają o {1%}% więcej obraże
 
 #: scripts/game/divine.gd
 msgid "Pearlkeeper"
-msgstr "Strażnik Pereł"
+msgstr "Strażniczka Pereł"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% gathering, +{1%}% city production"
@@ -1191,7 +1191,7 @@ msgstr "Fala Powodzi obejmuje 5 x 5 pól zamiast 3 x 3 i topi {0%}% ich zdrowia"
 
 #: scripts/game/divine.gd
 msgid "Skyrender"
-msgstr "Rozdzieracz Nieba"
+msgstr "Rozdzierająca Niebo"
 
 #: scripts/game/divine.gd
 msgid "Tidal Surge also makes the Hollow there deal {0%}% less damage on top"
@@ -1207,7 +1207,7 @@ msgstr "+{0%}% zebranych surowców, +{1%}% produkcji miasta"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Przyjaciel Bestii"
+msgstr "Przyjaciółka Bestii"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1215,7 +1215,7 @@ msgstr "+{0%}% zdrowia jazdy"
 
 #: scripts/game/divine.gd
 msgid "Elderwood"
-msgstr "Prastary Las"
+msgstr "Pradrzewo"
 
 #: scripts/game/divine.gd
 msgid "a great-tree body; your god takes {0%}% less damage"
@@ -1331,7 +1331,7 @@ msgstr "+{0%}% szybkości szkolenia, +{1%}% szybkości budowy"
 
 #: scripts/game/divine.gd
 msgid "Shieldbearer"
-msgstr "Tarczownik"
+msgstr "Tarczowniczka"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% infantry defence"
@@ -1347,7 +1347,7 @@ msgstr "ciało złotego rycerza; twój bóg otrzymuje o {0%}% mniej obrażeń"
 
 #: scripts/game/divine.gd
 msgid "Radiant"
-msgstr "Promienny"
+msgstr "Promienna"
 
 #: scripts/game/divine.gd
 msgid "a winged sun-spirit body that fights from afar; your troops get +{0%}% attack"
@@ -1355,7 +1355,7 @@ msgstr "ciało skrzydlatego ducha słońca, walczy z dystansu; twoje wojska dost
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
-msgstr "Arbiter"
+msgstr "Rozjemczyni"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
@@ -1367,11 +1367,11 @@ msgstr "Tarcza Słońca trwa o połowę dłużej i odbija {0%}%"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
-msgstr "Zwiastun Świtu"
+msgstr "Zwiastunka Świtu"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
-msgstr "póki trwa Sąd, twoja armia leczy {0%}% w każdej bitwie, gdy zostanie zraniona"
+msgstr "póki trwa Sąd, twoja armia odzyskuje {0%}% zdrowia w każdej bitwie, gdy już zostanie ranna"
 
 #: scripts/game/divine.gd
 msgid "Highsun"
@@ -8391,7 +8391,7 @@ msgstr "Wojska wybrane poniżej. Obóz wojenny ustala, ile się zmieści."
 
 #: scripts/ui/details.gd
 msgid "Stop"
-msgstr "Stop"
+msgstr "Zatrzymują"
 
 #: scripts/ui/details.gd
 msgid "%d%% of your damage"
@@ -8583,7 +8583,7 @@ msgstr "Póki trwa Fala, horda przychodzi mniej więcej raz dziennie, każda wi�
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Bronią wojska w domu, twój bóg, twój czempion i Mury. Odwołaj marsze, zanim dotrą."
+msgstr "Bronią wojska w domu, twój bóg, twój czempion i Mury. Zawróć marsze, zanim nadejdzie wróg."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8811,7 +8811,7 @@ msgstr "Trwa"
 
 #: scripts/ui/details.gd
 msgid "Ready again in %s."
-msgstr "Znów gotowe za %s."
+msgstr "Znów gotowa za %s."
 
 #: scripts/ui/details.gd
 msgid "Asleep until your god is %s."
@@ -8943,7 +8943,7 @@ msgstr "Wybierz wojska poniżej, potem dotknij tu, by je zapisać."
 
 #: scripts/ui/details.gd
 msgid "Tap to pick these troops from the ones at home. To replace it, switch Save on and tap it."
-msgstr "Dotknij, by wybrać te wojska spośród tych w domu. Aby go zastąpić, włącz Zapisz i dotknij go."
+msgstr "Dotknij, by wybrać te wojska spośród tych w domu. Aby go zastąpić, włącz „Zapisz” i dotknij go."
 
 #: scripts/ui/details.gd
 msgid "%s, level %d of %d"

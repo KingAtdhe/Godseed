@@ -1091,7 +1091,7 @@ msgstr "dein Heer isst {0%} % weniger Getreide, und Truppen kosten {1%} % weni
 
 #: scripts/game/divine.gd
 msgid "Flameborn"
-msgstr "Flammgeborener"
+msgstr "Flammengeborener"
 
 #: scripts/game/divine.gd
 msgid "a burning-knight body; your god deals +{0%}% damage"
@@ -1107,7 +1107,7 @@ msgstr "der Leib eines Schmiederiesen mit dem meisten Leben von allen; wo dein G
 
 #: scripts/game/divine.gd
 msgid "Pyrelord"
-msgstr "Pyrofürst"
+msgstr "Scheiterfürst"
 
 #: scripts/game/divine.gd
 msgid "Meteor Brand also burns the garrison: -{0%}% health"
@@ -1135,7 +1135,7 @@ msgstr "{mins} min lang nach dem Kataklysmus nehmen deine Truppen {0%} % wenige
 
 #: scripts/game/divine.gd
 msgid "Wavecaller"
-msgstr "Wogenrufer"
+msgstr "Wogenruferin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"
@@ -1143,7 +1143,7 @@ msgstr "+{0%} % Marschtempo, deine Schützen machen {1%} % mehr Schaden, und e
 
 #: scripts/game/divine.gd
 msgid "Pearlkeeper"
-msgstr "Perlenhüter"
+msgstr "Perlenhüterin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% gathering, +{1%}% city production"
@@ -1191,7 +1191,7 @@ msgstr "die Springflut bedeckt 5 x 5 Felder statt 3 x 3 und ertränkt {0%} % ih
 
 #: scripts/game/divine.gd
 msgid "Skyrender"
-msgstr "Himmelsriss"
+msgstr "Himmelsspalterin"
 
 #: scripts/game/divine.gd
 msgid "Tidal Surge also makes the Hollow there deal {0%}% less damage on top"
@@ -1207,7 +1207,7 @@ msgstr "+{0%} % gesammelte Rohstoffe, +{1%} % Stadtproduktion"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Tierfreund"
+msgstr "Tierfreundin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1215,7 +1215,7 @@ msgstr "+{0%} % Leben der Kavallerie"
 
 #: scripts/game/divine.gd
 msgid "Elderwood"
-msgstr "Altholz"
+msgstr "Urbaum"
 
 #: scripts/game/divine.gd
 msgid "a great-tree body; your god takes {0%}% less damage"
@@ -1323,7 +1323,7 @@ msgstr "während der Finsternis gehen {0%} % der Truppen, die du auf einem Mars
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
-msgstr "Magistrat"
+msgstr "Richterin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
@@ -1331,7 +1331,7 @@ msgstr "+{0%} % Ausbildungstempo, +{1%} % Bautempo"
 
 #: scripts/game/divine.gd
 msgid "Shieldbearer"
-msgstr "Schildträger"
+msgstr "Schildträgerin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% infantry defence"
@@ -1355,7 +1355,7 @@ msgstr "der Leib eines geflügelten Sonnengeists, der aus der Ferne kämpft; dei
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
-msgstr "Schiedsrichter"
+msgstr "Schlichterin"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
@@ -1367,7 +1367,7 @@ msgstr "der Sonnenschild hält um die Hälfte länger und wehrt {0%} % ab"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
-msgstr "Morgenbringer"
+msgstr "Morgenbringerin"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
@@ -8287,11 +8287,11 @@ msgstr "Jede Truppe isst es. Bezahlt auch Truppen, Heilung und Forschung."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, research, infantry, archers and siege."
-msgstr "Bezahlt Gebäude, Forschung, Infanterie, Schützen und Belagerung."
+msgstr "Bezahlt Gebäude, Forschung, Infanterie, Schützen und Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, cavalry and siege."
-msgstr "Bezahlt Gebäude, Kavallerie und Belagerung."
+msgstr "Bezahlt Gebäude, Kavallerie und Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
@@ -8339,7 +8339,7 @@ msgstr "Eigenart: Blitz in jedem Hieb, %d %% mehr Schaden, und schneller als an
 
 #: scripts/ui/details.gd
 msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
-msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als andere Belagerung, und heilt %d %% seines Lebens je Sekunde."
+msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als anderes Belagerungsgerät, und heilt %d %% seines Lebens je Sekunde."
 
 #: scripts/ui/details.gd
 msgid "Trait: locked shields take %d%% less damage."
@@ -8371,15 +8371,15 @@ msgstr "Verbündete in der Nähe machen %d %% mehr Schaden, %d s lang."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
-msgstr "Ihre Mauern fallen unter deiner Belagerung."
+msgstr "Ihre Mauern fallen vor deinem Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerung mit."
+msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerungsgerät mit."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerung)."
+msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerungsgerät)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8403,11 +8403,11 @@ msgstr "Pässe, Tore, das Herz und die Städte der Fürsten haben Mauern. Sie wa
 
 #: scripts/ui/details.gd
 msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
-msgstr "Belagerung im Marsch bricht sie. Sie sind fort, wenn Belagerung ein Zehntel ausmacht, nach Rang gewogen: ein Gerät auf zehn Truppen desselben Rangs."
+msgstr "Belagerungsgerät im Marsch bricht sie. Sie fallen ganz, wenn es ein Zehntel des Marsches ausmacht, nach Rang gewogen: ein Gerät auf zehn Truppen desselben Rangs."
 
 #: scripts/ui/details.gd
 msgid "More than that is wasted: siege is weak against the troops behind the wall."
-msgstr "Mehr ist verschwendet: Belagerung ist schwach gegen die Truppen hinter der Mauer."
+msgstr "Mehr ist verschwendet: Belagerungsgerät ist schwach gegen die Truppen hinter der Mauer."
 
 #: scripts/ui/details.gd
 msgid "x%s %s"
@@ -8583,7 +8583,7 @@ msgstr "Solange die Flut währt, kommt etwa einmal am Tag eine Horde, jede grö�
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Truppen daheim, dein Gott, dein Champion und die Mauern verteidigen. Ruf deine Märsche zurück, bevor sie da sind."
+msgstr "Truppen daheim, dein Gott, dein Champion und die Mauern verteidigen. Ruf deine Märsche zurück, bevor der Feind da ist."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8711,7 +8711,7 @@ msgstr "%s (sie machen %d %% mehr)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
-msgstr "Mauern (ein Zehntel Belagerung im Marsch bricht sie)"
+msgstr "Mauern (ein Zehntel Belagerungsgerät im Marsch bricht sie)"
 
 #: scripts/ui/details.gd
 msgid "troops of every kind (x%s damage)"
@@ -8831,11 +8831,11 @@ msgstr "Wirke sie und tippe dann auf ein Rohstofffeld."
 
 #: scripts/ui/details.gd
 msgid "Works for your whole realm at once."
-msgstr "Wirkt sofort auf dein ganzes Reich."
+msgstr "Wirkt auf dein ganzes Reich zugleich."
 
 #: scripts/ui/details.gd
 msgid "Pick one of the two; the pick holds for the Age."
-msgstr "Wähle eines von beiden; die Wahl gilt für das Zeitalter."
+msgstr "Wähle einen von beiden; die Wahl gilt für das Zeitalter."
 
 #: scripts/ui/details.gd
 msgid "This is your pick."
