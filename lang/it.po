@@ -3707,7 +3707,7 @@ msgstr "Un'altra bandiera bianca. La pace costa grano e pietra, la guerra costa 
 
 #: scripts/game/saga.gd
 msgid "The Thornbound move by night. Whoever is weakest at the Gates will be their prey."
-msgstr "I Legati dalle Spine si muovono di notte. Il più debole alle Porte sarà la loro preda."
+msgstr "I Legati di Spine si muovono di notte. Il più debole alle Porte sarà la loro preda."
 
 #: scripts/game/saga.gd
 msgid "Pilgrims crowd the roads to the Godwell. They will sing for whoever holds the Heart at the end."
@@ -5191,7 +5191,7 @@ msgstr "I Vuoti dilagano su %s:art. Per %d ore le sue tane combattono %d livelli
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Il terreno si spacca sopra %s, e i Vuoti ne escono a fiotti. Per %d ore le sue tane combattono %d livelli più forti e danno metà bottino in più."
+msgstr "Il terreno si spacca in %s:art, e i Vuoti ne escono a fiotti. Per %d ore le sue tane combattono %d livelli più forti e danno metà bottino in più."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5239,15 +5239,15 @@ msgstr "Ciò che resta delle antiche case degli dei. Una marcia guidata dal tuo 
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Muri spezzati e una scala che scende. Una marcia guidata dal tuo campione può perquisire le rovine, o forzare la cripta profonda sotto: Vuoti più duri, molto più ricca."
+msgstr "Muri spezzati e una scala che scende. Una marcia guidata dal tuo campione può perquisire le rovine, o forzare la cripta profonda sotto: Vuoti più duri, bottino molto più ricco."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Qui un tempo sorgeva la casa di un dio. Una marcia guidata dal tuo campione può perquisire ciò che resta, o forzare la cripta profonda sotto: Vuoti più duri, molto più ricca."
+msgstr "Qui un tempo sorgeva la casa di un dio. Una marcia guidata dal tuo campione può perquisire ciò che resta, o forzare la cripta profonda sotto: Vuoti più duri, bottino molto più ricco."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Qualcosa respira ancora sotto queste pietre. Una marcia guidata dal tuo campione può perquisire le rovine, o forzare la cripta profonda sotto: Vuoti più duri, molto più ricca."
+msgstr "Qualcosa respira ancora sotto queste pietre. Una marcia guidata dal tuo campione può perquisire le rovine, o forzare la cripta profonda sotto: Vuoti più duri, bottino molto più ricco."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5531,7 +5531,7 @@ msgstr "«Le mie radici ora sono in ognuno di essi. Che qualcuno provi a strappa
 
 #: scripts/game/saga_text.gd
 msgid "“The rival lords think I am too small to notice. I swear to beat %d of them. They will notice.”"
-msgstr "«I signori rivali mi credono troppo piccolo per notarmi. Giuro di batterne %d. Mi noteranno.»"
+msgstr "«I signori rivali mi credono troppo piccolo per essere notato. Giuro di batterne %d. Mi noteranno.»"
 
 #: scripts/game/saga_text.gd
 msgid "“They noticed. Oath kept, Keeper. Can I go back in my hole now?”"

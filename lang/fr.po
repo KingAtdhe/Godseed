@@ -3707,7 +3707,7 @@ msgstr "Encore un drapeau blanc. La paix coûte du grain et de la pierre, la gue
 
 #: scripts/game/saga.gd
 msgid "The Thornbound move by night. Whoever is weakest at the Gates will be their prey."
-msgstr "Les Liés-d'Épines avancent de nuit. Le plus faible aux Portes sera leur proie."
+msgstr "Les Liés d'épines avancent de nuit. Le plus faible aux Portes sera leur proie."
 
 #: scripts/game/saga.gd
 msgid "Pilgrims crowd the roads to the Godwell. They will sing for whoever holds the Heart at the end."
@@ -5191,7 +5191,7 @@ msgstr "Les Creux déferlent sur %s:art. Pendant %d heures, ses repaires combatt
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Le sol se fend au-dessus de %s:art, et les Creux s'en déversent. Pendant %d heures, ses repaires combattent %d niveaux plus forts et rapportent moitié plus de butin."
+msgstr "Le sol se fend dans %s:art, et les Creux en jaillissent. Pendant %d heures, ses repaires combattent %d niveaux plus forts et rapportent moitié plus de butin."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5239,15 +5239,15 @@ msgstr "Ce qui reste des anciennes demeures des dieux. Une marche menée par ton
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Des murs brisés et un escalier qui descend. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
+msgstr "Des murs brisés et un escalier qui descend. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, un butin bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "La maison d'un dieu se dressait ici autrefois. Une marche menée par ton champion peut fouiller ce qu'il en reste, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
+msgstr "La maison d'un dieu se dressait ici autrefois. Une marche menée par ton champion peut fouiller ce qu'il en reste, ou percer la crypte profonde en dessous : des Creux plus durs, un butin bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Quelque chose respire encore sous ces pierres. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
+msgstr "Quelque chose respire encore sous ces pierres. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, un butin bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."

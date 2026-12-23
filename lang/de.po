@@ -5191,7 +5191,7 @@ msgstr "Die Hohlen überfluten %s:acc. %d Stunden lang kämpfen die Baue dort %d
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Über %s:dat bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
+msgstr "In %s:dat bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5235,19 +5235,19 @@ msgstr "Der letzte Reiter einer Karawane erreichte blutend dein Tor: Die Hohlen 
 
 #: scripts/game/saga_text.gd
 msgid "What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Was von den alten Häusern der Götter übrig ist. Ein Marsch unter deinem Champion kann sie durchsuchen oder in das tiefe Gewölbe darunter einbrechen: härtere Hohle, weit reichere Beute."
+msgstr "Was von den alten Häusern der Götter übrig ist. Ein Marsch unter deinem Champion kann sie durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Zerbrochene Mauern und eine Treppe nach unten. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Zerbrochene Mauern und eine Treppe nach unten. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Hier stand einst das Haus eines Gottes. Ein Marsch unter deinem Champion kann durchsuchen, was übrig ist, oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Hier stand einst das Haus eines Gottes. Ein Marsch unter deinem Champion kann durchsuchen, was übrig ist, oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Unter diesen Steinen atmet noch etwas. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Unter diesen Steinen atmet noch etwas. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5531,7 +5531,7 @@ msgstr "„Meine Wurzeln stecken jetzt in jedem davon. Soll doch jemand versuche
 
 #: scripts/game/saga_text.gd
 msgid "“The rival lords think I am too small to notice. I swear to beat %d of them. They will notice.”"
-msgstr "„Die rivalisierenden Fürsten halten mich für zu klein, um mich zu bemerken. Ich schwöre, %d von ihnen zu besiegen. Sie werden es bemerken.“"
+msgstr "„Die rivalisierenden Fürsten halten mich für zu klein, um aufzufallen. Ich schwöre, %d von ihnen zu besiegen. Sie werden es bemerken.“"
 
 #: scripts/game/saga_text.gd
 msgid "“They noticed. Oath kept, Keeper. Can I go back in my hole now?”"
@@ -5615,7 +5615,7 @@ msgstr "„Die rivalisierenden Fürsten haben die alten Gesetze der Straße gebr
 
 #: scripts/game/saga_text.gd
 msgid "“Judgment is done. The record shows every verdict, and the oath is kept.”"
-msgstr "„Das Urteil ist gesprochen. Das Protokoll zeigt jedes Urteil, und der Eid ist gehalten.“"
+msgstr "„Das Urteil ist gesprochen. Das Protokoll zeigt jeden Spruch, und der Eid ist gehalten.“"
 
 #: scripts/game/saga_text.gd
 msgid "“My father's sword is dull from use, Keeper. They say Kharzul's own anvils lie in the ruins. I swear to search %d of them and find one worth the edge.”"

@@ -5143,7 +5143,7 @@ msgstr "As estradas para o Poço dos Deuses estão cheias de peregrinos. Vão ca
 
 #: scripts/game/saga_text.gd
 msgid "Bards have started the songs about this Age. They have left the last verse blank."
-msgstr "Os bardos começaram as canções sobre esta Era. Deixaram o último verso em branco."
+msgstr "Os bardos começaram as canções sobre esta Era. Deixaram a última estrofe em branco."
 
 #: scripts/game/saga_text.gd
 msgid "Four days left. A siege broken now takes Dominion out of a rival's hands."
@@ -5191,7 +5191,7 @@ msgstr "Os Vazios avançam sobre %s:art. Por %d horas seus covis lutam %d nívei
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "O chão se abre sobre %s, e os Vazios jorram de lá. Por %d horas, seus covis lutam %d níveis mais fortes e rendem metade a mais de saque."
+msgstr "O chão se abre em %s:art, e os Vazios jorram de lá. Por %d horas, seus covis lutam %d níveis mais fortes e rendem metade a mais de saque."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5239,15 +5239,15 @@ msgstr "O que resta das velhas casas dos deuses. Uma marcha liderada pelo seu ca
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Paredes quebradas e uma escada que desce. Uma marcha liderada pelo seu campeão pode vasculhar as ruínas, ou arrombar a cripta profunda abaixo: Vazios mais duros, muito mais rica."
+msgstr "Paredes quebradas e uma escada que desce. Uma marcha liderada pelo seu campeão pode vasculhar as ruínas, ou arrombar a cripta profunda abaixo: Vazios mais duros, saque muito mais rico."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Aqui já ficou a casa de um deus. Uma marcha liderada pelo seu campeão pode vasculhar o que restou, ou arrombar a cripta profunda abaixo: Vazios mais duros, muito mais rica."
+msgstr "Aqui já ficou a casa de um deus. Uma marcha liderada pelo seu campeão pode vasculhar o que restou, ou arrombar a cripta profunda abaixo: Vazios mais duros, saque muito mais rico."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Algo ainda respira sob estas pedras. Uma marcha liderada pelo seu campeão pode vasculhar as ruínas, ou arrombar a cripta profunda abaixo: Vazios mais duros, muito mais rica."
+msgstr "Algo ainda respira sob estas pedras. Uma marcha liderada pelo seu campeão pode vasculhar as ruínas, ou arrombar a cripta profunda abaixo: Vazios mais duros, saque muito mais rico."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5351,7 +5351,7 @@ msgstr "Guarda do porto que arrasta sua âncora para a batalha. Nada passa por u
 
 #: scripts/game/saga_text.gd
 msgid "A messenger who has never once been late. Her horn puts the wind at everyone's back."
-msgstr "Mensageira que nunca, nem uma vez, se atrasou. Seu berrante põe o vento nas costas de todos."
+msgstr "Mensageira que nunca, nem uma vez, se atrasou. Sua trompa põe o vento nas costas de todos."
 
 #: scripts/game/saga_text.gd
 msgid "A young spear-fisher who fights like the undertow: patient, then all at once."
@@ -5375,7 +5375,7 @@ msgstr "Lenhador que tomou o lugar de uma árvore caída na floresta. A pele del
 
 #: scripts/game/saga_text.gd
 msgid "A small slinger who digs in where nobody can find him. Nobody has found him yet."
-msgstr "Pequeno fundibulário que se entoca onde ninguém consegue achá-lo. Ninguém o achou ainda."
+msgstr "Pequeno fundeiro que se entoca onde ninguém consegue achá-lo. Ninguém o achou ainda."
 
 #: scripts/game/saga_text.gd
 msgid "A prince who died, and came back without his colour. His arrows fly best at night."

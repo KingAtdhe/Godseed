@@ -3707,7 +3707,7 @@ msgstr "Otra bandera blanca. La paz cuesta grano y piedra, y la guerra cuesta tr
 
 #: scripts/game/saga.gd
 msgid "The Thornbound move by night. Whoever is weakest at the Gates will be their prey."
-msgstr "Los Atados por Espinas avanzan de noche. El más débil en las Puertas será su presa."
+msgstr "Los Atados de Espinas avanzan de noche. El más débil en las Puertas será su presa."
 
 #: scripts/game/saga.gd
 msgid "Pilgrims crowd the roads to the Godwell. They will sing for whoever holds the Heart at the end."
@@ -5191,7 +5191,7 @@ msgstr "Los Huecos inundan %s:art. Durante %d horas sus guaridas luchan %d nivel
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "El suelo se abre sobre %s, y los Huecos brotan de él. Durante %d horas, sus guaridas luchan %d niveles más fuertes y dan la mitad más de botín."
+msgstr "El suelo se abre en %s:art, y los Huecos brotan de él. Durante %d horas, sus guaridas luchan %d niveles más fuertes y dan la mitad más de botín."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5239,15 +5239,15 @@ msgstr "Lo que queda de las viejas casas de los dioses. Una marcha liderada por 
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Muros rotos y una escalera que baja. Una marcha guiada por tu campeón puede registrar las ruinas, o forzar la cripta profunda de abajo: Huecos más duros, mucho más rica."
+msgstr "Muros rotos y una escalera que baja. Una marcha guiada por tu campeón puede registrar las ruinas, o forzar la cripta profunda de abajo: Huecos más duros, botín mucho más rico."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Aquí se alzó una vez la casa de un dios. Una marcha guiada por tu campeón puede registrar lo que queda, o forzar la cripta profunda de abajo: Huecos más duros, mucho más rica."
+msgstr "Aquí se alzó una vez la casa de un dios. Una marcha guiada por tu campeón puede registrar lo que queda, o forzar la cripta profunda de abajo: Huecos más duros, botín mucho más rico."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Algo respira todavía bajo estas piedras. Una marcha guiada por tu campeón puede registrar las ruinas, o forzar la cripta profunda de abajo: Huecos más duros, mucho más rica."
+msgstr "Algo respira todavía bajo estas piedras. Una marcha guiada por tu campeón puede registrar las ruinas, o forzar la cripta profunda de abajo: Huecos más duros, botín mucho más rico."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5391,11 +5391,11 @@ msgstr "Sepulturero que escucha a los muertos. Le pagan en fuerza por escucharlo
 
 #: scripts/game/saga_text.gd
 msgid "A lantern-bearer whose light shows every enemy their own worst night."
-msgstr "Portadora de linterna cuya luz muestra a cada enemigo su peor noche."
+msgstr "Portadora de farol cuya luz muestra a cada enemigo su peor noche."
 
 #: scripts/game/saga_text.gd
 msgid "A boy who found a lantern in a crypt and never put it down. Its light burns the Hollow."
-msgstr "Muchacho que encontró una linterna en una cripta y nunca la soltó. Su luz quema a los Huecos."
+msgstr "Muchacho que encontró un farol en una cripta y nunca lo soltó. Su luz quema a los Huecos."
 
 #: scripts/game/saga_text.gd
 msgid "The first knight of Solenne's order. Her spear catches the dawn and does not let go."
@@ -5531,7 +5531,7 @@ msgstr "«Mis raíces están ahora en todos ellos. Que alguien intente arrancarl
 
 #: scripts/game/saga_text.gd
 msgid "“The rival lords think I am too small to notice. I swear to beat %d of them. They will notice.”"
-msgstr "«Los señores rivales creen que soy demasiado pequeño para notarme. Juro derrotar a %d de ellos. Lo notarán.»"
+msgstr "«Los señores rivales creen que soy demasiado pequeño para fijarse en mí. Juro derrotar a %d de ellos. Lo notarán.»"
 
 #: scripts/game/saga_text.gd
 msgid "“They noticed. Oath kept, Keeper. Can I go back in my hole now?”"
@@ -5563,19 +5563,19 @@ msgstr "«Ya lo han dicho. Casi todo era sobre ti, Guardián. Todo amable. El ju
 
 #: scripts/game/saga_text.gd
 msgid "“Every Pass and shrine needs a lantern after dark. I swear to take %d Passes, shrines or Gates, and hang one in each.”"
-msgstr "«Cada Paso y cada santuario necesita una linterna al anochecer. Juro tomar %d Pasos, santuarios o Puertas, y colgar una en cada uno.»"
+msgstr "«Cada Paso y cada santuario necesita un farol al anochecer. Juro tomar %d Pasos, santuarios o Puertas, y colgar uno en cada uno.»"
 
 #: scripts/game/saga_text.gd
 msgid "“The lanterns are hung. Anything that comes up those roads at night will see its own worst night first.”"
-msgstr "«Las linternas están colgadas. Lo que suba por esos caminos de noche verá primero su peor noche.»"
+msgstr "«Los faroles están colgados. Lo que suba por esos caminos de noche verá primero su peor noche.»"
 
 #: scripts/game/saga_text.gd
 msgid "“Lords are afraid of the dark, did you know? I swear to beat %d rival lords, and I will bring my lantern.”"
-msgstr "«Los señores le tienen miedo a la oscuridad, ¿lo sabías? Juro derrotar a %d señores rivales, y llevaré mi linterna.»"
+msgstr "«Los señores le tienen miedo a la oscuridad, ¿lo sabías? Juro derrotar a %d señores rivales, y llevaré mi farol.»"
 
 #: scripts/game/saga_text.gd
 msgid "“They were afraid of the lantern too. The oath is kept. Can I keep the lantern?”"
-msgstr "«También le tenían miedo a la linterna. El juramento está cumplido. ¿Puedo quedarme la linterna?»"
+msgstr "«También le tenían miedo al farol. El juramento está cumplido. ¿Puedo quedarme el farol?»"
 
 #: scripts/game/saga_text.gd
 msgid "“The first knight of the order leads, or she is not first. I swear to lead %d victories, Keeper.”"
@@ -5771,11 +5771,11 @@ msgstr "«Cada victoria dirigida, a cada enemigo le mostré su peor noche. La m�
 
 #: scripts/game/saga_text.gd
 msgid "“The lantern burns the Hollow. The biggest Hollow too, I bet. I swear to beat %d lairs of level 8 or more, or Behemoths!”"
-msgstr "«La linterna quema a los Huecos. A los más grandes también, seguro. ¡Juro derrotar %d guaridas de nivel 8 o superior, o Behemots!»"
+msgstr "«El farol quema a los Huecos. A los más grandes también, seguro. ¡Juro derrotar %d guaridas de nivel 8 o superior, o Behemots!»"
 
 #: scripts/game/saga_text.gd
 msgid "“The giants were scared of the lantern too! Two oaths kept. Now can I keep the lantern?”"
-msgstr "«¡Los gigantes también le tenían miedo a la linterna! Dos juramentos cumplidos. ¿Ahora me puedo quedar la linterna?»"
+msgstr "«¡Los gigantes también le tenían miedo al farol! Dos juramentos cumplidos. ¿Ahora me puedo quedar el farol?»"
 
 #: scripts/game/saga_text.gd
 msgid "“The order's first chapter-houses are ruins now. I swear to search %d ruins and bring back our first rule, word for word.”"

@@ -5011,7 +5011,7 @@ msgstr "„Drogi Strażniku, nasi żołnierze stoją pod twoimi murami. Bylibyś
 
 #: scripts/game/saga_text.gd
 msgid "“The moon forgets no debt, Keeper, and you owe us a place. We have come to collect it. Lady Ondine Moonmere.”"
-msgstr "„Księżyc nie zapomina żadnego długu, Strażniku, a my mamy u ciebie jedno miejsce. Przybyliśmy je odebrać. Lady Ondine Moonmere.”"
+msgstr "„Księżyc nie zapomina żadnego długu, Strażniku, a u ciebie mamy do odebrania pewne miejsce. Przyszliśmy po nie. Lady Ondine Moonmere.”"
 
 #: scripts/game/saga_text.gd
 msgid "“Dear Keeper, war is so tiring for everyone. Let us sign something lovely and rest. The price is modest, by our standards. Ondine.”"
@@ -5075,7 +5075,7 @@ msgstr "Patrol Przymierza przyłapano na mierzeniu twoich murów. Jeszcze nie sk
 
 #: scripts/game/saga_text.gd
 msgid "The last horde of the Tide gathers. Tomorrow the Godwell's Gates open, whether you are ready or not."
-msgstr "Ostatnia horda Fali się zbiera. Jutro otworzą się Bramy Boskiego Źródła, gotowe czy nie."
+msgstr "Ostatnia horda Fali się zbiera. Jutro otworzą się Bramy Boskiego Źródła, bez względu na twoją gotowość."
 
 #: scripts/game/saga_text.gd
 msgid "The Hollow are thinning on the roads. Scouts at the Godwell hear stone grinding on stone: the Gates open tomorrow."
@@ -5231,7 +5231,7 @@ msgstr "Kupcy zaatakowani przez Wydrążonych zabarykadowali się przy polu. Dot
 
 #: scripts/game/saga_text.gd
 msgid "A caravan's last rider reached your gate, bleeding: the Hollow have the wagons surrounded at a field. You have %d hours to save them."
-msgstr "Ostatni jeździec karawany dotarł do twojej bramy, krwawiąc: Wydrążeni otoczyli wozy przy polu. Czas na ratunek w godzinach: %d."
+msgstr "Ostatni jeździec karawany dotarł do twojej bramy, krwawiąc: Wydrążeni otoczyli wozy przy polu. Masz %d [godzinę|godziny|godzin], by je ocalić."
 
 #: scripts/game/saga_text.gd
 msgid "What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer."
@@ -5255,7 +5255,7 @@ msgstr "Księżyc wschodzi nisko i pomarańczowo, a żniwiarze pracują przy jeg
 
 #: scripts/game/saga_text.gd
 msgid "Merchants from every ring set up their stalls outside your granaries."
-msgstr "Kupcy z każdego kręgu rozstawiają kramy przed twoimi spichlerzami."
+msgstr "Kupcy z każdego pierścienia rozstawiają kramy przed twoimi spichlerzami."
 
 #: scripts/game/saga_text.gd
 msgid "The herds have never been so fat, and your recruits eat like lords."
@@ -5435,7 +5435,7 @@ msgstr "„Każdy z nich rozbił się o moją tarczę. Znajdź mi większych.”
 
 #: scripts/game/saga_text.gd
 msgid "“There are old forges under the ruins. I swear to search %d ruins and bring back what Kharzul left there.”"
-msgstr "„Pod ruinami są stare kuźnie. Przysięgam przeszukać ruiny i przynieść to, co Kharzul tam zostawił. Ile ruin: %d.”"
+msgstr "„Pod ruinami są stare kuźnie. Przysięgam przeszukać %d [ruinę|ruiny|ruin] i przynieść to, co Kharzul tam zostawił.”"
 
 #: scripts/game/saga_text.gd
 msgid "“I found his hammers, his tongs, and a mould I broke without telling anyone. The oath is kept.”"
@@ -5459,7 +5459,7 @@ msgstr "„Przysięga dotrzymana. Myślałem, że się ucieszę. Jestem głodny.
 
 #: scripts/game/saga_text.gd
 msgid "“A captain is only as good as his last voyage. I swear to lead %d victories, and bring every crew home.”"
-msgstr "„Kapitan jest wart tyle, ile jego ostatni rejs. Przysięgam poprowadzić zwycięstwa i sprowadzić do domu każdą załogę. Ile zwycięstw: %d.”"
+msgstr "„Kapitan jest wart tyle, ile jego ostatni rejs. Przysięgam poprowadzić %d [zwycięstwo|zwycięstwa|zwycięstw] i sprowadzić do domu każdą załogę.”"
 
 #: scripts/game/saga_text.gd
 msgid "“The voyages are done and the crews are home. Pour the salt, Keeper: Odrin keeps his word.”"
@@ -5587,7 +5587,7 @@ msgstr "„Zwycięstwa są spisane i zapieczętowane. Przysięga dotrzymana, pra
 
 #: scripts/game/saga_text.gd
 msgid "“I swear to stand in front of %d of the worst: lairs of level 8 or more, or Behemoths. My soldiers stand behind me, and they come home.”"
-msgstr "„Przysięgam stanąć naprzeciw najgorszych: %d legowisk poziomu 8 lub wyższego albo Behemotów. Moi żołnierze stoją za mną i wracają do domu.”"
+msgstr "„Przysięgam stanąć naprzeciw %d [najgorszego|najgorszych|najgorszych]: legowisk poziomu 8 lub wyższego albo Behemotów. Moi żołnierze stoją za mną i wracają do domu.”"
 
 #: scripts/game/saga_text.gd
 msgid "“The giants are down, and nobody behind my shield fell. The oath is kept.”"
@@ -5607,7 +5607,7 @@ msgstr "„Przysięgam zdobyć %d [Przełęcz, chram lub Bramę|Przełęcze, chr
 
 #: scripts/game/saga_text.gd
 msgid "“Every one is taken. My knees hurt and my oath is kept.”"
-msgstr "„Każda zdobyta. Bolą mnie kolana, a przysięga dotrzymana.”"
+msgstr "„Wszystkie zdobyte. Bolą mnie kolana, a przysięga dotrzymana.”"
 
 #: scripts/game/saga_text.gd
 msgid "“The rival lords have broken the old laws of the road. I swear to judge %d of them on the field.”"
