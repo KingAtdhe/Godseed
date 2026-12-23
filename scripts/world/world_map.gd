@@ -361,12 +361,35 @@ func _build_statues() -> void:
 
 func _build_bridges() -> void:
 	for b in gen.bridges:
-		var p: Vector2 = b[0]
-		var d: Vector2 = b[1]
+		var s := _bridge_span(b[0], b[1])
 		var n := MapProps.bridge()
-		n.position = Vector3(p.x, 0.15, p.y)
-		n.rotation.y = atan2(d.x, d.y)   # the bridge's length (local Z) along the road
+		n.position = Vector3(s[0].x, 0.15, s[0].y)
+		n.rotation.y = atan2(s[1].x, s[1].y)   # the bridge's length (local Z) along the road
+		n.scale = Vector3(1.0, 1.0, s[2] / 16.1)
+		n.set_meta("bridge", true)
 		add_child(n)
+
+
+## Where a bridge stands: [middle, direction, length]. The road and river lines cross somewhere in the water, not in
+## its middle, and the river is wider in its bends: go out both ways until the bank, turning up to 30 degrees off the
+## road where that finds a shorter way over. Drawing only: marches walk the road as before.
+func _bridge_span(p: Vector2, d: Vector2) -> Array:
+	var best := [p, d, 16.1]
+	var least := INF
+	for turn in [0.0, 10.0, -10.0, 20.0, -20.0, 30.0, -30.0]:
+		var dir := d.rotated(deg_to_rad(turn))
+		var ends := [0.0, 0.0]
+		for side in 2:
+			var sgn := 1.0 if side == 0 else -1.0
+			var r := 2.0
+			while r < 20.0 and gen.height_at(p.x + dir.x * r * sgn, p.y + dir.y * r * sgn) < 0.35:
+				r += 0.5
+			ends[side] = r + 1.0   # a metre onto the bank
+		var length: float = ends[0] + ends[1]
+		if length + absf(turn) * 0.1 < least:
+			least = length + absf(turn) * 0.1
+			best = [p + dir * (ends[0] - ends[1]) * 0.5, dir, maxf(length, 12.0)]
+	return best
 
 
 func _build_nature() -> void:
@@ -425,6 +448,10 @@ func _build_nature() -> void:
 			tint = tint * Color(1.05, 1.0, 0.85)
 		if kind == 1:
 			tint = tint * Color(0.86, 0.92, 0.82)   # the oak's painted leaves are brighter than the pine's
+		# none on a bridge's ends (dropped here, after the dice, so every other tree keeps its place)
+		if gen.bridges.any(func(b): return (b[0] as Vector2).distance_to(Vector2(x, z)) < 11.0):
+			xf.pop_back()
+			continue
 		cols.append(tint)
 		kinds.append(kind)
 		snow.append(clampf((sn - 0.25) * 1.6, 0.0, 0.85))

@@ -221,6 +221,7 @@ static func decal_mat(name: String, col: Color, add: bool = false) -> StandardMa
 	m.albedo_color = col
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.disable_receive_shadows = true
+	m.disable_fog = true   # it is a mark for the player, not a thing in the air: fog greyed the far rings
 	return m
 
 

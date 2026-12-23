@@ -328,12 +328,16 @@ func team_color() -> Color:
 	return Color(0.23, 0.55, 1.0) if team == 0 else Color(1.0, 0.22, 0.16)
 
 
+## The rings' brightness on this field: a pale ground (snow) wants darker paint. Battlefield sets it.
+static var ring_tone := 1.0
+
+
 func _update_ring() -> void:
 	if _ring_mat == null:
 		return
-	var c := team_color()
+	var c := team_color() * ring_tone
 	if selected:
-		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0)
+		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0) if ring_tone >= 1.0 else Color(0.05, 0.55, 0.12, 1.0)
 		_ring.scale = Vector3(1.65, 1, 1.65) * radius
 	else:
 		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.85)

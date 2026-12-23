@@ -8,7 +8,10 @@ uniform float sway = 0.05;
 uniform float normal_depth = 0.5;   // the low tree meshes are far from the generator mesh: keep the baked normals soft
 uniform float calm = 0.0;   // the oak's painted leaves are a neon yellow-green: takes them down to a summer green
 
+uniform float top_y = 1000.0;   // the mesh's height: its tip's normals point sideways, so snow left it bare green
+
 varying float snow;
+varying float tip;
 
 void vertex() {
 	float h = max(VERTEX.y - 0.9, 0.0);
@@ -17,6 +20,7 @@ void vertex() {
 	VERTEX.x += sin(t) * sway * h * h * 0.12;
 	VERTEX.z += cos(t * 0.8) * sway * h * h * 0.08;
 	snow = INSTANCE_CUSTOM.r;
+	tip = smoothstep(0.78, 0.9, VERTEX.y / top_y);
 }
 
 void fragment() {
@@ -24,7 +28,7 @@ void fragment() {
 	float leaf = calm * smoothstep(0.02, 0.2, c.g - c.b);
 	c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.72) * vec3(0.74, 0.84, 0.62), leaf) * COLOR.rgb;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
-	float s = snow * smoothstep(0.15, 0.7, wn.y);
+	float s = snow * max(smoothstep(0.15, 0.7, wn.y), tip);
 	ALBEDO = mix(c, vec3(0.88, 0.92, 0.95), s);
 	vec3 orm = texture(orm_tex, UV).rgb;
 	AO = mix(1.0, orm.r, 0.6);
