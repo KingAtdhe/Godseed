@@ -8,6 +8,7 @@ extends SceneTree
 ## Looks at every visible text: wider than its control ("CUT"), outside the screen ("OFF"), out of its card or panel
 ## ("SPILL"), a header's words under its X ("HEAD"); every button smaller than a thumb ("SMALL") or lying on another
 ## ("OVER", with the modal on top only); a toast on a control, taller than wide or touching its frame ("TOAST").
+## Every tiding is opened (its answers with their price must fit their buttons), and each god's vows in the Season panel.
 ## SIZE=1280x720 sets the window (headless too). SCROLLS lists the panels that scroll.
 var steps: Array = []
 var wait := 3
@@ -302,6 +303,23 @@ func _setup() -> void:
 		_w()._mail_panel())
 	for i in 3:
 		_add("mail_%d" % i, func(): _w()._mail_panel(int(g.mail[i]["id"])))
+	for id in Tidings.all():   # every tiding opened: its letter and both answers with their price, then its row in the list
+		_add("tiding_" + id, func():
+			_close()
+			g.day = 45
+			g.mail.clear()
+			_w()._mail_panel(int(Tidings.send(g, id, 2)["id"])), 2)
+		_add("tiding_row_" + id, func(): _w()._mail_panel(), 2)
+	for dm in SagaMore.VOWS:   # the Season panel with each god's vows
+		_add("vows_" + dm, func():
+			_close()
+			g.domain = dm
+			g.saga["vows"] = [SagaMore.VOWS[dm][0]["id"]]
+			_w()._season_panel(), 2)
+	_add("vows_end", func():
+		g.domain = "ember"
+		g.saga["vows"] = []
+		g.mail.clear())
 	_add("menu", func():
 		_close()
 		_w()._open_menu())

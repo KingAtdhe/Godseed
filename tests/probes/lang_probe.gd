@@ -59,7 +59,7 @@ func _initialize() -> void:
 	Lang.use("fr")
 	_is(b.atr(b.text), "Attaque")
 	_is(Lang.f("%d [troop|troops] in training, all done in %s.", [0, "5:00"]).left(8), "0 troupe")
-	_is(Lang.f("%s: %s", ["Farm", "Walls"]), "Ferme : Remparts")
+	_is(Lang.f("%s: %s", ["Farm", "Walls"]), "Ferme : Remparts")
 	# Polish: three plural forms (1, 2-4 but not 12-14, the rest)
 	Lang.use("pl")
 	var sig := []
@@ -111,7 +111,7 @@ func _initialize() -> void:
 		m["text"] = str_to_var(var_to_str(m["text"]))
 		_is(Lang.show(m["title"]), "Land lost")
 		Lang.use("it")
-		_is(Lang.show(m["text"]).get_slice("\n", 1), "Un Passo esterno  -  preso da: La Marea dei Vuoti")
+		_is(Lang.show(m["text"]).get_slice("\n", 1), "Un Passo esterno  -  in mano a: La Marea dei Vuoti")
 	_names()
 	Lang.use("en")
 	print("LANG %s  %d checks, %d failed" % ["PASS" if bad == 0 else "FAIL", n, bad])
@@ -126,7 +126,7 @@ func _names() -> void:
 		"de": ["Belagert vom Eisernen Pakt", "Karawane der Dornengebundenen", "Zurück vom Bau der Hohlen St. 2\n1:00", "Angriff auf das Tor des Götterquells\n1:00", "Aschenschlund, wandernd"],
 		"pl": ["Oblegane przez Żelazne Przymierze", "Karawana Związanych Cierniem", "Powrót z Legowiska Wydrążonych, poz. 2\n1:00", "Atak na Bramę Boskiego Źródła\n1:00", "Popielna Paszcza, wędrująca"],
 		"fr": ["Assiégé par le Pacte de fer", "Caravane des Liés d'épines", "Retour du Repaire des Creux niv. 2\n1:00", "Attaque contre la Porte du Puits des Dieux\n1:00", "Gueule-de-cendre, errante"],
-		"es": ["Sitiado por el Pacto de Hierro", "Caravana de los Atados de Espinas", "Vuelta de la Guarida de Huecos nv. 2\n1:00", "Ataque a la Puerta del Pozo de los Dioses\n1:00", "Faucenizas, errante"],
+		"es": ["Asediado por el Pacto de Hierro", "Caravana de los Atados de Espinas", "Vuelta de la Guarida de Huecos nv. 2\n1:00", "Ataque a la Puerta del Pozo de los Dioses\n1:00", "Faucenizas, errante"],
 		"it": ["Assediato dal Patto di Ferro", "Carovana dei Legati di Spine", "Ritorno dalla Tana dei Vuoti liv. 2\n1:00", "Attacco alla Porta del Pozzo degli Dei\n1:00", "Fauci di cenere, errante"],
 		"pt_BR": ["Sitiado pelo Pacto de Ferro", "Caravana dos Atados por Espinhos", "Volta do Covil dos Vazios nv. 2\n1:00", "Ataque ao Portão do Poço dos Deuses\n1:00", "Goela de Cinza, vagando"]}
 	for c in want:
@@ -152,5 +152,11 @@ func _names() -> void:
 	Lang.use("pl")
 	var car := Lang.show(Lang.k("A caravan of %s rests at a field for %d hours, heavy with goods. Its guards are few. Raid it.", ["The Iron Covenant", 6]))
 	_is(car.get_slice(",", 0), "Karawana Żelaznego Przymierza odpoczywa przy polu przez 6 godzin")
+	for st in Tutorial.LINES:   # every hint of the first minutes speaks the language
+		_check(Lang.t(Tutorial.line(st)) != String(Tutorial.LINES[st]) and not Lang.t(Tutorial.line(st)).contains("Militia"), "tutorial step %s in Polish: %s" % [st, Tutorial.line(st)])
+	# (23 Dec 2026) a truce's price was English in the letter; a price in Polish is "300 drewna", not "300 drewno"
+	_is(Lang.show(Lang.k("Their price: %s", ["x"])) + Lang.show(load("res://scripts/game/saga.gd")._cost_k({"timber": 300, "stone": 12000})), "Their price: x300 drewna, 12\u00A0000 kamienia")
+	_is(Lang.f("“I heard something in the dark about %s, Keeper. It costs Faith to repeat. Secrets are not free between friends. Especially between friends.”", "The Thornbound").get_slice(",", 1), " co dotyczy Związanych Cierniem")
+	_is(Lang.f("Tap a rival lord's city on the world map and attack. A beaten lord rebuilds for {h} hours, so the next one is another.", {"h": 3}).get_slice("przez ", 1).get_slice(",", 0), "3 godziny")
 	_is(Lang.f("%s, wandering", "the Drowned Choir") + " / " + Lang.f("Attack on %s\n%s", ["Lady Vesna", "1"]), "Zatopiony Chór, wędrujący / Atak na Panią Vesnę\n1")
 	_is(Lang.gender("The Thornbound") + Lang.gender("Hollow lair Lv %d") + Lang.gender("nothing"), "p")

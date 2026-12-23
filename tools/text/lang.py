@@ -112,12 +112,19 @@ def read_po(path):
     return out
 
 
+def tied(t, code):
+    """No line may start with "%" (de, fr, es) or a French ":" "!" "?" ";" "»": the space before it does not break."""
+    if code in ("de", "fr", "es"): t = re.sub(r"(?<=[0-9d}]) (?=%(?![a-zA-Z(+.\d]))", "\u00a0", t)
+    if code == "fr": t = re.sub(r"(?<=\S) (?=[:;!?»])", "\u00a0", t).replace("« ", "«\u00a0")
+    return t
+
+
 def write_po(path, texts, tr, code):
     with open(path, "w", encoding="utf-8") as f:
         f.write('# GODSEED, %s. Machine-made; no native speaker has read it yet.\n# Rules and glossary: lang/glossary.md. Check: python3 tools/text/lang.py --check\n'
                 'msgid ""\nmsgstr ""\n"Language: %s\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n' % (code or "template", code))
         for k, where in sorted(texts.items(), key=lambda x: (x[1].split(":")[0], int((re.findall(r":(\d+)", x[1]) or [0])[0]))):
-            f.write('\n#: %s\nmsgid "%s"\nmsgstr "%s"\n' % (re.sub(r":\d+", "", where), esc(k), esc(tr.get(k, ""))))
+            f.write('\n#: %s\nmsgid "%s"\nmsgstr "%s"\n' % (re.sub(r":\d+", "", where), esc(k), esc(tied(tr.get(k, ""), code))))
         forms = FORMS_OF.get(path, {})
         if forms:
             f.write('\n# Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".\n')

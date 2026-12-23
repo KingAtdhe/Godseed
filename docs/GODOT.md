@@ -1921,3 +1921,24 @@ hold-card texts, tutorial, Codex and the 50 deeper-oath letters read against the
 - **Seen, not changed**: Go for "lairs of level 8" in the Age of Storms opens a level 7 lair, and Go for "Take a shrine" one behind a closed Inner
   Pass (the mission after it asks for the Pass). At 1280x720 with larger text the English talents panel scrolls by 24 px.
 - **Producer, 23 Dec**: `audio/music/world.ogg` had a faint tick at its loop; its last 10 ms are now faded into its first (jump at the seam 0.102 -> 0.022, level unchanged).
+
+## Languages round 43: every text since 18 Dec read as a translator (23 Dec 2026, localization)
+All 810 texts that came after 18 Dec read against the English in de, fr, es, it, pt_BR and pl; of the 1,876 older ones the terms
+by search in all of them and about 310 read. Still **machine-made: no native speaker has read any of it.**
+- **English left over in every language, now fixed**: the tutorial's hint "Open the Barracks and train 5 Militia." (its number was filled in
+  before the translation: `Tutorial.line` uses `Lang.f`), and the price in a truce letter ("300 timber": `Saga._cost_k` keeps it with
+  `Lang.k`; letters already in a save stay as they are).
+- **Names that did not match the Codex and the map**: Ashmaw, Anvilhold, the Iron Covenant ("Eiserner Bund", "Alliance de Fer"), the
+  Thornbound, the Husks, the Hollow Knights, the Drowned Moon, Overgrowth, the Age of Plenty / Storms, the Marshal (a woman).
+- **One word per thing**: oath and vow kept apart (Eid / Gelübde, serment / vœu; Polish vows are "ślubowanie", they were "ślub", a wedding),
+  tiding, alliance, rival lord, deep vault, siege, loot, Behemoth. All in `lang/glossary.md`.
+- **Missions**: a button named in a how-to stands in quotation marks with the button's own words, "Claim" is the word on the button.
+- **Grammar round names and numbers**: alliances in the tidings take their case or article; the chief line of a lair no longer needs a
+  gender or a case; Polish counts stand in the sentence ("przez 3 godziny", was "przez tyle godzin: 3") and prices are genitive
+  ("300 drewna"; `%d %s` is a text now, in `words.txt`); land lost needs no gender in fr, es, it, pt_BR.
+- **Address**: French said "vous" to the player on the defence and mission cards; Polish guessed that the player is a man in 8 lines.
+- **No-break spaces**: `lang.py` ties "5 %" (de, fr, es) and the French " :", " !", " ?", " ;", "« »" when it writes the files: no line starts with a sign.
+- **Fit**: the known 7 px in the French lair panel was the god's body ("Marche-fournaise", now "Marche-four"). `lang_shots.gd` also opens
+  every tiding with its priced answers, its row in Mail, and each god's vows.
+- **Seen, not changed**: tiding answers are infinitives in `tidings_more.gd` and imperatives in `tidings.gd` in the Romance languages and German;
+  a long answer with its price falls back to the body font beside the Cinzel one.

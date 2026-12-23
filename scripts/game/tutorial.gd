@@ -11,7 +11,7 @@ const LINES := {
 	PLANT: "Tap the Seed to plant your Godseed.",
 	FARM: "Build a Farm. Every soldier eats Grain.",
 	BARRACKS: "Build a Barracks to train infantry.",
-	TRAIN: "Open the Barracks and train %d Militia." % TRAIN_N,
+	TRAIN: "Open the Barracks and train %d Militia.",
 	CHAMPION: "A champion has come to fight for your god.",
 	HUNT: "The Hollow nest next to your city. Tap their lair and attack.",
 	MARCHING: "Your army is marching. The battle opens when it arrives.",
@@ -61,7 +61,7 @@ static func instant_train(step: int) -> bool:
 
 
 static func line(step: int) -> String:
-	return LINES.get(step, "")
+	return Lang.f(LINES[TRAIN], TRAIN_N) if step == TRAIN else String(LINES.get(step, ""))   # (its number was filled in before the translation: English everywhere)
 
 
 ## (`state` is Game.sites: this script can't name the Game autoload, which uses it.)

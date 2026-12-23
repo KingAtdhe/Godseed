@@ -28,12 +28,26 @@ All translations here are **machine-made** (Claude, 17 Dec 2026). No native spea
 | Kinship | Sippe | Parenté | Afinidad | Affinità | Afinidade | Pokrewieństwo |
 | Sanctum | Sanktum | Sanctum | Sagrario | Sacrario | Sacrário | Sanktuarium |
 | the Wounded god | verwundet | blessé | herido | ferito | ferido | ranny |
+| oath (a champion's) / vow (a god's) | Eid / Gelübde | serment / vœu | juramento / voto | giuramento / voto | juramento / voto | przysięga / ślubowanie (never "ślub": a wedding) |
+| tiding, the day's tidings | Nachricht(en) des Tages (not "Kunde": a customer) | nouvelle(s) du jour | noticia(s) del día | notizia/e del giorno | notícia(s) do dia | wieść, wieści dnia |
+| alliance | Bündnis | alliance | alianza | alleanza | aliança | sojusz (Przymierze is only the Iron Covenant) |
+| rival lord | rivalisierender Fürst | seigneur rival | señor rival | signore rivale | senhor rival | wrogi władca |
+| champion / lead champion | Champion / erster Champion | champion / champion principal | campeón / campeón principal | campione / campione principale | campeão / campeão principal | czempion / główny czempion |
+| deep vault | tiefes Gewölbe | crypte profonde | cripta profunda | cripta profonda | cripta profunda | głęboka krypta |
+| siege (of a place) / loot | Belagerung / Beute | siège / butin | asedio / botín | assedio / bottino | cerco / saque | oblężenie / łupy |
+| Claim (the button) | Abholen | Prendre | Recibir | Ritira | Receber | Odbierz |
+| Ashmaw / Anvilhold | Aschenschlund / Ambosshalt | Gueule-de-cendre / Enclumeval | Faucenizas / Yunquehondo | Fauci di cenere / Incudinfonda | Goela de Cinza / Bigorna Funda | Popielna Paszcza (f) / Kowadłogród |
+| Behemoth / Husks | Behemoth / Hüllen | Béhémoth / Coquilles | Behemot / Cáscaras | Behemoth / Gusci | Behemoth / Cascas | Behemot / Łupiny |
+| darling (Merrowen) / little one (Sylvara) | Liebling / Kleines | mon cœur / petit | cariño / pequeño | tesoro / piccolo | querido / pequeno | kochanie / maleńki |
 
 ## Rules
 
 - A name or a number that the game fills in (%s, %d, {name}) has no gender or case the sentence could know: put it after a colon ("Angriff: %s"), not inside the grammar.
-- German, French and Spanish write a space before %; the pieces `%%` (a percent sign in a text with values) and `{0%}` stay exactly as they are.
+- German, French and Spanish write a space before % (and French before : ; ! ? »): `lang.py` makes it a no-break space, so no line starts with the sign; the pieces `%%` (a percent sign in a text with values) and `{0%}` stay exactly as they are.
 - `[one|more]` is a plural: "%d [Punkt|Punkte]". Leave it out when the word doesn't change.
+- A button named in a text stands in the language's quotation marks, with exactly the button's words: „Ausbauen“, « Améliorer », «Mejorar», «Migliora», “Melhorar”, „Ulepsz”.
+- The number belongs in the sentence: "o {up} [poziom|poziomy|poziomów]", not "liczba poziomów: {up}". A bracket also follows a value in braces.
+- French says "tu" to the player; "vous" only where a god speaks to the soldiers. Pass, Gate, Heart keep their capital everywhere (Col, Paso, Passo, Passagem, Przełęcz).
 - `%2$s` is the second value, for another word order.
 - Buttons are short: the widest is about 24 letters, the map's left menu about 18.
 - After a change: `python3 tools/text/lang.py --check`, then `tests/probes/lang_shots.gd` in that language.
