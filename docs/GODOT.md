@@ -2126,3 +2126,33 @@ it 109, pt_BR 103, pl 139 of 2,742. Still **machine-made: no native speaker has 
   ("We have smiths") stay statements. Interface buttons keep the infinitive in de, fr, es and pt.
 - **Glossary**: `lang/glossary.md` (there is one file; none was made in `tools/text`) has the new terms and four rules.
 - **English source**: no text changed.
+
+## Tide and Umbra measured (23 Dec 2026, design)
+- **No rule was changed: Tide's 1 of 6 and Umbra's 5 of 6 were luck.** `pacing_sim` STEP=20, attentive, only claiming missions,
+  all five gods on seeds 1-20 (100 Ages, the seeds of "The Behemoth once a day" among them). Won / Crowns worn / Dominion against
+  the best rival with nobody's Crown counted (+- standard error):
+
+  | God | Won | 95% range | Crown | Without the Crown |
+  |---|---|---|---|---|
+  | Ember | 12 of 20 | 39-78% | 9 | 1.05 +-0.04 |
+  | Tide | 11 of 20 | 34-74% | 10 | 1.02 +-0.02 |
+  | Verdant | 10 of 20 | 30-70% | 5 | 1.02 +-0.04 |
+  | Umbra | 11 of 20 | 34-74% | 10 | 1.01 +-0.03 |
+  | Aurum | 10 of 20 | 30-70% | 8 | 1.01 +-0.03 |
+
+- **Against the other four on the same seed**: Tide's wins +1 point (+-14), its Dominion ratio without the Crown -0.7% (+-2.3);
+  Umbra +1 (+-13) and -1.3% (+-3.9). On the seeds nobody had looked at: Tide won 6 of 8 (13-20), Umbra 6 of 14 (2, 3, 9-20).
+- **How sure**: a god who truly won 35% would show 11 or more of 20 one time in 20, and one who truly won 75% 11 or fewer about
+  one time in 25. A big fault is ruled out; a lean of about ten points either way is not (that takes some 200 Ages a god).
+- **Why six Ages mislead**: the Crown (15,000) goes with who holds the Heart on the Last Night. 41 of the 42 Ages with the Crown
+  were won, 13 of the 58 without. Umbra's 5 wins of 6 were its 5 Crowns; without them it was the weakest of the five there.
+  Judge a god by the ratio without the Crown, or by 20 seeds, not by the wins of six.
+- **Pacing** (the same 100 Ages): Ascendant day 34.8 (34-37), Sanctum 25 after 50.4 days (48.6-55.1), 54 won.
+- **Troop card** (`Details.troop`): the kind is one whole text for each class (`KIND`, `KIND_ELITE`, "Godseed infantry") instead of
+  "Elite" / "Tier 3" set before the class's name in code: "Elitarni łucznicy", "Archers d'élite", "Elite-Schützen", "Arcieri scelti".
+  Found in the same card: the lock line glued "Opens at:", a building or stage and a bracket ("Otwiera się: Koszary: zbuduj.");
+  it is now one of three sentences (another god's troop, the stage with its Faith and Sanctum, the building). "They deal 20% more"
+  said "they" of a singular ("jazda (zadają ...)"): the translations now speak of damage taken. 12 new texts and that one
+  redone, machine-made. `hold_probe` prints and checks every troop's card for every god in seven languages.
+- **Checked**: `check_scripts`, `save`, `oldsave`, `troops`, `lang`, `hold`, `missions`, `rewards`, `content` pass; `text_probe` fails on
+  the six unrecorded chapter lines only; `lang.py --check` ok; the Veil Archers' card looked at in Polish and German.
