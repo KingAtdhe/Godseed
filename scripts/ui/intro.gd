@@ -64,6 +64,11 @@ func _ready() -> void:
 		_to_cards.call_deferred()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # Android back skips the opening, like its button
+		_to_cards()
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _fall:

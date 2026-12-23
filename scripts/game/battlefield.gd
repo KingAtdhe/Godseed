@@ -696,6 +696,16 @@ func _charge(who: Array[Unit], mine: Array[Unit]) -> void:
 
 # ------------------------------------------------------------------------------------------------------ input
 
+## Android back: lets go of an aimed power, and leaves a battle that is over. It never retreats by itself.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _aiming:
+		_stop_aim()
+	elif over:
+		_return_to_map()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_on_touch(event)

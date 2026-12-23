@@ -1779,3 +1779,28 @@ probe. `GODS=ember,umbra FROM=/TO=<mission id> BIG=1 LOW=1 WIDE=1`. `qa43_missio
   lairs (`finish_battle` notes "hunt" for anything but Passes and shrines); the bot beats about 275 lairs and 250 lords an
   Age, so counting right would leave that vow just in reach, and Rites, events and pacing would need measuring again. The Behemoth's lair fills up
   every 7.5 minutes all day: at Ascendant 21 Relics and 17 Sigils a kill, for whoever camps there.
+
+## Interface round 43 (22-23 Dec 2026, ux)
+Every screen walked in pictures and by measure (`lang_shots.gd`, `ux43.gd`). What was wrong and is fixed:
+- **Android back and cards**: `UiKit.back_closes_card(tree)` closes the topmost modal card, whoever opened it (every
+  `UiKit.modal` backdrop is in the group `UiKit.CARDS`). Title, city and world map ask it first. Before, back on the
+  title's Settings or "a new realm?" closed the game, and with the speed-up card open it closed the panel under the card.
+  Back also skips the opening, lets go of an aimed Fire Burst and leaves a battle that is over (it never retreats).
+- **Walls**: `city_view._on_built` returned early for them (they have no plot), so raising the Walls never made the ring
+  higher, gave no sound or toast and left the open card on the old level. The ring now also has a name plaque over the
+  gatehouse (`_walls_name`, `CityOverlay.walls`), so a player can see it is a building.
+- **Siege and tier 5 prices** (four resources) pushed the city panel wider than its place, under the right-hand buttons and
+  the toast: `_price` picks letters and pictures that fit the column.
+- **Toasts in the lane**: the lane is as wide as the room left of what is open (`UiKit.lane_free`, up to 520), a text of
+  more than one line stands on the square panel (the plaque's pointed ends grow with its height and ran through the
+  words), a text that would take more than three lines there goes in one line over the top bar, and a toast is placed
+  again when something wider opens.
+- **Mission card**: "Chapter 1 of 10" stands small over the chapter's title; the title alone fits before the X.
+- **Academy** without scrolling at 16:9 with larger text: letters go down a step (to 16 at least) until it fits.
+- **Names cut in English** ("Longbo...", "Ember Sa..." in the march list): `UiKit.shrink` / `fit` work in every language.
+- The attack line has its plaque and goes under the god's subtitle when they would meet; the Hall of Law's card has the
+  gods' painting like the other domain buildings.
+- **Probes**: `ux43.gd` (real taps: every building opens, every button of the world's column answers, X and back close every
+  panel, toasts, chapter titles, the Academy); `lang_shots.gd` also looks at every mission, the Saga tabs and toasts, and
+  reports text out of its panel, words under an X, buttons too small or on one another, and panels that scroll
+  (`SIZE=1280x720`). Sheet: `docs/godot_shots/ux_r43_sheet.jpg`.

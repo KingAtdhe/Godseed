@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not UiKit.back_closes_card(get_tree()):   # Settings, "a new realm?" first
 		get_tree().quit()
 
 

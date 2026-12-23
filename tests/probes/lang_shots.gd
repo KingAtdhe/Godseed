@@ -1,10 +1,14 @@
 extends SceneTree
 ## Every screen in another language (not shipped): pictures, and a list of what does not fit or has no translation.
 ## GODSEED_LANG=de [BIG=1] [WIDE=1] [SHOT_DIR=out [EACH=<part of a name>]] [xvfb-run -a] godot [--headless] --path . --resolution 1600x900 --fixed-fps 10 -s tests/probes/lang_shots.gd
+## STEPS=map,gate,ruin plays only those screens; SIZES=1 prints what stands in each panel and how wide.
 ## GODSEED_LANG=eo is the pseudo-language: every text we have is 40% longer and stands between ‹ ›; a text without
 ## them is not in the translation files ("UNKNOWN").
 ## DUMP=1 prints every text (to compare two versions in English).
-## Looks at every visible text: wider than its control ("CUT"), outside the screen ("OFF").
+## Looks at every visible text: wider than its control ("CUT"), outside the screen ("OFF"), out of its card or panel
+## ("SPILL"), a header's words under its X ("HEAD"); every button smaller than a thumb ("SMALL") or lying on another
+## ("OVER", with the modal on top only); a toast on a control, taller than wide or touching its frame ("TOAST").
+## SIZE=1280x720 sets the window (headless too). SCROLLS lists the panels that scroll.
 var steps: Array = []
 var wait := 3
 var g: Node
@@ -13,6 +17,8 @@ var out := OS.get_environment("SHOT_DIR")
 var bad := {}
 var unknown := {}
 var looked := 0
+var had := {}
+var had2 := 0
 var known := RegEx.create_from_string("[A-Za-z]{3}")
 
 
@@ -45,6 +51,13 @@ func _look(n: String) -> void:
 			box = box.get_parent()
 		if box is Button and c is Label and r.end.y > (box as Control).get_global_rect().end.y - 6.0:
 			_bad("LOW", n, shown, "ends %d, the card %d" % [r.end.y, (box as Control).get_global_rect().end.y])
+		var up: Node = c.get_parent()   # the card or panel round it
+		while up != null and not up is PanelContainer:
+			up = up.get_parent()
+		if up != null:
+			var ur: Rect2 = (up as Control).get_global_rect().grow(1.0)
+			if r.position.x < ur.position.x or r.end.x > ur.end.x or (not scroll and (r.position.y < ur.position.y or r.end.y > ur.end.y)):
+				_bad("SPILL", n, shown, "%s out of %s" % [r, ur])
 		var f: Font = c.get_theme_font("font")
 		var fs: int = c.get_theme_font_size("font_size")
 		var need := 0.0
@@ -65,6 +78,11 @@ func _look(n: String) -> void:
 				room -= (iw if iw > 0.0 else ew) + c.get_theme_constant("h_separation")
 			if c is OptionButton:
 				room -= 24.0
+		var x := c.get_parent().get_node_or_null("X") as Control   # a painted strip: the words end before its X
+		if x != null and x != c and c is Label:
+			var room2 := x.get_global_rect().position.x - r.position.x - 30.0
+			if need > room2 and c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+				_bad("HEAD", n, shown, "needs %d, has %d (font %d)" % [need, room2, fs])
 		if need > room + 3.0:
 			_bad("CUT", n, shown, "needs %d, has %d (font %d)" % [need, room, fs])
 		if Lang.code == Lang.PSEUDO:
@@ -82,7 +100,7 @@ func _look(n: String) -> void:
 
 
 func _bad(kind: String, n: String, t: String, why: String) -> void:
-	var k := kind + t
+	var k := kind + (n if kind in ["OVER", "TOAST"] else "") + t
 	if not bad.has(k):
 		bad[k] = true
 		print("%s  %s: '%s' %s" % [kind, n, t.left(90).c_escape(), why])
@@ -90,6 +108,78 @@ func _bad(kind: String, n: String, t: String, why: String) -> void:
 
 func _w() -> Node:
 	return current_scene
+
+
+## Buttons too small or on one another, panels that scroll, the toast's place (22 Dec 2026, round 43).
+func _layout(n: String) -> void:
+	var top: Node = root
+	for c in root.find_children("*", "ColorRect", true, false):   # a card is open: only what is on it counts
+		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and c.get_child_count() > 0 and c.get_child(0) is CenterContainer:
+			top = c
+	var btns: Array = []
+	for c in top.find_children("*", "BaseButton", true, false):
+		if not c.is_visible_in_tree() or c.modulate.a < 0.05:
+			continue
+		var clip := false
+		var p: Node = c.get_parent()
+		while p != null and not clip:   # scrolled out of sight
+			clip = p is ScrollContainer and not p.get_global_rect().grow(2.0).encloses(c.get_global_rect())
+			p = p.get_parent()
+		if clip:
+			continue
+		btns.append(c)
+		if c.size.x < 59.5 or c.size.y < 55.5:
+			_bad("SMALL", n, _said(c), "%s" % c.size)
+		if not root.get_visible_rect().grow(1.0).encloses(c.get_global_rect()):
+			_bad("OFF", n, _said(c), "%s" % c.get_global_rect())
+	for i in btns.size():
+		for j in range(i + 1, btns.size()):
+			var x: Rect2 = btns[i].get_global_rect().intersection(btns[j].get_global_rect())
+			if x.size.x > 3.0 and x.size.y > 3.0:
+				_bad("OVER", n, "%s / %s" % [_said(btns[i]), _said(btns[j])], "%s" % x)
+	for name in ["_panel", "_card"]:
+		var pn = _w().get(name) if _w() else null
+		if pn is Control and pn.is_visible_in_tree():
+			var pr: Rect2 = pn.get_global_rect()
+			if OS.has_environment("SIZES"):
+				print("panel %s, room %s asked %s, holds %s" % [pn.size, pn.get_child(0).size, pn.get_child(0).custom_minimum_size, pn.get_child(0).get_child(0).get_combined_minimum_size()])
+				for c in pn.get_child(0).get_child(0).get_children():
+					print("   %s %s %s" % [c.get_class(), c.size, c.get_combined_minimum_size()])
+			for b in btns:
+				if not pn.is_ancestor_of(b) and top == root and pr.intersection(b.get_global_rect()).get_area() > 60.0:
+					_bad("OVER", n, "panel / " + _said(b), "%s" % pr.intersection(b.get_global_rect()))
+			for c in pn.get_children():
+				if c is ScrollContainer and c.get_child_count() > 0:
+					var need: float = c.get_child(0).get_combined_minimum_size().y
+					if need > c.size.y + 1.0:
+						print("SCROLLS  %s: %d of %d" % [n, need, c.size.y])
+	var t = _w().get("_toast") if _w() else null
+	if t is Label and t.modulate.a > 0.3 and t.text != "":
+		var tr: Rect2 = t.get_global_rect()
+		var sb: StyleBox = t.get_theme_stylebox("normal")
+		if tr.size.y > tr.size.x * 0.62:
+			_bad("TOAST", n, t.text, "narrow and tall, %s" % tr.size)
+		if not root.get_visible_rect().encloses(tr):
+			_bad("TOAST", n, t.text, "off the screen %s" % tr)
+		if t.get_line_count() * t.get_line_height() + sb.get_minimum_size().y > tr.size.y + 1.0:
+			_bad("TOAST", n, t.text, "%d lines over its frame %s" % [t.get_line_count(), tr.size])
+		for b in btns:
+			if tr.intersection(b.get_global_rect()).get_area() > 60.0:
+				_bad("TOAST", n, t.text, "on %s %s" % [_said(b), tr.intersection(b.get_global_rect())])
+
+
+func _said(c: Control) -> String:
+	return "%s '%s'" % [c.name, String(c.get("text") if c.get("text") != null else "").left(30).c_escape()]
+
+
+func _mission(id: String) -> void:
+	g.missions = Missions.fresh()
+	g.missions["id"] = id
+	g.day = 56
+	for d in Missions.CHAIN:
+		if d["id"] == id and d["k"] == "lv" and g.level(d["b"]) >= int(d["n"]):
+			g.buildings[d["b"]] = maxi(1, int(d["n"]) - 1)
+	Missions.tick(g)
 
 
 func _close() -> void:
@@ -120,6 +210,8 @@ func _setup() -> void:
 	D = load("res://scripts/ui/details.gd")
 	if DisplayServer.get_name() == "headless":
 		root.size = Vector2i(1600, 720 if OS.has_environment("WIDE") else 900)
+	if OS.has_environment("SIZE"):
+		root.size = Vector2i(int(OS.get_environment("SIZE").get_slice("x", 0)), int(OS.get_environment("SIZE").get_slice("x", 1)))
 	g._reset()
 	GameSettings.big_text = OS.get_environment("BIG") != ""
 	GameSettings.quality = "low"
@@ -174,6 +266,7 @@ func _setup() -> void:
 		if not g.marches.is_empty():
 			_w()._open_march(int(g.marches[0]["id"])))
 	_add("rites", func():
+		g.marches.clear()   # (it would arrive meanwhile, and the battle opens)
 		_close()
 		_w()._rites_panel())
 	_add("event", func(): _w()._event_panel())
@@ -256,6 +349,56 @@ func _setup() -> void:
 	_add("notify", func():
 		_close()
 		Notify.offer(_w()._modal_parent))
+	for t in ["orders", "weekly", "saga", "oaths", "deeds"]:
+		_add("rites_" + t, func():
+			_close()
+			g.day = 45
+			g.clock = 45 * 86400.0
+			_w()._rites_tab = t
+			_w()._rites_panel())
+	_add("full_army", func():
+		had = g.army.duplicate()
+		for t in g.TROOPS:
+			g.army[t] = 25 if not UnitDefs.TROOPS[t].has("elite") or UnitDefs.TROOPS[t]["elite"] == "ember" else 0
+		_site("ruin", 20))
+	_add("champions_all", func():
+		g.army = had
+		for id in UnitDefs.CHAMPIONS:
+			g.recruit(id)
+		_close()
+		_w()._heroes_panel())
+	_add("champions_stage0", func():
+		had2 = g.faith_total
+		g.faith_total = 0
+		_w()._heroes_panel())
+	var MC: GDScript = load("res://scripts/ui/mission_card.gd")
+	for d in Missions.CHAIN:   # every mission's card; the picture of a few
+		_add("mission_" + d["id"], func():
+			if g.faith_total == 0:
+				g.faith_total = had2
+			_close()
+			_mission(d["id"])
+			MC.open(_w()), 2)
+	for e in [["chapter", "r_academy"], ["chain", ""]]:
+		_add("mission_end_" + e[0], func():
+			_close()
+			_mission(e[1])
+			g.missions["id"] = e[1]
+			MC.open(_w(), "%s|%s" % [e[0], Lang.f("Mission done: %s. You get %s.", ["-", "200 grain, 15 faith, 5 Sigils, 5 Relics, 25 Ichor, 1 x 1-hour speed-up"])]))
+	var say := [Lang.f("Mission done: %s. Claim it in Missions.", Missions._title(g, Missions.CHAIN[44])),
+			Lang.f("Mission done: %s", Missions.reward_text(Missions.chapter_reward(4))), Lang.f("%s lost. %s", ["Shrine", "The Thornbound"]), "Realm saved."]
+	for i in say.size():
+		_add("toast_free_%d" % i, func():
+			_close()
+			_w()._show_toast(say[i]))
+		_add("toast_panel_%d" % i, func():
+			_w()._season_panel()
+			_w()._show_toast(say[i]))
+	_add("toast_mission", func():
+		_close()
+		_mission("s_sanctum5")
+		MC.open(_w())
+		_w()._show_toast(say[0]))
 	for c in [["troop", func(): return D.troop("Veil")], ["treant", func(): return D.troop("Rootbreaker")], ["siege", func(): return D.troop("Trebuchet")],
 			["walls", func(): return D.walls("gate", 14)], ["god", func(): return D.god_body("Kilnwalker")], ["domain", func(): return D.domain("umbra")],
 			["champ", func(): return D.champion("Kael")], ["champ2", func(): return D.champion("Aldric")], ["grain", func(): return D.resource("grain")],
@@ -275,7 +418,17 @@ func _setup() -> void:
 		g.research_job = {"id": "harvest", "to": 2, "left": 4000.0, "total": 5000.0}
 		change_scene_to_file("res://scenes/city/City.tscn"), 14)
 	for b in Buildings.DEFS:
-		_add("b_" + b, func(): _w()._open(b), 2)
+		_add("b_" + b, func(): _w()._open(b), 2 if b != "academy" else 14)
+	_add("city_toast_card", func():
+		_w()._open("farm")
+		_w()._show_toast(say[0]))
+	_add("city_toast", func():
+		_w()._close()
+		_w()._show_toast(say[1]))
+	_add("city_mission", func():
+		_mission("h_quarry3")
+		MC.open(_w())
+		_w()._show_toast(say[1]))
 	_add("battle_test", func():
 		g.pending_battle = {}
 		change_scene_to_file("res://scenes/game/Battlefield.tscn"), 14)
@@ -311,12 +464,16 @@ func _realm() -> void:
 func _process(_d: float) -> bool:
 	if g == null:
 		_setup()
+		if OS.has_environment("STEPS"):   # only these screens (a comma list of names; "map" opens the world)
+			var only := OS.get_environment("STEPS").split(",")
+			steps = steps.filter(func(s): return s[2] in only)
 	wait -= 1
 	if wait > 0:
 		return false
 	if not steps.is_empty() and steps[0].size() == 4:
 		var n: String = steps.pop_front()[2]
 		_look(n)
+		_layout(n)
 		if out != "" and (OS.get_environment("EACH") == "" or n.contains(OS.get_environment("EACH"))):
 			root.get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [out, Lang.code, n], 0.85)
 	if steps.is_empty():
