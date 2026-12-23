@@ -1942,3 +1942,24 @@ by search in all of them and about 310 read. Still **machine-made: no native spe
   every tiding with its priced answers, its row in Mail, and each god's vows.
 - **Seen, not changed**: tiding answers are infinitives in `tidings_more.gd` and imperatives in `tidings.gd` in the Romance languages and German;
   a long answer with its price falls back to the body font beside the Cinzel one.
+
+## Interface round 43, the leftovers (23 Dec 2026, ux)
+Probe `tests/probes/ux2_43.gd` (`GODSEED_LANG`, `BIG=1`, `SIZE=1280x720`, headless too); sheet `docs/godot_shots/ux2_r43_sheet.jpg`.
+- **Nothing on a panel's title or X.** While a panel begins above `UiKit.CHIPS_FOOT`, the lines of the left column (powers and
+  the Wounded god, the attack, the city's status) keep to the room beside it: `UiKit.chip` breaks them on the square panel.
+  With three marches or more the attack says only who and when, and the powers' line waits until the panel closes.
+  The god's subtitle asks the scene `subtitle_bar()`: while a panel or card reaches up to it, it stands in the right half of
+  the top bar (22 down to 15 px, two lines at most), else under the bar, no wider than the room between the columns.
+  `Sfx._process` moves it when a panel opens or closes under it. A time in those lines never breaks ("2 h 30 min":
+  `WorldOverlay.clock_nb`). The march list gives its room back when marches come home (it went on taking taps).
+- **Chapter 6: the Inner Pass, then the shrine** behind it (day 15 is the need of the Pass now). State is kept by id; saves
+  without `old6` are from the old order: a shrine not taken yet asks for the Pass first; a shrine that is done can still be claimed
+  and the Pass follows; a realm at the Pass goes on to `w_sanctum14`. Each is paid once (`Missions._next`; `missions_probe`, 7 saves).
+- **Lairs asked for are lairs there are**: `Saga.top_lair(age)` (7 in the Age of Storms, 8 elsewhere; +2 in the Tide) caps
+  the level in the title, the count and Go.
+- **A new stage in the city** shows the map's card (`StageCard`, one script for both), without a second subtitle; the "built" line
+  no longer starts just before the stage line.
+- **Training ends** with one message for the whole queue: `Game.training_done` when the queue runs dry; troops by name, or how many
+  for three kinds and more; the "train" sound. It waits for the message on the screen; not in the first lessons, and what ended
+  while you were away is only on the welcome-back card. In a battle nothing is said.
+- **Toasts** that would be three lines in a lane under about 370 wide go over the top bar; English talents use 18 px on narrow panels.

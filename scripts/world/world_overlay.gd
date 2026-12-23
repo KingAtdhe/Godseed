@@ -152,6 +152,11 @@ func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
 	UiSkin.plaque(_batch, font, p, text, col, bg, fs)
 
 
+## A time that stays on one line where the text round it is broken ("2 h | 30 min" read badly).
+static func clock_nb(t: float) -> String:
+	return _clock(t).replace(" ", "\u00a0")
+
+
 static func _clock(t: float) -> String:
 	var s := maxi(0, ceili(t))
 	if s >= 86400:

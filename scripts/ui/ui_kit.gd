@@ -367,7 +367,9 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	var w := minf(one, room - pad.x)
 	# more than three lines there (a long one, or a very wide card): in one line over the top bar instead, for its moment;
 	# only numbers stand there, no button
-	var over_bar := lane and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y > 3.5 * font.get_height(fs)
+	# (three lines in a lane as narrow as beside the mission card were a tall little box: over the bar as well)
+	var tall := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y
+	var over_bar := lane and (tall > 3.5 * font.get_height(fs) or (one > w and tall + pad.y > 0.38 * (w + pad.x)))
 	if over_bar:
 		UiSkin.backed(t, 32.0, 9.0)
 		pad = t.get_theme_stylebox("normal").get_minimum_size()
@@ -413,6 +415,47 @@ static func lane_free(panel: Control) -> float:
 	for c in open:   # both kinds stand in the middle; a card opened this moment has no place yet, only its width
 		left = minf(left, (view - maxf(c.size.x, c.get_combined_minimum_size().x)) * 0.5)
 	return left - 16.0 - 10.0
+
+
+## The upper edge of whatever is open (`panel`, and every card over the screen); INF with nothing open.
+static func open_top(panel: Control) -> float:
+	var y := panel.get_global_rect().position.y if panel.is_visible_in_tree() else INF
+	for n in panel.get_tree().get_nodes_in_group(CARDS):
+		if n is Control and n.is_visible_in_tree() and not n.is_queued_for_deletion() and n.get_child_count() > 0:
+			y = minf(y, n.get_child(0).get_child(0).get_global_rect().position.y)
+	return y
+
+
+const CHIPS_FOOT := 230.0      # how far down the chips under the top bar reach: a panel that begins higher moves them aside
+const SUBTITLE_FOOT := 165.0   # and the god's subtitle
+
+
+## A line of the left column (a Label): in one line on its plaque where `width` is enough, else broken between words on
+## the square panel, `width` wide, in letters of `lane_fs`. `left`: room at its left for a picture.
+static func chip(l: Label, width: float, fs: int, lane_fs: int, left: float = 0.0) -> void:
+	var key := "%s|%d|%s" % [l.text, int(width), l.atr(l.text)]
+	if l.get_meta("chip", "") == key:
+		return
+	l.set_meta("chip", key)
+	var font := l.get_theme_font("font")
+	var ends := 60.0 + (left + 6.0 if left > 0.0 else 0.0)
+	if font.get_multiline_string_size(l.atr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + ends > width:
+		fs = lane_fs   # one line in smaller letters before two
+	var wrap := font.get_multiline_string_size(l.atr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + ends > width or l.text.contains("\n")
+	var sb: StyleBox = UiSkin.panel("panel", 20.0) if wrap else UiSkin.plate("plaque", 30.0, 8.0)
+	if left > 0.0:   # (the plaque: more, its pointed end)
+		sb.content_margin_left = left + (18.0 if wrap else 36.0)
+	l.add_theme_stylebox_override("normal", sb)
+	l.add_theme_font_size_override("font_size", lane_fs if wrap else fs)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2.ZERO
+	var pad := sb.get_minimum_size()
+	if wrap:
+		var words := l.atr(l.text)
+		var w := minf(width, font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, lane_fs).x + 8.0 + pad.x)
+		l.custom_minimum_size = Vector2(w, font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, w - pad.x, lane_fs).y + pad.y)
+	l.update_minimum_size()
+	l.reset_size()
 
 
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.

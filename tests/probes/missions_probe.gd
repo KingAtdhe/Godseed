@@ -207,6 +207,80 @@ func _old_saves() -> void:
 		g.playing = false
 
 
+## Chapter 6 asks for the Inner Pass before the shrine behind it since 23 Dec 2026. Saves from the old order, written and
+## loaded: each of the two missions is paid once, in an order that leads somewhere.
+func _swapped() -> void:
+	_ok(Missions._index("w_inner") < Missions._index("w_shrine"), "the Inner Pass comes before the shrine")
+	# [the old mission, held places, done, day] -> what is asked and claimed from there
+	for c in [["w_shrine", [], false, 16, ["w_inner", "w_shrine"]], ["w_shrine", [], false, 13, ["w_inner", "w_shrine"]],
+			["w_shrine", ["pass2_0"], false, 16, ["w_inner", "w_shrine"]], ["w_shrine", ["pass2_0", "shrine0"], true, 16, ["w_shrine", "w_inner"]],
+			["w_shrine", ["pass2_0"], true, 16, ["w_shrine", "w_inner"]], ["w_inner", ["shrine0"], false, 16, ["w_inner"]],
+			["w_inner", ["pass2_0", "shrine0"], true, 16, ["w_inner"]]]:
+		g._reset()
+		g.tut = -1
+		g.day = c[3]
+		g.clock = (c[3] - 1) * 86400.0
+		g.buildings["sanctum"] = 12
+		for id in c[1]:
+			g.sites[id] = {"alive": true, "held": true}
+		g.missions = {"id": c[0], "n": 0, "on": c[3] >= 15, "ok": c[2], "since": 100, "claimed": 46, "banner": false, "ages": 0}
+		var name := "old order, %s%s, day %d, holding %s" % [c[0], " done" if c[2] else "", c[3], c[1]]
+		g.save_game()
+		_ok(g.load_game(), name + ": loads")
+		g.playing = false
+		if c[2]:
+			_ok(Missions.ready(g), name + ": what was done can still be claimed")
+		g.day = maxi(15, g.day)
+		var got := []
+		var ichor: int = g.ichor
+		while g.missions["id"] != "w_sanctum14" and got.size() < 5:
+			got.append(g.missions["id"])
+			g.save_game()   # closed and opened again at every step
+			g.load_game()
+			g.playing = false
+			Missions.tick(g)
+			for id in ["pass2_0", "shrine0"]:
+				g.sites[id] = {"alive": true, "held": true}
+			_ok(Missions.claim(g)[1] == "mission", name + ": %s claimed" % got[-1])
+		_ok(got == c[4] and g.ichor - ichor == 5 * got.size() and int(g.missions["claimed"]) == 46 + got.size(), name + ": %s, %d Ichor" % [got, g.ichor - ichor])
+		_ok(not g.missions["old6"], name + ": the old order is over")
+
+
+## The level a lair mission asks for exists on every Age's map, in the Tide and out of it.
+func _lairs() -> void:
+	for age in Season.AGE_ORDER:
+		g._reset()
+		g.tut = -1
+		g.age = age
+		Saga.patch_map(WorldGen.island().sites, age)
+		var best := 0
+		for id in Saga.map:
+			if Saga.map[id]["kind"] == "lair":
+				best = maxi(best, int(Saga.map[id]["level"]))
+		_ok(best == Saga.top_lair(age), "%s: the strongest lair is %d (%d)" % [age, best, Saga.top_lair(age)])
+		var asked := []
+		for d in Missions.CHAIN:
+			if not d.has("lv"):
+				continue
+			for day in [10, 25, 38, 45]:
+				g.day = day
+				g.missions = Missions.fresh()
+				g.missions["id"] = d["id"]
+				Missions.tick(g)
+				var cur := Missions.current(g)
+				var lv := int(cur["go"]["level"])
+				_ok(lv <= best + (Season.TIDE_LEVEL_UP if day == 38 else 0) and lv <= int(d["lv"]) and cur["title"].contains(str(lv)),
+						"%s, day %d, %s: '%s' (the map has %d)" % [age, day, d["id"], cur["title"], best])
+				if day in [25, 38]:
+					asked.append("%s day %d: %d" % [d["id"], day, lv])
+				g.pending_battle = {"level": lv, "site_kind": "lair"}
+				g.note("hunt", 1)
+				g.pending_battle = {}
+				_ok(int(Missions.current(g)["have"]) == 1, "%s %s: a lair of level %d counts" % [age, d["id"], lv])
+		print("  %s, strongest lair %d: %s" % [age, best, asked])
+	Saga.patch_map(WorldGen.island().sites, "plenty")
+
+
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
 	var k := 0
@@ -214,6 +288,8 @@ func _process(_d: float) -> bool:
 		k += 1
 		_play_chain(dm, 10 + 15 * k)
 	_old_saves()
+	_swapped()
+	_lairs()
 	# every mission's words exist for each god and language
 	for code in ["de", "fr", "es", "it", "pt_BR", "pl"]:
 		Lang.use(code)

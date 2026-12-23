@@ -122,8 +122,8 @@ const CHAIN := [
 	{"id": "k_sanctum12", "ch": 4, "k": "lv", "b": "sanctum", "n": 12},
 	{"id": "k_gather", "ch": 4, "k": "ev", "ev": "gather", "n": 10000},
 	# 6 The Shrine Wars: day 15-21
-	{"id": "w_shrine", "ch": 5, "k": "hold", "site": "shrine", "n": 1, "req": {"day": 15}},
-	{"id": "w_inner", "ch": 5, "k": "hold", "site": "pass2", "n": 1},
+	{"id": "w_inner", "ch": 5, "k": "hold", "site": "pass2", "n": 1, "req": {"day": 15}},   # (the shrines lie behind it)
+	{"id": "w_shrine", "ch": 5, "k": "hold", "site": "shrine", "n": 1},
 	{"id": "w_sanctum14", "ch": 5, "k": "lv", "b": "sanctum", "n": 14},
 	{"id": "w_tidings", "ch": 5, "k": "ev", "ev": "tiding", "n": 2},
 	{"id": "w_champ15", "ch": 5, "k": "champ", "n": 15},
@@ -227,7 +227,8 @@ const FAITH := 15                  # Faith a mission pays, per chapter (chapter 
 # ================================================================================================ state
 
 static func fresh() -> Dictionary:
-	return {"id": CHAIN[0]["id"], "n": 0, "on": false, "ok": false, "since": 0, "claimed": 0, "banner": false, "ages": 0}
+	return {"id": CHAIN[0]["id"], "n": 0, "on": false, "ok": false, "since": 0, "claimed": 0, "banner": false, "ages": 0,
+			"old6": false}
 
 
 ## An old save (or one from before 22 Dec 2026): a realm in the middle of an Age starts at the chapter it has reached,
@@ -242,6 +243,13 @@ static func fix(m: Variant, g) -> Dictionary:
 					at = c
 		f["id"] = CHAIN[_first_of(at)]["id"]
 		return f
+	# until 23 Dec 2026 the shrine came before the Inner Pass that leads to it. A shrine not yet taken: the Pass first now,
+	# the shrine after it. A shrine taken (its reward is ready) or claimed: that realm keeps the old order (_next).
+	if not m.has("old6"):
+		m["old6"] = m.get("id", "") == "w_inner" or (m.get("id", "") == "w_shrine" and bool(m.get("ok", false)))
+		if m.get("id", "") == "w_shrine" and not m["old6"]:
+			m["id"] = "w_inner"
+			m["on"] = false
 	for k in f:
 		if not m.has(k) or typeof(m[k]) != typeof(f[k]):
 			m[k] = f[k]
@@ -257,6 +265,18 @@ static func carry(m: Dictionary) -> Dictionary:
 	f["banner"] = bool(m.get("banner", false))
 	f["ages"] = int(m.get("ages", 0)) + 1
 	return f
+
+
+## The mission after CHAIN[i] ("" = the chain is done). A realm from the old order of chapter 6 (old6) goes shrine, Inner
+## Pass, on: each paid once.
+static func _next(m: Dictionary, i: int) -> String:
+	if m.get("old6", false):
+		if CHAIN[i]["id"] == "w_shrine":
+			return "w_inner"
+		m["old6"] = false
+		if CHAIN[i]["id"] == "w_inner":
+			i = _index("w_shrine")
+	return CHAIN[i + 1]["id"] if i + 1 < CHAIN.size() else ""
 
 
 static func _index(id: String) -> int:
@@ -340,13 +360,16 @@ static func note(g, event: String, n: int) -> void:
 
 
 const MAP_LAIR := 8                # the strongest lairs of the map outside the Hollow Tide and Hollow waves
+									# (an Age may have less: Saga.top_lair, 7 in the Age of Storms)
 
 
 ## The lowest lair level that counts: a mission of the Tide asks for level 9, which only the Tide and Hollow waves have.
 ## A player who comes to it later (or loads an older save on day 44) gets the map's strongest instead of a dead end.
 static func _lair_lv(g, d: Dictionary) -> int:
 	var lv := int(d["lv"])
-	return lv if Season.is_phase(int(g.day), "tide") else mini(lv, MAP_LAIR)
+	if lv <= int(WorldGen.LAIR_LEVELS["heart"][0]):   # (every Age has those: no need to look at the island)
+		return lv
+	return mini(lv, Saga.top_lair(String(g.age)) + (Season.TIDE_LEVEL_UP if Season.is_phase(int(g.day), "tide") else 0))
 
 
 ## The god's counted vow (the first with an event).
@@ -455,7 +478,7 @@ static func _text(g, d: Dictionary) -> String:
 		var lv := _lair_lv(g, d)   # the Outer Wilds have lairs of level 1-4, the Heartlands of 5-8 (WorldGen)
 		if lv > MAP_LAIR:
 			return Lang.f(w["tide"], {"up": Season.TIDE_LEVEL_UP})
-		return Lang.t(w["text"] if lv <= 4 else (w["heart"] if lv < MAP_LAIR else w["high"]))
+		return Lang.t(w["text"] if lv <= 4 else (w["heart"] if lv < mini(MAP_LAIR, Saga.top_lair(String(g.age))) else w["high"]))
 	var n: Dictionary = {"pass1": {"day": Season.OUTER_PASS_DAY}, "lord_win": {"h": int(g.CITY_RESPAWN / 3600.0)},
 			"caravan": {"day": Saga.MAP_FROM, "h": Saga.CARAVAN_SECS / 3600}, "vault": {"up": Saga.VAULT_UP},
 			"siege": {"day": Saga.WAR_DAY, "h": Saga.SIEGE_SECS / 3600}, "gate": {"day": int(Season.PHASES[3]["from"])},
@@ -667,7 +690,7 @@ static func claim(g) -> Array:
 		sound = "chain"
 		msg = Lang.f("Every mission of the Age is done: %s", reward_text(r))
 	else:
-		m["id"] = CHAIN[i + 1]["id"]
+		m["id"] = _next(m, i)
 		if _last_of_chapter(i):
 			sound = "chapter"
 			msg = Lang.f("Chapter done: %s. %s", [Lang.t(CHAPTERS[int(CHAIN[i]["ch"])]["title"]), reward_text(r)])

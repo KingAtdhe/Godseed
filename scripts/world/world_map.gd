@@ -68,6 +68,7 @@ func _ready() -> void:
 	Game.march_home.connect(_on_march_home)
 	Game.built.connect(_on_built)
 	Game.researched.connect(_on_researched)
+	Game.training_done.connect(_on_trained)
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
 	Game.codex_unlocked.connect(_on_codex)
@@ -538,6 +539,10 @@ func _process(_delta: float) -> void:
 	# it never lies on the panel's header; back to the middle when they close
 	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and UiKit.lane_free(_panel) < _toast_room - 1.0)):
 		_place_toast()
+	if _later != "" and _toast.modulate.a < 0.02 and not _leaving:
+		SfxBus.soft("train")
+		_show_toast(_later)
+		_later = ""
 	# march views follow Game.marches
 	for m in Game.marches:
 		if not march_views.has(m["id"]):
@@ -563,25 +568,33 @@ func _process(_delta: float) -> void:
 		_update_guide()
 	if not Game.raid.is_empty():
 		_raid_label.text = Lang.f(RAID_LINE[Game.raid_odds_level()], [Game.raid["name"],
-				WorldOverlay._clock(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))])
+				WorldOverlay.clock_nb(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))])
 	else:
 		_raid_label.text = ""
 	# the left column, one under the other: active powers, the attack on its way, your marches
+	# a panel that reaches up there: they keep to the column beside it, on more lines (they lay on its title)
 	var y := 72.0
+	var lane := _panel.visible and _panel.get_global_rect().position.y < UiKit.CHIPS_FOOT
+	var wide := UiKit.lane_free(_panel) if lane else get_viewport().get_visible_rect().size.x - SIDE
+	var tight := lane and Game.marches.size() > 2   # the column is full: who attacks and when (hold for the rest), no powers' line
+	if tight and not Game.raid.is_empty():
+		_raid_label.text = Lang.f("%s: %s", [Game.raid["name"], WorldOverlay.clock_nb(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))])
 	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: a line that reaches it goes under it
 	for l in [_effects_label, _raid_label]:
 		if l == null:
 			continue
-		if not l.has_theme_stylebox_override("normal"):
-			UiSkin.backed(l, 28.0, 8.0)
-		l.visible = l.text != ""
+		l.visible = l.text != "" and not (tight and l == _effects_label)
 		if l.visible:
-			l.reset_size()
+			UiKit.chip(l, wide, 26 if l == _raid_label else 24, 20, 36.0 if l == _raid_label else 0.0)
+			if l == _raid_label:
+				_raid_label.get_child(0).position = Vector2(16.0 if _raid_label.autowrap_mode != TextServer.AUTOWRAP_OFF else 28.0, (_raid_label.size.y - 36.0) * 0.5)
 			if sub is Control and sub.visible and sub.get_global_rect().intersects(Rect2(Vector2(16, y), l.size)):
 				y = sub.get_global_rect().end.y + 6.0
 			l.position = Vector2(16, y)
 			y += l.size.y + 6.0
 	_march_box.position.y = y + 8.0
+	if _march_box.size.y > _march_box.get_combined_minimum_size().y:   # marches that came home left their room behind, and it took taps
+		_march_box.reset_size()
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
 		_season_results()
 	_story_t -= _delta
@@ -1430,44 +1443,16 @@ func _on_stage_up(st: int) -> void:
 	if Game.tut >= 0 or st <= 0:
 		_show_toast(Lang.f("Your god grows: %s! New troops unlocked.", UnitDefs.STAGES[st]))
 		return
-	# the god speaks (a short scene for every new stage)
-	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
-	var box := _modal(Lang.f("Your god becomes %s", UnitDefs.STAGES[st]), 1000, "powers")
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
-	box.add_child(row)
-	var pic := TextureRect.new()
-	pic.texture = Icons.portrait(Game.god_body)
-	pic.custom_minimum_size = Vector2(240, 240)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(pic)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 14)
-	row.add_child(v)
-	var q := UiKit.label(v, Lang.f("“%s”", Lore.STAGE_LINES[Game.domain][st]), 32, Color(1.0, 0.9, 0.7))
-	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# the god remembers the Aspects you chose (GDD: its lines react to your Aspect choices)
-	var chosen := PackedStringArray()
-	for k in Game.aspects:
-		var opts: Array = Divine.ASPECTS[Game.domain].get(int(k), [])
-		if int(Game.aspects[k]) < opts.size():
-			chosen.append(Lang.t(opts[int(Game.aspects[k])]["name"]))
-	if not chosen.is_empty():
-		var mem := UiKit.label(v, Lang.f("“You made me %s. I have not forgotten.”", Lang.t(" and ").join(chosen)), 26,
-				Color(1.0, 0.85, 0.6))
-		mem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var who := UiKit.label(v, "- " + Lang.t(dm["god"]), 24, dm["col"])
-	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var more: float = UnitDefs.GOD_GROWTH[st] / UnitDefs.GOD_GROWTH[st - 1]
-	var t := UiKit.label(v, (Lang.t("New troops open. Choose an Aspect in Powers & Aspects.") if st != 2 else \
-			Lang.t("New troops open. Choose your god's body in God & champion.")) + \
-			("\n" + Lang.f("In battle your god now has x%s the health and damage it had.", Lang.num(("%.2f" % more).trim_suffix("0").trim_suffix("0").trim_suffix("."))) if more > 1.01 else ""), 24)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var cc := CenterContainer.new()
-	box.add_child(cc)
-	UiKit.button(cc, "Onward", func(): UiKit.close_modal(box), 320, 80)
+	StageCard.open(self, st)
+
+
+## Training is over (Game.training_done, once for the whole queue): said when no other message is up.
+func _on_trained(units: Dictionary) -> void:
+	if Game.tut < 0:
+		_later = Details.trained(units)
+
+
+var _later := ""   # a message that waits for the one on screen
 
 
 func _on_battle_ready(m: Dictionary) -> void:
@@ -2186,7 +2171,7 @@ func _talent_rows(id: String) -> void:
 			b.set_meta("bare", true)
 			UiSkin.clear_ends(b, 0.0, true)
 			b.add_theme_font_override("font", ThemeDB.fallback_font)
-			b.add_theme_font_size_override("font_size", 20 if Lang.code == "en" else (18 if _w >= 1080.0 else 17))
+			b.add_theme_font_size_override("font_size", (20 if Lang.code == "en" else 18) if _w >= 1080.0 else (18 if Lang.code == "en" else 17))
 			UiKit.wrap_text(b, (_w - 130.0 - 32.0) / 4.0)
 			HoldCard.on(b, Details.talent.bind(id, t))
 			if rk > 0:
@@ -2835,8 +2820,6 @@ func _build_hud() -> void:
 	_raid_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_raid_label.add_theme_constant_override("outline_size", 6)
 	_raid_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	UiSkin.backed(_raid_label, 30.0, 8.0)   # a plaque like the powers' line: red words straight on the grass were hard to read
-	_raid_label.get_theme_stylebox("normal").content_margin_left = 72.0   # the horn stands there
 	var horn := UiKit.picture(Icons.res("ui_horn"), 36)
 	horn.position = Vector2(28, 8)
 	_raid_label.add_child(horn)
@@ -3036,6 +3019,15 @@ func _show_toast(t: String) -> void:
 	_toast_tween = tw
 	tw.tween_interval(2.5)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+
+
+## Where the god's subtitle goes while a panel or card reaches up under the top bar: the bar's right half, over the day
+## and the troops (Sfx._place_sub).
+func subtitle_bar() -> Rect2:
+	if UiKit.open_top(_panel) > UiKit.SUBTITLE_FOOT:
+		return Rect2()
+	var x := _army_label.get_global_rect().position.x - 6.0
+	return Rect2(x, 2.0, _panel.get_viewport_rect().size.x - x - 8.0, 60.0)
 
 
 ## Is a panel, a card or a modal open (the toast then goes to the lane at the foot of the left column)?
@@ -3329,9 +3321,9 @@ func _update_effects_line() -> void:
 		if seen.has(e["id"]) or not Divine.POWERS.has(e["id"]):
 			continue
 		seen[e["id"]] = true
-		parts.append(Lang.f("%s %s", [Divine.POWERS[e["id"]]["name"], WorldOverlay._clock(Game.effect_left(e["id"]))]))
+		parts.append(Lang.f("%s %s", [Divine.POWERS[e["id"]]["name"], WorldOverlay.clock_nb(Game.effect_left(e["id"]))]))
 	if Game.is_wounded():
-		parts.append(Lang.f("Your god is Wounded %s", WorldOverlay._clock(Game.god_wounded - Game.clock)))
+		parts.append(Lang.f("Your god is Wounded %s", WorldOverlay.clock_nb(Game.god_wounded - Game.clock)))
 	if Game.veil_marches > 0:
 		parts.append(Lang.f("Veilstep: %d [march|marches]", Game.veil_marches))
 	_effects_label.text = "  \u00b7  ".join(parts)
