@@ -151,6 +151,7 @@ static func watch(host: Node) -> void:
 	if not Game.playing:
 		return
 	var cur := Missions.current(Game)
+	_follow(host, cur)
 	var key := _key(cur)
 	if Game.tut >= 0:   # the first mission waits for the first lessons: its toast comes as they end
 		_seen = key
@@ -170,6 +171,22 @@ static func watch(host: Node) -> void:
 		SfxBus.soft("saga_step")
 
 
+## The open card follows the realm: a mission done, begun or a step on, the day's Behemoth back. (It kept "Go" on a done
+## mission and "slain" after midnight until it was closed; QA 23 Dec 2026.)
+static func _follow(host: Node, cur: Dictionary) -> void:
+	for back in host.get_tree().get_nodes_in_group(&"mission_card"):
+		var box := back.get_meta("card_box", null) as VBoxContainer
+		if back.is_queued_for_deletion() or box == null or box.get_meta("shown", "") == _shown(cur):
+			continue
+		var b := box.find_child("Main", true, false) as Button
+		if b == null or not b.button_pressed and not b.is_pressed():   # (not under a finger)
+			_fill(host, box, box.get_meta("done_now", ""))
+
+
+static func _shown(cur: Dictionary) -> String:
+	return "%s|%d|%s" % [_key(cur), int(cur["have"]), Game.behemoth_down()]
+
+
 static func _key(cur: Dictionary) -> String:
 	return "%s|%d|%d" % [cur["id"], 1 if cur["waiting"] == "" else 0, 1 if cur["done"] else 0]
 
@@ -180,6 +197,7 @@ static func _key(cur: Dictionary) -> String:
 static func open(host: Node, done_now: String = "") -> VBoxContainer:
 	var box: VBoxContainer = host._modal("", WIDTH)
 	box.name = "MissionCard"
+	box.get_meta("backdrop").set_meta("card_box", box)
 	box.get_meta("backdrop").add_to_group(&"mission_card")   # Sfx: the god's words stand here, no subtitle meanwhile
 	box.add_theme_constant_override("separation", 12)
 	box.get_child(0).visible = false   # (the modal's own title: the card draws its own strip)
@@ -196,6 +214,8 @@ static func _fill(host: Node, box: VBoxContainer, done_now: String) -> void:
 		c.name = "old%d" % i
 		c.queue_free()
 	var cur := Missions.current(Game)
+	box.set_meta("shown", _shown(cur))
+	box.set_meta("done_now", done_now)
 	var big := done_now.get_slice("|", 0) in ["chapter", "chain"]
 	var w := float(WIDTH) - 110.0
 	var head: String = cur["chapter_title"] if cur["id"] != "" else Lang.t("Missions")

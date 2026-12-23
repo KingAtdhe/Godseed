@@ -1601,7 +1601,9 @@ func _tick_marches(delta: float) -> void:
 
 func _arrive(m: Dictionary) -> void:
 	var s := site_state(m["target"])
-	if not s["alive"]:
+	# a wandering Behemoth or a caravan rests there whether the lair is cleared or the field empty (the march turned back
+	# from it when an earlier one had just beaten the lair; QA 23 Dec 2026)
+	if not s["alive"] and not m.get("info", {}).get("event", "") in ["wander", "caravan"]:
 		m["phase"] = "back"  # somebody else got there first / it respawns later
 		march_arrived.emit(m)
 		return
