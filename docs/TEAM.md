@@ -62,18 +62,16 @@ Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, n
 - ux-engineer: Missions button and card, Go to every target, Claim, waiting, toasts.
 - writer: deeper oaths in each champion's own voice.
 
-## Next jobs (from 21 Dec 2026)
+## Done 22-23 Dec (HANDOFF item 43)
+All roles: the whole game re-checked and repaired, final gate passed, on main.
+
+## Next jobs (from 23 Dec 2026)
 | Role | Job |
 |---|---|
-| build-engineer | When GitHub Actions builds again (billing): check the APK and the 68 MB pack; run the APK on an Android emulator here with the pack download; a two-minute phone checklist for Saba to use only if she wants |
-| gameplay-designer | Sanctum 25 near day 52 on the steadier simulation: decide whether to slow the late economy a little; overall win rate 58% |
-| writer + sound-designer | Mission chapter lines in each god's own voice, voiced (credits: 48k) |
-| qa-tester (2) | Play the mission chain by hand-like taps through a whole Age |
-| ux-engineer (2) | Ember's day-33 vow shows a stage number as progress; tiding "find it on the map" when the event already stands |
-| gameplay-designer (2) | The moneylender's return lost at the Age's end |
-| ux-engineer | Academy card scrolls slightly at 16:9 with larger text; screenshots in fr, es, it, pt_BR, pl |
-| technical-artist | Vault door's gold runes and dim rock wall; Rotwing chief crown |
-| animator | Benedikt's staff detached in a skill frame |
-| sound-designer | War versions of themes only if credits allow (750 each) |
-| qa-tester | Longer monkey runs (30 min per god) on the merged rounds 38-41 |
-| everyone | Native readers for six languages; a real phone |
+| build-engineer | When GitHub Actions builds again (billing): check the full APK; the split needs a public place for the 68 MB pack (Saba decides) |
+| gameplay-designer | A rival lord counts as a Hollow lair (Rites, missions, Ember's vow); the Behemoth's lair can be camped (refills every 7.5 minutes) |
+| writer + sound-designer | Mission chapter lines in each god's own voice, voiced (about 48,000 ElevenLabs credits on 22 Dec) |
+| sound-designer | Footsteps; war versions of the themes |
+| animator | A run for the Militia and the Slinger |
+| localization | The ~1,560 older texts not re-read; one form (imperative) for tiding answers; native readers |
+| everyone | A six-mission prologue campaign, if Saba wants it; a real phone |
