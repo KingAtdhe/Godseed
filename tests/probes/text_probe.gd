@@ -150,6 +150,8 @@ func _initialize() -> void:
 	if has_method("_check"):
 		call("_check")
 	_saga_words()
+	_mission_words(root.get_node("Game"))
+	_plurals()
 	print("text probe: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -190,3 +192,72 @@ func _saga_words() -> void:
 		_ok(t.count("%d") == 2 and t.count("%s") == 1 and t.contains("half as much loot again"), "wave letter: " + t.left(30))
 	for dm in Saga.CHAINS:
 		_ok(Saga.CHAINS[dm].has("end"), "saga ending for " + dm)
+
+
+## Each mission's how-to is filled with the rules' numbers, names a place that is there, and has something to beat: in
+## every Age a lair of the asked level, or a rival lord of it (the Age of Storms has no lair of level 8), whom Missions
+## count too.
+func _mission_words(g: Node) -> void:
+	var m0: Dictionary = g.missions
+	var dm0: String = g.domain
+	var day0: int = g.day
+	for dm in UnitDefs.DOMAIN_ORDER:
+		g.domain = dm
+		for d in Missions.CHAIN:
+			g.missions = Missions.fresh()
+			g.missions["id"] = d["id"]
+			g.missions["on"] = true
+			var cur: Dictionary = Missions.current(g)
+			var t: String = cur["text"]
+			_ok(not t.contains("%") and not t.contains("{") and t.ends_with(".") and t.length() <= 175, "how to %s (%s, %d letters)" % [d["id"], dm, t.length()])
+			if dm == "ember":
+				print("  %s: %s | %s" % [d["id"], cur["title"], t])
+	g.day = 38
+	var hunts := {}
+	for d in Missions.CHAIN:
+		if d.has("lv"):
+			hunts[d["id"]] = Missions._text(g, d)
+	_ok(hunts["h_hunt3"].contains("Outer Wilds") and hunts["k_hunt5"].contains("Heartlands") and hunts["t_hunt9"].contains("2 levels stronger"),
+			"a hunt says where lairs of its level are")
+	var lairs := {}
+	for age in Season.AGE_ORDER:
+		Saga.patch_map(WorldGen.island().sites, age)
+		var outer := 0
+		var top := 0
+		for s in WorldGen.island().sites:
+			if s["kind"] == "lair":
+				top = maxi(top, int(s["level"]))
+				if WorldGen.ring_of(s["pos"]) == "outer":
+					outer = maxi(outer, int(s["level"]))
+		_ok(outer >= 3 and top >= 7 and top + Season.TIDE_LEVEL_UP >= 9, "%s: lairs up to %d in the Outer Wilds, %d in all" % [age, outer, top])
+	Saga.patch_map(WorldGen.island().sites, g.age)
+	g.day = 21
+	_ok(g.lord_level("heart") >= Missions.MAP_LAIR, "a Heartlands lord of level %d stands in on day 21" % g.lord_level("heart"))
+	g.missions = Missions.fresh()
+	g.missions["id"] = "d_hunt8"
+	g.missions["on"] = true
+	g.pending_battle = {"level": g.lord_level("heart"), "site_kind": "city"}
+	Missions.note(g, "hunt", 1)
+	g.pending_battle = {}
+	_ok(int(g.missions["n"]) == 1, "and a lord beaten counts")
+	# a chapter's champion when every one of that kind is yours: the 20 Sigils are named
+	var r := {"grain": 1, "sigils": 10, "champion": ""}
+	_ok(Missions.reward_text(r).contains("%d Sigils" % (10 + Missions.ALL_OWNED)), "Sigils instead of a champion: " + Missions.reward_text(r))
+	g.missions = m0
+	g.domain = dm0
+	g.day = day0
+
+
+## One and many ("20 Slinger", "1 gods", 22 Dec 2026).
+func _plurals() -> void:
+	for t in UnitDefs.TROOP_ORDER:
+		var n: String = UnitDefs.TROOPS[t]["name"]
+		var many := Lang.count(20, n).trim_prefix("20 ")
+		var one := Lang.count(1, n).trim_prefix("1 ")
+		_ok(many != one or n in ["Militia", "Godguard"], "1 %s, 20 %s" % [one, many])
+	for h in UnitDefs.HOLLOW:
+		if not UnitDefs.is_boss(h):
+			var n2: String = UnitDefs.HOLLOW[h]["name"]
+			_ok(Lang.count(1, n2).trim_prefix("1 ") != Lang.count(5, n2).trim_prefix("5 "), "1 and 5 " + n2)
+	# every text with a number and a word in the plural names its singular, unless the number is never 1
+	_ok(Lang.f("Pantheon of %d [god|gods]: +%d%% production", [1, 2]) == "Pantheon of 1 god: +2% production", "Pantheon of 1 god")

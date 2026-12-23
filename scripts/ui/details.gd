@@ -15,7 +15,7 @@ const RES_FROM := {
 	"timber": "Timber forests on the map, loot from lairs and lords.",
 	"stone": "Stone quarries on the map, loot from lairs and lords.",
 	"ore": "Ore mines on the map, loot from lairs of level 4 and up.",
-	"faith": "Shrines you hold, Hollow hunts, places you take, Daily Rites."}
+	"faith": "Shrines you hold, Hollow hunts, places you take, Daily Rites and missions."}
 
 
 ## An elite's trait in words, from the numbers the battle uses.
@@ -103,7 +103,7 @@ static func amounts(c: Dictionary) -> String:
 			parts.append(Lang.f(e[1], int(c[e[0]])))
 	for k in Game.SPEEDUPS:
 		if int(c.get(k, 0)) > 0:
-			parts.append(Lang.f("%d x %s [1$speed-up|speed-ups]", [int(c[k]), Game.SPEEDUP_NAME[k]]))
+			parts.append(Lang.f("%d [speed-up|speed-ups] (%s)", [int(c[k]), Game.SPEEDUP_NAME[k]]))
 	return ", ".join(parts)
 
 
@@ -160,7 +160,7 @@ static func ichor() -> Dictionary:
 	return {"title": "Ichor", "icon": Icons.res("ichor"), "stats": [["In stock", Game.ichor],
 			["Left this week", Lang.f("%d min", Game.ichor_week_left())]],
 			"lines": [Lang.f("The blood of broken gods. 1 Ichor finishes 1 minute of building, research or training, up to %d hours a week.", (Game.ICHOR_WEEK_MINS / 60)),
-			"Comes from Daily Rites, the weekly event and the end of an Age.", Lang.f("Your speed-ups: %s.", ", ".join(sp))]}
+			"Comes from Daily Rites, missions, the weekly event and the end of an Age.", Lang.f("Your speed-ups: %s.", ", ".join(sp))]}
 
 
 ## The realm's status line on the world map: the day, the Age, the god, the army.
@@ -270,7 +270,7 @@ static func unlock_text(t: String) -> String:
 		return "Ember only"
 	var st: int = int(d["tier"]) - 1
 	if st <= Game.stage():
-		return Lang.f("Build a %s", Buildings.DEFS[Buildings.CLASS_BUILDING[d["cls"]]]["name"])
+		return Lang.f("Build the %s", Buildings.DEFS[Buildings.CLASS_BUILDING[d["cls"]]]["name"])
 	return Lang.f("%s stage", UnitDefs.STAGES[st])
 
 

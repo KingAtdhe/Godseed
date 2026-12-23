@@ -8,12 +8,12 @@ class_name Events
 const EVENTS := {
 	"builders": {"name": "Builder's Rite", "text": "{build} points for every build or upgrade you start, {research} for a research.",
 			"points": {"build": 15, "research": 20}},
-	"hunters": {"name": "Hunter's Rite", "text": "{hunt} points for every lair, ruin or Behemoth you beat, {capture} for a Pass or shrine.",
+	"hunters": {"name": "Hunter's Rite", "text": "{hunt} points for every battle you win on the world map, {capture} for a Pass or shrine.",
 			"points": {"hunt": 12, "capture": 25}},
 	"festival": {"name": "Faith Festival", "text": "1 point for every 10 Faith you earn today.",
 			"points": {"faith": 0.1}},
-	"war": {"name": "War Rite", "text": "{defend} points for a city defended, {capture} for a Pass or shrine, {lord_win} for a rival lord. " +
-			"The Behemoth pays half as much loot again.", "points": {"hunt": 4, "capture": 30, "lord_win": 25, "defend": 40,
+	"war": {"name": "War Rite", "text": "{defend} points for a city defended, {capture} for a Pass or shrine, {hunt} for any other battle won " +
+			"on the world map. A rival lord adds {lord_win}, a champion in the lead {champion_win}. The Behemoth pays half as much loot again.", "points": {"hunt": 4, "capture": 30, "lord_win": 25, "defend": 40,
 			"champion_win": 6}},
 }
 ## weekday (0 = Sunday .. 6 = Saturday) -> [event, days since the event started]

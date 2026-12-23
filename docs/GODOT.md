@@ -1860,3 +1860,30 @@ takes `CHIEF=HollowKnight` and `STAGE`.
   lump ("z", "cut" in GodLook.PARTS).
 - Left: the Titan Engine and engine wheels do not move their legs / turn (one-piece models); Knights' and Outriders'
   horses slide a little on the world map; bodies that used to freeze now animate all the time (not timed on a phone).
+
+## Words round 43: missions, plurals, instructions against the rules (23 Dec 2026, writer)
+Every how-to of the 86 missions, the chapter lines, the card and toasts, building, power, Aspect, talent, event, Rite and
+hold-card texts, tutorial, Codex and the 50 deeper-oath letters read against the code (`Game`, `Saga`, `Missions`, `WorldGen`).
+- **A mission's how-to is filled from the rules** (`Missions._text`): days, hours, levels and prices come from the constants
+  (`Season.OUTER_PASS_DAY`, `Saga.MAP_FROM / CARAVAN_SECS / WAR_DAY / SIEGE_SECS / VAULT_UP`, `Game.CITY_RESPAWN / RANK_COST`), the
+  Sanctum's text shows its limit now, a building not built yet says Build, Walls say how to tap them.
+- **Instructions that were wrong**: a deep vault "from Exalted" (any stage: champion at home, once a day); "send your champion
+  with a march" (there is no switch: the lead goes with any attack while at home); lairs of level 3 "beyond the Passes" (the Outer Wilds
+  have them); a shrine is asked for before an Inner Pass, and now says one must be taken first; "their road is marked" (a caravan stands at
+  a field for 6 hours); "march on the siege camp" (tap the besieged place); stars and gear are behind Train champion;
+  "Take N Gates or the Heart" read as if the Heart alone were enough (it counts as one; War Orders and two saga steps too); the
+  Hospital heals while you are away too; the vow mission did not say what the vow is; the last one says where it is paid.
+- **Lairs of level 8 and 9**: the text says that rival lords and Behemoths of that level count (they do: `Game.note("hunt")`), and so does the
+  toast when none is on the map. The Age of Storms turns the map's only lair of level 8 into a ruin.
+- **Other texts against the code**: a Hollow wave's lair panel said "half as much loot again" for an Age's own waves
+  (x1.75, x2, x2.5) and did not name the brood or chief that fights there; caravans pay "at least"; the Age of Plenty's, Edict's,
+  Wildbloom's and Forager's "gathering speed" is an amount (gatherers carry more, the clock does not change); Hunter's and
+  War Rite points (lords, Gates, caravans and sieges score too); Ichor and Faith also come from missions; Market, Rally Hall, Embassy and
+  Hall of Law "wait for alliances" while three alliances write to you: "no other Keeper is your ally"; a chapter's
+  champion you already have names its 20 Sigils in the reward line.
+- **One and many**: `Lang.MANY` beside `Lang.ONE` ("20 Slingers", Outriders, Rams, Ember Saplings, Sunguard Phalanxes), "Pantheon of 1 god", "1 troop at home",
+  "within 1 hour", "1 speed-up (8 hours)" (was "1 x 8 hours speed-up"), "Build the Archery Range" (was "Build a").
+- **Check**: `text_probe` (each how-to filled, 175 letters at most, for five gods; lairs of the asked level in every Age; a lord counts; plurals of every
+  troop and Hollow), `lang_probe`, `missions_probe` (no unfilled value in six languages). 66 texts new or changed, translated in six languages by machine.
+- **Seen, not changed**: Go for "lairs of level 8" in the Age of Storms opens a level 7 lair, and Go for "Take a shrine" one behind a closed Inner
+  Pass (the mission after it asks for the Pass). At 1280x720 with larger text the English talents panel scrolls by 24 px.

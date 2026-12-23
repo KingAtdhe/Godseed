@@ -44,7 +44,7 @@ const TALENTS := {
 	"mender": {"path": "garrison", "name": "Mender", "text": "+10% Hospital room", "key": "hospital", "per": 0.1},
 	"sentinel": {"path": "garrison", "name": "Sentinel", "text": "+2 minutes of attack warning", "key": "warning", "per": 120.0},
 	"quartermaster": {"path": "garrison", "name": "Quartermaster", "text": "+8% Storehouse protection", "key": "protect", "per": 0.08},
-	"forager": {"path": "gathering", "name": "Forager", "text": "+2% gathering speed", "key": "gather", "per": 0.02},
+	"forager": {"path": "gathering", "name": "Forager", "text": "+2% gathering", "key": "gather", "per": 0.02},
 	"packmaster": {"path": "gathering", "name": "Packmaster", "text": "+4% carried by gatherers", "key": "carry", "per": 0.04},
 	"pathfinder": {"path": "gathering", "name": "Pathfinder", "text": "+2% march speed", "key": "march", "per": 0.02},
 	"steward": {"path": "gathering", "name": "Steward", "text": "+2% city production", "key": "production", "per": 0.02},

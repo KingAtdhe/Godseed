@@ -222,7 +222,7 @@ func _process(_d: float) -> bool:
 			g.missions["id"] = Missions.CHAIN[i]["id"]
 			g.missions["on"] = true
 			var cur: Dictionary = Missions.current(g)
-			_ok(not "%" in cur["title"] and not "%" in cur["reward_text"], "%s %s: filled" % [code, cur["id"]])
+			_ok(not "%" in cur["title"] and not "%" in cur["reward_text"] and not "%" in cur["text"] and not "{" in cur["text"], "%s %s: filled" % [code, cur["id"]])
 	Lang.use("en")
 	print("MISSIONS %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
 	return true

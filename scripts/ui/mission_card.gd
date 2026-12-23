@@ -330,7 +330,7 @@ static func _rewards(box: VBoxContainer, cur: Dictionary, w: float) -> void:
 		if String(r["champion"]) != "":
 			items.append([Icons.portrait(r["champion"]), Lang.t(UnitDefs.CHAMPIONS[r["champion"]]["name"])])
 		else:   # every champion of that kind is yours: Sigils instead
-			items.append([Icons.res("ui_sigil"), "20"])
+			items.append([Icons.res("ui_sigil"), str(Missions.ALL_OWNED)])
 	if String(r.get("banner", "")) != "":
 		items.append([Icons.res("ui_banner"), Lang.t(Missions.BANNERS[0][1])])
 	for it in items:
