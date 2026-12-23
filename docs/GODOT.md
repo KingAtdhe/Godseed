@@ -1871,7 +1871,7 @@ per scene, retreat, missions, city works, a new stage, the volume settings on di
   sound that long before `hit_time` (or further into the file when the motion is quicker: the catapult's arm is up after
   0.22 s, its file throws after 1 s). 77 fighters now at most 0.01 s off. **A new attack sound needs its MOMENT.** The
   sounds of the hit itself were already right (they come with the damage). Troops on foot have no footsteps; horses
-  sound when ordered.
+  sound when ordered. (Footsteps since round 45.)
 - **After a retreat** the roar of the fight stayed under the world map for the rest of the visit, and a boss's roar,
   horn or the god's win line could still come: `Battlefield._exit_tree` -> `Sfx.leave_battle`; late sounds are methods of
   their scene, not lambdas (a lambda without `self` outlives it). A god's line stops at the title.
@@ -2102,3 +2102,7 @@ Nobody listened to the new sounds: levels, counts and times are measured. No cre
 - **Chimes one after the other** (`Sfx.CHIMES`): a Codex page's ping and the god's vows could ring in the same moment (the
   Sanctum's end raises the god). A chime now starts at least 0.45 s after the one before; the pings (`PINGS`) stand behind
   the bigger ones, at most three wait, and what waits when its scene is left is dropped.
+  `SfxBus.soft` gives way only to a cue of the same frame; a claim just after one follows it (it was silent), and the horn of a
+  claimed chapter or chain is no longer lost when another cue sounded in the 1.2 s before (`cue(n, true)`).
+- **Measured**: battle of 40 before / after: 255 / 327 sounds in 40 s (72 more, 77 of them steps), 13 / 13 voices at most,
+  blows and impacts 171 / 168, skills 3 / 3, Hollow deaths 3 / 3, mix -19.6 / -19.6 LUFS. Behemoth's host: 345 / 413, 15 / 15 voices.

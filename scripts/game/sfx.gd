@@ -552,6 +552,7 @@ const CUE_TONE := {
 	"age_event_wave": [0.9, 0.0, 1.0, -3.0], "age_event_wander": [0.9, 0.0, 1.1, -4.0], "age_event_caravan": [0.9, 0.0, 1.0, -2.0],
 	"vow_kept": [1.0, 0.0, 1.0, -6.0],
 }
+var _cue_frame := -1
 var _cue_ms := -100000   # when the last cue sounded: a letter's ping or a claim's chime that comes with it gives way
 var cues_heard: Array[String] = []   # for probes
 const CUE_GAP := 1200     # ms: a burst (a save catching up on hours away) sounds once, the big moments always
@@ -559,12 +560,14 @@ const CUE_ALWAYS := ["war_declared", "siege_start", "last_night", "crown_won", "
 		"tiding_good", "tiding_bad", "chief", "chief_fall", "vow_broken", "saga2_end"]
 
 
-func cue(n: String) -> void:
+## `always`: an answer to a finger (a chapter claimed) is not lost in a burst; it follows what sounds.
+func cue(n: String, always: bool = false) -> void:
 	if not CUES.has(n) or _away:
 		return
-	if Time.get_ticks_msec() - _cue_ms < CUE_GAP and not n in CUE_ALWAYS:
+	if not always and Time.get_ticks_msec() - _cue_ms < CUE_GAP and not n in CUE_ALWAYS:
 		return
 	_cue_ms = Time.get_ticks_msec()
+	_cue_frame = Engine.get_process_frames()
 	cues_heard.append(n)
 	if cues_heard.size() > 200:   # a long session: keep the latest
 		cues_heard.remove_at(0)
@@ -585,14 +588,16 @@ func cue(n: String) -> void:
 
 ## A sound that gives way to a Saga cue in the same moment (a letter's ping, a claim): played at the end of the frame.
 func soft(n: String) -> void:
-	_soft.call_deferred(n)
+	_soft.call_deferred(n, Engine.get_process_frames())
 
 
-func _soft(n: String) -> void:
+## (With a cue of the same frame it is left out; after an earlier one it follows as a chime: a claim tapped right after the
+## god's vows was silent.)
+func _soft(n: String, frame: int) -> void:
 	var now := Time.get_ticks_msec()
 	if _waiting.any(func(w): return w[0] == "stage_up"):
 		return
-	if now - _cue_ms > 500 and now - int(_last_start.get("stage_up", -100000)) > 500:   # nor over the god's own chime
+	if _cue_frame != frame and now - int(_last_start.get("stage_up", -100000)) > 500:   # nor over the god's own chime
 		play(n)
 
 

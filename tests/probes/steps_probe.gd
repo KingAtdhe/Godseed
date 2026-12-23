@@ -139,8 +139,12 @@ func _mass() -> void:
 	_clear()
 	for i in 40:
 		_put("Militia", Vector3(i % 10 * 1.4 - 6.0, 0, -int(i / 10.0) * 1.6), "Walk").anim.seek(randf())
-	_feet("grass")
+	var feet := _feet("grass")
 	await _wait(0.6)
+	var us := Time.get_ticks_usec()
+	for k in 1800:
+		feet._process(1.0 / 60.0)
+	print("    listening to forty costs %.3f ms a frame" % ((Time.get_ticks_usec() - us) / 1800000.0))
 	var t := Time.get_ticks_msec()
 	await _wait(5.0)
 	var r := _steps(t).size() / 5.0

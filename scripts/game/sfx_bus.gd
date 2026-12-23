@@ -86,10 +86,10 @@ static func has_chapter(domain: String, ch: int) -> bool:
 
 
 ## A Saga moment (Sfx.CUES); a sound that gives way to one in the same moment; the war drums under the map.
-static func cue(n: String) -> void:
+static func cue(n: String, always: bool = false) -> void:
 	var s := _sfx()
 	if s:
-		s.cue(n)
+		s.cue(n, always)
 
 
 static func soft(n: String) -> void:
