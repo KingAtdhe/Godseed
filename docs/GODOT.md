@@ -2021,8 +2021,9 @@ of battle with its HUD, and a march at three zooms). `missions_play.gd` takes `S
   day 33.7, Sanctum 25 after 50.8 days, 5,145 Sigils and 7,606 Relics an Age, 12 won; with round 43's run of the same rules
   (seeds 1 and 4-8) 18 of 30. New rules, seeds 1 and 4-8 (30 Ages): Ascendant day 34.9 (34-37), Sanctum 25 after 50.5
   days (48.6-55.0), 5,216 Sigils (+1%), 7,902 Relics (+4%), **15 of 30 won**: Ember 3 of 6, Tide 1, Verdant 3, Umbra 5, Aurum 3
-  (Dominion against the best rival 1.05, 0.95, 0.94, 1.06, 0.95). Tide won 4 of 6 before; two of its five defeats were by
-  less than 13,000, and the Crown alone is 15,000, so six Ages do not say that it is weaker: watch it. The bot goes for
+  (Dominion against the best rival 1.05, 0.95, 0.94, 1.06, 0.95). Tide won 4 of 6 before, so it was
+  played on seeds 1-12: 5 of 12 (0.99 of the best rival's Dominion); on the nine of them run under both rules 5 against 7 won.
+  Who wears the Crown (15,000) decides most of them: a small step down at most, to be watched. The bot goes for
   lairs first while a Rite, Order or Labour asks for them: 190 lords an Age (was 248), 375-421 lairs (277). Sloppy
   (`SKILL=0`, one Age each of Ember and Umbra): Ascendant day 38 (37), 3,877 Sigils (4,092), 6,218 Relics (6,209).
 - **Tests**: `behemoth_probe.gd` (new, 96 checks: all of the above; `ONLY=shots`, `SHOT_DIR`), `lang_shots` has the panel with
