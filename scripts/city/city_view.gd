@@ -446,6 +446,7 @@ func _make_plot(id: String) -> void:
 	if lv > 0 and d["model"] != "" and not (id == "sanctum" and Game.tut == Tutorial.PLANT):
 		var m: Node3D = MapProps.scene(Buildings.C + Buildings.model_at(id, lv)).instantiate()
 		root.add_child(m)
+		_cut_smoke(m, String(Buildings.model_at(id, lv)).get_file())
 		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
 		if id == "sanctum":
 			m.position.y += 0.6  # stands on its plaza
@@ -613,6 +614,7 @@ func _streets() -> void:
 	root.add_child(mi)
 	# houses first (they claim the best spots), then trees
 	var placed: Array[Vector2] = []
+	var houses := []   # [a cottage?, scale, turn]
 	var tree_x: Array[Transform3D] = []
 	var tries := 0
 	while placed.size() < HOUSES + TREES and tries < 6000:
@@ -624,16 +626,24 @@ func _streets() -> void:
 			continue
 		placed.append(q)
 		if house:
-			var kind := "Cottage" if rng.randf() < 0.6 else "Townhouse"
-			var hn := MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), rng.randf_range(2.3, 2.7),
-					atan2(-q.x, -q.y) + rng.randf_range(-0.25, 0.25))
-			Look.rim(hn)
-			Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
-			if placed.size() % 4 == 1:  # every fourth house has a fire lit
-				Life.smoke(root, Vector3(q.x, 5.6, q.y), 0.9)
+			houses.append([rng.randf() < 0.6, rng.randf_range(2.3, 2.7), rng.randf_range(-0.25, 0.25)])
+			if placed.size() == HOUSES:
+				_spread(placed, yards)   # before the trees look for room
 		else:
 			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 3.0))
 			tree_x.append(Transform3D(b, Vector3(q.x, 0, q.y)))
+	for i in houses.size():
+		var q := placed[i]
+		if q == Vector2.INF:
+			continue
+		var kind := "Cottage" if houses[i][0] else "Townhouse"
+		var hn := MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), houses[i][1], atan2(-q.x, -q.y) + float(houses[i][2]))
+		hn.set_meta("house", true)
+		Look.rim(hn)
+		Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
+		if i % 6 == 0:  # some houses have a fire lit (each is a draw)
+			var pot := Vector3(-0.3, 1.75, -0.6) if kind == "Cottage" else Vector3(0.5, 3.15, -0.7)   # the model's chimney
+			Life.smoke(root, hn.transform * pot, 0.9)   # (it rose through the middle of the roof)
 	var cols := PackedColorArray()
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
@@ -679,6 +689,44 @@ func _life(root: Node3D) -> void:
 		root.add_child(v)
 		Look.rim(m)
 		Look.blob_shadow(v, 1.0)
+
+
+## The houses found their spots by their middles; a house is about 6 m across and a Grand building reaches past its
+## fence, so some stood in each other's walls and in the yards. This pushes them apart (yards, each other, streets,
+## the wall), a little at a time.
+func _spread(at: Array[Vector2], yards: Array) -> void:
+	const FROM_YARD := 4.6
+	const APART := 7.4
+	const FROM_STREET := 4.0
+	for turn in 60:
+		var moved := false
+		for i in at.size():
+			var push := Vector2.ZERO
+			for y in yards:
+				var d: Vector2 = at[i] - y[0]
+				push += d.normalized() * maxf(0.0, float(y[1]) + FROM_YARD - d.length())
+			for j in at.size():
+				if j != i:
+					var d2: Vector2 = at[i] - at[j]
+					push += d2.normalized() * maxf(0.0, APART - d2.length()) * 0.5
+			for pp in _path_pts:
+				var d3: Vector2 = at[i] - pp
+				if d3.length() < FROM_STREET:
+					push += d3.normalized() * (FROM_STREET - d3.length()) * 0.25
+			if push.length() > 0.02:
+				moved = true
+				var q := (at[i] + push.limit_length(0.8)).limit_length(WALL_R - 6.0)
+				if absf(q.x) < 6.0 and q.y > WALL_R - 16.0:
+					q.x = 6.0 * signf(q.x) if q.x != 0.0 else 6.0   # the space inside the gatehouse stays open
+				at[i] = q
+		if not moved:
+			break
+	for i in range(at.size() - 1, -1, -1):   # no room after all: that house is not built
+		var bad := yards.any(func(y): return at[i].distance_to(y[0]) < float(y[1]) + FROM_YARD - 0.6)
+		for j in i:
+			bad = bad or at[i].distance_to(at[j]) < APART - 0.8
+		if bad:
+			at[i] = Vector2.INF
 
 
 ## Is q clear of yards, streets and other houses or trees?
@@ -769,6 +817,74 @@ func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
 		fire.position = at + Vector3(0, 2.0, 0)
 		root.add_child(fire)
 	Look.divine_pool(root, Vector3(0, 0.62, foot * 0.55), dl, foot * 1.1, 1.2)
+
+
+## The forges came from the generator with their smoke as solid stone: grey funnels on the chimneys. Everything over this
+## height is drawn in to the chimney under it and pressed flat; the game's own smoke rises instead.
+## (a height for the whole model, or per chimney [x, z, how far its smoke spreads, height])
+const SOLID_SMOKE := {"SM_CityForge.glb": 7.75, "SM_CityForgeGrand.glb": [[0.86, -3.4, 2.4, 6.55], [-1.25, 2.87, 1.2, 6.35]], "SM_CityGreatForgeGrand.glb": 6.9}
+static var _smokeless := {}   # model file -> [mesh, chimneys]
+
+
+func _cut_smoke(m: Node3D, file: String) -> void:
+	if not SOLID_SMOKE.has(file):
+		return
+	var mi := m.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	if not _smokeless.has(file):
+		var spec: Variant = SOLID_SMOKE[file]
+		var vents: Array = spec if spec is Array else []
+		var out := ArrayMesh.new()
+		for s in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if not spec is Array:   # find the chimneys: groups of points just under the cut
+				var groups := []
+				for v in vs:
+					if v.y > spec or v.y < float(spec) - 0.45:
+						continue
+					var home := -1
+					for g in groups.size():
+						if Vector2(v.x - groups[g][0].x, v.z - groups[g][0].z).length() < 0.9:
+							home = g
+							break
+					if home < 0:
+						groups.append([v])
+					else:
+						groups[home].append(v)
+				for g in groups:
+					var c := Vector3.ZERO
+					for v in g:
+						c += v / g.size()
+					vents.append([c.x, c.z, INF, spec])
+			var wide := []   # each chimney's own radius at its top
+			for t in vents:
+				var r := 0.0
+				var n := 0
+				for v in vs:
+					var d := Vector2(v.x - t[0], v.z - t[1]).length()
+					if v.y <= t[3] and v.y > float(t[3]) - 0.45 and d < 0.9:
+						r += d
+						n += 1
+				wide.append(r / maxi(n, 1))
+			for i in vs.size():
+				var best := -1
+				var near := INF
+				for t in vents.size():
+					var d := Vector2(vs[i].x - vents[t][0], vs[i].z - vents[t][1]).length()
+					if vs[i].y > vents[t][3] and d < minf(near, vents[t][2]):
+						best = t
+						near = d
+				if best >= 0:
+					var off := Vector2(vs[i].x - vents[best][0], vs[i].z - vents[best][1]).limit_length(wide[best])
+					vs[i] = Vector3(vents[best][0] + off.x, vents[best][3], vents[best][1] + off.y)
+			arr[Mesh.ARRAY_VERTEX] = vs
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			out.surface_set_material(s, mi.mesh.surface_get_material(s))
+		_smokeless[file] = [out, vents]
+	mi.mesh = _smokeless[file][0]
+	if not _smokeless[file][1].is_empty():   # one plume is enough: smoke is not free on a phone
+		var t: Array = _smokeless[file][1][0]
+		Life.smoke(mi, Vector3(t[0], t[3], t[1]), 0.5)
 
 
 ## Scales and lifts an imported model so its footprint is `size` m wide and it stands on the ground.

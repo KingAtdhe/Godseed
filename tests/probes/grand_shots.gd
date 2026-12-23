@@ -1,6 +1,6 @@
 extends SceneTree
 ## Grand models (not shipped): every building at level 25, a city view plus close-ups, and the render cost.
-## ONLY=academy,quarry limits the close-ups.
+## ONLY=academy,quarry limits the close-ups. DOMAIN=tide shows another god's city (its building, banners, light).
 ## SHOT_DIR=out xvfb-run -a godot --path . --resolution 1600x900 --fixed-fps 30 -s tests/probes/grand_shots.gd
 var f := 0
 var out := OS.get_environment("SHOT_DIR")
@@ -17,6 +17,8 @@ func _physics_process(_d: float) -> bool:
 		game = root.get_node("Game")
 		game._reset()
 		game.faith_total = 500000
+		if OS.get_environment("DOMAIN") != "":
+			game.domain = OS.get_environment("DOMAIN")
 		for id in Buildings.DEFS:
 			game.buildings[id] = 25
 		change_scene_to_file("res://scenes/city/City.tscn")

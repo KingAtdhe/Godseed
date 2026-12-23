@@ -55,7 +55,7 @@ func _start() -> void:
 
 func _camps() -> void:
 	var gen: WorldGen = current_scene.gen
-	var cm := MapProps.camp(2, 1)
+	var cm: Node3D = (load("res://scripts/world/map_props.gd") as GDScript).call("camp", 2, 1)   # by name: map_props names Game
 	current_scene.add_child(cm)
 	var box := AABB()
 	for mi in cm.find_children("*", "MeshInstance3D", true, false):
@@ -156,7 +156,11 @@ func _physics_process(_d: float) -> bool:
 				c = u
 		if k == 50 and c:
 			var p := c.global_position
-			cam.look_at_from_position(p + Vector3(5.5, 4.5, 6.0) * c.scale.x, p + Vector3(0, 1.0 * c.scale.x, 0))
+			var up2 := 1.0 * c.scale.x
+			var cr := c.get_node_or_null("ChiefCrown") as Node3D
+			if cr:
+				up2 = maxf(up2, cr.global_position.y - p.y - 0.6)   # a flyer's head is far over its feet
+			cam.look_at_from_position(p + Vector3(3.6, up2 + 2.2, 4.0) * Vector3(c.scale.x, 1, c.scale.x), p + Vector3(0, up2, 0))
 		if k == 56:
 			_shot("chief_%s_close" % ids[i])
 			cam.current = false
@@ -198,6 +202,9 @@ func _physics_process(_d: float) -> bool:
 
 
 const SIEGES := ["shrine1", "shrine3", "gate0", "gate3", "pass2_3", "pass1_4", "heart"]
+# physics frames each mark gets (60 a second): SagaLook looks at the saga twice a second, so 24 (0.4 s) shot some
+# marks before they were built (gate3, a wave ring), which looked like marks that never appear
+const SIEGE_WAIT := 48
 var _rings := []
 
 
@@ -219,8 +226,8 @@ func _sieges(sc: Node, k: int) -> bool:
 		best.sort_custom(func(x, y): return x[0] > y[0])
 		_rings = [best[0][1], best[1][1], best[2][1]]
 		print("steep lairs ", best.slice(0, 3))
-	var step := (k - 30) / 24
-	var j := (k - 30) % 24
+	var step := (k - 30) / SIEGE_WAIT
+	var j := (k - 30) % SIEGE_WAIT
 	if k < 30:
 		return false
 	var n := SIEGES.size() + _rings.size()
@@ -260,6 +267,6 @@ func _sieges(sc: Node, k: int) -> bool:
 		cam._zoom_target = d
 		cam.look_at_point(Vector3(p2.x, 0, p2.y))
 		set_meta("id", id)
-	elif j == 23:
+	elif j == SIEGE_WAIT - 1:
 		_shot(("siege_" if step < SIEGES.size() else "ring_") + String(get_meta("id")))
 	return false

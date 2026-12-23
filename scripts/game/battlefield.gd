@@ -125,6 +125,7 @@ func _build_world() -> void:
 	pm.size = Vector2(160, 160)
 	var biome: String = camp.get("biome", "steppe")
 	pm.material = GroundMat.make(biome)
+	Unit.ring_deep = biome == "snow" and SagaScene.kind(camp) != "vault"   # rings paled into the snow
 	ground.mesh = pm
 	add_child(ground)
 	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)   # pollen, dust, snow, mist or embers drifting over the field
@@ -206,7 +207,8 @@ func _edges(biome: String) -> void:
 		for i in xf.size():
 			xf[i] = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(0.8, 1.6),
 					rng.randf_range(0.9, 2.2), rng.randf_range(0.8, 1.6))), xf[i].origin)
-		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.05))
+		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.02,
+				"T_Obsidian" if biome == "ember" else "T_Rock"))
 	else:
 		add_child(MapProps.forest(xf, cols, kinds, snow))
 

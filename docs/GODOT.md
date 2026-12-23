@@ -1804,3 +1804,30 @@ Every screen walked in pictures and by measure (`lang_shots.gd`, `ux43.gd`). Wha
   panel, toasts, chapter titles, the Academy); `lang_shots.gd` also looks at every mission, the Saga tabs and toasts, and
   reports text out of its panel, words under an X, buttons too small or on one another, and panels that scroll
   (`SIZE=1280x720`). Sheet: `docs/godot_shots/ux_r43_sheet.jpg`.
+
+## Look round 43 (23 Dec 2026, technical artist)
+The whole game looked at in pictures on High and Low; what was broken is fixed in scripts and shaders (no new pictures
+or models, 0 credits). Sheet: `docs/godot_shots/art_r43_sheet.jpg` (before left, after right).
+- **World**: the three river bridges stopped in the water: `WorldMap._bridge_span` goes out from the crossing to both
+  banks, turns up to 30 degrees off the road and stretches the bridge; no tree within 11 m of one. River banks showed
+  rows of yellow sand teeth (`WorldGen._weights`; not in the terrain cache). The Heart's four loose brown stairs led to
+  a bare wall: two flights now carry on the Sanctum model's own two stairs. Snowy pines had bare green tips
+  (`tree.gdshader` `top_y`).
+- **City**: houses stood in each other's walls and in the yards (`CityView._spread` pushes the 28 apart). The Forge, its
+  Grand model and the Grand Great Forge had their smoke modelled as solid grey funnels: `_cut_smoke` (`SOLID_SMOKE`)
+  presses it flat onto the chimney and the game's smoke rises there. House smoke rises from the chimney, not the roof.
+- **Aspect parts** (`GodLook`): Aurum's sun disc swallowed the head ("z" in `PARTS`), the crown and wings of the
+  Leviathan and Tempest hung in the air (`FLOAT_FIT`), the Huntmother's wreath floated over her muzzle, two wing models
+  had a loose scrap by the god's feet ("cut").
+- **Battle**: the vault and the Last Night were so dark that your own troops were black shapes: more ambient light and
+  moon, less fog, the vault's floor, walls and spires in grey rock (`MapProps.spires(..., tex)`), a high light over the
+  door. The caravan road has worn, faded edges (`SagaScene._strip`). Unit rings are deep colours on snow
+  (`Unit.ring_deep`) and fog no longer greys any ground ring (`UiSkin.decal_mat`).
+- **Chiefs' crowns** (`ChiefLook._find_head`): the seat is measured on the mesh (the top of what the head bone carries, or
+  of the model's middle between the wings), so it sits on the head of all five kinds.
+- **gate3's siege mark was never missing**: the probe took its picture 0.4 s after the siege began and `SagaLook` looks
+  twice a second. `art39_shots.gd` now waits 0.8 s.
+- **Probes**: new `art43_look.gd` (free camera on the map; `SET=bridges` measures the bridges, headless), `parts_shots.gd`
+  `ZOOM=1` (head pieces close).
+- **Not done**: a house or oak can still hide part of a yard at the closest zoom; Grand buildings are brighter than their
+  neighbours at level 25; no phone measured.

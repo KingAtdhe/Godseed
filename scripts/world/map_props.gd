@@ -344,19 +344,20 @@ static func field(res: String, rng_seed: int) -> Node3D:
 
 # -------------------------------------------------------------------------------------------------- temple
 
-## The Ember Sanctum (SM_Sanctum) on its plateau, stairs down to the four roads, and the giant Ember Seed on
-## the dais in the middle.
+## The Ember Sanctum (SM_Sanctum) on its plateau, its two stairs carried on down to the lava, and the giant Ember Seed
+## on the dais in the middle.
 static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3D:
 	var root := Node3D.new()
 	const S := 1.4
 	_model(root, "sanctum", "Sanctum", Vector3(0, -0.05, 0), S)
 	_begin()
-	# solid stone flights down to the four roads (each step reaches the ground, no floating slabs)
-	var stone := tmat("T_Paving", 4.0, Color(0.66, 0.57, 0.52))
-	var edge := tmat("T_BasaltSlab", 3.0, Color(1.2, 1.1, 1.05))
+	# solid stone flights that go on where the model's own two stairs end (9.9 m out), in its dark warm stone;
+	# each step reaches the ground. They used to stand at the four quarters, brown slabs leading to a bare wall.
+	var stone := tmat("T_BasaltSlab", 2.0, Color(0.72, 0.7, 0.74))
+	var edge := tmat("T_BasaltSlab", 3.0, Color(0.55, 0.53, 0.56))
 	var drop := plateau_h - ground_h
-	for k in 4:
-		var a := k * PI * 0.5
+	plateau_r += 1.2
+	for a in [deg_to_rad(50.0), deg_to_rad(-50.0)]:
 		var out := Vector3(cos(a), 0, sin(a))
 		var side := Vector3(-out.z, 0, out.x)
 		var steps := 10
@@ -365,9 +366,9 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 			var top := -drop * t + 0.35
 			var bottom := -drop - 0.6
 			var p := out * (plateau_r + t * 6.0 - 0.9)
-			_box(root, Vector3(0.62, top - bottom, 4.6), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
+			_box(root, Vector3(0.62, top - bottom, 2.7), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
 		for s in [-1.0, 1.0]:  # low side walls along the flight
-			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 2.55 * s
+			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 1.5 * s
 					+ Vector3(0, -drop * 0.5 + 0.2, 0), -a, Vector2(0, -atan2(drop, 6.0)))
 	_finish(root)
 	_seed(root, 4.6, Vector3(0, 2.41 * S - 0.05, 0))
@@ -422,6 +423,7 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 		sm.set_shader_parameter("normal_tex", src.normal_texture)
 		sm.set_shader_parameter("orm_tex", src.roughness_texture)
 		sm.set_shader_parameter("calm", float(k))
+		sm.set_shader_parameter("top_y", (mi.get_aabb().end.y if k == 0 else 1000.0))   # the pine's tip has bad normals
 		var xf: Transform3D = Transform3D.IDENTITY
 		var n: Node = mi
 		while n != inst and n is Node3D:
@@ -559,7 +561,8 @@ static func _tuft(flower: bool) -> ArrayMesh:
 
 
 ## Black basalt spires with glowing tips for the Ember lands.
-static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: float = 0.35) -> Node3D:
+static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: float = 0.35,
+		tex: String = "T_Obsidian") -> Node3D:
 	var root := Node3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.0
@@ -577,7 +580,7 @@ static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: 
 		mm.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = tmat("T_Obsidian", 4.0, tint.lightened(0.15), emit * 1.5)
+	mmi.material_override = tmat(tex, 4.0, tint.lightened(0.15), emit * 1.5)
 	root.add_child(mmi)
 	return root
 

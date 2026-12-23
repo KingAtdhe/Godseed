@@ -797,7 +797,8 @@ func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32A
 		_over(w, 4, sn * clampf(0.55 + (h - 3.0) * 0.15 + (n - 0.5) * 0.4, 0.0, 1.0))
 	var land := _island(x, z)
 	if h < 1.3:   # beaches and river banks (a smooth fade: a hard limit drew the coast as saw teeth)
-		_over(w, 5, (1.0 - _ss(0.35, 1.3, h)) * (1.0 - bw[1][k] * _ss(0.05, 0.1, land)) * (1.0 - core_mask(x, z)))
+		# (inland the river's bed is mostly the land's own colour: on its steep banks full sand made a row of yellow teeth)
+		_over(w, 5, (1.0 - _ss(0.35, 1.3, h)) * (1.0 - maxf(bw[1][k], 0.75) * _ss(0.05, 0.1, land)) * (1.0 - core_mask(x, z)))
 		if h < -1.0 and land < 0.07:
 			w[10] = clampf((-h - 1.0) / 4.0, 0.0, 1.0)
 	_over(w, 7, core_mask(x, z))
