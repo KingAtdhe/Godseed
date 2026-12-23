@@ -346,7 +346,8 @@ static func toggle(parent: Node, text: String, pressed: bool, cb: Callable) -> B
 ## over the map, its foot on `floor_y` (the minimap's top in the world) and never above `ceil_y` (the march list's
 ## foot); when the column is full it slides down over the minimap rather than up onto the marches.
 ## Never over a panel's title or first lines. Larger text is the window's scale, so the numbers stay as they are.
-## `free`: how wide the lane is, up to the left edge of what is open (lane_free); a text of more than one line gets the
+## `free`: how wide the lane is, up to the left edge of what is open (lane_free); what would take more than
+## three lines there goes over the top bar; a text of more than one line gets the
 ## square panel, not the plaque: the plaque's pointed ends grow with its height and ran through the words.
 static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: float = 0.0, floor_y: float = 0.0, free: float = 0.0) -> void:
 	var view := t.get_viewport_rect().size
@@ -364,9 +365,16 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 		t.add_theme_stylebox_override("normal", sb)
 		pad = sb.get_minimum_size()
 	var w := minf(one, room - pad.x)
-	if lane and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y > 4.5 * font.get_height(fs):
-		fs = 20   # a long one in a narrow lane
+	# more than three lines there (a long one, or a very wide card): in one line over the top bar instead, for its moment;
+	# only numbers stand there, no button
+	var over_bar := lane and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y > 3.5 * font.get_height(fs)
+	if over_bar:
+		UiSkin.backed(t, 32.0, 9.0)
+		pad = t.get_theme_stylebox("normal").get_minimum_size()
+		while fs > 17 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0 > view.x - 40.0 - pad.x:
+			fs -= 1
 		t.add_theme_font_size_override("font_size", fs)
+		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - 40.0 - pad.x)
 	var h := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + pad.y
 	t.anchor_left = 0.0
 	t.anchor_right = 0.0
@@ -375,7 +383,9 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.grow_horizontal = Control.GROW_DIRECTION_END
 	t.grow_vertical = Control.GROW_DIRECTION_END
 	var at := Vector2((view.x - w - pad.x) * 0.5, y)
-	if lane:
+	if over_bar:
+		at.y = 4.0
+	elif lane:
 		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
 		at.y = minf(at.y, view.y - 8.0 - h)
 	t.offset_left = at.x

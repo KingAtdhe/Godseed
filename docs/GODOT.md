@@ -1751,7 +1751,8 @@ Every screen walked in pictures and by measure (`lang_shots.gd`, `ux43.gd`). Wha
   the toast: `_price` picks letters and pictures that fit the column.
 - **Toasts in the lane**: the lane is as wide as the room left of what is open (`UiKit.lane_free`, up to 520), a text of
   more than one line stands on the square panel (the plaque's pointed ends grow with its height and ran through the
-  words), and a toast is placed again when something wider opens.
+  words), a text that would take more than three lines there goes in one line over the top bar, and a toast is placed
+  again when something wider opens.
 - **Mission card**: "Chapter 1 of 10" stands small over the chapter's title; the title alone fits before the X.
 - **Academy** without scrolling at 16:9 with larger text: letters go down a step (to 16 at least) until it fits.
 - **Names cut in English** ("Longbo...", "Ember Sa..." in the march list): `UiKit.shrink` / `fit` work in every language.
@@ -1760,4 +1761,4 @@ Every screen walked in pictures and by measure (`lang_shots.gd`, `ux43.gd`). Wha
 - **Probes**: `ux43.gd` (real taps: every building opens, every button of the world's column answers, X and back close every
   panel, toasts, chapter titles, the Academy); `lang_shots.gd` also looks at every mission, the Saga tabs and toasts, and
   reports text out of its panel, words under an X, buttons too small or on one another, and panels that scroll
-  (`SIZE=1280x720`).
+  (`SIZE=1280x720`). Sheet: `docs/godot_shots/ux_r43_sheet.jpg`.
