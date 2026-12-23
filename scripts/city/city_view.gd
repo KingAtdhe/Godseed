@@ -1071,7 +1071,7 @@ func _process(delta: float) -> void:
 	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: the status line goes under it
 	_status.position.y = sub.get_global_rect().end.y + 6.0 if sub is Control and sub.visible \
 			and sub.get_global_rect().intersects(Rect2(Vector2(16, 72), _status.size)) else 72.0
-	if _toast and _toast.modulate.a > 0.01 and (_card_open() != _toast_lane or (_toast_lane and UiKit.lane_free(_panel) < _toast_room - 1.0)):   # a card opened under a toast
+	if _toast and _toast.modulate.a > 0.01 and (_card_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):   # a card opened under a toast
 		_place_toast()
 	if _guide:
 		_update_guide()

@@ -537,7 +537,7 @@ func _process(_delta: float) -> void:
 		MissionCard.watch(self)
 	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
 	# it never lies on the panel's header; back to the middle when they close
-	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and UiKit.lane_free(_panel) < _toast_room - 1.0)):
+	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):
 		_place_toast()
 	if _later != "" and _toast.modulate.a < 0.02 and not _leaving:
 		SfxBus.soft("train")
@@ -2078,7 +2078,7 @@ func _heroes_panel() -> void:
 			var need := 0.0
 			for line in b.text.split("\n"):
 				need = maxf(need, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
-			var room := b.custom_minimum_size.x - 76.0
+			var room := b.custom_minimum_size.x - 82.0
 			if need > room:
 				b.add_theme_font_size_override("font_size", maxi(14, int(18.0 * room / need)))
 		b.focus_mode = Control.FOCUS_NONE

@@ -8,7 +8,7 @@ extends "res://tests/probes/missions_ui.gd"
 ## The app is closed at bad moments all along (a done mission not claimed, the battle just won, right after the claim).
 ## At the end the Age ends on the world map with the last mission not claimed: its reward must not be lost; then the next
 ## Age's first missions.
-## GODS=ember,umbra SAVE=<file of tests/fixtures/saves> FROM=<mission id> TO=<mission id> AGE2=<missions of the next Age, 9> BIG=1 LOW=1
+## GODS=ember,umbra SAVE=<file of tests/fixtures/saves> FROM=<mission id> TO=<mission id> AGE2=<missions of the next Age, 9> SEASON=3 (starts in the Age of Storms) BIG=1 LOW=1
 ## godot --headless --path . --resolution 1600x900 --fixed-fps 30 -s tests/probes/missions_play.gd   (6-10 min a god)
 var stuck := []
 var log_f := 0
@@ -35,6 +35,9 @@ func _god(dm: String) -> void:
 	seed(11)
 	game._reset()
 	game.new_game()
+	if OS.get_environment("SEASON") != "":
+		game.season = int(OS.get_environment("SEASON"))
+		game.age = Season.age_for(game.season)
 	game.set_domain(dm)
 	game.champion = Tutorial.first_champion(dm)
 	game.champs = {game.champion: Champions.new_entry()}
@@ -536,12 +539,13 @@ func _age_end(dm: String) -> void:
 			break
 	_ok(not game.season_result.is_empty(), "%s: the Age ended on day 55" % dm)
 	print("  results: %s" % str(_texts(root, []).slice(-30)).left(700))
+	var season0: int = game.season
 	_ok(await _press(["Begin the next Age"], current_scene), "%s: Begin the next Age" % dm)
 	await _wait(40)
 	_ok(bool(game.missions["banner"]) and int(game.speedups.get("h8", 0)) > h8 and game.ichor > ichor,
 			"%s: the last mission's reward is not lost with the Age (banner %s, 8 h speed-ups %d -> %d, Ichor %d -> %d)" % [dm,
 			game.missions["banner"], h8, int(game.speedups.get("h8", 0)), ichor, game.ichor])
-	_ok(game.season == 2 and Missions.current(game)["id"] == Missions.CHAIN[0]["id"], "%s: the chain starts again in the next Age" % dm)
+	_ok(game.season == season0 + 1 and Missions.current(game)["id"] == Missions.CHAIN[0]["id"], "%s: the chain starts again in the next Age" % dm)
 	var sc = current_scene
 	if sc.name == "Intro":
 		sc._select("tide", false)
@@ -549,11 +553,11 @@ func _age_end(dm: String) -> void:
 		await _press(["Plant "], sc)
 		await _wait(60)
 	for i in 5:   # the defence's report lay over the results
-		if game.season == 1:
+		if game.season == season0:
 			await _read_cards()
 	var n := int(OS.get_environment("AGE2")) if OS.get_environment("AGE2") != "" else 9
 	for i in n:
 		var id: String = Missions.current(game)["id"]
 		if not await _mission(id):
-			stuck.append("Age 2 " + id)
+			stuck.append("next Age " + id)
 			break

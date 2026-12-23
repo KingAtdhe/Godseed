@@ -112,4 +112,5 @@ func _process(_d: float) -> bool:
 
 
 func _shot(n: String) -> void:
-	root.get_texture().get_image().save_png("%s/%s%s.png" % [out, tag, n])
+	if out != "" and DisplayServer.get_name() != "headless":
+		root.get_texture().get_image().save_png("%s/%s%s.png" % [out, tag, n])
