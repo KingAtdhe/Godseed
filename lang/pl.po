@@ -1859,7 +1859,7 @@ msgstr "Serce Stwórcy zapadło się w ziemię w środku wyspy i stało się Bos
 
 #: scripts/game/lore.gd
 msgid "Kharzul, the Burning Hand"
-msgstr "Kharzul, Płonąca Ręka"
+msgstr "Kharzul, Płonąca Dłoń"
 
 #: scripts/game/lore.gd
 msgid "The smith of the five. He made the others' weapons, and the knife that killed the Maker. His seed is warm to the touch and hums like a bellows. He rewards those who strike first."
@@ -2007,7 +2007,7 @@ msgstr "Druga tablica: nóż"
 
 #: scripts/game/lore.gd
 msgid "“The knife was forged in the Burning Hand, cooled in the Drowned Crown's sea, hidden in the Mother's roots, carried in the Last Whisper's shadow and blessed by the Lawgiver's light.”"
-msgstr "„Nóż wykuto w Płonącej Ręce, ostudzono w morzu Zatopionej Korony, ukryto w korzeniach Matki, niesiono w cieniu Ostatniego Szeptu i pobłogosławiono światłem Prawodawczyni.”"
+msgstr "„Nóż wykuto w Płonącej Dłoni, ostudzono w morzu Zatopionej Korony, ukryto w korzeniach Matki, niesiono w cieniu Ostatniego Szeptu i pobłogosławiono światłem Prawodawczyni.”"
 
 #: scripts/game/lore.gd
 msgid "Third tablet: the heart"
@@ -2047,7 +2047,7 @@ msgstr "Płonąca Dłoń"
 
 #: scripts/game/lore.gd
 msgid "Kharzul was the smith of the five. He made the first hammer from his own finger bone, and the first fire from his anger. The Keeper who carried his seed to the end heard him laugh, once, like a furnace door opening."
-msgstr "Kharzul był kowalem piątki. Pierwszy młot zrobił z kości własnego palca, a pierwszy ogień ze swojego gniewu. Strażnik, który doniósł jego ziarno do końca, raz usłyszał jego śmiech, jak otwierane drzwi pieca."
+msgstr "Kharzul był kowalem pięciorga. Pierwszy młot zrobił z kości własnego palca, a pierwszy ogień ze swojego gniewu. Strażnik, który doniósł jego nasiono do końca, raz usłyszał jego śmiech, jak otwierane drzwi pieca."
 
 #: scripts/game/lore.gd
 msgid "The Drowned Crown"
@@ -2155,11 +2155,11 @@ msgstr "Mistrzowie karawan, którzy zostali rabusiami, albo rabusie, którzy zos
 
 #: scripts/game/lore.gd
 msgid "The Hollow surge"
-msgstr "Wezbranie Wydrążonych"
+msgstr "Nawała Wydrążonych"
 
 #: scripts/game/lore.gd
 msgid "The surges keep no season. The tablets say the Maker turns in his sleep under the island, and wherever he turns, his dreams spill over."
-msgstr "Wezbrania nie znają pór roku. Tablice mówią, że Stwórca przewraca się we śnie pod wyspą, a gdzie się przewróci, tam jego sny wylewają się na wierzch."
+msgstr "Nawały nie znają pór roku. Tablice mówią, że Stwórca przewraca się we śnie pod wyspą, a gdzie się przewróci, tam jego sny wylewają się na wierzch."
 
 #: scripts/game/lore.gd
 msgid "Why Behemoths walk"
@@ -2291,7 +2291,7 @@ msgstr "Stoję, a prawo stoi ze mną."
 
 #: scripts/game/lore.gd voiced
 msgid "The cities kneel when I pass. Not from fear: from order."
-msgstr "Miasta klękają, gdy przechodzę. Nie ze strachu: z porządku."
+msgstr "Miasta klękają, gdy przechodzę. Nie ze strachu: dla porządku."
 
 #: scripts/game/lore.gd voiced
 msgid "Solenne rules again. The Godwell will keep my law for an Age."
@@ -2315,7 +2315,7 @@ msgstr "Wycofujemy się. Zapamiętaj ich twarze, Strażniku. Wrócimy gorętsi."
 
 #: scripts/game/lore.gd voiced
 msgid "Feel the Burning Hand!"
-msgstr "Poczujcie Płonącą Rękę!"
+msgstr "Poczujcie Płonącą Dłoń!"
 
 #: scripts/game/lore.gd voiced
 msgid "Yes... I feel it in my coals. I am changing."
@@ -2327,7 +2327,7 @@ msgstr "Otworzyć bramy. Kharzul maszeruje!"
 
 #: scripts/game/lore.gd voiced
 msgid "A brand for every hand. Let them fear our fire!"
-msgstr "Piętno na każdą rękę. Niech boją się naszego ognia!"
+msgstr "Żagiew do każdej ręki. Niech boją się naszego ognia!"
 
 #: scripts/game/lore.gd voiced
 msgid "My heart is a forge now. It wastes nothing."
@@ -2355,7 +2355,7 @@ msgstr "Moje ostrze jest gorące, Strażniku. Wskaż mi kogoś."
 
 #: scripts/game/lore.gd voiced
 msgid "My sword still glows! Who is next?"
-msgstr "Mój miecz wciąż żarzy się! Kto następny?"
+msgstr "Mój miecz wciąż się żarzy! Kto następny?"
 
 #: scripts/game/lore.gd voiced
 msgid "Follow the burning sword!"
@@ -2543,7 +2543,7 @@ msgstr "Nadciąga burza. A nie, to my!"
 
 #: scripts/game/lore.gd voiced
 msgid "Ooh, you built something! Is there a pool in it?"
-msgstr "Och, coś tu nowego! Jest tam basen?"
+msgstr "Och, nowa budowla! Jest w niej basen?"
 
 #: scripts/game/lore.gd voiced
 msgid "Visitors, Keeper! The rude kind. They did not even knock."
@@ -2667,7 +2667,7 @@ msgstr "Każde pole da trochę więcej. Bierz tylko tyle, ile trzeba."
 
 #: scripts/game/lore.gd voiced
 msgid "The horses trust you now, Keeper. Be worthy of it."
-msgstr "Konie ci teraz ufają, Strażniku. Bądź tego godzien."
+msgstr "Konie ci teraz ufają, Strażniku. Zasłuż na to zaufanie."
 
 #: scripts/game/lore.gd voiced
 msgid "My thorns have learned to heal, as well as hurt."
@@ -3047,7 +3047,7 @@ msgstr "Podążajcie za moimi skrzydłami. Gdzie lśnią, droga jest bezpieczna.
 
 #: scripts/game/lore.gd voiced
 msgid "Straight walls and true corners. I approve."
-msgstr "Proste mury i prawdziwe narożniki. Pochwalam."
+msgstr "Proste mury i równe narożniki. Pochwalam."
 
 #: scripts/game/lore.gd voiced
 msgid "An army approaches without right or cause. Close the gates."
@@ -3055,7 +3055,7 @@ msgstr "Armia nadchodzi bez prawa i powodu. Zamknąć bramy."
 
 #: scripts/game/lore.gd voiced
 msgid "The law held, because you held it."
-msgstr "Prawo się utrzymało, bo stoisz na jego straży."
+msgstr "Prawo się utrzymało, bo wy je utrzymaliście."
 
 #: scripts/game/lore.gd voiced
 msgid "They have stolen from us. I have written down every name."

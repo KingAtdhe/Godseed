@@ -2087,7 +2087,7 @@ msgstr "A Era da Fartura"
 
 #: scripts/game/lore.gd
 msgid "Every turn of the Ages begins with Plenty, the chroniclers say, because the Maker's body has rested while the Godwell slept. The ruins count more harvests than anyone can read, in tally marks scratched along their walls."
-msgstr "Toda volta das Eras começa com a Abundância, dizem os cronistas, porque o corpo do Criador descansou enquanto o Poço dos Deuses dormia. As ruínas contam mais colheitas do que alguém consegue ler, em riscos gravados ao longo de suas paredes."
+msgstr "Toda volta das Eras começa com a Fartura, dizem os cronistas, porque o corpo do Criador descansou enquanto o Poço dos Deuses dormia. As ruínas contam mais colheitas do que alguém consegue ler, em riscos gravados ao longo de suas paredes."
 
 #: scripts/game/lore.gd
 msgid "The Age of Ash"
@@ -2115,11 +2115,11 @@ msgstr "Numa Era do Ferro as montanhas abrem suas veias. Todo senhor vira ferrei
 
 #: scripts/game/lore.gd
 msgid "The Age of the Hunt"
-msgstr "A Era da Caçada"
+msgstr "A Era da Caça"
 
 #: scripts/game/lore.gd
 msgid "In the Age of the Hunt the Hollow breed fastest, as if the Maker were dreaming harder. The great hunters of the island all come from Ages like this one. So do most of its graves."
-msgstr "Na Era da Caçada os Vazios se multiplicam mais rápido do que nunca, como se o Criador sonhasse com mais força. Os grandes caçadores da ilha vêm todos de Eras como esta. A maioria dos seus túmulos também."
+msgstr "Na Era da Caça os Vazios se multiplicam mais rápido do que nunca, como se o Criador sonhasse com mais força. Os grandes caçadores da ilha vêm todos de Eras como esta. A maioria dos seus túmulos também."
 
 #: scripts/game/lore.gd
 msgid "The Godwell Crown"
@@ -2347,7 +2347,7 @@ msgstr "Engoli um sol. Veja o céu cair!"
 
 #: scripts/game/lore.gd voiced
 msgid "I broke the world once. Now I will hammer it whole."
-msgstr "Uma vez quebrei o mundo. Agora vou martelá-lo inteiro."
+msgstr "Uma vez quebrei o mundo. Agora vou forjá-lo inteiro."
 
 #: scripts/game/lore.gd voiced
 msgid "My blade is hot, Keeper. Point it at someone."
@@ -2591,7 +2591,7 @@ msgstr "A Era vai embora com a maré. Diga adeus direitinho, Guardião."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Desta vez outro bebeu do Poço dos Deuses. A maré vai voltar, querido."
+msgstr "Desta vez outro bebeu do Poço dos Deuses. A maré vai virar, querido."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."

@@ -2151,7 +2151,7 @@ msgstr "I Legati di Spine"
 
 #: scripts/game/lore.gd
 msgid "Caravan masters who became robbers, or robbers who became caravan masters; nobody remembers which. Grell Thornhand leads them. Their motto: Every road pays the thorn. Their wagons are on every road, and so are their ambushes."
-msgstr "Mercanti di carovana diventati briganti, o briganti diventati mercanti di carovana; nessuno ricorda più quali. Li guida Grell Thornhand. Il loro motto: Ogni strada paga la spina. I loro carri sono su ogni strada, e anche i loro agguati."
+msgstr "Capi carovana diventati briganti, o briganti diventati capi carovana; nessuno ricorda più quali. Li guida Grell Thornhand. Il loro motto: Ogni strada paga la spina. I loro carri sono su ogni strada, e anche i loro agguati."
 
 #: scripts/game/lore.gd
 msgid "The Hollow surge"
@@ -2591,7 +2591,7 @@ msgstr "L'Era se ne va con la marea. Saluta per bene, Custode."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Stavolta qualcun altro ha bevuto dal Pozzo degli Dei. La marea tornerà, tesoro."
+msgstr "Stavolta qualcun altro ha bevuto dal Pozzo degli Dei. La marea girerà, tesoro."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."
@@ -2835,7 +2835,7 @@ msgstr "Non tutti i tuoi morti vogliono restare morti. Ho lasciato la porta aper
 
 #: scripts/game/lore.gd voiced
 msgid "I told their watchmen a bedtime story. They are sleeping."
-msgstr "Ho raccontato una favola alle loro guardie. Dormono."
+msgstr "Ho raccontato la favola della buonanotte alle loro guardie. Dormono."
 
 #: scripts/game/lore.gd voiced
 msgid "I have tied their souls with a better knot."

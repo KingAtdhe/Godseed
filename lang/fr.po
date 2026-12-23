@@ -2335,7 +2335,7 @@ msgstr "Mon cœur est une forge à présent. Il ne gaspille rien."
 
 #: scripts/game/lore.gd voiced
 msgid "I will leave my brand on them, and the brand will not go out."
-msgstr "Je vais les marquer de mon sceau, et ce sceau ne s'éteindra pas."
+msgstr "Je leur laisserai ma marque, et cette marque ne s'éteindra pas."
 
 #: scripts/game/lore.gd voiced
 msgid "Every ash is a prayer, Keeper. I hear them all."
@@ -2591,7 +2591,7 @@ msgstr "L'Âge s'en va avec la marée. Dis gentiment au revoir, Gardien."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Quelqu'un d'autre a bu au Puits des Dieux cette fois. La marée reviendra, mon chou."
+msgstr "Quelqu'un d'autre a bu au Puits des Dieux cette fois. La marée tournera, mon cœur."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."
@@ -2835,7 +2835,7 @@ msgstr "Tous tes morts ne veulent pas rester morts. J'ai laissé la porte ouvert
 
 #: scripts/game/lore.gd voiced
 msgid "I told their watchmen a bedtime story. They are sleeping."
-msgstr "J'ai raconté une histoire à leurs guetteurs. Ils dorment."
+msgstr "J'ai raconté une histoire du soir à leurs guetteurs. Ils dorment."
 
 #: scripts/game/lore.gd voiced
 msgid "I have tied their souls with a better knot."

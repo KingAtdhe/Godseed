@@ -1807,7 +1807,7 @@ msgstr "Ruinentafeln"
 
 #: scripts/game/lore.gd
 msgid "Sagas"
-msgstr "Sagen"
+msgstr "Sagas"
 
 #: scripts/game/lore.gd
 msgid "The Ages"
@@ -1971,7 +1971,7 @@ msgstr "Der Ertrunkene Chor, Behemoth"
 
 #: scripts/game/lore.gd
 msgid "A hundred voices singing under one shell of coral. The song makes soldiers drop their weapons."
-msgstr "Hundert Stimmen singen unter einer Schale aus Korallen. Das Lied lässt Soldaten ihre Waffen fallen."
+msgstr "Hundert Stimmen singen unter einer Schale aus Korallen. Bei diesem Lied lassen Soldaten ihre Waffen fallen."
 
 #: scripts/game/lore.gd
 msgid "Rotroot, Behemoth"
@@ -2103,7 +2103,7 @@ msgstr "Das Zeitalter der Stürme"
 
 #: scripts/game/lore.gd
 msgid "In an Age of Storms the sky remembers the gods' war. Lightning walks where they fought, and the seeds drink it: divine powers come back sooner in the charged air."
-msgstr "In einem Zeitalter der Stürme erinnert sich der Himmel an den Krieg der Götter. Blitze wandern, wo sie kämpften, und die Samen trinken sie: Göttliche Kräfte kehren in der geladenen Luft schneller zurück."
+msgstr "In einem Zeitalter der Stürme erinnert sich der Himmel an den Krieg der Götter. Blitze wandern, wo sie kämpften, und die Samen trinken sie: Göttliche Mächte kehren in der geladenen Luft schneller zurück."
 
 #: scripts/game/lore.gd
 msgid "The Age of Iron"
@@ -2591,7 +2591,7 @@ msgstr "Das Zeitalter läuft mit der Ebbe ab. Sag schön Lebwohl, Hüter."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Diesmal hat jemand anderes aus dem Götterquell getrunken. Die Flut kehrt zurück, Schätzchen."
+msgstr "Diesmal hat jemand anderes aus dem Götterquell getrunken. Die Gezeiten wenden sich, Liebling."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."

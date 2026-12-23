@@ -2591,7 +2591,7 @@ msgstr "La Era se va con la marea. Despídete con cariño, Guardián."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Esta vez otro bebió del Pozo de los Dioses. La marea volverá, cariño."
+msgstr "Esta vez otro bebió del Pozo de los Dioses. La marea cambiará, cariño."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."
@@ -2835,7 +2835,7 @@ msgstr "No todos tus muertos quieren seguir muertos. Dejé la puerta abierta."
 
 #: scripts/game/lore.gd voiced
 msgid "I told their watchmen a bedtime story. They are sleeping."
-msgstr "Les conté un cuento a sus centinelas. Están durmiendo."
+msgstr "Les conté un cuento para dormir a sus centinelas. Están durmiendo."
 
 #: scripts/game/lore.gd voiced
 msgid "I have tied their souls with a better knot."
