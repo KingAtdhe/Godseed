@@ -70,13 +70,17 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 - writer: 50 chapter lines, ten per god, six languages.
 - sound-designer: 44 of them recorded and spoken when a chapter opens (2,497 credits); six left (chapter 10, Verdant 9).
 
+## Done 23 Dec (HANDOFF item 45)
+- animator: runs for the Militia and the Slinger, footsteps without credits, chimes one after another.
+- localization: the 1,871 older texts re-read, about 680 corrections, tiding answers in the imperative.
+
 ## Next jobs (from 23 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the full APK; the split needs a public place for the 68 MB pack (Saba decides) |
 | gameplay-designer | Watch Tide's wins (5 of 12 under the new Behemoth rules) |
 | sound-designer | The six chapter lines left (about 360 credits, when Saba agrees) |
-| sound-designer | Footsteps; war versions of the themes |
-| animator | A run for the Militia and the Slinger |
-| localization | The ~1,560 older texts not re-read; one form (imperative) for tiding answers; native readers |
+| sound-designer | War versions of the themes (costs credits: ask Saba first) |
+| animator | A run for the Flameborn and the Ember Sapling |
+| localization | Elite troop names glued by code (Polish, French); native readers |
 | everyone | A six-mission prologue campaign, if Saba wants it; a real phone |
