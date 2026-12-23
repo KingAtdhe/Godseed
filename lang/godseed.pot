@@ -10538,6 +10538,14 @@ msgid "%s: %s"
 msgstr ""
 
 #: words.txt
+msgid "%s: %d"
+msgstr ""
+
+#: words.txt
+msgid "%d %s"
+msgstr ""
+
+#: words.txt
 msgid "Width"
 msgstr ""
 

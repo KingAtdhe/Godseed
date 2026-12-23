@@ -1599,7 +1599,7 @@ msgstr "%s budzi się na etapie: %s."
 
 #: scripts/game/game_state.gd
 msgid "Your god is Wounded and cannot cast."
-msgstr "Twój bóg jest ranny i nie może rzucać mocy."
+msgstr "Twój bóg jest ranny i nie może używać mocy."
 
 #: scripts/game/game_state.gd
 msgid "%s is recharging."
@@ -3239,7 +3239,7 @@ msgstr "Użyj boskiej mocy"
 
 #: scripts/game/missions.gd
 msgid "Open Powers & Aspects. Some powers are cast on a place of the map."
-msgstr "Otwórz „Moce i Aspekty”. Niektóre moce rzuca się na miejsce na mapie."
+msgstr "Otwórz „Moce i Aspekty”. Niektóre moce wymagają wskazania miejsca na mapie."
 
 #: scripts/game/missions.gd
 msgid "Claim %d Daily Rites"
@@ -7735,7 +7735,7 @@ msgstr "Zbuduj Koszary, by szkolić piechotę."
 
 #: scripts/game/tutorial.gd
 msgid "Open the Barracks and train %d Militia."
-msgstr "Otwórz Koszary i wyszkol milicję: %d."
+msgstr "Otwórz Koszary i wyszkol %d żołnierzy Milicji."
 
 #: scripts/game/tutorial.gd
 msgid "A champion has come to fight for your god."
@@ -10538,6 +10538,14 @@ msgid "%s: %s"
 msgstr "%s: %s"
 
 #: words.txt
+msgid "%s: %d"
+msgstr "%s: %d"
+
+#: words.txt
+msgid "%d %s"
+msgstr "%d %s:gen"
+
+#: words.txt
 msgid "Width"
 msgstr "Szerokość"
 
@@ -10987,6 +10995,22 @@ msgctxt "gen"
 msgid "Timber forest"
 msgstr "Lasu"
 
+msgctxt "gen"
+msgid "faith"
+msgstr "wiary"
+
+msgctxt "gen"
+msgid "grain"
+msgstr "zboża"
+
+msgctxt "gen"
+msgid "ore"
+msgstr "rudy"
+
+msgctxt "gen"
+msgid "stone"
+msgstr "kamienia"
+
 msgctxt "gender"
 msgid "the Bone Bell"
 msgstr "m"
@@ -10998,3 +11022,7 @@ msgstr "m"
 msgctxt "gender"
 msgid "the Gilded Tyrant"
 msgstr "m"
+
+msgctxt "gen"
+msgid "timber"
+msgstr "drewna"

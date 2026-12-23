@@ -195,7 +195,7 @@ msgstr "%d Truppen je Marsch"
 
 #: scripts/city/city_view.gd
 msgid "%d beds, heals %d%% faster"
-msgstr "%d Betten, heilt %d %% schneller"
+msgstr "%d Betten, heilt %d %% schneller"
 
 #: scripts/city/city_view.gd
 msgid "%d minutes of warning"
@@ -215,11 +215,11 @@ msgstr "Ausrüstung bis Rang %d"
 
 #: scripts/city/city_view.gd
 msgid "+%d%% training speed"
-msgstr "+%d %% Ausbildungstempo"
+msgstr "+%d %% Ausbildungstempo"
 
 #: scripts/city/city_view.gd
 msgid "defenders take %d%% less damage"
-msgstr "Verteidiger nehmen %d %% weniger Schaden"
+msgstr "Verteidiger nehmen %d %% weniger Schaden"
 
 #: scripts/city/city_view.gd
 msgid "%s  ·  level %d"
@@ -439,11 +439,11 @@ msgstr "Ohne Befehle kämpfen deine Truppen von selbst."
 
 #: scripts/game/battlefield.gd
 msgid "attack %+d%%"
-msgstr "Angriff %+d %%"
+msgstr "Angriff %+d %%"
 
 #: scripts/game/battlefield.gd
 msgid "damage taken %+d%%"
-msgstr "erlittener Schaden %+d %%"
+msgstr "erlittener Schaden %+d %%"
 
 #: scripts/game/battlefield.gd
 msgid "%.1f%% health back a second"
@@ -475,7 +475,7 @@ msgstr "Mauern"
 
 #: scripts/game/buildings.gd
 msgid "Behind them your defenders take 2% less damage a level (up to 50%)."
-msgstr "Hinter ihnen nehmen deine Verteidiger je Stufe 2 % weniger Schaden (bis 50 %)."
+msgstr "Hinter ihnen nehmen deine Verteidiger je Stufe 2 % weniger Schaden (bis 50 %)."
 
 #: scripts/game/buildings.gd
 msgid "Watchtower"
@@ -483,7 +483,7 @@ msgstr "Wachturm"
 
 #: scripts/game/buildings.gd
 msgid "Sees an attack 10 minutes before it arrives, plus 5 a level. Scouts ride 5% faster a level."
-msgstr "Sieht einen Angriff 10 Minuten vorher, plus 5 je Stufe. Späher reiten je Stufe 5 % schneller."
+msgstr "Sieht einen Angriff 10 Minuten vorher, plus 5 je Stufe. Späher reiten je Stufe 5 % schneller."
 
 #: scripts/game/buildings.gd
 msgid "Farm"
@@ -555,7 +555,7 @@ msgstr "Militär"
 
 #: scripts/game/buildings.gd
 msgid "Trains infantry, 4% faster with each level after the first."
-msgstr "Bildet Infanterie aus, ab der zweiten Stufe je Stufe 4 % schneller."
+msgstr "Bildet Infanterie aus, ab der zweiten Stufe je Stufe 4 % schneller."
 
 #: scripts/game/buildings.gd
 msgid "Archery Range"
@@ -563,7 +563,7 @@ msgstr "Schießstand"
 
 #: scripts/game/buildings.gd
 msgid "Trains archers, 4% faster with each level after the first."
-msgstr "Bildet Schützen aus, ab der zweiten Stufe je Stufe 4 % schneller."
+msgstr "Bildet Schützen aus, ab der zweiten Stufe je Stufe 4 % schneller."
 
 #: scripts/game/buildings.gd
 msgid "Hospital"
@@ -587,7 +587,7 @@ msgstr "Ställe"
 
 #: scripts/game/buildings.gd
 msgid "Trains cavalry, 4% faster with each level after the first."
-msgstr "Bildet Kavallerie aus, ab der zweiten Stufe je Stufe 4 % schneller."
+msgstr "Bildet Kavallerie aus, ab der zweiten Stufe je Stufe 4 % schneller."
 
 #: scripts/game/buildings.gd
 msgid "Rally Hall"
@@ -603,7 +603,7 @@ msgstr "Belagerungswerkstatt"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerung bricht die Mauern von Pässen, Toren und Rivalenstädten."
+msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerung bricht die Mauern von Pässen, Toren und Rivalenstädten."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Domäne"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Nur für Glut. Deine Belagerung macht 5 % mehr Schaden und bricht Mauern mit weniger Gerät."
+msgstr "Nur für Glut. Deine Belagerung macht 5 % mehr Schaden und bricht Mauern mit weniger Gerät."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -655,7 +655,7 @@ msgstr "Sturmhafen"
 
 #: scripts/game/buildings.gd
 msgid "Tide only. All your marches move 10% faster."
-msgstr "Nur für Flut. Alle deine Märsche ziehen 10 % schneller."
+msgstr "Nur für Flut. Alle deine Märsche ziehen 10 % schneller."
 
 #: scripts/game/buildings.gd
 msgid "Grove of Beasts"
@@ -687,7 +687,7 @@ msgstr "Erntekunde"
 
 #: scripts/game/buildings.gd
 msgid "+5% gathering"
-msgstr "+5 % Sammeln"
+msgstr "+5 % Sammeln"
 
 #: scripts/game/buildings.gd
 msgid "Masonry"
@@ -695,7 +695,7 @@ msgstr "Maurerkunst"
 
 #: scripts/game/buildings.gd
 msgid "+5% building and research speed"
-msgstr "+5 % Bau- und Forschungstempo"
+msgstr "+5 % Bau- und Forschungstempo"
 
 #: scripts/game/buildings.gd
 msgid "Husbandry"
@@ -703,7 +703,7 @@ msgstr "Viehzucht"
 
 #: scripts/game/buildings.gd
 msgid "+5% city production"
-msgstr "+5 % Stadtproduktion"
+msgstr "+5 % Stadtproduktion"
 
 #: scripts/game/buildings.gd
 msgid "Drill"
@@ -711,7 +711,7 @@ msgstr "Drill"
 
 #: scripts/game/buildings.gd
 msgid "+3% troop attack"
-msgstr "+3 % Truppenangriff"
+msgstr "+3 % Truppenangriff"
 
 #: scripts/game/buildings.gd
 msgid "Plate Armour"
@@ -719,7 +719,7 @@ msgstr "Plattenrüstung"
 
 #: scripts/game/buildings.gd
 msgid "3% less damage taken"
-msgstr "3 % weniger erlittener Schaden"
+msgstr "3 % weniger erlittener Schaden"
 
 #: scripts/game/buildings.gd
 msgid "Logistics"
@@ -735,7 +735,7 @@ msgstr "Straßen"
 
 #: scripts/game/buildings.gd
 msgid "+4% march speed"
-msgstr "+4 % Marschtempo"
+msgstr "+4 % Marschtempo"
 
 #: scripts/game/buildings.gd
 msgid "Devotion"
@@ -747,7 +747,7 @@ msgstr "Göttlichkeit"
 
 #: scripts/game/buildings.gd
 msgid "+4% Faith"
-msgstr "+4 % Glaube"
+msgstr "+4 % Glaube"
 
 #: scripts/game/buildings.gd
 msgid "Litany"
@@ -755,7 +755,7 @@ msgstr "Litanei"
 
 #: scripts/game/buildings.gd
 msgid "Divine powers recharge 4% faster"
-msgstr "Göttliche Mächte laden 4 % schneller auf"
+msgstr "Göttliche Mächte laden 4 % schneller auf"
 
 #: scripts/game/buildings.gd
 msgid "Emberforged"
@@ -763,7 +763,7 @@ msgstr "Glutgeschmiedet"
 
 #: scripts/game/buildings.gd
 msgid "+2% troop attack"
-msgstr "+2 % Truppenangriff"
+msgstr "+2 % Truppenangriff"
 
 #: scripts/game/buildings.gd
 msgid "Currents"
@@ -775,7 +775,7 @@ msgstr "Tiefe Wurzeln"
 
 #: scripts/game/buildings.gd
 msgid "+4% city production"
-msgstr "+4 % Stadtproduktion"
+msgstr "+4 % Stadtproduktion"
 
 #: scripts/game/buildings.gd
 msgid "Shroud"
@@ -787,11 +787,11 @@ msgstr "Goldenes Gesetz"
 
 #: scripts/game/buildings.gd
 msgid "+4% building speed"
-msgstr "+4 % Bautempo"
+msgstr "+4 % Bautempo"
 
 #: scripts/game/champions.gd
 msgid "+5% attack for the whole march"
-msgstr "+5 % Angriff für den ganzen Marsch"
+msgstr "+5 % Angriff für den ganzen Marsch"
 
 #: scripts/game/champions.gd
 msgid "Iron Will"
@@ -799,7 +799,7 @@ msgstr "Eiserner Wille"
 
 #: scripts/game/champions.gd
 msgid "+5% defence for the whole march"
-msgstr "+5 % Verteidigung für den ganzen Marsch"
+msgstr "+5 % Verteidigung für den ganzen Marsch"
 
 #: scripts/game/champions.gd
 msgid "Legend"
@@ -823,15 +823,15 @@ msgstr "Talisman"
 
 #: scripts/game/champions.gd
 msgid "+8% champion damage a tier"
-msgstr "+8 % Schaden des Champions je Rang"
+msgstr "+8 % Schaden des Champions je Rang"
 
 #: scripts/game/champions.gd
 msgid "+10% champion health a tier"
-msgstr "+10 % Leben des Champions je Rang"
+msgstr "+10 % Leben des Champions je Rang"
 
 #: scripts/game/champions.gd
 msgid "+2% attack for the whole march a tier"
-msgstr "+2 % Angriff für den ganzen Marsch je Rang"
+msgstr "+2 % Angriff für den ganzen Marsch je Rang"
 
 #: scripts/game/champions.gd
 msgid "Iron"
@@ -867,7 +867,7 @@ msgstr "Vorhut"
 
 #: scripts/game/champions.gd
 msgid "+1% march attack"
-msgstr "+1 % Angriff des Marsches"
+msgstr "+1 % Angriff des Marsches"
 
 #: scripts/game/champions.gd
 msgid "Bulwark"
@@ -875,7 +875,7 @@ msgstr "Bollwerk"
 
 #: scripts/game/champions.gd
 msgid "+1% march defence"
-msgstr "+1 % Verteidigung des Marsches"
+msgstr "+1 % Verteidigung des Marsches"
 
 #: scripts/game/champions.gd
 msgid "Warlord"
@@ -883,7 +883,7 @@ msgstr "Kriegsherr"
 
 #: scripts/game/champions.gd
 msgid "+4% champion damage"
-msgstr "+4 % Schaden des Champions"
+msgstr "+4 % Schaden des Champions"
 
 #: scripts/game/champions.gd
 msgid "Swift Blade"
@@ -891,7 +891,7 @@ msgstr "Flinke Klinge"
 
 #: scripts/game/champions.gd
 msgid "skill comes 4% sooner"
-msgstr "Fähigkeit kommt 4 % früher"
+msgstr "Fähigkeit kommt 4 % früher"
 
 #: scripts/game/champions.gd
 msgid "Stalwart"
@@ -899,7 +899,7 @@ msgstr "Standhafter"
 
 #: scripts/game/champions.gd
 msgid "defenders take 2% less damage at home"
-msgstr "Verteidiger nehmen daheim 2 % weniger Schaden"
+msgstr "Verteidiger nehmen daheim 2 % weniger Schaden"
 
 #: scripts/game/champions.gd
 msgid "Mender"
@@ -907,7 +907,7 @@ msgstr "Heiler"
 
 #: scripts/game/champions.gd
 msgid "+10% Hospital room"
-msgstr "+10 % Platz im Hospital"
+msgstr "+10 % Platz im Hospital"
 
 #: scripts/game/champions.gd
 msgid "Sentinel"
@@ -923,7 +923,7 @@ msgstr "Quartiermeister"
 
 #: scripts/game/champions.gd
 msgid "+8% Storehouse protection"
-msgstr "+8 % Schutz im Lagerhaus"
+msgstr "+8 % Schutz im Lagerhaus"
 
 #: scripts/game/champions.gd
 msgid "Forager"
@@ -931,7 +931,7 @@ msgstr "Sammler"
 
 #: scripts/game/champions.gd
 msgid "+2% gathering"
-msgstr "+2 % Sammeln"
+msgstr "+2 % Sammeln"
 
 #: scripts/game/champions.gd
 msgid "Packmaster"
@@ -939,7 +939,7 @@ msgstr "Lastenmeister"
 
 #: scripts/game/champions.gd
 msgid "+4% carried by gatherers"
-msgstr "Sammler tragen 4 % mehr"
+msgstr "Sammler tragen 4 % mehr"
 
 #: scripts/game/champions.gd
 msgid "Pathfinder"
@@ -947,7 +947,7 @@ msgstr "Pfadfinder"
 
 #: scripts/game/champions.gd
 msgid "+2% march speed"
-msgstr "+2 % Marschtempo"
+msgstr "+2 % Marschtempo"
 
 #: scripts/game/champions.gd
 msgid "Steward"
@@ -955,7 +955,7 @@ msgstr "Verwalter"
 
 #: scripts/game/champions.gd
 msgid "+2% city production"
-msgstr "+2 % Stadtproduktion"
+msgstr "+2 % Stadtproduktion"
 
 #: scripts/game/divine.gd
 msgid "Meteor Brand"
@@ -963,7 +963,7 @@ msgstr "Meteormal"
 
 #: scripts/game/divine.gd
 msgid "Brands a Hollow site: its garrison takes {0%}% more damage."
-msgstr "Brandmarkt einen Ort der Hohlen: seine Besatzung nimmt {0%} % mehr Schaden."
+msgstr "Brandmarkt einen Ort der Hohlen: seine Besatzung nimmt {0%} % mehr Schaden."
 
 #: scripts/game/divine.gd
 msgid "Warfire"
@@ -971,7 +971,7 @@ msgstr "Kriegsfeuer"
 
 #: scripts/game/divine.gd
 msgid "Your troops get +{0%}% attack."
-msgstr "Deine Truppen erhalten +{0%} % Angriff."
+msgstr "Deine Truppen erhalten +{0%} % Angriff."
 
 #: scripts/game/divine.gd
 msgid "Cataclysm"
@@ -979,7 +979,7 @@ msgstr "Kataklysmus"
 
 #: scripts/game/divine.gd
 msgid "A meteor storm: the Hollow in a {area}-tile radius lose {0%}% of their health."
-msgstr "Ein Meteorsturm: die Hohlen im Umkreis von {area} Feldern verlieren {0%} % ihres Lebens."
+msgstr "Ein Meteorsturm: die Hohlen im Umkreis von {area} Feldern verlieren {0%} % ihres Lebens."
 
 #: scripts/game/divine.gd
 msgid "Stormroad"
@@ -1003,7 +1003,7 @@ msgstr "Springflut"
 
 #: scripts/game/divine.gd
 msgid "Floods an area: the Hollow inside move {0%}% slower and deal {1%}% less damage."
-msgstr "Überflutet ein Gebiet: die Hohlen darin sind {0%} % langsamer und machen {1%} % weniger Schaden."
+msgstr "Überflutet ein Gebiet: die Hohlen darin sind {0%} % langsamer und machen {1%} % weniger Schaden."
 
 #: scripts/game/divine.gd
 msgid "Overgrowth"
@@ -1019,11 +1019,11 @@ msgstr "Dornenwall"
 
 #: scripts/game/divine.gd
 msgid "Your troops regain {0%}% of their health a second in battle."
-msgstr "Deine Truppen gewinnen im Kampf {0%} % ihres Lebens je Sekunde zurück."
+msgstr "Deine Truppen gewinnen im Kampf {0%} % ihres Lebens je Sekunde zurück."
 
 #: scripts/game/divine.gd
 msgid "+{0%}% Faith from everything, and your troops regain {1%}% of their health a second in battle."
-msgstr "+{0%} % Glaube aus allem, und deine Truppen gewinnen im Kampf {1%} % ihres Lebens je Sekunde zurück."
+msgstr "+{0%} % Glaube aus allem, und deine Truppen gewinnen im Kampf {1%} % ihres Lebens je Sekunde zurück."
 
 #: scripts/game/divine.gd
 msgid "Veilstep"
@@ -1039,7 +1039,7 @@ msgstr "Grabesruf"
 
 #: scripts/game/divine.gd
 msgid "Raises {0%}% of the troops you lost in your last battle (if it ended within the last {window} min)."
-msgstr "Erweckt {0%} % der Truppen, die in deiner letzten Schlacht fielen (wenn sie in den letzten {window} min endete)."
+msgstr "Erweckt {0%} % der Truppen, die in deiner letzten Schlacht fielen (wenn sie in den letzten {window} min endete)."
 
 #: scripts/game/divine.gd
 msgid "Eclipse"
@@ -1047,7 +1047,7 @@ msgstr "Finsternis"
 
 #: scripts/game/divine.gd
 msgid "Darkness over a {area}-tile radius: the Hollow there deal {0%}% less damage."
-msgstr "Dunkelheit im Umkreis von {area} Feldern: die Hohlen dort machen {0%} % weniger Schaden."
+msgstr "Dunkelheit im Umkreis von {area} Feldern: die Hohlen dort machen {0%} % weniger Schaden."
 
 #: scripts/game/divine.gd
 msgid "Sunward Shield"
@@ -1055,7 +1055,7 @@ msgstr "Sonnenschild"
 
 #: scripts/game/divine.gd
 msgid "Your troops take {0%}% less damage."
-msgstr "Deine Truppen nehmen {0%} % weniger Schaden."
+msgstr "Deine Truppen nehmen {0%} % weniger Schaden."
 
 #: scripts/game/divine.gd
 msgid "Edict"
@@ -1063,7 +1063,7 @@ msgstr "Edikt"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% resources gathered, +{0%}% training and building speed."
-msgstr "+{0%} % gesammelte Rohstoffe, +{0%} % Tempo beim Ausbilden und Bauen."
+msgstr "+{0%} % gesammelte Rohstoffe, +{0%} % Tempo beim Ausbilden und Bauen."
 
 #: scripts/game/divine.gd
 msgid "Judgment"
@@ -1071,7 +1071,7 @@ msgstr "Urteil"
 
 #: scripts/game/divine.gd
 msgid "A sun-lance on a Hollow site: knocks out {0%}% of its garrison (never its Guardian or Behemoth)."
-msgstr "Eine Sonnenlanze auf einen Ort der Hohlen: streckt {0%} % der Besatzung nieder (nie den Wächter oder Behemoth)."
+msgstr "Eine Sonnenlanze auf einen Ort der Hohlen: streckt {0%} % der Besatzung nieder (nie den Wächter oder Behemoth)."
 
 #: scripts/game/divine.gd
 msgid "Warbrand"
@@ -1079,7 +1079,7 @@ msgstr "Kriegsmal"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% troop attack in battle"
-msgstr "+{0%} % Truppenangriff im Kampf"
+msgstr "+{0%} % Truppenangriff im Kampf"
 
 #: scripts/game/divine.gd
 msgid "Forgeheart"
@@ -1087,7 +1087,7 @@ msgstr "Schmiedeherz"
 
 #: scripts/game/divine.gd
 msgid "your army eats {0%}% less Grain, and troops cost {1%}% less Ore"
-msgstr "dein Heer isst {0%} % weniger Getreide, und Truppen kosten {1%} % weniger Erz"
+msgstr "dein Heer isst {0%} % weniger Getreide, und Truppen kosten {1%} % weniger Erz"
 
 #: scripts/game/divine.gd
 msgid "Flameborn"
@@ -1095,7 +1095,7 @@ msgstr "Flammgeborener"
 
 #: scripts/game/divine.gd
 msgid "a burning-knight body; your god deals +{0%}% damage"
-msgstr "der Leib eines brennenden Ritters; dein Gott macht +{0%} % Schaden"
+msgstr "der Leib eines brennenden Ritters; dein Gott macht +{0%} % Schaden"
 
 #: scripts/game/divine.gd
 msgid "Kilnwalker"
@@ -1103,7 +1103,7 @@ msgstr "Ofenwandler"
 
 #: scripts/game/divine.gd
 msgid "a forge-giant body with the most health of all; where your god fights, {0%}% of any walls fall"
-msgstr "der Leib eines Schmiederiesen mit dem meisten Leben von allen; wo dein Gott kämpft, fallen {0%} % jeder Mauer"
+msgstr "der Leib eines Schmiederiesen mit dem meisten Leben von allen; wo dein Gott kämpft, fallen {0%} % jeder Mauer"
 
 #: scripts/game/divine.gd
 msgid "Pyrelord"
@@ -1111,7 +1111,7 @@ msgstr "Pyrofürst"
 
 #: scripts/game/divine.gd
 msgid "Meteor Brand also burns the garrison: -{0%}% health"
-msgstr "Das Meteormal verbrennt auch die Besatzung: -{0%} % Leben"
+msgstr "Das Meteormal verbrennt auch die Besatzung: -{0%} % Leben"
 
 #: scripts/game/divine.gd
 msgid "Ashcaller"
@@ -1119,11 +1119,11 @@ msgstr "Aschenrufer"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% Faith from lairs, Behemoths and every place you take"
-msgstr "+{0%} % Glaube aus Bauen der Hohlen, von Behemoths und jedem Ort, den du nimmst"
+msgstr "+{0%} % Glaube aus Bauen der Hohlen, von Behemoths und jedem Ort, den du nimmst"
 
 #: scripts/game/divine.gd
 msgid "Cataclysm reaches 3 tiles instead of 2 and burns {0%}% of their health"
-msgstr "Kataklysmus reicht 3 Felder weit statt 2 und verbrennt {0%} % ihres Lebens"
+msgstr "Kataklysmus reicht 3 Felder weit statt 2 und verbrennt {0%} % ihres Lebens"
 
 #: scripts/game/divine.gd
 msgid "Worldsmith"
@@ -1131,7 +1131,7 @@ msgstr "Weltenschmied"
 
 #: scripts/game/divine.gd
 msgid "for {mins} min after Cataclysm, your troops take {0%}% less damage"
-msgstr "{mins} min lang nach dem Kataklysmus nehmen deine Truppen {0%} % weniger Schaden"
+msgstr "{mins} min lang nach dem Kataklysmus nehmen deine Truppen {0%} % weniger Schaden"
 
 #: scripts/game/divine.gd
 msgid "Wavecaller"
@@ -1139,7 +1139,7 @@ msgstr "Wogenrufer"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"
-msgstr "+{0%} % Marschtempo, deine Schützen machen {1%} % mehr Schaden, und eine gebrochene Belagerung bringt {2%} % mehr Herrschaft"
+msgstr "+{0%} % Marschtempo, deine Schützen machen {1%} % mehr Schaden, und eine gebrochene Belagerung bringt {2%} % mehr Herrschaft"
 
 #: scripts/game/divine.gd
 msgid "Pearlkeeper"
@@ -1147,7 +1147,7 @@ msgstr "Perlenhüter"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% gathering, +{1%}% city production"
-msgstr "+{0%} % Sammeln, +{1%} % Stadtproduktion"
+msgstr "+{0%} % Sammeln, +{1%} % Stadtproduktion"
 
 #: scripts/game/divine.gd
 msgid "Leviathan"
@@ -1155,7 +1155,7 @@ msgstr "Leviathan"
 
 #: scripts/game/divine.gd
 msgid "a sea-serpent body with more health than most; your god's march moves {0%}% faster"
-msgstr "der Leib einer Seeschlange mit mehr Leben als die meisten; der Marsch deines Gottes zieht {0%} % schneller"
+msgstr "der Leib einer Seeschlange mit mehr Leben als die meisten; der Marsch deines Gottes zieht {0%} % schneller"
 
 #: scripts/game/divine.gd
 msgid "Tempest"
@@ -1163,7 +1163,7 @@ msgstr "Sturmgeist"
 
 #: scripts/game/divine.gd
 msgid "a storm-spirit body that fights from afar; divine powers recharge {0%}% faster"
-msgstr "der Leib eines Sturmgeists, der aus der Ferne kämpft; göttliche Mächte laden {0%} % schneller auf"
+msgstr "der Leib eines Sturmgeists, der aus der Ferne kämpft; göttliche Mächte laden {0%} % schneller auf"
 
 #: scripts/game/divine.gd
 msgid "Undertow"
@@ -1171,7 +1171,7 @@ msgstr "Sog"
 
 #: scripts/game/divine.gd
 msgid "under Stormroad the enemies you fight deal {1%}% less damage and move {0%}% slower"
-msgstr "unter der Sturmstraße machen deine Gegner {1%} % weniger Schaden und sind {0%} % langsamer"
+msgstr "unter der Sturmstraße machen deine Gegner {1%} % weniger Schaden und sind {0%} % langsamer"
 
 #: scripts/game/divine.gd
 msgid "Maelstrom"
@@ -1187,7 +1187,7 @@ msgstr "Tiefenkrone"
 
 #: scripts/game/divine.gd
 msgid "Tidal Surge covers 5 x 5 tiles instead of 3 x 3 and drowns {0%}% of their health"
-msgstr "die Springflut bedeckt 5 x 5 Felder statt 3 x 3 und ertränkt {0%} % ihres Lebens"
+msgstr "die Springflut bedeckt 5 x 5 Felder statt 3 x 3 und ertränkt {0%} % ihres Lebens"
 
 #: scripts/game/divine.gd
 msgid "Skyrender"
@@ -1195,7 +1195,7 @@ msgstr "Himmelsriss"
 
 #: scripts/game/divine.gd
 msgid "Tidal Surge also makes the Hollow there deal {0%}% less damage on top"
-msgstr "die Springflut lässt die Hohlen dort zusätzlich {0%} % weniger Schaden machen"
+msgstr "die Springflut lässt die Hohlen dort zusätzlich {0%} % weniger Schaden machen"
 
 #: scripts/game/divine.gd
 msgid "Harvestheart"
@@ -1203,7 +1203,7 @@ msgstr "Ernteherz"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% resources gathered, +{1%}% city production"
-msgstr "+{0%} % gesammelte Rohstoffe, +{1%} % Stadtproduktion"
+msgstr "+{0%} % gesammelte Rohstoffe, +{1%} % Stadtproduktion"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
@@ -1211,7 +1211,7 @@ msgstr "Tierfreund"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
-msgstr "+{0%} % Leben der Kavallerie"
+msgstr "+{0%} % Leben der Kavallerie"
 
 #: scripts/game/divine.gd
 msgid "Elderwood"
@@ -1219,7 +1219,7 @@ msgstr "Altholz"
 
 #: scripts/game/divine.gd
 msgid "a great-tree body; your god takes {0%}% less damage"
-msgstr "der Leib eines großen Baums; dein Gott nimmt {0%} % weniger Schaden"
+msgstr "der Leib eines großen Baums; dein Gott nimmt {0%} % weniger Schaden"
 
 #: scripts/game/divine.gd
 msgid "Huntmother"
@@ -1227,7 +1227,7 @@ msgstr "Jagdmutter"
 
 #: scripts/game/divine.gd
 msgid "a stag-beast body; your god deals +{0%}% damage to the Hollow"
-msgstr "der Leib eines Hirschwesens; dein Gott macht +{0%} % Schaden an den Hohlen"
+msgstr "der Leib eines Hirschwesens; dein Gott macht +{0%} % Schaden an den Hohlen"
 
 #: scripts/game/divine.gd
 msgid "Bloomward"
@@ -1243,7 +1243,7 @@ msgstr "Wildblüte"
 
 #: scripts/game/divine.gd
 msgid "while Overgrowth lasts, +{0%}% resources gathered from every field"
-msgstr "solange der Wildwuchs wirkt, +{0%} % gesammelte Rohstoffe von jedem Feld"
+msgstr "solange der Wildwuchs wirkt, +{0%} % gesammelte Rohstoffe von jedem Feld"
 
 #: scripts/game/divine.gd
 msgid "the World-Tree lasts twice as long"
@@ -1255,7 +1255,7 @@ msgstr "Grüne Krone"
 
 #: scripts/game/divine.gd
 msgid "while the World-Tree stands, your troops deal +{0%}% damage"
-msgstr "solange der Weltenbaum steht, machen deine Truppen +{0%} % Schaden"
+msgstr "solange der Weltenbaum steht, machen deine Truppen +{0%} % Schaden"
 
 #: scripts/game/divine.gd
 msgid "Gravekeeper"
@@ -1263,7 +1263,7 @@ msgstr "Grabhüter"
 
 #: scripts/game/divine.gd
 msgid "{0%}% of the troops you lose on a march walk home with it"
-msgstr "{0%} % der Truppen, die du auf einem Marsch verlierst, gehen mit ihm heim"
+msgstr "{0%} % der Truppen, die du auf einem Marsch verlierst, gehen mit ihm heim"
 
 #: scripts/game/divine.gd
 msgid "Whisperer"
@@ -1279,7 +1279,7 @@ msgstr "Schnitter"
 
 #: scripts/game/divine.gd
 msgid "a hooded reaper body; your god deals +{0%}% damage"
-msgstr "der Leib eines verhüllten Schnitters; dein Gott macht +{0%} % Schaden"
+msgstr "der Leib eines verhüllten Schnitters; dein Gott macht +{0%} % Schaden"
 
 #: scripts/game/divine.gd
 msgid "Wraithlord"
@@ -1295,7 +1295,7 @@ msgstr "Seelenbinder"
 
 #: scripts/game/divine.gd
 msgid "Grave Call raises {0%}% instead of 20%"
-msgstr "der Grabesruf erweckt {0%} % statt 20 %"
+msgstr "der Grabesruf erweckt {0%} % statt 20 %"
 
 #: scripts/game/divine.gd
 msgid "Nightveil"
@@ -1311,7 +1311,7 @@ msgstr "Endlose Nacht"
 
 #: scripts/game/divine.gd
 msgid "Eclipse lasts half as long again, and the Hollow in it deal {0%}% less damage"
-msgstr "die Finsternis hält um die Hälfte länger, und die Hohlen darin machen {0%} % weniger Schaden"
+msgstr "die Finsternis hält um die Hälfte länger, und die Hohlen darin machen {0%} % weniger Schaden"
 
 #: scripts/game/divine.gd
 msgid "Deathless"
@@ -1319,7 +1319,7 @@ msgstr "Todlos"
 
 #: scripts/game/divine.gd
 msgid "during Eclipse, {0%}% of the troops you lose on a march walk home with it"
-msgstr "während der Finsternis gehen {0%} % der Truppen, die du auf einem Marsch verlierst, mit ihm heim"
+msgstr "während der Finsternis gehen {0%} % der Truppen, die du auf einem Marsch verlierst, mit ihm heim"
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
@@ -1327,7 +1327,7 @@ msgstr "Magistrat"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
-msgstr "+{0%} % Ausbildungstempo, +{1%} % Bautempo"
+msgstr "+{0%} % Ausbildungstempo, +{1%} % Bautempo"
 
 #: scripts/game/divine.gd
 msgid "Shieldbearer"
@@ -1335,7 +1335,7 @@ msgstr "Schildträger"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% infantry defence"
-msgstr "+{0%} % Verteidigung der Infanterie"
+msgstr "+{0%} % Verteidigung der Infanterie"
 
 #: scripts/game/divine.gd
 msgid "Sunknight"
@@ -1343,7 +1343,7 @@ msgstr "Sonnenritter"
 
 #: scripts/game/divine.gd
 msgid "a golden-knight body; your god takes {0%}% less damage"
-msgstr "der Leib eines goldenen Ritters; dein Gott nimmt {0%} % weniger Schaden"
+msgstr "der Leib eines goldenen Ritters; dein Gott nimmt {0%} % weniger Schaden"
 
 #: scripts/game/divine.gd
 msgid "Radiant"
@@ -1351,7 +1351,7 @@ msgstr "Strahlende"
 
 #: scripts/game/divine.gd
 msgid "a winged sun-spirit body that fights from afar; your troops get +{0%}% attack"
-msgstr "der Leib eines geflügelten Sonnengeists, der aus der Ferne kämpft; deine Truppen erhalten +{0%} % Angriff"
+msgstr "der Leib eines geflügelten Sonnengeists, der aus der Ferne kämpft; deine Truppen erhalten +{0%} % Angriff"
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
@@ -1359,11 +1359,11 @@ msgstr "Schiedsrichter"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
-msgstr "das Edikt gibt auch +{0%} % Glaube"
+msgstr "das Edikt gibt auch +{0%} % Glaube"
 
 #: scripts/game/divine.gd
 msgid "Sunward Shield lasts half as long again and keeps off {0%}%"
-msgstr "der Sonnenschild hält um die Hälfte länger und wehrt {0%} % ab"
+msgstr "der Sonnenschild hält um die Hälfte länger und wehrt {0%} % ab"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
@@ -1371,7 +1371,7 @@ msgstr "Morgenbringer"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
-msgstr "solange das Urteil währt, heilt dein Heer in jeder Schlacht {0%} %, sobald es verletzt ist"
+msgstr "solange das Urteil währt, heilt dein Heer in jeder Schlacht {0%} %, sobald es verletzt ist"
 
 #: scripts/game/divine.gd
 msgid "Highsun"
@@ -1379,7 +1379,7 @@ msgstr "Hochsonne"
 
 #: scripts/game/divine.gd
 msgid "Judgment knocks out {0%}% instead of 10%"
-msgstr "das Urteil streckt {0%} % nieder statt 10 %"
+msgstr "das Urteil streckt {0%} % nieder statt 10 %"
 
 #: scripts/game/events.gd
 msgid "Builder's Rite"
@@ -1659,7 +1659,7 @@ msgstr "Rasend"
 
 #: scripts/game/hollow_kin.gd
 msgid "they strike a fifth harder and have a tenth less health; loot +5%"
-msgstr "sie schlagen ein Fünftel härter zu und haben ein Zehntel weniger Leben; Beute +5 %"
+msgstr "sie schlagen ein Fünftel härter zu und haben ein Zehntel weniger Leben; Beute +5 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Stone-shelled"
@@ -1667,7 +1667,7 @@ msgstr "Steinpanzer"
 
 #: scripts/game/hollow_kin.gd
 msgid "a quarter more health and slower feet; loot +15%"
-msgstr "ein Viertel mehr Leben und langsamere Füße; Beute +15 %"
+msgstr "ein Viertel mehr Leben und langsamere Füße; Beute +15 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Starving"
@@ -1675,7 +1675,7 @@ msgstr "Hungernd"
 
 #: scripts/game/hollow_kin.gd
 msgid "a fifth less health and a tenth less damage; loot -20%"
-msgstr "ein Fünftel weniger Leben und ein Zehntel weniger Schaden; Beute −20 %"
+msgstr "ein Fünftel weniger Leben und ein Zehntel weniger Schaden; Beute −20 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Gilded"
@@ -1683,7 +1683,7 @@ msgstr "Vergoldet"
 
 #: scripts/game/hollow_kin.gd
 msgid "a tenth more health; loot +30%"
-msgstr "ein Zehntel mehr Leben; Beute +30 %"
+msgstr "ein Zehntel mehr Leben; Beute +30 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Swift"
@@ -1691,7 +1691,7 @@ msgstr "Flink"
 
 #: scripts/game/hollow_kin.gd
 msgid "30% faster on their feet and a tenth harder; loot +5%"
-msgstr "30 % schneller auf den Beinen und ein Zehntel härter; Beute +5 %"
+msgstr "30 % schneller auf den Beinen und ein Zehntel härter; Beute +5 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Dreaming"
@@ -1699,7 +1699,7 @@ msgstr "Träumend"
 
 #: scripts/game/hollow_kin.gd
 msgid "half asleep: they take 15% more damage; loot -10%"
-msgstr "im Halbschlaf: sie erleiden 15 % mehr Schaden; Beute −10 %"
+msgstr "im Halbschlaf: sie erleiden 15 % mehr Schaden; Beute −10 %"
 
 #: scripts/game/hollow_kin.gd
 msgid "Old Gristle"
@@ -3499,7 +3499,7 @@ msgstr "Nicht jetzt"
 
 #: scripts/game/packs.gd
 msgid "Fetching the rest of the world: %d%%"
-msgstr "Der Rest der Welt wird geladen: %d %%"
+msgstr "Der Rest der Welt wird geladen: %d %%"
 
 #: scripts/game/packs.gd
 msgid "The rest of the world waits for a connection (tap to retry)"
@@ -3743,35 +3743,35 @@ msgstr "Aufgestiegener"
 
 #: scripts/game/saga.gd
 msgid "+5% Faith"
-msgstr "+5 % Glaube"
+msgstr "+5 % Glaube"
 
 #: scripts/game/saga.gd
 msgid "troops take 3% less damage"
-msgstr "Truppen erleiden 3 % weniger Schaden"
+msgstr "Truppen erleiden 3 % weniger Schaden"
 
 #: scripts/game/saga.gd
 msgid "+5% loot from the Hollow"
-msgstr "+5 % Beute von den Hohlen"
+msgstr "+5 % Beute von den Hohlen"
 
 #: scripts/game/saga.gd
 msgid "+2% attack"
-msgstr "+2 % Angriff"
+msgstr "+2 % Angriff"
 
 #: scripts/game/saga.gd
 msgid "troops take 2% less damage"
-msgstr "Truppen erleiden 2 % weniger Schaden"
+msgstr "Truppen erleiden 2 % weniger Schaden"
 
 #: scripts/game/saga.gd
 msgid "+3% march speed"
-msgstr "+3 % Marschtempo"
+msgstr "+3 % Marschtempo"
 
 #: scripts/game/saga.gd
 msgid "+3% building speed"
-msgstr "+3 % Baugeschwindigkeit"
+msgstr "+3 % Baugeschwindigkeit"
 
 #: scripts/game/saga.gd
 msgid "+3% training speed"
-msgstr "+3 % Ausbildungstempo"
+msgstr "+3 % Ausbildungstempo"
 
 #: scripts/game/saga.gd
 msgid "The Saga of the Burning Hand"
@@ -3779,7 +3779,7 @@ msgstr "Die Saga der Brennenden Hand"
 
 #: scripts/game/saga.gd
 msgid "+5% attack in every Age"
-msgstr "+5 % Angriff in jedem Zeitalter"
+msgstr "+5 % Angriff in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Kharzul"
@@ -3827,7 +3827,7 @@ msgstr "Die Saga der Ertrunkenen Krone"
 
 #: scripts/game/saga.gd
 msgid "+8% march speed in every Age"
-msgstr "+8 % Marschtempo in jedem Zeitalter"
+msgstr "+8 % Marschtempo in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Merrowen"
@@ -3875,7 +3875,7 @@ msgstr "Die Saga der Mutter der Wurzeln"
 
 #: scripts/game/saga.gd
 msgid "+8% gathering in every Age"
-msgstr "+8 % Sammeln in jedem Zeitalter"
+msgstr "+8 % Sammeln in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Sylvara"
@@ -3923,7 +3923,7 @@ msgstr "Die Saga des Letzten Flüsterns"
 
 #: scripts/game/saga.gd
 msgid "troops take 4% less damage in every Age"
-msgstr "Truppen erleiden 4 % weniger Schaden in jedem Zeitalter"
+msgstr "Truppen erleiden 4 % weniger Schaden in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Nocthis"
@@ -3971,7 +3971,7 @@ msgstr "Die Saga der Gesetzgeberin"
 
 #: scripts/game/saga.gd
 msgid "+8% building speed in every Age"
-msgstr "+8 % Baugeschwindigkeit in jedem Zeitalter"
+msgstr "+8 % Baugeschwindigkeit in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Solenne"
@@ -4039,7 +4039,7 @@ msgstr "Segen der Fülle"
 
 #: scripts/game/saga.gd
 msgid "+6% gathering"
-msgstr "+6 % Sammeln"
+msgstr "+6 % Sammeln"
 
 #: scripts/game/saga.gd
 msgid "Blessing of the Forge"
@@ -4047,7 +4047,7 @@ msgstr "Segen der Schmiede"
 
 #: scripts/game/saga.gd
 msgid "+5% attack"
-msgstr "+5 % Angriff"
+msgstr "+5 % Angriff"
 
 #: scripts/game/saga.gd
 msgid "Blessing of the Hearth"
@@ -4055,7 +4055,7 @@ msgstr "Segen des Herdes"
 
 #: scripts/game/saga.gd
 msgid "+6% training speed"
-msgstr "+6 % Ausbildungstempo"
+msgstr "+6 % Ausbildungstempo"
 
 #: scripts/game/saga.gd
 msgid "Blessing of Stone"
@@ -4063,7 +4063,7 @@ msgstr "Segen des Steins"
 
 #: scripts/game/saga.gd
 msgid "troops take 4% less damage"
-msgstr "Truppen erleiden 4 % weniger Schaden"
+msgstr "Truppen erleiden 4 % weniger Schaden"
 
 #: scripts/game/saga.gd
 msgid "Blessing of Roads"
@@ -4071,7 +4071,7 @@ msgstr "Segen der Straßen"
 
 #: scripts/game/saga.gd
 msgid "+6% march speed"
-msgstr "+6 % Marschtempo"
+msgstr "+6 % Marschtempo"
 
 #: scripts/game/saga.gd
 msgid "Blessing of the Hunt"
@@ -4079,7 +4079,7 @@ msgstr "Segen der Jagd"
 
 #: scripts/game/saga.gd
 msgid "+8% loot from the Hollow"
-msgstr "+8 % Beute von den Hohlen"
+msgstr "+8 % Beute von den Hohlen"
 
 #: scripts/game/saga.gd
 msgid "the Green Reach"
@@ -4215,7 +4215,7 @@ msgstr "Die Insel hat sich verändert"
 
 #: scripts/game/saga.gd
 msgid "Pantheon of %d [god|gods]: +%d%% production"
-msgstr "Pantheon aus %d [Gott|Göttern]: +%d %% Produktion"
+msgstr "Pantheon aus %d [Gott|Göttern]: +%d %% Produktion"
 
 #: scripts/game/saga.gd
 msgid "A Behemoth wanders"
@@ -4347,7 +4347,7 @@ msgstr "Schritt %d: %s"
 
 #: scripts/game/saga.gd
 msgid "Kept: +5% health and damage for good."
-msgstr "Gehalten: +5 % Leben und Schaden für immer."
+msgstr "Gehalten: +5 % Leben und Schaden für immer."
 
 #: scripts/game/saga.gd
 msgid "%s  -  title: %s"
@@ -4547,7 +4547,7 @@ msgstr "Ein tieferer Eid: %s"
 
 #: scripts/game/saga_more.gd
 msgid "Kept: +3% health and damage more, for good."
-msgstr "Gehalten: noch einmal +3 % Leben und Schaden, für immer."
+msgstr "Gehalten: noch einmal +3 % Leben und Schaden, für immer."
 
 #: scripts/game/saga_more.gd
 msgid "A deeper oath kept: %s"
@@ -4567,7 +4567,7 @@ msgstr "Schmiedegeschworen"
 
 #: scripts/game/saga_more.gd
 msgid "+3% loot from the Hollow"
-msgstr "+3 % Beute von den Hohlen"
+msgstr "+3 % Beute von den Hohlen"
 
 #: scripts/game/saga_more.gd
 msgid "“Swear it with me, Keeper: every lair on this island, burned, and burned again. I will keep the count.”"
@@ -4635,7 +4635,7 @@ msgstr "Erntegeschworen"
 
 #: scripts/game/saga_more.gd
 msgid "+3% gathering"
-msgstr "+3 % Sammeln"
+msgstr "+3 % Sammeln"
 
 #: scripts/game/saga_more.gd
 msgid "“Little one, swear me a harvest. Not a good one: the biggest this island has ever carried home.”"
@@ -4671,7 +4671,7 @@ msgstr "Hallenbrecher"
 
 #: scripts/game/saga_more.gd
 msgid "+3% Faith"
-msgstr "+3 % Glaube"
+msgstr "+3 % Glaube"
 
 #: scripts/game/saga_more.gd
 msgid "“The lords sleep badly when I am near, Keeper. Swear to visit every hall on the island, and to leave it quieter.”"
@@ -4691,7 +4691,7 @@ msgstr "Lauscher im Dunkel"
 
 #: scripts/game/saga_more.gd
 msgid "+2% building speed"
-msgstr "+2 % Baugeschwindigkeit"
+msgstr "+2 % Baugeschwindigkeit"
 
 #: scripts/game/saga_more.gd
 msgid "“Everything the island says is a secret to someone. Swear to answer all of it, and I will tell you which ones matter.”"
@@ -4727,7 +4727,7 @@ msgstr "Maurer Solennes"
 
 #: scripts/game/saga_more.gd
 msgid "+2% training speed"
-msgstr "+2 % Ausbildungstempo"
+msgstr "+2 % Ausbildungstempo"
 
 #: scripts/game/saga_more.gd
 msgid "“Square and true, Keeper, every stone. Swear me a city that never stops growing this Age.”"
@@ -5655,7 +5655,7 @@ msgstr "Die Saga der Kalten Schmiede"
 
 #: scripts/game/saga_two.gd
 msgid "+10% loot from the Hollow in every Age"
-msgstr "+10 % Beute von den Hohlen in jedem Zeitalter"
+msgstr "+10 % Beute von den Hohlen in jedem Zeitalter"
 
 #: scripts/game/saga_two.gd
 msgid "Hammer of Kharzul"
@@ -5703,7 +5703,7 @@ msgstr "Die Saga der Perle in der Tiefe"
 
 #: scripts/game/saga_two.gd
 msgid "+8% training speed in every Age"
-msgstr "+8 % Ausbildungstempo in jedem Zeitalter"
+msgstr "+8 % Ausbildungstempo in jedem Zeitalter"
 
 #: scripts/game/saga_two.gd
 msgid "Pearl-finder of Merrowen"
@@ -5751,7 +5751,7 @@ msgstr "Die Saga des Veredelten Zweigs"
 
 #: scripts/game/saga_two.gd
 msgid "+6% production in every Age"
-msgstr "+6 % Produktion in jedem Zeitalter"
+msgstr "+6 % Produktion in jedem Zeitalter"
 
 #: scripts/game/saga_two.gd
 msgid "Grafter of Sylvara"
@@ -5799,7 +5799,7 @@ msgstr "Die Saga der Unentzündeten Lampe"
 
 #: scripts/game/saga_two.gd
 msgid "+6% Faith in every Age"
-msgstr "+6 % Glaube in jedem Zeitalter"
+msgstr "+6 % Glaube in jedem Zeitalter"
 
 #: scripts/game/saga_two.gd
 msgid "Lamp-bearer of Nocthis"
@@ -5847,7 +5847,7 @@ msgstr "Die Saga des Zweiten Gesetzes"
 
 #: scripts/game/saga_two.gd
 msgid "+6% attack in every Age"
-msgstr "+6 % Angriff in jedem Zeitalter"
+msgstr "+6 % Angriff in jedem Zeitalter"
 
 #: scripts/game/saga_two.gd
 msgid "Witness of Solenne"
@@ -6055,7 +6055,7 @@ msgstr "Zeitalter der Fülle"
 
 #: scripts/game/season.gd
 msgid "+20% resources gathered"
-msgstr "+20 % gesammelte Rohstoffe"
+msgstr "+20 % gesammelte Rohstoffe"
 
 #: scripts/game/season.gd
 msgid "Age of Ash"
@@ -6063,7 +6063,7 @@ msgstr "Zeitalter der Asche"
 
 #: scripts/game/season.gd
 msgid "+10% Faith from every source"
-msgstr "+10 % Glaube aus jeder Quelle"
+msgstr "+10 % Glaube aus jeder Quelle"
 
 #: scripts/game/season.gd
 msgid "Age of Storms"
@@ -6071,7 +6071,7 @@ msgstr "Zeitalter der Stürme"
 
 #: scripts/game/season.gd
 msgid "divine powers recharge 20% faster"
-msgstr "göttliche Mächte laden 20 % schneller auf"
+msgstr "göttliche Mächte laden 20 % schneller auf"
 
 #: scripts/game/season.gd
 msgid "Age of Iron"
@@ -6079,7 +6079,7 @@ msgstr "Zeitalter des Eisens"
 
 #: scripts/game/season.gd
 msgid "your troops take 10% less damage"
-msgstr "deine Truppen nehmen 10 % weniger Schaden"
+msgstr "deine Truppen nehmen 10 % weniger Schaden"
 
 #: scripts/game/season.gd
 msgid "Age of the Hunt"
@@ -6087,7 +6087,7 @@ msgstr "Zeitalter der Jagd"
 
 #: scripts/game/season.gd
 msgid "Hollow lairs come back 30% faster"
-msgstr "Baue der Hohlen füllen sich 30 % schneller"
+msgstr "Baue der Hohlen füllen sich 30 % schneller"
 
 #: scripts/game/season.gd
 msgid "Exalted"
@@ -6295,7 +6295,7 @@ msgstr "Bezahl das Festmahl"
 
 #: scripts/game/tidings.gd
 msgid "The feast is loud and long. For half a day your fields and camps make 15% more."
-msgstr "Das Fest ist laut und lang. Einen halben Tag lang bringen deine Felder und Lager 15 % mehr."
+msgstr "Das Fest ist laut und lang. Einen halben Tag lang bringen deine Felder und Lager 15 % mehr."
 
 #: scripts/game/tidings.gd
 msgid "Tax the fair"
@@ -6303,7 +6303,7 @@ msgstr "Besteuere das Fest"
 
 #: scripts/game/tidings.gd
 msgid "The tax is paid, and the barracks sulk: for half a day troops train 10% slower."
-msgstr "Die Steuer ist bezahlt, und die Kasernen schmollen: Einen halben Tag lang werden Truppen 10 % langsamer ausgebildet."
+msgstr "Die Steuer ist bezahlt, und die Kasernen schmollen: Einen halben Tag lang werden Truppen 10 % langsamer ausgebildet."
 
 #: scripts/game/tidings.gd
 msgid "Sickness in the barracks"
@@ -6351,7 +6351,7 @@ msgstr "Lass ihn als Zeichen"
 
 #: scripts/game/tidings.gd
 msgid "Pilgrims come to see it: for half a day every source of Faith pays 20% more."
-msgstr "Pilger kommen, um ihn zu sehen: Einen halben Tag lang bringt jede Quelle des Glaubens 20 % mehr."
+msgstr "Pilger kommen, um ihn zu sehen: Einen halben Tag lang bringt jede Quelle des Glaubens 20 % mehr."
 
 #: scripts/game/tidings.gd
 msgid "A deserter army"
@@ -6463,7 +6463,7 @@ msgstr "Heuer ihn für einen Tag an"
 
 #: scripts/game/tidings.gd
 msgid "The blades ring sharper: for half a day your troops strike 8% harder."
-msgstr "Die Klingen klingen schärfer: Einen halben Tag lang schlagen deine Truppen 8 % härter zu."
+msgstr "Die Klingen klingen schärfer: Einen halben Tag lang schlagen deine Truppen 8 % härter zu."
 
 #: scripts/game/tidings.gd
 msgid "We have smiths"
@@ -6571,7 +6571,7 @@ msgstr "Versteck die Herden"
 
 #: scripts/game/tidings.gd
 msgid "The herds stay safe and fat: for half a day your fields and camps make 5% more."
-msgstr "Die Herden bleiben sicher und fett: Einen halben Tag lang bringen deine Felder und Lager 5 % mehr."
+msgstr "Die Herden bleiben sicher und fett: Einen halben Tag lang bringen deine Felder und Lager 5 % mehr."
 
 #: scripts/game/tidings.gd
 msgid "An envoy asks for passage"
@@ -6587,7 +6587,7 @@ msgstr "Lass sie durch"
 
 #: scripts/game/tidings.gd
 msgid "The carts roll through. Your captains count soldiers among the drivers: for half a day your troops take 5% more damage."
-msgstr "Die Wagen rollen durch. Deine Hauptleute zählen Soldaten unter den Fuhrleuten: Einen halben Tag lang erleiden deine Truppen 5 % mehr Schaden."
+msgstr "Die Wagen rollen durch. Deine Hauptleute zählen Soldaten unter den Fuhrleuten: Einen halben Tag lang erleiden deine Truppen 5 % mehr Schaden."
 
 #: scripts/game/tidings.gd
 msgid "Search the carts"
@@ -6647,7 +6647,7 @@ msgstr "Teile zu und warte"
 
 #: scripts/game/tidings.gd
 msgid "The fields wilt: for half a day they make 15% less."
-msgstr "Die Felder welken: Einen halben Tag lang bringen sie 15 % weniger."
+msgstr "Die Felder welken: Einen halben Tag lang bringen sie 15 % weniger."
 
 #: scripts/game/tidings.gd
 msgid "A champions' tournament"
@@ -6663,7 +6663,7 @@ msgstr "Richte das Turnier aus"
 
 #: scripts/game/tidings.gd
 msgid "Three days of jousting. Sigils for your champions, and your troops strike 5% harder for half a day."
-msgstr "Drei Tage Lanzenstechen. Siegel für deine Champions, und deine Truppen schlagen einen halben Tag lang 5 % härter zu."
+msgstr "Drei Tage Lanzenstechen. Siegel für deine Champions, und deine Truppen schlagen einen halben Tag lang 5 % härter zu."
 
 #: scripts/game/tidings.gd
 msgid "Decline politely"
@@ -6695,7 +6695,7 @@ msgstr "Wart es ab"
 
 #: scripts/game/tidings.gd
 msgid "The fog stays for half a day: your troops take 8% more damage in it."
-msgstr "Der Nebel bleibt einen halben Tag: Deine Truppen erleiden darin 8 % mehr Schaden."
+msgstr "Der Nebel bleibt einen halben Tag: Deine Truppen erleiden darin 8 % mehr Schaden."
 
 #: scripts/game/tidings.gd
 msgid "A relic in the market"
@@ -6735,7 +6735,7 @@ msgstr "Halte eine Nachtwache"
 
 #: scripts/game/tidings.gd
 msgid "The vigil lasts until dawn: for half a day Faith pays 15% more."
-msgstr "Die Nachtwache dauert bis zum Morgen: Einen halben Tag lang bringt Glaube 15 % mehr."
+msgstr "Die Nachtwache dauert bis zum Morgen: Einen halben Tag lang bringt Glaube 15 % mehr."
 
 #: scripts/game/tidings.gd
 msgid "Declare a holiday"
@@ -6743,7 +6743,7 @@ msgstr "Ruf einen Feiertag aus"
 
 #: scripts/game/tidings.gd
 msgid "Rested builders work harder: for half a day they build 10% faster."
-msgstr "Ausgeruhte Baumeister arbeiten fleißiger: Einen halben Tag lang bauen sie 10 % schneller."
+msgstr "Ausgeruhte Baumeister arbeiten fleißiger: Einen halben Tag lang bauen sie 10 % schneller."
 
 #: scripts/game/tidings.gd
 msgid "Refugees from the west"
@@ -6755,7 +6755,7 @@ msgstr "Familien aus einer verbrannten Stadt bitten, sich an deinen Mauern niede
 
 #: scripts/game/tidings.gd
 msgid "They work hard: for half a day your fields and camps make 10% more."
-msgstr "Sie arbeiten hart: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
+msgstr "Sie arbeiten hart: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
 
 #: scripts/game/tidings.gd
 msgid "Point them to the alliances"
@@ -6787,7 +6787,7 @@ msgstr "Zeig ihnen die Mauern, lass sie gehen"
 
 #: scripts/game/tidings.gd
 msgid "They saw strong walls and they will say so: for half a day your troops take 5% less damage."
-msgstr "Sie sahen starke Mauern und werden es sagen: Einen halben Tag lang erleiden deine Truppen 5 % weniger Schaden."
+msgstr "Sie sahen starke Mauern und werden es sagen: Einen halben Tag lang erleiden deine Truppen 5 % weniger Schaden."
 
 #: scripts/game/tidings.gd
 msgid "A cartographer's maps"
@@ -6803,7 +6803,7 @@ msgstr "Kauf ihre Karten"
 
 #: scripts/game/tidings.gd
 msgid "The maps are good: for half a day your marches move 15% faster."
-msgstr "Die Karten sind gut: Einen halben Tag lang ziehen deine Märsche 15 % schneller."
+msgstr "Die Karten sind gut: Einen halben Tag lang ziehen deine Märsche 15 % schneller."
 
 #: scripts/game/tidings.gd
 msgid "We know the roads"
@@ -6871,7 +6871,7 @@ msgstr "Beute aus Bauen: %s"
 
 #: scripts/game/tidings.gd
 msgid "%s%d%% (%d h)"
-msgstr "%s%d %% (%d h)"
+msgstr "%s%d %% (%d h)"
 
 #: scripts/game/tidings.gd
 msgid "Mood of the realm: %s"
@@ -6947,7 +6947,7 @@ msgstr "Neu bauen"
 
 #: scripts/game/tidings_more.gd
 msgid "New stone, new rails: for twelve hours your marches move 10% faster."
-msgstr "Neuer Stein, neues Geländer: Zwölf Stunden lang ziehen deine Märsche 10 % schneller."
+msgstr "Neuer Stein, neues Geländer: Zwölf Stunden lang ziehen deine Märsche 10 % schneller."
 
 #: scripts/game/tidings_more.gd
 msgid "Let it stand"
@@ -6975,7 +6975,7 @@ msgstr "Für den Winter behalten"
 
 #: scripts/game/tidings_more.gd
 msgid "The song is long and mostly true: for half a day every source of Faith pays 10% more."
-msgstr "Das Lied ist lang und meistens wahr: Einen halben Tag lang bringt jede Quelle des Glaubens 10 % mehr."
+msgstr "Das Lied ist lang und meistens wahr: Einen halben Tag lang bringt jede Quelle des Glaubens 10 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "Pay him to leave"
@@ -7063,7 +7063,7 @@ msgstr "Zäune bauen"
 
 #: scripts/game/tidings_more.gd
 msgid "The fences go up and the herds grow fat: for half a day your fields and camps make 5% more."
-msgstr "Die Zäune stehen und die Herden werden fett: Einen halben Tag lang bringen deine Felder und Lager 5 % mehr."
+msgstr "Die Zäune stehen und die Herden werden fett: Einen halben Tag lang bringen deine Felder und Lager 5 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "A moneylender's offer"
@@ -7131,7 +7131,7 @@ msgstr "Ihn anheuern"
 
 #: scripts/game/tidings_more.gd
 msgid "He shouts from dawn to dusk: for twelve hours your troops train 15% faster."
-msgstr "Er brüllt von früh bis spät: Zwölf Stunden lang werden deine Truppen 15 % schneller ausgebildet."
+msgstr "Er brüllt von früh bis spät: Zwölf Stunden lang werden deine Truppen 15 % schneller ausgebildet."
 
 #: scripts/game/tidings_more.gd
 msgid "Our sergeants will do"
@@ -7187,7 +7187,7 @@ msgstr "Den Stollen versiegeln"
 
 #: scripts/game/tidings_more.gd
 msgid "The shaft is sealed. The city mourns: for twelve hours your builders work 10% slower."
-msgstr "Der Stollen wird versiegelt. Die Stadt trauert: Zwölf Stunden lang arbeiten deine Baumeister 10 % langsamer."
+msgstr "Der Stollen wird versiegelt. Die Stadt trauert: Zwölf Stunden lang arbeiten deine Baumeister 10 % langsamer."
 
 #: scripts/game/tidings_more.gd
 msgid "Kharzul's cold anvil"
@@ -7203,7 +7203,7 @@ msgstr "Den Amboss füttern"
 
 #: scripts/game/tidings_more.gd
 msgid "The forge roars all day: for half a day your troops strike 10% harder."
-msgstr "Die Schmiede brüllt den ganzen Tag: Einen halben Tag lang schlagen deine Truppen 10 % härter zu."
+msgstr "Die Schmiede brüllt den ganzen Tag: Einen halben Tag lang schlagen deine Truppen 10 % härter zu."
 
 #: scripts/game/tidings_more.gd
 msgid "The anvil can wait"
@@ -7211,7 +7211,7 @@ msgstr "Der Amboss kann warten"
 
 #: scripts/game/tidings_more.gd
 msgid "Kharzul's anger smokes the forges black. The builders cough: for twelve hours they work 5% slower."
-msgstr "Kharzuls Zorn schwärzt die Schmieden mit Rauch. Die Baumeister husten: Zwölf Stunden lang arbeiten sie 5 % langsamer."
+msgstr "Kharzuls Zorn schwärzt die Schmieden mit Rauch. Die Baumeister husten: Zwölf Stunden lang arbeiten sie 5 % langsamer."
 
 #: scripts/game/tidings_more.gd
 msgid "Merrowen's favour"
@@ -7227,7 +7227,7 @@ msgstr "Flüsse, die für uns laufen"
 
 #: scripts/game/tidings_more.gd
 msgid "The rivers carry your marches: for half a day they move 20% faster."
-msgstr "Die Flüsse tragen deine Märsche: Einen halben Tag lang ziehen sie 20 % schneller."
+msgstr "Die Flüsse tragen deine Märsche: Einen halben Tag lang ziehen sie 20 % schneller."
 
 #: scripts/game/tidings_more.gd
 msgid "Still water for the fields"
@@ -7235,7 +7235,7 @@ msgstr "Stilles Wasser für die Felder"
 
 #: scripts/game/tidings_more.gd
 msgid "The fields drink deep: for half a day your fields and camps make 10% more."
-msgstr "Die Felder trinken tief: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
+msgstr "Die Felder trinken tief: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "Sylvara's grove"
@@ -7275,7 +7275,7 @@ msgstr "Das Geheimnis kaufen"
 
 #: scripts/game/tidings_more.gd
 msgid "Now you know where they strike, and when: for half a day your troops take 8% less damage."
-msgstr "Nun weißt du, wo sie zuschlagen, und wann: Einen halben Tag lang erleiden deine Truppen 8 % weniger Schaden."
+msgstr "Nun weißt du, wo sie zuschlagen, und wann: Einen halben Tag lang erleiden deine Truppen 8 % weniger Schaden."
 
 #: scripts/game/tidings_more.gd
 msgid "Keep your Faith"
@@ -7299,7 +7299,7 @@ msgstr "Für die Bauern entscheiden"
 
 #: scripts/game/tidings_more.gd
 msgid "The farmers keep the square: for half a day your fields and camps make 10% more."
-msgstr "Die Bauern behalten den Platz: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
+msgstr "Die Bauern behalten den Platz: Einen halben Tag lang bringen deine Felder und Lager 10 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "Favour the masons"
@@ -7307,7 +7307,7 @@ msgstr "Für die Steinmetze entscheiden"
 
 #: scripts/game/tidings_more.gd
 msgid "The masons keep the square: for half a day your builders work 10% faster."
-msgstr "Die Steinmetze behalten den Platz: Einen halben Tag lang arbeiten deine Baumeister 10 % schneller."
+msgstr "Die Steinmetze behalten den Platz: Einen halben Tag lang arbeiten deine Baumeister 10 % schneller."
 
 #: scripts/game/tidings_more.gd
 msgid "Granaries to the roof"
@@ -7331,7 +7331,7 @@ msgstr "An die Herden verfüttern"
 
 #: scripts/game/tidings_more.gd
 msgid "The cattle eat like lords: for twelve hours your fields and camps make 5% more."
-msgstr "Das Vieh frisst wie die Fürsten: Zwölf Stunden lang bringen deine Felder und Lager 5 % mehr."
+msgstr "Das Vieh frisst wie die Fürsten: Zwölf Stunden lang bringen deine Felder und Lager 5 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "Ash in the wells"
@@ -7355,7 +7355,7 @@ msgstr "Trotzdem trinken"
 
 #: scripts/game/tidings_more.gd
 msgid "The troops drink, and cough: for half a day they train 10% slower."
-msgstr "Die Truppen trinken und husten: Einen halben Tag lang werden sie 10 % langsamer ausgebildet."
+msgstr "Die Truppen trinken und husten: Einen halben Tag lang werden sie 10 % langsamer ausgebildet."
 
 #: scripts/game/tidings_more.gd
 msgid "Glass in the dunes"
@@ -7395,7 +7395,7 @@ msgstr "Den Markt aufgraben"
 
 #: scripts/game/tidings_more.gd
 msgid "Ore piles up in the square, and the stalls stand in mud: for half a day your fields and camps make 5% less."
-msgstr "Erz türmt sich auf dem Platz, und die Stände stehen im Schlamm: Einen halben Tag lang bringen deine Felder und Lager 5 % weniger."
+msgstr "Erz türmt sich auf dem Platz, und die Stände stehen im Schlamm: Einen halben Tag lang bringen deine Felder und Lager 5 % weniger."
 
 #: scripts/game/tidings_more.gd
 msgid "Leave the market be"
@@ -7467,7 +7467,7 @@ msgstr "Sie bezahlen"
 
 #: scripts/game/tidings_more.gd
 msgid "Her news was good: for half a day your troops take 10% less damage."
-msgstr "Ihre Nachricht war gut: Einen halben Tag lang erleiden deine Truppen 10 % weniger Schaden."
+msgstr "Ihre Nachricht war gut: Einen halben Tag lang erleiden deine Truppen 10 % weniger Schaden."
 
 #: scripts/game/tidings_more.gd
 msgid "Hold her as a spy"
@@ -7491,7 +7491,7 @@ msgstr "Den Speicher öffnen"
 
 #: scripts/game/tidings_more.gd
 msgid "The temple is full that night: for half a day every source of Faith pays 15% more."
-msgstr "Der Tempel ist voll in dieser Nacht: Einen halben Tag lang bringt jede Quelle des Glaubens 15 % mehr."
+msgstr "Der Tempel ist voll in dieser Nacht: Einen halben Tag lang bringt jede Quelle des Glaubens 15 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "Keep the granary shut"
@@ -7499,7 +7499,7 @@ msgstr "Den Speicher geschlossen halten"
 
 #: scripts/game/tidings_more.gd
 msgid "Their sons are in your barracks, and they heard: for half a day troops train 10% slower."
-msgstr "Ihre Söhne sind in deiner Kaserne, und sie haben es gehört: Einen halben Tag lang werden die Truppen 10 % langsamer ausgebildet."
+msgstr "Ihre Söhne sind in deiner Kaserne, und sie haben es gehört: Einen halben Tag lang werden die Truppen 10 % langsamer ausgebildet."
 
 #: scripts/game/tidings_more.gd
 msgid "A captain changes sides"
@@ -7539,7 +7539,7 @@ msgstr "Die Feuer brennen lassen"
 
 #: scripts/game/tidings_more.gd
 msgid "Hammers all night: for half a day your troops strike 6% harder and train 10% faster."
-msgstr "Hämmer die ganze Nacht: Einen halben Tag lang schlagen deine Truppen 6 % härter zu und werden 10 % schneller ausgebildet."
+msgstr "Hämmer die ganze Nacht: Einen halben Tag lang schlagen deine Truppen 6 % härter zu und werden 10 % schneller ausgebildet."
 
 #: scripts/game/tidings_more.gd
 msgid "Let them sleep"
@@ -7563,7 +7563,7 @@ msgstr "An den Toren hissen"
 
 #: scripts/game/tidings_more.gd
 msgid "The banner flies: for half a day your troops strike 5% harder and take 5% less damage."
-msgstr "Das Banner weht: Einen halben Tag lang schlagen deine Truppen 5 % härter zu und erleiden 5 % weniger Schaden."
+msgstr "Das Banner weht: Einen halben Tag lang schlagen deine Truppen 5 % härter zu und erleiden 5 % weniger Schaden."
 
 #: scripts/game/tidings_more.gd
 msgid "Keep it folded"
@@ -7595,7 +7595,7 @@ msgstr "Um einen Segen bitten"
 
 #: scripts/game/tidings_more.gd
 msgid "The altar shines wet: for half a day every source of Faith pays 20% more."
-msgstr "Der Altar glänzt nass: Einen halben Tag lang bringt jede Quelle des Glaubens 20 % mehr."
+msgstr "Der Altar glänzt nass: Einen halben Tag lang bringt jede Quelle des Glaubens 20 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "The whelp has grown"
@@ -7623,7 +7623,7 @@ msgstr "Freilassen"
 
 #: scripts/game/tidings_more.gd
 msgid "It looks back once, and runs. For half a day the Hollow seem distracted: their lairs pay 10% more."
-msgstr "Es blickt einmal zurück und rennt. Einen halben Tag lang wirken die Hohlen abgelenkt: Ihre Baue bringen 10 % mehr."
+msgstr "Es blickt einmal zurück und rennt. Einen halben Tag lang wirken die Hohlen abgelenkt: Ihre Baue bringen 10 % mehr."
 
 #: scripts/game/tidings_more.gd
 msgid "The moneylender returns"
@@ -7647,7 +7647,7 @@ msgstr "Die Zahlung verweigern"
 
 #: scripts/game/tidings_more.gd
 msgid "His hired men take Grain from the granaries, and more besides. The farmers are frightened: for half a day your fields and camps make 10% less."
-msgstr "Seine gedungenen Männer nehmen Getreide aus den Speichern, und mehr noch. Die Bauern haben Angst: Einen halben Tag lang bringen deine Felder und Lager 10 % weniger."
+msgstr "Seine gedungenen Männer nehmen Getreide aus den Speichern, und mehr noch. Die Bauern haben Angst: Einen halben Tag lang bringen deine Felder und Lager 10 % weniger."
 
 #: scripts/game/tidings_more.gd
 msgid "The miners' vein"
@@ -7735,7 +7735,7 @@ msgstr "Baue eine Kaserne, um Infanterie auszubilden."
 
 #: scripts/game/tutorial.gd
 msgid "Open the Barracks and train %d Militia."
-msgstr "Öffne die Kaserne und bilde %d Miliz aus."
+msgstr "Öffne die Kaserne und bilde %d Milizionäre aus."
 
 #: scripts/game/tutorial.gd
 msgid "A champion has come to fight for your god."
@@ -8147,23 +8147,23 @@ msgstr "Schreine, die du hältst, Jagd auf Hohle, eroberte Orte, Tagesriten und 
 
 #: scripts/ui/details.gd
 msgid "Trait: the more it bleeds the harder it strikes, up to %d%% more damage."
-msgstr "Eigenart: je mehr er blutet, desto härter schlägt er zu, bis zu %d %% mehr Schaden."
+msgstr "Eigenart: je mehr er blutet, desto härter schlägt er zu, bis zu %d %% mehr Schaden."
 
 #: scripts/ui/details.gd
 msgid "Trait: lightning in every blow, %d%% more damage, and faster than other riders."
-msgstr "Eigenart: Blitz in jedem Hieb, %d %% mehr Schaden, und schneller als andere Reiter."
+msgstr "Eigenart: Blitz in jedem Hieb, %d %% mehr Schaden, und schneller als andere Reiter."
 
 #: scripts/ui/details.gd
 msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
-msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als andere Belagerung, und heilt %d %% seines Lebens je Sekunde."
+msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als andere Belagerung, und heilt %d %% seines Lebens je Sekunde."
 
 #: scripts/ui/details.gd
 msgid "Trait: locked shields take %d%% less damage."
-msgstr "Eigenart: verschränkte Schilde nehmen %d %% weniger Schaden."
+msgstr "Eigenart: verschränkte Schilde nehmen %d %% weniger Schaden."
 
 #: scripts/ui/details.gd
 msgid "Trait: hard to see and harder to hit, %d%% less damage taken."
-msgstr "Eigenart: schwer zu sehen und schwerer zu treffen, %d %% weniger Schaden."
+msgstr "Eigenart: schwer zu sehen und schwerer zu treffen, %d %% weniger Schaden."
 
 #: scripts/ui/details.gd
 msgid "a blow of x%s damage, and half of it on every enemy beside the target."
@@ -8175,15 +8175,15 @@ msgstr "trifft bis zu 3 Feinde nahe dem Ziel für je x%s Schaden."
 
 #: scripts/ui/details.gd
 msgid "heals every ally nearby by %d%% of their health."
-msgstr "heilt jeden Verbündeten in der Nähe um %d %% seines Lebens."
+msgstr "heilt jeden Verbündeten in der Nähe um %d %% seines Lebens."
 
 #: scripts/ui/details.gd
 msgid "allies nearby take %d%% less damage for %d s."
-msgstr "Verbündete in der Nähe nehmen %d %% weniger Schaden, %d s lang."
+msgstr "Verbündete in der Nähe nehmen %d %% weniger Schaden, %d s lang."
 
 #: scripts/ui/details.gd
 msgid "allies nearby deal %d%% more damage for %d s."
-msgstr "Verbündete in der Nähe machen %d %% mehr Schaden, %d s lang."
+msgstr "Verbündete in der Nähe machen %d %% mehr Schaden, %d s lang."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
@@ -8191,11 +8191,11 @@ msgstr "Ihre Mauern fallen unter deiner Belagerung."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerung mit."
+msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerung mit."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerung)."
+msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerung)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8211,7 +8211,7 @@ msgstr "Halten ab"
 
 #: scripts/ui/details.gd
 msgid "%d%% of your damage"
-msgstr "%d %% deines Schadens"
+msgstr "%d %% deines Schadens"
 
 #: scripts/ui/details.gd
 msgid "Passes, Gates, the Heart and the cities of lords have walls. They grow with the level."
@@ -8519,11 +8519,11 @@ msgstr "Phase %s"
 
 #: scripts/ui/details.gd
 msgid "%s (%d%% more damage)"
-msgstr "%s (%d %% mehr Schaden)"
+msgstr "%s (%d %% mehr Schaden)"
 
 #: scripts/ui/details.gd
 msgid "%s (they deal %d%% more)"
-msgstr "%s (sie machen %d %% mehr)"
+msgstr "%s (sie machen %d %% mehr)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
@@ -8563,11 +8563,11 @@ msgstr "Setzt sie nach 5 s Kampf ein, dann alle %s s."
 
 #: scripts/ui/details.gd
 msgid "%s: %d%% more health, damage and skill than a Rare champion."
-msgstr "%s: %d %% mehr Leben, Schaden und Fähigkeit als ein seltener Champion."
+msgstr "%s: %d %% mehr Leben, Schaden und Fähigkeit als ein seltener Champion."
 
 #: scripts/ui/details.gd
 msgid "The march gets +%d%% attack, +%d%% defence."
-msgstr "Der Marsch erhält +%d %% Angriff, +%d %% Verteidigung."
+msgstr "Der Marsch erhält +%d %% Angriff, +%d %% Verteidigung."
 
 #: scripts/ui/details.gd
 msgid "Recruit for"
@@ -8583,7 +8583,7 @@ msgstr "%d Siegel"
 
 #: scripts/ui/details.gd
 msgid "Kinship: of your god's domain, so +%d%% health and damage."
-msgstr "Sippe: aus der Domäne deines Gottes, also +%d %% Leben und Schaden."
+msgstr "Sippe: aus der Domäne deines Gottes, also +%d %% Leben und Schaden."
 
 #: scripts/ui/details.gd
 msgid "Awakened body of %s"
@@ -9043,7 +9043,7 @@ msgstr "Weniger Bewegung"
 
 #: scripts/ui/ui_kit.gd
 msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
-msgstr "Niedrige Grafik zeichnet das 3D mit 75 % Auflösung und ohne Schatten: flüssiger auf älteren Handys. Mitteilungen: fertige Bauten, nahende Angriffe (höchstens 3 am Tag außer Angriffen)."
+msgstr "Niedrige Grafik zeichnet das 3D mit 75 % Auflösung und ohne Schatten: flüssiger auf älteren Handys. Mitteilungen: fertige Bauten, nahende Angriffe (höchstens 3 am Tag außer Angriffen)."
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -9475,7 +9475,7 @@ msgstr "Arbeiten der Woche: vier größere Aufgaben, neu alle sieben Tage des Ze
 
 #: scripts/world/world_map.gd
 msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good, and they swear a deeper one, worth 3% more."
-msgstr "Jeder Champion hat einen Eid geschworen. Führe ihn, damit er ihn hält: Ein gehaltener Eid macht ihn für immer 5 % stärker, und er schwört einen tieferen, der 3 % mehr wert ist."
+msgstr "Jeder Champion hat einen Eid geschworen. Führe ihn, damit er ihn hält: Ein gehaltener Eid macht ihn für immer 5 % stärker, und er schwört einen tieferen, der 3 % mehr wert ist."
 
 #: scripts/world/world_map.gd
 msgid "Deeds of every Age: each pays Ichor and Sigils and gives a title. Some titles carry a power, some deeds a banner."
@@ -9551,7 +9551,7 @@ msgstr "%s, Champion aus %s"
 
 #: scripts/world/world_map.gd
 msgid "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)."
-msgstr "Dein Champion führt jeden Angriff und nutzt seine Fähigkeit von selbst. %s: %s Aus der Domäne deines Gottes, also %d %% stärker (Sippe)."
+msgstr "Dein Champion führt jeden Angriff und nutzt seine Fähigkeit von selbst. %s: %s Aus der Domäne deines Gottes, also %d %% stärker (Sippe)."
 
 #: scripts/world/world_map.gd
 msgid "Welcome"
@@ -9911,7 +9911,7 @@ msgstr "Gewählt für dieses Zeitalter."
 
 #: scripts/world/world_map.gd
 msgid "Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d."
-msgstr "Champions (aus der Domäne deines Gottes gibt es den Sippenbonus, +10 %%). Siegel %d  ·  Relikte %d."
+msgstr "Champions (aus der Domäne deines Gottes gibt es den Sippenbonus, +10 %%). Siegel %d  ·  Relikte %d."
 
 #: scripts/world/world_map.gd
 msgid "Tap yours to lead; tap another to recruit it with Sigils."
@@ -10343,7 +10343,7 @@ msgstr "Aktiv"
 
 #: scripts/world/world_map.gd
 msgid "Rank %d: %s Faith  (+10%% effect, -10%% recharge)"
-msgstr "Grad %d: %s Glaube  (+10 %% Wirkung, -10 %% Aufladung)"
+msgstr "Grad %d: %s Glaube  (+10 %% Wirkung, -10 %% Aufladung)"
 
 #: scripts/world/world_map.gd
 msgid "%s rises to rank %d."
@@ -10536,6 +10536,14 @@ msgstr " und "
 #: words.txt
 msgid "%s: %s"
 msgstr "%s: %s"
+
+#: words.txt
+msgid "%s: %d"
+msgstr "%s: %d"
+
+#: words.txt
+msgid "%d %s"
+msgstr "%d %s"
 
 #: words.txt
 msgid "Width"

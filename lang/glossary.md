@@ -43,7 +43,7 @@ All translations here are **machine-made** (Claude, 17 Dec 2026). No native spea
 ## Rules
 
 - A name or a number that the game fills in (%s, %d, {name}) has no gender or case the sentence could know: put it after a colon ("Angriff: %s"), not inside the grammar.
-- German, French and Spanish write a space before %; the pieces `%%` (a percent sign in a text with values) and `{0%}` stay exactly as they are.
+- German, French and Spanish write a space before % (and French before : ; ! ? »): `lang.py` makes it a no-break space, so no line starts with the sign; the pieces `%%` (a percent sign in a text with values) and `{0%}` stay exactly as they are.
 - `[one|more]` is a plural: "%d [Punkt|Punkte]". Leave it out when the word doesn't change.
 - A button named in a text stands in the language's quotation marks, with exactly the button's words: „Ausbauen“, « Améliorer », «Mejorar», «Migliora», “Melhorar”, „Ulepsz”.
 - The number belongs in the sentence: "o {up} [poziom|poziomy|poziomów]", not "liczba poziomów: {up}". A bracket also follows a value in braces.

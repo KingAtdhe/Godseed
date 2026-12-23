@@ -975,7 +975,7 @@ static func _cost_k(cost: Dictionary) -> String:
 	var parts := PackedStringArray()
 	for k in ["grain", "timber", "stone"]:
 		if cost.has(k):
-			parts.append("%d %s" % [int(cost[k]), k])
+			parts.append(Lang.k("%d %s", [int(cost[k]), k]))   # (was English in the letter in every language)
 	return ", ".join(parts)
 
 

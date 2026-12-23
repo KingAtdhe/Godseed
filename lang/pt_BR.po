@@ -1491,11 +1491,11 @@ msgstr "O Coração"
 
 #: scripts/game/game_state.gd
 msgid "Taken by: %s."
-msgstr "Tomado por: %s."
+msgstr "Nas mãos de: %s."
 
 #: scripts/game/game_state.gd
 msgid "%s  -  taken by: %s"
-msgstr "%s  -  tomado por: %s"
+msgstr "%s  -  nas mãos de: %s"
 
 #: scripts/game/game_state.gd
 msgid "Land lost"
@@ -9443,7 +9443,7 @@ msgstr "Espólios: %s"
 
 #: scripts/world/world_map.gd
 msgid "%s lost. %s"
-msgstr "%s: perdido. %s"
+msgstr "Você perdeu: %s. %s"
 
 #: scripts/world/world_map.gd
 msgid "Rites"
@@ -10536,6 +10536,14 @@ msgstr " e "
 #: words.txt
 msgid "%s: %s"
 msgstr "%s: %s"
+
+#: words.txt
+msgid "%s: %d"
+msgstr "%s: %d"
+
+#: words.txt
+msgid "%d %s"
+msgstr "%d %s"
 
 #: words.txt
 msgid "Width"

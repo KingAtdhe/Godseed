@@ -18,6 +18,8 @@ Emerald
 Violet
  and 
 %s: %s
+%s: %d
+%d %s
 =Deutsch
 =Italiano
 =English
