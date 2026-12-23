@@ -304,6 +304,8 @@ func _city_news(c: Node) -> void:
 			w._toast_tween.kill()
 		sfx.starts.clear()
 		sfx._cue_ms = -100000
+		sfx._waiting.clear()   # (chimes follow each other by the clock since 23 Dec 2026)
+		sfx._chime_ms = -100000
 		print("  %d of %d players still busy with the seconds before" % [sfx._pool.filter(func(x): return x.playing).size(), sfx._pool.size()])
 		for x in sfx._pool:
 			x.stop()
@@ -317,6 +319,9 @@ func _city_news(c: Node) -> void:
 			await _wait(1)
 			if w._toast.modulate.a > 0.9 and (toasts.is_empty() or toasts[-1] != w._toast.text):
 				toasts.append(w._toast.text)
+		var t0 := Time.get_ticks_msec()
+		while not sfx._waiting.is_empty() and Time.get_ticks_msec() - t0 < 3000:
+			await _wait(1)
 		var want: String = Lang.f("Training done: %s.", ", ".join([Lang.count(7, game.TROOP_NAME["Militia"]), Lang.count(5, game.TROOP_NAME["Slinger"])]))
 		_ok(toasts.size() == 2 and toasts[1] == want, "%s: 12 troops end in one moment with a building: %s" % [w.name, toasts])
 		_ok(sfx.starts.filter(func(e): return e[1] == "train").size() == 1, "%s: one sound for them (%s)" % [w.name, sfx.starts.map(func(e): return e[1])])

@@ -547,6 +547,10 @@ func _process(_delta: float) -> void:
 		_listen()
 		MissionCard.refresh(_missions_btn)
 		MissionCard.watch(self)
+		if _panel.visible and _panel_key != "" and _panel_site == _panel_key.get_slice("|", 0):   # the place changed under its panel
+			var ps := gen.site(_panel_site)
+			if _site_key(ps) != _panel_key:
+				_open_site(ps)
 	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
 	# it never lies on the panel's header; back to the middle when they close
 	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):
@@ -1266,7 +1270,7 @@ func _rites_panel() -> void:
 		var r: Dictionary = list[i]
 		var row := _row(16)
 		var l := Label.new()
-		l.text = "%s   %d / %d" % [Rites.text(r), int(r["n"]), int(r["goal"])]
+		l.text = "%s   %d / %d" % [Rites.text(r), mini(int(r["n"]), int(r["goal"])), int(r["goal"])]   # (an eased old goal may be passed)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long rite takes two lines; it pushed the panel wider
 		l.add_theme_font_size_override("font_size", 25)
@@ -1696,9 +1700,19 @@ func hold_details(p: Vector2) -> Variant:
 
 # ------------------------------------------------------------------------------------------------------ panels
 
+## What a site's open panel depends on: the day (broods, Passes that open), beaten or back, held, an event, a Hollow wave.
+var _panel_key := ""
+
+
+func _site_key(s: Dictionary) -> String:
+	var id: String = s["id"]
+	return "%s|%d|%s|%s|%s|%d" % [id, Game.day, Game.site_state(id)["alive"], Game.held(id), Saga.event_at(Game, id), Saga.level_up(Game, id)]
+
+
 func _open_site(s: Dictionary) -> void:
 	_clear_panel()
 	_panel_site = s["id"]
+	_panel_key = _site_key(s)
 	selected_march = -1
 	_send_event = {}
 	if _saga_site(s):
@@ -1834,7 +1848,7 @@ func _saga_site(s: Dictionary) -> bool:
 		var eb := Saga.event_battle(Game, ev, id, int(s.get("level", 1)))
 		match ev:
 			"wander":
-				_title(Lang.f("%s, wandering", eb["name"]), "lair")
+				_title(Lang.cap(Lang.f("%s, wandering", eb["name"])), "lair")   # ("the Drowned Choir" began small)
 				_text(Lang.f("A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day.",
 						WorldOverlay._clock(int(Game.saga["wander"]["until"]) - int(Game.clock))))
 				_text(Lang.f("Loot: %s", _loot_text(SagaMore.loot(Game, Game.saga["wander"], Saga.wander_loot(Game)))))

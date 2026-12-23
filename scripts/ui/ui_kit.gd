@@ -420,7 +420,8 @@ static func bar_subtitle(t: Control) -> Rect2:
 
 ## A toast over the top bar and the god's words came to lie on each other: the toast must be placed again.
 static func on_subtitle(t: Control) -> bool:
-	return bar_subtitle(t).grow(-1.0).intersects(t.get_global_rect())
+	var bar := bar_subtitle(t)   # (none: grown smaller it had a negative size, an error in the log every frame)
+	return bar.has_area() and bar.grow(-1.0).intersects(t.get_global_rect())
 
 
 const LANE_MAX := 520.0

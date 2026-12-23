@@ -149,7 +149,7 @@ func voice(n: String, stage_text: bool = false) -> void:
 	if muted:
 		return
 	var key := n.get_slice("_", 1)
-	if _ch != "" and (key.begins_with("idle") or key in ["greet", "built"]):   # small talk does not cut a chapter's line
+	if _ch != "" and (key.begins_with("idle") or key in ["greet", "built", "march"]):   # small talk does not cut a chapter's line
 		return
 	var s := _stream(VOICE_DIR, n)
 	if s == null:
@@ -175,7 +175,10 @@ var _ch_next := {}       # the one that waits: {n, wait, left, begun}
 ## Speaks a chapter's line `delay` s from now, after whatever line sounds then (never over it). `begun` is called when it
 ## starts. Closing the card lets it go on (with its subtitle); it lives in the city and on the map only.
 func chapter(n: String, delay: float, begun: Callable = Callable()) -> void:
-	if _ch == n or _ch_next.get("n", "") == n or _stream(VOICE_DIR, n) == null:
+	if _ch == n or _ch_next.get("n", "") == n:
+		return
+	if _stream(VOICE_DIR, n) == null:
+		_ch_next = {}   # the line of the chapter before it, still waiting, would sound over this one's words
 		return
 	_ch_next = {"n": n, "wait": delay, "left": delay + CHAPTER_PATIENCE, "begun": begun}
 
@@ -254,6 +257,8 @@ func _subtitle(n: String, stage_text: bool = false) -> void:
 		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		_sub.add_theme_constant_override("outline_size", 12)
 		layer.add_child(_sub)
+	if _sub_tween != null:   # the words before were still fading: that took the new ones away after a second
+		_sub_tween.kill()
 	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), words])
 	_sub.modulate.a = 1.0
 	_sub.visible = true
@@ -712,6 +717,8 @@ func _notification(what: int) -> void:
 		return
 	var away := what == NOTIFICATION_APPLICATION_PAUSED
 	_away = away
+	if away:   # (on a phone nothing runs meanwhile: a chime that waited rang minutes later, as the app came back)
+		_waiting.clear()
 	for c in get_children():
 		if c is AudioStreamPlayer3D and away:
 			c.stop()   # a blow is over by the time the app is back; one started this frame would not take a pause yet
