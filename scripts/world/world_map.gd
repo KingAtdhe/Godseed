@@ -954,6 +954,7 @@ func _codex_panel(page: String) -> void:
 		var gl := Label.new()
 		gl.text = g
 		gl.custom_minimum_size = Vector2(170, 0)
+		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (a long group name in French pushed the panel wider)
 		gl.add_theme_font_size_override("font_size", 22)
 		gl.add_theme_color_override("font_color", UiKit.GOLD)
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -2845,7 +2846,7 @@ func _nav_button(parent: Control, text: String, cb: Callable) -> void:
 	b.add_theme_font_size_override("font_size", 20)  # Cinzel runs wide
 	b.add_theme_constant_override("icon_max_width", 46)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.set_meta("fit_w", 290.0)   # a long word (Polish, French) made the whole column wider, into the panels
+	b.set_meta("fit_w", 318.0)   # a long word (Polish, French) made the whole column wider, into the panels
 
 
 func _refresh_hud() -> void:
@@ -3138,7 +3139,7 @@ func _powers_panel() -> void:
 		var rk := Game.power_rank(id)
 		head.text = Lang.t(p["name"]) + ("  " + Lang.f("(rank %d)", rk) if rk > 1 else "") + "   " + \
 				Lang.f("lasts %s, recharges %s" if dur > 0.0 else "recharges %2$s", [WorldOverlay._clock(dur), WorldOverlay._clock(Game.power_recharge(id))])
-		head.add_theme_font_size_override("font_size", 28)
+		head.add_theme_font_size_override("font_size", 28 if _w >= 1080.0 else 24)
 		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
@@ -3181,7 +3182,10 @@ func _powers_panel() -> void:
 					_refuse(w)
 				_powers_panel())
 			rb.add_theme_font_size_override("font_size", 21)
-			rb.set_meta("fit_w", _w - 88.0 - 250.0 - 32.0)
+			var rw := minf(640.0, _w - 88.0 - 250.0 - 40.0)
+			rb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # two lines where one is too long
+			rb.custom_minimum_size.x = rw
+			UiKit.wrap_text(rb, rw)
 			rb.disabled = why != ""
 	_aspect_rows()
 	_panel.visible = true
@@ -3265,6 +3269,7 @@ func _update_effects_line() -> void:
 		HoldCard.on(_effects_label, Details.effects)
 		_blockers.append(_effects_label)
 		_toast.get_parent().add_child(_effects_label)
+		_toast.get_parent().move_child(_effects_label, _panel.get_index())   # under an open panel: it lay on its title
 	var parts := PackedStringArray()
 	var seen := {}
 	for e in Game.effects:

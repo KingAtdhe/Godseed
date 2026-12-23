@@ -896,6 +896,9 @@ func _on_changed() -> void:
 
 func _process(delta: float) -> void:
 	_scale_labels()
+	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: the status line goes under it
+	_status.position.y = sub.get_global_rect().end.y + 6.0 if sub is Control and sub.visible \
+			and sub.get_global_rect().intersects(Rect2(Vector2(16, 72), _status.size)) else 72.0
 	if _toast and _toast.modulate.a > 0.01 and (_card_open() != _toast_lane or (_toast_lane and UiKit.lane_free(_panel) < _toast_room - 1.0)):   # a card opened under a toast
 		_place_toast()
 	if _guide:
@@ -1146,7 +1149,7 @@ func _build_hud() -> void:
 	_missions_btn = UiKit.button(nav, "Missions", func(): MissionCard.open(self), 284, 72)
 	MissionCard.dress(_missions_btn)
 	for b in nav.get_children():   # the column stays as wide as the cards leave for it: "Collect all" made it 339
-		b.set_meta("fit_w", 284.0)
+		b.set_meta("fit_w", 318.0)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
@@ -1401,6 +1404,7 @@ func _open(id: String) -> void:
 				SfxBus.play("build_start")
 				_open(id), 300 if id != "academy" else 240, 76)
 		b.disabled = why != ""
+		b.set_meta("fit_w", b.custom_minimum_size.x)
 		HoldCard.on(row2, Details.building.bind(id, _effect))
 		if why != "":
 			var wl := UiKit.label(row2, why, 24, Color(1.0, 0.6, 0.5))
@@ -1455,6 +1459,7 @@ func _research_rows(row: HBoxContainer) -> void:
 		# beside Upgrade: a row of its own made the card scroll at 16:9 with larger text
 		var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 280, 76)
 		sb.add_theme_font_size_override("font_size", 20)
+		sb.set_meta("fit_w", 350.0)
 		row.move_child(sb, 1 if row.get_child_count() > 2 else -1)
 	var grid := GridContainer.new()
 	var cols := 3 if _room() >= 1000.0 else 2

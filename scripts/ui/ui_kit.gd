@@ -357,7 +357,7 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	var font := t.get_theme_font("font")
 	var sb := t.get_theme_stylebox("normal")
 	var pad := sb.get_minimum_size() if sb else Vector2.ZERO
-	var room := maxf(side - 24.0, minf(free, LANE_MAX)) if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
+	var room := (clampf(free, 220.0, LANE_MAX) if free > 0.0 else side - 24.0) if lane else maxf(420.0, view.x - 2.0 * side - 40.0)
 	var one := font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0
 	if one > room - pad.x:
 		sb = UiSkin.panel("panel", 22.0)
