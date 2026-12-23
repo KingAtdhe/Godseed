@@ -23,7 +23,8 @@ var _horse_spine := -1
 var _horse_skel: Skeleton3D
 var _spine_rest := Vector3.ZERO
 var _seat_y := 0.0
-var _horse_pace := 1.0
+var _gaits: Array = []        # its row of GAITS ([]: only the Tripo walk)
+var _gait := "none"           # what the horse is doing: a clip that moves it, "" standing
 var _natural_walk := 1.0
 var _natural_run := 0.0
 ## Weapons kept upright in the world (bows, staves, lanterns): [node, attachment, info, kind, grip offset, size when
@@ -88,6 +89,13 @@ const BEAST_HIT := 0.55
 ## (Paragons' horse: re-rigged, its trot ("walk") is built at 1.53, tools/blender/build_paragons_horse.py.)
 const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.53, "StormridersMount": 1.21,
 		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.32}
+## Gaits built for them (23 Dec 2026, tools/blender/build_gaits.py), m/s at 1x: [battle clip, pace, gallop, pace]. The Tripo
+## walks above never planted a hoof: a front hoof of the Lancers' and the Stormriders' horse swept 40 cm under the ground.
+## They stay for a body without these clips and, for the Huntmother, for her blow.
+const GAITS := {"LancersHorse": ["trot", 2.05, "gallop", 4.45], "KnightsHorse": ["trot", 2.05, "gallop", 4.45],
+		"DreadridersHorse": ["trot", 2.05, "gallop", 4.45], "ParagonsHorse": ["walk", 1.53, "gallop", 4.45],
+		"StormridersMount": ["trot", 2.7, "gallop", 4.45], "VerdantHuntmother": ["stride", 1.0, "gallop", 4.455]}
+const GALLOP_FROM := 3.3    # m/s for a body of size 1: slower than this they trot
 ## Two-legged rigs whose hips drift further than their feet step (tiny root feet): the clip they walk with and the
 ## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
 const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39],
@@ -98,6 +106,13 @@ static func _stride_of(scene: PackedScene) -> Array:
 	for k in STRIDE:
 		if scene != null and k.to_lower() in scene.resource_path.to_lower():
 			return STRIDE[k]
+	return []
+
+
+static func _gaits_of(scene: PackedScene) -> Array:
+	for k in GAITS:
+		if scene != null and k in scene.resource_path:
+			return GAITS[k]
 	return []
 
 
@@ -163,6 +178,14 @@ func _alias_clips() -> void:
 		if _open_ended(lib.get_animation(cyc)):   # the Drowned Choir's "march" is one slow turn, not a cycle
 			lib.get_animation(cyc).set_meta("there_and_back", true)
 		map.erase("Death")
+		_gaits = _gaits_of(model_scene)
+		if not _gaits.is_empty() and lib.has_animation(_gaits[0]):
+			map["Walk"] = _gaits[0]
+			map["Run"] = _gaits[2]
+			map["Idle"] = "stand"
+			_natural_run = _gaits[3]
+		else:
+			_gaits = []
 	var stride := _stride_of(model_scene)
 	if not stride.is_empty() and not horse and lib.has_animation(stride[0]):
 		map["Walk"] = stride[0]
@@ -203,6 +226,9 @@ func _alias_clips() -> void:
 		clip_speed["Idle"] = 0.12 * signf(pace)
 		clip_speed["Attack"] = BEAST_RATE * signf(pace)
 		clip_speed["Walk"] = signf(pace) * clampf(move_speed / absf(pace), 0.4, 3.6)
+		if not _gaits.is_empty():
+			clip_speed["Idle"] = 1.0
+			clip_speed["Walk"] = clampf(move_speed / float(_gaits[1]), 0.4, 2.7)
 	elif not horse:
 		clip_speed["Walk"] = clampf(move_speed / maxf(_natural_walk, 0.1), 0.25, 2.7)
 
@@ -241,7 +267,23 @@ func _make_in_place() -> void:
 				var u := (a.track_get_key_time(ti, k) - t0) / maxf(t1 - t0, 0.0001)
 				var v: Vector3 = a.track_get_key_value(ti, k)
 				a.track_set_key_value(ti, k, v - drift * u)
+			if n == "run" and lib.has_animation("idle"):
+				_centre(a, ti, lib.get_animation("idle"))
 		a.set_meta("in_place", true)
+
+
+## The run preset starts a stride out: every runner ran a metre ahead of his own shadow, on a march up to the back of
+## whoever led (23 Dec 2026, tests/probes/centre_probe.gd). His hips now keep, on average, where they are when he stands.
+static func _centre(a: Animation, ti: int, idle: Animation) -> void:
+	var it := idle.find_track(a.track_get_path(ti), Animation.TYPE_POSITION_3D)
+	var nk := a.track_get_key_count(ti)
+	if it < 0 or idle.track_get_key_count(it) == 0 or nk == 0:
+		return
+	var off: Vector3 = idle.track_get_key_value(it, 0)
+	for k in nk:
+		off -= (a.track_get_key_value(ti, k) as Vector3) / nk
+	for k in nk:
+		a.track_set_key_value(ti, k, (a.track_get_key_value(ti, k) as Vector3) + Vector3(off.x, 0.0, off.z))
 
 
 ## A copy of clip `src` between t0 and t1 (shifted to start at 0), with the hips held over the idle spot.
@@ -287,10 +329,13 @@ static func stand(ap: AnimationPlayer) -> void:
 	if ap == null or ap.get_animation_list().is_empty():
 		return
 	var list := ap.get_animation_list()
-	var clip: String = "idle" if list.has("idle") else String(list[0])
+	var clip := String(list[0])
+	for n in ["walk", "stand", "idle"]:
+		if list.has(n):
+			clip = n
 	var a := ap.get_animation(clip)
 	a.loop_mode = Animation.LOOP_PINGPONG if _open_ended(a) else Animation.LOOP_LINEAR
-	ap.play(clip, -1.0, 0.6 if clip == "idle" else 0.15)
+	ap.play(clip, -1.0, {"idle": 0.6, "stand": 1.0}.get(clip, 0.15))
 
 
 ## True when a clip ends in another pose than it starts in: looped, it would snap back each time round.
@@ -348,14 +393,15 @@ func _model_height() -> float:
 
 func _mount() -> void:
 	horse_anim = Unit._find_anim(horse)
-	_horse_pace = absf(_pace_of(mount_scene))
 	_horse_skel = Unit.find_skeleton(horse)
 	if horse_anim:
 		for n in horse_anim.get_animation_list():
 			horse_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-		var walk := "walk" if horse_anim.has_animation("walk") else horse_anim.get_animation_list()[0]
-		horse_anim.play(walk)
-		horse_anim.speed_scale = 0.0
+		_gaits = _gaits_of(mount_scene)
+		if _gaits.is_empty() or not horse_anim.has_animation(_gaits[2]):
+			var walk: String = "walk" if horse_anim.has_animation("walk") else horse_anim.get_animation_list()[0]
+			_gaits = [walk, absf(_pace_of(mount_scene)), walk, absf(_pace_of(mount_scene))]
+		_step_horse()
 	if _horse_skel:
 		for i in _horse_skel.get_bone_count():
 			if _horse_skel.get_bone_name(i).ends_with("Spine_1"):
@@ -388,16 +434,38 @@ func _process(delta: float) -> void:
 	if horse == null:
 		return
 	if horse_anim:
-		horse_anim.speed_scale = clampf(move_speed / _horse_pace / maxf(scale.x, 0.1), 0.6, 3.3) if alive and is_moving_state() else 0.0
+		_step_horse()
 	if _horse_spine >= 0 and alive:
 		var g := _horse_skel.global_transform * _horse_skel.get_bone_global_pose(_horse_spine)
 		var now := to_local(g.origin)
 		model.position = Vector3(_spine_rest.x, _seat_y + (now.y - _spine_rest.y), _spine_rest.z)
 
 
+## The horse trots or gallops at the pace of the ground and stands on its four feet otherwise (it used to freeze wherever
+## the walk was). One that dies stops as it is and falls.
+func _step_horse() -> void:
+	if not alive:
+		horse_anim.speed_scale = 0.0
+		return
+	var v := move_speed / maxf(scale.x, 0.1)
+	var at := (2 if v > GALLOP_FROM else 0) if is_moving_state() else -1
+	var clip: String = _gaits[at] if at >= 0 else ""
+	if clip != _gait:
+		var blend := 0.0 if _gait == "none" else 0.25
+		_gait = clip
+		if at >= 0:
+			horse_anim.play(clip, blend)
+		elif horse_anim.has_animation("stand"):
+			horse_anim.play("stand", blend)
+			horse_anim.seek(fmod(get_instance_id() * 0.37, 3.0))   # not all in step
+		else:
+			horse_anim.play(_gaits[0], blend, 0.0)
+	horse_anim.speed_scale = clampf(v / float(_gaits[at + 1]), 0.6, 3.3) if at >= 0 else 1.0
+
+
 ## On the world map those on foot run: the presets' run covers 3.4 to 4.1 m/s, a march (6 m/s, bodies x1.35) needs 4.4.
 func _travel_state() -> String:
-	run_speed = _natural_run if horse == null and not beast and _natural_run > 0.1 else 0.0
+	run_speed = _natural_run if horse == null and _natural_run > 0.1 else 0.0
 	return super._travel_state()
 
 

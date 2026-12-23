@@ -210,6 +210,8 @@ func loop(s: String) -> void:
 ## more). The steps keep up as far as TRAVEL_MAX times the clip's own pace; without this the squads skated.
 const TRAVEL_MAX := 2.6
 var _travel := -1.0
+## What has wheels keeps up with any march: a wheel may turn as fast as it likes, legs may not (Ram.tscn: 5).
+@export var travel_max := TRAVEL_MAX
 
 func travel(ground: float) -> void:
 	var s := _travel_state()
@@ -217,10 +219,10 @@ func travel(ground: float) -> void:
 		return
 	_travel = ground
 	if s == "Run":   # as many steps as the ground asks for (a body x1.35 takes longer ones)
-		clip_speed["Run"] = clampf(ground / maxf(scale.x, 0.1) / run_speed, 0.5, TRAVEL_MAX)
+		clip_speed["Run"] = clampf(ground / maxf(scale.x, 0.1) / run_speed, 0.5, travel_max)
 	var own := clip_speed.get(s, 1.0) as float   # what the clip plays at, at the unit's own speed
 	if _speed0 > 0.0 and s == _move_state():
-		move_speed = minf(ground, maxf(TRAVEL_MAX / maxf(absf(own), 0.01), 1.0) * _speed0 * scale.x)
+		move_speed = minf(ground, maxf(travel_max / maxf(absf(own), 0.01), 1.0) * _speed0 * scale.x)
 	play(s)
 
 

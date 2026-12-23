@@ -73,9 +73,12 @@ func _kinds() -> void:
 	print("kinds:")
 	for c in [["Militia", "Walk", "grass", "step_soft"], ["Militia", "Run", "ember", "step_hard"], ["Slinger", "Run", "snow", "step_soft"],
 			["Bowmen", "Walk", "vault", "step_hard"], ["Templars", "Walk", "grass", "step_armour"], ["Flameborn", "Walk", "grass", "step_heavy"],
-			["GildedTyrant", "Walk", "marsh", "step_heavy"], ["Ashmaw", "Walk", "grass", "step_heavy"], ["Lancers", "Walk", "grass", ""],
+			["GildedTyrant", "Walk", "marsh", "step_heavy"], ["Ashmaw", "Walk", "grass", "step_heavy"], ["Lancers", "Walk", "grass", "step_soft"],
+			["Knights", "gallop", "ember", "step_hard"], ["Huntmother", "Run", "grass", "step_heavy"],
 			["Tempest", "Walk", "grass", ""], ["Catapult", "Walk", "grass", ""]]:
-		var u := _put(c[0], Vector3.ZERO, c[1])
+		var u := _put(c[0], Vector3.ZERO, "Walk" if c[1] == "gallop" else c[1])
+		if c[1] == "gallop":
+			u.move_speed = 4.45
 		_feet(c[2])
 		await _wait(0.5)
 		var t := Time.get_ticks_msec()
@@ -83,7 +86,9 @@ func _kinds() -> void:
 		var h := _steps(t)
 		var want := 0.0
 		if c[3] != "":
-			want = StepTimes.AT[c[0]][c[1]].size() * 4.0 * absf(u.anim.get_playing_speed()) / u.clip_length(c[1])
+			var legs := Footsteps._legs(u)   # a rider's are his horse's
+			var by: AnimationPlayer = legs[0]
+			want = StepTimes.AT[c[0]][legs[1]].size() * 4.0 * absf(by.get_playing_speed()) / by.current_animation_length
 		_ok(h.all(func(e): return String(e[1]).begins_with(c[3])) and absf(h.size() - want) <= maxf(1.5, want * 0.2) and (c[3] != "" or h.is_empty()),
 				"%s %s on %s: %d of %.1f steps %s" % [c[0], c[1], c[2], h.size(), want, h[0][1] if not h.is_empty() else "-"])
 		_clear()
