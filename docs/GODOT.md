@@ -1920,3 +1920,4 @@ hold-card texts, tutorial, Codex and the 50 deeper-oath letters read against the
   troop and Hollow), `lang_probe`, `missions_probe` (no unfilled value in six languages). 66 texts new or changed, translated in six languages by machine.
 - **Seen, not changed**: Go for "lairs of level 8" in the Age of Storms opens a level 7 lair, and Go for "Take a shrine" one behind a closed Inner
   Pass (the mission after it asks for the Pass). At 1280x720 with larger text the English talents panel scrolls by 24 px.
+- **Producer, 23 Dec**: `audio/music/world.ogg` had a faint tick at its loop; its last 10 ms are now faded into its first (jump at the seam 0.102 -> 0.022, level unchanged).
