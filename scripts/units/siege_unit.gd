@@ -17,6 +17,28 @@ const ARMS := {
 	"catapult": {"hinge": Vector3(0, 1.2, 1.03), "swing": 1.1},
 	"trebuchet": {"hinge": Vector3(0, 2.97, -0.95), "swing": -0.95},
 }
+## What each engine goes on, in the untouched model's own space ("out": the axis it lies across; beyond `at` on it).
+## Wheels are cut out like the arm and turn with the way really covered: [along, height, radius, side (0: both)] of each hub.
+## The Titan Engine has four legs, cut at `hip`: [least, most along, side, its place in the stride walking and running].
+const GEAR := {
+	"SM_Catapult": {"out": 0, "at": 1.125, "wheels": [[1.479, 0.477, 0.448, 1], [1.56, 0.443, 0.43, -1], [-0.596, 0.444, 0.435, 0]]},
+	"SM_Trebuchet": {"out": 0, "at": 1.03, "wheels": [[-1.924, 0.422, 0.41, 0], [0.735, 0.42, 0.41, 0]]},
+	"SM_Siegetower": {"out": 2, "at": 1.69, "wheels": [[-2.217, 0.658, 0.655, 0], [-0.606, 0.655, 0.655, 0], [1.054, 0.66, 0.655, 0]]},
+	"SM_Titanengine": {"out": 2, "at": 0.4, "hip": 1.0, "legs": [[-3.1, -1.5, 1, 0.0, 0.0], [-0.6, 1.2, 1, 0.25, 0.5],
+			[-3.1, -1.5, -1, 0.5, 0.5], [-0.6, 1.2, -1, 0.75, 1.0]]},
+}
+## The Titan's steps (model metres and m/s): how far a foot goes back under it either way, the share of a stride it stands,
+## and how high it lifts, walking (battle) and running (a march).
+const TITAN_WALK := [1.3, 0.34, 0.62, 0.13]
+const TITAN_RUN := [7.4, 0.48, 0.36, 0.22]
+var _gear: Array = []          # [node, its row in GEAR, home transform, the axle in it (a leg: the way it steps)]
+var _gear_was := Vector3.INF
+var _gear_v := 0.0             # model m/s, smoothed
+var _gear_t := 0.0             # the Titan's place in its stride
+var _gear_on := 0.0            # 0 standing, 1 stepping
+var _gear_y := 0.0             # the model's own height: what rattles above it is taken back at the wheels
+static var _gear_cut := {}     # source mesh -> [frame mesh, part meshes...]
+
 ## The points of a weapon held by a body without a skeleton (the Tempest's trident), in model space.
 var _tip := Vector3.ZERO
 static var _cut := {}   # source mesh -> [frame mesh, arm mesh]
@@ -42,6 +64,7 @@ func _prepare_model() -> void:
 				_tip = w.transform * ((info["centre"] as Vector3) + half * (1.0 if (w.basis * half).z > 0.0 else -1.0))
 	if arm != "":
 		_hinge_arm()
+	_fit_gear()
 	var top := 0.0   # the health bar floats over the model, whatever its height
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		top = maxf(top, to_local((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb().end).y)
@@ -95,6 +118,156 @@ func _prepare_model() -> void:
 	anim = ap
 	hit_time = 0.22 if ranged else STRIKE
 	attack_cooldown = maxf(attack_cooldown, 3.0 if unit_class == "siege" else 2.0)
+
+
+## Cuts wheels or legs out of the one-piece model (once per mesh) and hangs each on a node of its own.
+func _fit_gear() -> void:
+	var g: Dictionary = GEAR.get(model_scene.resource_path.get_file().get_basename(), {}) if model_scene else {}
+	var ms := model.find_children("*", "MeshInstance3D", true, false)
+	if g.is_empty() or ms.is_empty():
+		return
+	var mi: MeshInstance3D = ms[0]
+	var turned := Transform3D(Basis(Vector3.UP, model_turn), Vector3.ZERO) if arm == "" else Transform3D.IDENTITY   # see _prepare_model
+	var raw := turned.affine_inverse() * model.global_transform.affine_inverse() * mi.global_transform
+	var rows: Array = g.get("wheels", g.get("legs", []))
+	if not _gear_cut.has(mi.mesh):
+		_gear_cut[mi.mesh] = _cut_parts(mi.mesh, raw, g, rows)
+	var cut: Array = _gear_cut[mi.mesh]
+	var front := Basis(Vector3.UP, -model_turn) * Vector3.BACK
+	_gear_y = model.position.y
+	for i in rows.size():
+		var hub := Vector3(0, g.get("hip", 0.0), 0)
+		if g.has("wheels"):
+			hub = Vector3(0, rows[i][1], 0)
+			hub[2 - int(g["out"])] = rows[i][0]
+		var n := Node3D.new()
+		n.name = "Gear%d" % i
+		n.transform = turned * Transform3D(Basis.IDENTITY, hub)
+		model.add_child(n)
+		var part := MeshInstance3D.new()
+		part.mesh = cut[i + 1]
+		part.transform = Transform3D(Basis.IDENTITY, -hub) * raw
+		for k in mi.get_surface_override_material_count():
+			part.set_surface_override_material(k, mi.get_surface_override_material(k))
+		n.add_child(part)
+		_gear.append([n, rows[i], n.transform, Vector3.UP.cross(front) if g.has("wheels") else front])
+	mi.mesh = cut[0]
+
+
+static func _cut_parts(mesh: Mesh, raw: Transform3D, g: Dictionary, rows: Array) -> Array:
+	var out: Array = []
+	for i in rows.size() + 1:
+		out.append(ArrayMesh.new())
+	var ax: int = g["out"]
+	for si in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var mine := PackedInt32Array()
+		mine.resize(vs.size())
+		for i in vs.size():
+			var p := raw * vs[i]
+			if absf(p[ax]) < float(g["at"]):
+				continue
+			for r in rows.size():
+				var row: Array = rows[r]
+				if g.has("wheels"):
+					if (row[3] == 0 or signf(p[ax]) == row[3]) and Vector2(p[2 - ax] - row[0], p.y - row[1]).length() < row[2] * 1.12:
+						mine[i] = r + 1
+				elif p.y < float(g["hip"]) and signf(p[ax]) == row[2] and p[2 - ax] > row[0] and p[2 - ax] < row[1]:
+					mine[i] = r + 1
+		var parts: Array = []
+		for r in out.size():
+			parts.append(PackedInt32Array())
+		for t in range(0, ix.size(), 3):
+			var a := mine[ix[t]]
+			var b := mine[ix[t + 1]]
+			var c := mine[ix[t + 2]]
+			parts[a if a == b or a == c else (b if b == c else 0)].append_array([ix[t], ix[t + 1], ix[t + 2]])
+		for r in out.size():
+			if parts[r].is_empty():
+				continue
+			var own := arr.duplicate()
+			if r > 0:   # a wheel keeps only its own points (the frame's 10,000 would be drawn with each)
+				own = _own_points(arr, parts[r])
+			else:
+				own[Mesh.ARRAY_INDEX] = parts[r]
+			(out[r] as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, own)
+			(out[r] as ArrayMesh).surface_set_material((out[r] as ArrayMesh).get_surface_count() - 1, mesh.surface_get_material(si))
+	return out
+
+
+static func _own_points(arr: Array, ix: PackedInt32Array) -> Array:
+	var to := {}
+	var from := PackedInt32Array()
+	var nx := PackedInt32Array()
+	for i in ix:
+		if not to.has(i):
+			to[i] = from.size()
+			from.append(i)
+		nx.append(to[i])
+	var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	for k in Mesh.ARRAY_MAX:
+		if arr[k] == null or k == Mesh.ARRAY_INDEX:
+			continue
+		var each: int = arr[k].size() / n
+		var few: Variant = arr[k].slice(0, 0)
+		for i in from:
+			for q in each:
+				few.append(arr[k][i * each + q])
+		out[k] = few
+	out[Mesh.ARRAY_INDEX] = nx
+	return out
+
+
+## Wheels turn, and the Titan steps, by the way the engine has really covered since the last frame.
+func _process(delta: float) -> void:
+	if _gear.is_empty() or not alive or delta <= 0.0:
+		return
+	var at := global_position
+	var size := maxf(global_basis.get_scale().x * model_scale, 0.01)
+	var way := 0.0
+	if _gear_was != Vector3.INF:
+		way = (at - _gear_was).dot(-global_basis.z.normalized()) / size
+	_gear_was = at
+	if absf(way) > 3.0:   # put somewhere else
+		way = 0.0
+	var up := (_gear_y - model.position.y) / model_scale   # the frame rattles, what stands on the ground does not
+	if not GEAR_LEGS.has(model_scene.resource_path.get_file().get_basename()):
+		for g in _gear:
+			var n: Node3D = g[0]
+			var home: Transform3D = g[2]
+			if way != 0.0:
+				var a := fmod(float(n.get_meta("a", 0.0)) + way / float(g[1][2]), TAU)
+				n.set_meta("a", a)
+				n.basis = home.basis * Basis(g[3], a)
+			n.position.y = home.origin.y + up
+		return
+	_gear_v = lerpf(_gear_v, way / delta, minf(delta * 8.0, 1.0))
+	_gear_on = move_toward(_gear_on, 1.0 if absf(_gear_v) > 0.15 else 0.0, delta * 4.0)
+	var k := clampf((absf(_gear_v) - TITAN_WALK[0]) / (TITAN_RUN[0] - TITAN_WALK[0]), 0.0, 1.0)
+	var reach := lerpf(TITAN_WALK[1], TITAN_RUN[1], k)
+	var stand := lerpf(TITAN_WALK[2], TITAN_RUN[2], k)
+	_gear_t = fposmod(_gear_t + way * stand / (2.0 * reach), 1.0)
+	for g in _gear:
+		var row: Array = g[1]
+		var step := titan_step(fposmod(_gear_t - lerpf(row[3], row[4], k), 1.0), reach, stand, lerpf(TITAN_WALK[3], TITAN_RUN[3], k)) * _gear_on
+		var hip: float = (g[2] as Transform3D).origin.y
+		# the leg leans (a shear: the sole stays flat, the cut at the hip closed) and draws in to lift
+		var lean: Vector3 = (g[3] as Vector3) * (step.x / hip)
+		(g[0] as Node3D).basis = (g[2] as Transform3D).basis * Basis(Vector3.RIGHT, Vector3(-lean.x, (hip - step.y - up) / hip, -lean.z), Vector3.BACK)
+
+
+const GEAR_LEGS := ["SM_Titanengine"]
+
+## Where a foot is at `p` of its stride: x ahead of its hip, y above the ground.
+static func titan_step(p: float, reach: float, stand: float, lift: float) -> Vector2:
+	if p < stand:
+		return Vector2(reach * (1.0 - 2.0 * p / stand), 0.0)
+	var u := (p - stand) / (1.0 - stand)
+	return Vector2(-reach * cos(PI * u), lift * sin(PI * u))
 
 
 static func _in_arm(kind: String, p: Vector3) -> bool:

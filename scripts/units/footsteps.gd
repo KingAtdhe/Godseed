@@ -3,7 +3,8 @@ extends Node
 ## The sound of feet (23 Dec 2026). One node a scene (Battlefield, WorldMap): a few times a second it picks the walkers
 ## nearest to the camera, and only of those few it hears a step when their clip passes the moment a foot comes down
 ## (StepTimes, measured by tests/probes/step_times.gd). A mass is heard as its nearest few, never man by man; Sfx keeps the
-## steps under every blow (Sfx.LOW). Riders, engines and those who float have none.
+## steps under every blow (Sfx.LOW). A horse is heard by its hooves (its trot and gallop have times of their own). Engines
+## and those who float have none.
 
 const NEAR := 5             # walkers listened to at once, the heavy ones apart
 const NEAR_HEAVY := 2
@@ -34,6 +35,8 @@ static func sound_of(id: String, ground: String) -> Array:
 		return ["step_heavy", 0.0 if UnitDefs.HOLLOW.has(id) else -2.0]
 	if id == "Stonegrub":
 		return ["step_heavy", -5.0]
+	if String(UnitDefs.TROOPS.get(id, {}).get("cls", "")) == "cavalry":   # a hoof is harder than a boot
+		return ["step_hard" if ground in STONY else "step_soft", 2.0]
 	if id in ARMOURED:
 		return ["step_armour", 0.0]
 	return ["step_hard" if ground in STONY else "step_soft", -3.0 if UnitDefs.SAPLINGS.has(id) else 0.0]
@@ -42,6 +45,14 @@ static func sound_of(id: String, ground: String) -> Array:
 ## Whose feet these are: a stand-in walks with its own model's clip.
 static func _model_of(u: Unit) -> String:
 	return String(u.get_meta("stand_in", u.get_meta("type", "")))
+
+
+## [what moves the feet, the clip's name in StepTimes]: the unit itself, or the horse under it.
+static func _legs(u: Unit) -> Array:
+	var r := u as RiggedUnit
+	if r and r.horse_anim:
+		return [r.horse_anim, String(r.horse_anim.current_animation)]
+	return [u.anim, u.state]
 
 
 func _process(delta: float) -> void:
@@ -56,12 +67,14 @@ func _process(delta: float) -> void:
 		if not u.alive or not (u.is_moving_state() or u.state == "Run"):
 			w[4] = ""
 			continue
-		var at := u.anim.current_animation_position
-		if w[4] != u.state:   # it has only just set off: listen from here
-			w[4] = u.state
+		var legs := _legs(u)
+		var by: AnimationPlayer = legs[0]
+		var at := by.current_animation_position if by.current_animation != "" else 0.0
+		if w[4] != legs[1]:   # it has only just set off: listen from here
+			w[4] = legs[1]
 		else:
-			for t in w[3].get(u.state, []):
-				if _passed(w[5], at, float(t), u.anim.get_playing_speed() < 0.0):
+			for t in w[3].get(legs[1], []):
+				if _passed(w[5], at, float(t), by.get_playing_speed() < 0.0):
 					SfxBus.play_at(w[1], u.global_position, w[2])
 					break
 		w[5] = at

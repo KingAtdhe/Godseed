@@ -53,13 +53,14 @@ func _process(_d: float) -> bool:
 			if u is RiggedUnit and (u as RiggedUnit).horse:
 				ap = (u as RiggedUnit).horse_anim
 				sk = Unit.find_skeleton((u as RiggedUnit).horse)
-				clip = ap.current_animation
 			else:
 				sk = Unit.find_skeleton(u.model)
 			if sk:
 				u.loop(mv)
 				if u is RiggedUnit:
 					u._process(0.0)
+				if ap != u.anim:
+					clip = ap.current_animation
 				var rate: float = ap.speed_scale if ap != u.anim else float(u.clip_speed.get(mv, 1.0))
 				var rate1: float = rate if ap != u.anim else float(first.clip_speed.get(mv, 1.0))
 				var feet := _feet(u, sk, ap, clip)

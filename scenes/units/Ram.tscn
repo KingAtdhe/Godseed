@@ -20,3 +20,4 @@ structure_multiplier = 8.0
 siege_only = true
 aggro_range = 12.0
 turn_speed = 2.5
+travel_max = 5.0

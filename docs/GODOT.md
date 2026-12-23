@@ -1104,7 +1104,7 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 | Slinger | Idle, Walk, Run, Attack (throws a stone), Death | 1.13 m/s, run 2.70 |
 | Outrider | Idle, Move (trot), Attack, Death | 1.75 m/s |
 | Ram | Idle, Move, Attack, Death (falls apart) | 1.2 m/s |
-| Ember Sapling | Idle, Walk, Run, Attack, Cast, Death | walk: treads on the spot (0 m/s, moved at 0.75), run 3.00 |
+| Ember Sapling | Idle, Walk, Run, Attack, Cast, Death | 0.75 m/s, run 3.00 |
 | Ember Seed | Idle, Hit, Death | static (sits on its altar) |
 | Flameborn | Idle, Walk, Run, Draw, CombatIdle, Attack, Sheathe, Cast, Death | 0.93 m/s, run 3.73 |
 
@@ -2184,3 +2184,37 @@ it 109, pt_BR 103, pl 139 of 2,742. Still **machine-made: no native speaker has 
   redone, machine-made. `hold_probe` prints and checks every troop's card for every god in seven languages.
 - **Checked**: `check_scripts`, `save`, `oldsave`, `troops`, `lang`, `hold`, `missions`, `rewards`, `content` pass; `text_probe` fails on
   the six unrecorded chapter lines only; `lang.py --check` ok; the Veil Archers' card looked at in Polish and German.
+
+## Steps of mounts and engines (23 Dec 2026, animator)
+Sheet: `docs/godot_shots/anim_r47_sheet.jpg` (left before, right after). No credits spent; nobody listened to the hooves.
+- **The measure was wrong for the horses.** `feet_probe` and `motion_probe` follow joints. The vertices of the hooves
+  themselves (`pace_probe.gd`, new: everyone is really moved, in a battle and as on a march; pass/fail) say that the Tripo
+  walks never planted a hoof: rigs with a leg hanging on the head, a leg skinned to two chains, a front hoof on a hind chain;
+  a hoof of the Lancers' and the Stormriders' horse swept 40-55 cm under the ground. Engines had no measure at all: their
+  wheels did not turn, the 42-70% was the rate of their rattle.
+- **New gaits** (`tools/blender/build_gaits.py`, numpy only, no Blender): "stand", "trot" (2.05 m/s, Stormriders 2.7) and
+  "gallop" (4.45 m/s) for the four Tripo horses, "stand" and "gallop" for the Paragons', "stand", "stride" (1.0 m/s) and "gallop"
+  for the Huntmother, added to their GLBs; the old clips and everything else are byte for byte the same. Each joint is told which
+  part of the animal it carries, so the untidy rigs do not matter; a hoof on the ground goes back at exactly the clip's pace.
+  Where one joint holds parts of two hooves (Lancers, Stormriders) they share it by least squares: a Stormrider's right
+  hooves still smear a little in the air. **Run it again after a mount is rebuilt**; it writes into `art/` unless `OUT` is set.
+- **In the game** (`RiggedUnit.GAITS`): under 3.3 m/s (for a body of size 1) a horse trots, above it gallops, and it stands on
+  four feet, breathing, where it used to freeze in mid-step. The Huntmother strides in a battle and gallops on a march; her blow
+  still uses the old walk. The Outrider is unchanged (its trot plants at 2.54x on a march).
+- **Ember Sapling**: a waddle on its left and right root (`KIND=walk` for `build_sapling_run.py`), 0.93 s, 0.75 m/s.
+- **Engines** (`SiegeUnit.GEAR`): the wheels of Catapult, Trebuchet and Siege Tower are cut out like the throwing arm and turn
+  by the way the engine really covers; the frame rattles above them. The Titan Engine has legs, not tracks: four legs cut at the
+  knee's height that lean (a shear, the cut stays closed), walk in a battle, run on a march. The Ram only had to be let past
+  2.6x (`Unit.travel_max`). An engine costs 2-4 more draw calls.
+- **Steps cover** (share of the ground, battle / march, before -> after): Lancers 33 / 26 -> 100 / 100%, Knights 72 / 34 -> 100 / 99,
+  Dread Riders -56 / -51 (hooves went forward) -> 100 / 99, Stormriders 10 / 9 -> 100 / 99, Paragons 100 / 100 (a trot at 2.9x)
+  -> 100 / 100 (a gallop), Huntmother 0 / 0 -> 100 / 100, Ember Sapling 0 / 99 -> 99 / 99, Ram 105 / 74 -> 105 / 105, the four other
+  engines 0 / 0 -> 100 / 100. Leviathan and Tempest swim and float.
+- **Room on a march** (`MarchView._make_room`): the wings were half of it. Every runner on a Tripo rig ran 0.9-1.7 m ahead of
+  his own shadow (the preset starts a stride out), into whoever led: `RiggedUnit._centre` puts him back (`centre_probe.gd`,
+  50 failed -> 0). Rows now keep clear of what is ahead of them, measured once in the poses of the march, wings and discs too;
+  two broad engines go further apart. `march_room.gd`: 18 of 25 columns ran into each other, now 0.
+- **Hooves are heard** (`Footsteps`): riders sound at their hooves' beats (`StepTimes`, by the horse's clip), step_soft or
+  step_hard 2 dB louder than boots. Two beats of a gallop's four: Sfx starts no two steps closer than 0.11 s.
+- **Probes**: `gait_film.gd` (side on over half-metre stripes, the camera still); `motion_probe`, `feet_probe`, `step_times`,
+  `steps_probe` know the horses' clips.

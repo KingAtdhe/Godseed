@@ -16,6 +16,8 @@ var _players: Array[AnimationPlayer] = []
 var _pace := 1        # 1: animated every frame, FAR_STEP: every third one, 0: not at all
 var _tick := 0
 var _owed := 0.0
+var _room: Array = []   # of each in the squad: [ahead of its middle, behind it, to each side] in metres
+var _back: Array = []   # how far behind the leader's middle each one goes
 
 
 func setup(m: Dictionary, g: WorldGen) -> void:
@@ -53,6 +55,7 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 			GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
 		for ap in u.find_children("*", "AnimationPlayer", true, false):
 			_players.append(ap)
+	_make_room()
 	# banner carried over the squad
 	_banner = Node3D.new()
 	add_child(_banner)
@@ -73,6 +76,87 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 	flag.position = Vector3(0, 3.5, 0.48)
 	_banner.add_child(flag)
 	_build_route(m)
+
+
+const ROW := 2.4
+const LANE := 1.1
+const GAP := 0.3
+
+## A short column: the leader in front, the rest two abreast behind, ROW metres apart, further where one would touch the
+## one before (the wings and the sun disc of an Ascendant god reached into the troops behind him; horses are longer than
+## a row).
+func _make_room() -> void:
+	for u in squad:
+		_room.append(_room_of(u))
+	_back.resize(squad.size())
+	for i in squad.size():
+		var row := (i + 1) / 2
+		var back := row * ROW
+		for k in i:
+			if (k + 1) / 2 < row and absf(_lane(i) - _lane(k)) < _room[k][2] + _room[i][2] + GAP:
+				back = maxf(back, _back[k] + _room[k][1] + _room[i][0] + GAP)
+		_back[i] = back
+		if i > 0 and i % 2 == 0:   # two abreast stay abreast
+			_back[i] = maxf(back, _back[i - 1])
+			_back[i - 1] = _back[i]
+
+
+## Beside the middle line: two broad engines side by side stood in each other.
+func _lane(i: int) -> float:
+	return 0.0 if i == 0 else maxf(LANE, _room[i][2] + 0.2) * (-1.0 if i % 2 == 1 else 1.0)
+
+
+## How far a body reaches from its middle while it runs, gallops or rolls: itself, its horse and what a god wears on his
+## back, not the weapons in hands. (A few poses of its march, taken once as it sets out.)
+static func _room_of(u: Unit) -> Array:
+	u.travel(Game.MARCH_SPEED)
+	var by: Array = [u.anim]
+	if u is RiggedUnit and (u as RiggedUnit).horse_anim:
+		(u as RiggedUnit)._step_horse()
+		by.append((u as RiggedUnit).horse_anim)
+	var inv := u.global_transform.affine_inverse()
+	var body: Array = []    # [node, its skeleton (null: a stiff part), the bone it hangs on or -1]
+	for n in u.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.visible or mi.name == "BlobShadow":
+			continue
+		var on: BoneAttachment3D = null
+		var worn := false
+		var up: Node = mi
+		while up != u:
+			worn = worn or up.has_meta("aspect_part")
+			if up is BoneAttachment3D:
+				on = up
+			up = up.get_parent()
+		if on != null and not worn:
+			continue
+		if on != null:
+			body.append([mi, on.get_parent() as Skeleton3D, on.bone_idx, on.global_transform.affine_inverse() * mi.global_transform])
+		else:
+			body.append([mi, mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin else null, -1, Transform3D.IDENTITY])
+	var box := AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 1, 0.6))
+	for pose in 6:
+		for ap: AnimationPlayer in by:
+			if ap:
+				ap.advance(0.6 if pose == 0 else 0.11)   # out of the blend, then on through the stride
+		for b in body:
+			var skel: Skeleton3D = b[1]
+			if skel == null:
+				box = box.merge((inv * (b[0] as Node3D).global_transform) * (b[0] as MeshInstance3D).mesh.get_aabb())
+			elif b[2] >= 0:
+				box = box.merge((inv * skel.global_transform * skel.get_bone_global_pose(b[2]) * (b[3] as Transform3D)) * (b[0] as MeshInstance3D).mesh.get_aabb())
+			else:   # a skinned mesh's own box says nothing: its bones do, and a hand's breadth
+				var to := inv * skel.global_transform
+				for i in skel.get_bone_count():
+					box = box.merge(AABB(to * skel.get_bone_global_pose(i).origin, Vector3.ZERO).grow(0.1 if i > 0 else 0.0))
+	var out := [-box.position.z, box.end.z, maxf(-box.position.x, box.end.x)]
+	if u is SiegeUnit and u.model_scene.resource_path.get_file().get_basename() in SiegeUnit.GEAR_LEGS:   # its legs step by the way it goes
+		out[0] += SiegeUnit.TITAN_RUN[1] * u.model_scale
+		out[1] += SiegeUnit.TITAN_RUN[1] * u.model_scale
+	if u is SiegeUnit and (u as SiegeUnit).float_style == "storm":   # it whirls round: as far to every side
+		var r := maxf(maxf(out[0], out[1]), out[2])
+		out = [r, r, r]
+	return out.map(func(x): return x * u.scale.x)
 
 
 func _build_route(m: Dictionary) -> void:
@@ -176,10 +260,7 @@ func _process(delta: float) -> void:
 			var a := TAU * i / maxf(1.0, squad.size()) + 0.6
 			off = Vector3(cos(a), 0, sin(a)) * 3.2
 		else:
-			# a short column: leader in front, the rest two abreast behind
-			var row := (i + 1) / 2
-			var col := 0.0 if i == 0 else (-1.0 if i % 2 == 1 else 1.0)
-			off = -fwd3 * row * 2.4 + side * col * 1.1
+			off = -fwd3 * _back[i] + side * _lane(i)
 		var p3 := Vector3(pos.x, 0, pos.y) + off
 		p3.y = gen.height_at(p3.x, p3.z)
 		u.global_position = p3
