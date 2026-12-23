@@ -1,6 +1,7 @@
 extends SceneTree
 ## Aspect parts on every god body (not shipped): each body at Ascendant with its Exalted head piece and Ascendant
 ## back piece (Aspects A with PICK=a, B with PICK=b), seen from the front and from behind.
+## ZOOM=1 looks at the head piece from close by. BODIES=Radiant,Huntmother limits the bodies.
 ## SHOT_DIR=out PICK=a xvfb-run -a godot --path . --resolution 640x640 --fixed-fps 30 -s tests/probes/parts_shots.gd
 var out := OS.get_environment("SHOT_DIR")
 var pick := 1 if OS.get_environment("PICK") == "b" else 0
@@ -61,6 +62,12 @@ func _physics_process(_d: float) -> bool:
 		var r := maxf(box.size.y, maxf(box.size.x, box.size.z)) * 1.25
 		cam.position = c + d * r
 		cam.look_at(c)
+		if OS.get_environment("ZOOM") != "":
+			for p in u.find_children("*", "Node3D", true, false):
+				if p.has_meta("aspect_part") and p.get_meta("aspect_part") == "head":
+					var at := (p as Node3D).global_position - Vector3(0, 0.12, 0)
+					cam.position = at + d * 1.9
+					cam.look_at(at)
 	elif k == 22 or k == 32:
 		var body: String = UnitDefs.DOMAINS[dm]["bodies"][b]
 		var name := "parts_%s_%s_%s.png" % [body, "b" if pick else "a", "back" if k == 32 else "front"]

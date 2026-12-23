@@ -190,7 +190,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 		wall.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.0, 1.6),
 				rng.randf_range(0.5, 0.9), rng.randf_range(1.0, 1.6))), Vector3(side * rng.randf_range(7.0, 16.0), -0.6,
 				rng.randf_range(-28.0, -23.0))))
-	root.add_child(MapProps.spires(wall, Color(0.78, 0.82, 0.92), 0.2))
+	root.add_child(MapProps.spires(wall, Color(0.6, 0.64, 0.74), 0.03, "T_Rock"))   # (obsidian was black with ember cracks)
 	# the cave: dark spires closing in on every side, the lane left open
 	var xf: Array[Transform3D] = []
 	for i in 46:
@@ -202,7 +202,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 	for i in 10:   # hanging teeth far over the field, catching the crystal light
 		var p2 := Vector3(rng.randf_range(-30, 30), 22.0, rng.randf_range(-60, -32))
 		xf.append(Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3(2.0, rng.randf_range(2.0, 3.5), 2.0)), p2))
-	var sp := MapProps.spires(xf, Color(0.42, 0.45, 0.54), 0.08)
+	var sp := MapProps.spires(xf, Color(0.4, 0.43, 0.52), 0.02, "T_Rock")
 	root.add_child(sp)
 	MapProps._begin()
 	for i in 12:   # Hollow crystals round the edge: the cyan light

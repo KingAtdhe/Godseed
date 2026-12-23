@@ -561,7 +561,8 @@ static func _tuft(flower: bool) -> ArrayMesh:
 
 
 ## Black basalt spires with glowing tips for the Ember lands.
-static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: float = 0.35) -> Node3D:
+static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: float = 0.35,
+		tex: String = "T_Obsidian") -> Node3D:
 	var root := Node3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.0
@@ -579,7 +580,7 @@ static func spires(xforms: Array[Transform3D], tint: Color = Color.WHITE, emit: 
 		mm.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = tmat("T_Obsidian", 4.0, tint.lightened(0.15), emit * 1.5)
+	mmi.material_override = tmat(tex, 4.0, tint.lightened(0.15), emit * 1.5)
 	root.add_child(mmi)
 	return root
 

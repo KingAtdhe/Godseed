@@ -207,7 +207,8 @@ func _edges(biome: String) -> void:
 		for i in xf.size():
 			xf[i] = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(0.8, 1.6),
 					rng.randf_range(0.9, 2.2), rng.randf_range(0.8, 1.6))), xf[i].origin)
-		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.05))
+		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.02,
+				"T_Obsidian" if biome == "ember" else "T_Rock"))
 	else:
 		add_child(MapProps.forest(xf, cols, kinds, snow))
 
