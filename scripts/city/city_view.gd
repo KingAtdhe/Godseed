@@ -65,6 +65,7 @@ func _ready() -> void:
 	Game.built.connect(_on_built)
 	Game.researched.connect(_on_researched)
 	Game.stage_up.connect(_on_stage_up)
+	Game.training_done.connect(_on_trained)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	SfxBus.ambient("city")
 	# methods, not lambdas: a lambda that does not use `self` stays connected to Game after the city is freed
@@ -971,7 +972,7 @@ func _greet() -> void:
 
 
 func _built_word(st: int) -> void:
-	if Game.stage() == st:   # the build that raised the god: the stage line comes instead
+	if Game.stage() == st and not _growing:   # the build that raised the god: the stage line comes instead
 		SfxBus.god(Game.domain, "built")
 
 
@@ -982,9 +983,23 @@ func _on_researched(id: String) -> void:
 
 ## The Sanctum finished while you stood in the city and the god grew with it: silent until now (the map has its card).
 func _on_stage_up(st: int) -> void:
+	_growing = st > 0
 	get_tree().create_timer(0.7).timeout.connect(_stage_sound.bind(st))   # after the building's own chime
 	GameSettings.buzz(80)
-	_show_toast(Lang.f("Your god grows: %s! New troops unlocked.", UnitDefs.STAGES[st]))
+	if Game.tut >= 0 or st <= 0:
+		_show_toast(Lang.f("Your god grows: %s! New troops unlocked.", UnitDefs.STAGES[st]))
+	else:
+		StageCard.open(self, st)
+
+
+## Training is over (Game.training_done, once for the whole queue): said when no other message is up.
+func _on_trained(units: Dictionary) -> void:
+	if Game.tut < 0:
+		_later = Details.trained(units)
+
+
+var _growing := false   # the god grew here and has not said his line yet
+var _later := ""   # a message that waits for the one on screen
 
 
 func _stage_sound(st: int) -> void:
@@ -994,7 +1009,11 @@ func _stage_sound(st: int) -> void:
 
 
 func _stage_word(st: int) -> void:
-	SfxBus.stage_line(Game.domain, st)
+	_growing = false
+	if _card_open():   # the card shows his words
+		SfxBus.god(Game.domain, "stage%d" % st)
+	else:
+		SfxBus.stage_line(Game.domain, st)
 
 
 ## An attack sets out while you are in the city: the watchtower's bell (the world map shows the rest).
@@ -1006,7 +1025,7 @@ func _on_raid_coming(r: Dictionary) -> void:
 
 ## One of the god's four idle lines, never the same twice in a row. A Seed only whispers its greeting.
 func _chatter() -> void:
-	if Game.tut >= 0 or Game.stage() < 1 or _panel.visible:
+	if Game.tut >= 0 or Game.stage() < 1 or _card_open():
 		return
 	_last_idle = (_last_idle + randi_range(0, 2)) % 4 + 1
 	SfxBus.god(Game.domain, "idle%d" % _last_idle)
@@ -1044,6 +1063,11 @@ func _on_changed() -> void:
 
 func _process(delta: float) -> void:
 	_scale_labels()
+	_place_status()
+	if _later != "" and _toast and _toast.modulate.a < 0.02:
+		SfxBus.soft("train")
+		_show_toast(_later)
+		_later = ""
 	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: the status line goes under it
 	_status.position.y = sub.get_global_rect().end.y + 6.0 if sub is Control and sub.visible \
 			and sub.get_global_rect().intersects(Rect2(Vector2(16, 72), _status.size)) else 72.0
@@ -1094,19 +1118,45 @@ func _update_status() -> void:
 	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
 		parts.append(Lang.f("%s to level %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
-				WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))]))
+				WorldOverlay.clock_nb(float(j["left"]) / Game.bonus("build_speed"))]))
 	if not Game.research_job.is_empty():
 		var rj: Dictionary = Game.research_job
 		parts.append(Lang.f("Research: %s %d  %s", [Buildings.RESEARCH[rj["id"]]["name"], int(rj["to"]),
-				WorldOverlay._clock(float(rj["left"]) / Game.bonus("build_speed"))]))
+				WorldOverlay.clock_nb(float(rj["left"]) / Game.bonus("build_speed"))]))
 	var w := 0
 	for t in Game.wounded:
 		w += int(Game.wounded[t])
 	if w > 0:
 		parts.append(Lang.f("Wounded %d", w))
-	_status.text = "   |   ".join(parts)
+	_status_parts = parts
 	if is_inside_tree():   # (a refresh can come while the city is being left)
-		UiKit.shrink(_status, get_viewport().get_visible_rect().size.x - 370.0)   # left of the buttons (316 wide, from y 80)
+		_place_status()
+
+
+var _status_parts := PackedStringArray()
+
+
+## The status line: one line left of the buttons (316 wide, from y 80), on two where that is too narrow; while a card
+## reaches up there, one item a line in the column beside it (the line ran on under the card, cut off).
+func _place_status() -> void:
+	var view := get_viewport().get_visible_rect().size.x
+	var lane := _panel.visible and _panel.get_global_rect().position.y < UiKit.CHIPS_FOOT
+	_status.text = ("\n" if lane else "   |   ").join(_status_parts)
+	var room := view - 370.0
+	var fs := 24
+	while not lane and fs > 19 and _status.get_theme_font("font").get_string_size(_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 62.0 > room:
+		fs -= 1
+	UiKit.chip(_status, UiKit.lane_free(_panel) if lane else room, fs, 20)
+
+
+## Where the god's subtitle goes while a card reaches up under the top bar: the bar, right of the stocks (Sfx._place_sub).
+func subtitle_bar() -> Rect2:
+	if UiKit.open_top(_panel) > UiKit.SUBTITLE_FOOT:
+		return Rect2()
+	var x := 0.0
+	for r in _res_labels:
+		x = maxf(x, _res_labels[r].get_global_rect().end.x + 20.0)
+	return Rect2(x, 2.0, _panel.get_viewport_rect().size.x - x - 8.0, 60.0)
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -1268,7 +1318,6 @@ func _build_hud() -> void:
 	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
 	_status.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status.add_theme_constant_override("outline_size", 6)
-	UiSkin.backed(_status, 30.0, 8.0)
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)

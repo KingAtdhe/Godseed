@@ -130,6 +130,10 @@ msgid "%s reached level %d."
 msgstr "%s: raggiunto il livello %d."
 
 #: scripts/city/city_view.gd
+msgid "Your god grows: %s! New troops unlocked."
+msgstr "Il tuo dio cresce: %s! Nuove truppe sbloccate."
+
+#: scripts/city/city_view.gd
 msgid "%s is marching on your city!"
 msgstr "In marcia sulla tua città: %s!"
 
@@ -8142,6 +8146,14 @@ msgid "Shrines you hold, Hollow hunts, places you take, Daily Rites and missions
 msgstr "Santuari che tieni, cacce ai Vuoti, luoghi presi, Riti del giorno e missioni."
 
 #: scripts/ui/details.gd
+msgid "Training done: %s."
+msgstr "Addestramento finito: %s."
+
+#: scripts/ui/details.gd
+msgid "Training done: %d [troop|troops]."
+msgstr "Addestramento finito: %d [truppa|truppe]."
+
+#: scripts/ui/details.gd
 msgid "Trait: the more it bleeds the harder it strikes, up to %d%% more damage."
 msgstr "Tratto: più sanguina, più colpisce forte, fino al %d%% di danni in più."
 
@@ -8941,6 +8953,30 @@ msgstr "Usa"
 msgid "Finish now: %d Ichor"
 msgstr "Completa ora: %d Icore"
 
+#: scripts/ui/stage_card.gd
+msgid "Your god becomes %s"
+msgstr "Il tuo dio diventa: %s"
+
+#: scripts/ui/stage_card.gd
+msgid "“You made me %s. I have not forgotten.”"
+msgstr "«Mi hai fatto %s. Non l'ho dimenticato.»"
+
+#: scripts/ui/stage_card.gd
+msgid "New troops open. Choose an Aspect in Powers & Aspects."
+msgstr "Nuove truppe disponibili. Scegli un Aspetto in «Poteri e Aspetti»."
+
+#: scripts/ui/stage_card.gd
+msgid "New troops open. Choose your god's body in God & champion."
+msgstr "Nuove truppe disponibili. Scegli il corpo del tuo dio in «Dio e campione»."
+
+#: scripts/ui/stage_card.gd
+msgid "In battle your god now has x%s the health and damage it had."
+msgstr "In battaglia il tuo dio ha ora x%s la vita e i danni di prima."
+
+#: scripts/ui/stage_card.gd
+msgid "Onward"
+msgstr "Avanti"
+
 #: scripts/ui/title.gd
 msgid "Plant a god. Take the Godwell."
 msgstr "Pianta un dio. Prendi il Pozzo degli Dei."
@@ -9192,10 +9228,6 @@ msgstr "Rovine liv. %d"
 #: scripts/world/world_map.gd
 msgid "Behemoth: %s"
 msgstr "Behemoth: %s"
-
-#: scripts/world/world_map.gd
-msgid "Onward"
-msgstr "Avanti"
 
 #: scripts/world/world_map.gd
 msgid "There is none on the map right now."
@@ -9584,30 +9616,6 @@ msgstr "I tuoi primi Riti del giorno ti aspettano: cinque compiti al giorno, ogn
 #: scripts/world/world_map.gd
 msgid "See the Daily Rites"
 msgstr "Vedi i Riti del giorno"
-
-#: scripts/world/world_map.gd
-msgid "Your god grows: %s! New troops unlocked."
-msgstr "Il tuo dio cresce: %s! Nuove truppe sbloccate."
-
-#: scripts/world/world_map.gd
-msgid "Your god becomes %s"
-msgstr "Il tuo dio diventa: %s"
-
-#: scripts/world/world_map.gd
-msgid "“You made me %s. I have not forgotten.”"
-msgstr "«Mi hai fatto %s. Non l'ho dimenticato.»"
-
-#: scripts/world/world_map.gd
-msgid "New troops open. Choose an Aspect in Powers & Aspects."
-msgstr "Nuove truppe disponibili. Scegli un Aspetto in «Poteri e Aspetti»."
-
-#: scripts/world/world_map.gd
-msgid "New troops open. Choose your god's body in God & champion."
-msgstr "Nuove truppe disponibili. Scegli il corpo del tuo dio in «Dio e campione»."
-
-#: scripts/world/world_map.gd
-msgid "In battle your god now has x%s the health and damage it had."
-msgstr "In battaglia il tuo dio ha ora x%s la vita e i danni di prima."
 
 #: scripts/world/world_map.gd
 msgid "Your army has arrived: %s. To battle!"

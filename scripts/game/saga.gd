@@ -663,6 +663,27 @@ static func wave_loot(g, id: String) -> float:
 	return float(g.saga["wave"].get("loot", WAVE_LOOT)) if level_up(g, id) > 0 else 1.0
 
 
+static var _top := {}              # Age -> level of its strongest lair
+
+
+## The strongest lair of an Age's map without the Tide or a Hollow wave (the Age of Storms and its like take one away:
+## 7 there, 8 elsewhere). Reads the island as made and AGE_MAP, so it does not touch the map in use.
+static func top_lair(age: String) -> int:
+	if not _top.has(age):
+		var to := {}
+		for p in AGE_MAP.get(age, []):
+			if p.has("to"):
+				to[p["id"]] = p
+		var lv := 1
+		for s in WorldGen.island().sites:
+			var b: Dictionary = s.get("base", s)
+			var kind: String = to[s["id"]]["to"] if to.has(s["id"]) else b["kind"]
+			if kind == "lair":
+				lv = maxi(lv, int(to[s["id"]]["level"] if to.has(s["id"]) else b["level"]))
+		_top[age] = lv
+	return _top[age]
+
+
 ## A Pass this Age's storms or ash closed: it cannot be taken until the next Age.
 static func collapsed(id: String) -> bool:
 	return map.get(id, {}).get("collapsed", false)

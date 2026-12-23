@@ -130,6 +130,10 @@ msgid "%s reached level %d."
 msgstr ""
 
 #: scripts/city/city_view.gd
+msgid "Your god grows: %s! New troops unlocked."
+msgstr ""
+
+#: scripts/city/city_view.gd
 msgid "%s is marching on your city!"
 msgstr ""
 
@@ -8142,6 +8146,14 @@ msgid "Shrines you hold, Hollow hunts, places you take, Daily Rites and missions
 msgstr ""
 
 #: scripts/ui/details.gd
+msgid "Training done: %s."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Training done: %d [troop|troops]."
+msgstr ""
+
+#: scripts/ui/details.gd
 msgid "Trait: the more it bleeds the harder it strikes, up to %d%% more damage."
 msgstr ""
 
@@ -8941,6 +8953,30 @@ msgstr ""
 msgid "Finish now: %d Ichor"
 msgstr ""
 
+#: scripts/ui/stage_card.gd
+msgid "Your god becomes %s"
+msgstr ""
+
+#: scripts/ui/stage_card.gd
+msgid "“You made me %s. I have not forgotten.”"
+msgstr ""
+
+#: scripts/ui/stage_card.gd
+msgid "New troops open. Choose an Aspect in Powers & Aspects."
+msgstr ""
+
+#: scripts/ui/stage_card.gd
+msgid "New troops open. Choose your god's body in God & champion."
+msgstr ""
+
+#: scripts/ui/stage_card.gd
+msgid "In battle your god now has x%s the health and damage it had."
+msgstr ""
+
+#: scripts/ui/stage_card.gd
+msgid "Onward"
+msgstr ""
+
 #: scripts/ui/title.gd
 msgid "Plant a god. Take the Godwell."
 msgstr ""
@@ -9191,10 +9227,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Behemoth: %s"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Onward"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -9583,30 +9615,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "See the Daily Rites"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Your god grows: %s! New troops unlocked."
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Your god becomes %s"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "“You made me %s. I have not forgotten.”"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "New troops open. Choose an Aspect in Powers & Aspects."
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "New troops open. Choose your god's body in God & champion."
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "In battle your god now has x%s the health and damage it had."
 msgstr ""
 
 #: scripts/world/world_map.gd

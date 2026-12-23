@@ -18,6 +18,16 @@ const RES_FROM := {
 	"faith": "Shrines you hold, Hollow hunts, places you take, Daily Rites and missions."}
 
 
+## The message when training ends: which troops, or how many when there were more than two kinds.
+static func trained(units: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var n := 0
+	for t in units:
+		n += int(units[t])
+		parts.append(Lang.count(int(units[t]), Game.TROOP_NAME[t]))
+	return Lang.f("Training done: %s.", ", ".join(parts)) if parts.size() < 3 else Lang.f("Training done: %d [troop|troops].", n)
+
+
 ## An elite's trait in words, from the numbers the battle uses.
 static func trait_text(t: String) -> String:
 	match t:

@@ -296,7 +296,9 @@ func _moments() -> void:
 		var h := _since(t)
 		_ok(h.count("stage_up") == 1 and _playing("voice") == ["ember_stage1"], "%s: a new stage: %s, the god %s" % [tag, h, _playing("voice")])
 		if tag == "City":
-			_ok(sfx._sub != null and sfx._sub.visible and sfx._sub.text.contains(Lore.STAGE_LINES["ember"][1]), "City: the stage line has its subtitle")
+			var words: String = Lore.STAGE_LINES["ember"][1]
+			var card := root.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.contains(words))
+			_ok(card.size() == 1, "City: the stage line stands on its card, once")
 		var close := 0
 		var prev := [-1000, ""]
 		for e in sfx.starts:

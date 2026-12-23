@@ -168,6 +168,7 @@ var wounded := {}
 var _heal_t := 0.0
 signal built(id: String)
 signal researched(id: String)
+signal training_done(units: Dictionary) # the training queue has run out: {type: n} that came out of it since it last did
 var god_wounded := 0.0            # clock until which the god is Wounded (the city was sacked)
 const WOUND_SECS := 8 * 3600.0
 var rebirths := 1                 # Rites of Rebirth left this season: each swaps one Aspect pick
@@ -281,6 +282,7 @@ func _init() -> void:
 
 ## A fresh realm: the starting resources and army, nothing captured, no marches.
 func _reset() -> void:
+	_trained = {}
 	resources = {"grain": 1500, "timber": 2500, "stone": 600, "ore": 0, "faith": 100}
 	army = {}
 	for t in TROOPS:
@@ -1402,9 +1404,17 @@ func _tick_training(delta: float) -> void:
 		var over: float = -float(training[0]["left"]) / (bonus("train_speed") * class_speed(training[0]["type"]))
 		var t: String = training.pop_front()["type"]
 		army[t] += 1
+		_trained[t] = int(_trained.get(t, 0)) + 1
 		if not training.is_empty():  # a speed-up's leftover time carries on to the next troop
 			training[0]["left"] -= over * bonus("train_speed") * class_speed(training[0]["type"])
 		changed.emit()
+	if training.is_empty():   # one message for the whole queue, however many batches it was
+		var units := _trained
+		_trained = {}
+		training_done.emit(units)
+
+
+var _trained := {}   # troops out of the running queue (not saved: what was trained while you were away is on the welcome-back card)
 
 
 func army_size() -> int:
@@ -1965,6 +1975,7 @@ func _play_away(secs: float) -> void:
 		if _day_t >= DAY_LENGTH:
 			_day_t -= DAY_LENGTH
 			day += 1
+	_trained = {}
 	set_block_signals(was_blocked)
 	defence_ui = was_ui
 	playing = was_playing

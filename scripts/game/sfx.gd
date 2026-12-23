@@ -165,30 +165,67 @@ func _subtitle(n: String, stage_text: bool = false) -> void:
 		layer.layer = 90
 		add_child(layer)
 		_sub = Label.new()
-		# a plaque right under the top bar: above the cards and the toasts
-		_sub.anchor_left = 0.5
-		_sub.anchor_right = 0.5
-		_sub.offset_top = 62
-		_sub.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		# a plaque right under the top bar: above the cards and the toasts (_place_sub)
 		_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		UiSkin.backed(_sub, 44.0, 10.0)
 		_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_sub.add_theme_font_size_override("font_size", 25)
 		_sub.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
 		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		_sub.add_theme_constant_override("outline_size", 12)
 		layer.add_child(_sub)
 	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), words])
-	var w := _sub.get_theme_font("font").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 100.0
-	w = minf(w, 1150.0)
-	_sub.custom_minimum_size.x = w
-	_sub.offset_left = -w * 0.5
-	_sub.offset_right = w * 0.5
-	_sub.offset_bottom = _sub.offset_top   # as high as its text needs
 	_sub.modulate.a = 1.0
 	_sub.visible = true
+	_sub_at = ""
+	_place_sub()
+
+
+var _sub_at := ""   # where the subtitle was put last, and the box it got
+var _sub_box := Rect2()
+
+
+func _process(_delta: float) -> void:
+	if _sub != null and _sub.visible:
+		_place_sub()
+
+
+## The subtitle's place: centred under the top bar, between the side columns; while a panel or card reaches up there
+## (it lay on the title and the X), in the right half of the top bar, in one or two lines of smaller letters. The scene
+## says where that is: `subtitle_bar() -> Rect2` (no size: nothing in the way).
+func _place_sub() -> void:
+	var scene := get_tree().current_scene
+	var bar: Rect2 = scene.subtitle_bar() if scene != null and scene.has_method("subtitle_bar") else Rect2()
+	var view := _sub.get_viewport_rect().size
+	var at := "%s %s %s" % [bar, view, _sub.text]
+	if at == _sub_at:
+		if _sub.size != _sub_box.size:   # (its wrap at the width before asked for more lines for a frame)
+			_sub.size = _sub_box.size
+			_sub.position = _sub_box.position
+		return
+	_sub_at = at
+	var font := _sub.get_theme_font("font")
+	var fs := 25
+	var room := minf(1150.0, maxf(560.0, view.x - 680.0))
+	UiSkin.backed(_sub, 44.0, 10.0)
+	if bar.has_area():
+		fs = 22
+		room = bar.size.x
+		UiSkin.backed(_sub, 30.0, 4.0)
+	var pad := _sub.get_theme_stylebox("normal").get_minimum_size()
+	while bar.has_area() and fs > 15 and font.get_multiline_string_size(_sub.text, HORIZONTAL_ALIGNMENT_CENTER, room - pad.x, fs).y > bar.size.y - pad.y:
+		fs -= 1
+	if not bar.has_area() and font.get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 12.0 + pad.x <= room:   # one line where letters a little smaller do it
+		while font.get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0 + pad.x > room:
+			fs -= 1
+	_sub.add_theme_font_size_override("font_size", fs)
+	var w := minf(font.get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0 + pad.x, room)
+	var h := font.get_multiline_string_size(_sub.text, HORIZONTAL_ALIGNMENT_CENTER, w - pad.x, fs).y + pad.y
+	_sub.custom_minimum_size = Vector2(w, h)
+	var to := Vector2((view.x - w) * 0.5, 62.0) if not bar.has_area() else bar.position + (bar.size - Vector2(w, h)) * 0.5
+	_sub_box = Rect2(to, Vector2(w, h))
+	_sub.size = _sub_box.size
+	_sub.position = to
 
 
 func _hide_subtitle() -> void:
