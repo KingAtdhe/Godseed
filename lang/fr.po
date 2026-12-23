@@ -603,7 +603,7 @@ msgstr "Atelier de siège"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Construit les engins de siège, 4 % plus vite à chaque niveau après le premier. Une marche dont un dixième de la force est du siège abat les murs des Cols, des Portes et des cités rivales."
+msgstr "Construit les engins de siège, 4 % plus vite à chaque niveau après le premier. Une marche dont un dixième de la force vient d'engins de siège abat les murs des Cols, des Portes et des cités rivales."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Domaine"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Braise seulement. Ton siège inflige 5 % de dégâts en plus et abat les murs avec moins d'engins."
+msgstr "Braise seulement. Tes engins de siège infligent 5 % de dégâts en plus, et il en faut moins pour abattre les murs."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"

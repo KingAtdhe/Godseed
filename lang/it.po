@@ -15,7 +15,7 @@ msgstr "Picchiere"
 
 #: one
 msgid "Shieldwarden"
-msgstr "Scudiero"
+msgstr "Portascudo"
 
 #: one
 msgid "Templar"
@@ -447,7 +447,7 @@ msgstr "danni subiti %+d%%"
 
 #: scripts/game/battlefield.gd
 msgid "%.1f%% health back a second"
-msgstr "%.1f%% di vita al secondo"
+msgstr "recupera %.1f%% di vita al secondo"
 
 #: scripts/game/battlefield.gd
 msgid "nobody can strike back for the first %d s"
@@ -603,7 +603,7 @@ msgstr "Officina d'assedio"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Costruisce macchine d'assedio, il 4% più veloce a ogni livello dopo il primo. Una marcia con un decimo della forza in assedio abbatte le mura di Passi, Porte e città rivali."
+msgstr "Costruisce macchine d'assedio, il 4% più veloce a ogni livello dopo il primo. Una marcia con un decimo della forza in macchine abbatte le mura di Passi, Porte e città rivali."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Dominio"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Solo Brace. Il tuo assedio infligge il 5% di danni in più e abbatte le mura con meno macchine."
+msgstr "Solo Brace. Le tue macchine d'assedio infliggono il 5% di danni in più e ne bastano meno per abbattere le mura."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -851,7 +851,7 @@ msgstr "Divino"
 
 #: scripts/game/champions.gd
 msgid "Field"
-msgstr "Campo"
+msgstr "Campagna"
 
 #: scripts/game/champions.gd
 msgid "Garrison"
@@ -3623,7 +3623,7 @@ msgstr "Ricerca finita"
 
 #: scripts/game/notify.gd
 msgid "%s is ready."
-msgstr "%s: completata."
+msgstr "%s: tutto pronto."
 
 #: scripts/game/notify.gd
 msgid "Troops ready"

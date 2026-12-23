@@ -427,7 +427,7 @@ msgstr "Rozkazy"
 
 #: scripts/game/battlefield.gd
 msgid "Tap a unit to select it, again for all of its kind."
-msgstr "Dotknij oddziału, by go wybrać, jeszcze raz – wszystkie tego rodzaju."
+msgstr "Dotknij oddziału, by go wybrać; dotknij ponownie, by wybrać wszystkie tego rodzaju."
 
 #: scripts/game/battlefield.gd
 msgid "Then tap the ground to move there, or an enemy to attack it."
@@ -447,7 +447,7 @@ msgstr "otrzymane obrażenia %+d%%"
 
 #: scripts/game/battlefield.gd
 msgid "%.1f%% health back a second"
-msgstr "%.1f%% zdrowia z powrotem na sekundę"
+msgstr "odzyskuje %.1f%% zdrowia na sekundę"
 
 #: scripts/game/battlefield.gd
 msgid "nobody can strike back for the first %d s"
@@ -623,7 +623,7 @@ msgstr "Wiedza"
 
 #: scripts/game/buildings.gd
 msgid "Research. A research can rise to half the Academy's level, rounded up, and no higher than your god's stage allows."
-msgstr "Badania. Badanie może wznieść się do połowy poziomu Akademii, w górę, i nie wyżej, niż pozwala etap twojego boga."
+msgstr "Badania. Badanie sięga najwyżej połowy poziomu Akademii (zaokrąglonej w górę) i nie dalej, niż pozwala etap twojego boga."
 
 #: scripts/game/buildings.gd
 msgid "Embassy"
@@ -647,7 +647,7 @@ msgstr "Domena"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Tylko Żar. Twoje machiny zadają o 5% więcej obrażeń i kruszą mury mniejszą liczbą machin."
+msgstr "Tylko Żar. Twoje machiny zadają o 5% więcej obrażeń, a do skruszenia murów trzeba ich mniej."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -671,7 +671,7 @@ msgstr "Kostnica"
 
 #: scripts/game/buildings.gd
 msgid "Umbra only. Hides your numbers from scouts. It does nothing yet: no rival scouts you."
-msgstr "Tylko Umbra. Ukrywa twoje liczby przed zwiadowcami. Na razie nic nie robi: nikt cię nie zwiaduje."
+msgstr "Tylko Umbra. Ukrywa twoje liczby przed zwiadowcami. Na razie nic nie robi: żaden rywal nie śle do ciebie zwiadowców."
 
 #: scripts/game/buildings.gd
 msgid "Hall of Law"
@@ -843,7 +843,7 @@ msgstr "Stal"
 
 #: scripts/game/champions.gd
 msgid "Godsteel"
-msgstr "Bosko-stal"
+msgstr "Boska stal"
 
 #: scripts/game/champions.gd
 msgid "Divine"
@@ -851,7 +851,7 @@ msgstr "Boski"
 
 #: scripts/game/champions.gd
 msgid "Field"
-msgstr "Pole"
+msgstr "Kampania"
 
 #: scripts/game/champions.gd
 msgid "Garrison"
@@ -935,7 +935,7 @@ msgstr "+2% zbierania"
 
 #: scripts/game/champions.gd
 msgid "Packmaster"
-msgstr "Juczny"
+msgstr "Mistrz juków"
 
 #: scripts/game/champions.gd
 msgid "+4% carried by gatherers"
@@ -1443,19 +1443,19 @@ msgstr "%s atakuje twoje miasto"
 
 #: scripts/game/game_state.gd
 msgid "%s came while you were away. Your city held."
-msgstr "%s – przybyli pod twoją nieobecność. Miasto się obroniło."
+msgstr "Atak pod twoją nieobecność: %s. Miasto się obroniło."
 
 #: scripts/game/game_state.gd
 msgid "%s came to your walls. Your city held."
-msgstr "%s – przybyli pod twoje mury. Miasto się obroniło."
+msgstr "Atak na twoje mury: %s. Miasto się obroniło."
 
 #: scripts/game/game_state.gd
 msgid "%s came while you were away and broke through."
-msgstr "%s – przybyli pod twoją nieobecność i przełamali obronę."
+msgstr "Atak pod twoją nieobecność: %s. Obrona została przełamana."
 
 #: scripts/game/game_state.gd
 msgid "%s came to your walls and broke through."
-msgstr "%s – przybyli pod twoje mury i przełamali obronę."
+msgstr "Atak na twoje mury: %s. Obrona została przełamana."
 
 #: scripts/game/game_state.gd
 msgid "Troops struck down: %d. The Hospital took in as many as it had beds for."
@@ -1515,7 +1515,7 @@ msgstr "Twój tytuł: %s."
 
 #: scripts/game/game_state.gd
 msgid "Choose another champion than your lead."
-msgstr "Wybierz innego czempiona niż przywódcę."
+msgstr "Wybierz innego czempiona niż główny."
 
 #: scripts/game/game_state.gd
 msgid "Your second champion is away with a march."
@@ -1575,7 +1575,7 @@ msgstr "Za mało Ichoru (potrzeba %d)."
 
 #: scripts/game/game_state.gd
 msgid "The weekly limit of 48 hours of finishing with Ichor is reached."
-msgstr "Osiągnięto tygodniowy limit 48 godzin kończenia Ichorem."
+msgstr "Osiągnięto tygodniowy limit: 48 godzin ukończonych Ichorem."
 
 #: scripts/game/game_state.gd
 msgid "Day %d  ·  %s  ·  %d [troop|troops] at home"
@@ -1647,7 +1647,7 @@ msgstr "Zbuduj Akademię"
 
 #: scripts/game/game_state.gd
 msgid "Needs Academy %d and %s"
-msgstr "Wymaga Akademii %d i %s"
+msgstr "Wymaga Akademii na poziomie %d i etapu: %s"
 
 #: scripts/game/game_state.gd
 msgid "Researching"
@@ -3171,7 +3171,7 @@ msgstr "Fala Wydrążonych"
 
 #: scripts/game/missions.gd
 msgid "Ascension"
-msgstr "Wniebowstąpienie"
+msgstr "Wzniesienie"
 
 #: scripts/game/missions.gd
 msgid "The Godwell's Choice"
@@ -3271,7 +3271,7 @@ msgstr "Gdy twój bóg jest Wzniesiony, Wiara kupuje rangi mocy w „Moce i Aspe
 
 #: scripts/game/missions.gd
 msgid "Hold %d Gates at the same time"
-msgstr "Utrzymaj %d Bramy jednocześnie"
+msgstr "Utrzymaj %d [Bramę|Bramy|Bram] jednocześnie"
 
 #: scripts/game/missions.gd
 msgid "The alliances storm the Gates you hold. A Gate you lose can be taken again. The Heart does not count here."
@@ -3299,11 +3299,11 @@ msgstr "Dotrwaj do końca Ery"
 
 #: scripts/game/missions.gd
 msgid "When Ascension is over, the Godwell chooses. This mission is paid on the card with the Age's results."
-msgstr "Gdy Wniebowstąpienie się skończy, Boskie Źródło wybiera. Nagroda za tę misję przychodzi na karcie z wynikami Ery."
+msgstr "Gdy Wzniesienie się skończy, Boskie Źródło wybiera. Nagroda za tę misję przychodzi na karcie z wynikami Ery."
 
 #: scripts/game/missions.gd
 msgid "Start %d builds or upgrades"
-msgstr "Rozpocznij budowy lub ulepszenia: %d"
+msgstr "Rozpocznij %d [budowę lub ulepszenie|budowy lub ulepszenia|budów lub ulepszeń]"
 
 #: scripts/game/missions.gd
 msgid "Tap a building in your city."
@@ -3311,7 +3311,7 @@ msgstr "Dotknij budynku w mieście."
 
 #: scripts/game/missions.gd
 msgid "Collect your city's output %d times"
-msgstr "Zbierz produkcję miasta tyle razy: %d"
+msgstr "Zbierz produkcję miasta %d [raz|razy|razy]"
 
 #: scripts/game/missions.gd
 msgid "Collect your city's output"
@@ -3323,7 +3323,7 @@ msgstr "Farmy, obozy i Świątynia z czasem się zapełniają. Dotknij „Zbierz
 
 #: scripts/game/missions.gd
 msgid "Train %d troops"
-msgstr "Wyszkol żołnierzy: %d"
+msgstr "Wyszkol %d [żołnierza|żołnierzy|żołnierzy]"
 
 #: scripts/game/missions.gd
 msgid "Open the Barracks or the Archery Range in your city, then Train."
@@ -3331,7 +3331,7 @@ msgstr "Otwórz Koszary lub Strzelnicę w mieście, potem „Szkol”."
 
 #: scripts/game/missions.gd
 msgid "Defeat %d Hollow lairs"
-msgstr "Pokonaj legowiska Wydrążonych: %d"
+msgstr "Pokonaj %d [legowisko|legowiska|legowisk] Wydrążonych"
 
 #: scripts/game/missions.gd
 msgid "Tap a lair on the world map and attack it. A beaten lair fills up again within minutes."
@@ -3359,7 +3359,7 @@ msgstr "Fala Wydrążonych wzmacnia każde legowisko o {up} [poziom|poziomy|pozi
 
 #: scripts/game/missions.gd
 msgid "Bring home %d resources from fields"
-msgstr "Przynieś z pól surowce: %d"
+msgstr "Przynieś z pól %d [surowiec|surowce|surowców]"
 
 #: scripts/game/missions.gd
 msgid "Tap a field on the world map and send gatherers."
@@ -3367,7 +3367,7 @@ msgstr "Dotknij pola na mapie świata i wyślij zbieraczy."
 
 #: scripts/game/missions.gd
 msgid "Start %d research"
-msgstr "Rozpocznij badania: %d"
+msgstr "Rozpocznij %d [badanie|badania|badań]"
 
 #: scripts/game/missions.gd
 msgid "Start a research"
@@ -3391,7 +3391,7 @@ msgstr "Wieści dnia przychodzą Pocztą i czekają jeden dzień. Wybierz jedną
 
 #: scripts/game/missions.gd
 msgid "Cast a divine power %d times"
-msgstr "Użyj boskiej mocy tyle razy: %d"
+msgstr "Użyj boskiej mocy %d [raz|razy|razy]"
 
 #: scripts/game/missions.gd
 msgid "Cast a divine power"
@@ -3411,7 +3411,7 @@ msgstr "Otwórz Obrzędy dnia i odbierz te wykonane. Codziennie przychodzi pię�
 
 #: scripts/game/missions.gd
 msgid "Heal %d wounded troops"
-msgstr "Wylecz rannych żołnierzy: %d"
+msgstr "Wylecz %d [rannego żołnierza|rannych żołnierzy|rannych żołnierzy]"
 
 #: scripts/game/missions.gd
 msgid "The Hospital heals the wounded one by one, also while you are away. Each costs a quarter of its training."
@@ -3419,7 +3419,7 @@ msgstr "Lecznica leczy rannych jednego po drugim, także gdy cię nie ma. Każdy
 
 #: scripts/game/missions.gd
 msgid "Take %d Passes or shrines"
-msgstr "Zdobądź Przełęcze lub chramy: %d"
+msgstr "Zdobądź %d [Przełęcz lub chram|Przełęcze lub chramy|Przełęczy lub chramów]"
 
 #: scripts/game/missions.gd
 msgid "Take a Pass or shrine"
@@ -3455,7 +3455,7 @@ msgstr "Chramy leżą za Wewnętrznymi Przełęczami: najpierw zajmij jedną z n
 
 #: scripts/game/missions.gd
 msgid "Beat %d rival lords"
-msgstr "Pokonaj wrogich władców: %d"
+msgstr "Pokonaj %d [wrogiego władcę|wrogich władców|wrogich władców]"
 
 #: scripts/game/missions.gd
 msgid "Beat a rival lord"
@@ -3467,7 +3467,7 @@ msgstr "Dotknij miasta wrogiego władcy na mapie świata i zaatakuj. Pokonany w�
 
 #: scripts/game/missions.gd
 msgid "Win %d battles led by your champion"
-msgstr "Wygraj bitwy prowadzone przez czempiona: %d"
+msgstr "Wygraj %d [bitwę|bitwy|bitew] pod wodzą swojego czempiona"
 
 #: scripts/game/missions.gd
 msgid "Your lead champion goes with any attack you send while at home."
@@ -3475,7 +3475,7 @@ msgstr "Twój główny czempion rusza z każdym atakiem, który wysyłasz, gdy j
 
 #: scripts/game/missions.gd
 msgid "Search %d ruins"
-msgstr "Przeszukaj ruiny: %d"
+msgstr "Przeszukaj %d [ruinę|ruiny|ruin]"
 
 #: scripts/game/missions.gd
 msgid "Search a ruin"
@@ -3519,7 +3519,7 @@ msgstr "Niektórych dni legowiskiem dowodzi nazwany wódz. Jego panel to mówi."
 
 #: scripts/game/missions.gd
 msgid "Break into %d deep vaults"
-msgstr "Włam się do głębokich krypt: %d"
+msgstr "Włam się do %d [głębokiej krypty|głębokich krypt|głębokich krypt]"
 
 #: scripts/game/missions.gd
 msgid "Break into a deep vault"
@@ -3531,7 +3531,7 @@ msgstr "Dotknij ruiny, gdy twój czempion jest w domu, i wybierz „Głęboka kr
 
 #: scripts/game/missions.gd
 msgid "Slay %d Behemoths"
-msgstr "Zabij Behemoty: %d"
+msgstr "Zabij %d [Behemota|Behemoty|Behemotów]"
 
 #: scripts/game/missions.gd
 msgid "Slay a Behemoth"
@@ -3563,7 +3563,7 @@ msgstr "Zdobądź Bramę Boskiego Źródła"
 
 #: scripts/game/missions.gd
 msgid "The Gates open in Ascension, on day {day}, beyond the Inner Passes. The Heart needs 2 Gates first."
-msgstr "Bramy otwierają się we Wniebowstąpieniu, dnia {day}, za Wewnętrznymi Przełęczami. Do Serca potrzebne są najpierw 2 Bramy."
+msgstr "Bramy otwierają się we Wzniesieniu, dnia {day}, za Wewnętrznymi Przełęczami. Do Serca potrzebne są najpierw 2 Bramy."
 
 #: scripts/game/missions.gd
 msgid "Keeper's road"
@@ -3639,7 +3639,7 @@ msgstr "Nadchodzi atak!"
 
 #: scripts/game/notify.gd
 msgid "%s is about to reach your city."
-msgstr "%s – zaraz dotrą do twojego miasta."
+msgstr "%s – zaraz pod twoim miastem."
 
 #: scripts/game/notify.gd
 msgid "A rival army marches on your city. It arrives in %d minutes."
@@ -3699,7 +3699,7 @@ msgstr "Dom Zatopionego Księżyca podjął decyzję w twojej sprawie. Jego list
 
 #: scripts/game/saga.gd
 msgid "Half of Ascension is gone. Count your Gates, Keeper, and count the rivals' Dominion."
-msgstr "Połowa Wniebowstąpienia minęła. Policz swoje Bramy, Strażniku, i policz Dominację rywali."
+msgstr "Połowa Wzniesienia minęła. Policz swoje Bramy, Strażniku, i policz Dominację rywali."
 
 #: scripts/game/saga.gd
 msgid "Another white flag. Peace costs grain and stone, and war costs troops. Choose."
@@ -5115,11 +5115,11 @@ msgstr "Dom Zatopionego Księżyca zważył cię, Strażniku. Jego decyzja przys
 
 #: scripts/game/saga_text.gd
 msgid "Ascension is half spent. Look at the standings below and decide where to strike."
-msgstr "Połowa Wniebowstąpienia minęła. Spójrz na wyniki poniżej i zdecyduj, gdzie uderzyć."
+msgstr "Połowa Wzniesienia minęła. Spójrz na wyniki poniżej i zdecyduj, gdzie uderzyć."
 
 #: scripts/game/saga_text.gd
 msgid "Pilgrims say the Godwell has begun to glow at night. Ascension is half over."
-msgstr "Pielgrzymi mówią, że Boskie Źródło zaczęło świecić nocą. Wniebowstąpienie jest w połowie."
+msgstr "Pielgrzymi mówią, że Boskie Źródło zaczęło świecić nocą. Wzniesienie jest w połowie."
 
 #: scripts/game/saga_text.gd
 msgid "Another white flag. A truce costs Timber and Stone; a siege costs troops. Choose."
@@ -6299,7 +6299,7 @@ msgstr "Chramy otwierają się w dniu %d (Wojny Chramów)."
 
 #: scripts/game/season.gd
 msgid "Opens in Ascension (days 43-54)."
-msgstr "Otwiera się we Wniebowstąpieniu (dni 43-54)."
+msgstr "Otwiera się we Wzniesieniu (dni 43-54)."
 
 #: scripts/game/season.gd
 msgid "The Age of Plenty. The fields of Vael wake heavy with grain, and every seed on the island stirs at once. Fill your granaries, Keeper. A hungry army never reached the Godwell."
@@ -9675,7 +9675,7 @@ msgstr "Przysięgi"
 
 #: scripts/world/world_map.gd
 msgid "War Orders: three a day from day 40 to the end of Ascension. In Ascension each pays Dominion, the score that decides the Age."
-msgstr "Rozkazy wojenne: trzy dziennie od dnia 40 do końca Wniebowstąpienia. We Wniebowstąpieniu każdy daje Dominację, wynik, który rozstrzyga Erę."
+msgstr "Rozkazy wojenne: trzy dziennie od dnia 40 do końca Wzniesienia. We Wzniesieniu każdy daje Dominację, wynik, który rozstrzyga Erę."
 
 #: scripts/world/world_map.gd
 msgid "Labours of the week: four bigger tasks, new every seven days of the Age."
@@ -9895,7 +9895,7 @@ msgstr "Każda Brama daje posiadaczowi 1 Dominacji na minutę."
 
 #: scripts/world/world_map.gd
 msgid "The most Dominion when Ascension ends wins the Age, yours or a rival's."
-msgstr "Najwięcej Dominacji na koniec Wniebowstąpienia wygrywa Erę, twoją lub rywala."
+msgstr "Najwięcej Dominacji na koniec Wzniesienia wygrywa Erę, twoją lub rywala."
 
 #: scripts/world/world_map.gd
 msgid "A host of the Hollow holds it, far bigger than at any Pass, with a Guardian at its head."
@@ -10031,7 +10031,7 @@ msgstr "Oblegane przez %s:acc"
 
 #: scripts/world/world_map.gd
 msgid "Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them."
-msgstr "Przerwij oblężenie w ciągu %s, inaczej miejsce wpadnie w ich ręce. Przerwane we Wniebowstąpieniu: %d Dominacji dla ciebie, połowa odebrana im."
+msgstr "Przerwij oblężenie w ciągu %s, inaczej miejsce wpadnie w ich ręce. Przerwane we Wzniesieniu: %d Dominacji dla ciebie, połowa odebrana im."
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."

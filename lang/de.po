@@ -603,7 +603,7 @@ msgstr "Belagerungswerkstatt"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerung bricht die Mauern von Pässen, Toren und Rivalenstädten."
+msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerungsgerät bricht die Mauern von Pässen, Toren und Rivalenstädten."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Domäne"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Nur für Glut. Deine Belagerung macht 5 % mehr Schaden und bricht Mauern mit weniger Gerät."
+msgstr "Nur für Glut. Dein Belagerungsgerät macht 5 % mehr Schaden und braucht für Mauern weniger Maschinen."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -1415,7 +1415,7 @@ msgstr "{defend} Punkte für eine verteidigte Stadt, {capture} für einen Pass o
 
 #: scripts/game/game_state.gd
 msgid "Event rewards"
-msgstr "Ereignislohn"
+msgstr "Ereignisbelohnungen"
 
 #: scripts/game/game_state.gd
 msgid "You reached these rewards in the last event and did not claim them."
@@ -1575,7 +1575,7 @@ msgstr "Nicht genug Ichor (%d nötig)."
 
 #: scripts/game/game_state.gd
 msgid "The weekly limit of 48 hours of finishing with Ichor is reached."
-msgstr "Die Wochengrenze von 48 Stunden Vollenden mit Ichor ist erreicht."
+msgstr "Die Wochengrenze ist erreicht: 48 Stunden mit Ichor vollendet."
 
 #: scripts/game/game_state.gd
 msgid "Day %d  ·  %s  ·  %d [troop|troops] at home"

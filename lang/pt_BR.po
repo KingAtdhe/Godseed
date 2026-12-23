@@ -15,7 +15,7 @@ msgstr "Lanceiro a pé"
 
 #: one
 msgid "Shieldwarden"
-msgstr "Escudeiro"
+msgstr "Porta-escudo"
 
 #: one
 msgid "Templar"
@@ -603,7 +603,7 @@ msgstr "Oficina de cerco"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Constrói cerco, 4% mais rápido a cada nível após o primeiro. Uma marcha com um décimo da força em cerco derruba os muros de Passagens, Portões e cidades rivais."
+msgstr "Constrói máquinas de cerco, 4% mais rápido a cada nível após o primeiro. Uma marcha com um décimo da força nelas derruba os muros de Passagens, Portões e cidades rivais."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Domínio"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Só Brasa. Seu cerco causa 5% mais dano e derruba muros com menos máquinas."
+msgstr "Só Brasa. Suas máquinas de cerco causam 5% mais dano, e bastam menos para derrubar muros."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -7935,7 +7935,7 @@ msgstr "Toque num campo e envie coletores para trazer a colheita."
 
 #: scripts/game/tutorial.gd voiced
 msgid "Feed me fire, and I will burn a path to the Godwell."
-msgstr "Me alimente de fogo, e abrirei em chamas um caminho ao Poço dos Deuses."
+msgstr "Me alimente de fogo, e abrirei a fogo um caminho até o Poço dos Deuses."
 
 #: scripts/game/tutorial.gd voiced
 msgid "The deep remembers every shore. Give me your tides."
@@ -7967,7 +7967,7 @@ msgstr "Raiz e fera. Campos cheios e tropas que se curam lutando."
 
 #: scripts/game/tutorial.gd
 msgid "Shadow and death. Raise the fallen and slip past guarded Passes."
-msgstr "Sombra e morte. Erga os caídos e passe por Passagens vigiadas."
+msgstr "Sombra e morte. Erga os caídos e esgueire-se por Passagens vigiadas."
 
 #: scripts/game/tutorial.gd
 msgid "Law and light. Shielded troops and a city that builds faster."
