@@ -183,7 +183,8 @@ const STAGE_LINES := {
 ## performed, not shown). Every line here and in STAGE_LINES is recorded: change a word and the subtitle no longer
 ## matches the voice; note lines to re-record in docs/GODOT.md instead. Keys: greet_soft (Seed / Sapling), greet (Awakened on), win, loss, power, aspect, march,
 ## and stage1-4 (the STAGE_LINES). Second batch: aspect_<aspect id> for each Aspect, and greet_ / win_ / march_<body>
-## for each Awakened body. Played through SfxBus.god(domain, key, variant).
+## for each Awakened body. chapter1-10 open the chapters of the Missions (whispered while the god is a Seed or a Sapling;
+## they name nothing that depends on the body, the Aspect or the exact day). Played through SfxBus.god(domain, key, variant).
 const GOD_VOICE := {
 	"ember": {
 		"greet_soft": "[whispers] ...Keeper... the fire... feed the fire...",
@@ -217,7 +218,17 @@ const GOD_VOICE := {
 		"age_tide": "[growls] The Hollow is rising. Cold things, hungry things. Stoke the fires.",
 		"age_ascension": "[shouting] The Godwell is in sight! Burn a road to it!",
 		"age_interregnum": "[calm] The Age is ending. Even embers must rest before the next fire.",
-		"age_lost": "[growls] Another god takes the Age. Remember the name, Keeper. Next Age, we burn it."},
+		"age_lost": "[growls] Another god takes the Age. Remember the name, Keeper. Next Age, we burn it.",
+		"chapter1": "[whispers] ...one coal, Keeper... one coal is enough. Build close around me... and keep the wind off.",
+		"chapter2": "[whispers] ...I smell sap and smoke, Keeper. Stack the timber, stack the stone... I am done being small.",
+		"chapter3": "[whispers] The Hollow think a small fire is a safe one... Go further out, Keeper. Teach them to fear sparks.",
+		"chapter4": "[growls] No god ever won a war as a hot little tree. Build high, Keeper. I want fists.",
+		"chapter5": "[proud] Thicker walls, sharper iron. Then knock on every lord's door, Keeper. Knock with a hammer.",
+		"chapter6": "[growls] Something old squats in the shrines and lets the altars go cold. Break the Pass, Keeper. I will warm its seat.",
+		"chapter7": "[slowly] Down there lie my old forges, and things I should not have made. Bring a light, Keeper. And a bigger hammer.",
+		"chapter8": "[proud] When the Hollow come, they come all together. Good! Stack the walls high, and save me a place at the front.",
+		"chapter9": "[dramatically] Sieges, Gates, rival gods: so much cold iron on one anvil. Strike, Keeper! Strike until it rings!",
+		"chapter10": "[slowly] A blade is made or ruined in its last heat. This is ours, Keeper. Strike clean, and do not look away."},
 	"tide": {
 		"greet_soft": "[whispers] ...little Keeper... can you hear the waves...?",
 		"greet": "[mischievously] Still on dry land, Keeper? How dull. Let's go somewhere.",
@@ -250,7 +261,17 @@ const GOD_VOICE := {
 		"age_tide": "[whispers] Something hollow is swimming underneath us. I don't like it, darling.",
 		"age_ascension": "[dramatically] The Godwell is the deepest water there is. I want it.",
 		"age_interregnum": "[softly] The Age runs out with the tide. Say goodbye nicely, Keeper.",
-		"age_lost": "[sighs] Someone else drank from the Godwell this time. The tide will turn, darling."},
+		"age_lost": "[sighs] Someone else drank from the Godwell this time. The tide will turn, darling.",
+		"chapter1": "[whispers] ...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup...",
+		"chapter2": "[whispers] ...ooh, something is sprouting... Leaves and saltwater, who knew? Raise the Sanctum, darling. I need room to splash.",
+		"chapter3": "[whispers] I can hear Hollow out past the fields, darling... dry, scratchy things. Go and rinse them off the map.",
+		"chapter4": "[softly] A queen should not have to wave with leaves, darling. Build higher. I want to arrive properly.",
+		"chapter5": "[playfully] Thick walls at home, wet footprints in every lord's hall. That is how a queen visits, darling.",
+		"chapter6": "[mischievously] The shrines have squatters, darling, and they are wearing crowns. Crowns! Go through the Pass and fetch me one.",
+		"chapter7": "[softly] Old things sink, darling, and the ruins are full of them. Hold your breath and dive. Bring me something shiny.",
+		"chapter8": "[mischievously] They call it a Tide, darling, and nobody asked me. Stand on your walls. We will show them the real one.",
+		"chapter9": "[excited] Such big, serious Gates, darling, and all that lovely deep water behind them. Push, everyone! Push!",
+		"chapter10": "[softly] It is nearly high water, darling, and even I can't see whose shore it will cover. Stay close. Don't let go of me."},
 	"verdant": {
 		"greet_soft": "[whispers] ...rest, Keeper... the roots are listening...",
 		"greet": "[warmly] Be still a moment, Keeper. Everything that grows, grows slowly.",
@@ -283,7 +304,17 @@ const GOD_VOICE := {
 		"age_tide": "[whispers] The soil is afraid. The Hollow is coming up from below.",
 		"age_ascension": "[dramatically] The Godwell waits. It has been thirsty for a gentle hand.",
 		"age_interregnum": "[softly] Autumn comes for every Age. Let it fall. I will keep the seeds.",
-		"age_lost": "[softly] The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."},
+		"age_lost": "[softly] The Age was not ours. Bury the seeds deep, Keeper. Spring remembers.",
+		"chapter1": "[whispers] ...you have warm hands, Keeper... Clear a little ground for me... and I will do the growing.",
+		"chapter2": "[whispers] ...rain, and then light... A sapling asks for little. Good soil, patience, and a bed for anyone who is hurt.",
+		"chapter3": "[whispers] The Hollow are weeds, little one... Pull one, and then look further. Weeds never stop at the fence.",
+		"chapter4": "[softly] Every tree dreams of walking, once. Build a little higher, Keeper, and I will step out of the soil.",
+		"chapter5": "[calm] Fill the stores, mend the walls, keep the roads clear. A forest is patient, little one, but it is never careless.",
+		"chapter6": "[softly] It is so long since anyone swept those shrines, or sang in them. Open the Pass, little one. We will bring flowers.",
+		"chapter7": "[slowly] The deepest roots drink from the darkest places. Go down gently, little one. Not all that is buried is dead.",
+		"chapter8": "[calm] When the Hollow rise, the grass bends and the oak stands. Be both, little one, and bring your wounded home to me.",
+		"chapter9": "[dramatically] Go through the Gates the way a root goes through stone, Keeper: slowly, and all the way. Nothing keeps a root out.",
+		"chapter10": "[softly] The fruit is almost ripe, little one, and every hungry thing knows it. Guard the branch with me a while longer."},
 	"umbra": {
 		"greet_soft": "[whispers] ...I see you, Keeper... I see everything...",
 		"greet": "[softly] You came back. Good. I have secrets to share.",
@@ -316,7 +347,17 @@ const GOD_VOICE := {
 		"age_tide": "The Hollow is not darkness, Keeper. It is what is left when darkness leaves.",
 		"age_ascension": "[dramatically] The Godwell casts no shadow. I intend to give it mine.",
 		"age_interregnum": "[whispers] The Age is closing its eyes. Sleep well. I will be under the bed.",
-		"age_lost": "[whispers] They wear the crown now. Let them. Crowns shine so nicely in the dark."},
+		"age_lost": "[whispers] They wear the crown now. Let them. Crowns shine so nicely in the dark.",
+		"chapter1": "[whispers] ...shh... nobody knows I am here yet. Build, Keeper... quietly... Let them think it is only a city.",
+		"chapter2": "[whispers] ...a seed casts no shadow, Keeper... Rather embarrassing, for me. Raise the Sanctum. I would like one of my own.",
+		"chapter3": "[whispers] I know where the Hollow sleep, Keeper... Not the near ones. The others. Shall we go and wake them?",
+		"chapter4": "[softly] A voice in the branches is easy to ignore, Keeper. A hand on the shoulder is not. Build higher.",
+		"chapter5": "[chuckles] Every lord on this island has a back door, Keeper. Guard ours first. Then we will try their handles.",
+		"chapter6": "[softly] The shrines talk in their sleep. I would rather they talked only to us. Go through the Pass, Keeper.",
+		"chapter7": "[whispers] There is a room below the ruins that is darker than I am. I am curious, Keeper. And a little jealous. Go down.",
+		"chapter8": "[softly] The Hollow never knock, and they never whisper. No manners at all. Meet them at the walls, Keeper. I will be right behind them.",
+		"chapter9": "[dramatically] Everyone will be watching the Gates, Keeper. Let them. Nobody ever thinks to watch their own shadow.",
+		"chapter10": "[whispers] The Godwell is making up its mind, and for once I do not know the secret. Stay close, Keeper. Listen with me."},
 	"aurum": {
 		"greet_soft": "[whispers] ...order... light... rise, Keeper...",
 		"greet": "Keeper. The law does not rest, and neither shall we.",
@@ -349,7 +390,17 @@ const GOD_VOICE := {
 		"age_tide": "[dramatically] The Hollow answers to no law. Then it will answer to me.",
 		"age_ascension": "[dramatically] The Godwell belongs to whoever can be trusted with it. Forward!",
 		"age_interregnum": "[softly] The sun sets on this Age. We have kept our oath, Keeper.",
-		"age_lost": "The Age is judged, and not in our favour. We accept the verdict. We will appeal."},
+		"age_lost": "The Age is judged, and not in our favour. We accept the verdict. We will appeal.",
+		"chapter1": "[whispers] ...let it be written... one seed, one Keeper, one city. Lay the stones straight...",
+		"chapter2": "[whispers] ...I can almost read by my own light... Raise the Sanctum, Keeper, and shelter the wounded. That comes first.",
+		"chapter3": "[whispers] The Hollow hold land they have no right to... Serve them notice, Keeper. Start near, then go further.",
+		"chapter4": "[softly] A law without a body is only advice. Build higher, Keeper, and I will enforce it in person.",
+		"chapter5": "[calm] Strong walls, full stores, a vow we mean to keep. Then visit the neighbouring lords, Keeper, and read them the law.",
+		"chapter6": "[proud] Whoever holds a shrine without right will be asked to leave. Go through the Pass, Keeper, and ask firmly.",
+		"chapter7": "[slowly] Under the ruins lies everything we gods would rather forget. The record must be complete, Keeper. Bring it up.",
+		"chapter8": "[dramatically] When the Hollow come, every law comes down to one word, Keeper. The word is: stand. I will say it with you.",
+		"chapter9": "[dramatically] The Gates of the Godwell are a court, and we will be heard. Bring your champions, Keeper. Bring witnesses.",
+		"chapter10": "[calm] Our case is nearly made, and soon the Godwell will weigh it. Hold the line, Keeper, and let the scales settle."},
 }
 ## How each stage line is spoken (index 1-4): a whisper at Sapling, full voice by Ascendant.
 const STAGE_TAGS := ["", "[whispers] ", "", "", "[dramatically] "]
@@ -368,3 +419,8 @@ static func voice_key(domain: String, key: String, variant: String = "") -> Stri
 static func subtitle(t: String) -> String:
 	var r := RegEx.create_from_string("\\[[^\\]]*\\]\\s*")
 	return r.sub(t, "", true).strip_edges()
+
+
+## The god's line for a chapter of the Missions (1-10) as it is shown: English, no audio tags; "" when there is none.
+static func chapter_line(domain: String, chapter: int) -> String:
+	return subtitle(String(GOD_VOICE.get(domain, {}).get("chapter%d" % chapter, "")))

@@ -102,6 +102,29 @@ func _go_ok(go: Dictionary) -> bool:
 	return false
 
 
+## The line that opens each chapter: the running god's own, 50 different ones, no audio tag on the screen, translated.
+func _chapter_lines() -> void:
+	var code := Lang.code
+	var seen := {}
+	g._reset()
+	g.tut = -1
+	for dm in UnitDefs.DOMAINS:
+		g.set_domain(dm)
+		for ch in Missions.CHAPTERS.size():
+			g.missions["id"] = Missions.CHAIN[Missions._first_of(ch)]["id"]
+			var raw: String = Lore.GOD_VOICE[dm].get("chapter%d" % (ch + 1), "")
+			var n := Lore.subtitle(raw).length()
+			_ok(raw.begins_with("[") and n >= 60 and n <= 130 and not seen.has(raw), "%s chapter %d: a line of its own, 60-130 characters (%d)" % [dm, ch + 1, n])
+			seen[raw] = true
+			for c in ["en", "de", "fr", "es", "it", "pt_BR", "pl"]:
+				Lang.use(c)
+				var t: String = Missions.current(g)["chapter_text"]
+				_ok(t.length() > 40 and not t.contains("[") and not t.contains("%") and (t.contains(Lore.subtitle(raw)) == (c == "en")),
+						"%s chapter %d in %s: %s" % [dm, ch + 1, c, t])
+	Lang.use(code)
+	_ok(seen.size() == 50 and Lore.chapter_line("nobody", 1) == "" and Lore.chapter_line("ember", 11) == "", "50 lines; none for an unknown god or chapter")
+
+
 func _play_chain(dm: String, save_at: int) -> void:
 	seed(7)
 	g._reset()
@@ -210,6 +233,31 @@ func _old_saves() -> void:
 		g.playing = false
 
 
+## Which chapter lines an old save still hears (Missions "said"): none in the middle of a chapter, its own once on the
+## chapter's first mission; a new Age starts from nothing.
+func _said() -> void:
+	g._reset()
+	g.tut = -1
+	for i in Missions.CHAIN.size():
+		var m := Missions.fresh()
+		m.erase("said")
+		m["id"] = Missions.CHAIN[i]["id"]
+		var ch := int(Missions.CHAIN[i]["ch"])
+		m = Missions.fix(m, g)
+		_ok(m["said"] == (ch if i == Missions._first_of(ch) else ch + 1), "%s without `said`: %d" % [Missions.CHAIN[i]["id"], m["said"]])
+	var over := Missions.fresh()
+	over.erase("said")
+	over["id"] = ""
+	_ok(Missions.fix(over, g)["said"] == 10, "chain done: nothing left to say")
+	g.buildings["sanctum"] = 12
+	g.day = 20
+	var first: Dictionary = Missions.fix({}, g)
+	_ok(first["said"] == int(Missions.CHAIN[Missions._index(first["id"])]["ch"]), "a save from before the missions: the chapter it starts in is still to come (%d)" % first["said"])
+	var m2 := Missions.fresh()
+	m2["said"] = 7
+	_ok(Missions.fix(m2.duplicate(), g)["said"] == 7 and Missions.carry(m2)["said"] == 0, "kept in a save, forgotten with the Age")
+
+
 ## Chapter 6 asks for the Inner Pass before the shrine behind it since 23 Dec 2026. Saves from the old order, written and
 ## loaded: each of the two missions is paid once, in an order that leads somewhere.
 func _swapped() -> void:
@@ -287,11 +335,13 @@ func _lairs() -> void:
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
 	var k := 0
+	_chapter_lines()
 	for dm in UnitDefs.DOMAIN_ORDER:
 		k += 1
 		_play_chain(dm, 10 + 15 * k)
 	_old_saves()
 	_swapped()
+	_said()
 	_lairs()
 	# every mission's words exist for each god and language
 	for code in ["de", "fr", "es", "it", "pt_BR", "pl"]:

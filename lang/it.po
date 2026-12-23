@@ -2426,6 +2426,46 @@ msgid "Another god takes the Age. Remember the name, Keeper. Next Age, we burn i
 msgstr "Un altro dio si prende l'Era. Ricorda il nome, Custode. Nella prossima Era, lo bruceremo."
 
 #: scripts/game/lore.gd voiced
+msgid "...one coal, Keeper... one coal is enough. Build close around me... and keep the wind off."
+msgstr "...una brace, Custode... una brace basta. Costruisci stretto intorno a me... e tieni lontano il vento."
+
+#: scripts/game/lore.gd voiced
+msgid "...I smell sap and smoke, Keeper. Stack the timber, stack the stone... I am done being small."
+msgstr "...sento odore di linfa e di fumo, Custode. Accatasta il legname, accatasta la pietra... Ho finito di essere piccolo."
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow think a small fire is a safe one... Go further out, Keeper. Teach them to fear sparks."
+msgstr "I Vuoti credono che un fuoco piccolo sia innocuo... Spingiti più lontano, Custode. Insegna loro a temere le scintille."
+
+#: scripts/game/lore.gd voiced
+msgid "No god ever won a war as a hot little tree. Build high, Keeper. I want fists."
+msgstr "Nessun dio ha mai vinto una guerra da alberello rovente. Costruisci in alto, Custode. Voglio dei pugni."
+
+#: scripts/game/lore.gd voiced
+msgid "Thicker walls, sharper iron. Then knock on every lord's door, Keeper. Knock with a hammer."
+msgstr "Mura più spesse, ferro più affilato. Poi bussa alla porta di ogni signore, Custode. Bussa col martello."
+
+#: scripts/game/lore.gd voiced
+msgid "Something old squats in the shrines and lets the altars go cold. Break the Pass, Keeper. I will warm its seat."
+msgstr "Qualcosa di vecchio sta accovacciato nei santuari e lascia raffreddare gli altari. Sfonda il Passo, Custode. Gli scalderò io il sedile."
+
+#: scripts/game/lore.gd voiced
+msgid "Down there lie my old forges, and things I should not have made. Bring a light, Keeper. And a bigger hammer."
+msgstr "Laggiù ci sono le mie vecchie forge, e cose che non avrei dovuto fare. Porta un lume, Custode. E un martello più grande."
+
+#: scripts/game/lore.gd voiced
+msgid "When the Hollow come, they come all together. Good! Stack the walls high, and save me a place at the front."
+msgstr "Quando i Vuoti arrivano, arrivano tutti insieme. Bene! Alza le mura, e tienimi un posto in prima fila."
+
+#: scripts/game/lore.gd voiced
+msgid "Sieges, Gates, rival gods: so much cold iron on one anvil. Strike, Keeper! Strike until it rings!"
+msgstr "Assedi, Porte, dèi rivali: quanto ferro freddo su una sola incudine. Colpisci, Custode! Colpisci finché non risuona!"
+
+#: scripts/game/lore.gd voiced
+msgid "A blade is made or ruined in its last heat. This is ours, Keeper. Strike clean, and do not look away."
+msgstr "Una lama riesce o si rovina nell'ultimo calore. Questo è il nostro, Custode. Colpisci pulito, e non distogliere lo sguardo."
+
+#: scripts/game/lore.gd voiced
 msgid "...little Keeper... can you hear the waves...?"
 msgstr "...piccolo Custode... senti le onde...?"
 
@@ -2552,6 +2592,46 @@ msgstr "L'Era se ne va con la marea. Saluta per bene, Custode."
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
 msgstr "Stavolta qualcun altro ha bevuto dal Pozzo degli Dei. La marea tornerà, tesoro."
+
+#: scripts/game/lore.gd voiced
+msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."
+msgstr "...plic... plic... sono io, tesoro. Costruisci un po', combatti un po'... e guardami riempire la coppa..."
+
+#: scripts/game/lore.gd voiced
+msgid "...ooh, something is sprouting... Leaves and saltwater, who knew? Raise the Sanctum, darling. I need room to splash."
+msgstr "...oh, sta spuntando qualcosa... Foglie e acqua salata, chi l'avrebbe detto? Innalza il Sacrario, tesoro. Mi serve spazio per sguazzare."
+
+#: scripts/game/lore.gd voiced
+msgid "I can hear Hollow out past the fields, darling... dry, scratchy things. Go and rinse them off the map."
+msgstr "Sento dei Vuoti oltre i campi, tesoro... cose secche che grattano. Va' a sciacquarli via dalla mappa."
+
+#: scripts/game/lore.gd voiced
+msgid "A queen should not have to wave with leaves, darling. Build higher. I want to arrive properly."
+msgstr "Una regina non dovrebbe salutare con le foglie, tesoro. Costruisci più in alto. Voglio arrivare come si deve."
+
+#: scripts/game/lore.gd voiced
+msgid "Thick walls at home, wet footprints in every lord's hall. That is how a queen visits, darling."
+msgstr "Mura spesse a casa, impronte bagnate nella sala di ogni signore. È così che una regina fa visita, tesoro."
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines have squatters, darling, and they are wearing crowns. Crowns! Go through the Pass and fetch me one."
+msgstr "Nei santuari ci sono degli abusivi, tesoro, e portano corone. Corone! Attraversa il Passo e portamene una."
+
+#: scripts/game/lore.gd voiced
+msgid "Old things sink, darling, and the ruins are full of them. Hold your breath and dive. Bring me something shiny."
+msgstr "Le cose vecchie affondano, tesoro, e le rovine ne sono piene. Trattieni il fiato e tuffati. Portami qualcosa che luccichi."
+
+#: scripts/game/lore.gd voiced
+msgid "They call it a Tide, darling, and nobody asked me. Stand on your walls. We will show them the real one."
+msgstr "La chiamano Marea, tesoro, e nessuno ha chiesto a me. Sali sulle mura. Mostreremo loro quella vera."
+
+#: scripts/game/lore.gd voiced
+msgid "Such big, serious Gates, darling, and all that lovely deep water behind them. Push, everyone! Push!"
+msgstr "Che Porte grandi e serie, tesoro, e dietro tutta quella bella acqua profonda. Spingete, tutti! Spingete!"
+
+#: scripts/game/lore.gd voiced
+msgid "It is nearly high water, darling, and even I can't see whose shore it will cover. Stay close. Don't let go of me."
+msgstr "È quasi alta marea, tesoro, e nemmeno io vedo quale riva coprirà. Resta vicino. Non lasciarmi andare."
 
 #: scripts/game/lore.gd voiced
 msgid "...rest, Keeper... the roots are listening..."
@@ -2682,6 +2762,46 @@ msgid "The Age was not ours. Bury the seeds deep, Keeper. Spring remembers."
 msgstr "L'Era non era nostra. Seppellisci a fondo i semi, Custode. La primavera ricorda."
 
 #: scripts/game/lore.gd voiced
+msgid "...you have warm hands, Keeper... Clear a little ground for me... and I will do the growing."
+msgstr "...hai le mani calde, Custode... Libera un po' di terra per me... e a crescere penserò io."
+
+#: scripts/game/lore.gd voiced
+msgid "...rain, and then light... A sapling asks for little. Good soil, patience, and a bed for anyone who is hurt."
+msgstr "...pioggia, e poi luce... Un germoglio chiede poco. Buona terra, pazienza, e un letto per chi è ferito."
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow are weeds, little one... Pull one, and then look further. Weeds never stop at the fence."
+msgstr "I Vuoti sono erbacce, piccolo... Strappane una, poi guarda più lontano. Le erbacce non si fermano mai allo steccato."
+
+#: scripts/game/lore.gd voiced
+msgid "Every tree dreams of walking, once. Build a little higher, Keeper, and I will step out of the soil."
+msgstr "Ogni albero sogna, una volta, di camminare. Costruisci un po' più in alto, Custode, e uscirò dalla terra."
+
+#: scripts/game/lore.gd voiced
+msgid "Fill the stores, mend the walls, keep the roads clear. A forest is patient, little one, but it is never careless."
+msgstr "Riempi le scorte, ripara le mura, tieni libere le strade. Una foresta è paziente, piccolo, ma mai distratta."
+
+#: scripts/game/lore.gd voiced
+msgid "It is so long since anyone swept those shrines, or sang in them. Open the Pass, little one. We will bring flowers."
+msgstr "È passato tanto da quando qualcuno ha spazzato quei santuari, o ci ha cantato. Apri il Passo, piccolo. Porteremo dei fiori."
+
+#: scripts/game/lore.gd voiced
+msgid "The deepest roots drink from the darkest places. Go down gently, little one. Not all that is buried is dead."
+msgstr "Le radici più profonde bevono nei luoghi più bui. Scendi piano, piccolo. Non tutto ciò che è sepolto è morto."
+
+#: scripts/game/lore.gd voiced
+msgid "When the Hollow rise, the grass bends and the oak stands. Be both, little one, and bring your wounded home to me."
+msgstr "Quando i Vuoti si levano, l'erba si piega e la quercia resta. Sii entrambe, piccolo, e riportami a casa i tuoi feriti."
+
+#: scripts/game/lore.gd voiced
+msgid "Go through the Gates the way a root goes through stone, Keeper: slowly, and all the way. Nothing keeps a root out."
+msgstr "Attraversa le Porte come una radice attraversa la pietra, Custode: piano, e fino in fondo. Niente ferma una radice."
+
+#: scripts/game/lore.gd voiced
+msgid "The fruit is almost ripe, little one, and every hungry thing knows it. Guard the branch with me a while longer."
+msgstr "Il frutto è quasi maturo, piccolo, e tutto ciò che ha fame lo sa. Sorveglia il ramo con me ancora un poco."
+
+#: scripts/game/lore.gd voiced
 msgid "...I see you, Keeper... I see everything..."
 msgstr "...ti vedo, Custode... vedo tutto..."
 
@@ -2808,6 +2928,46 @@ msgstr "L'Era chiude gli occhi. Dormi bene. Sarò sotto il letto."
 #: scripts/game/lore.gd voiced
 msgid "They wear the crown now. Let them. Crowns shine so nicely in the dark."
 msgstr "Ora portano la corona. Lasciali fare. Le corone brillano così bene al buio."
+
+#: scripts/game/lore.gd voiced
+msgid "...shh... nobody knows I am here yet. Build, Keeper... quietly... Let them think it is only a city."
+msgstr "...sst... nessuno sa ancora che sono qui. Costruisci, Custode... piano... Lascia che la credano solo una città."
+
+#: scripts/game/lore.gd voiced
+msgid "...a seed casts no shadow, Keeper... Rather embarrassing, for me. Raise the Sanctum. I would like one of my own."
+msgstr "...un seme non fa ombra, Custode... Piuttosto imbarazzante, per me. Innalza il Sacrario. Ne vorrei una tutta mia."
+
+#: scripts/game/lore.gd voiced
+msgid "I know where the Hollow sleep, Keeper... Not the near ones. The others. Shall we go and wake them?"
+msgstr "So dove dormono i Vuoti, Custode... Non quelli vicini. Gli altri. Andiamo a svegliarli?"
+
+#: scripts/game/lore.gd voiced
+msgid "A voice in the branches is easy to ignore, Keeper. A hand on the shoulder is not. Build higher."
+msgstr "Una voce tra i rami è facile da ignorare, Custode. Una mano sulla spalla no. Costruisci più in alto."
+
+#: scripts/game/lore.gd voiced
+msgid "Every lord on this island has a back door, Keeper. Guard ours first. Then we will try their handles."
+msgstr "Ogni signore di quest'isola ha una porta sul retro, Custode. Prima sorveglia la nostra. Poi proveremo le loro maniglie."
+
+#: scripts/game/lore.gd voiced
+msgid "The shrines talk in their sleep. I would rather they talked only to us. Go through the Pass, Keeper."
+msgstr "I santuari parlano nel sonno. Preferirei che parlassero solo a noi. Attraversa il Passo, Custode."
+
+#: scripts/game/lore.gd voiced
+msgid "There is a room below the ruins that is darker than I am. I am curious, Keeper. And a little jealous. Go down."
+msgstr "C'è una stanza sotto le rovine più buia di me. Sono curioso, Custode. E un po' geloso. Scendi."
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow never knock, and they never whisper. No manners at all. Meet them at the walls, Keeper. I will be right behind them."
+msgstr "I Vuoti non bussano mai, e non sussurrano mai. Nessuna educazione. Accoglili alle mura, Custode. Io sarò proprio dietro di loro."
+
+#: scripts/game/lore.gd voiced
+msgid "Everyone will be watching the Gates, Keeper. Let them. Nobody ever thinks to watch their own shadow."
+msgstr "Tutti terranno d'occhio le Porte, Custode. Lasciali fare. Nessuno pensa mai a tenere d'occhio la propria ombra."
+
+#: scripts/game/lore.gd voiced
+msgid "The Godwell is making up its mind, and for once I do not know the secret. Stay close, Keeper. Listen with me."
+msgstr "Il Pozzo degli Dei sta decidendo, e per una volta non conosco il segreto. Resta vicino, Custode. Ascolta con me."
 
 #: scripts/game/lore.gd voiced
 msgid "...order... light... rise, Keeper..."
@@ -2937,85 +3097,85 @@ msgstr "Il sole tramonta su quest'Era. Abbiamo tenuto fede al giuramento, Custod
 msgid "The Age is judged, and not in our favour. We accept the verdict. We will appeal."
 msgstr "L'Era è stata giudicata, e non a nostro favore. Accettiamo il verdetto. Faremo appello."
 
+#: scripts/game/lore.gd voiced
+msgid "...let it be written... one seed, one Keeper, one city. Lay the stones straight..."
+msgstr "...sia scritto... un seme, un Custode, una città. Posa le pietre ben dritte..."
+
+#: scripts/game/lore.gd voiced
+msgid "...I can almost read by my own light... Raise the Sanctum, Keeper, and shelter the wounded. That comes first."
+msgstr "...riesco quasi a leggere con la mia luce... Innalza il Sacrario, Custode, e dai riparo ai feriti. Questo viene prima."
+
+#: scripts/game/lore.gd voiced
+msgid "The Hollow hold land they have no right to... Serve them notice, Keeper. Start near, then go further."
+msgstr "I Vuoti occupano terre a cui non hanno diritto... Notifica loro lo sfratto, Custode. Comincia da vicino, poi va' più lontano."
+
+#: scripts/game/lore.gd voiced
+msgid "A law without a body is only advice. Build higher, Keeper, and I will enforce it in person."
+msgstr "Una legge senza corpo è solo un consiglio. Costruisci più in alto, Custode, e la farò rispettare di persona."
+
+#: scripts/game/lore.gd voiced
+msgid "Strong walls, full stores, a vow we mean to keep. Then visit the neighbouring lords, Keeper, and read them the law."
+msgstr "Mura solide, scorte piene, un voto che intendiamo mantenere. Poi va' dai signori vicini, Custode, e leggi loro la legge."
+
+#: scripts/game/lore.gd voiced
+msgid "Whoever holds a shrine without right will be asked to leave. Go through the Pass, Keeper, and ask firmly."
+msgstr "Chi tiene un santuario senza diritto sarà pregato di andarsene. Attraversa il Passo, Custode, e chiedilo con fermezza."
+
+#: scripts/game/lore.gd voiced
+msgid "Under the ruins lies everything we gods would rather forget. The record must be complete, Keeper. Bring it up."
+msgstr "Sotto le rovine giace tutto ciò che noi dèi preferiremmo dimenticare. Il registro dev'essere completo, Custode. Portalo su."
+
+#: scripts/game/lore.gd voiced
+msgid "When the Hollow come, every law comes down to one word, Keeper. The word is: stand. I will say it with you."
+msgstr "Quando arrivano i Vuoti, ogni legge si riduce a una parola, Custode. La parola è: resisti. La dirò con te."
+
+#: scripts/game/lore.gd voiced
+msgid "The Gates of the Godwell are a court, and we will be heard. Bring your champions, Keeper. Bring witnesses."
+msgstr "Le Porte del Pozzo degli Dei sono un tribunale, e saremo ascoltati. Porta i tuoi campioni, Custode. Porta dei testimoni."
+
+#: scripts/game/lore.gd voiced
+msgid "Our case is nearly made, and soon the Godwell will weigh it. Hold the line, Keeper, and let the scales settle."
+msgstr "La nostra causa è quasi esposta, e presto il Pozzo degli Dei la peserà. Tieni la linea, Custode, e lascia che la bilancia si fermi."
+
 #: scripts/game/missions.gd
 msgid "The First Root"
 msgstr "La prima radice"
-
-#: scripts/game/missions.gd
-msgid "“A seed in the ash, Keeper. Small. Hungry. Yours. Build around me, and I will grow.”"
-msgstr "«Un seme nella cenere, Custode. Piccolo. Affamato. Tuo. Costruisci intorno a me, e crescerò.»"
 
 #: scripts/game/missions.gd
 msgid "A Sapling Stirs"
 msgstr "Un germoglio si desta"
 
 #: scripts/game/missions.gd
-msgid "“I can feel the sun now. Give me a Sanctum worth growing in, and let me reach for it.”"
-msgstr "«Ora sento il sole. Dammi un Sacrario in cui valga la pena crescere, e lasciami raggiungerlo.»"
-
-#: scripts/game/missions.gd
 msgid "The Hunt Widens"
 msgstr "La caccia si allarga"
-
-#: scripts/game/missions.gd
-msgid "“The Hollow nest wherever we are not. Go where they are, Keeper, and come home heavier than you left.”"
-msgstr "«I Vuoti fanno il nido ovunque non siamo. Va' dove sono, Custode, e torna a casa più carico di quando sei partito.»"
 
 #: scripts/game/missions.gd
 msgid "A Body for the God"
 msgstr "Un corpo per il dio"
 
 #: scripts/game/missions.gd
-msgid "“Roots, then hands. Raise me high enough, and I will walk with your marches.”"
-msgstr "«Radici, poi mani. Innalzami abbastanza, e marcerò con le tue schiere.»"
-
-#: scripts/game/missions.gd
 msgid "The Keeper's Roads"
 msgstr "Le strade del Custode"
-
-#: scripts/game/missions.gd
-msgid "“Every road out of your city is a promise. Keep them open, and let the lords learn your banner.”"
-msgstr "«Ogni strada che esce dalla tua città è una promessa. Tienile aperte, e che i signori imparino il tuo stendardo.»"
 
 #: scripts/game/missions.gd
 msgid "The Shrine Wars"
 msgstr "Le guerre dei santuari"
 
 #: scripts/game/missions.gd
-msgid "“The shrines are singing, Keeper, and not for me. Not yet. Take them, and let them learn my name.”"
-msgstr "«I santuari cantano, Custode, e non per me. Non ancora. Prendili, e che imparino il mio nome.»"
-
-#: scripts/game/missions.gd
 msgid "Deep Places"
 msgstr "Luoghi profondi"
-
-#: scripts/game/missions.gd
-msgid "“The old world is still down there, under the ruins. Go deep, and bring back what the Hollow guard.”"
-msgstr "«Il vecchio mondo è ancora laggiù, sotto le rovine. Scendi, e riporta ciò che i Vuoti custodiscono.»"
 
 #: scripts/game/missions.gd
 msgid "The Hollow Tide"
 msgstr "La Marea dei Vuoti"
 
 #: scripts/game/missions.gd
-msgid "“Here it comes: the whole Hollow, all at once. Stand, Keeper. Stand, and I will stand with you.”"
-msgstr "«Eccola: tutti i Vuoti, insieme. Resisti, Custode. Resisti, e io resisterò con te.»"
-
-#: scripts/game/missions.gd
 msgid "Ascension"
 msgstr "Ascensione"
 
 #: scripts/game/missions.gd
-msgid "“The Gates are open. Everything we built was for this. Walk to the Godwell, and take what is ours.”"
-msgstr "«Le Porte sono aperte. Tutto ciò che abbiamo costruito era per questo. Cammina fino al Pozzo degli Dei, e prendi ciò che è nostro.»"
-
-#: scripts/game/missions.gd
 msgid "The Godwell's Choice"
 msgstr "La scelta del Pozzo degli Dei"
-
-#: scripts/game/missions.gd
-msgid "“The Godwell will choose before the Age is out. Let it find us standing at its edge.”"
-msgstr "«Il Pozzo degli Dei sceglierà prima che l'Era finisca. Che ci trovi in piedi sul suo orlo.»"
 
 #: scripts/game/missions.gd
 msgid "Raise the %s to level %d"
@@ -8928,6 +9088,10 @@ msgstr "Chiudi"
 #: scripts/ui/mission_card.gd
 msgid "Chapter %d of %d: %s"
 msgstr "Capitolo %d di %d: %s"
+
+#: scripts/ui/mission_card.gd
+msgid "Tap the words to hear your god say them again."
+msgstr "Tocca le parole per risentirle dalla voce del tuo dio."
 
 #: scripts/ui/mission_card.gd
 msgid "Mission %d of %d"

@@ -4,11 +4,10 @@ Run it after adding or changing a sound.   python3 tools/audio/levels.py
 Effects are matched on their loudest 400 ms, music, beds and voices on their whole length (both LUFS). Files stay as
 they are. The limits keep a thin, spiky sound from being pushed into the limiter: peak after gain at most PEAK."""
 import glob, os
-from measure import measure, ROOT
+from measure import measure, ROOT, WHISPER
 
 MUSIC, VOICE, AMBIENT = -17.0, -16.0, -26.0
 PEAK = {"sfx": -1.0, "voice": 2.0, "music": 0.0, "ambient": 0.0}     # voices: the limiter may shave a consonant
-WHISPER = {"aurum_stage1", "verdant_stage1", "tide_stage1", "tide_greet_soft", "aurum_greet_soft"}     # meant to be quiet
 BED = {"forest": -27.0, "coast": -27.0, "battle": -22.0, "city": -25.0, "war": -28.0}   # war: drums under the map bed when at war
 SFX = [   # loudest 400 ms
     (-24.0, "panel_open panel_close research select order_move"),

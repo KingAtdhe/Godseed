@@ -1642,7 +1642,7 @@ state as `g`); state `Game.missions` (saved). The tab and its Go button are the 
   failed; save, oldsave, troops, text, lang, tutorial (Ember, 16 shots, 1651 s on this machine), tidings, content pass.
   97 new texts in six languages, machine-made (no native speaker has read them).
 - **Left**: the tab, the Go button and a claim sound (interface; `claim` returns "mission" / "chapter" / "chain" for
-  it). The chapter lines are one voice for all five gods. Nothing tells the player when a mission starts by itself
+  it). (The chapter lines are in each god's own voice since 23 Dec, see the end.) Nothing tells the player when a mission starts by itself
   (a toast or the badge is the interface's choice). In the next Age the chain starts again at chapter 1 with the same
   rewards; a player who finished it early in an Age has nothing more until the next. The bot's `MISSIONS=follow` is a
   stand-in for a player who taps Go; nobody has played the chain by hand.
@@ -2029,3 +2029,48 @@ of battle with its HUD, and a march at three zooms). `missions_play.gd` takes `S
 - **Tests**: `behemoth_probe.gd` (new, 96 checks: all of the above; `ONLY=shots`, `SHOT_DIR`), `lang_shots` has the panel with
   it down. `pacing_sim` prints `KIND` / `DAYS` (what each kind of battle paid, on which days), `EARNED` (Sigils, Relics, Ichor)
   and `GOALS` (Rites, Labours and Orders for lairs met); its calendar begins on a Saturday, not a Wednesday as it said.
+
+## Chapter lines in each god's voice (23 Dec 2026, writer)
+The line that opens each of the 10 mission chapters was one text for all five gods. Now each god has its own: 50 lines in
+`Lore.GOD_VOICE`, keys `chapter1`-`chapter10`, for `audio/voice/<domain>_chapter<N>.ogg` (`SfxBus.god(domain, "chapterN")`).
+- **To be recorded: 5,171 characters (5,694 with the audio tags)**; Ember 970, Tide 1,044, Verdant 1,071, Umbra 1,050, Aurum 1,036
+  (with tags 1,070 / 1,158 / 1,169 / 1,158 / 1,139). 60-130 characters a line, one tag at the start of each. Chapters 1-3 are
+  whispered (Seed, Sapling), chapter 4 is soft (Kharzul growls), then the god's full voice; Nocthis whispers when he likes.
+- **On the card**: `Missions.current(g)["chapter_text"]` is the running god's line in quotes, translated, without tags
+  (`Lore.chapter_line`; "" for a god or chapter without one). The ten shared lines and their translations are gone.
+- **True whenever the chapter opens**: a player who is fast stands in chapter 6 before day 15, in chapter 8 before the Tide and in
+  chapter 9 before the Gates open, a slow one or an old save after it. So no line says that Gates or shrines "are open" or that the
+  Hollow come now (the old ones did), no line names a day, a body, an Aspect or a stage reached, and chapter 10 leaves the Age undecided.
+- **Languages**: de, fr, es, it, pt_BR, pl, machine-made like the rest (longest: French, Merrowen's chapter 2, 150 characters).
+- **Until the recordings are in** `rites_probe` ("god voices complete") and `text_probe` ("no recording: ...", 50 lines) fail on exactly
+  these 50 files; nothing was switched off. Playback is not wired. For it: `Sfx.voice` shows a subtitle, and the mission
+  card already shows the words (the stage card has the same case and its lines go without one).
+- **Checked**: `missions_probe` (50 different lines, length, no tags, seven languages), new `chapters_shots.gd` (every mission and
+  chapter's end for every god: card and button on the screen, the line whole).
+
+## Chapter lines recorded (23 Dec 2026, sound designer)
+Nobody has listened: words checked by speech recognition, levels measured, moments counted by probe.
+- **44 of the 50 lines are recorded** (ElevenLabs v4, the gods' voices, default settings, one take each, none repeated):
+  chapters 1-8 for all five gods and chapter 9 for all but Sylvara. The round's cap was 2,500 credits, all 50 cost about 2,857
+  (half a credit a character, tags counted); 2,497 were spent. **Still to record, about 360 credits**: `verdant_chapter9` and
+  `chapter10` of every god. Until then those are read on the card, not heard, and `rites_probe` ("god voices complete") and
+  `text_probe` ("no recording") fail on exactly these six. Ids in `tools/audio/source/elevenlabs.json` (`chapters_23dec`).
+- **To add them**: save the takes as `voice__<domain>_chapter<N>.mp3`, `python3 tools/audio/process_new.py <folder>` (new kind
+  `voice__`: silence cut, -16 LUFS, whispers -19, sharp consonants held by at most 4 dB), `levels.py`, import. Nothing in the
+  code changes. The `.import` files of audio are ignored by git.
+- **Words**: sherpa-onnx, Whisper base.en, on the finished files: 0.967-1.000 letters alike, no line cut or missing words; what
+  differs is spelling or a word heard alike ("goal" for coal, "god hours" for guard ours). 6.0-9.8 s long.
+- **Levels** after `SoundLevels.GAIN`: 16 whispers -19.0 LUFS (chapters 1-3, Nocthis also 7; `measure.WHISPER`), the 28 others -17.0 to
+  -16.0, peaks at most +2 dB before the limiter, like the other lines.
+- **When he speaks**: the first time the mission card shows a chapter: 2 s after a chapter's claim (the horn is 1.7 s), 0.6 s after
+  the card opens otherwise. Once per chapter per Age: `Game.missions["said"]`, the last chapter spoken, set as the line begins (with
+  the sound off too). `Sfx.chapter` waits while another god line sounds; if there is no quiet moment in 20 s, the line is left for
+  the card's next opening. Never in the tutorial. Small talk (idle, greeting, built) does not cut it, a raid or a stage line does.
+- **Card closed, scene changed**: he goes on, between city and map too, and the subtitle comes (not for the last second); with
+  the card open there is none. A battle or the title stops him. Volume, mute and the ducked music as for every line.
+- **Old saves** without `said`: in the middle of a chapter that chapter stays silent; on its first mission it is spoken once.
+- **On the card**: a small horn stands before the words when there is a recording; a tap on them plays the line again (`LineRow`,
+  hold text in six languages). Chapter 1 stays in the base pack (`packs.py`, `Packs.KEEP_GLOBS`): it comes before the extra pack.
+- **Checked**: `sound_moments` has a chapter part (`ONLY=chapters` runs it alone); `missions_probe` checks `said` for old saves.
+  One early run lost the line on the way from the map to the city; 18 later runs with a check there did not, cause not found.
+  `sound_moments` once counted two chimes in one moment on the map (a research sound and a vow letter by chance), not in two reruns.

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Turns raw ElevenLabs takes into game files.   python3 tools/audio/process_new.py <folder of sfx__name.mp3 / ambient__name.mp3>
+"""Turns raw ElevenLabs takes into game files.   python3 tools/audio/process_new.py <folder of sfx__ / ambient__ / voice__name.mp3>
 Effects: mono, the silence before the first sound cut (so a button answers at once) and the dead tail, short fades, peak at -3 dB.
+God lines: mono, silence cut (gently: a whisper starts softly), -16 LUFS, whispers -19, peak at most -1 dB.
 Beds: mono, rare loud events held down (a bed must not jump out), 
 re-cut to about 22 s from its own pieces, the loop closed by a crossfade, -24 LUFS."""
 import sys, os, glob, subprocess, tempfile
 import numpy as np, soundfile as sf, pyloudnorm as pl
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "audio")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from measure import WHISPER, ROOT
 SR = 44100
 
 
@@ -76,6 +78,18 @@ def tame(x):
     return x * 10 ** (-3 / 20) / np.abs(x).max()
 
 
+def hold_peaks(x, most, top):
+    """A line of a few sharp consonants over a soft voice stays under the others: its peaks are held by at most `most` dB
+    (2 ms), what is still over `top` after that lowers the whole line."""
+    top = max(top, np.abs(x).max() * 10 ** (-most / 20))
+    a = int(SR * 0.002)
+    e = np.maximum.reduce([np.roll(np.abs(x[:, 0]), k) for k in range(-a, a + 1, 4)] + [np.abs(x[:, 0])])
+    k = np.hanning(2 * a + 1)
+    g = np.convolve(np.pad(np.minimum(1.0, top / np.maximum(e, 1e-9)), a, mode="edge"), k / k.sum(), "valid")
+    x = x * g[:, None]
+    return x * min(1.0, 10 ** (-1 / 20) / np.abs(x).max())
+
+
 def longer(x, secs=22.0, seed=5):
     """A short bed repeats its one bird every few seconds. Random pieces of it, crossfaded in a new order, do not."""
     r = np.random.default_rng(seed)
@@ -106,6 +120,10 @@ if __name__ == "__main__":
             x *= 10 ** ((-24 - pl.Meter(SR).integrated_loudness(x)) / 20)
             pk = np.abs(x).max()
             x *= min(1.0, 0.8 / pk)
+        elif kind == "voice":
+            x = trim(x, -42, -50)
+            x *= 10 ** (((-19 if name in WHISPER else -16) - pl.Meter(SR).integrated_loudness(x)) / 20)
+            x = hold_peaks(x, 4.0, 10 ** (-1 / 20))
         else:
             x = tame(trim(x, -30 if name == "research" else -32))
         save(x, f"{ROOT}/{kind}/{name}.ogg", 3 if kind == "ambient" else 5)

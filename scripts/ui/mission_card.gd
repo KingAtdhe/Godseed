@@ -180,6 +180,7 @@ static func _key(cur: Dictionary) -> String:
 static func open(host: Node, done_now: String = "") -> VBoxContainer:
 	var box: VBoxContainer = host._modal("", WIDTH)
 	box.name = "MissionCard"
+	box.get_meta("backdrop").add_to_group(&"mission_card")   # Sfx: the god's words stand here, no subtitle meanwhile
 	box.add_theme_constant_override("separation", 12)
 	box.get_child(0).visible = false   # (the modal's own title: the card draws its own strip)
 	_fill(host, box, done_now)
@@ -233,10 +234,27 @@ static func _fill(host: Node, box: VBoxContainer, done_now: String) -> void:
 		nt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nt.custom_minimum_size = Vector2(w, 0)
 		UiKit.shrink(nt, w)
-	var line := UiKit.label(box, cur["chapter_text"], 22, Color(0.86, 0.8, 0.68))
+	_speak(cur, 2.0 if big else 0.6)   # after the chapter's horn (1.7 s) or the card's own sound
+	var lrow := HBoxContainer.new()
+	lrow.name = "LineRow"
+	lrow.add_theme_constant_override("separation", 10)
+	box.add_child(lrow)
+	var lw := w
+	if SfxBus.has_chapter(Game.domain, int(cur["chapter"])):   # tap the words: he says them again
+		var horn := UiKit.picture(Icons.res("ui_horn"), 34)
+		horn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lrow.add_child(horn)
+		lw -= 44.0
+		lrow.mouse_filter = Control.MOUSE_FILTER_STOP
+		lrow.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and not (HoldCard.current != null and HoldCard.current.held) \
+					and Rect2(Vector2.ZERO, lrow.size).has_point(e.position):
+				SfxBus.chapter(Game.domain, int(cur["chapter"]), 0.0))
+		HoldCard.on(lrow, {"title": cur["chapter_title"], "icon": Icons.res("ui_horn"), "lines": ["Tap the words to hear your god say them again."]})
+	var line := UiKit.label(lrow, cur["chapter_text"], 22, Color(0.86, 0.8, 0.68))
 	line.name = "Line"
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.custom_minimum_size = Vector2(w, 0)
+	line.custom_minimum_size = Vector2(lw, 0)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var n := UiKit.label(box, Lang.f("Mission %d of %d", [int(cur["index"]), int(cur["count"])]), 20, Color(0.7, 0.68, 0.62))
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -291,6 +309,16 @@ static func _fill(host: Node, box: VBoxContainer, done_now: String) -> void:
 			went = cur["go"].duplicate()
 			# after the press's own little animation: a scene change in the middle of it leaves its tween orphaned
 			host.get_tree().create_timer(0.08).timeout.connect(host.mission_go.bind(cur["go"])))
+
+
+## The god speaks the line of a chapter that the card shows for the first time in this Age: once, remembered in the save
+## as it begins (with the sound off too: the words were there to read). Without a recording nothing is remembered.
+static func _speak(cur: Dictionary, delay: float) -> void:
+	var ch := int(cur["chapter"])
+	var m: Dictionary = Game.missions
+	if Game.tut >= 0 or ch <= int(m.get("said", 0)):
+		return
+	SfxBus.chapter(Game.domain, ch, delay, func(): m["said"] = ch)
 
 
 static func _big_button(box: VBoxContainer, text: String, cb: Callable) -> Button:

@@ -71,6 +71,20 @@ static func stage_line(domain: String, st: int) -> void:
 		s.voice("%s_stage%d" % [domain, st], true)
 
 
+## The god's line for a chapter of the Missions (1-10): after `delay` s, when no other line sounds. `begun` is called as
+## it starts. Its words stand on the mission card; with the card closed they are a subtitle (Sfx.chapter).
+static func chapter(domain: String, ch: int, delay: float, begun: Callable = Callable()) -> void:
+	var s := _sfx()
+	if s:
+		s.chapter("%s_chapter%d" % [domain, ch], delay, begun)
+
+
+## Is there a recording of it (the extra pack may still be on its way)?
+static func has_chapter(domain: String, ch: int) -> bool:
+	var s := _sfx()
+	return s != null and s._stream(s.VOICE_DIR, "%s_chapter%d" % [domain, ch]) != null
+
+
 ## A Saga moment (Sfx.CUES); a sound that gives way to one in the same moment; the war drums under the map.
 static func cue(n: String) -> void:
 	var s := _sfx()

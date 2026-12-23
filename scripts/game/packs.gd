@@ -28,7 +28,7 @@ const KEEP_GLOBS := ["art/champions/champ_kael/*", "art/champions/champ_kael_*",
 		"art/champions/champ_dorran_*", "art/champions/champ_nerys/*", "art/champions/champ_nerys_*",
 		"art/champions/champ_fenn/*", "art/champions/champ_fenn_*", "art/champions/champ_vesper/*",
 		"art/champions/champ_vesper_*", "art/champions/champ_tavian/*", "art/champions/champ_tavian_*", "audio/voice/god_*",
-		"audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*"]
+		"audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*"]
 
 ## "" (not needed or not started), "fetch", "ready", "offline"
 static var state := ""
