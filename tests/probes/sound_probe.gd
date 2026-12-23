@@ -104,8 +104,11 @@ func _report(t: float) -> void:
 		total += starts[k]
 	for k in per_sec:
 		peak = maxi(peak, per_sec[k])
+	var battle: float = current_scene.time
 	print("battle %.0f s: %d sounds, %.1f a second (busiest second %d), voices at once: most %d, mean %.1f" % [
 			t, total, total / t, peak, most, sum / float(f)])
+	print("  %.1f frames a second; the battle's own clock ran %.0f s%s" % [f / t, battle, "" if battle > t * 0.95 else \
+			": THE MACHINE IS TOO BUSY, the fight ran slow and the numbers above are too low (%.1f a second of battle)" % (total / battle)])
 	var names := starts.keys()
 	names.sort_custom(func(a, b): return starts[a] > starts[b])
 	for k in names:

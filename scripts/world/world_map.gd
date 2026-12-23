@@ -66,6 +66,8 @@ func _ready() -> void:
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_home.connect(_on_march_home)
+	Game.built.connect(_on_built)
+	Game.researched.connect(_on_researched)
 	Game.site_lost.connect(_on_site_lost)
 	Game.raid_coming.connect(_on_raid_coming)
 	Game.codex_unlocked.connect(_on_codex)
@@ -633,7 +635,7 @@ func mission_go(go: Dictionary) -> void:
 			var s := MissionCard.find_site(gen.sites, go, gen.site("home")["pos"])
 			if s.is_empty():
 				_close_panel()
-				_show_toast(Lang.t("There is none on the map right now.") + " " + Missions.current(Game)["text"])
+				_refuse(Lang.t("There is none on the map right now.") + " " + Missions.current(Game)["text"])
 				return
 			_vault = String(go.get("site", "")) == "vault"   # the ruin's panel opens on its deep vault
 			var p: Vector2 = s["pos"]
@@ -1040,9 +1042,9 @@ func _season_results() -> void:
 		SfxBus.play("victory" if int(r["rank"]) == 1 else "stage_up")
 	var after := 3.2 if crown != "" else 1.4   # the god speaks once the fanfare or the choir has had its moment
 	if int(r["rank"]) != 1:   # a rival took the Age: the god says so after the chime
-		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "age_lost"))
+		get_tree().create_timer(after).timeout.connect(_god_word.bind("age_lost"))
 	elif crown == "you":
-		get_tree().create_timer(after).timeout.connect(func(): SfxBus.god(Game.domain, "win"))
+		get_tree().create_timer(after).timeout.connect(_god_word.bind("win"))
 	var box := _modal(Lang.f("The %s ends", Season.AGES[Game.age]["name"]), 1180, "season")   # wide: with the missions' line and larger text it must fit 939
 	var lines := PackedStringArray()
 	for i in r["ranks"].size():
@@ -1068,6 +1070,11 @@ func _season_results() -> void:
 		Game.new_season()
 		Game.set_meta("skip_fall", true)
 		get_tree().change_scene_to_file("res://scenes/ui/Intro.tscn"), 460, 84)
+
+
+## (A method: after "Begin the next Age" it finds nobody, and does not cut the new god's own line in the intro.)
+func _god_word(key: String) -> void:
+	SfxBus.god(Game.domain, key)
 
 
 func _on_raid_coming(r: Dictionary) -> void:
@@ -1478,6 +1485,22 @@ func _on_battle_ready(m: Dictionary) -> void:
 
 func _on_mail(_m: Variant) -> void:
 	SfxBus.soft("mail")   # gives way to a Saga moment's own sound
+
+
+## Work in the city that ends while you look at the map (it was silent, only the city said so).
+func _on_built(id: String) -> void:
+	_done_in_city(Buildings.DEFS[id]["name"], Game.level(id))
+
+
+func _on_researched(id: String) -> void:
+	_done_in_city(Buildings.RESEARCH[id]["name"], int(Game.research[id]))
+
+
+func _done_in_city(what: String, lv: int) -> void:
+	if Game.tut >= 0:   # the first lessons have their own words
+		return
+	SfxBus.soft("build_done")
+	_show_toast(Lang.f("%s reached level %d.", [what, lv]))
 
 
 func _on_march_home(m: Dictionary) -> void:

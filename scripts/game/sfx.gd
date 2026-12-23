@@ -36,6 +36,14 @@ const FILL := ["swings", "impacts", "shots", "hit_structure", "hollow_attack"]  
 const VARIANTS := {"swing": ["swing", "swing_spear"], "hit": ["hit", "hit_shield"]}   # one of these at random
 const COPY_DB := -2.5    # each copy already sounding makes the next one this much quieter
 
+## Where in a file its moment is (s, measured: the loudest attack of the whoosh, the twang, the throw). Unit starts the
+## sound of an attack this long before the blow lands or the missile leaves, so ear and eye meet. A file whose moment
+## comes later than the motion has time for starts further in (the catapult's arm is up 0.22 s after it begins).
+const MOMENT := {
+	"swing": 0.18, "ram": 0.32, "hollow_attack": 0.35, "bow": 0.12, "crossbow": 0.02, "sling": 0.4, "spell": 0.6,
+	"catapult": 1.0,
+}
+
 ## How far each bus steps back while a god speaks (dB).
 const DUCK := {"Music": -8.0, "Ambient": -8.0, "Battle": -6.0}
 const BUSES := ["Music", "Ambient", "Battle", "Ui", "Voice"]
@@ -44,6 +52,7 @@ var music_volume_db := -8.0
 var sfx_volume_db := -2.0
 var muted := false
 var refused := 0         # sounds held back by the limits (for probes)
+var starts: Array = []   # the latest effects started, [ms, name] (for probes)
 
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -114,7 +123,8 @@ func _layer(bus: StringName) -> Dictionary:
 # ------------------------------------------------------------------------------------------------------ god voices
 
 ## A god line (res://audio/voice/<name>.ogg): one at a time (a new line cuts the old one), the rest ducked. "" stops it.
-func voice(n: String) -> void:
+## `stage_text`: a stage line where no card shows its words (the city) has a subtitle like the others.
+func voice(n: String, stage_text: bool = false) -> void:
 	if n == "":
 		_voice.stop()
 		_set_duck(0.0)
@@ -129,7 +139,7 @@ func voice(n: String) -> void:
 	_voice.volume_db = SoundLevels.gain("voice", n)
 	_voice.play()
 	_set_duck(1.0)
-	_subtitle(n)
+	_subtitle(n, stage_text)
 
 
 var _sub: Label
@@ -137,12 +147,18 @@ var _sub_tween: Tween
 
 
 ## The line as text near the top of the screen (buttons sit at the bottom), while the god speaks. The stage lines have their own card.
-func _subtitle(n: String) -> void:
+func _subtitle(n: String, stage_text: bool = false) -> void:
 	_hide_subtitle()
 	var dm := n.get_slice("_", 0)
 	var key := n.trim_prefix(dm + "_")
-	if not GameSettings.subtitles or key.begins_with("stage") or not Lore.GOD_VOICE.has(dm) \
-			or not Lore.GOD_VOICE[dm].has(key):
+	if not GameSettings.subtitles or not Lore.GOD_VOICE.has(dm):
+		return
+	var words := ""
+	if key.begins_with("stage"):
+		words = Lore.STAGE_LINES[dm][int(key)] if stage_text else ""   # "stage3" -> 3
+	elif Lore.GOD_VOICE[dm].has(key):
+		words = Lore.subtitle(Lore.GOD_VOICE[dm][key])
+	if words == "":
 		return
 	if _sub == null:
 		var layer := CanvasLayer.new()
@@ -164,7 +180,7 @@ func _subtitle(n: String) -> void:
 		_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 		_sub.add_theme_constant_override("outline_size", 12)
 		layer.add_child(_sub)
-	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), Lore.subtitle(Lore.GOD_VOICE[dm][key])])
+	_sub.text = Lang.f("%s: %s", [String(UnitDefs.DOMAINS[dm]["god"]).get_slice(",", 0), words])
 	var w := _sub.get_theme_font("font").get_string_size(_sub.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 100.0
 	w = minf(w, 1150.0)
 	_sub.custom_minimum_size.x = w
@@ -255,10 +271,18 @@ func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 	p.pitch_scale = pitch * randf_range(0.985, 1.015)
 	p.set_meta("fam", n)
 	p.play()
+	_started(n)
+
+
+func _started(n: String) -> void:
+	starts.append([Time.get_ticks_msec(), n])
+	if starts.size() > 400:
+		starts = starts.slice(200)
 
 
 ## A sound at a point in the 3D scene, a little different every time (pitch, level and, for blows, the recording).
-func play_at(n: String, pos: Vector3, vol_db: float = 0.0) -> void:
+## `from`: seconds into the file to start at (MOMENT).
+func play_at(n: String, pos: Vector3, vol_db: float = 0.0, from: float = 0.0) -> void:
 	if muted or _away:
 		return
 	var take: String = VARIANTS[n].pick_random() if VARIANTS.has(n) else n
@@ -290,7 +314,15 @@ func play_at(n: String, pos: Vector3, vol_db: float = 0.0) -> void:
 	p.pitch_scale = randf_range(0.93, 1.07)
 	p.set_meta("fam", fam)
 	p.global_position = pos
-	p.play()
+	p.play(from)
+	_started(take)
+
+
+## The battle is left: its blows and its roar stop with it (they went on over the map after a retreat).
+func leave_battle() -> void:
+	for p in _pool3d:
+		p.stop()
+	crowd(0.0)
 
 
 ## A player that is not busy; an important sound may take the place of a common blow.
@@ -375,7 +407,8 @@ func soft(n: String) -> void:
 
 
 func _soft(n: String) -> void:
-	if Time.get_ticks_msec() - _cue_ms > 500:
+	var now := Time.get_ticks_msec()
+	if now - _cue_ms > 500 and now - int(_last_start.get("stage_up", -100000)) > 500:   # nor over the god's own chime
 		play(n)
 
 

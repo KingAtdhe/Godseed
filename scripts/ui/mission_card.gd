@@ -164,9 +164,10 @@ static func watch(host: Node) -> void:
 		return
 	if cur["done"] and not (old[0] == cur["id"] and old[2] == "1"):
 		host._show_toast(Lang.f("Mission done: %s. Claim it in Missions.", cur["title"]))
-		SfxBus.play("order_done")
+		SfxBus.soft("order_done")   # gives way to a Saga moment's own sound
 	elif cur["waiting"] == "" and not cur["done"] and old[0] == cur["id"] and old[1] == "0":
 		host._show_toast(Lang.f("A new mission: %s", cur["title"]))
+		SfxBus.soft("saga_step")
 
 
 static func _key(cur: Dictionary) -> String:
@@ -352,13 +353,13 @@ static func _claim(host: Node, box: VBoxContainer) -> void:
 	claims += 1
 	match got[1]:
 		"chapter":
-			SfxBus.play("claim")
+			SfxBus.soft("claim")   # the chapter's horn instead of the chime, not both at once
 			SfxBus.cue("deed")
 		"chain":
-			SfxBus.play("claim")
+			SfxBus.soft("claim")
 			SfxBus.cue("saga_end")
 		_:
-			SfxBus.play("claim")
+			SfxBus.soft("claim")   # (a reward's Faith can raise the god: his chime then)
 	_seen = _key(Missions.current(Game))   # the next one started with the claim: no toast for it
 	host._show_toast(got[0])
 	_fill(host, box, "%s|%s" % [got[1], got[0]])

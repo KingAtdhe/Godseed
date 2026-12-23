@@ -15,10 +15,22 @@ static func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 		s.play(n, vol_db, pitch)
 
 
-static func play_at(n: String, pos: Vector3, vol_db: float = 0.0) -> void:
+static func play_at(n: String, pos: Vector3, vol_db: float = 0.0, from: float = 0.0) -> void:
 	var s := _sfx()
 	if s:
-		s.play_at(n, pos, vol_db)
+		s.play_at(n, pos, vol_db, from)
+
+
+## How far into its file a sound's moment is (Sfx.MOMENT).
+static func moment(n: String) -> float:
+	var s := _sfx()
+	return float(s.MOMENT.get(n, 0.0)) if s else 0.0
+
+
+static func leave_battle() -> void:
+	var s := _sfx()
+	if s:
+		s.leave_battle()
 
 
 static func music(n: String, fade: float = 1.5) -> void:
@@ -50,6 +62,13 @@ static func voice(n: String) -> void:
 ## Aspect id, for the lines that belong to it.
 static func god(domain: String, key: String, variant: String = "") -> void:
 	voice("%s_%s" % [domain, Lore.voice_key(domain, key, variant)])
+
+
+## The god's line at a new stage where no card shows its words (the city): with its subtitle.
+static func stage_line(domain: String, st: int) -> void:
+	var s := _sfx()
+	if s:
+		s.voice("%s_stage%d" % [domain, st], true)
 
 
 ## A Saga moment (Sfx.CUES); a sound that gives way to one in the same moment; the war drums under the map.

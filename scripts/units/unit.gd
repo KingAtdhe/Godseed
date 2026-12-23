@@ -693,11 +693,19 @@ func _start_attack() -> void:
 	_cooldown = attack_cooldown
 	var t := target
 	var snd := {"stone": "sling", "arrow": "bow", "bolt": "crossbow", "boulder": "catapult", "spark": "spell"}
-	SfxBus.play_at(snd.get(projectile_kind, "bow") if ranged else ("ram" if unit_class == "siege" else "swing"),
-			global_position)
+	var ev := [_sound_event(snd.get(projectile_kind, "bow") if ranged else ("ram" if unit_class == "siege" else "swing"))]
 	if UnitDefs.HOLLOW.has(get_meta("type", "")):
-		SfxBus.play_at("hollow_attack", global_position, -2.0)
-	play_action("Attack", [[hit_time, _deliver_hit.bind(t)]])
+		ev.append(_sound_event("hollow_attack", -2.0))
+		ev.sort_custom(func(a, b): return a[0] < b[0])
+	ev.append([hit_time, _deliver_hit.bind(t)])
+	play_action("Attack", ev)
+
+
+## The sound of an attack as an event of its clip: started so that its loudest moment falls on hit_time (Sfx.MOMENT),
+## not when the arm begins to rise (a sword lands 1.4 s in, its whoosh was over by then).
+func _sound_event(n: String, vol_db: float = 0.0) -> Array:
+	var at := hit_time - SfxBus.moment(n)
+	return [maxf(at, 0.0), func(): SfxBus.play_at(n, global_position, vol_db, maxf(-at, 0.0))]
 
 
 func _deliver_hit(t: Unit) -> void:
