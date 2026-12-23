@@ -12,7 +12,8 @@ var done := false
 const PAIRS := [["Idle", "Walk", 1.0], ["Walk", "Idle", 0.7], ["Walk", "Attack", 0.7], ["Idle", "Attack", 1.0],
 		["Ready", "Attack", 0.5], ["Attack", "Ready", "end"], ["Attack", "Idle", "end"], ["Attack", "Walk", "end"],
 		["Attack", "Death", "hit"], ["Walk", "Death", 0.7], ["Idle", "Cheer", 1.0], ["Attack", "Cheer", "end"],
-		["Idle", "Skill", 1.0], ["Skill", "Idle", "end"], ["Idle", "Hit", 1.0], ["Hit", "Idle", "end"]]
+		["Idle", "Skill", 1.0], ["Skill", "Idle", "end"], ["Idle", "Hit", 1.0], ["Hit", "Idle", "end"],
+		["Idle", "Run", 1.0], ["Run", "Idle", 0.7], ["Walk", "Run", 0.7], ["Run", "Walk", 0.7], ["Run", "Attack", 0.7], ["Attack", "Run", "end"], ["Run", "Death", 0.7]]
 
 
 func _process(_d: float) -> bool:
@@ -34,7 +35,7 @@ func _process(_d: float) -> bool:
 	for id in ids:
 		var u: Unit = UnitDefs.make(id)
 		root.add_child(u)
-		if not (u is RiggedUnit) or (u as RiggedUnit).skel == null or (u as RiggedUnit).beast:
+		if u.anim == null or Unit.find_skeleton(u.model) == null or u is SiegeUnit or (u is RiggedUnit and ((u as RiggedUnit).skel == null or (u as RiggedUnit).beast)):
 			u.free()
 			continue
 		u.set_process(false)
@@ -44,7 +45,7 @@ func _process(_d: float) -> bool:
 		u.anim.stop()
 		u.play("Attack", 0.0)
 		u.anim.advance(0.0)
-		var blow: float = float(_steps(u, (u as RiggedUnit).skel, int(u.clip_length("Attack") / absf(float(u.clip_speed.get("Attack", 1.0))) / DT)).max()) / maxf((u as RiggedUnit)._model_height(), 0.3) if u.has_state("Attack") else 0.05
+		var blow: float = float(_steps(u, Unit.find_skeleton(u.model), int(u.clip_length("Attack") / absf(float(u.clip_speed.get("Attack", 1.0))) / DT)).max()) / maxf(_height(u), 0.3) if u.has_state("Attack") else 0.05
 		for p in PAIRS:
 			if not u.has_state(p[0]) or not u.has_state(p[1]):
 				continue
@@ -71,8 +72,8 @@ func _process(_d: float) -> bool:
 
 
 func _ratio(u: Unit, a: String, b: String, at: Variant, blend: float) -> Array:
-	var sk := (u as RiggedUnit).skel
-	var h := maxf((u as RiggedUnit)._model_height(), 0.3)
+	var sk := Unit.find_skeleton(u.model)
+	var h := maxf(_height(u), 0.3)
 	# b alone, from its start
 	u.state = ""
 	u.anim.stop()   # play() of the clip already playing goes on where it is
@@ -124,3 +125,12 @@ func _pose(u: Unit, sk: Skeleton3D) -> PackedVector3Array:
 	for i in sk.get_bone_count():
 		out.append(u.to_local(sk.global_transform * sk.get_bone_global_pose(i).origin))
 	return out
+
+
+## Height of the body in its rest pose (the hand-made troops are measured too, 23 Dec 2026).
+func _height(u: Unit) -> float:
+	var sk := Unit.find_skeleton(u.model)
+	var top := 0.0
+	for i in sk.get_bone_count():
+		top = maxf(top, u.to_local(sk.global_transform * sk.get_bone_global_rest(i).origin).y)
+	return top

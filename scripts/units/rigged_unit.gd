@@ -396,12 +396,11 @@ func _process(delta: float) -> void:
 
 ## On the world map those on foot run: the presets' run covers 3.4 to 4.1 m/s, a march (6 m/s, bodies x1.35) needs 4.4.
 func _travel_state() -> String:
-	return "Run" if horse == null and not beast and _natural_run > 0.1 and has_state("Run") else _move_state()
+	run_speed = _natural_run if horse == null and not beast and _natural_run > 0.1 else 0.0
+	return super._travel_state()
 
 
 func travel(ground: float) -> void:
-	if _travel_state() == "Run":
-		clip_speed["Run"] = clampf(ground / maxf(scale.x, 0.1) / _natural_run, 0.5, TRAVEL_MAX)
 	super.travel(ground)
 	if horse:   # a horse's legs follow `move_speed` in _process
 		move_speed = ground
@@ -434,7 +433,7 @@ func play(s: String, blend: float = -1.0) -> void:
 ## walk and idle moved some joint faster than the unit's own blow (casters' windows and cheers start far from idle).
 ## Into a blow: a third of the way to its hit, 0.15 to 0.45 s, so the pose at the hit is the blow's own; from the
 ## archers' and spears' stance (the blow's first pose) 0.15 s. Out of blows, hits, calls and cheers 0.5 s.
-const BLEND_TO := {"Hit": 0.25, "Death": 0.35, "Cheer": 0.6, "Walk": 0.25, "Move": 0.25, "Idle": 0.25, "Ready": 0.25}
+const BLEND_TO := {"Hit": 0.25, "Death": 0.35, "Cheer": 0.6, "Walk": 0.25, "Move": 0.25, "Run": 0.3, "Idle": 0.25, "Ready": 0.25}
 const BLEND_FROM := {"Attack": 0.5, "Hit": 0.5, "Skill": 0.5, "Cheer": 0.5}
 
 

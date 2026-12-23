@@ -202,6 +202,11 @@ func _process(delta: float) -> void:
 	_spare(delta)
 
 
+## Seen, and from near enough to be animated every frame.
+func near() -> bool:
+	return _pace == 1 and _phase in ["out", "back"]
+
+
 ## Screen anchor for the 2D marker.
 func anchor() -> Vector3:
 	return (squad[0].global_position if not squad.is_empty() else global_position) + Vector3.UP * 4.6

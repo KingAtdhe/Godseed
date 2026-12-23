@@ -1100,8 +1100,8 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 ## Clips and ground speeds
 | Unit | States | Walk / Move speed |
 |---|---|---|
-| Militia | Idle, Walk, Attack, Death | 0.94 m/s |
-| Slinger | Idle, Walk, Attack (throws a stone), Death | 1.13 m/s |
+| Militia | Idle, Walk, Run, Attack, Death | 0.94 m/s, run 4.18 |
+| Slinger | Idle, Walk, Run, Attack (throws a stone), Death | 1.13 m/s, run 2.70 |
 | Outrider | Idle, Move (trot), Attack, Death | 1.75 m/s |
 | Ram | Idle, Move, Attack, Death (falls apart) | 1.2 m/s |
 | Ember Sapling | Idle, Walk, Attack, Cast, Death | ~0.75 m/s (root shuffle, tune by eye) |
@@ -2074,3 +2074,31 @@ Nobody has listened: words checked by speech recognition, levels measured, momen
 - **Checked**: `sound_moments` has a chapter part (`ONLY=chapters` runs it alone); `missions_probe` checks `said` for old saves.
   One early run lost the line on the way from the map to the city; 18 later runs with a check there did not, cause not found.
   `sound_moments` once counted two chimes in one moment on the map (a research sound and a vow letter by chance), not in two reruns.
+
+## Runs for the Militia and the Slinger, footsteps (23 Dec 2026, animator)
+Nobody listened to the new sounds: levels, counts and times are measured. No credits spent. Sheet:
+`docs/godot_shots/anim_r45_sheet.jpg`.
+- **The two runs** (`AN_Militia_Run`, `AN_Slinger_Run`, 0.63 s, one gait cycle): the Tripo preset "run" of the rigged troops
+  retargeted to the two hand-made skeletons by `tools/blender/build_runs.py` (bpy 5.3) and added to `Militia_anim.glb` and
+  `Slinger_anim.glb` as one more animation; meshes, textures, weights and the other clips are untouched. Leg IK holds each
+  ball of the foot on the ground at one speed: 4.18 and 2.70 m/s, measured the same in the game. The Militia carries his
+  spear leaning ahead, shield before him; the Slinger pumps his free arm, the sling trails. **After `build_militia.py` or
+  `build_slinger.py` run `build_runs.py` again** (they write a GLB without a run; the `.blend` files do not hold it either).
+- **In the game**: `Unit.run_speed` (scene, m/s at 1x; 0 = no run) and `Unit.travel`: a march (6 m/s, bodies x1.35) runs at
+  1.06x and 1.65x instead of a walk at 2.6x that slid about half. In a battle they walk, like every troop. Into and out of
+  a run the blend is 0.3 s (`RUN_BLEND`). Both have one look and one tier.
+- **Same gap elsewhere, not filled**: the Flameborn (the Ember god on a march) and the Ember Sapling have no run and still
+  hurry a 0.93 / 0.75 m/s walk at 2.6x. All other foot troops, champions and gods with legs run. Hollow never march.
+- **Footsteps** (`scripts/units/footsteps.gd`, one node in Battlefield and one in WorldMap): of the walkers within 42 m of
+  the camera the nearest 5 are listened to, and the 2 nearest heavy ones within 65 m; a step sounds when the clip passes
+  the moment a foot comes down. Those moments are measured beforehand: `tests/probes/step_times.gd` writes
+  `scripts/units/step_times.gd`. **Run it after changing a walk or run clip** (`CHECK=1` compares).
+- **Sounds**: `tools/audio/make_steps.py` calculates 15 files: `step_soft` (earth, grass, snow), `step_hard` (ember rock, the
+  vault), `step_armour` (Shieldwardens, Templars, Godguard, Sunguard, Hollow Knights, three champions), `step_heavy` (gods,
+  Pass Guardian, Behemoths, Stonegrubs). Riders, engines, the floating and the Drowned Choir have none.
+- **Under the fight** (`Sfx.LOW`): levels -28 / -27 / -23 LUFS against -20.5 for a blow, 1 dB less for each blow that sounds
+  (at most 6), at most 3 steps at once and one in 110 ms, none while more than 8 voices are busy, and any other sound takes
+  a step's voice when none is free. `steps_probe.gd` (real time, pass/fail) holds them to it.
+- **Chimes one after the other** (`Sfx.CHIMES`): a Codex page's ping and the god's vows could ring in the same moment (the
+  Sanctum's end raises the god). A chime now starts at least 0.45 s after the one before; the pings (`PINGS`) stand behind
+  the bigger ones, at most three wait, and what waits when its scene is left is dropped.

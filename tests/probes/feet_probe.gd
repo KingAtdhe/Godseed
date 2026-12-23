@@ -19,7 +19,7 @@ func _process(_d: float) -> bool:
 			sk = Unit.find_skeleton((u as RiggedUnit).horse)
 		var line := "%-14s move %.2f rate %.2f nat %.2f |" % [id, u.move_speed, float(u.clip_speed.get(u._move_state(), 1.0)), (u as RiggedUnit)._natural_walk if u is RiggedUnit else 0.0]
 		for c in ap.get_animation_list():
-			if c.to_lower() in ["walk", "run", "march", "move"] or ap.get_animation_list().size() < 4:
+			if c.trim_prefix(u.clip_prefix).to_lower() in ["walk", "run", "march", "move"] or ap.get_animation_list().size() < 4:
 				line += " %s %.2f (len %.2f)" % [c, _feet(u, sk, ap, c), ap.get_animation(c).length]
 		print(line)
 		u.free()

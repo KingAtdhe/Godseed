@@ -10,6 +10,7 @@ MUSIC, VOICE, AMBIENT = -17.0, -16.0, -26.0
 PEAK = {"sfx": -1.0, "voice": 2.0, "music": 0.0, "ambient": 0.0}     # voices: the limiter may shave a consonant
 BED = {"forest": -27.0, "coast": -27.0, "battle": -22.0, "city": -25.0, "war": -28.0}   # war: drums under the map bed when at war
 SFX = [   # loudest 400 ms
+    (-28.0, "step_soft_* step_hard_*"), (-27.0, "step_armour_*"), (-23.0, "step_heavy_*"),   # under every blow
     (-24.0, "panel_open panel_close research select order_move"),
     (-22.0, "click order_attack mail collect tap_*"),
     (-20.5, "swing swing_spear hit hit_shield hit_light arrow_hit bow crossbow sling hollow_attack hooves"),

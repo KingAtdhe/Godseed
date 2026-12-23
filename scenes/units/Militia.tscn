@@ -8,6 +8,7 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Militia_"
 move_speed = 0.94
+run_speed = 4.18
 display_name = "Militia"
 max_hp = 120.0
 damage = 14.0
