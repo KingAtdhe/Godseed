@@ -726,11 +726,7 @@ static func behemoth(id: String) -> Node3D:
 	boss.position.y = 1.6 if d.get("float", "") == "" else 2.4
 	root.add_child(boss)
 	var ap: AnimationPlayer = boss.find_child("AnimationPlayer", true, false)
-	if ap != null and not ap.get_animation_list().is_empty():
-		var list := ap.get_animation_list()
-		var clip: String = "idle" if list.has("idle") else String(list[0])
-		ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-		ap.play(clip, -1.0, 0.6)
+	RiggedUnit.stand(ap)
 	return root
 
 

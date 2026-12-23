@@ -280,6 +280,18 @@ func _window(lib: AnimationLibrary, src: String, t0: float, t1: float) -> Animat
 	return out
 
 
+## A model shown standing on the map (the Behemoth's lair, a story's boss): its idle, or for one with only a walk cycle
+## that cycle so slow that it breathes instead of treading on the spot.
+static func stand(ap: AnimationPlayer) -> void:
+	if ap == null or ap.get_animation_list().is_empty():
+		return
+	var list := ap.get_animation_list()
+	var clip: String = "idle" if list.has("idle") else String(list[0])
+	var a := ap.get_animation(clip)
+	a.loop_mode = Animation.LOOP_PINGPONG if _open_ended(a) else Animation.LOOP_LINEAR
+	ap.play(clip, -1.0, 0.6 if clip == "idle" else 0.15)
+
+
 ## True when a clip ends in another pose than it starts in: looped, it would snap back each time round.
 static func _open_ended(a: Animation) -> bool:
 	for ti in a.get_track_count():
@@ -528,8 +540,8 @@ func _on_died() -> void:
 			if model_scene != null and k in model_scene.resource_path:
 				fall = SLUMP[k]
 		var y := model_offset.y + (radius * 0.5 if is_nan(fall[2]) else float(fall[2]) * model_scale)
-		if model_scene != null and "Huntmother" in model_scene.resource_path:   # slim: her lower legs on the grass, not in the air
-			y = model_offset.y + 0.12 - _lowest(fall[0])
+		if model_scene != null and "Huntmother" in model_scene.resource_path:   # slim: her flank on the grass (an antler takes the lowest joint)
+			y = model_offset.y - 0.14 - _lowest(fall[0])
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(model, "rotation:z", fall[0], 1.0).set_ease(Tween.EASE_IN)
 		tw.tween_property(model, "rotation:x", 0.0, 0.3)
@@ -700,6 +712,15 @@ func _attach_weapon(path: String, kind: String) -> void:
 	var want := global_basis.get_scale().x * model_scale
 	var k := want / maxf(s_bone, 0.000001)   # weapon size in metres, whatever the armature scale is
 	w.transform = WeaponFit.grip_transform(info, kind, k, s_bone / maxf(want, 0.000001))
+	var hold := WeaponFit.grip_offset * k   # where it is held, in the bone's units
+	if kind == "pole" and "staff" in path.to_lower() and not GripPose.NOT_FOR.any(func(n): return n in path):
+		var grip := GripPose.new().measure(skel, path)
+		if grip.hold != Vector3.INF:   # in the closed hand, not across the wrist
+			w.position += grip.hold - hold
+			hold = grip.hold
+			skel.add_child(grip)
+		else:
+			grip.free()
 	if kind in ["bow", "pole", "lance"]:
 		_long.append([w, info])
 	# bows, staves and lanterns stay upright whatever the wrist does (a bow held vertical, a staff planted); spears
@@ -713,7 +734,7 @@ func _attach_weapon(path: String, kind: String) -> void:
 		for n in STRING_FIRST:
 			if n in path:
 				flip = -1.0
-		_upright.append([w, att, info, as_kind, WeaponFit.grip_offset * k, want, w.transform, flip])
+		_upright.append([w, att, info, as_kind, hold, want, w.transform, flip])
 	_thrusts = _thrusts or (_baked() == "thrust" and as_kind in ["spear", "lance"])
 	if kind in ["bow", "crossbow"] and _nock == null and projectile_kind in ["arrow", "bolt"]:
 		_make_arrow()

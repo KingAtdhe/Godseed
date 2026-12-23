@@ -147,7 +147,7 @@ func _ready() -> void:
 	# switch the loop off again (every rigged body froze after one cycle: 2.3 s of walking, 15 s of standing)
 	for n in anim.get_animation_list():
 		anim.get_animation(n).loop_mode = Animation.LOOP_NONE
-	for s in Array(looping_states) + ["Run"]:
+	for s in looping_states:
 		if has_state(s):
 			var a := anim.get_animation(clip_prefix + s)
 			a.loop_mode = Animation.LOOP_PINGPONG if a.get_meta("there_and_back", false) else Animation.LOOP_LINEAR
