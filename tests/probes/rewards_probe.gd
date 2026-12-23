@@ -301,7 +301,7 @@ func _process(_d: float) -> bool:
 	# Ember's day-33 vow in the Season panel
 	_setup("ember", 20, 12, 2, true)
 	var ln: String = " ".join(SagaMore.season_lines(g))
-	_ok("now: Awakened" in ln and not "of 4" in ln, "Ember's vow by its stage: %s" % ln)
+	_ok("now Awakened" in ln and not "of 4" in ln, "Ember's vow by its stage: %s" % ln)
 
 	# 3. scale
 	print("\n      a mission against a Rite of the same day (Grain, Faith, Ichor)")

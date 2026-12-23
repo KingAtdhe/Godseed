@@ -4738,8 +4738,8 @@ msgid "broken this Age"
 msgstr "infranto in quest'Era"
 
 #: scripts/game/saga_more.gd
-msgid "now: %s"
-msgstr "ora: %s"
+msgid "now %s"
+msgstr "ora %s"
 
 #: scripts/game/saga_more.gd
 msgid "%d of %d"

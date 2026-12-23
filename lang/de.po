@@ -4738,8 +4738,8 @@ msgid "broken this Age"
 msgstr "in diesem Zeitalter gebrochen"
 
 #: scripts/game/saga_more.gd
-msgid "now: %s"
-msgstr "jetzt: %s"
+msgid "now %s"
+msgstr "jetzt %s"
 
 #: scripts/game/saga_more.gd
 msgid "%d of %d"
