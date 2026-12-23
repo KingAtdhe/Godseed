@@ -8678,16 +8678,40 @@ msgid "Speed"
 msgstr "Velocidade"
 
 #: scripts/ui/details.gd
-msgid "Elite"
-msgstr "Elite"
+msgid "Tier %d infantry"
+msgstr "Infantaria de grau %d"
 
 #: scripts/ui/details.gd
-msgid "Godseed"
-msgstr "Semente divina"
+msgid "Tier %d cavalry"
+msgstr "Cavalaria de grau %d"
 
 #: scripts/ui/details.gd
-msgid "Tier %d"
-msgstr "Grau %d"
+msgid "Tier %d archers"
+msgstr "Arqueiros de grau %d"
+
+#: scripts/ui/details.gd
+msgid "Tier %d siege"
+msgstr "Cerco de grau %d"
+
+#: scripts/ui/details.gd
+msgid "Elite infantry"
+msgstr "Infantaria de elite"
+
+#: scripts/ui/details.gd
+msgid "Elite cavalry"
+msgstr "Cavalaria de elite"
+
+#: scripts/ui/details.gd
+msgid "Elite archers"
+msgstr "Arqueiros de elite"
+
+#: scripts/ui/details.gd
+msgid "Elite siege"
+msgstr "Cerco de elite"
+
+#: scripts/ui/details.gd
+msgid "Godseed infantry"
+msgstr "Infantaria da Semente divina"
 
 #: scripts/ui/details.gd
 msgid "%s, Ascendant"
@@ -8707,7 +8731,7 @@ msgstr "%s (%d%% mais dano)"
 
 #: scripts/ui/details.gd
 msgid "%s (they deal %d%% more)"
-msgstr "%s (causam %d%% mais)"
+msgstr "%s (%d%% mais dano recebido)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
@@ -8734,12 +8758,16 @@ msgid "Cost: %s; %s s to train."
 msgstr "Custo: %s; %s s de treino."
 
 #: scripts/ui/details.gd
-msgid "Locked. Opens at: %s%s"
-msgstr "Bloqueado. Abre com: %s%s"
+msgid "Locked. Only the god of %s can raise them."
+msgstr "Bloqueado. Só para o domínio %s."
 
 #: scripts/ui/details.gd
-msgid " (%s Faith earned, Sanctum %d)."
-msgstr " (%s de fé ganha, Sacrário %d)."
+msgid "Locked. Opens when your god is %s (%s Faith earned, Sanctum %d)."
+msgstr "Bloqueado. Abre quando seu deus chegar ao estágio: %s (%s de fé ganha, Sacrário %d)."
+
+#: scripts/ui/details.gd
+msgid "Locked. Build the %s to train them."
+msgstr "Bloqueado. Antes é preciso construir: %s."
 
 #: scripts/ui/details.gd
 msgid "Uses it after 5 s of fighting, then every %s s."

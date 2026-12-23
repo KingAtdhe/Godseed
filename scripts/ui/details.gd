@@ -264,11 +264,17 @@ static func march(id: int) -> Dictionary:
 
 # ------------------------------------------------------------------------------------------------------ troops
 
-static func tier_name(t: String) -> String:
+## What kind of troop this is, a whole text for each kind and class: a tier or "Elite" put in front of the class's name
+## in code had no gender and stood in the wrong place ("Elita łucznicy", 23 Dec 2026).
+const KIND := {"infantry": "Tier %d infantry", "cavalry": "Tier %d cavalry", "archers": "Tier %d archers", "siege": "Tier %d siege"}
+const KIND_ELITE := {"infantry": "Elite infantry", "cavalry": "Elite cavalry", "archers": "Elite archers", "siege": "Elite siege"}
+
+
+static func kind_text(t: String) -> String:
 	var d: Dictionary = UnitDefs.TROOPS[t]
 	if d.has("elite"):
-		return "Elite"
-	return Lang.t("Godseed") if d.get("special", false) else Lang.f("Tier %d", int(d["tier"]))
+		return Lang.t(KIND_ELITE[d["cls"]])
+	return Lang.t("Godseed infantry") if d.get("special", false) else Lang.f(KIND[d["cls"]], int(d["tier"]))
 
 
 ## Why a troop can't be trained yet.
@@ -315,19 +321,26 @@ static func troop(t: String) -> Dictionary:
 	var pace := Game.bonus("train_speed") * Game.class_speed(t)
 	var strong := _against(cls, true)
 	var weak := _against(cls, false, d.get("full", false))
-	return {"title": d["name"], "sub": Lang.f("%s %s", [tier_name(t), cls]), "icon": Icons.troop(t), "stats": stats,
+	return {"title": d["name"], "sub": kind_text(t), "icon": Icons.troop(t), "stats": stats,
 			"good": Lang.f("Strong against %s.", strong) if strong != "" else "", "bad": Lang.f("Weak against %s.", weak) if weak != "" else "",
 			"lines": [trait_text(d.get("trait", "")),
 			Lang.f("Cost: %s; %s s to train.", [amounts(cost), num(float(cost["time"]) / pace)]),
-			"" if Game.unlocked(t) else Lang.f("Locked. Opens at: %s%s", [unlock_text(t), _stage_needs(t)])]}
+			_locked_text(t)]}
 
 
-static func _stage_needs(t: String) -> String:
+## Why this troop can't be trained yet, as a sentence ("" when it can): another god's troop, the stage, the building.
+static func _locked_text(t: String) -> String:
+	if Game.unlocked(t):
+		return ""
 	var d: Dictionary = UnitDefs.TROOPS[t]
+	var owner: String = d.get("elite", "ember" if d.get("special", false) else Game.domain)
+	if owner != Game.domain:
+		return Lang.f("Locked. Only the god of %s can raise them.", UnitDefs.DOMAINS[owner]["name"])
 	var st := 4 if d.has("elite") else int(d["tier"]) - 1
-	if d.get("special", false) or st <= Game.stage():
-		return "."
-	return Lang.f(" (%s Faith earned, Sanctum %d).", [UiKit.short(UnitDefs.STAGE_FAITH[st]), 5 * st])
+	if st > Game.stage():
+		return Lang.f("Locked. Opens when your god is %s (%s Faith earned, Sanctum %d).",
+				[UnitDefs.STAGES[st], UiKit.short(UnitDefs.STAGE_FAITH[st]), 5 * st])
+	return Lang.f("Locked. Build the %s to train them.", Buildings.DEFS[Buildings.CLASS_BUILDING[d["cls"]]]["name"])
 
 
 # ------------------------------------------------------------------------------------------------------ champions, gods
