@@ -48,7 +48,7 @@ const RIVALS := [
 
 ## Each Age has one rule twist (GDD "Ages").
 const AGES := {
-	"plenty": {"name": "Age of Plenty", "text": "+20% gathering speed", "gather": 1.2},
+	"plenty": {"name": "Age of Plenty", "text": "+20% resources gathered", "gather": 1.2},
 	"ash": {"name": "Age of Ash", "text": "+10% Faith from every source", "faith": 1.1},
 	"storms": {"name": "Age of Storms", "text": "divine powers recharge 20% faster", "recharge": 0.8},
 	"iron": {"name": "Age of Iron", "text": "your troops take 10% less damage", "defence": 0.9},

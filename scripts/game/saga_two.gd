@@ -16,7 +16,7 @@ const CHAINS := {
 		{"ev": "siege", "n": 1, "text": "She builds siege engines out of my old hammers. Break one of her sieges, and let her hear what my iron sounds like against her."},
 		{"ev": "behemoth", "n": 2, "text": "The fire under her forge woke two Behemoths. They are mine to answer for. Kill two, Keeper, and I will feel lighter."},
 		{"ev": "capture", "n": 3, "text": "Take three Passes or shrines. Every road you hold is a road her iron cannot travel."},
-		{"ev": "gate", "n": 2, "text": "Now the Gates. Take two of them, or the Heart, and stand where the Marshal can see you."},
+		{"ev": "gate", "n": 2, "text": "Now the Gates. Take two of them, the Heart counts as one, and stand where the Marshal can see you."},
 		{"st": "gates", "n": 2, "text": "Hold two Gates at the same time, Keeper. Let her look at them, and at you, and put her hammer down."}]},
 	"tide": {"name": "The Saga of the Pearl Below", "gift": {"train_speed": 1.08}, "gift_text": "+8% training speed in every Age",
 		"title": "Pearl-finder of Merrowen", "banner": "pearl",
@@ -50,7 +50,7 @@ const CHAINS := {
 		{"ev": "caravan", "n": 2, "text": "The lamp travels in a caravan, never the same one twice. Stop two caravans, and look under the silk."},
 		{"ev": "vault", "n": 1, "text": "Not in the caravans. She hid it where I hid my own secrets once: in a deep vault. Break into one."},
 		{"ev": "behemoth", "n": 1, "text": "The Bone Bell guards it. Of course it does. Kill one Behemoth, Keeper, and bring me the lamp."},
-		{"ev": "gate", "n": 2, "text": "I will light it at the Godwell, where everyone can see. Take two Gates, or the Heart. Let the secret burn where it started."}]},
+		{"ev": "gate", "n": 2, "text": "I will light it at the Godwell, where everyone can see. Take two Gates. The Heart counts as one. Let the secret burn where it started."}]},
 	"aurum": {"name": "The Saga of the Second Law", "gift": {"attack": 1.06}, "gift_text": "+6% attack in every Age",
 		"title": "Witness of Solenne", "banner": "law",
 		"end": "“Two signatures, Keeper: mine, and a shaky one in soot. Kharzul writes like a bear. The law is good.”", "steps": [

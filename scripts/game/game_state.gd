@@ -1815,7 +1815,7 @@ func save_summary() -> String:
 	for k in UnitDefs.STAGE_FAITH.size():
 		if int(d.get("faith_total", 0)) >= UnitDefs.STAGE_FAITH[k]:
 			st = k
-	return Lang.f("Day %d  \u00b7  %s  \u00b7  %d troops at home", [int(d.get("day", 1)), UnitDefs.STAGES[st], n])
+	return Lang.f("Day %d  \u00b7  %s  \u00b7  %d [troop|troops] at home", [int(d.get("day", 1)), UnitDefs.STAGES[st], n])
 
 
 func save_game() -> void:

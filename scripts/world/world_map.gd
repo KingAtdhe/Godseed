@@ -644,7 +644,7 @@ func mission_go(go: Dictionary) -> void:
 			cam.look_at_point(Vector3(p.x, 0, p.y + cam.distance * 0.22))   # above the panel that opens
 			_open_site(s)
 			if s["kind"] == "lair" and Saga.lair_level(Game, s["id"], int(s["level"])) < int(go.get("level", 0)):
-				_show_toast(Lang.f("No lair of level %d or more on the map now. The Hollow Tide and Hollow waves raise them.",
+				_show_toast(Lang.f("No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A rival lord of that level counts too.",
 						int(go.get("level", 0))))
 			if site_nodes.has(s["id"]):
 				SkillFX.burst(self, site_top(s), Color(1.0, 0.85, 0.4), 2.2)
@@ -1802,8 +1802,8 @@ func _saga_site(s: Dictionary) -> bool:
 			"caravan":
 				var raid: bool = Game.saga["caravan"].get("raid", true)
 				_title(Lang.f("Caravan of %s", eb["name"]) if raid else Lang.t("A caravan in danger"), "fields")
-				_text(Lang.f("It leaves in %s. Raid it: twice a city's plunder and 10 Relics." if raid else \
-						"It falls to the Hollow in %s. Save it: the merchants pay 40 Ichor, Relics, Sigils, resources and a 1-hour speed-up.",
+				_text(Lang.f("It leaves in %s. Raid it: at least twice a city's plunder, and 10 Relics." if raid else \
+						"It falls to the Hollow in %s. Save it: the merchants pay at least 40 Ichor, Relics, Sigils, resources and a 1-hour speed-up.",
 						WorldOverlay._clock(int(Game.saga["caravan"]["until"]) - int(Game.clock))))
 			"siege":
 				_title(Lang.f("Besieged by %s", eb["name"]), "war")
@@ -1845,8 +1845,11 @@ func _saga_site(s: Dictionary) -> bool:
 	if s["kind"] == "lair" and Game.site_state(id)["alive"] and Saga.level_up(Game, id) > 0:
 		var lv2: int = int(s["level"]) + Saga.level_up(Game, id) + (Season.TIDE_LEVEL_UP if Game.season_phase()["id"] == "tide" else 0)
 		_title(site_label(s), "lair")
-		_text(Lang.f("A Hollow wave: this lair fights as level %d for now, and pays half as much loot again.", lv2))
+		_text(Lang.f("A Hollow wave: this lair fights as level %d for now, and pays x%s the loot.", [lv2, Lang.num(str(Saga.wave_loot(Game, id)).trim_suffix(".0"))]))   # an Age's own wave pays more than x1.5
 		_army_line(s, Game.guards(lv2), "Hollow")
+		var kin := HollowKin.panel_line(Game, id, lv2)   # today's brood and chief fight here too
+		if kin != "":
+			_text(kin)
 		_send_rows("attack", s)
 		return true
 	return false
@@ -2715,7 +2718,7 @@ static func _loot_text(l: Dictionary) -> String:
 		parts.append(Lang.f("%d Dominion", l["dominion"]))
 	for k in Game.SPEEDUPS:
 		if int(l.get(k, 0)) > 0:
-			parts.append(Lang.f("%d x %s [1$speed-up|speed-ups]", [l[k], Game.SPEEDUP_NAME[k]]))
+			parts.append(Lang.f("%d [speed-up|speed-ups] (%s)", [l[k], Game.SPEEDUP_NAME[k]]))
 	return ", ".join(parts)
 
 

@@ -38,7 +38,7 @@ const CHAPTERS := [
 		"old": 1, "grain": 200, "end": {"sigils": 5, "relics": 5, "ichor": 25, "h1": 1}},
 	{"title": "A Sapling Stirs", "text": "“I can feel the sun now. Give me a Sanctum worth growing in, and let me reach for it.”",
 		"old": 3, "grain": 300, "end": {"sigils": 6, "relics": 8, "ichor": 30, "h1": 1}},
-	{"title": "The Hunt Widens", "text": "“The Hollow nest wherever we are not. Go where they are, Keeper, and come back with more than you took.”",
+	{"title": "The Hunt Widens", "text": "“The Hollow nest wherever we are not. Go where they are, Keeper, and come home heavier than you left.”",
 		"old": 5, "grain": 400, "end": {"sigils": 8, "relics": 10, "ichor": 30, "h1": 1}},
 	{"title": "A Body for the God", "text": "“Roots, then hands. Raise me high enough, and I will walk with your marches.”",
 		"old": 8, "grain": 500, "end": {"sigils": 10, "relics": 12, "ichor": 40, "h1": 1, "champion": "rare"}},
@@ -170,50 +170,57 @@ const CHAIN := [
 
 ## The goal in words (title) and how to reach it (text), by kind or event. "one" is the title when the goal is 1.
 const WORDS := {
-	"lv": {"title": "Raise the %s to level %d", "one": "Build the %s", "text": "Tap it in your city, then Upgrade. A building can't rise above the Sanctum."},
-	"stage": {"title": "Raise your god to %s", "text": "Faith from the Hollow, shrines and the Temple grows your god. The Sanctum must be high enough too."},
+	"lv": {"title": "Raise the %s to level %d", "one": "Build the %s", "text": "Tap it in your city, then Upgrade. No building can rise above the Sanctum.",
+			"new": "Tap its empty plot in your city, then Build. You can raise it as high as the Sanctum.",
+			"sanctum": "Tap the Sanctum in your city, then Upgrade. Your god's stage sets its limit: level %d now.",
+			"walls": "Tap the wall around your city, or its name, then Upgrade. No building can rise above the Sanctum."},
+	"stage": {"title": "Raise your god to %s", "text": "All the Faith you ever earn counts, spent or not: from lairs, missions, Daily Rites and the Temple. The Sanctum must be at level %d too."},
 	"aspect": {"title": "Choose your god's Aspect at %s", "text": "Open Powers & Aspects and pick one of the two. The pick holds for the Age."},
-	"body": {"title": "Choose your god's body", "text": "Open God & champion: the god you raise walks to war in the body you choose."},
-	"champ": {"title": "Raise your champion to level %d", "text": "A champion learns in every battle they lead."},
-	"stars": {"title": "Give a champion %d [star|stars]", "text": "Stars cost Sigils, from the Hollow, ruins and Passes. Open God & champion."},
-	"gear": {"title": "Forge your champion's gear: %d [tier|tiers] in all", "one": "Forge a piece of gear for your champion", "text": "The Forge makes gear from Relics and Ore. Open God & champion."},
-	"champs": {"title": "Have %d champions in your service", "text": "Recruit champions with Sigils in God & champion."},
-	"rank": {"title": "Raise a divine power to rank %d", "text": "After Ascendant, Faith buys power ranks in Powers & Aspects."},
-	"gates": {"title": "Hold %d Gates at the same time", "text": "Gates are taken from the Hollow and the alliances. Hold them, and win them back when they fall."},
-	"saga": {"title": "Finish %d steps of your god's saga", "text": "Your god's saga is in the Daily Rites, on the God's saga tab."},
-	"vow": {"title": "Work toward your vow: %s", "text": "Your god's vows are in the Season panel. This is a twentieth of one."},
-	"end": {"title": "See the Age to its end", "text": "When Ascension is over, the Godwell chooses. Hold on to the last day."},
+	"body": {"title": "Choose your god's body", "text": "Open God & champion and tap one of the two bodies. Your god walks to war in it."},
+	"champ": {"title": "Raise your champion to level %d", "text": "Your lead champion learns from every battle, more from a win and from a stronger enemy."},
+	"stars": {"title": "Give a champion %d [star|stars]", "text": "Stars cost Sigils, from lairs of level 3 and up, ruins and Passes. Open God & champion, then Train champion."},
+	"gear": {"title": "Forge your champion's gear: %d [tier|tiers] in all", "one": "Forge a piece of gear for your champion", "text": "Gear costs Relics and Ore, and higher tiers need a higher Forge. Open God & champion, then Train champion."},
+	"champs": {"title": "Have %d champions in your service", "text": "Open God & champion and tap a champion to recruit them with Sigils."},
+	"rank": {"title": "Raise a divine power to rank %d", "text": "Once your god is Ascendant, Faith buys power ranks in Powers & Aspects. Rank 2 costs {faith} Faith."},
+	"gates": {"title": "Hold %d Gates at the same time", "text": "The alliances storm the Gates you hold. A Gate you lose can be taken again. The Heart does not count here."},
+	"saga": {"title": "Finish %d steps of your god's saga", "text": "Open the Daily Rites, then the God's saga tab. Claim each step you have done: the next one opens then."},
+	"vow": {"title": "Work toward your vow: %s", "text": "The vow: %s. A twentieth of it is enough here. The Season panel keeps the count."},
+	"end": {"title": "See the Age to its end", "text": "When Ascension is over, the Godwell chooses. This mission is paid on the card with the Age's results."},
 	"build": {"title": "Start %d builds or upgrades", "text": "Tap a building in your city."},
-	"collect": {"title": "Collect your city's output %d times", "one": "Collect your city's output", "text": "Farms, camps and the Temple fill up. Tap Collect in your city."},
-	"train": {"title": "Train %d troops", "text": "Open the Barracks or the Archery Range in your city."},
-	"hunt": {"title": "Defeat %d Hollow lairs", "text": "Tap a lair on the world map and attack it."},
-	"hunt_lv": {"title": "Defeat %d Hollow [lair|lairs] of level %d or more", "text": "Stronger lairs lie further in: beyond the Passes, and near the shrines."},
+	"collect": {"title": "Collect your city's output %d times", "one": "Collect your city's output", "text": "Farms, camps and the Temple fill up over time. Tap Collect all in your city."},
+	"train": {"title": "Train %d troops", "text": "Open the Barracks or the Archery Range in your city, then Train."},
+	"hunt": {"title": "Defeat %d Hollow lairs", "text": "Tap a lair on the world map and attack it. A beaten lair fills up again within minutes."},
+	"hunt_lv": {"title": "Defeat %d Hollow [lair|lairs] of level %d or more", "text": "Each lair shows its level on the map. Some in the Outer Wilds are strong enough, and a beaten lair fills up again within minutes.",
+			"heart": "Lairs this strong lie in the Heartlands, beyond the Outer Passes. A beaten lair fills up again within minutes.",
+			"high": "Few lairs are this strong, but a beaten one fills up again within minutes. Rival lords and Behemoths of that level count too.",
+			"tide": "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Rival lords and Behemoths of that level count too."},
 	"gather": {"title": "Bring home %d resources from fields", "text": "Tap a field on the world map and send gatherers."},
 	"research": {"title": "Start %d research", "one": "Start a research", "text": "Open the Academy in your city."},
-	"tiding": {"title": "Answer %d [tiding|tidings]", "one": "Answer one of the day's tidings", "text": "The day's tidings come by Mail. Choose one of the two answers."},
+	"tiding": {"title": "Answer %d [tiding|tidings]", "one": "Answer one of the day's tidings", "text": "The day's tidings come by Mail and wait one day. Choose one of the two answers."},
 	"power": {"title": "Cast a divine power %d times", "one": "Cast a divine power", "text": "Open Powers & Aspects. Some powers are cast on a place of the map."},
-	"rite": {"title": "Claim %d Daily Rites", "text": "Open the Daily Rites and claim the ones you have done."},
-	"heal": {"title": "Heal %d wounded troops", "text": "Wounded troops go to the Hospital. It heals them while you play."},
+	"rite": {"title": "Claim %d Daily Rites", "text": "Open the Daily Rites and claim the ones you have done. Five new ones come every day."},
+	"heal": {"title": "Heal %d wounded troops", "text": "The Hospital heals the wounded one by one, also while you are away. Each costs a quarter of its training."},
 	"capture": {"title": "Take %d Passes or shrines", "one": "Take a Pass or shrine", "text": "Tap a Pass or a shrine on the world map and attack its Hollow."},
-	"pass1": {"title": "Take an Outer Pass", "text": "The Passes in the first wall open on day 5. Holding one opens the way inward."},
-	"pass2": {"title": "Take an Inner Pass", "text": "The Passes in the second wall lead to the shrines and the Godwell."},
-	"shrine": {"title": "Take a shrine", "text": "A shrine pays Faith every hour you hold it, and gives a blessing."},
-	"lord_win": {"title": "Beat %d rival lords", "one": "Beat a rival lord", "text": "Rival lords' cities stand on the world map. Their plunder is rich."},
-	"champion_win": {"title": "Win %d battles led by your champion", "text": "Send your champion with a march."},
-	"ruin": {"title": "Search %d ruins", "one": "Search a ruin", "text": "Ruins lie in the Heartlands. Only a march with a champion can search them."},
-	"caravan": {"title": "Raid or save %d [caravan|caravans]", "text": "Caravans cross the island from day 6. Their road is marked on the map."},
+	"pass1": {"title": "Take an Outer Pass", "text": "The Passes in the first wall open on day {day}. Bring siege against their walls. Holding one opens the way inward."},
+	"pass2": {"title": "Take an Inner Pass", "text": "The Inner Passes stand in the second wall, at the far side of the Heartlands. They lead to the shrines and the Godwell."},
+	"shrine": {"title": "Take a shrine", "text": "The shrines lie beyond the Inner Passes: take one of those first. A shrine pays Faith every hour you hold it, and gives a blessing."},
+	"lord_win": {"title": "Beat %d rival lords", "one": "Beat a rival lord", "text": "Tap a rival lord's city on the world map and attack. A beaten lord rebuilds for {h} hours, so the next one is another."},
+	"champion_win": {"title": "Win %d battles led by your champion", "text": "Your lead champion goes with any attack you send while at home."},
+	"ruin": {"title": "Search %d ruins", "one": "Search a ruin", "text": "Ruins lie in the Heartlands. Only a march with your champion can search them."},
+	"caravan": {"title": "Raid or save %d [caravan|caravans]", "text": "From day {day} a caravan stops at a field every day or so, for {h} hours. A letter tells you when. Tap the field and attack."},
 	"defend": {"title": "Win %d defences of your city", "one": "Defend your city", "text": "Rival lords and the Hollow Tide march on your city. Win when they come."},
 	"chief": {"title": "Beat %d named chiefs of the Hollow", "one": "Beat a named chief of the Hollow", "text": "Some days a lair is led by a named chief. Its panel says so."},
-	"vault": {"title": "Break into %d deep vaults", "one": "Break into a deep vault", "text": "From Exalted, a ruin's deep vault can be opened by a march with a champion."},
-	"behemoth": {"title": "Slay %d Behemoths", "one": "Slay a Behemoth", "text": "The Behemoth's lair is a raid for a whole march, with the god and a champion."},
-	"siege": {"title": "Break %d [siege|sieges]", "text": "From day 40 the alliances besiege what you hold. March on the siege camp."},
-	"gate": {"title": "Take %d Gates or the Heart", "one": "Take a Gate of the Godwell", "text": "The Gates open in Ascension, on day 43."},
+	"vault": {"title": "Break into %d deep vaults", "one": "Break into a deep vault", "text": "Tap a ruin while your champion is at home and pick The deep vault. Its Hollow are twice as many and {up} levels stronger."},
+	"behemoth": {"title": "Slay %d Behemoths", "one": "Slay a Behemoth", "text": "Its lair stands in the Heartlands. Send a full march with your god and your champion. A wandering Behemoth counts too."},
+	"siege": {"title": "Break %d [siege|sieges]", "text": "From day {day} the alliances at war with you besiege places you hold. Tap the place and attack within {h} hours, or it falls."},
+	"gate": {"title": "Take %d Gates (the Heart counts too)", "one": "Take a Gate of the Godwell", "text": "The Gates open in Ascension, on day {day}, beyond the Inner Passes. The Heart needs 2 Gates first."},
 }
 
 const BANNERS := [["keeper", "Keeper's road"]]
 const BANNER_COL := {"keeper": Color(0.62, 0.42, 0.85)}
 const RES := ["grain", "timber", "stone", "ore", "faith"]
 const SPEEDUP_NAME := {"m5": "5 min", "h1": "1 hour", "h8": "8 hours"}
+const ALL_OWNED := 20              # Sigils instead of a chapter's champion when you have every one of that kind
 const FAITH := 15                  # Faith a mission pays, per chapter (chapter 1: 15, chapter 10: 150)
 
 
@@ -430,6 +437,32 @@ static func _title(g, d: Dictionary) -> String:
 	return Lang.t(t["one"]) if n == 1 and t.has("one") else Lang.f(t["title"], n)
 
 
+## How to reach the goal, one or two sentences, with the numbers of the rules now.
+static func _text(g, d: Dictionary) -> String:
+	var w := _words(d)
+	match String(d["k"]):
+		"lv":
+			if d["b"] == "sanctum":
+				return Lang.f(w["sanctum"], int(g.sanctum_cap()))
+			return Lang.t(w["walls"] if d["b"] == "walls" else (w["text"] if g.level(d["b"]) > 0 else w["new"]))
+		"stage":
+			return Lang.f(w["text"], 5 * int(d["n"]))
+		"vow":
+			return Lang.f(w["text"], SagaMore._goal_text(_vow(g)))
+		"rank":
+			return Lang.f(w["text"], {"faith": int(g.RANK_COST[2])})
+	if d.has("lv") and d.get("ev", "") == "hunt":
+		var lv := _lair_lv(g, d)   # the Outer Wilds have lairs of level 1-4, the Heartlands of 5-8 (WorldGen)
+		if lv > MAP_LAIR:
+			return Lang.f(w["tide"], {"up": Season.TIDE_LEVEL_UP})
+		return Lang.t(w["text"] if lv <= 4 else (w["heart"] if lv < MAP_LAIR else w["high"]))
+	var n: Dictionary = {"pass1": {"day": Season.OUTER_PASS_DAY}, "lord_win": {"h": int(g.CITY_RESPAWN / 3600.0)},
+			"caravan": {"day": Saga.MAP_FROM, "h": Saga.CARAVAN_SECS / 3600}, "vault": {"up": Saga.VAULT_UP},
+			"siege": {"day": Saga.WAR_DAY, "h": Saga.SIEGE_SECS / 3600}, "gate": {"day": int(Season.PHASES[3]["from"])},
+			}.get(String(d.get("ev", d.get("site", ""))), {})
+	return Lang.t(w["text"]) if n.is_empty() else Lang.f(w["text"], n)
+
+
 static func _words(d: Dictionary) -> Dictionary:
 	if d["k"] == "hold":
 		return WORDS[d["site"]]
@@ -545,15 +578,16 @@ static func reward_text(r: Dictionary) -> String:
 	for k in RES:
 		if int(r.get(k, 0)) > 0:
 			parts.append(Lang.f("%d %s", [int(r[k]), k]))
-	if int(r.get("sigils", 0)) > 0:
-		parts.append(Lang.f("%d [Sigil|Sigils]", int(r["sigils"])))
+	var sigils := int(r.get("sigils", 0)) + (ALL_OWNED if r.has("champion") and String(r["champion"]) == "" else 0)
+	if sigils > 0:
+		parts.append(Lang.f("%d [Sigil|Sigils]", sigils))
 	if int(r.get("relics", 0)) > 0:
 		parts.append(Lang.f("%d [Relic|Relics]", int(r["relics"])))
 	if int(r.get("ichor", 0)) > 0:
 		parts.append(Lang.f("%d Ichor", int(r["ichor"])))
 	for k in SPEEDUP_NAME:
 		if int(r.get(k, 0)) > 0:
-			parts.append(Lang.f("%d x %s [1$speed-up|speed-ups]", [int(r[k]), SPEEDUP_NAME[k]]))
+			parts.append(Lang.f("%d [speed-up|speed-ups] (%s)", [int(r[k]), SPEEDUP_NAME[k]]))
 	if String(r.get("champion", "")) != "":
 		parts.append(Lang.f("a champion joins you: %s", UnitDefs.CHAMPIONS[r["champion"]]["name"]))
 	if String(r.get("banner", "")) != "":
@@ -570,7 +604,7 @@ static func current(g) -> Dictionary:
 			"chapter_text": "", "chapter_end": false, "title": "", "text": "", "have": 0, "need": 0, "done": false,
 			"reward": {}, "reward_text": "", "waiting": "", "go": {"to": "world"}}
 	if i < 0:
-		out["waiting"] = Lang.t("Every mission of this Age is done. The chain begins again with the next Age.")
+		out["waiting"] = Lang.t("Every mission of this Age is done. They begin again with the next Age.")
 		return out
 	var d: Dictionary = CHAIN[i]
 	var ch := int(d["ch"])
@@ -582,7 +616,7 @@ static func current(g) -> Dictionary:
 	out["chapter_text"] = Lang.t(CHAPTERS[ch]["text"])
 	out["chapter_end"] = _last_of_chapter(i)
 	out["title"] = _title(g, d)
-	out["text"] = Lang.t(_words(d)["text"])
+	out["text"] = _text(g, d)
 	out["need"] = _goal(g, d)
 	out["waiting"] = "" if m["on"] else _need(g, d)
 	if m["on"] or out["waiting"] == "":
@@ -617,7 +651,7 @@ static func claim(g) -> Array:
 		g.champs[r["champion"]] = Champions.new_entry()
 		g.unlock_lore("god_" + UnitDefs.CHAMPIONS[r["champion"]]["domain"])
 	elif r.has("champion"):   # every champion of that kind is yours already: Sigils instead
-		g.add({"sigils": 20}, "missions")
+		g.add({"sigils": ALL_OWNED}, "missions")
 	if String(r.get("banner", "")) != "":
 		g.missions["banner"] = true
 	var m: Dictionary = g.missions

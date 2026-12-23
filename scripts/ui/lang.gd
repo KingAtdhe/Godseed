@@ -43,6 +43,9 @@ const ONE := {"Husks": "Husk", "Stonegrubs": "Stonegrub", "Rotwings": "Rotwing",
 		"Trebuchets": "Trebuchet", "Siege Towers": "Siege Tower", "Titan Engines": "Titan Engine",
 		"Ashborn Berserkers": "Ashborn Berserker", "Stormriders": "Stormrider", "Rootbreaker Treants": "Rootbreaker Treant",
 		"Veil Archers": "Veil Archer"}
+## "20 Slinger": names that stand in the singular (Militia and Godguard are the same for one and many).
+const MANY := {"Slinger": "Slingers", "Outrider": "Outriders", "Ram": "Rams", "Ember Sapling": "Ember Saplings",
+		"Sunguard Phalanx": "Sunguard Phalanxes"}
 
 static var code := "en"
 static var _loaded: Translation
@@ -100,9 +103,9 @@ static func f(s: String, args: Variant = []) -> String:
 	return r
 
 
-## "3 Stonegrubs", "1 Stonegrub".
+## "3 Stonegrubs", "1 Stonegrub"; "20 Slingers", "1 Slinger".
 static func count(n: int, name: String) -> String:
-	return f("%d %s", [n, ONE[name] if n == 1 and ONE.has(name) else name])
+	return f("%d %s", [n, ONE.get(name, name) if n == 1 else MANY.get(name, name)])
 
 
 ## "grain" -> "Grain", in the player's language.

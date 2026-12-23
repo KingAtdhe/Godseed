@@ -61,7 +61,7 @@ const POWERS := {
 			"amt": [0.2], "text": "Your troops take {0%}% less damage.",
 			"gdd": "An allied city can't be attacked for 1 hour"},
 	"edict": {"name": "Edict", "domain": "aurum", "stage": 3, "hours": 24, "mins": 240, "target": "",
-			"amt": [0.1], "text": "+{0%}% gathering, training and building speed.", "gdd": "Alliance members get +5% gathering and building speed for 4 hours"},
+			"amt": [0.1], "text": "+{0%}% resources gathered, +{0%}% training and building speed.", "gdd": "Alliance members get +5% gathering and building speed for 4 hours"},
 	"judgment": {"name": "Judgment", "domain": "aurum", "stage": 4, "hours": 24, "mins": 30, "target": "hollow",
 			"amt": [0.1], "text": "A sun-lance on a Hollow site: knocks out {0%}% of its garrison (never its Guardian or Behemoth).",
 			"gdd": "A sun-lance on a fortress, shrine or Gate: strips enemy bonuses and knocks out 10% of the garrison"},
@@ -97,7 +97,7 @@ const ASPECTS := {
 		2: [{"id": "elderwood", "name": "Elderwood", "amt": [0.2], "text": "a great-tree body; your god takes {0%}% less damage"},
 			{"id": "huntmother", "name": "Huntmother", "amt": [0.15], "text": "a stag-beast body; your god deals +{0%}% damage to the Hollow"}],
 		3: [{"id": "bloomward", "name": "Bloomward", "amt": [], "text": "Thornwall heals twice as fast"},
-			{"id": "wildbloom", "name": "Wildbloom", "amt": [0.2], "text": "Overgrowth also speeds all your gathering by {0%}%"}],
+			{"id": "wildbloom", "name": "Wildbloom", "amt": [0.2], "text": "while Overgrowth lasts, +{0%}% resources gathered from every field"}],
 		4: [{"id": "worldroot", "name": "World-Root", "amt": [], "text": "the World-Tree lasts twice as long"},
 			{"id": "greencrown", "name": "Green Crown", "amt": [0.08], "text": "while the World-Tree stands, your troops deal +{0%}% damage"}]},
 	"umbra": {

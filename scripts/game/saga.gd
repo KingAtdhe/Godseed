@@ -51,7 +51,7 @@ const ORDERS := {
 	"hold": {"text": "Hold %d Gates at the same time", "goal": 2, "state": "gates", "asc": true},
 	"siege": {"text": "Break %d [siege|sieges]", "goal": 1, "ev": "siege"},
 	"lord": {"text": "Beat %d rival lords", "goal": 2, "ev": "lord_win"},
-	"gate": {"text": "Take %d Gates or the Heart", "goal": 2, "ev": "gate", "asc": true},
+	"gate": {"text": "Take %d Gates (the Heart counts too)", "goal": 2, "ev": "gate", "asc": true},
 	"hunt": {"text": "Defeat %d Hollow lairs", "goal": 8, "ev": "hunt"},
 	"champ": {"text": "Win %d battles led by your champion", "goal": 4, "ev": "champion_win"},
 	"caravan": {"text": "Raid or save %d [caravan|caravans]", "goal": 1, "ev": "caravan"},
@@ -450,7 +450,7 @@ static func powers_text(g) -> String:
 	for e in g.pantheon:
 		gods[e.get("domain", "")] = true
 	if not gods.is_empty():
-		out.append(Lang.f("Pantheon of %d gods: +%d%% production", [gods.size(), int(round(PANTHEON_PER_GOD * 100 * gods.size()))]))
+		out.append(Lang.f("Pantheon of %d [god|gods]: +%d%% production", [gods.size(), int(round(PANTHEON_PER_GOD * 100 * gods.size()))]))
 	return "   ·   ".join(out)
 
 
@@ -914,7 +914,7 @@ static func _tick_war(g) -> void:
 			if last:
 				ends = now + maxi(3600, int(g.DAY_LENGTH - g._day_t) - 60)
 			s["siege"] = {"site": target, "r": r2, "ends": ends, "last": last}
-			g.send_mail(Lang.k("Siege!"), Lang.k("%s besieges a place you hold. Send a march to break the siege within %d hours, or it falls to them.",
+			g.send_mail(Lang.k("Siege!"), Lang.k("%s besieges a place you hold. Send a march to break the siege within %d [hour|hours], or it falls to them.",
 					[Season.RIVALS[r2]["name"], int(ceil((ends - now) / 3600.0))]) + "\n" + Lang.k(SagaText.rival_line(r2, "siege", _stat_n(g, SagaText.RIVAL_VOICE[r2]["page"]))))   # each leader's own turn: two sieges by one of them on a day read alike
 			_stat(g, SagaText.RIVAL_VOICE[r2]["page"])
 			_stat(g, "sieges_seen")
