@@ -143,9 +143,14 @@ func _ready() -> void:
 	if anim == null:
 		push_warning("%s: no AnimationPlayer found in the model" % name)
 		return
+	# two passes: a rigged unit's "Walk" and its preset "walk" are one clip under two names, and the second name used to
+	# switch the loop off again (every rigged body froze after one cycle: 2.3 s of walking, 15 s of standing)
 	for n in anim.get_animation_list():
-		var a := anim.get_animation(n)
-		a.loop_mode = Animation.LOOP_LINEAR if _state_of(n) in looping_states else Animation.LOOP_NONE
+		anim.get_animation(n).loop_mode = Animation.LOOP_NONE
+	for s in Array(looping_states) + ["Run"]:
+		if has_state(s):
+			var a := anim.get_animation(clip_prefix + s)
+			a.loop_mode = Animation.LOOP_PINGPONG if a.get_meta("there_and_back", false) else Animation.LOOP_LINEAR
 	anim.animation_finished.connect(_on_finished)
 	play(start_state)
 
@@ -180,7 +185,7 @@ func play(s: String, blend: float = -1.0) -> void:
 		rate /= maxf(scale.x, 0.1)
 	if blend < 0.0:
 		blend = blend_for(state_was, s)
-	anim.play(clip_prefix + s, blend, rate)
+	anim.play(clip_prefix + s, blend, rate, rate < 0.0)   # a clip that runs backwards starts at its end
 
 
 ## Cross-fade (s) from one state to the next (RiggedUnit measures its own: tests/probes/blend_probe.gd).
@@ -192,6 +197,26 @@ func blend_for(_from: String, to: String) -> float:
 func loop(s: String) -> void:
 	if state != s and has_state(s):
 		play(s)
+
+
+## Crossing the world map, where a march covers `ground` m/s (time is compressed there: four times a battle walk and
+## more). The steps keep up as far as TRAVEL_MAX times the clip's own pace; without this the squads skated.
+const TRAVEL_MAX := 2.6
+var _travel := -1.0
+
+func travel(ground: float) -> void:
+	var s := _travel_state()
+	if not has_state(s) or (state == s and absf(ground - _travel) < 0.05):
+		return
+	_travel = ground
+	var own := clip_speed.get(s, 1.0) as float   # what the clip plays at, at the unit's own speed
+	if _speed0 > 0.0 and s == _move_state():
+		move_speed = minf(ground, maxf(TRAVEL_MAX / maxf(absf(own), 0.01), 1.0) * _speed0 * scale.x)
+	play(s)
+
+
+func _travel_state() -> String:
+	return _move_state()
 
 
 func is_moving_state() -> bool:
@@ -476,7 +501,7 @@ func die() -> void:
 		# lie on the field a while, then sink into the ground and go
 		var tw := create_tween()
 		tw.tween_interval(maxf(clip_length("Death"), 1.0) + 4.0)
-		tw.tween_property(self, "position:y", -1.2, 2.5)
+		tw.tween_property(self, "position:y", -maxf(1.2, bar_height * 0.6), 2.5)   # all of it: a Behemoth lies 2 m high
 		tw.tween_callback(queue_free)
 
 

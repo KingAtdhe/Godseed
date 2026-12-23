@@ -146,7 +146,7 @@ func _process(_delta: float) -> void:
 		u.global_position = p3
 		if moving:
 			u.rotation.y = yaw
-			u.loop("Walk" if u.has_state("Walk") else "Move")
+			u.travel(Game.MARCH_SPEED * Game.march_speed(m))
 		elif phase == "work":
 			var to := Vector3(pos.x, 0, pos.y) - Vector3(p3.x, 0, p3.z)
 			u.rotation.y = atan2(-to.x, -to.z)

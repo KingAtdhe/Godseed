@@ -2,6 +2,7 @@ extends SceneTree
 ## Films a camp battle close up, a picture every half second (not shipped): glitches in motion show side by side.
 ## DIST=9 closer (17), FROM=600 first frame (150)
 ## ARMY="Spearmen:60,Knights:40" (5 each without a count), ENEMY="Husk:80,BoneBell:1" (the camp's garrison without),
+## CHIEF=HollowKnight: the first of that kind is a named chief (x1.35).
 ## LEFT=1: the app was closed halfway (half of each type stands, at 60% health; the god at 70%).
 ## STAGE=2 DOMAIN=verdant BODY=Huntmother KIND=lair SHOT_DIR=out xvfb-run -a godot --path . --resolution 960x540 --fixed-fps 30 -s tests/probes/battle_film.gd
 var f := 0
@@ -21,7 +22,7 @@ func _physics_process(_d: float) -> bool:
 		g.domain = dm
 		g.god_body = OS.get_environment("BODY") if OS.get_environment("BODY") != "" else UnitDefs.DOMAINS[dm]["bodies"][0]
 		g.buildings["sanctum"] = 20
-		g.faith_total = 130000
+		g.faith_total = UnitDefs.STAGE_FAITH[int(OS.get_environment("STAGE"))] if OS.get_environment("STAGE") != "" else 130000
 		var army := {}
 		for t in (OS.get_environment("ARMY") if OS.get_environment("ARMY") != "" else "Spearmen,Lancers,Longbows,Catapult").split(","):
 			army[t.get_slice(":", 0)] = int(t.get_slice(":", 1)) if ":" in t else 5
@@ -35,6 +36,8 @@ func _physics_process(_d: float) -> bool:
 			for t in OS.get_environment("ENEMY").split(","):
 				en[t.get_slice(":", 0)] = int(t.get_slice(":", 1)) if ":" in t else 5
 			g.pending_battle["enemy"] = en
+		if OS.get_environment("CHIEF") != "":
+			g.pending_battle["chief"] = {"kind": OS.get_environment("CHIEF"), "name": HollowKin.CHIEFS[OS.get_environment("CHIEF")][0][0], "epithet": ""}
 		if OS.get_environment("LEFT") == "1":
 			var half := func(a: Dictionary) -> Dictionary:
 				var o := {}

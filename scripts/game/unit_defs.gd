@@ -100,10 +100,10 @@ const TROOPS := {
 			"scale": 0.75, "shoot": "boulder", "range": 12.0},
 	"Trebuchet": {"name": "Trebuchets", "cls": "siege", "tier": 3, "sm": T + "troop_trebuchet/SM_Trebuchet.glb", "arm": "trebuchet", "turn": PI,
 			"scale": 0.7, "shoot": "boulder", "range": 15.0},
-	"SiegeTower": {"name": "Siege Towers", "cls": "siege", "tier": 4, "sm": T + "troop_siegetower/SM_Siegetower.glb",
+	"SiegeTower": {"name": "Siege Towers", "cls": "siege", "tier": 4, "sm": T + "troop_siegetower/SM_Siegetower.glb", "turn": -PI * 0.5,
 			"scale": 0.6, "melee": true},
 	"TitanEngine": {"name": "Titan Engines", "cls": "siege", "tier": 5,
-			"sm": T + "troop_titanengine/SM_Titanengine.glb", "scale": 0.6, "shoot": "boulder", "range": 13.0},
+			"sm": T + "troop_titanengine/SM_Titanengine.glb", "turn": -PI * 0.5, "scale": 0.6, "shoot": "boulder", "range": 13.0},
 	"EmberSapling": {"name": "Ember Sapling", "cls": "infantry", "tier": 1, "scene": "EmberSapling", "special": true},
 	# domain elites: T5 numbers plus a trait
 	"Ashborn": {"name": "Ashborn Berserkers", "cls": "infantry", "tier": 5, "elite": "ember",
