@@ -164,13 +164,13 @@ func _process(_d: float) -> bool:
 	# the weekly event and the Return Gift
 	g._reset()
 	g.day = 1
-	g.event_clock = 1797638400.0   # a Wednesday (UTC); the calendar is local, so check by window id
+	g.event_clock = 1797638400.0   # 19 Dec 2026, a Saturday (UTC); the calendar is local, so check by window id
 	var ev0: String = g.event_today()
 	print("  event at the test time: ", ev0, " ", g.event_window())
 	g.event_points = 0.0
 	g.event_claimed = []
 	for k in 5:
-		g.note("hunt" if ev0 != "builders" else "build")
+		g.note("battle" if ev0 != "builders" else "build")
 	_check(g.event_points > 0.0, "the running event scores points")
 	g.event_points = 60.0
 	_check(not g.claim_event(0).is_empty() and g.claim_event(0).is_empty(), "a milestone pays once")

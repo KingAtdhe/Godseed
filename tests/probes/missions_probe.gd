@@ -190,8 +190,8 @@ func _old_saves() -> void:
 		if not file.ends_with(".dat"):
 			continue
 		var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(dir + "/" + file))
-		# r42_*: from the first version with missions, in the middle of the shrine or the Inner Pass (missions_play SAVE= plays on)
-		_ok(d.has("missions") == file.begins_with("r42_"), file + ": an old save")
+		# r43_*: the Behemoth down, or fought, under the rules before 23 Dec 2026; r42_*: from the first version with missions, in the middle of the shrine or the Inner Pass (missions_play SAVE= plays on)
+		_ok(d.has("missions") == (file.begins_with("r42_") or file.begins_with("r43_")), file + ": an old save")
 		d["time"] = Time.get_unix_time_from_system() - 30.0
 		var f := FileAccess.open("user://save.dat", FileAccess.WRITE)
 		f.store_buffer(var_to_bytes(d))

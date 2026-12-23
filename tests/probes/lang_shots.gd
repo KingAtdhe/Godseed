@@ -255,6 +255,17 @@ func _setup() -> void:
 	_add("lair_tide", func(): _site("lair", 38))
 	_add("ruin", func(): _site("ruin", 20))
 	_add("behemoth", func(): _site("behemoth", 20))
+	_add("behemoth_down", func():   # beaten today: when the next one rises
+		g.day = 20
+		var bh: Dictionary = g.site_state("behemoth")
+		bh["alive"] = false
+		bh["down_day"] = 20
+		bh["respawn"] = g.to_tomorrow()
+		_site("behemoth", 20))
+	_add("behemoth_up", func():
+		g.site_state("behemoth")["alive"] = true
+		g.site_state("behemoth").erase("down_day")
+		_close())
 	_add("node", func(): _site("node", 20))
 	_add("send", func():
 		_w()._send_hero = true

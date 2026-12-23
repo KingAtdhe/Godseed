@@ -192,8 +192,8 @@ const WORDS := {
 	"hunt": {"title": "Defeat %d Hollow lairs", "text": "Tap a lair on the world map and attack it. A beaten lair fills up again within minutes."},
 	"hunt_lv": {"title": "Defeat %d Hollow [lair|lairs] of level %d or more", "text": "Each lair shows its level on the map. Some in the Outer Wilds are strong enough, and a beaten lair fills up again within minutes.",
 			"heart": "Lairs this strong lie in the Heartlands, beyond the Outer Passes. A beaten lair fills up again within minutes.",
-			"high": "Few lairs are this strong, but a beaten one fills up again within minutes. Rival lords and Behemoths of that level count too.",
-			"tide": "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Rival lords and Behemoths of that level count too."},
+			"high": "Few lairs are this strong, but a beaten one fills up again within minutes. Behemoths count too.",
+			"tide": "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Behemoths count too."},
 	"gather": {"title": "Bring home %d resources from fields", "text": "Tap a field on the world map and send gatherers."},
 	"research": {"title": "Start %d research", "one": "Start a research", "text": "Open the Academy in your city."},
 	"tiding": {"title": "Answer %d [tiding|tidings]", "one": "Answer one of the day's tidings", "text": "The day's tidings come by Mail and wait one day. Choose one of the two answers."},
@@ -211,7 +211,8 @@ const WORDS := {
 	"defend": {"title": "Win %d defences of your city", "one": "Defend your city", "text": "Rival lords and the Hollow Tide march on your city. Win when they come."},
 	"chief": {"title": "Beat %d named chiefs of the Hollow", "one": "Beat a named chief of the Hollow", "text": "Some days a lair is led by a named chief. Its panel says so."},
 	"vault": {"title": "Break into %d deep vaults", "one": "Break into a deep vault", "text": "Tap a ruin while your champion is at home and pick The deep vault. Its Hollow are twice as many and {up} levels stronger."},
-	"behemoth": {"title": "Slay %d Behemoths", "one": "Slay a Behemoth", "text": "Its lair stands in the Heartlands. Send a full march with your god and your champion. A wandering Behemoth counts too."},
+	"behemoth": {"title": "Slay %d Behemoths", "one": "Slay a Behemoth", "text": "Its lair stands in the Heartlands. It can be beaten once a day: send a full march with your god and your champion. A wandering Behemoth counts too.",
+			"down": "Today's Behemoth is slain. The next one rises in its lair tomorrow, in {t}. A wandering Behemoth counts too."},
 	"siege": {"title": "Break %d [siege|sieges]", "text": "From day {day} the alliances at war with you besiege places you hold. Tap the place and attack within {h} hours, or it falls."},
 	"gate": {"title": "Take %d Gates (the Heart counts too)", "one": "Take a Gate of the Godwell", "text": "The Gates open in Ascension, on day {day}, beyond the Inner Passes. The Heart needs 2 Gates first."},
 }
@@ -474,6 +475,8 @@ static func _text(g, d: Dictionary) -> String:
 			return Lang.f(w["text"], SagaMore._goal_text(_vow(g)))
 		"rank":
 			return Lang.f(w["text"], {"faith": int(g.RANK_COST[2])})
+	if d.get("ev", "") == "behemoth" and g.behemoth_down():
+		return Lang.f(w["down"], {"t": Season.clock(g.to_tomorrow())})
 	if d.has("lv") and d.get("ev", "") == "hunt":
 		var lv := _lair_lv(g, d)   # the Outer Wilds have lairs of level 1-4, the Heartlands of 5-8 (WorldGen)
 		if lv > MAP_LAIR:

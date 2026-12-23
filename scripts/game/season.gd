@@ -79,6 +79,16 @@ static func day_in_season(day: int) -> int:
 	return clampi(day, 1, LENGTH)
 
 
+## A length of time in words: "3d 04h", "5h 12m", "2:30" (WorldOverlay._clock, and scripts that must not name Game).
+static func clock(t: float) -> String:
+	var s := maxi(0, ceili(t))
+	if s >= 86400:
+		return Lang.f("%dd %02dh", [s / 86400, (s % 86400) / 3600])
+	if s >= 3600:
+		return Lang.f("%dh %02dm", [s / 3600, (s % 3600) / 60])
+	return "%d:%02d" % [s / 60, s % 60]
+
+
 static func phase(day: int) -> Dictionary:
 	var d := day_in_season(day)
 	for p in PHASES:

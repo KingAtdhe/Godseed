@@ -89,7 +89,7 @@ func _draw() -> void:
 					bg = Color(0.45, 0.1, 0.35, 0.85)
 					col = Color(1.0, 0.85, 1.0)
 				else:
-					text = Lang.f("Behemoth slain  %s", _clock(st["respawn"]))
+					text = Lang.f("Behemoth slain, back in %s", clock_nb(st["respawn"]))
 					col = Color(0.8, 0.8, 0.8)
 			"node":
 				if st["alive"]:
@@ -158,9 +158,4 @@ static func clock_nb(t: float) -> String:
 
 
 static func _clock(t: float) -> String:
-	var s := maxi(0, ceili(t))
-	if s >= 86400:
-		return Lang.f("%dd %02dh", [s / 86400, (s % 86400) / 3600])
-	if s >= 3600:
-		return Lang.f("%dh %02dm", [s / 3600, (s % 3600) / 60])
-	return "%d:%02d" % [s / 60, s % 60]
+	return Season.clock(t)

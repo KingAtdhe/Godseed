@@ -30,6 +30,30 @@ var quiet := false
 ## Godwell are fought for, and how big an edge a march wants before it goes.
 var skill := 1
 var held_min := {"heart": 0.0, "gates": 0.0}
+var goals := {}            # goals that ask for lairs: {rite / labour / order: [met, asked]} (GOALS line)
+
+
+## The day ends: were the day's Rite, Order and the week's Labour for Hollow lairs met?
+func _goals_today() -> void:
+	var asked := []
+	for r in g.rites:
+		if r["id"] == "hunt" and int(g.rites_day) == int(g.day):
+			asked.append(["rite", int(r["n"]) >= int(r["goal"]) or r["claimed"]])
+	for q in g.saga["orders"]:
+		if q["id"] == "hunt" and int(g.saga["orders_day"]) == int(g.day):
+			asked.append(["order", int(q["n"]) >= int(q["goal"]) or q["claimed"]])
+	if int(g.day) % 7 == 0:
+		for q in g.saga["weekly"]:
+			if q["id"] == "hunt":
+				asked.append(["labour", int(q["n"]) >= int(q["goal"]) or q["claimed"]])
+	for a in asked:
+		var row: Array = goals.get(a[0], [0, 0])
+		row[0] += 1 if a[1] else 0
+		row[1] += 1
+		goals[a[0]] = row
+
+
+var by_kind := {}          # kind of battle won -> [how many, Sigils, Relics, Faith, {day: how many}]
 
 
 ## Resources in and out by source since the start, in thousands.
@@ -101,7 +125,16 @@ func _resolve(m: Dictionary) -> void:
 			stats["gates"] += 1
 	if not won:
 		stats["lost"] += 1
+	var pk: String = String(pb.get("event", "")) if pb.has("event") else String(pb.get("site_kind", "lair"))
 	g.finish_battle(won, surv, won or not pb["hero"])
+	if won:   # what each kind of battle paid (KINDS line)
+		var row: Array = by_kind.get(pk, [0, 0, 0, 0, {}])
+		row[0] += 1
+		row[1] += int(m["loot"].get("sigils", 0))
+		row[2] += int(m["loot"].get("relics", 0))
+		row[3] += int(m["loot"].get("faith", 0))
+		row[4][int(g.day)] = int(row[4].get(int(g.day), 0)) + 1
+		by_kind[pk] = row
 	if won and pb.get("site_kind", "") == "pass":
 		gen.set_pass_open(pb["camp"], true)
 		unreachable.clear()
@@ -428,11 +461,26 @@ func _godwell() -> void:
 		stats["godwell"] = int(stats.get("godwell", 0)) + 1
 
 
+## A Rite, Order or Labour still asks for Hollow lairs (only lairs count since 23 Dec 2026): an attentive player goes
+## for them first.
+func _lairs_wanted() -> bool:
+	if skill == 0:
+		return false
+	var going: int = g.marches.filter(func(m): return m["phase"] != "back" and m["info"].get("site_kind", "") in ["lair", "behemoth"]).size()
+	for q in g.rites_today() + g.saga["orders"] + g.saga["weekly"]:
+		if q["id"] == "hunt" and not q["claimed"] and int(q["n"]) + going < int(q["goal"]):
+			# a Labour is spread over its week: only what is due by today
+			if not q in g.saga["weekly"] or int(q["n"]) + going < int(q["goal"]) * ((int(g.day) - 1) % 7 + 1) / 7:
+				return true
+	return false
+
+
 func _send_marches() -> void:
 	var home: Vector2 = gen.site("home")["pos"]
 	var tries := 0
 	while g.marches.size() < g.march_slots() and g.army_size() > 4 and tries < 6 and unreachable.size() < 200:
 		tries += 1
+		var wants_lairs := _lairs_wanted()
 		var gather: bool = g.marches.filter(func(m): return m["kind"] == "gather").size() == 0 and g.army_size() > 20
 		var best := {}
 		var best_v := -1.0
@@ -492,6 +540,8 @@ func _send_marches() -> void:
 					continue
 				var faith: float = {"lair": 15 + 10 * lv, "ruin": 10 * lv + 60, "city": 40 + 12 * lv, "behemoth": 400,
 						"pass": 300, "shrine": 300, "gate": 900, "heart": 1200}[kind]
+				if kind == "lair" and wants_lairs:
+					faith += 300.0
 				v = faith - (s["pos"] as Vector2).distance_to(home) * 0.3
 			if v > best_v:
 				best_v = v
@@ -679,7 +729,7 @@ func _say(t: String) -> void:
 
 
 var run_seed := 1
-const EVENT_EPOCH := 1797638400.0   # a Wednesday (UTC), as rites_probe uses
+const EVENT_EPOCH := 1797638400.0   # 19 Dec 2026, a Saturday (UTC)
 
 
 func _play(dm: String) -> void:
@@ -703,6 +753,8 @@ func _play(dm: String) -> void:
 	g.champs = {g.champion: Champions.new_entry()}
 	g.army["EmberSapling"] = 1 if dm == "ember" else 0
 	stats = STATS.duplicate()
+	by_kind = {}
+	goals = {}
 	day0 = STATS.duplicate()
 	reached = {}
 	unreachable = {}
@@ -734,6 +786,7 @@ func _play(dm: String) -> void:
 		while t < day_secs:
 			_step()
 			t += step
+		_goals_today()
 		g._day_t = 0.0
 		g.day += 1
 		var st: int = g.stage()
@@ -774,6 +827,21 @@ func _play(dm: String) -> void:
 	var up := PackedStringArray()
 	for id in Divine.ORDER[dm]:
 		up.append("%s %.0f%%" % [id, 100.0 * int(stats.get("up_" + id, 0)) / maxf(1, int(stats.get("fights", 0)))])
+	var sr := [0, 0, 0]
+	for src in g.ledger:
+		sr[0] += int(g.ledger[src].get("sigils", 0))
+		sr[1] += int(g.ledger[src].get("relics", 0))
+		sr[2] += int(g.ledger[src].get("ichor", 0))
+	print("EARNED %-8s seed %d  Sigils %d  Relics %d  Ichor %d" % [dm, run_seed, sr[0], sr[1], sr[2]])
+	for k in by_kind:
+		var dd: Dictionary = by_kind[k][4]
+		var ph := [0, 0, 0, 0]   # won on days 1-14, 15-35, 36-42, 43-54
+		for d2 in dd:
+			ph[0 if d2 <= 14 else (1 if d2 <= 35 else (2 if d2 <= 42 else 3))] += int(dd[d2])
+		print("DAYS %-8s seed %d %s %s" % [dm, run_seed, k, JSON.stringify(dd)])
+		print("KIND %-8s seed %d  %-9s won %d  Sigils %d  Relics %d  Faith %d  days %d, most a day %d, by phase %s, first day %d" % [dm, run_seed, k,
+				by_kind[k][0], by_kind[k][1], by_kind[k][2], by_kind[k][3], dd.size(), dd.values().max(), ph, dd.keys().min()])
+	print("GOALS %-8s seed %d  met of asked: %s  Deed Hollowbane %d  stage days %s" % [dm, run_seed, goals, int(g.saga["stats"].get("hunt", 0)), reached])
 	print("EVENTS %-8s milestones claimed %s (of %d windows)" % [dm, [int(stats.get("ev0", 0)), int(stats.get("ev1", 0)), int(stats.get("ev2", 0)),
 			int(stats.get("ev3", 0)), int(stats.get("ev4", 0))], days * 4 / 7])
 	print("UP %-8s seed %d  battles %d  power working at the battle: %s" % [dm, run_seed, int(stats.get("fights", 0)), ", ".join(up)])

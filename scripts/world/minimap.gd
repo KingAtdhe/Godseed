@@ -80,8 +80,8 @@ func _draw() -> void:
 			"heart":
 				b.dot(m, 5.0, Color(1.0, 0.55, 0.15))
 			"behemoth":
-				if Game.site_state(s["id"])["alive"]:
-					b.dot(m, 4.5, Color(0.85, 0.3, 0.9))
+				# grey while it is down for the day
+				b.dot(m, 4.5, Color(0.55, 0.5, 0.56) if Game.behemoth_down() else Color(0.85, 0.3, 0.9))
 	for mm in Game.marches:
 		var p := _to_map(Game.march_pos(mm))
 		b.dot(p, 4.0, Color.WHITE)

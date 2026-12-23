@@ -1776,7 +1776,7 @@ probe. `GODS=ember,umbra FROM=/TO=<mission id> BIG=1 LOW=1 WIDE=1`. `qa43_missio
   each time, 7 of 10 won. With this round's fixes, only claiming, seeds 1 and 4-8: Ascendant 33-34, Sanctum 25 after
   48.8-53.0 days (mean 51.0), 18 of 30 won (Ember 3 of 6, Tide 4, Verdant 2, Umbra 5, Aurum 4); 35 of 60 were won on
   22 Dec. The seed decides more than the god: seed 6 lost all five, seed 1 won all five.
-- **Seen, not changed**: a rival lord beaten also counts as a "Hollow lair" for Rites, missions and Ember's vow of 250
+- **Seen, not changed** (settled since, see "The Behemoth once a day, lairs and lords"): a rival lord beaten also counts as a "Hollow lair" for Rites, missions and Ember's vow of 250
   lairs (`finish_battle` notes "hunt" for anything but Passes and shrines); the bot beats about 275 lairs and 250 lords an
   Age, so counting right would leave that vow just in reach, and Rites, events and pacing would need measuring again. The Behemoth's lair fills up
   every 7.5 minutes all day: at Ascendant 21 Relics and 17 Sigils a kill, for whoever camps there.
@@ -1985,3 +1985,47 @@ of battle with its HUD, and a march at three zooms). `missions_play.gd` takes `S
   first since); `ux39_shots` and `ux2_43` ran on headless Godot's square screen; `tutorial_probe`, `ruin_probe` and
   `units_probe` tried to save pictures without a screen (script errors that were not the game's).
 - `text_hunt` says FAIL as on 8cf61b4: the known leftover after Larger text is turned on (see "Test round on day two").
+
+## The Behemoth once a day, lairs and lords (23 Dec 2026, design)
+- **The Behemoth in the Heartlands is beaten once a day** (`Game.behemoth_down`, `to_tomorrow`): its lair filled up again
+  every 7.5 minutes, so whoever camped there took 21 Relics and 17 Sigils a time. The site's state keeps the day it fell
+  (`down_day`); it stands up when the game's day turns (the day the Rites go by), with the app closed, away for days or in
+  the next Age too. A battle won after midnight counts for the new day. A battle closed in the middle and opened on
+  another day goes on against the Behemoth it began with (it was missing before, so the fight was half won). A second
+  march under way when it falls turns back on arrival, unless the day has turned by then. No rival lord ever attacks it.
+- **What says so**: the panel ("Slain for today. The next Behemoth rises here tomorrow, in 5h 12m."), the hold card, the
+  map label, a grey dot on the minimap, the mission "Slay a Behemoth", the god's saga step that asks for one, a toast for a
+  march that comes too late. The empty lair stays on the map. An open panel turns with the day, and so does the Behemoth
+  on the map. Go leads to a wandering Behemoth when there is one, else to the lair, whose panel says when it is back.
+- **Apart from it**: wandering Behemoths (every 40 h, and the Age events and tidings that call one) neither wait for it nor
+  use it up, and count as Behemoths for every goal; their panel now shows their loot. The one with day 42's horde is a
+  defence and counts as no kill.
+- **One kill pays three times as much** (`BEHEMOTH_PRIZE` 3: 51 Sigils, 63 Relics, 5,739 Faith for an Ascendant; the weekend's
+  Raid half as much again). The attentive bot beat it on 24-28 days of an Age, 3.2 times on each: 80 kills, 1,663 Sigils,
+  2,048 Relics, 148k Faith. Now 25 kills, 1,587 Sigils, 1,969 Relics, 141k Faith. The wandering one pays as before.
+- **Goals that count Behemoths**, with what a day-by-day player can reach: mission 1 (at most a day's wait), saga steps 1 or 2
+  (two days), the Deed 10 over all Ages (25 and 21 wanderers in one), the oaths 6 and 9 "lairs of level 8 or more, or
+  Behemoths" (one a day and a level 8 lair every 150 s; in the Age of Storms, whose lairs stop at 7 outside the Tide and
+  waves, about 1.5 Behemoths a day: 4-6 days). No Rite, War Order, Labour, vow or weekly goal asks for one, so none can be
+  drawn that cannot be done.
+- **A Hollow lair is a lair** (`Saga.is_lair`): lairs of the map and Behemoths (in their lair or wandering). Rival lords,
+  ruins, Gates, the Heart, caravans, sieges and vaults counted too (event "hunt"). The weekly events' "every battle you win"
+  is its own event now, "battle", with the same points. The Deed Hollowbane also counts Behemoths.
+- **Goals eased to match**: the Rite asks for 3 to 5 lairs (was 3 to 7), the War Order 5 (8), the Labour 12 to 36 a week (20 to
+  60). Ember's vow stays at 250: the bot, which goes for the lairs its Rites ask for, beats 421-468 an Age, and a sloppy one
+  434. All Rites, Labours and Orders for lairs met by the attentive bot (56 of 56, 4 of 4, 13 of 13 in every Age); sloppy
+  53 of 56, 3 of 4, 13 of 13 (before 53, 4, 13).
+- **Old saves**: a Behemoth down on the old clock stands again; what was counted stays; a Rite, Order or Labour drawn under the
+  old rules asks for no more than one drawn now (`Saga.ease_hunts`). Two such saves are in `tests/fixtures/saves` (`r43_*`).
+- **Pacing** (`pacing_sim` STEP=20, attentive, only claiming missions, five gods). Old rules on seeds 1, 4, 5 (15 Ages): Ascendant
+  day 33.7, Sanctum 25 after 50.8 days, 5,145 Sigils and 7,606 Relics an Age, 12 won; with round 43's run of the same rules
+  (seeds 1 and 4-8) 18 of 30. New rules, seeds 1 and 4-8 (30 Ages): Ascendant day 34.9 (34-37), Sanctum 25 after 50.5
+  days (48.6-55.0), 5,216 Sigils (+1%), 7,902 Relics (+4%), **15 of 30 won**: Ember 3 of 6, Tide 1, Verdant 3, Umbra 5, Aurum 3
+  (Dominion against the best rival 1.05, 0.95, 0.94, 1.06, 0.95). Tide won 4 of 6 before, so it was
+  played on seeds 1-12: 5 of 12 (0.99 of the best rival's Dominion); on the nine of them run under both rules 5 against 7 won.
+  Who wears the Crown (15,000) decides most of them: a small step down at most, to be watched. The bot goes for
+  lairs first while a Rite, Order or Labour asks for them: 190 lords an Age (was 248), 375-421 lairs (277). Sloppy
+  (`SKILL=0`, one Age each of Ember and Umbra): Ascendant day 38 (37), 3,877 Sigils (4,092), 6,218 Relics (6,209).
+- **Tests**: `behemoth_probe.gd` (new, 96 checks: all of the above; `ONLY=shots`, `SHOT_DIR`), `lang_shots` has the panel with
+  it down. `pacing_sim` prints `KIND` / `DAYS` (what each kind of battle paid, on which days), `EARNED` (Sigils, Relics, Ichor)
+  and `GOALS` (Rites, Labours and Orders for lairs met); its calendar begins on a Saturday, not a Wednesday as it said.
