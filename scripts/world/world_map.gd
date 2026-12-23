@@ -1848,7 +1848,7 @@ func _saga_site(s: Dictionary) -> bool:
 		var eb := Saga.event_battle(Game, ev, id, int(s.get("level", 1)))
 		match ev:
 			"wander":
-				_title(Lang.f("%s, wandering", eb["name"]), "lair")
+				_title(Lang.cap(Lang.f("%s, wandering", eb["name"])), "lair")   # ("the Drowned Choir" began small)
 				_text(Lang.f("A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day.",
 						WorldOverlay._clock(int(Game.saga["wander"]["until"]) - int(Game.clock))))
 				_text(Lang.f("Loot: %s", _loot_text(SagaMore.loot(Game, Game.saga["wander"], Saga.wander_loot(Game)))))

@@ -717,6 +717,8 @@ func _notification(what: int) -> void:
 		return
 	var away := what == NOTIFICATION_APPLICATION_PAUSED
 	_away = away
+	if away:   # (on a phone nothing runs meanwhile: a chime that waited rang minutes later, as the app came back)
+		_waiting.clear()
 	for c in get_children():
 		if c is AudioStreamPlayer3D and away:
 			c.stop()   # a blow is over by the time the app is back; one started this frame would not take a pause yet

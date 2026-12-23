@@ -4,6 +4,9 @@ extends SceneTree
 ##   triangle: equal-cost tier 1 groups (infantry > cavalry > archers > infantry should hold)
 ##   tiers:    equal-cost tier 2 vs tier 1, tier 3 vs tier 2
 ##   lairs:    a 40-troop mixed army of the tier a player has by then against Hollow lairs of rising level
+##   REPEAT=20 MATCH="Outrider v Slinger" plays only those pairs, that often, and prints how many the first army won and
+##   its mean margin (share of its health left after a win, minus the enemy's after a loss). Without REPEAT every run is the
+##   same fight to the last hit point; with it everyone starts up to 0.35 m aside and 0.6 s later, as in gods_probe
 ## timeout 3000 godot --headless --path . --fixed-fps 60 -s tests/probes/balance_probe.gd   (ONLY=triangle,tiers,lairs)
 var f := 0
 var game: Node
@@ -11,6 +14,8 @@ var queue: Array = []          # [label, player dict, enemy dict, side ("A" = fi
 var cur: Array = []
 var t0 := 0
 var results := {}
+var fight := 0
+var placed := true
 
 
 func _mix(tier_names: Array, n: int) -> Dictionary:
@@ -30,6 +35,8 @@ func _start() -> void:
 			"name": cur[0], "tier": 1, "player": cur[1], "hero": false, "enemy": cur[2], "champion": ""}
 	change_scene_to_file("res://scenes/game/Battlefield.tscn")
 	t0 = f
+	fight += 1
+	placed = int(OS.get_environment("REPEAT")) <= 1
 
 
 func _hp(sc: Node, team: int) -> float:
@@ -68,12 +75,24 @@ func _physics_process(_d: float) -> bool:
 			# the hollow_shots Behemoth test: a T4 army of 34 against today's Behemoth lair
 			queue.append(["Behemoth v 34 T4 (hollow_shots army)", {"Templars": 10, "Arbalests": 8, "DreadRiders": 6,
 					"Shieldwardens": 10}, game.garrison(12, "behemoth"), "L"])
+		var match_is := OS.get_environment("MATCH")
+		if match_is != "":
+			queue = queue.filter(func(q): return String(q[0]).contains(match_is))
+		var once := queue.duplicate()
+		for i in maxi(1, int(OS.get_environment("REPEAT"))) - 1:
+			queue += once
 		Engine.time_scale = 3.0
 		_start()
 		return false
 	var sc := current_scene
 	if sc == null or sc.name != "Battlefield" or f - t0 < 5:
 		return false
+	if not placed:
+		placed = true
+		seed(fight)
+		for u in sc._units(0) + sc._units(1):
+			u.position += Vector3(randf_range(-0.35, 0.35), 0, randf_range(-0.35, 0.35))
+			u._cooldown = randf_range(0.0, 0.6)
 	if sc.over or sc.time > 240.0:
 		var won: bool = sc._won and sc.over
 		var left := _hp(sc, 0 if won else 1)
@@ -87,8 +106,32 @@ func _physics_process(_d: float) -> bool:
 		if side == "L":
 			line = "%-52s %s  %5.1fs  ours left %d" % [label, "WIN " if won else "LOSS", sc.time, sc._units(0, true).size()]
 		print(line)
+		if side != "L":
+			var k: String = label + " [" + side + "]"
+			var full := 0.0   # the winner's health at the start
+			for u in sc._units(0 if won else 1, true):
+				full += u.max_hp
+			var army: Dictionary = cur[1] if won else cur[2]
+			var n := 0
+			for t in army:
+				n += int(army[t])
+			full = full / maxf(1.0, sc._units(0 if won else 1, true).size()) * n
+			var row: Array = results.get(k, [])
+			row.append((1.0 if first_won else -1.0) * left / maxf(1.0, full))
+			results[k] = row
 		if queue.is_empty():
 			game.pending_battle = {}
+			if int(OS.get_environment("REPEAT")) > 1:
+				for k in results:
+					var r: Array = results[k]
+					var sum := 0.0
+					var sq := 0.0
+					for x in r:
+						sum += x
+						sq += x * x
+					var mean := sum / r.size()
+					print("REPEAT %-46s first army wins %d of %d, mean margin %+.3f, sd %.3f" % [k, r.filter(func(x): return x > 0.0).size(), r.size(),
+							mean, sqrt(maxf(0.0, sq / r.size() - mean * mean))])
 			return true
 		_start()
 	return false

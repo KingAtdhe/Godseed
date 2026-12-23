@@ -329,6 +329,15 @@ func _qa_voice() -> void:
 	await _secs(1.6)
 	var heard: Array = sfx.starts.filter(func(e): return e[0] >= t0).map(func(e): return e[1])
 	_ok(heard == ["mail", "stage_up", "capture"] and sfx._waiting.is_empty(), "three chimes in one moment, one after another: %s" % [heard])
+	await _secs(0.6)
+	t0 = Time.get_ticks_msec()
+	for n in ["mail", "stage_up", "capture"]:
+		sfx.play(n)
+	sfx._notification(Node.NOTIFICATION_APPLICATION_PAUSED)   # a phone runs nothing between these two
+	sfx._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	await _secs(1.6)
+	heard = sfx.starts.filter(func(e): return e[0] >= t0).map(func(e): return e[1])
+	_ok(heard == ["mail"] and sfx._waiting.is_empty(), "back from the background: no chime from before it: %s" % [heard])
 	paused = true
 	t0 = Time.get_ticks_msec()
 	for n in ["research", "deed"]:
