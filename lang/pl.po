@@ -4151,7 +4151,7 @@ msgstr "Prawo zaczyna się od nauki. Rozpocznij cztery badania i zachowaj notatk
 
 #: scripts/game/saga.gd
 msgid "A city is a law made of stone. Start ten builds: straight walls, true corners."
-msgstr "Miasto to prawo z kamienia. Rozpocznij dziesięć budów: proste mury, prawdziwe kąty."
+msgstr "Miasto to prawo z kamienia. Rozpocznij dziesięć budów: równe mury, proste kąty."
 
 #: scripts/game/saga.gd
 msgid "Give me a body, so that my judgments can walk."
@@ -4179,15 +4179,15 @@ msgstr "Uczyń mnie Wzniesioną. Będę rządzić przez jedną Erę, Strażniku,
 
 #: scripts/game/saga.gd
 msgid "%s swore to lead %d victories."
-msgstr "Przysięga: %s. Poprowadzić zwycięstwa: %d."
+msgstr "Przysięga: %s. Poprowadzić %d [zwycięstwo|zwycięstwa|zwycięstw]."
 
 #: scripts/game/saga.gd
 msgid "%s swore to beat %d lairs of level 8 or more, or Behemoths."
-msgstr "Przysięga: %s. Pokonać legowiska od poziomu 8 lub Behemoty: %d."
+msgstr "Przysięga: %s. Pokonać %d [legowisko|legowiska|legowisk] od poziomu 8 lub Behemoty."
 
 #: scripts/game/saga.gd
 msgid "%s swore to search %d ruins."
-msgstr "Przysięga: %s. Przeszukać ruiny: %d."
+msgstr "Przysięga: %s. Przeszukać %d [ruinę|ruiny|ruin]."
 
 #: scripts/game/saga.gd
 msgid "%s swore to take %d Passes, shrines or Gates."
@@ -4195,7 +4195,7 @@ msgstr "Przysięga: %s. Zdobyć Przełęcze, chramy lub Bramy: %d."
 
 #: scripts/game/saga.gd
 msgid "%s swore to beat %d rival lords."
-msgstr "Przysięga: %s. Pokonać wrogich władców: %d."
+msgstr "Przysięga: %s. Pokonać %d [wrogiego władcę|wrogich władców|wrogich władców]."
 
 #: scripts/game/saga.gd
 msgid "Blessing of Plenty"
@@ -4215,7 +4215,7 @@ msgstr "+5% ataku"
 
 #: scripts/game/saga.gd
 msgid "Blessing of the Hearth"
-msgstr "Błogosławieństwo Ogniska"
+msgstr "Błogosławieństwo Paleniska"
 
 #: scripts/game/saga.gd
 msgid "+6% training speed"
@@ -4291,7 +4291,7 @@ msgstr "Łamacz Oblężeń"
 
 #: scripts/game/saga.gd
 msgid "Break %d sieges"
-msgstr "Przerwij oblężenia: %d"
+msgstr "Przerwij %d [oblężenie|oblężenia|oblężeń]"
 
 #: scripts/game/saga.gd
 msgid "Caravan-master"
@@ -4299,7 +4299,7 @@ msgstr "Mistrz Karawan"
 
 #: scripts/game/saga.gd
 msgid "Raid or save %d caravans"
-msgstr "Złup lub ocal karawany: %d"
+msgstr "Złup lub ocal %d [karawanę|karawany|karawan]"
 
 #: scripts/game/saga.gd
 msgid "Vault-diver"
@@ -4311,7 +4311,7 @@ msgstr "Weteran Er"
 
 #: scripts/game/saga.gd
 msgid "See %d Ages to their end"
-msgstr "Doczekaj końca Er: %d"
+msgstr "Doczekaj końca %d [Ery|Er|Er]"
 
 #: scripts/game/saga.gd
 msgid "Crowned at the Godwell"
@@ -4319,7 +4319,7 @@ msgstr "Ukoronowany u Źródła"
 
 #: scripts/game/saga.gd
 msgid "Win the Godwell Crown %d time"
-msgstr "Zdobądź Koronę Źródła: %d"
+msgstr "Zdobądź Koronę Źródła %d [raz|razy|razy]"
 
 #: scripts/game/saga.gd
 msgid "Voice of the Gods"
@@ -4327,7 +4327,7 @@ msgstr "Głos Bogów"
 
 #: scripts/game/saga.gd
 msgid "Finish %d god's saga"
-msgstr "Ukończ sagi bogów: %d"
+msgstr "Ukończ %d [sagę|sagi|sag] bogów"
 
 #: scripts/game/saga.gd
 msgid "Friend of Champions"
@@ -4335,7 +4335,7 @@ msgstr "Przyjaciel Czempionów"
 
 #: scripts/game/saga.gd
 msgid "See %d champions keep their oaths"
-msgstr "Czempioni, którzy dotrzymali przysięgi: %d"
+msgstr "Doczekaj, aż %d [czempion dotrzyma|czempioni dotrzymają|czempionów dotrzyma] przysięgi"
 
 #: scripts/game/saga.gd
 msgid "Starmaker"
@@ -4343,7 +4343,7 @@ msgstr "Gwiazdotwórca"
 
 #: scripts/game/saga.gd
 msgid "Raise %d champion to 5 stars"
-msgstr "Czempioni z 5 gwiazdami: %d"
+msgstr "Doprowadź %d [czempiona|czempionów|czempionów] do 5 gwiazd"
 
 #: scripts/game/saga.gd
 msgid "Master Smith"
@@ -4351,7 +4351,7 @@ msgstr "Mistrz Kowalski"
 
 #: scripts/game/saga.gd
 msgid "Forge %d champion a full set of Emberforged gear"
-msgstr "Czempioni z pełnym zestawem kutym w żarze: %d"
+msgstr "Wykuj %d [czempionowi|czempionom|czempionom] pełny zestaw kuty w żarze"
 
 #: scripts/game/saga.gd
 msgid "Chiefbane"
@@ -4387,7 +4387,7 @@ msgstr "Behemot wędruje"
 
 #: scripts/game/saga.gd
 msgid "A Hollow wave"
-msgstr "Fala Wydrążonych"
+msgstr "Nawała Wydrążonych"
 
 #: scripts/game/saga.gd
 msgid "A caravan on the road"
@@ -4463,7 +4463,7 @@ msgstr "Serce utrzymano przez Ostatnią Noc: Korona Źródła jest twoja (+%d Do
 
 #: scripts/game/saga.gd
 msgid "%s wore the Godwell Crown (+%d Dominion)."
-msgstr "%s [1$n:nosi|p:noszą] Koronę Źródła (+%d Dominacji)."
+msgstr "%s [1$m:nosił|n:nosiło|p:nosili] Koronę Źródła (+%d Dominacji)."
 
 #: scripts/game/saga.gd
 msgid "On day %d the rival alliances choose sides: expect war, sieges and truce offers."
@@ -6567,7 +6567,7 @@ msgstr "Porusz gniazdo"
 
 #: scripts/game/tidings.gd
 msgid "The nest bursts. A Hollow wave floods a stretch of the island: lairs there fight harder and pay more."
-msgstr "Gniazdo pęka. Fala Wydrążonych zalewa część wyspy: tamtejsze legowiska walczą zacieklej i płacą więcej."
+msgstr "Gniazdo pęka. Nawała Wydrążonych zalewa część wyspy: tamtejsze legowiska walczą zacieklej i płacą więcej."
 
 #: scripts/game/tidings.gd
 msgid "Burn it while small"
@@ -6991,7 +6991,7 @@ msgstr "Zwija mapy i sprzedaje je komuś innemu."
 
 #: scripts/game/tidings.gd
 msgid "The nest bursts, and its Hollow join the wave that already floods the island. No second wave comes."
-msgstr "Gniazdo pęka, a jego Wydrążeni dołączają do fali, która już zalewa wyspę. Druga fala nie nadchodzi."
+msgstr "Gniazdo pęka, a jego Wydrążeni dołączają do nawały, która już zalewa wyspę. Druga nie nadchodzi."
 
 #: scripts/game/tidings.gd
 msgid "Another caravan already waits at a field, and one is all your scouts can watch. This one turns back for home."
@@ -9415,7 +9415,7 @@ msgstr "Teraz nie ma żadnego na mapie."
 
 #: scripts/world/world_map.gd
 msgid "No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A Behemoth counts too."
-msgstr "Teraz na mapie nie ma legowiska na poziomie %d lub wyższym: podnoszą je Fala Wydrążonych i jej mniejsze fale. Behemot też się liczy."
+msgstr "Teraz na mapie nie ma legowiska na poziomie %d lub wyższym: podnoszą je Fala i nawały Wydrążonych. Behemot też się liczy."
 
 #: scripts/world/world_map.gd
 msgid "Enter your city to go on."
@@ -10047,7 +10047,7 @@ msgstr "i tabliczka Kodeksu, póki jakieś zostały."
 
 #: scripts/world/world_map.gd
 msgid "A Hollow wave: this lair fights as level %d for now, and pays x%s the loot."
-msgstr "Fala Wydrążonych: to legowisko walczy na razie jak poziom %d i daje łupy x%s."
+msgstr "Nawała Wydrążonych: to legowisko walczy na razie jak poziom %d i daje łupy x%s."
 
 #: scripts/world/world_map.gd
 msgid "Marching to %s"

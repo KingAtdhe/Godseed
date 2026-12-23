@@ -4207,7 +4207,7 @@ msgstr "+6% di raccolta"
 
 #: scripts/game/saga.gd
 msgid "Blessing of the Forge"
-msgstr "Benedizione della Fucina"
+msgstr "Benedizione della Forgia"
 
 #: scripts/game/saga.gd
 msgid "+5% attack"
@@ -4275,11 +4275,11 @@ msgstr "Flagello dei Vuoti"
 
 #: scripts/game/saga.gd
 msgid "Behemoth-slayer"
-msgstr "Ammazzabehemoth"
+msgstr "Uccisore di Behemoth"
 
 #: scripts/game/saga.gd
 msgid "Delver"
-msgstr "Esploratore"
+msgstr "Esploratore di rovine"
 
 #: scripts/game/saga.gd
 msgid "Lord-breaker"

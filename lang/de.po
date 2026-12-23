@@ -3803,7 +3803,7 @@ msgstr "Einen Tag lang bringt jede Quelle des Glaubens ein Viertel mehr."
 
 #: scripts/game/saga.gd
 msgid "The Cinder Pilgrims"
-msgstr "Die Glutpilger"
+msgstr "Die Aschenpilger"
 
 #: scripts/game/saga.gd
 msgid "For a day the Hollow you beat drop half as much loot again."
@@ -3931,7 +3931,7 @@ msgstr "+3 % Marschtempo"
 
 #: scripts/game/saga.gd
 msgid "+3% building speed"
-msgstr "+3 % Baugeschwindigkeit"
+msgstr "+3 % Bautempo"
 
 #: scripts/game/saga.gd
 msgid "+3% training speed"
@@ -4063,7 +4063,7 @@ msgstr "Nichts, was wächst, soll verschwendet werden. Heile fünfzig deiner Ver
 
 #: scripts/game/saga.gd
 msgid "Let me stand up out of the soil. Give me a body of bark and leaf."
-msgstr "Lass mich aus der Erde aufstehen. Gib mir einen Körper aus Rinde und Blatt."
+msgstr "Lass mich aus der Erde aufstehen. Gib mir einen Leib aus Rinde und Blatt."
 
 #: scripts/game/saga.gd
 msgid "Bring sixty thousand in from the fields, little one. While you do, I will dig down to my oldest root. Something is buried there that I put there myself."
@@ -4135,7 +4135,7 @@ msgstr "Die Saga der Gesetzgeberin"
 
 #: scripts/game/saga.gd
 msgid "+8% building speed in every Age"
-msgstr "+8 % Baugeschwindigkeit in jedem Zeitalter"
+msgstr "+8 % Bautempo in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Solenne"
@@ -4155,7 +4155,7 @@ msgstr "Eine Stadt ist ein Gesetz aus Stein. Beginne zehn Bauten: gerade Mauern,
 
 #: scripts/game/saga.gd
 msgid "Give me a body, so that my judgments can walk."
-msgstr "Gib mir einen Körper, damit meine Urteile gehen können."
+msgstr "Gib mir einen Leib, damit meine Urteile gehen können."
 
 #: scripts/game/saga.gd
 msgid "Five Passes or shrines under my seal. Order spreads outward, one road at a time."
@@ -4251,7 +4251,7 @@ msgstr "die Grüne Weite"
 
 #: scripts/game/saga.gd
 msgid "the Marsh"
-msgstr "die Marsch"
+msgstr "das Moor"
 
 #: scripts/game/saga.gd
 msgid "the Snowfields"
@@ -11137,7 +11137,7 @@ msgstr "der Grünen Weite"
 
 msgctxt "dat"
 msgid "the Marsh"
-msgstr "der Marsch"
+msgstr "dem Moor"
 
 msgctxt "acc"
 msgid "the Old Forest"
