@@ -603,7 +603,7 @@ msgstr "Belagerungswerkstatt"
 
 #: scripts/game/buildings.gd
 msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege breaks the walls of Passes, Gates and rival cities."
-msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerung bricht die Mauern von Pässen, Toren und Rivalenstädten."
+msgstr "Baut Belagerungsgerät, ab der zweiten Stufe je Stufe 4 % schneller. Ein Marsch mit einem Zehntel seiner Stärke in Belagerungsgerät bricht die Mauern von Pässen, Toren und Rivalenstädten."
 
 #: scripts/game/buildings.gd
 msgid "Forge"
@@ -647,7 +647,7 @@ msgstr "Domäne"
 
 #: scripts/game/buildings.gd
 msgid "Ember only. Your siege deals 5% more damage and breaks walls with fewer engines."
-msgstr "Nur für Glut. Deine Belagerung macht 5 % mehr Schaden und bricht Mauern mit weniger Gerät."
+msgstr "Nur für Glut. Dein Belagerungsgerät macht 5 % mehr Schaden und braucht für Mauern weniger Maschinen."
 
 #: scripts/game/buildings.gd
 msgid "Storm Harbor"
@@ -1091,7 +1091,7 @@ msgstr "dein Heer isst {0%} % weniger Getreide, und Truppen kosten {1%} % weni
 
 #: scripts/game/divine.gd
 msgid "Flameborn"
-msgstr "Flammgeborener"
+msgstr "Flammengeborener"
 
 #: scripts/game/divine.gd
 msgid "a burning-knight body; your god deals +{0%}% damage"
@@ -1107,7 +1107,7 @@ msgstr "der Leib eines Schmiederiesen mit dem meisten Leben von allen; wo dein G
 
 #: scripts/game/divine.gd
 msgid "Pyrelord"
-msgstr "Pyrofürst"
+msgstr "Scheiterfürst"
 
 #: scripts/game/divine.gd
 msgid "Meteor Brand also burns the garrison: -{0%}% health"
@@ -1135,7 +1135,7 @@ msgstr "{mins} min lang nach dem Kataklysmus nehmen deine Truppen {0%} % wenige
 
 #: scripts/game/divine.gd
 msgid "Wavecaller"
-msgstr "Wogenrufer"
+msgstr "Wogenruferin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% march speed, your archers deal {1%}% more damage, and a siege you break pays {2%}% more Dominion"
@@ -1143,7 +1143,7 @@ msgstr "+{0%} % Marschtempo, deine Schützen machen {1%} % mehr Schaden, und e
 
 #: scripts/game/divine.gd
 msgid "Pearlkeeper"
-msgstr "Perlenhüter"
+msgstr "Perlenhüterin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% gathering, +{1%}% city production"
@@ -1191,7 +1191,7 @@ msgstr "die Springflut bedeckt 5 x 5 Felder statt 3 x 3 und ertränkt {0%} % ih
 
 #: scripts/game/divine.gd
 msgid "Skyrender"
-msgstr "Himmelsriss"
+msgstr "Himmelsspalterin"
 
 #: scripts/game/divine.gd
 msgid "Tidal Surge also makes the Hollow there deal {0%}% less damage on top"
@@ -1207,7 +1207,7 @@ msgstr "+{0%} % gesammelte Rohstoffe, +{1%} % Stadtproduktion"
 
 #: scripts/game/divine.gd
 msgid "Beastfriend"
-msgstr "Tierfreund"
+msgstr "Tierfreundin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% cavalry health"
@@ -1215,7 +1215,7 @@ msgstr "+{0%} % Leben der Kavallerie"
 
 #: scripts/game/divine.gd
 msgid "Elderwood"
-msgstr "Altholz"
+msgstr "Urbaum"
 
 #: scripts/game/divine.gd
 msgid "a great-tree body; your god takes {0%}% less damage"
@@ -1323,7 +1323,7 @@ msgstr "während der Finsternis gehen {0%} % der Truppen, die du auf einem Mars
 
 #: scripts/game/divine.gd
 msgid "Magistrate"
-msgstr "Magistrat"
+msgstr "Richterin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% training speed, +{1%}% building speed"
@@ -1331,7 +1331,7 @@ msgstr "+{0%} % Ausbildungstempo, +{1%} % Bautempo"
 
 #: scripts/game/divine.gd
 msgid "Shieldbearer"
-msgstr "Schildträger"
+msgstr "Schildträgerin"
 
 #: scripts/game/divine.gd
 msgid "+{0%}% infantry defence"
@@ -1355,7 +1355,7 @@ msgstr "der Leib eines geflügelten Sonnengeists, der aus der Ferne kämpft; dei
 
 #: scripts/game/divine.gd
 msgid "Arbiter"
-msgstr "Schiedsrichter"
+msgstr "Schlichterin"
 
 #: scripts/game/divine.gd
 msgid "Edict also gives +{0%}% Faith"
@@ -1367,7 +1367,7 @@ msgstr "der Sonnenschild hält um die Hälfte länger und wehrt {0%} % ab"
 
 #: scripts/game/divine.gd
 msgid "Dawnbringer"
-msgstr "Morgenbringer"
+msgstr "Morgenbringerin"
 
 #: scripts/game/divine.gd
 msgid "while Judgment lasts, your army heals {0%}% in each battle, once it is hurt"
@@ -1415,7 +1415,7 @@ msgstr "{defend} Punkte für eine verteidigte Stadt, {capture} für einen Pass o
 
 #: scripts/game/game_state.gd
 msgid "Event rewards"
-msgstr "Ereignislohn"
+msgstr "Ereignisbelohnungen"
 
 #: scripts/game/game_state.gd
 msgid "You reached these rewards in the last event and did not claim them."
@@ -1575,7 +1575,7 @@ msgstr "Nicht genug Ichor (%d nötig)."
 
 #: scripts/game/game_state.gd
 msgid "The weekly limit of 48 hours of finishing with Ichor is reached."
-msgstr "Die Wochengrenze von 48 Stunden Vollenden mit Ichor ist erreicht."
+msgstr "Die Wochengrenze ist erreicht: 48 Stunden mit Ichor vollendet."
 
 #: scripts/game/game_state.gd
 msgid "Day %d  ·  %s  ·  %d [troop|troops] at home"
@@ -1807,7 +1807,7 @@ msgstr "Ruinentafeln"
 
 #: scripts/game/lore.gd
 msgid "Sagas"
-msgstr "Sagen"
+msgstr "Sagas"
 
 #: scripts/game/lore.gd
 msgid "The Ages"
@@ -1971,7 +1971,7 @@ msgstr "Der Ertrunkene Chor, Behemoth"
 
 #: scripts/game/lore.gd
 msgid "A hundred voices singing under one shell of coral. The song makes soldiers drop their weapons."
-msgstr "Hundert Stimmen singen unter einer Schale aus Korallen. Das Lied lässt Soldaten ihre Waffen fallen."
+msgstr "Hundert Stimmen singen unter einer Schale aus Korallen. Bei diesem Lied lassen Soldaten ihre Waffen fallen."
 
 #: scripts/game/lore.gd
 msgid "Rotroot, Behemoth"
@@ -2103,7 +2103,7 @@ msgstr "Das Zeitalter der Stürme"
 
 #: scripts/game/lore.gd
 msgid "In an Age of Storms the sky remembers the gods' war. Lightning walks where they fought, and the seeds drink it: divine powers come back sooner in the charged air."
-msgstr "In einem Zeitalter der Stürme erinnert sich der Himmel an den Krieg der Götter. Blitze wandern, wo sie kämpften, und die Samen trinken sie: Göttliche Kräfte kehren in der geladenen Luft schneller zurück."
+msgstr "In einem Zeitalter der Stürme erinnert sich der Himmel an den Krieg der Götter. Blitze wandern, wo sie kämpften, und die Samen trinken sie: Göttliche Mächte kehren in der geladenen Luft schneller zurück."
 
 #: scripts/game/lore.gd
 msgid "The Age of Iron"
@@ -2591,7 +2591,7 @@ msgstr "Das Zeitalter läuft mit der Ebbe ab. Sag schön Lebwohl, Hüter."
 
 #: scripts/game/lore.gd voiced
 msgid "Someone else drank from the Godwell this time. The tide will turn, darling."
-msgstr "Diesmal hat jemand anderes aus dem Götterquell getrunken. Die Flut kehrt zurück, Schätzchen."
+msgstr "Diesmal hat jemand anderes aus dem Götterquell getrunken. Die Gezeiten wenden sich, Liebling."
 
 #: scripts/game/lore.gd voiced
 msgid "...drip... drip... that is me, darling. Build a little, fight a little... and watch me fill the cup..."
@@ -3111,7 +3111,7 @@ msgstr "Die Hohlen halten Land, auf das sie kein Recht haben... Stell ihnen die 
 
 #: scripts/game/lore.gd voiced
 msgid "A law without a body is only advice. Build higher, Keeper, and I will enforce it in person."
-msgstr "Ein Gesetz ohne Körper ist nur ein guter Rat. Bau höher, Hüter, und ich setze es persönlich durch."
+msgstr "Ein Gesetz ohne Leib ist nur ein guter Rat. Bau höher, Hüter, und ich setze es persönlich durch."
 
 #: scripts/game/lore.gd voiced
 msgid "Strong walls, full stores, a vow we mean to keep. Then visit the neighbouring lords, Keeper, and read them the law."
@@ -3803,7 +3803,7 @@ msgstr "Einen Tag lang bringt jede Quelle des Glaubens ein Viertel mehr."
 
 #: scripts/game/saga.gd
 msgid "The Cinder Pilgrims"
-msgstr "Die Glutpilger"
+msgstr "Die Aschenpilger"
 
 #: scripts/game/saga.gd
 msgid "For a day the Hollow you beat drop half as much loot again."
@@ -3931,7 +3931,7 @@ msgstr "+3 % Marschtempo"
 
 #: scripts/game/saga.gd
 msgid "+3% building speed"
-msgstr "+3 % Baugeschwindigkeit"
+msgstr "+3 % Bautempo"
 
 #: scripts/game/saga.gd
 msgid "+3% training speed"
@@ -4063,7 +4063,7 @@ msgstr "Nichts, was wächst, soll verschwendet werden. Heile fünfzig deiner Ver
 
 #: scripts/game/saga.gd
 msgid "Let me stand up out of the soil. Give me a body of bark and leaf."
-msgstr "Lass mich aus der Erde aufstehen. Gib mir einen Körper aus Rinde und Blatt."
+msgstr "Lass mich aus der Erde aufstehen. Gib mir einen Leib aus Rinde und Blatt."
 
 #: scripts/game/saga.gd
 msgid "Bring sixty thousand in from the fields, little one. While you do, I will dig down to my oldest root. Something is buried there that I put there myself."
@@ -4135,7 +4135,7 @@ msgstr "Die Saga der Gesetzgeberin"
 
 #: scripts/game/saga.gd
 msgid "+8% building speed in every Age"
-msgstr "+8 % Baugeschwindigkeit in jedem Zeitalter"
+msgstr "+8 % Bautempo in jedem Zeitalter"
 
 #: scripts/game/saga.gd
 msgid "Chosen of Solenne"
@@ -4155,7 +4155,7 @@ msgstr "Eine Stadt ist ein Gesetz aus Stein. Beginne zehn Bauten: gerade Mauern,
 
 #: scripts/game/saga.gd
 msgid "Give me a body, so that my judgments can walk."
-msgstr "Gib mir einen Körper, damit meine Urteile gehen können."
+msgstr "Gib mir einen Leib, damit meine Urteile gehen können."
 
 #: scripts/game/saga.gd
 msgid "Five Passes or shrines under my seal. Order spreads outward, one road at a time."
@@ -4251,7 +4251,7 @@ msgstr "die Grüne Weite"
 
 #: scripts/game/saga.gd
 msgid "the Marsh"
-msgstr "die Marsch"
+msgstr "das Moor"
 
 #: scripts/game/saga.gd
 msgid "the Snowfields"
@@ -5191,7 +5191,7 @@ msgstr "Die Hohlen überfluten %s:acc. %d Stunden lang kämpfen die Baue dort %d
 
 #: scripts/game/saga_text.gd
 msgid "The ground splits open over %s, and the Hollow pour out. For %d hours its lairs fight %d levels stronger and pay half as much loot again."
-msgstr "Über %s:dat bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
+msgstr "In %s:dat bricht der Boden auf, und die Hohlen strömen heraus. %d Stunden lang kämpfen die Baue dort %d Stufen stärker und geben anderthalbmal so viel Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Scouts in %s report the Hollow moving in their thousands. For %d hours the lairs there fight %d levels stronger and pay half as much loot again."
@@ -5235,19 +5235,19 @@ msgstr "Der letzte Reiter einer Karawane erreichte blutend dein Tor: Die Hohlen 
 
 #: scripts/game/saga_text.gd
 msgid "What is left of the gods' old houses. A march led by your champion can search them, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Was von den alten Häusern der Götter übrig ist. Ein Marsch unter deinem Champion kann sie durchsuchen oder in das tiefe Gewölbe darunter einbrechen: härtere Hohle, weit reichere Beute."
+msgstr "Was von den alten Häusern der Götter übrig ist. Ein Marsch unter deinem Champion kann sie durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Zerbrochene Mauern und eine Treppe nach unten. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Zerbrochene Mauern und eine Treppe nach unten. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Hier stand einst das Haus eines Gottes. Ein Marsch unter deinem Champion kann durchsuchen, was übrig ist, oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Hier stand einst das Haus eines Gottes. Ein Marsch unter deinem Champion kann durchsuchen, was übrig ist, oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Unter diesen Steinen atmet noch etwas. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reicher."
+msgstr "Unter diesen Steinen atmet noch etwas. Ein Marsch unter deinem Champion kann die Ruinen durchsuchen oder in das tiefe Gewölbe darunter einbrechen: stärkere Hohle, weit reichere Beute."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5531,7 +5531,7 @@ msgstr "„Meine Wurzeln stecken jetzt in jedem davon. Soll doch jemand versuche
 
 #: scripts/game/saga_text.gd
 msgid "“The rival lords think I am too small to notice. I swear to beat %d of them. They will notice.”"
-msgstr "„Die rivalisierenden Fürsten halten mich für zu klein, um mich zu bemerken. Ich schwöre, %d von ihnen zu besiegen. Sie werden es bemerken.“"
+msgstr "„Die rivalisierenden Fürsten halten mich für zu klein, um aufzufallen. Ich schwöre, %d von ihnen zu besiegen. Sie werden es bemerken.“"
 
 #: scripts/game/saga_text.gd
 msgid "“They noticed. Oath kept, Keeper. Can I go back in my hole now?”"
@@ -5615,7 +5615,7 @@ msgstr "„Die rivalisierenden Fürsten haben die alten Gesetze der Straße gebr
 
 #: scripts/game/saga_text.gd
 msgid "“Judgment is done. The record shows every verdict, and the oath is kept.”"
-msgstr "„Das Urteil ist gesprochen. Das Protokoll zeigt jedes Urteil, und der Eid ist gehalten.“"
+msgstr "„Das Urteil ist gesprochen. Das Protokoll zeigt jeden Spruch, und der Eid ist gehalten.“"
 
 #: scripts/game/saga_text.gd
 msgid "“My father's sword is dull from use, Keeper. They say Kharzul's own anvils lie in the ruins. I swear to search %d of them and find one worth the edge.”"
@@ -6359,7 +6359,7 @@ msgstr "Das Auge des Sturms steht über dem Götterquell. Sechs Tore, ein Herz, 
 
 #: scripts/game/season.gd
 msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
-msgstr "Die Stürme brechen. In der Stille erhebt sich ein Gott über dem Götterquell, höher als die letzte Wolke."
+msgstr "Die Stürme legen sich. In der Stille erhebt sich ein Gott über dem Götterquell, höher als die letzte Wolke."
 
 #: scripts/game/season.gd
 msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
@@ -6419,7 +6419,7 @@ msgstr "Ein Händler mit einer Reihe Maultiere will an deinem Tor handeln. Er wi
 
 #: scripts/game/tidings.gd
 msgid "Trade Timber for Stone"
-msgstr "Holz gegen Stein"
+msgstr "Tausch Holz gegen Stein"
 
 #: scripts/game/tidings.gd
 msgid "The mules leave lighter, and your quarry yard is fuller."
@@ -6667,7 +6667,7 @@ msgstr "Die Deiche halten. Der Fluss kehrt in sein Bett zurück."
 
 #: scripts/game/tidings.gd
 msgid "Let the river take its share"
-msgstr "Lass den Fluss sich seinen Teil nehmen"
+msgstr "Lass dem Fluss seinen Teil"
 
 #: scripts/game/tidings.gd
 msgid "The water takes the low granaries and the Grain in them."
@@ -6959,7 +6959,7 @@ msgstr "Das Lösegeld kam in Wagen, mit einem kühlen Brief."
 
 #: scripts/game/tidings.gd
 msgid "Show them the walls and let them go"
-msgstr "Zeig ihnen die Mauern, lass sie gehen"
+msgstr "Zeig ihnen die Mauern und lass sie gehen"
 
 #: scripts/game/tidings.gd
 msgid "They saw strong walls and they will say so: for half a day your troops take 5% less damage."
@@ -7071,7 +7071,7 @@ msgstr "Die Kinder sagen, der alte Brunnen auf dem Markt spricht in der Nacht. D
 
 #: scripts/game/tidings_more.gd
 msgid "Pour Faith into the well"
-msgstr "Glauben in den Brunnen gießen"
+msgstr "Gieß Glauben in den Brunnen"
 
 #: scripts/game/tidings_more.gd
 msgid "The well drinks the Faith and goes quiet. Something down there owes you now."
@@ -7079,7 +7079,7 @@ msgstr "Der Brunnen trinkt den Glauben und verstummt. Etwas dort unten schuldet 
 
 #: scripts/game/tidings_more.gd
 msgid "Cap the well"
-msgstr "Den Brunnen verschließen"
+msgstr "Verschließ den Brunnen"
 
 #: scripts/game/tidings_more.gd
 msgid "The masons cap the well. The market is quiet at night again."
@@ -7095,7 +7095,7 @@ msgstr "Jäger brachten ein Hohlenjunges mit, nicht größer als ein Hund. Es be
 
 #: scripts/game/tidings_more.gd
 msgid "Let the children keep it"
-msgstr "Die Kinder dürfen es behalten"
+msgstr "Lass es den Kindern"
 
 #: scripts/game/tidings_more.gd
 msgid "The whelp sleeps in the barracks straw. Nobody is quite comfortable."
@@ -7103,7 +7103,7 @@ msgstr "Das Junge schläft im Stroh der Kaserne. Ganz wohl ist dabei niemandem."
 
 #: scripts/game/tidings_more.gd
 msgid "Give it to the priests"
-msgstr "Den Priestern übergeben"
+msgstr "Übergib es den Priestern"
 
 #: scripts/game/tidings_more.gd
 msgid "The priests burn it at noon. The children do not speak to you for a day."
@@ -7119,7 +7119,7 @@ msgstr "Die Steinbrücke an der Oststraße ächzt unter jedem Karren. Die Steinm
 
 #: scripts/game/tidings_more.gd
 msgid "Rebuild it"
-msgstr "Neu bauen"
+msgstr "Bau sie neu"
 
 #: scripts/game/tidings_more.gd
 msgid "New stone, new rails: for twelve hours your marches move 10% faster."
@@ -7127,7 +7127,7 @@ msgstr "Neuer Stein, neues Geländer: Zwölf Stunden lang ziehen deine Märsche 
 
 #: scripts/game/tidings_more.gd
 msgid "Let it stand"
-msgstr "Stehen lassen"
+msgstr "Lass sie stehen"
 
 #: scripts/game/tidings_more.gd
 msgid "The bridge groans on. Carts cross it one at a time."
@@ -7147,7 +7147,7 @@ msgstr "Ein Barde will den Winter über bleiben und ein Lied über die Taten dei
 
 #: scripts/game/tidings_more.gd
 msgid "Keep him for the winter"
-msgstr "Für den Winter behalten"
+msgstr "Behalt ihn über den Winter"
 
 #: scripts/game/tidings_more.gd
 msgid "The song is long and mostly true: for half a day every source of Faith pays 10% more."
@@ -7155,7 +7155,7 @@ msgstr "Das Lied ist lang und meistens wahr: Einen halben Tag lang bringt jede Q
 
 #: scripts/game/tidings_more.gd
 msgid "Pay him to leave"
-msgstr "Ihn fürs Gehen bezahlen"
+msgstr "Bezahl ihn, damit er geht"
 
 #: scripts/game/tidings_more.gd
 msgid "He takes the Grain, and sings of your meanness in every tavern south of here."
@@ -7171,7 +7171,7 @@ msgstr "Ein Einsiedler lässt ausrichten, er werde deinem Champion eine Sache be
 
 #: scripts/game/tidings_more.gd
 msgid "Send your champion"
-msgstr "Deinen Champion schicken"
+msgstr "Schick deinen Champion"
 
 #: scripts/game/tidings_more.gd
 msgid "Your champion comes back quieter, and better: three battles' worth of learning in one night."
@@ -7195,7 +7195,7 @@ msgstr "Ein fahrender Spieler würfelt mit deinen Hauptleuten. Nun will er gegen
 
 #: scripts/game/tidings_more.gd
 msgid "Let the treasurer play"
-msgstr "Den Schatzmeister spielen lassen"
+msgstr "Lass den Schatzmeister spielen"
 
 #: scripts/game/tidings_more.gd
 msgid "The treasurer wins. The gambler leaves with empty pockets."
@@ -7207,7 +7207,7 @@ msgstr "Der Spieler gewinnt und geht mit Erz, das er nie gegraben hat."
 
 #: scripts/game/tidings_more.gd
 msgid "Run him out of town"
-msgstr "Ihn aus der Stadt jagen"
+msgstr "Jag ihn aus der Stadt"
 
 #: scripts/game/tidings_more.gd
 msgid "The captains grumble, and the dice go back in the drawer."
@@ -7223,7 +7223,7 @@ msgstr "Ein Rudel grauer Wölfe holt jede Nacht ein Kalb. Die Hirten wollen Sold
 
 #: scripts/game/tidings_more.gd
 msgid "Hunt the wolves"
-msgstr "Die Wölfe jagen"
+msgstr "Jag die Wölfe"
 
 #: scripts/game/tidings_more.gd
 msgid "The pack is gone, and the pelts sell well."
@@ -7235,7 +7235,7 @@ msgstr "Die Wölfe waren schlauer als die Jäger. Nicht alle kamen zurück."
 
 #: scripts/game/tidings_more.gd
 msgid "Build fences"
-msgstr "Zäune bauen"
+msgstr "Bau Zäune"
 
 #: scripts/game/tidings_more.gd
 msgid "The fences go up and the herds grow fat: for half a day your fields and camps make 5% more."
@@ -7251,7 +7251,7 @@ msgstr "Ein Geldverleiher von der Küste bietet dir jetzt Getreide, gegen ein Ve
 
 #: scripts/game/tidings_more.gd
 msgid "Take the loan"
-msgstr "Das Darlehen nehmen"
+msgstr "Nimm das Darlehen"
 
 #: scripts/game/tidings_more.gd
 msgid "The Grain is in your granaries. The moneylender writes your name in a small black book."
@@ -7275,7 +7275,7 @@ msgstr "Eine fahrende Kämpferin mit zerbrochenem Schild steht an deinem Tor. Si
 
 #: scripts/game/tidings_more.gd
 msgid "Accept the duel"
-msgstr "Das Duell annehmen"
+msgstr "Nimm das Duell an"
 
 #: scripts/game/tidings_more.gd
 msgid "Your champion wins, barely, and learns a great deal. She pries the seal off her broken shield and gives it up: Sigils to spend."
@@ -7287,7 +7287,7 @@ msgstr "Dein Champion verliert und lernt daraus. Sie lacht, nimmt nichts und zie
 
 #: scripts/game/tidings_more.gd
 msgid "Refuse the duel"
-msgstr "Das Duell ablehnen"
+msgstr "Lehn das Duell ab"
 
 #: scripts/game/tidings_more.gd
 msgid "She spits in the dust and goes looking for braver gates."
@@ -7303,7 +7303,7 @@ msgstr "Ein alter Drillmeister, der die Wachen dreier Könige ausbildete, bietet
 
 #: scripts/game/tidings_more.gd
 msgid "Hire him"
-msgstr "Ihn anheuern"
+msgstr "Heuer ihn an"
 
 #: scripts/game/tidings_more.gd
 msgid "He shouts from dawn to dusk: for twelve hours your troops train 15% faster."
@@ -7327,7 +7327,7 @@ msgstr "Eine Heilerin mit einem Karren voller Kräuter bietet an, einen Tag in d
 
 #: scripts/game/tidings_more.gd
 msgid "Let her work"
-msgstr "Sie arbeiten lassen"
+msgstr "Lass sie arbeiten"
 
 #: scripts/game/tidings_more.gd
 msgid "She works all night. A third of your wounded walk back to the barracks."
@@ -7351,7 +7351,7 @@ msgstr "Ein Stollen der alten Mine ist eingestürzt, mit Bergleuten darin. Man h
 
 #: scripts/game/tidings_more.gd
 msgid "Dig them out"
-msgstr "Sie ausgraben"
+msgstr "Grab sie aus"
 
 #: scripts/game/tidings_more.gd
 msgid "The props hold and the miners come up blinking. They say they saw something down there."
@@ -7359,7 +7359,7 @@ msgstr "Die Stützen halten, und die Bergleute kommen blinzelnd herauf. Sie sage
 
 #: scripts/game/tidings_more.gd
 msgid "Seal the shaft"
-msgstr "Den Stollen versiegeln"
+msgstr "Versiegle den Stollen"
 
 #: scripts/game/tidings_more.gd
 msgid "The shaft is sealed. The city mourns: for twelve hours your builders work 10% slower."
@@ -7375,7 +7375,7 @@ msgstr "„Mein Amboss ist kalt, Hüter, und ein kalter Amboss beschämt uns bei
 
 #: scripts/game/tidings_more.gd
 msgid "Feed the anvil"
-msgstr "Den Amboss füttern"
+msgstr "Füttere den Amboss"
 
 #: scripts/game/tidings_more.gd
 msgid "The forge roars all day: for half a day your troops strike 10% harder."
@@ -7423,7 +7423,7 @@ msgstr "„Kleines, pflanz mir einen Hain an der Mauer. Einen kleinen. Gib ihm H
 
 #: scripts/game/tidings_more.gd
 msgid "Plant the grove"
-msgstr "Den Hain pflanzen"
+msgstr "Pflanz den Hain"
 
 #: scripts/game/tidings_more.gd
 msgid "Saplings by the wall, a fence round them. Sylvara hums."
@@ -7447,7 +7447,7 @@ msgstr "„Ich habe im Dunkeln etwas gehört, über %s:acc, Hüter. Es zu wieder
 
 #: scripts/game/tidings_more.gd
 msgid "Buy the secret"
-msgstr "Das Geheimnis kaufen"
+msgstr "Kauf das Geheimnis"
 
 #: scripts/game/tidings_more.gd
 msgid "Now you know where they strike, and when: for half a day your troops take 8% less damage."
@@ -7455,7 +7455,7 @@ msgstr "Nun weißt du, wo sie zuschlagen, und wann: Einen halben Tag lang erleid
 
 #: scripts/game/tidings_more.gd
 msgid "Keep your Faith"
-msgstr "Behalte deinen Glauben"
+msgstr "Behalt deinen Glauben"
 
 #: scripts/game/tidings_more.gd
 msgid "“As you like,” says Nocthis. He sounds pleased. He usually does."
@@ -7471,7 +7471,7 @@ msgstr "„Die Bauern und die Steinmetze streiten um den Marktplatz, Hüter. Ric
 
 #: scripts/game/tidings_more.gd
 msgid "Favour the farmers"
-msgstr "Für die Bauern entscheiden"
+msgstr "Gib den Bauern recht"
 
 #: scripts/game/tidings_more.gd
 msgid "The farmers keep the square: for half a day your fields and camps make 10% more."
@@ -7479,7 +7479,7 @@ msgstr "Die Bauern behalten den Platz: Einen halben Tag lang bringen deine Felde
 
 #: scripts/game/tidings_more.gd
 msgid "Favour the masons"
-msgstr "Für die Steinmetze entscheiden"
+msgstr "Gib den Steinmetzen recht"
 
 #: scripts/game/tidings_more.gd
 msgid "The masons keep the square: for half a day your builders work 10% faster."
@@ -7495,7 +7495,7 @@ msgstr "Das Zeitalter der Fülle hat jeden Speicher bis unters Dach gefüllt, un
 
 #: scripts/game/tidings_more.gd
 msgid "Trade the old Grain"
-msgstr "Das alte Getreide tauschen"
+msgstr "Tausch das alte Getreide"
 
 #: scripts/game/tidings_more.gd
 msgid "The old Grain goes out by the cartload, and Timber and Stone come in."
@@ -7503,7 +7503,7 @@ msgstr "Das alte Getreide geht wagenweise hinaus, Holz und Stein kommen herein."
 
 #: scripts/game/tidings_more.gd
 msgid "Feed it to the herds"
-msgstr "An die Herden verfüttern"
+msgstr "Verfüttere es an die Herden"
 
 #: scripts/game/tidings_more.gd
 msgid "The cattle eat like lords: for twelve hours your fields and camps make 5% more."
@@ -7519,7 +7519,7 @@ msgstr "Die ganze Nacht fiel Asche und liegt grau in jedem Brunnen. Das Wasser s
 
 #: scripts/game/tidings_more.gd
 msgid "Line the wells with Stone"
-msgstr "Die Brunnen mit Stein auskleiden"
+msgstr "Kleide die Brunnen mit Stein aus"
 
 #: scripts/game/tidings_more.gd
 msgid "Clean stone, clean water. The troops drink."
@@ -7527,7 +7527,7 @@ msgstr "Sauberer Stein, sauberes Wasser. Die Truppen trinken."
 
 #: scripts/game/tidings_more.gd
 msgid "Drink it anyway"
-msgstr "Trotzdem trinken"
+msgstr "Trink es trotzdem"
 
 #: scripts/game/tidings_more.gd
 msgid "The troops drink, and cough: for half a day they train 10% slower."
@@ -7543,7 +7543,7 @@ msgstr "Die ganze Nacht schlugen Blitze in die Dünen. Heute Morgen ist der Stra
 
 #: scripts/game/tidings_more.gd
 msgid "Gather the humming glass"
-msgstr "Das summende Glas sammeln"
+msgstr "Sammle das summende Glas"
 
 #: scripts/game/tidings_more.gd
 msgid "The glass sings in the forge. The smiths get their Relics, the priests their Faith."
@@ -7551,7 +7551,7 @@ msgstr "Das Glas singt in der Schmiede. Die Schmiede bekommen ihre Relikte, die 
 
 #: scripts/game/tidings_more.gd
 msgid "Leave it to the storm"
-msgstr "Dem Sturm überlassen"
+msgstr "Überlass es dem Sturm"
 
 #: scripts/game/tidings_more.gd
 msgid "The next tide takes the glass back."
@@ -7567,7 +7567,7 @@ msgstr "Arbeiter, die unter dem Markt einen Abfluss gruben, stießen auf Eisen. 
 
 #: scripts/game/tidings_more.gd
 msgid "Dig up the market"
-msgstr "Den Markt aufgraben"
+msgstr "Grab den Markt auf"
 
 #: scripts/game/tidings_more.gd
 msgid "Ore piles up in the square, and the stalls stand in mud: for half a day your fields and camps make 5% less."
@@ -7575,7 +7575,7 @@ msgstr "Erz türmt sich auf dem Platz, und die Stände stehen im Schlamm: Einen 
 
 #: scripts/game/tidings_more.gd
 msgid "Leave the market be"
-msgstr "Den Markt in Ruhe lassen"
+msgstr "Lass den Markt in Ruhe"
 
 #: scripts/game/tidings_more.gd
 msgid "The traders thank you with a gift to the temple."
@@ -7591,7 +7591,7 @@ msgstr "Jäger fanden in einem Bau ein Horn aus Knochen. Es heißt, wer hineinbl
 
 #: scripts/game/tidings_more.gd
 msgid "Blow the horn"
-msgstr "Ins Horn blasen"
+msgstr "Blas ins Horn"
 
 #: scripts/game/tidings_more.gd
 msgid "The note rolls on and on, and something in the hills answers. A Behemoth has come down to a lair: its letter says where."
@@ -7599,7 +7599,7 @@ msgstr "Der Ton rollt und rollt, und etwas in den Hügeln antwortet. Ein Behemot
 
 #: scripts/game/tidings_more.gd
 msgid "Hang it in the temple"
-msgstr "Im Tempel aufhängen"
+msgstr "Häng es im Tempel auf"
 
 #: scripts/game/tidings_more.gd
 msgid "The horn hangs over the altar. Pilgrims come to look at it."
@@ -7615,7 +7615,7 @@ msgstr "Eine Söldnerkompanie, die für %s:acc kämpfte, ist ohne Herrn. Sie zie
 
 #: scripts/game/tidings_more.gd
 msgid "Hire them"
-msgstr "Sie anheuern"
+msgstr "Heuer sie an"
 
 #: scripts/game/tidings_more.gd
 msgid "Their captain swears on his purse, and his company falls in behind your banner."
@@ -7623,7 +7623,7 @@ msgstr "Ihr Hauptmann schwört auf seinen Geldbeutel, und seine Kompanie reiht s
 
 #: scripts/game/tidings_more.gd
 msgid "Send them away"
-msgstr "Sie fortschicken"
+msgstr "Schick sie fort"
 
 #: scripts/game/tidings_more.gd
 msgid "They ride off to find a richer war."
@@ -7639,7 +7639,7 @@ msgstr "Eine Frau, die sagt, sie koche für %s:acc, bietet an, dir zu verraten, 
 
 #: scripts/game/tidings_more.gd
 msgid "Pay her"
-msgstr "Sie bezahlen"
+msgstr "Bezahl sie"
 
 #: scripts/game/tidings_more.gd
 msgid "Her news was good: for half a day your troops take 10% less damage."
@@ -7647,7 +7647,7 @@ msgstr "Ihre Nachricht war gut: Einen halben Tag lang erleiden deine Truppen 10�
 
 #: scripts/game/tidings_more.gd
 msgid "Hold her as a spy"
-msgstr "Sie als Spionin festhalten"
+msgstr "Halt sie als Spionin fest"
 
 #: scripts/game/tidings_more.gd
 msgid "She carried a captain's seal. You keep it, and her."
@@ -7663,7 +7663,7 @@ msgstr "Frauen, deren Männer im Krieg fielen, stehen an der Tür des Speichers.
 
 #: scripts/game/tidings_more.gd
 msgid "Open the granary"
-msgstr "Den Speicher öffnen"
+msgstr "Öffne den Speicher"
 
 #: scripts/game/tidings_more.gd
 msgid "The temple is full that night: for half a day every source of Faith pays 15% more."
@@ -7671,7 +7671,7 @@ msgstr "Der Tempel ist voll in dieser Nacht: Einen halben Tag lang bringt jede Q
 
 #: scripts/game/tidings_more.gd
 msgid "Keep the granary shut"
-msgstr "Den Speicher geschlossen halten"
+msgstr "Lass den Speicher zu"
 
 #: scripts/game/tidings_more.gd
 msgid "Their sons are in your barracks, and they heard: for half a day troops train 10% slower."
@@ -7687,7 +7687,7 @@ msgstr "Ein Hauptmann (%s) ritt nachts allein herein. Er bietet ihre Kriegsplän
 
 #: scripts/game/tidings_more.gd
 msgid "Take him in"
-msgstr "Ihn aufnehmen"
+msgstr "Nimm ihn auf"
 
 #: scripts/game/tidings_more.gd
 msgid "He gives you a roll of maps and one name. In two days you will know whether they were true."
@@ -7695,7 +7695,7 @@ msgstr "Er gibt dir eine Rolle Karten und einen Namen. In zwei Tagen weißt du, 
 
 #: scripts/game/tidings_more.gd
 msgid "Send him back in chains"
-msgstr "Ihn in Ketten zurückschicken"
+msgstr "Schick ihn in Ketten zurück"
 
 #: scripts/game/tidings_more.gd
 msgid "His alliance pays for him in Sigils, and says nothing else."
@@ -7711,7 +7711,7 @@ msgstr "Die Schmiede bieten an, die Feuer die ganze Nacht brennen zu lassen, fü
 
 #: scripts/game/tidings_more.gd
 msgid "Keep the forges lit"
-msgstr "Die Feuer brennen lassen"
+msgstr "Lass die Feuer brennen"
 
 #: scripts/game/tidings_more.gd
 msgid "Hammers all night: for half a day your troops strike 6% harder and train 10% faster."
@@ -7719,7 +7719,7 @@ msgstr "Hämmer die ganze Nacht: Einen halben Tag lang schlagen deine Truppen 6�
 
 #: scripts/game/tidings_more.gd
 msgid "Let them sleep"
-msgstr "Sie schlafen lassen"
+msgstr "Lass sie schlafen"
 
 #: scripts/game/tidings_more.gd
 msgid "The forges go dark at sunset, as always."
@@ -7735,7 +7735,7 @@ msgstr "Die Weber haben ein Kriegsbanner für die Tore des Götterquells gemacht
 
 #: scripts/game/tidings_more.gd
 msgid "Fly it at the Gates"
-msgstr "An den Toren hissen"
+msgstr "Hiss es an den Toren"
 
 #: scripts/game/tidings_more.gd
 msgid "The banner flies: for half a day your troops strike 5% harder and take 5% less damage."
@@ -7743,7 +7743,7 @@ msgstr "Das Banner weht: Einen halben Tag lang schlagen deine Truppen 5 % härt
 
 #: scripts/game/tidings_more.gd
 msgid "Keep it folded"
-msgstr "Gefaltet lassen"
+msgstr "Lass es gefaltet"
 
 #: scripts/game/tidings_more.gd
 msgid "The banner goes into a chest, for a better day."
@@ -7759,7 +7759,7 @@ msgstr "Der alte Brunnen sprach letzte Nacht wieder, diesmal deutlich. Er erinne
 
 #: scripts/game/tidings_more.gd
 msgid "Ask for quick hands"
-msgstr "Um flinke Hände bitten"
+msgstr "Bitte um flinke Hände"
 
 #: scripts/game/tidings_more.gd
 msgid "Something laughs in the water. You get a one-hour speed-up."
@@ -7767,7 +7767,7 @@ msgstr "Etwas lacht im Wasser. Du erhältst eine Beschleunigung um eine Stunde."
 
 #: scripts/game/tidings_more.gd
 msgid "Ask for a blessing"
-msgstr "Um einen Segen bitten"
+msgstr "Bitte um einen Segen"
 
 #: scripts/game/tidings_more.gd
 msgid "The altar shines wet: for half a day every source of Faith pays 20% more."
@@ -7783,7 +7783,7 @@ msgstr "Das Hohlenjunge ist jetzt so groß wie ein Pony und schnuppert nach den 
 
 #: scripts/game/tidings_more.gd
 msgid "Let it lead the hunters"
-msgstr "Es die Jäger führen lassen"
+msgstr "Lass es die Jäger führen"
 
 #: scripts/game/tidings_more.gd
 msgid "It led them to a nest full of stolen gear, and came home wagging its ash-grey tail."
@@ -7795,7 +7795,7 @@ msgstr "Es führte sie zu seiner Mutter. Die Jäger, die zurückkamen, wollen ni
 
 #: scripts/game/tidings_more.gd
 msgid "Set it free"
-msgstr "Freilassen"
+msgstr "Lass es frei"
 
 #: scripts/game/tidings_more.gd
 msgid "It looks back once, and runs. For half a day the Hollow seem distracted: their lairs pay 10% more."
@@ -7811,7 +7811,7 @@ msgstr "Der Geldverleiher ist zurück, mit seinem schwarzen Buch. Er will sein G
 
 #: scripts/game/tidings_more.gd
 msgid "Pay him back"
-msgstr "Die Schuld begleichen"
+msgstr "Begleich die Schuld"
 
 #: scripts/game/tidings_more.gd
 msgid "Paid in full. He crosses out your name, a little sadly."
@@ -7819,7 +7819,7 @@ msgstr "Voll bezahlt. Er streicht deinen Namen durch, ein wenig traurig."
 
 #: scripts/game/tidings_more.gd
 msgid "Refuse to pay"
-msgstr "Die Zahlung verweigern"
+msgstr "Verweigere die Zahlung"
 
 #: scripts/game/tidings_more.gd
 msgid "His hired men take Grain from the granaries, and more besides. The farmers are frightened: for half a day your fields and camps make 10% less."
@@ -7835,7 +7835,7 @@ msgstr "Die Bergleute, die du ausgegraben hast, sind ungefragt wieder hinabgesti
 
 #: scripts/game/tidings_more.gd
 msgid "Props and a share"
-msgstr "Stützen und ein Anteil"
+msgstr "Gib Stützen für einen Anteil"
 
 #: scripts/game/tidings_more.gd
 msgid "The vein is rich: Ore comes up by the cartload."
@@ -7843,7 +7843,7 @@ msgstr "Die Ader ist reich: Erz kommt wagenweise herauf."
 
 #: scripts/game/tidings_more.gd
 msgid "Close the mine for good"
-msgstr "Die Mine für immer schließen"
+msgstr "Schließ die Mine für immer"
 
 #: scripts/game/tidings_more.gd
 msgid "The miners shrug and quarry stone instead."
@@ -7859,7 +7859,7 @@ msgstr "„Mein Hain ist gewachsen, Kleines. Spür, wie er atmet. Nimmst du sein
 
 #: scripts/game/tidings_more.gd
 msgid "Take the fruit"
-msgstr "Die Früchte nehmen"
+msgstr "Nimm die Früchte"
 
 #: scripts/game/tidings_more.gd
 msgid "Baskets of fruit for the granary, and the first of it on the altar."
@@ -7867,7 +7867,7 @@ msgstr "Körbe voller Früchte für den Speicher, und die ersten davon auf den A
 
 #: scripts/game/tidings_more.gd
 msgid "Let it sing"
-msgstr "Ihn singen lassen"
+msgstr "Lass ihn singen"
 
 #: scripts/game/tidings_more.gd
 msgid "The grove sings all night. Two in five of your wounded wake up healed."
@@ -7883,7 +7883,7 @@ msgstr "Die Karten des Hauptmanns zeigen eine Nachschubstraße (%s). Wenn sie st
 
 #: scripts/game/tidings_more.gd
 msgid "Ambush the road"
-msgstr "Einen Hinterhalt legen"
+msgstr "Leg einen Hinterhalt"
 
 #: scripts/game/tidings_more.gd
 msgid "The maps were true. Your scouts found the caravan: raid it on the world map."
@@ -7891,7 +7891,7 @@ msgstr "Die Karten stimmten. Deine Späher fanden die Karawane: Überfalle sie a
 
 #: scripts/game/tidings_more.gd
 msgid "Burn the maps"
-msgstr "Die Karten verbrennen"
+msgstr "Verbrenn die Karten"
 
 #: scripts/game/tidings_more.gd
 msgid "The maps burn. The captain swears they were true; you will never know."
@@ -8287,11 +8287,11 @@ msgstr "Jede Truppe isst es. Bezahlt auch Truppen, Heilung und Forschung."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, research, infantry, archers and siege."
-msgstr "Bezahlt Gebäude, Forschung, Infanterie, Schützen und Belagerung."
+msgstr "Bezahlt Gebäude, Forschung, Infanterie, Schützen und Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Pays for buildings, cavalry and siege."
-msgstr "Bezahlt Gebäude, Kavallerie und Belagerung."
+msgstr "Bezahlt Gebäude, Kavallerie und Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Pays for troops of tier 3 and up, buildings from level 11, research from level 3 and champion gear."
@@ -8339,7 +8339,7 @@ msgstr "Eigenart: Blitz in jedem Hieb, %d %% mehr Schaden, und schneller als an
 
 #: scripts/ui/details.gd
 msgid "Trait: fights troops at full strength, unlike other siege, and mends %d%% of its health a second."
-msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als andere Belagerung, und heilt %d %% seines Lebens je Sekunde."
+msgstr "Eigenart: kämpft mit voller Kraft gegen Truppen, anders als anderes Belagerungsgerät, und heilt %d %% seines Lebens je Sekunde."
 
 #: scripts/ui/details.gd
 msgid "Trait: locked shields take %d%% less damage."
@@ -8371,15 +8371,15 @@ msgstr "Verbündete in der Nähe machen %d %% mehr Schaden, %d s lang."
 
 #: scripts/ui/details.gd
 msgid "Their walls fall to your siege."
-msgstr "Ihre Mauern fallen unter deiner Belagerung."
+msgstr "Ihre Mauern fallen vor deinem Belagerungsgerät."
 
 #: scripts/ui/details.gd
 msgid "Walls stop %d%% of your damage: bring siege."
-msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerung mit."
+msgstr "Mauern halten %d %% deines Schadens ab: bring Belagerungsgerät mit."
 
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
-msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerung)."
+msgstr "Mauern halten noch %d %% ab (%d %% ohne Belagerungsgerät)."
 
 #: scripts/ui/details.gd
 msgid "Your march"
@@ -8403,11 +8403,11 @@ msgstr "Pässe, Tore, das Herz und die Städte der Fürsten haben Mauern. Sie wa
 
 #: scripts/ui/details.gd
 msgid "Siege in the march breaks them. They are gone when siege is a tenth of it, weighed by tier: one engine in every ten troops of the same tier."
-msgstr "Belagerung im Marsch bricht sie. Sie sind fort, wenn Belagerung ein Zehntel ausmacht, nach Rang gewogen: ein Gerät auf zehn Truppen desselben Rangs."
+msgstr "Belagerungsgerät im Marsch bricht sie. Sie fallen ganz, wenn es ein Zehntel des Marsches ausmacht, nach Rang gewogen: ein Gerät auf zehn Truppen desselben Rangs."
 
 #: scripts/ui/details.gd
 msgid "More than that is wasted: siege is weak against the troops behind the wall."
-msgstr "Mehr ist verschwendet: Belagerung ist schwach gegen die Truppen hinter der Mauer."
+msgstr "Mehr ist verschwendet: Belagerungsgerät ist schwach gegen die Truppen hinter der Mauer."
 
 #: scripts/ui/details.gd
 msgid "x%s %s"
@@ -8583,7 +8583,7 @@ msgstr "Solange die Flut währt, kommt etwa einmal am Tag eine Horde, jede grö�
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
-msgstr "Truppen daheim, dein Gott, dein Champion und die Mauern verteidigen. Ruf deine Märsche zurück, bevor sie da sind."
+msgstr "Truppen daheim, dein Gott, dein Champion und die Mauern verteidigen. Ruf deine Märsche zurück, bevor der Feind da ist."
 
 #: scripts/ui/details.gd
 msgid "If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours."
@@ -8711,7 +8711,7 @@ msgstr "%s (sie machen %d %% mehr)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
-msgstr "Mauern (ein Zehntel Belagerung im Marsch bricht sie)"
+msgstr "Mauern (ein Zehntel Belagerungsgerät im Marsch bricht sie)"
 
 #: scripts/ui/details.gd
 msgid "troops of every kind (x%s damage)"
@@ -8831,11 +8831,11 @@ msgstr "Wirke sie und tippe dann auf ein Rohstofffeld."
 
 #: scripts/ui/details.gd
 msgid "Works for your whole realm at once."
-msgstr "Wirkt sofort auf dein ganzes Reich."
+msgstr "Wirkt auf dein ganzes Reich zugleich."
 
 #: scripts/ui/details.gd
 msgid "Pick one of the two; the pick holds for the Age."
-msgstr "Wähle eines von beiden; die Wahl gilt für das Zeitalter."
+msgstr "Wähle einen von beiden; die Wahl gilt für das Zeitalter."
 
 #: scripts/ui/details.gd
 msgid "This is your pick."
@@ -9139,7 +9139,7 @@ msgstr "Dein Gott wird: %s"
 
 #: scripts/ui/stage_card.gd
 msgid "“You made me %s. I have not forgotten.”"
-msgstr "„Du hast mich zu %s gemacht. Ich habe es nicht vergessen.“"
+msgstr "„Das hast du aus mir gemacht: %s. Ich habe es nicht vergessen.“"
 
 #: scripts/ui/stage_card.gd
 msgid "New troops open. Choose an Aspect in Powers & Aspects."
@@ -9151,7 +9151,7 @@ msgstr "Neue Truppen sind frei. Wähle den Leib deines Gottes unter „Gott & Ch
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "Im Kampf hat dein Gott nun x%s so viel Leben und Schaden wie zuvor."
+msgstr "Im Kampf hat dein Gott nun das %s-Fache an Leben und Schaden."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"
@@ -9483,7 +9483,7 @@ msgstr "%d Punkte:  %s"
 
 #: scripts/world/world_map.gd
 msgid "Event reward: %s"
-msgstr "Ereignislohn: %s"
+msgstr "Ereignisbelohnung: %s"
 
 #: scripts/world/world_map.gd
 msgid "%d points"
@@ -9499,7 +9499,7 @@ msgstr "Dein Gott hat dir zur Rückkehr eine Gabe bewahrt: %s."
 
 #: scripts/world/world_map.gd
 msgid "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again."
-msgstr "Hol auf: hol die Tagesriten ab, sieh nach dem Wochenereignis und schick deine Märsche wieder los."
+msgstr "Zum Aufholen: Hol die Tagesriten ab, sieh nach dem Wochenereignis und schick deine Märsche wieder los."
 
 #: scripts/world/world_map.gd
 msgid "Thank you"
@@ -9755,7 +9755,7 @@ msgstr "Ein Champion schließt sich dir an"
 
 #: scripts/world/world_map.gd
 msgid "%s champion of %s"
-msgstr "%s, Champion aus %s"
+msgstr "Champion (%s) der Domäne %s"
 
 #: scripts/world/world_map.gd
 msgid "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)."
@@ -9783,7 +9783,7 @@ msgstr "Du hast einen Gott gepflanzt, eine Stadt gebaut, deine erste Schlacht ge
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Jage Baue der Hohlen für Glaube und zieh deinen Samen groß.\n•  Baue deine Stadt aus; die Erträge warten dort auf dich.\n•  Ab Tag 5 nimm einen äußeren Pass, um die Herzlande zu öffnen. Er hat Mauern, also bring Belagerung mit.\n•  Halte den Finger auf etwas (Rohstoff, Truppe, Knopf), um mehr darüber zu lesen.\n•  Dein Reich speichert sich selbst, und die Zeit läuft weiter, während du fort bist."
+msgstr "•  Jage Baue der Hohlen für Glaube und zieh deinen Samen groß.\n•  Baue deine Stadt aus; die Erträge warten dort auf dich.\n•  Ab Tag 5 nimm einen äußeren Pass, um die Herzlande zu öffnen. Er hat Mauern, also bring Belagerungsgerät mit.\n•  Halte den Finger auf etwas (Rohstoff, Truppe, Knopf), um mehr darüber zu lesen.\n•  Dein Reich speichert sich selbst, und die Zeit läuft weiter, während du fort bist."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, solange du ihn hältst (dieses Zeitalter)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Verändert im Zeitalter: %s."
+msgstr "In diesem Zeitalter verändert: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Brich die Belagerung innerhalb von %s, sonst fällt der Ort an sie. Im A
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Dieser Pass ist im Zeitalter eingestürzt: %s. Fels füllt ihn von Wand zu Wand: Niemand kommt hindurch bis zum nächsten Zeitalter."
+msgstr "Dieser Pass ist in diesem Zeitalter eingestürzt: %s. Fels füllt ihn von Wand zu Wand: Niemand kommt hindurch bis zum nächsten Zeitalter."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10167,7 +10167,7 @@ msgstr "Kämpft neben deinem ersten Champion mit eigener Stärke und Fähigkeit.
 
 #: scripts/world/world_map.gd
 msgid "The march's bonuses, talents and gear still come from the lead."
-msgstr "Boni, Talente und Ausrüstung des Marsches kommen weiter vom Anführer."
+msgstr "Boni, Talente und Ausrüstung des Marsches kommen weiter vom ersten Champion."
 
 #: scripts/world/world_map.gd
 msgid "%d talent [point|points] to spend%s."
@@ -10754,6 +10754,10 @@ msgid "%d %s"
 msgstr "%d %s"
 
 #: words.txt
+msgid "%s %s"
+msgstr "%s %s"
+
+#: words.txt
 msgid "Width"
 msgstr "Breite"
 
@@ -10940,6 +10944,10 @@ msgstr "Standhafter des Zeitalters des Eisens"
 #: words.txt
 msgid "Steadfast of the Age of the Hunt"
 msgstr "Standhafter des Zeitalters der Jagd"
+
+#: words.txt
+msgid "+%d %s"
+msgstr "+%d %s"
 
 #: words.txt
 msgid "“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”"
@@ -11137,7 +11145,7 @@ msgstr "der Grünen Weite"
 
 msgctxt "dat"
 msgid "the Marsh"
-msgstr "der Marsch"
+msgstr "dem Moor"
 
 msgctxt "acc"
 msgid "the Old Forest"

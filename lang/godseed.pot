@@ -10754,6 +10754,10 @@ msgid "%d %s"
 msgstr ""
 
 #: words.txt
+msgid "%s %s"
+msgstr ""
+
+#: words.txt
 msgid "Width"
 msgstr ""
 
@@ -10939,6 +10943,10 @@ msgstr ""
 
 #: words.txt
 msgid "Steadfast of the Age of the Hunt"
+msgstr ""
+
+#: words.txt
+msgid "+%d %s"
 msgstr ""
 
 #: words.txt
