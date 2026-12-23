@@ -1584,10 +1584,11 @@ static var _research_for := ""
 ## The Academy's list without scrolling: letters a step smaller (down to 16) while the card is taller than its room
 ## (16:9 with larger text: two columns, 20-30 units too many).
 func _research_fit(grid: GridContainer) -> void:
-	while _research_fs > 16:
-		await get_tree().process_frame
-		await get_tree().process_frame
-		if not is_instance_valid(grid) or not grid.is_visible_in_tree():
+	var tree := get_tree()   # kept: the city can be left while this waits, and has no tree then
+	while tree and _research_fs > 16:
+		await tree.process_frame
+		await tree.process_frame
+		if not is_inside_tree() or not is_instance_valid(grid) or not grid.is_visible_in_tree():
 			return
 		var sc := _panel_box.get_parent() as ScrollContainer
 		if _panel_box.get_combined_minimum_size().y <= sc.get_viewport_rect().size.y - 130.0:   # (UiKit.scroll_into's room)
