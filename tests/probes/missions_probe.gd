@@ -233,6 +233,31 @@ func _old_saves() -> void:
 		g.playing = false
 
 
+## Which chapter lines an old save still hears (Missions "said"): none in the middle of a chapter, its own once on the
+## chapter's first mission; a new Age starts from nothing.
+func _said() -> void:
+	g._reset()
+	g.tut = -1
+	for i in Missions.CHAIN.size():
+		var m := Missions.fresh()
+		m.erase("said")
+		m["id"] = Missions.CHAIN[i]["id"]
+		var ch := int(Missions.CHAIN[i]["ch"])
+		m = Missions.fix(m, g)
+		_ok(m["said"] == (ch if i == Missions._first_of(ch) else ch + 1), "%s without `said`: %d" % [Missions.CHAIN[i]["id"], m["said"]])
+	var over := Missions.fresh()
+	over.erase("said")
+	over["id"] = ""
+	_ok(Missions.fix(over, g)["said"] == 10, "chain done: nothing left to say")
+	g.buildings["sanctum"] = 12
+	g.day = 20
+	var first: Dictionary = Missions.fix({}, g)
+	_ok(first["said"] == int(Missions.CHAIN[Missions._index(first["id"])]["ch"]), "a save from before the missions: the chapter it starts in is still to come (%d)" % first["said"])
+	var m2 := Missions.fresh()
+	m2["said"] = 7
+	_ok(Missions.fix(m2.duplicate(), g)["said"] == 7 and Missions.carry(m2)["said"] == 0, "kept in a save, forgotten with the Age")
+
+
 ## Chapter 6 asks for the Inner Pass before the shrine behind it since 23 Dec 2026. Saves from the old order, written and
 ## loaded: each of the two missions is paid once, in an order that leads somewhere.
 func _swapped() -> void:
@@ -316,6 +341,7 @@ func _process(_d: float) -> bool:
 		_play_chain(dm, 10 + 15 * k)
 	_old_saves()
 	_swapped()
+	_said()
 	_lairs()
 	# every mission's words exist for each god and language
 	for code in ["de", "fr", "es", "it", "pt_BR", "pl"]:

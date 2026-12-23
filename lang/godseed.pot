@@ -9074,6 +9074,10 @@ msgid "Chapter %d of %d: %s"
 msgstr ""
 
 #: scripts/ui/mission_card.gd
+msgid "Tap the words to hear your god say them again."
+msgstr ""
+
+#: scripts/ui/mission_card.gd
 msgid "Mission %d of %d"
 msgstr ""
 

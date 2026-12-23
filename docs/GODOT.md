@@ -2003,3 +2003,30 @@ The line that opens each of the 10 mission chapters was one text for all five go
   card already shows the words (the stage card has the same case and its lines go without one).
 - **Checked**: `missions_probe` (50 different lines, length, no tags, seven languages), new `chapters_shots.gd` (every mission and
   chapter's end for every god: card and button on the screen, the line whole).
+
+## Chapter lines recorded (23 Dec 2026, sound designer)
+Nobody has listened: words checked by speech recognition, levels measured, moments counted by probe.
+- **44 of the 50 lines are recorded** (ElevenLabs v4, the gods' voices, default settings, one take each, none repeated):
+  chapters 1-8 for all five gods and chapter 9 for all but Sylvara. The round's cap was 2,500 credits, all 50 cost about 2,857
+  (half a credit a character, tags counted); 2,497 were spent. **Still to record, about 360 credits**: `verdant_chapter9` and
+  `chapter10` of every god. Until then those are read on the card, not heard, and `rites_probe` ("god voices complete") and
+  `text_probe` ("no recording") fail on exactly these six. Ids in `tools/audio/source/elevenlabs.json` (`chapters_23dec`).
+- **To add them**: save the takes as `voice__<domain>_chapter<N>.mp3`, `python3 tools/audio/process_new.py <folder>` (new kind
+  `voice__`: silence cut, -16 LUFS, whispers -19, sharp consonants held by at most 4 dB), `levels.py`, import. Nothing in the
+  code changes. The `.import` files of audio are ignored by git.
+- **Words**: sherpa-onnx, Whisper base.en, on the finished files: 0.967-1.000 letters alike, no line cut or missing words; what
+  differs is spelling or a word heard alike ("goal" for coal, "god hours" for guard ours). 6.0-9.8 s long.
+- **Levels** after `SoundLevels.GAIN`: 16 whispers -19.0 LUFS (chapters 1-3, Nocthis also 7; `measure.WHISPER`), the 28 others -17.0 to
+  -16.0, peaks at most +2 dB before the limiter, like the other lines.
+- **When he speaks**: the first time the mission card shows a chapter: 2 s after a chapter's claim (the horn is 1.7 s), 0.6 s after
+  the card opens otherwise. Once per chapter per Age: `Game.missions["said"]`, the last chapter spoken, set as the line begins (with
+  the sound off too). `Sfx.chapter` waits while another god line sounds; if there is no quiet moment in 20 s, the line is left for
+  the card's next opening. Never in the tutorial. Small talk (idle, greeting, built) does not cut it, a raid or a stage line does.
+- **Card closed, scene changed**: he goes on, between city and map too, and the subtitle comes (not for the last second); with
+  the card open there is none. A battle or the title stops him. Volume, mute and the ducked music as for every line.
+- **Old saves** without `said`: in the middle of a chapter that chapter stays silent; on its first mission it is spoken once.
+- **On the card**: a small horn stands before the words when there is a recording; a tap on them plays the line again (`LineRow`,
+  hold text in six languages). Chapter 1 stays in the base pack (`packs.py`, `Packs.KEEP_GLOBS`): it comes before the extra pack.
+- **Checked**: `sound_moments` has a chapter part (`ONLY=chapters` runs it alone); `missions_probe` checks `said` for old saves.
+  One early run lost the line on the way from the map to the city; 18 later runs with a check there did not, cause not found.
+  `sound_moments` once counted two chimes in one moment on the map (a research sound and a vow letter by chance), not in two reruns.

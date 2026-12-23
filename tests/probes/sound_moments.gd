@@ -5,6 +5,8 @@ extends SceneTree
 ## 1 every fighter's attack: the loudest moment of its sound against the blow or the missile (Sfx.MOMENT)
 ## 2 title, city, map, battle, its end, a retreat: the music and the beds that play, nothing left over
 ## 3 missions: done, claimed, a chapter's and the chain's end, one that starts by itself; the city's works; a new stage
+##   and the line that opens a chapter: once an Age, over no other line, its subtitle only without the card
+##   (ONLY=chapters runs this part alone)
 ## 4 the volume settings are kept on disk and reach every bus
 var g: Node
 var sfx: Node
@@ -21,9 +23,15 @@ func _initialize() -> void:
 	await process_frame
 	g = root.get_node("Game")
 	sfx = root.get_node("Sfx")
+	if OS.get_environment("ONLY") == "chapters":
+		await _chapters()
+		print("RESULT sound_moments (chapters only): %d failed" % fails)
+		quit()
+		return
 	await _blows()
 	await _scenes()
 	await _moments()
+	await _chapters()
 	_settings()
 	print("RESULT sound_moments: %d failed" % fails)
 	quit()
@@ -301,11 +309,130 @@ func _moments() -> void:
 			_ok(card.size() == 1, "City: the stage line stands on its card, once")
 		var close := 0
 		var prev := [-1000, ""]
+		var pair := ""
 		for e in sfx.starts:
 			if e[0] >= t and e[0] - prev[0] < 40 and e[1] != "panel_open":
 				close += 1
+				pair = "%s, %s" % [prev[1], e[1]]
 			prev = e
-		_ok(close == 0, "%s: no two chimes in one moment there" % tag)
+		_ok(close == 0, "%s: no two chimes in one moment there %s" % [tag, pair])
+
+
+## Waits until `line` sounds (true) or `secs` are over (false).
+func _heard(line: String, secs: float) -> bool:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < secs * 1000.0:
+		if _playing("voice") == [line]:
+			return true
+		await process_frame
+	return false
+
+
+func _subtitle() -> String:
+	return sfx._sub.text if sfx._sub != null and sfx._sub.visible else ""
+
+
+func _chapters() -> void:
+	print("the line that opens a chapter:")
+	var MC = load("res://scripts/ui/mission_card.gd")
+	var music := AudioServer.get_bus_index("Music")
+	_realm()
+	g.missions = Missions.fresh()
+	await _go("res://scenes/world/WorldMap.tscn", 3.0)
+	sfx.voice("")
+	g.tut = 3
+	var box = MC.open(current_scene)
+	_ok(not await _heard("ember_chapter1", 2.0), "in the tutorial: nothing")
+	UiKit.close_modal(box)
+	g.tut = -1
+	# another god line sounds: it is not cut
+	sfx.voice("ember_idle1")
+	var idle: float = sfx._voice.stream.get_length()
+	box = MC.open(current_scene)
+	await _wait(1.5)
+	_ok(_playing("voice") == ["ember_idle1"] and g.missions["said"] == 0, "the card opens while he speaks: he finishes (%.1f s)" % idle)
+	_ok(await _heard("ember_chapter1", idle + 2.0) and g.missions["said"] == 1, "then chapter 1, remembered")
+	await _wait(0.4)
+	_ok(not _subtitle().contains("one coal"), "the card shows the words: no subtitle")
+	_ok(AudioServer.get_bus_volume_db(music) < sfx.music_volume_db - 7.5, "the music steps back (%.1f dB)" % (AudioServer.get_bus_volume_db(music) - sfx.music_volume_db))
+	SfxBus.god("ember", "idle2")
+	_ok(_playing("voice") == ["ember_chapter1"], "small talk does not cut it")
+	UiKit.close_modal(box)
+	await _wait(0.4)
+	_ok(_playing("voice") == ["ember_chapter1"] and _subtitle().contains("one coal is enough"), "the card closes: he goes on, with a subtitle")
+	box = MC.open(current_scene)
+	await _wait(0.2)
+	_ok(_subtitle() == "" and _playing("voice") == ["ember_chapter1"], "opened again: the subtitle goes, the line goes on once")
+	sfx.voice("")
+	UiKit.close_modal(box)
+	# saved, loaded, opened again: silent
+	g.save_game()
+	_ok(g.load_game() and g.missions["said"] == 1, "the save knows it")
+	g.playing = true
+	g.tut = -1
+	await _wait(0.2)
+	box = MC.open(current_scene)
+	_ok(not await _heard("ember_chapter1", 2.0), "opened again: nothing")
+	# a tap on the words
+	await process_frame
+	var row := box.find_child("LineRow", true, false) as Control
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = row.get_global_rect().get_center()
+		e.global_position = e.position
+		root.push_input(e, true)
+		await process_frame
+	_ok(await _heard("ember_chapter1", 1.0), "a tap on the words: once more")
+	sfx.voice("")
+	# a chapter claimed: the horn, then the next chapter's line
+	g.missions["id"] = Missions.CHAIN[Missions._first_of(1) - 1]["id"]
+	g.missions["on"] = true
+	g.missions["ok"] = true
+	var t := Time.get_ticks_msec()
+	MC._claim(current_scene, box)
+	_ok(await _heard("ember_chapter2", 8.0), "a chapter claimed: chapter 2's line")
+	var horn: Array = sfx.starts.filter(func(x): return x[0] >= t and x[1] == "deed")
+	_ok(horn.size() == 1 and Time.get_ticks_msec() - int(horn[0][0]) >= 1700, "after the horn (%d ms from its start)" % (Time.get_ticks_msec() - int(horn[0][0])))
+	# to the city: he goes on; to a battle: he stops
+	UiKit.close_modal(box)
+	t = Time.get_ticks_msec()
+	change_scene_to_file("res://scenes/city/City.tscn")
+	await process_frame
+	await process_frame
+	await _wait(0.1)
+	_ok(_playing("voice") == ["ember_chapter2"] and _subtitle().contains("sap and smoke"),
+			"over to the city: he goes on (%d ms later: %s, \"%s\")" % [Time.get_ticks_msec() - t, _playing("voice"), _subtitle()])
+	await _wait(2.5)   # past the city's greeting
+	_ok(_playing("voice") == ["ember_chapter2"] and _subtitle().contains("sap and smoke"),
+			"and is not cut by the greeting (%s, \"%s\", %.1f s in)" % [_playing("voice"), _subtitle(), sfx._voice.get_playback_position()])
+	sfx.voice("")
+	g.missions["said"] = 1
+	box = MC.open(current_scene)
+	_ok(await _heard("ember_chapter2", 3.0), "in the city too")
+	g.pending_battle = {"march_id": -1, "camp": "probe", "level": 5, "biome": "steppe", "site_kind": "lair", "name": "Probe",
+			"tier": 1, "player": {"Militia": 8}, "hero": true, "enemy": {"Militia": 12}, "champion": "Kael"}
+	await _go("res://scenes/game/Battlefield.tscn", 1.5)
+	_ok(_playing("voice").is_empty() and _subtitle() == "" and sfx._duck < 0.05, "into a battle: he stops, the music comes back")
+	g.pending_battle = {}
+	await _go("res://scenes/city/City.tscn", 3.0)
+	sfx.voice("")
+	# the sound off: read, not heard; it does not come later
+	g.missions["said"] = 1
+	sfx.set_muted(true)
+	box = MC.open(current_scene)
+	await _wait(1.5)
+	sfx.set_muted(false)
+	_ok(_playing("voice").is_empty() and g.missions["said"] == 2, "muted: silent, and it does not come later")
+	UiKit.close_modal(box)
+	# no recording: nothing to play
+	g.missions["id"] = Missions.CHAIN[Missions._first_of(4)]["id"]
+	g.domain = "nobody"
+	_ok(not SfxBus.has_chapter("nobody", 5), "a line without a recording is known as such")
+	g.set_domain("ember")
+	_ok(Missions.carry(g.missions)["said"] == 0, "the next Age starts from nothing")
+	sfx.voice("")
 
 
 # ------------------------------------------------------------------------------------------------------ 4 settings

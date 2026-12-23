@@ -8,6 +8,9 @@ import numpy as np, soundfile as sf, pyloudnorm as pl
 from scipy.signal import resample_poly
 warnings.filterwarnings("ignore")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "audio")
+# god lines that are whispered and stay 3 dB under the others (levels.py, process_new.py)
+WHISPER = {"aurum_stage1", "verdant_stage1", "tide_stage1", "tide_greet_soft", "aurum_greet_soft"} \
+    | {f"{d}_chapter{i}" for d in ("ember", "tide", "verdant", "umbra", "aurum") for i in (1, 2, 3)} | {"umbra_chapter7", "umbra_chapter10"}
 db = lambda v: 20 * np.log10(max(float(v), 1e-6))
 
 

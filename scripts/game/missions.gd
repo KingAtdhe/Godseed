@@ -219,7 +219,7 @@ const FAITH := 15                  # Faith a mission pays, per chapter (chapter 
 
 static func fresh() -> Dictionary:
 	return {"id": CHAIN[0]["id"], "n": 0, "on": false, "ok": false, "since": 0, "claimed": 0, "banner": false, "ages": 0,
-			"old6": false}
+			"old6": false, "said": 0}   # said: the last chapter (1-10) whose line the god has spoken in this Age
 
 
 ## An old save (or one from before 22 Dec 2026): a realm in the middle of an Age starts at the chapter it has reached,
@@ -233,6 +233,7 @@ static func fix(m: Variant, g) -> Dictionary:
 				if int(g.level("sanctum")) >= int(CHAPTERS[c]["old"]) and _chapter_open(g, c):
 					at = c
 		f["id"] = CHAIN[_first_of(at)]["id"]
+		f["said"] = at   # the chapter begins now: its line is still to come
 		return f
 	# until 23 Dec 2026 the shrine came before the Inner Pass that leads to it. A shrine not yet taken: the Pass first now,
 	# the shrine after it. A shrine taken (its reward is ready) or claimed: that realm keeps the old order (_next).
@@ -241,12 +242,18 @@ static func fix(m: Variant, g) -> Dictionary:
 		if m.get("id", "") == "w_shrine" and not m["old6"]:
 			m["id"] = "w_inner"
 			m["on"] = false
+	# until 23 Dec 2026 the god did not speak the chapter lines: in the middle of a chapter it is too late for this one,
+	# on its first mission it comes once
+	if not m.has("said"):
+		var i := _index(String(m.get("id", "")))
+		m["said"] = CHAPTERS.size() if i < 0 else int(CHAIN[i]["ch"]) + (0 if i == _first_of(int(CHAIN[i]["ch"])) and not m["old6"] else 1)
 	for k in f:
 		if not m.has(k) or typeof(m[k]) != typeof(f[k]):
 			m[k] = f[k]
 	if m["id"] != "" and _index(m["id"]) < 0:   # a mission that no longer exists (the chain was changed): start again
 		m["id"] = CHAIN[0]["id"]
 		m["on"] = false
+		m["said"] = 0
 	return m
 
 

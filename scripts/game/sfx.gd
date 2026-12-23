@@ -7,6 +7,7 @@ extends Node
 ##   Sfx.ambient("forest")                 cross-fades to a looping bed of the place ("" = silence)
 ##   Sfx.crowd(0.7)                        the roar of a battle under its single blows, 0..1
 ##   Sfx.voice("ember_win")                a god line, one at a time; everything else steps back ("" = stop)
+##   Sfx.chapter("ember_chapter2", 2.0)    the line that opens a chapter: waits for a quiet moment
 ## Every sound is brought to its level by SoundLevels.GAIN (measured, see tools/audio/levels.py). Buses: Music, Ambient,
 ## Battle, Ui, Voice, all into Master, where a limiter stops a pile of sounds from clipping. The settings sliders move
 ## the buses, so whatever plays on them follows at once.
@@ -101,6 +102,7 @@ func _ready() -> void:
 	_crowd = _player("Ambient")
 	_voice = _player("Voice")
 	_voice.finished.connect(func():
+		_ch = ""
 		_set_duck(0.0)
 		_hide_subtitle())
 	_apply_volumes()
@@ -126,11 +128,16 @@ func _layer(bus: StringName) -> Dictionary:
 ## `stage_text`: a stage line where no card shows its words (the city) has a subtitle like the others.
 func voice(n: String, stage_text: bool = false) -> void:
 	if n == "":
+		_ch = ""
+		_ch_next = {}
 		_voice.stop()
 		_set_duck(0.0)
 		_hide_subtitle()
 		return
 	if muted:
+		return
+	var key := n.get_slice("_", 1)
+	if _ch != "" and (key.begins_with("idle") or key in ["greet", "built"]):   # small talk does not cut a chapter's line
 		return
 	var s := _stream(VOICE_DIR, n)
 	if s == null:
@@ -138,8 +145,67 @@ func voice(n: String, stage_text: bool = false) -> void:
 	_voice.stream = s
 	_voice.volume_db = SoundLevels.gain("voice", n)
 	_voice.play()
+	_ch = n if key.begins_with("chapter") else ""
+	_ch_card = _ch != "" and _mission_card()
 	_set_duck(1.0)
 	_subtitle(n, stage_text)
+
+
+# --- the line that opens a chapter of the Missions
+
+const MISSION_CARD := &"mission_card"   # the group of the mission card's backdrop (MissionCard.open)
+const CHAPTER_PATIENCE := 20.0          # s: a line that finds no quiet moment by then is left for the card's next opening
+var _ch := ""            # the chapter line that sounds now
+var _ch_card := false    # the mission card was open when we last looked
+var _ch_next := {}       # the one that waits: {n, wait, left, begun}
+
+
+## Speaks a chapter's line `delay` s from now, after whatever line sounds then (never over it). `begun` is called when it
+## starts. Closing the card lets it go on (with its subtitle); it lives in the city and on the map only.
+func chapter(n: String, delay: float, begun: Callable = Callable()) -> void:
+	if _ch == n or _ch_next.get("n", "") == n or _stream(VOICE_DIR, n) == null:
+		return
+	_ch_next = {"n": n, "wait": delay, "left": delay + CHAPTER_PATIENCE, "begun": begun}
+
+
+func _mission_card() -> bool:
+	return get_tree().get_nodes_in_group(MISSION_CARD).any(func(c): return not c.is_queued_for_deletion() and c.is_visible_in_tree())
+
+
+func _chapter_tick(delta: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null or _away:   # (between two scenes)
+		return
+	if not scene.has_method("mission_go"):   # a battle, the title, the intro
+		_ch_next = {}
+		if _ch != "":
+			voice("")
+		return
+	if _ch != "":
+		var card := _mission_card()
+		if card != _ch_card:
+			_ch_card = card
+			if card:
+				_hide_subtitle()
+				if _sub != null:
+					_sub.visible = false   # at once: the same words stand on the card
+			elif _voice.stream.get_length() - _voice.get_playback_position() > 1.0:
+				_subtitle(_ch)
+	if _ch_next.is_empty():
+		return
+	_ch_next["wait"] -= delta
+	_ch_next["left"] -= delta
+	if _ch_next["left"] < 0.0:
+		_ch_next = {}
+	elif _ch_next["wait"] <= 0.0:
+		if _voice.playing:
+			_ch_next["wait"] = 0.4   # a breath between two lines
+			return
+		var c := _ch_next
+		_ch_next = {}
+		if (c["begun"] as Callable).is_valid():
+			c["begun"].call()
+		voice(c["n"])
 
 
 var _sub: Label
@@ -154,6 +220,8 @@ func _subtitle(n: String, stage_text: bool = false) -> void:
 	if not GameSettings.subtitles or not Lore.GOD_VOICE.has(dm):
 		return
 	var words := ""
+	if key.begins_with("chapter") and _mission_card():
+		return   # the card shows them
 	if key.begins_with("stage"):
 		words = Lore.STAGE_LINES[dm][int(key)] if stage_text else ""   # "stage3" -> 3
 	elif Lore.GOD_VOICE[dm].has(key):
@@ -185,7 +253,9 @@ var _sub_at := ""   # where the subtitle was put last, and the box it got
 var _sub_box := Rect2()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _ch != "" or not _ch_next.is_empty():
+		_chapter_tick(delta)
 	if _sub != null and _sub.visible:
 		_place_sub()
 

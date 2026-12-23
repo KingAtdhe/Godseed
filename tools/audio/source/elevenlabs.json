@@ -489,5 +489,73 @@
     "prompt": "A legend is fully told: a heavy book closes with a soft thud, then a noble horn and wordless choir rise to a warm held final chord, epic but gentle ending, orchestral"
    }
   }
+ },
+ "chapters_23dec": {
+  "model": "eleven_v4",
+  "date": "2026-12-23",
+  "settings": "defaults, one take each (generations_count 1), one line a take; the prompt is the line in Lore.GOD_VOICE with its audio tag",
+  "flow": "6amoul27CvZeE0X1BWFM",
+  "voices": {
+   "ember": "6qtlupOXBYtv2nYY2VgL",
+   "tide": "fhNley3gMN1oXT2fQZjN",
+   "verdant": "FjJCN5kvibz9lBQ6xYYQ",
+   "umbra": "N2lVS1w4EtoT3dr4eOWO",
+   "aurum": "Qbw4VpyUrHEG7NigKzty"
+  },
+  "credits": 2497,
+  "takes": {
+   "ember_chapter1": "oyEJ5pvo5MfkbFLJXbfm",
+   "ember_chapter2": "6cJGZqbTl7TBNl6eT6BW",
+   "ember_chapter3": "Tk5jgUoZpCDhXiJsuoNp",
+   "ember_chapter4": "3Vyqu1otSZ81KkHIPXBX",
+   "ember_chapter5": "rh3ci8WMpN6kSQHwdu4T",
+   "ember_chapter6": "QGRVKCTIXesqPovN0yM4",
+   "ember_chapter7": "gT9u1AGcA9514TVaqYKr",
+   "ember_chapter8": "KmoMF64NALKOMDtPzple",
+   "ember_chapter9": "GGiBjhLNZJoc5I36Udqj",
+   "tide_chapter1": "n32kCXVgW7BDAP0CsCsi",
+   "tide_chapter2": "vCf0i1SnaR7MeIfHZtPZ",
+   "tide_chapter3": "Xb61wYxO13460YgqUf0b",
+   "tide_chapter4": "nW2cwN2hnhJECwl3H2I0",
+   "tide_chapter5": "9oHuAbx0ekfbLnUdZ22O",
+   "tide_chapter6": "BYLXxTx0wJnK0EATwuZx",
+   "tide_chapter7": "mpRbk2JrwpwOmbFzyT22",
+   "tide_chapter8": "wqAr8a1Y6CmdB1aM5yez",
+   "tide_chapter9": "wxwL8OYGAl7cVEumx7OT",
+   "verdant_chapter1": "AzvKFSy4zABytXdEbb6Q",
+   "verdant_chapter2": "Uc4TOoJa2kZRf5eMuMqI",
+   "verdant_chapter3": "qkKW1YPam7ZQZZFM9IK3",
+   "verdant_chapter4": "GmEFLpMbphWJOCFZzfHa",
+   "verdant_chapter5": "kBq8JoYrXNeToLlAsyle",
+   "verdant_chapter6": "wpsoixUEgoIR5C8RLQI6",
+   "verdant_chapter7": "0R0gC5aAizlukuh2q7xO",
+   "verdant_chapter8": "93cYz32xHBLCjLQqy2R2",
+   "umbra_chapter1": "mL0w0Uncm5ye7TZhCwth",
+   "umbra_chapter2": "NX2MLPmDgrTWfHCsqf5S",
+   "umbra_chapter3": "ICibIowKL7FhhIucrR0E",
+   "umbra_chapter4": "5iXVUzCO9ImRq4a6pWS1",
+   "umbra_chapter5": "fTt15OWUddjZlL3Ulgaf",
+   "umbra_chapter6": "NvlRWtJpSU9pCDjf7kxY",
+   "umbra_chapter7": "vrhyN7HlZF8EqtsPIx7x",
+   "umbra_chapter8": "B6eqpwRQDd6NPjdl3dwl",
+   "umbra_chapter9": "m1xGeMlVOkEwRLtsu2ns",
+   "aurum_chapter1": "6k7xGxNJ15cukft5L5Ac",
+   "aurum_chapter2": "3iqTgL3e9Lij6nhG094p",
+   "aurum_chapter3": "izToFPfuTahuKWFIITvL",
+   "aurum_chapter4": "mtg35uVXapDjpBBjKBUJ",
+   "aurum_chapter5": "Z13bQCzZswR5ONuiTcxZ",
+   "aurum_chapter6": "OHltdS9ngRRmq8KTV9lV",
+   "aurum_chapter7": "i8l0eZ9QbRjGdsQUsUDZ",
+   "aurum_chapter8": "zd0VQUfXsJwqQrsXwmWT",
+   "aurum_chapter9": "tkOnhhUK2Sfk20CuRLBv"
+  },
+  "to_record": [
+   "ember_chapter10",
+   "tide_chapter10",
+   "verdant_chapter9",
+   "verdant_chapter10",
+   "umbra_chapter10",
+   "aurum_chapter10"
+  ]
  }
 }

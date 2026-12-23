@@ -39,7 +39,7 @@ MORE = (
 )
 KEEP = [g for c in STARTERS for g in ("art/champions/champ_%s/*" % c, "art/champions/champ_%s_*" % c)] + [
        
-        "audio/voice/god_*", "audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*"]
+        "audio/voice/god_*", "audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*"]
 # never exported at all (already excluded from the APK before the split)
 NEVER = (
     "addons/*, tests/*, tools/*, docs/*, art/champions/champ_aldric/SM_*, art/champions/champ_benedikt/SM_*, "
