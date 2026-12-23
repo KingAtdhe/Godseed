@@ -65,12 +65,17 @@ Saga content and its look, Paragons' horse re-rig, fair Dominion, Saga sounds, n
 ## Done 22-23 Dec (HANDOFF item 43)
 All roles: the whole game re-checked and repaired, final gate passed, on main.
 
+## Done 23 Dec (HANDOFF item 44)
+- gameplay-designer: the Behemoth once a day, only real lairs count as Hollow lairs, goals eased, pacing re-measured.
+- writer: 50 chapter lines, ten per god, six languages.
+- sound-designer: 44 of them recorded and spoken when a chapter opens (2,497 credits); six left (chapter 10, Verdant 9).
+
 ## Next jobs (from 23 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the full APK; the split needs a public place for the 68 MB pack (Saba decides) |
-| gameplay-designer | A rival lord counts as a Hollow lair (Rites, missions, Ember's vow); the Behemoth's lair can be camped (refills every 7.5 minutes) |
-| writer + sound-designer | Mission chapter lines in each god's own voice, voiced (about 48,000 ElevenLabs credits on 22 Dec) |
+| gameplay-designer | Watch Tide's wins (5 of 12 under the new Behemoth rules) |
+| sound-designer | The six chapter lines left (about 360 credits, when Saba agrees) |
 | sound-designer | Footsteps; war versions of the themes |
 | animator | A run for the Militia and the Slinger |
 | localization | The ~1,560 older texts not re-read; one form (imperative) for tiding answers; native readers |
