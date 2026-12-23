@@ -21,8 +21,10 @@ enum Order { NONE, MOVE, ATTACK }
 @export var clip_prefix: String = ""
 ## Ground speed (m/s) the Walk/Move cycle was authored for.
 @export var move_speed: float = 1.0
+## Ground speed (m/s) of the Run clip at 1x (0: this unit has none and hurries its walk).
+@export var run_speed: float = 0.0
 ## States whose clips loop.
-@export var looping_states: PackedStringArray = ["Idle", "Walk", "Move", "CombatIdle"]
+@export var looping_states: PackedStringArray = ["Idle", "Walk", "Move", "Run", "CombatIdle"]
 @export var start_state: String = "Idle"
 ## Cross-fade between states (s).
 @export var blend_time: float = 0.15
@@ -189,8 +191,13 @@ func play(s: String, blend: float = -1.0) -> void:
 
 
 ## Cross-fade (s) from one state to the next (RiggedUnit measures its own: tests/probes/blend_probe.gd).
-func blend_for(_from: String, to: String) -> float:
-	return 0.1 if to == "Death" else blend_time
+func blend_for(from: String, to: String) -> float:
+	if to == "Death":
+		return 0.1
+	return maxf(blend_time, RUN_BLEND) if from == "Run" or to == "Run" else blend_time
+
+
+const RUN_BLEND := 0.3   # into and out of a run (the bow of the body and the pumping arms are far from every other clip)
 
 
 ## Plays a looping state only if it is not already playing (no restart every frame).
@@ -209,14 +216,17 @@ func travel(ground: float) -> void:
 	if not has_state(s) or (state == s and absf(ground - _travel) < 0.05):
 		return
 	_travel = ground
+	if s == "Run":   # as many steps as the ground asks for (a body x1.35 takes longer ones)
+		clip_speed["Run"] = clampf(ground / maxf(scale.x, 0.1) / run_speed, 0.5, TRAVEL_MAX)
 	var own := clip_speed.get(s, 1.0) as float   # what the clip plays at, at the unit's own speed
 	if _speed0 > 0.0 and s == _move_state():
 		move_speed = minf(ground, maxf(TRAVEL_MAX / maxf(absf(own), 0.01), 1.0) * _speed0 * scale.x)
 	play(s)
 
 
+## Those on foot run (RiggedUnit measures the pace of its own clip), the rest hurry their walk or roll faster.
 func _travel_state() -> String:
-	return _move_state()
+	return "Run" if run_speed > 0.0 and has_state("Run") else _move_state()
 
 
 func is_moving_state() -> bool:

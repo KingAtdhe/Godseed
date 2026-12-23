@@ -64,6 +64,7 @@ func _ready() -> void:
 	Game.stage_up.connect(_on_stage_up)
 	_built_domain = Game.domain
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
+	add_child(Footsteps.new().setup(_on_foot, func(p): return gen.biome_at(Vector2(p.x, p.z))))
 	Game.battle_ready.connect(_on_battle_ready)
 	Game.march_arrived.connect(_on_march_arrived)
 	Game.march_home.connect(_on_march_home)
@@ -522,6 +523,15 @@ func site_top(s: Dictionary) -> Vector3:
 
 
 # ------------------------------------------------------------------------------------------------------ loop
+
+## The squads on the march that the camera sees from near enough to be heard (Footsteps).
+func _on_foot() -> Array:
+	var out := []
+	for v in march_views.values():
+		if is_instance_valid(v) and v.near():
+			out += v.squad
+	return out
+
 
 ## The bed of the place under the camera: its biome, or the sea at the coast and beyond.
 func _listen() -> void:

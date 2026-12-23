@@ -68,6 +68,8 @@ func _ready() -> void:
 	# a battle the app was closed in goes on: a rally horn, not the opening drums
 	SfxBus.play("battle_start" if _left.is_empty() else "skill_rally")
 	SfxBus.ambient(camp.get("biome", "steppe"))
+	var floor_is := "vault" if SagaScene.kind(camp) == "vault" else String(camp.get("biome", "steppe"))
+	add_child(Footsteps.new().setup(get_tree().get_nodes_in_group.bind("units"), func(_p): return floor_is))
 	# a Behemoth with a host of 3 lairs or more (BEHEMOTH_HOST, Exalted on), and the Tide's horde, come with the Hollow's horn
 	var host: bool = camp.get("camp", "") == "hollow"
 	if camp.get("site_kind", "") == "behemoth":

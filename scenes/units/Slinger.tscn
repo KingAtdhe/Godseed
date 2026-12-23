@@ -8,6 +8,7 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Slinger_"
 move_speed = 1.13
+run_speed = 2.70
 display_name = "Slinger"
 max_hp = 70.0
 damage = 11.0

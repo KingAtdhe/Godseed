@@ -382,10 +382,10 @@ static func _claim(host: Node, box: VBoxContainer) -> void:
 	match got[1]:
 		"chapter":
 			SfxBus.soft("claim")   # the chapter's horn instead of the chime, not both at once
-			SfxBus.cue("deed")
+			SfxBus.cue("deed", true)
 		"chain":
 			SfxBus.soft("claim")
-			SfxBus.cue("saga_end")
+			SfxBus.cue("saga_end", true)
 		_:
 			SfxBus.soft("claim")   # (a reward's Faith can raise the god: his chime then)
 	_seen = _key(Missions.current(Game))   # the next one started with the claim: no toast for it

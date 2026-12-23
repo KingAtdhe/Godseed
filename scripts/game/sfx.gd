@@ -27,14 +27,25 @@ const LIMIT_3D := [2, 80]
 const LIMITS := {
 	"swings": [3, 70], "impacts": [3, 60], "shots": [3, 60], "hollow_attack": [2, 250], "hit_structure": [2, 120],
 	"deaths": [2, 140], "hooves": [1, 2500], "roar": [1, 4000], "ram": [1, 300], "catapult": [2, 200], "boulder": [2, 150],
+	"steps": [3, 110], "heavy_steps": [3, 200],
 }
 const FAMILY := {
 	"swing": "swings", "swing_spear": "swings", "hit": "impacts", "hit_shield": "impacts", "hit_light": "impacts",
 	"arrow_hit": "impacts", "bow": "shots", "crossbow": "shots", "sling": "shots", "spell": "shots",
 	"death": "deaths", "hollow_death": "deaths",
+	"step_soft": "steps", "step_hard": "steps", "step_armour": "steps", "step_heavy": "heavy_steps",
 }
 const FILL := ["swings", "impacts", "shots", "hit_structure", "hollow_attack"]   # common blows: first to go when it is busy
-const VARIANTS := {"swing": ["swing", "swing_spear"], "hit": ["hit", "hit_shield"]}   # one of these at random
+const VARIANTS := {"swing": ["swing", "swing_spear"], "hit": ["hit", "hit_shield"],   # one of these at random
+	"step_soft": ["step_soft_a", "step_soft_b", "step_soft_c", "step_soft_d"],
+	"step_hard": ["step_hard_a", "step_hard_b", "step_hard_c", "step_hard_d"],
+	"step_armour": ["step_armour_a", "step_armour_b", "step_armour_c", "step_armour_d"],
+	"step_heavy": ["step_heavy_a", "step_heavy_b", "step_heavy_c"]}
+## Footsteps (Footsteps) lie under everything: none starts while more than LOW_MAX voices are busy, each blow that sounds
+## makes them STEP_UNDER dB quieter (at most 6), and any other sound takes a step's place when no voice is free.
+const LOW := ["steps", "heavy_steps"]
+const LOW_MAX := 8
+const STEP_UNDER := 1.0
 const COPY_DB := -2.5    # each copy already sounding makes the next one this much quieter
 
 ## Where in a file its moment is (s, measured: the loudest attack of the whoosh, the twang, the throw). Unit starts the
@@ -53,6 +64,7 @@ var music_volume_db := -8.0
 var sfx_volume_db := -2.0
 var muted := false
 var refused := 0         # sounds held back by the limits (for probes)
+var refused_low := 0     # footsteps among them
 var starts: Array = []   # the latest effects started, [ms, name] (for probes)
 
 var _streams := {}
@@ -256,6 +268,8 @@ var _sub_box := Rect2()
 func _process(delta: float) -> void:
 	if _ch != "" or not _ch_next.is_empty():
 		_chapter_tick(delta)
+	if not _waiting.is_empty():
+		_next_chime()
 	if _sub != null and _sub.visible:
 		_place_sub()
 
@@ -361,8 +375,48 @@ func _room(fam: String, pool: Array, default: Array) -> int:
 	return same
 
 
+## Chimes tell of something that happened by itself. Two of them can come in one moment (the Sanctum's end raises the god,
+## a Codex page opens, he tells his vows): they follow each other CHIME_GAP ms apart instead of ringing as one. A ping
+## stands behind the bigger ones that wait; with CHIME_MAX waiting the last one is left out.
+const CHIMES := ["research", "build_done", "stage_up", "champion", "capture", "claim", "order_done", "saga_step", "saga_told",
+		"vow_sworn", "vow_kept", "vow_broken", "deed", "tiding", "tiding_return", "tiding_good", "tiding_bad", "mail", "oath",
+		"age_gong", "crown_won", "crown_lost", "blessing", "truce", "island_change", "march_home", "site_lost", "caravan", "train"]
+const PINGS := ["research", "mail", "train", "march_home", "claim"]
+const CHIME_GAP := 450
+const CHIME_MAX := 3
+var _chime_ms := -100000
+var _waiting: Array = []   # [name, dB, pitch, the scene it belongs to]
+
+
+func _wait_chime(n: String, vol_db: float, pitch: float) -> void:
+	if _waiting.any(func(w): return w[0] == n):
+		return
+	var at := _waiting.size()
+	while not n in PINGS and at > 0 and _waiting[at - 1][0] in PINGS:
+		at -= 1
+	_waiting.insert(at, [n, vol_db, pitch, get_tree().current_scene.get_instance_id() if get_tree().current_scene else 0])
+	if _waiting.size() > CHIME_MAX:
+		_waiting.pop_back()
+
+
+func _next_chime() -> void:
+	if muted or _away:
+		_waiting.clear()
+		return
+	if Time.get_ticks_msec() - _chime_ms < CHIME_GAP:
+		return
+	var w: Array = _waiting.pop_front()
+	var scene := get_tree().current_scene
+	if scene != null and scene.get_instance_id() == w[3]:   # (what waited in a scene that was left stays there)
+		play(w[0], w[1], w[2])
+
+
 func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 	if muted or _away:
+		return
+	var chime := n in CHIMES
+	if chime and Time.get_ticks_msec() - _chime_ms < CHIME_GAP:
+		_wait_chime(n, vol_db, pitch)
 		return
 	var s := _stream(SFX_DIR, n)
 	if s == null:
@@ -378,6 +432,8 @@ func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 	p.pitch_scale = pitch * randf_range(0.985, 1.015)
 	p.set_meta("fam", n)
 	p.play()
+	if chime:
+		_chime_ms = Time.get_ticks_msec()
 	_started(n)
 
 
@@ -401,6 +457,20 @@ func play_at(n: String, pos: Vector3, vol_db: float = 0.0, from: float = 0.0) ->
 		return
 	var fam: String = FAMILY.get(n, n)
 	var fill := fam in FILL
+	var low := fam in LOW
+	if low:
+		var busy := 0
+		var blows := 0
+		for p in _pool3d:
+			if p.playing:
+				busy += 1
+				if p.get_meta("fam", "") in FILL:
+					blows += 1
+		vol_db -= STEP_UNDER * minf(blows, 6)
+		if busy > LOW_MAX:
+			refused += 1
+			refused_low += 1
+			return
 	if fill:
 		var busy := 0
 		for p in _pool3d:
@@ -411,8 +481,9 @@ func play_at(n: String, pos: Vector3, vol_db: float = 0.0, from: float = 0.0) ->
 			return
 	var same := _room(fam, _pool3d, LIMIT_3D)
 	if same < 0:
+		refused_low += 1 if low else 0
 		return
-	var p: AudioStreamPlayer3D = _free_voice(_pool3d, not fill)
+	var p: AudioStreamPlayer3D = _free_voice(_pool3d, not fill and not low, not low)
 	if p == null:
 		refused += 1
 		return
@@ -432,11 +503,15 @@ func leave_battle() -> void:
 	crowd(0.0)
 
 
-## A player that is not busy; an important sound may take the place of a common blow.
-func _free_voice(pool: Array, take_fill: bool) -> Node:
+## A player that is not busy; anything but a footstep may take a footstep's, an important sound that of a common blow.
+func _free_voice(pool: Array, take_fill: bool, take_low: bool = false) -> Node:
 	for p in pool:
 		if not p.playing:
 			return p
+	if take_low:
+		for p in pool:
+			if p.get_meta("fam", "") in LOW:
+				return p
 	if take_fill:
 		for p in pool:
 			if p.get_meta("fam", "") in FILL:
@@ -477,6 +552,7 @@ const CUE_TONE := {
 	"age_event_wave": [0.9, 0.0, 1.0, -3.0], "age_event_wander": [0.9, 0.0, 1.1, -4.0], "age_event_caravan": [0.9, 0.0, 1.0, -2.0],
 	"vow_kept": [1.0, 0.0, 1.0, -6.0],
 }
+var _cue_frame := -1
 var _cue_ms := -100000   # when the last cue sounded: a letter's ping or a claim's chime that comes with it gives way
 var cues_heard: Array[String] = []   # for probes
 const CUE_GAP := 1200     # ms: a burst (a save catching up on hours away) sounds once, the big moments always
@@ -484,12 +560,14 @@ const CUE_ALWAYS := ["war_declared", "siege_start", "last_night", "crown_won", "
 		"tiding_good", "tiding_bad", "chief", "chief_fall", "vow_broken", "saga2_end"]
 
 
-func cue(n: String) -> void:
+## `always`: an answer to a finger (a chapter claimed) is not lost in a burst; it follows what sounds.
+func cue(n: String, always: bool = false) -> void:
 	if not CUES.has(n) or _away:
 		return
-	if Time.get_ticks_msec() - _cue_ms < CUE_GAP and not n in CUE_ALWAYS:
+	if not always and Time.get_ticks_msec() - _cue_ms < CUE_GAP and not n in CUE_ALWAYS:
 		return
 	_cue_ms = Time.get_ticks_msec()
+	_cue_frame = Engine.get_process_frames()
 	cues_heard.append(n)
 	if cues_heard.size() > 200:   # a long session: keep the latest
 		cues_heard.remove_at(0)
@@ -510,12 +588,16 @@ func cue(n: String) -> void:
 
 ## A sound that gives way to a Saga cue in the same moment (a letter's ping, a claim): played at the end of the frame.
 func soft(n: String) -> void:
-	_soft.call_deferred(n)
+	_soft.call_deferred(n, Engine.get_process_frames())
 
 
-func _soft(n: String) -> void:
+## (With a cue of the same frame it is left out; after an earlier one it follows as a chime: a claim tapped right after the
+## god's vows was silent.)
+func _soft(n: String, frame: int) -> void:
 	var now := Time.get_ticks_msec()
-	if now - _cue_ms > 500 and now - int(_last_start.get("stage_up", -100000)) > 500:   # nor over the god's own chime
+	if _waiting.any(func(w): return w[0] == "stage_up"):
+		return
+	if _cue_frame != frame and now - int(_last_start.get("stage_up", -100000)) > 500:   # nor over the god's own chime
 		play(n)
 
 
