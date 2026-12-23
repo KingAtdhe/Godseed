@@ -1737,3 +1737,45 @@ probe. `GODS=ember,umbra FROM=/TO=<mission id> BIG=1 LOW=1 WIDE=1`. `qa43_missio
   of the next Age, about 106 checks each, the app closed about 50 times an Age, nothing lost or paid twice;
   `SAVE=day16.dat` and `day44.dat` go on from the chapter they get.
 - **Note for probes**: headless runs have a square 1920x1920 screen whatever `--resolution` says; set `root.size`.
+
+## Rules and numbers re-measured, round 43 (23 Dec 2026, design)
+- **A chief stood up again every few minutes** (fixed): a lair fills up 150 s after it is beaten, and its named chief was
+  back with it all day, each time for 2 Sigils, 4 Relics and 5 Ichor: an hour at one lair paid more Ichor than a day's
+  five Rites (50). A chief beaten today stays down until tomorrow (`saga.chief_down` {site: day}, `HollowKin.fallen`; the
+  panel, hold card and battle all read it through `HollowKin.chief`). The bot now beats about 9 chiefs an Age (6-10, was 11-19),
+  so the Deed for 10 comes early in the second Age for a player who does not look for them.
+- **The moneylender** (fixed): a tiding whose answer comes back is only offered while that return can come, wait its day
+  and run out before the Age is decided (`Tidings._can`): the loan up to day 50, the 2-day ones up to day 51.
+- **A map tiding while its event is on** (fixed): it is not drawn then; if the event has come between the letter and the
+  answer, the letter says that nothing new comes (`Tidings.SPAWN_BUSY`) instead of "find it on the world map"; the
+  captain's maps wait until the road is free.
+- **Ember's day-33 vow** reads "now Exalted", not "3 of 4". **Umbra's tidings vow** asks for 52 (was 55): 26 simulated Ages
+  brought 53-57 tidings to answer, 11 of them fewer than 55, so luck and not the player decided it (5 of 5 kept since).
+- **`rewards_probe.gd`** (new): five gods at five days of an Age, rich and poor, 300 random steps each (15,000 in all:
+  tidings, Rites, events, saga rows, letters, missions, truces, builds, speed-ups, Ichor, stars, gear, powers, battles):
+  no stock below zero, nothing paid twice; the four fixes above; what a mission pays against a Rite of its day.
+- **Mission rewards**: a mission pays 200-1,000 Grain where a Rite of that day pays 540-3,619, and at most the
+  Faith and Ichor of a Rite; a chapter's end about a fifth of the Rite of the Day's Grain. First hour (`FIRST_HOUR=1 CITY=1 WAIT=120`,
+  `MISSIONS=0|claim|follow`): 16-17 missions, Sanctum 6 with or without them, longest wait 3:55 with every builder busy
+  (as before). A player who spends every Ichor and speed-up at once (`SPEND=1`, new) ends the hour at Sanctum 7 with 11
+  more building levels: Faith still holds the next stage.
+- **Real battles**, `gods_probe` (3 runs a row, 8 for Ember's and Tide's Aspects; `ONLY=kin` is new):
+  - Bodies +0.28 to +0.35 at Awakened (none +0.01), +0.50 to +0.53 at Ascendant (none +0.33). Champions +0.20 (Ysra) to
+    +0.44 (Seraphine), none +0.01. Elites +0.30 to +0.37 (none +0.29). Aspects from -0.02 to +0.09 against none, map ones
+    +0.00; Tide: Undertow +0.58, Maelstrom +0.53, Deepcrown +0.57, Skyrender +0.60 (none +0.51). Powers with a battle
+    effect +0.41 to +0.48 (map ones +0.33). No trap, no only pick; differences under 0.1 are noise.
+  - Chiefs and broods, no god or champion: 24 tier 2 troops (a third of a day-6 march) beat a level 7 lair under every
+    chief (+0.39 to +0.73) and brood; at level 9 (a Hollow wave on top) they lose to a Hollow Knight chief (-0.19) and are
+    even with a Dreamweaver (+0.03). 48 tier 2, 24 and 48 tier 3 win every one, up to level 11 (lowest +0.28).
+  - A Gate and the Heart: tier 3 march -0.22 / -0.30, tier 4 +0.63, tier 5 +0.85. `balance_probe`: the triangle and equal
+    cost tiers hold from both sides, every lair of levels 1-11 won with 21-30 of 30 left, the Behemoth with 7 of 34.
+- **Pacing** (`pacing_sim` STEP=20, five gods, attentive): no drift. Everything merged, bot only claiming missions, seeds 1-3:
+  Ascendant day 33-35, Sanctum 25 after 49.3-54.7 days (mean 50.9; seed 1 day for day as in "Missions"), 9 of 15 Ages
+  won. Bot following missions, seeds 1 and 3: Ascendant 34-35, Sanctum 25 after 51.0-55.5 days (mean 53.0), all 86 missions
+  each time, 7 of 10 won. With this round's fixes, only claiming, seeds 1 and 4-8: Ascendant 33-34, Sanctum 25 after
+  48.8-53.0 days (mean 51.0), 18 of 30 won (Ember 3 of 6, Tide 4, Verdant 2, Umbra 5, Aurum 4); 35 of 60 were won on
+  22 Dec. The seed decides more than the god: seed 6 lost all five, seed 1 won all five.
+- **Seen, not changed**: a rival lord beaten also counts as a "Hollow lair" for Rites, missions and Ember's vow of 250
+  lairs (`finish_battle` notes "hunt" for anything but Passes and shrines); the bot beats about 275 lairs and 250 lords an
+  Age, so counting right would leave that vow just in reach, and Rites, events and pacing would need measuring again. The Behemoth's lair fills up
+  every 7.5 minutes all day: at Ascendant 21 Relics and 17 Sigils a kill, for whoever camps there.
