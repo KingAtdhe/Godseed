@@ -75,9 +75,10 @@ func _prepare_model() -> void:
 
 # ------------------------------------------------------------------------------------------------------ clips
 
-## The presets' blows: the slash window is furthest out 1.42 s in, the cast throws 1.3 s into its window.
+## The presets' blows: the slash window is furthest out 1.42 s in; the cast's arm is out at 1.10 to 1.15 s into its window
+## and stays there (the spell left at 1.3, up to 0.2 s after the arm had stopped, until 23 Dec 2026).
 const SLASH_HIT := 1.42
-const CAST_HIT := 1.3
+const CAST_HIT := 1.15
 ## A beast has no attack clip: it rears back and lunges (`play`), its one cycle running at this speed meanwhile.
 const BEAST_RATE := 2.2
 const BEAST_HIT := 0.55
@@ -179,7 +180,7 @@ func _alias_clips() -> void:
 			# the "slash" preset is 6.6 s: a wind-up, one swing, a long stillness. Played whole, melee troops struck
 			# once every 6.8 s (balance probe, 14 Dec 2026). The Attack is the 2.2 s window round the swing.
 			"slash": _add(lib, "Attack", _window(lib, "slash", 0.6, 2.8), SLASH_HIT)
-			# the "cast" preset is 5.4 s; the throw is out at 2.7 s
+			# the "cast" preset is 5.4 s; the throw is out at 2.55 s
 			"cast": _add(lib, "Attack", _window(lib, "cast", 1.4, 3.8), CAST_HIT)
 			"shoot": _add(lib, "Attack", _window(lib, "shoot", 7.4, 8.7), PoseBake.LOOSE)
 	# a champion's call (heal, guard, rally): the caster's throw, or the weapon raised high

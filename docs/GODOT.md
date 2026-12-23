@@ -1104,9 +1104,9 @@ u.state_finished.connect(func(s): if s == "Attack": u.play("Idle"))
 | Slinger | Idle, Walk, Run, Attack (throws a stone), Death | 1.13 m/s, run 2.70 |
 | Outrider | Idle, Move (trot), Attack, Death | 1.75 m/s |
 | Ram | Idle, Move, Attack, Death (falls apart) | 1.2 m/s |
-| Ember Sapling | Idle, Walk, Attack, Cast, Death | ~0.75 m/s (root shuffle, tune by eye) |
+| Ember Sapling | Idle, Walk, Run, Attack, Cast, Death | walk: treads on the spot (0 m/s, moved at 0.75), run 3.00 |
 | Ember Seed | Idle, Hit, Death | static (sits on its altar) |
-| Flameborn | Idle, Walk, Draw, CombatIdle, Attack, Sheathe, Cast, Death | 0.93 m/s |
+| Flameborn | Idle, Walk, Run, Draw, CombatIdle, Attack, Sheathe, Cast, Death | 0.93 m/s, run 3.73 |
 
 Flameborn flow: Idle/Walk (sword on back) → Draw → CombatIdle ↔ Attack → Sheathe → Idle. Death can play from any state.
 
@@ -2087,7 +2087,7 @@ Nobody listened to the new sounds: levels, counts and times are measured. No cre
 - **In the game**: `Unit.run_speed` (scene, m/s at 1x; 0 = no run) and `Unit.travel`: a march (6 m/s, bodies x1.35) runs at
   1.06x and 1.65x instead of a walk at 2.6x that slid about half. In a battle they walk, like every troop. Into and out of
   a run the blend is 0.3 s (`RUN_BLEND`). Both have one look and one tier.
-- **Same gap elsewhere, not filled**: the Flameborn (the Ember god on a march) and the Ember Sapling have no run and still
+- **Same gap elsewhere** (filled since, see "Runs for the gods"): the Flameborn (the Ember god on a march) and the Ember Sapling have no run and still
   hurry a 0.93 / 0.75 m/s walk at 2.6x. All other foot troops, champions and gods with legs run. Hollow never march.
 - **Footsteps** (`scripts/units/footsteps.gd`, one node in Battlefield and one in WorldMap): of the walkers within 42 m of
   the camera the nearest 5 are listened to, and the 2 nearest heavy ones within 65 m; a step sounds when the clip passes
@@ -2106,6 +2106,34 @@ Nobody listened to the new sounds: levels, counts and times are measured. No cre
   claimed chapter or chain is no longer lost when another cue sounded in the 1.2 s before (`cue(n, true)`).
 - **Measured**: battle of 40 before / after: 255 / 327 sounds in 40 s (72 more, 77 of them steps), 13 / 13 voices at most,
   blows and impacts 171 / 168, skills 3 / 3, Hollow deaths 3 / 3, mix -19.6 / -19.6 LUFS. Behemoth's host: 345 / 413, 15 / 15 voices.
+
+## Runs for the gods (23 Dec 2026, animator)
+Sheet: `docs/godot_shots/anim_r46_sheet.jpg`. No credits spent; nobody listened to the sounds.
+- **Flameborn** (`AN_Flameborn_Run`, 0.73 s, 3.73 m/s): the preset "run" retargeted by `tools/blender/build_runs.py flameborn`,
+  made heavy (slower cadence, a deeper sink on each foot, arms wide of the plate); the greatsword stays on his back exactly
+  where the walk carries it. **Ember Sapling** (`AN_Ember_Sapling_Run`, 0.53 s, 3.00 m/s): `tools/blender/build_sapling_run.py`,
+  a scamper on its left and right root, front and back root flicking clear, crown and branches lagging behind. The script
+  corrects itself until the mesh that touches the ground goes back at exactly 3.0 m/s. Both are added to the GLBs by
+  `tools/blender/glb_clip.py`: mesh, textures, weights and the older clips are byte for byte the same. **Run them again after
+  `build_flameborn.py` / `build_sapling.py`.**
+- **On a march** (6 m/s, bodies x1.35): Flameborn 1.19x, Exalted 1.04x, Ascendant 0.92x; Sapling 1.48x (walks at 2.6x before).
+  In a battle they walk, like everyone. `march_film.gd`: STAGE now really grows and dresses the god, ASPECT=0|1, DIST.
+- **Everyone else on a march**, share of the ground their steps cover: all troops on foot, all 25 champions, Kilnwalker,
+  Elderwood, Reaper, Wraithlord, Sunknight, Radiant 100%. Short: Huntmother 23% (one slow walk cycle: needs a gallop),
+  Knights 48%, Dread Riders 82%, Lancers 85%, Stormriders 90% (their horses only walk), engines 42-70%. Leviathan and Tempest
+  float. The other gods' Saplings never march.
+- **Blows** (`motion_probe`: 7 were over 0.1 s off, now 0). Really wrong: **every caster** let go at 1.30 s although the arm is
+  out at 1.10-1.15 and stops: `CAST_HIT` is 1.15 (Toma, Nerys, Oona, Silas, Edda, Iria, Benedikt, Radiant, also their "Skill"
+  calls; damage per second unchanged). **Titan Engine**: it had already kicked back when the shot left; now it kicks as it
+  fires, muzzle up (`SiegeUnit._recoil`). **Tempest**: the time was right, the bolt came from its chest; it leaves the
+  trident's points. The sounds follow by themselves (`Unit._sound_event` counts back from `hit_time`; `Sfx.MOMENT` belongs to
+  the sound file and is unchanged). Only the measure was wrong: Dread Riders (the flail's head hangs in front at rest: reach
+  is now looked for within 0.25 s of the fastest moment) and the Slinger (the pouch of the sling is followed, 1.16 against 1.17).
+- **Probes** know the Sapling's root tips (`tests/probes/foot_tips.gd`) and take feet by name (the Elderwood read -106% slip on
+  its hands).
+- Left: the **Ember Sapling's walk treads on the spot** (its roots go back at 0 m/s), so in a battle it slides at 0.75 m/s; it
+  needs a new walk (`build_sapling_run.py` could make one). On a march the Ascendant wings brush the one who runs behind.
+  Marches faster than 6 m/s (scouts 2.5x) still outrun the 2.6x limit for some.
 
 ## Languages: the older texts re-read (23 Dec 2026, localization)
 Every text from before 18 Dec (1,871 still in the game, the ~310 of round 43 among them) read beside the English in de, fr, es, it,

@@ -5,6 +5,8 @@ extends SceneTree
 ## Each unit is built twice: the second one shares the first one's clips (their walks once ran at 2.5x).
 ## IDS=Militia,Kael godot --headless --path . -s tests/probes/motion_probe.gd
 const N := 90
+const SWING := 0.25   # s round the fastest moment of a blow in which its reach is looked for
+const Tips := preload("res://tests/probes/foot_tips.gd")
 var ids: Array = []
 var done := false
 
@@ -78,6 +80,9 @@ func _points(u: Unit) -> Array:
 	if u is RiggedUnit and ((u as RiggedUnit)._thrusts or u.ranged):   # the hand that stabs, throws or draws
 		var s := (u as RiggedUnit).skel
 		return [[s, s.find_bone("mixamorig_RightHand"), Vector3.ZERO, "right hand"]]
+	var own := Unit.find_skeleton(u.model)
+	if own and own.find_bone("weapon") >= 0 and u.projectile_kind == "stone" and u.ranged:   # the Slinger: the pouch at the end of the cords
+		return [[own, own.find_bone("weapon"), Vector3(0, 0.55, 0), "pouch"]]
 	for a in u.find_children("*", "BoneAttachment3D", true, false):
 		var att := a as BoneAttachment3D
 		var sk := att.get_parent() as Skeleton3D
@@ -111,36 +116,69 @@ func _blow(u: Unit) -> Dictionary:
 	u.play("Attack", 0.0)
 	if u is RiggedUnit and (u as RiggedUnit).beast:   # rears and lunges by tween, not by its clip
 		return {"peak": RiggedUnit.BEAST_HIT, "reach": 1.8 * u.model_scale, "who": "lunge", "fast": RiggedUnit.BEAST_HIT, "start": 0.0}
-	var best := {"peak": 0.0, "reach": -INF, "who": "", "fast": 0.0, "start": 0.0}
-	var vmax := 0.0
-	var prev := []
+	var names := []
+	var rows := []           # how far forward each point is, sample by sample
+	var bow := u.has_state("Ready") and u.ranged
 	for k in N + 1:
 		var t := len * k / N * 0.9999
 		u.anim.seek(t, true)
 		var zs := []
 		if u is SiegeUnit:
+			names = ["model"]
 			zs = [-u.model.position.z]
 			if u.model.has_node("Arm"):
 				zs = [absf((u.model.get_node("Arm") as Node3D).rotation.x)]
+			elif (u as SiegeUnit)._tip != Vector3.ZERO:   # the Tempest: the points of the trident it whirls round
+				names = ["trident"]
+				zs = [-u.to_local(u.model.global_transform * (u as SiegeUnit)._tip).z]
+			elif u.ranged and u.unit_class == "siege":   # a cannon: the shot is when the recoil begins
+				names = ["recoil"]
+				zs = [u.model.position.z]
 		for p in pts:
+			names.append(p[3])
 			var sk: Skeleton3D = p[0]
-			if u.has_state("Ready") and u.ranged:   # a bow is loosed at the end of the draw: the hand furthest from the bow
+			if bow:   # a bow is loosed at the end of the draw: the hand furthest from the bow
 				var l := sk.find_bone("mixamorig_LeftHand")
 				zs.append(u.to_local(sk.global_transform * sk.get_bone_global_pose(p[1]).origin).z \
 						- u.to_local(sk.global_transform * sk.get_bone_global_pose(l).origin).z if t <= u.hit_time + 0.02 else -9.0)
 				continue
 			zs.append(-u.to_local(sk.global_transform * (sk.get_bone_global_pose(p[1]) * (p[2] as Vector3))).z)
-		for i in zs.size():
-			if zs[i] > best["reach"] + 0.05 * u.model_scale or (u.has_state("Ready") and u.ranged and zs[i] > best["reach"] - 0.05):   # the last few centimetres do not count; a bow is held drawn
-				best["reach"] = zs[i]
-				best["peak"] = t / rate
-				best["who"] = pts[i][3] if i < pts.size() else "model"
-			if k > 0 and zs[i] - prev[i] > vmax:
-				vmax = zs[i] - prev[i]
-				best["fast"] = t / rate
-		if k == 0:
-			best["start"] = zs.max() if not zs.is_empty() else 0.0
-		prev = zs
+		rows.append(zs)
+	var best := {"peak": 0.0, "reach": -INF, "who": "", "fast": 0.0, "start": rows[0].max() if not rows[0].is_empty() else 0.0}
+	var vmax := 0.0
+	for k in range(1, N + 1):
+		for i in rows[k].size():
+			if rows[k][i] - rows[k - 1][i] > vmax:
+				vmax = rows[k][i] - rows[k - 1][i]
+				best["fast"] = len * k / N / rate
+	var held: bool = u is RiggedUnit and (u as RiggedUnit).attack_style == "cast"
+	var kick: bool = names[0] == "recoil" if not names.is_empty() else false
+	for i in rows[0].size():
+		var lo := INF
+		var hi := -INF
+		for row in rows:
+			lo = minf(lo, row[i])
+			hi = maxf(hi, row[i])
+		for k in N + 1:
+			var t := len * k / N / rate
+			var z: float = rows[k][i]
+			if held or kick:
+				# an arm thrown out and kept there: the spell leaves as it arrives (the last 6% of the way are a slow creep, up
+				# to a quarter of a second long). A cannon fires as it starts to kick
+				if z > (hi - (hi - lo) * 0.06 if held else lo + (hi - lo) * 0.06):
+					if hi > best["reach"]:
+						best["reach"] = hi
+						best["peak"] = t
+						best["who"] = names[i]
+					break
+				continue
+			# the blow is where the weapon is at its fastest, not where it hangs at rest (a flail's head hangs in front)
+			if not bow and absf(t - best["fast"]) > SWING:
+				continue
+			if z > best["reach"] + 0.05 * u.model_scale or (bow and z > best["reach"] - 0.05):   # the last few centimetres do not count; a bow is held drawn
+				best["reach"] = z
+				best["peak"] = t
+				best["who"] = names[i]
 	return best
 
 
@@ -151,16 +189,13 @@ func _feet(u: Unit, sk: Skeleton3D, ap: AnimationPlayer, clip: String) -> float:
 	var frames := []
 	for k in N + 1:
 		ap.seek(len * k / N * 0.9999, true)
-		var now := PackedVector3Array()
-		for i in sk.get_bone_count():
-			now.append(u.to_local(sk.global_transform * sk.get_bone_global_pose(i).origin))
-		frames.append(now)
+		frames.append(Tips.pose(u, sk))
 	# the bones that swing back and forth near the ground are the feet
 	var feet := []
 	var top := 0.0
 	for p in frames[0]:
 		top = maxf(top, p.y)
-	for i in sk.get_bone_count():
+	for i in frames[0].size():
 		var lo := Vector3.INF
 		var hi := -Vector3.INF
 		for fr in frames:
@@ -170,6 +205,7 @@ func _feet(u: Unit, sk: Skeleton3D, ap: AnimationPlayer, clip: String) -> float:
 			feet.append(i)
 	if feet.is_empty():
 		return 0.0
+	feet = Tips.named(sk, feet)
 	var v := []
 	for k in range(1, N + 1):
 		var low: int = feet[0]

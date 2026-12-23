@@ -2,6 +2,7 @@ extends SceneTree
 ## Feet speed (m/s at 1x) of every walk-like clip of a unit, and its hips' drift (not shipped).
 ## IDS=UmbraSapling godot --headless --path . -s tests/probes/feet_probe.gd
 const N := 90
+const Tips := preload("res://tests/probes/foot_tips.gd")
 var done := false
 
 
@@ -33,16 +34,13 @@ func _feet(u: Unit, sk: Skeleton3D, ap: AnimationPlayer, clip: String) -> float:
 	var frames := []
 	for k in N + 1:
 		ap.seek(len * k / N * 0.9999, true)
-		var now := PackedVector3Array()
-		for i in sk.get_bone_count():
-			now.append(u.to_local(sk.global_transform * sk.get_bone_global_pose(i).origin))
-		frames.append(now)
+		frames.append(Tips.pose(u, sk))
 	# the bones that swing back and forth near the ground are the feet
 	var feet := []
 	var top := 0.0
 	for p in frames[0]:
 		top = maxf(top, p.y)
-	for i in sk.get_bone_count():
+	for i in frames[0].size():
 		var lo := Vector3.INF
 		var hi := -Vector3.INF
 		for fr in frames:
@@ -52,6 +50,7 @@ func _feet(u: Unit, sk: Skeleton3D, ap: AnimationPlayer, clip: String) -> float:
 			feet.append(i)
 	if feet.is_empty():
 		return 0.0
+	feet = Tips.named(sk, feet)
 	var v := []
 	for k in range(1, N + 1):
 		var low: int = feet[0]
