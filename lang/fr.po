@@ -130,6 +130,10 @@ msgid "%s reached level %d."
 msgstr "%s a atteint le niveau %d."
 
 #: scripts/city/city_view.gd
+msgid "Your god grows: %s! New troops unlocked."
+msgstr "Ton dieu grandit : %s ! Nouvelles troupes débloquées."
+
+#: scripts/city/city_view.gd
 msgid "%s is marching on your city!"
 msgstr "En marche vers ta cité : %s !"
 
@@ -355,7 +359,7 @@ msgstr "Compétence : %s."
 
 #: scripts/game/battlefield.gd
 msgid "Yours"
-msgstr "À vous"
+msgstr "À toi"
 
 #: scripts/game/battlefield.gd
 msgid "Enemy"
@@ -1095,7 +1099,7 @@ msgstr "un corps de chevalier ardent ; ton dieu inflige +{0%} % de dégâts"
 
 #: scripts/game/divine.gd
 msgid "Kilnwalker"
-msgstr "Marche-fournaise"
+msgstr "Marche-four"
 
 #: scripts/game/divine.gd
 msgid "a forge-giant body with the most health of all; where your god fights, {0%}% of any walls fall"
@@ -1699,11 +1703,11 @@ msgstr "à moitié endormis : ils subissent 15 % de dégâts en plus ; butin −
 
 #: scripts/game/hollow_kin.gd
 msgid "Old Gristle"
-msgstr "Vieux Cartilage"
+msgstr "Vieille Cartilage"
 
 #: scripts/game/hollow_kin.gd
 msgid "mother of a thousand Husks"
-msgstr "mère de mille Enveloppes"
+msgstr "mère de mille Coquilles"
 
 #: scripts/game/hollow_kin.gd
 msgid "Hollow Tom"
@@ -1775,7 +1779,7 @@ msgstr "Une couvée aujourd'hui (%s) : %s."
 
 #: scripts/game/hollow_kin.gd
 msgid "Led by %s, %s: one of the %s, as strong as %d more of them. Beat it for Sigils, Relics and Ichor."
-msgstr "Menés par %s, %s : un des %s, aussi fort que %d autres. Bats-le pour des sceaux, des reliques et de l'Ichor."
+msgstr "Leur chef : %s, %s (%s), de la force de %d autres. Une victoire rapporte des sceaux, des reliques et de l'Ichor."
 
 #: scripts/game/hollow_kin.gd
 msgid "A %s brood: %s."
@@ -2167,7 +2171,7 @@ msgstr "Un Béhémoth quitte son repaire quand il sent une graine pousser. Ce n'
 
 #: scripts/game/lore.gd
 msgid "The deep vaults"
-msgstr "Les caveaux profonds"
+msgstr "Les cryptes profondes"
 
 #: scripts/game/lore.gd
 msgid "Under every ruin lies the house's oldest room, where the gods kept what they could not bear to look at. The Hollow nest there, close to the warmth of old secrets."
@@ -3023,19 +3027,19 @@ msgstr "%s : construire"
 
 #: scripts/game/missions.gd
 msgid "Tap it in your city, then Upgrade. No building can rise above the Sanctum."
-msgstr "Touche-le dans ta cité, puis Améliorer. Aucun bâtiment ne dépasse le Sanctum."
+msgstr "Touche le bâtiment dans ta cité, puis « Améliorer ». Aucun bâtiment ne dépasse le Sanctum."
 
 #: scripts/game/missions.gd
 msgid "Tap its empty plot in your city, then Build. You can raise it as high as the Sanctum."
-msgstr "Touche son emplacement vide dans ta cité, puis Bâtir. Tu peux l'élever aussi haut que le Sanctum."
+msgstr "Touche son emplacement vide dans ta cité, puis « Bâtir ». Tu peux l'élever aussi haut que le Sanctum."
 
 #: scripts/game/missions.gd
 msgid "Tap the Sanctum in your city, then Upgrade. Your god's stage sets its limit: level %d now."
-msgstr "Touche le Sanctum dans ta cité, puis Améliorer. Le stade de ton dieu fixe sa limite : niveau %d pour l'instant."
+msgstr "Touche le Sanctum dans ta cité, puis « Améliorer ». Le stade de ton dieu fixe sa limite : niveau %d pour l'instant."
 
 #: scripts/game/missions.gd
 msgid "Tap the wall around your city, or its name, then Upgrade. No building can rise above the Sanctum."
-msgstr "Touche le mur autour de ta cité, ou son nom, puis Améliorer. Aucun bâtiment ne dépasse le Sanctum."
+msgstr "Touche le mur autour de ta cité, ou son nom, puis « Améliorer ». Aucun bâtiment ne dépasse le Sanctum."
 
 #: scripts/game/missions.gd
 msgid "Raise your god to %s"
@@ -3051,7 +3055,7 @@ msgstr "Choisis l'Aspect de ton dieu : %s"
 
 #: scripts/game/missions.gd
 msgid "Open Powers & Aspects and pick one of the two. The pick holds for the Age."
-msgstr "Ouvre Pouvoirs et Aspects et choisis l'un des deux. Le choix vaut pour l'Âge."
+msgstr "Ouvre « Pouvoirs et Aspects » et choisis l'un des deux. Le choix vaut pour l'Âge."
 
 #: scripts/game/missions.gd
 msgid "Choose your god's body"
@@ -3059,7 +3063,7 @@ msgstr "Choisis le corps de ton dieu"
 
 #: scripts/game/missions.gd
 msgid "Open God & champion and tap one of the two bodies. Your god walks to war in it."
-msgstr "Ouvre Dieu et champion et touche l'un des deux corps. Ton dieu part en guerre dans ce corps."
+msgstr "Ouvre « Dieu et champion » et touche l'un des deux corps. Ton dieu part en guerre dans ce corps."
 
 #: scripts/game/missions.gd
 msgid "Raise your champion to level %d"
@@ -3075,7 +3079,7 @@ msgstr "Donne %d [étoile|étoiles] à un champion"
 
 #: scripts/game/missions.gd
 msgid "Stars cost Sigils, from lairs of level 3 and up, ruins and Passes. Open God & champion, then Train champion."
-msgstr "Les étoiles coûtent des sceaux, gagnés dans les repaires de niveau 3 et plus, les ruines et les Cols. Ouvre Dieu et champion, puis Former le champion."
+msgstr "Les étoiles coûtent des sceaux, gagnés dans les repaires de niveau 3 et plus, les ruines et les Cols. Ouvre « Dieu et champion », puis « Former le champion »."
 
 #: scripts/game/missions.gd
 msgid "Forge your champion's gear: %d [tier|tiers] in all"
@@ -3087,7 +3091,7 @@ msgstr "Forge une pièce d'équipement pour ton champion"
 
 #: scripts/game/missions.gd
 msgid "Gear costs Relics and Ore, and higher tiers need a higher Forge. Open God & champion, then Train champion."
-msgstr "L'équipement coûte des reliques et du minerai, et les paliers plus hauts demandent une Forge plus haute. Ouvre Dieu et champion, puis Former le champion."
+msgstr "L'équipement coûte des reliques et du minerai, et les paliers plus hauts demandent une Forge plus haute. Ouvre « Dieu et champion », puis « Former le champion »."
 
 #: scripts/game/missions.gd
 msgid "Have %d champions in your service"
@@ -3095,7 +3099,7 @@ msgstr "Aie %d champions à ton service"
 
 #: scripts/game/missions.gd
 msgid "Open God & champion and tap a champion to recruit them with Sigils."
-msgstr "Ouvre Dieu et champion et touche un champion pour le recruter avec des sceaux."
+msgstr "Ouvre « Dieu et champion » et touche un champion pour le recruter avec des sceaux."
 
 #: scripts/game/missions.gd
 msgid "Raise a divine power to rank %d"
@@ -3103,7 +3107,7 @@ msgstr "Monte un pouvoir divin au rang %d"
 
 #: scripts/game/missions.gd
 msgid "Once your god is Ascendant, Faith buys power ranks in Powers & Aspects. Rank 2 costs {faith} Faith."
-msgstr "Une fois ton dieu Ascendant, la foi achète les rangs des pouvoirs, dans Pouvoirs et Aspects. Le rang 2 coûte {faith} de foi."
+msgstr "Une fois ton dieu Ascendant, la foi achète les rangs des pouvoirs, dans « Pouvoirs et Aspects ». Le rang 2 coûte {faith} de foi."
 
 #: scripts/game/missions.gd
 msgid "Hold %d Gates at the same time"
@@ -3119,15 +3123,15 @@ msgstr "Achève %d [étape|étapes] de la saga de ton dieu"
 
 #: scripts/game/missions.gd
 msgid "Open the Daily Rites, then the God's saga tab. Claim each step you have done: the next one opens then."
-msgstr "Ouvre les Rites du jour, puis l'onglet Saga divine. Réclame chaque étape accomplie : la suivante s'ouvre alors."
+msgstr "Ouvre les Rites du jour, puis l'onglet « Saga divine ». Prends la récompense de chaque étape accomplie : la suivante s'ouvre alors."
 
 #: scripts/game/missions.gd
 msgid "Work toward your vow: %s"
-msgstr "Avance vers ton serment : %s"
+msgstr "Avance vers ton vœu : %s"
 
 #: scripts/game/missions.gd
 msgid "The vow: %s. A twentieth of it is enough here. The Season panel keeps the count."
-msgstr "Le serment : %s. Un vingtième suffit ici. Le panneau Saison tient le compte."
+msgstr "Le vœu : %s. Un vingtième suffit ici. Le panneau Saison tient le compte."
 
 #: scripts/game/missions.gd
 msgid "See the Age to its end"
@@ -3155,7 +3159,7 @@ msgstr "Récolte la production de ta cité"
 
 #: scripts/game/missions.gd
 msgid "Farms, camps and the Temple fill up over time. Tap Collect all in your city."
-msgstr "Fermes, camps et Temple se remplissent avec le temps. Touche Tout récolter dans ta cité."
+msgstr "Fermes, camps et Temple se remplissent avec le temps. Touche « Tout récolter » dans ta cité."
 
 #: scripts/game/missions.gd
 msgid "Train %d troops"
@@ -3163,7 +3167,7 @@ msgstr "Forme %d troupes"
 
 #: scripts/game/missions.gd
 msgid "Open the Barracks or the Archery Range in your city, then Train."
-msgstr "Ouvre la Caserne ou le Champ de tir de ta cité, puis Former."
+msgstr "Ouvre la Caserne ou le Champ de tir de ta cité, puis « Former »."
 
 #: scripts/game/missions.gd
 msgid "Defeat %d Hollow lairs"
@@ -3235,15 +3239,15 @@ msgstr "Lance un pouvoir divin"
 
 #: scripts/game/missions.gd
 msgid "Open Powers & Aspects. Some powers are cast on a place of the map."
-msgstr "Ouvre Pouvoirs et Aspects. Certains pouvoirs se lancent sur un lieu de la carte."
+msgstr "Ouvre « Pouvoirs et Aspects ». Certains pouvoirs se lancent sur un lieu de la carte."
 
 #: scripts/game/missions.gd
 msgid "Claim %d Daily Rites"
-msgstr "Réclame %d Rites du jour"
+msgstr "Prends la récompense de %d Rites du jour"
 
 #: scripts/game/missions.gd
 msgid "Open the Daily Rites and claim the ones you have done. Five new ones come every day."
-msgstr "Ouvre les Rites du jour et réclame ceux que tu as accomplis. Cinq nouveaux arrivent chaque jour."
+msgstr "Ouvre les Rites du jour et prends la récompense de ceux que tu as accomplis. Cinq nouveaux arrivent chaque jour."
 
 #: scripts/game/missions.gd
 msgid "Heal %d wounded troops"
@@ -3363,7 +3367,7 @@ msgstr "Perce une crypte profonde"
 
 #: scripts/game/missions.gd
 msgid "Tap a ruin while your champion is at home and pick The deep vault. Its Hollow are twice as many and {up} levels stronger."
-msgstr "Touche une ruine quand ton champion est au foyer et choisis La crypte profonde. Les Creux y sont deux fois plus nombreux et plus forts de {up} niveaux."
+msgstr "Touche une ruine quand ton champion est au foyer et choisis « La crypte profonde ». Les Creux y sont deux fois plus nombreux et plus forts de {up} niveaux."
 
 #: scripts/game/missions.gd
 msgid "Slay %d Behemoths"
@@ -3431,19 +3435,19 @@ msgstr "une bannière : %s"
 
 #: scripts/game/missions.gd
 msgid "Every mission of this Age is done. They begin again with the next Age."
-msgstr "Toutes les missions de cet Âge sont faites. Elles recommencent avec le prochain Âge."
+msgstr "Toutes les missions de cet Âge sont accomplies. Elles recommencent avec le prochain Âge."
 
 #: scripts/game/missions.gd
 msgid "Mission done: %s"
-msgstr "Mission faite : %s"
+msgstr "Mission accomplie : %s"
 
 #: scripts/game/missions.gd
 msgid "Every mission of the Age is done: %s"
-msgstr "Toutes les missions de l'Âge sont faites : %s"
+msgstr "Toutes les missions de l'Âge sont accomplies : %s"
 
 #: scripts/game/missions.gd
 msgid "Chapter done: %s. %s"
-msgstr "Chapitre fait : %s. %s"
+msgstr "Chapitre terminé : %s. %s"
 
 #: scripts/game/notify.gd
 msgid "Building done"
@@ -3499,11 +3503,11 @@ msgstr "Téléchargement du reste du monde : %d %%"
 
 #: scripts/game/packs.gd
 msgid "The rest of the world waits for a connection (tap to retry)"
-msgstr "Le reste du monde attend une connexion (touchez pour réessayer)"
+msgstr "Le reste du monde attend une connexion (touche pour réessayer)"
 
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
-msgstr "Les alliances ont choisi. Le Pacte de Fer te déclare la guerre : ses armées assiégeront ce que tu tiens. Brise les sièges et remplis les Ordres de guerre du jour."
+msgstr "Les alliances ont choisi. Le Pacte de fer te déclare la guerre : ses armées assiégeront ce que tu tiens. Brise les sièges et remplis les Ordres de guerre du jour."
 
 #: scripts/game/saga.gd
 msgid "Covenant scouts were seen on the mountain roads. Wherever your banner flies, they will come."
@@ -3527,7 +3531,7 @@ msgstr "Les forgerons du Pacte travaillent toute la nuit. Leur prochaine armée 
 
 #: scripts/game/saga.gd
 msgid "The House of the Drowned Moon has made its choice about you. Their letter came at dawn."
-msgstr "La Maison de la Lune Noyée a fait son choix à ton sujet. Sa lettre est arrivée à l'aube."
+msgstr "La Maison de la Lune noyée a fait son choix à ton sujet. Sa lettre est arrivée à l'aube."
 
 #: scripts/game/saga.gd
 msgid "Half of Ascension is gone. Count your Gates, Keeper, and count the rivals' Dominion."
@@ -3811,7 +3815,7 @@ msgstr "Tu l'as donc trouvé. Oui : j'ai fait le couteau qui a tué le Créateur
 
 #: scripts/game/saga.gd
 msgid "I will not make another knife. I will make walls. Take four Passes or shrines, under banners that guard instead of cut."
-msgstr "Je ne ferai pas d'autre couteau. Je ferai des murs. Prends quatre cols ou sanctuaires, sous des bannières qui protègent au lieu de trancher."
+msgstr "Je ne ferai pas d'autre couteau. Je ferai des murs. Prends quatre Cols ou sanctuaires, sous des bannières qui protègent au lieu de trancher."
 
 #: scripts/game/saga.gd
 msgid "Make me Ascendant, Keeper. I broke the world once. This time I will hammer it whole."
@@ -3831,11 +3835,11 @@ msgstr "Élu de Merrowen"
 
 #: scripts/game/saga.gd
 msgid "“A crown I can keep, darling. Fancy that. Pass me a towel, I am crying salt again.”"
-msgstr "« Une couronne que je peux garder, mon chéri. Qui l'eût cru. Passe-moi une serviette, je pleure du sel encore une fois. »"
+msgstr "« Une couronne que je peux garder, mon cœur. Qui l'eût cru. Passe-moi une serviette, je pleure du sel encore une fois. »"
 
 #: scripts/game/saga.gd
 msgid "The tide always comes back with something, darling. Bring twenty thousand home from the fields."
-msgstr "La marée revient toujours avec quelque chose, mon chéri. Ramène vingt mille des champs."
+msgstr "La marée revient toujours avec quelque chose, mon cœur. Ramène vingt mille des champs."
 
 #: scripts/game/saga.gd
 msgid "Call on me five times. Shout, if you like. A queen likes to be needed."
@@ -3851,7 +3855,7 @@ msgstr "Tire-moi des profondeurs. Donne-moi un corps dont la mer se souviendra."
 
 #: scripts/game/saga.gd
 msgid "Three Passes or shrines. Water finds every crack, darling. I should know: on the last day of the war it found the cracks in my own court, and I drowned everyone inside."
-msgstr "Trois cols ou sanctuaires. L'eau trouve chaque fissure, mon chéri. J'en sais quelque chose : le dernier jour de la guerre, elle a trouvé les fissures de ma propre cour, et j'ai noyé tous ceux qui s'y trouvaient."
+msgstr "Trois Cols ou sanctuaires. L'eau trouve chaque fissure, mon cœur. J'en sais quelque chose : le dernier jour de la guerre, elle a trouvé les fissures de ma propre cour, et j'ai noyé tous ceux qui s'y trouvaient."
 
 #: scripts/game/saga.gd
 msgid "Your champions remind me of my court. Let them lead fifteen victories, and come home, every one of them."
@@ -3991,7 +3995,7 @@ msgstr "Donne-moi un corps, pour que mes jugements puissent marcher."
 
 #: scripts/game/saga.gd
 msgid "Five Passes or shrines under my seal. Order spreads outward, one road at a time."
-msgstr "Cinq cols ou sanctuaires sous mon sceau. L'ordre s'étend vers l'extérieur, une route à la fois."
+msgstr "Cinq Cols ou sanctuaires sous mon sceau. L'ordre s'étend vers l'extérieur, une route à la fois."
 
 #: scripts/game/saga.gd
 msgid "Hold your walls against two attacks. And Keeper: I found my last law today, carved in a ruin. No god shall rule Vael for longer than one Age. I wrote it. I had forgotten."
@@ -4419,11 +4423,11 @@ msgstr "Gueule-de-cendre"
 
 #: scripts/game/saga_more.gd
 msgid "Ashmaw walks"
-msgstr "Gueule-de-Cendre rôde"
+msgstr "Gueule-de-cendre rôde"
 
 #: scripts/game/saga_more.gd
 msgid "The ash clouds part and Ashmaw comes down from the mountain, hungry for another city. Its host is bigger than any wanderer's, and so is its hoard."
-msgstr "Les nuages de cendre s'écartent et Gueule-de-Cendre descend de la montagne, affamé d'une autre cité. Sa horde est plus grande que celle de tout errant, et son trésor aussi."
+msgstr "Les nuages de cendre s'écartent et Gueule-de-cendre descend de la montagne, affamé d'une autre cité. Sa horde est plus grande que celle de tout errant, et son trésor aussi."
 
 #: scripts/game/saga_more.gd
 msgid "The Cinder Convoy"
@@ -4431,7 +4435,7 @@ msgstr "Le Convoi de scories"
 
 #: scripts/game/saga_more.gd
 msgid "The Iron Covenant is moving forge-iron through the ash, under a heavy guard. Whoever takes the convoy takes the Ore."
-msgstr "L'Alliance de Fer fait passer du fer de forge à travers la cendre, sous bonne garde. Qui prend le convoi prend le minerai."
+msgstr "Le Pacte de fer fait passer du fer de forge à travers la cendre, sous bonne garde. Qui prend le convoi prend le minerai."
 
 #: scripts/game/saga_more.gd
 msgid "The Thunder Brood"
@@ -4479,7 +4483,7 @@ msgstr "La Couvée de sang"
 
 #: scripts/game/saga_more.gd
 msgid "The Blood Moon wakes a brood in one stretch of the island. Its lairs are two levels harder, and pay two and a half times."
-msgstr "La Lune de sang éveille une couvée dans une partie de l'île. Ses repaires sont deux niveaux plus durs et rapportent deux fois et demie plus."
+msgstr "La Lune de Sang éveille une couvée dans une partie de l'île. Ses repaires sont deux niveaux plus durs et rapportent deux fois et demie autant."
 
 #: scripts/game/saga_more.gd
 msgid "For %d hours, over %s."
@@ -4507,7 +4511,7 @@ msgstr "%s a prêté un serment plus profond : fouiller %d ruines de plus."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to take %d more Passes, shrines or Gates."
-msgstr "%s a prêté un serment plus profond : prendre %d cols, sanctuaires ou Portes de plus."
+msgstr "%s a prêté un serment plus profond : prendre %d Cols, sanctuaires ou Portes de plus."
 
 #: scripts/game/saga_more.gd
 msgid "%s swore a deeper oath: to beat %d more rival lords."
@@ -4575,7 +4579,7 @@ msgstr "Le Vœu de la mèche courte"
 
 #: scripts/game/saga_more.gd
 msgid "Raise your god to Ascendant by day %d"
-msgstr "Fais de ton dieu un Ascendant avant le jour %d"
+msgstr "Fais de ton dieu un Ascendant d'ici le jour %d"
 
 #: scripts/game/saga_more.gd
 msgid "Kindled"
@@ -4699,7 +4703,7 @@ msgstr "Le Vœu de la loi précoce"
 
 #: scripts/game/saga_more.gd
 msgid "Raise the Sanctum to level %d by day %d"
-msgstr "Monte le Sanctum au niveau %d avant le jour %d"
+msgstr "Monte le Sanctum au niveau %d d'ici le jour %d"
 
 #: scripts/game/saga_more.gd
 msgid "Lawgiver"
@@ -4895,7 +4899,7 @@ msgstr "Le Pacte de fer est en marche. Son héraut a lu la déclaration deux foi
 
 #: scripts/game/saga_text.gd
 msgid "Covenant smoke rises in the foothills. Count your Passes and shrines tonight: they will try each one."
-msgstr "La fumée du Pacte monte dans les contreforts. Compte tes cols et tes sanctuaires ce soir : ils les essaieront tous."
+msgstr "La fumée du Pacte monte dans les contreforts. Compte tes Cols et tes sanctuaires ce soir : ils les essaieront tous."
 
 #: scripts/game/saga_text.gd
 msgid "A Covenant patrol was caught measuring your walls. They are not done measuring."
@@ -5067,15 +5071,15 @@ msgstr "Ce qui reste des anciennes demeures des dieux. Une marche menée par ton
 
 #: scripts/game/saga_text.gd
 msgid "Broken walls and a stair going down. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Des murs brisés et un escalier qui descend. Une marche menée par ton champion peut fouiller les ruines, ou forcer le caveau profond en dessous : des Creux plus durs, bien plus riche."
+msgstr "Des murs brisés et un escalier qui descend. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "A god's house stood here once. A march led by your champion can search what is left, or break into the deep vault below: harder Hollow, far richer."
-msgstr "La maison d'un dieu se dressait ici autrefois. Une marche menée par ton champion peut fouiller ce qu'il en reste, ou forcer le caveau profond en dessous : des Creux plus durs, bien plus riche."
+msgstr "La maison d'un dieu se dressait ici autrefois. Une marche menée par ton champion peut fouiller ce qu'il en reste, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "Something still breathes under these stones. A march led by your champion can search the ruins, or break into the deep vault below: harder Hollow, far richer."
-msgstr "Quelque chose respire encore sous ces pierres. Une marche menée par ton champion peut fouiller les ruines, ou forcer le caveau profond en dessous : des Creux plus durs, bien plus riche."
+msgstr "Quelque chose respire encore sous ces pierres. Une marche menée par ton champion peut fouiller les ruines, ou percer la crypte profonde en dessous : des Creux plus durs, bien plus riche."
 
 #: scripts/game/saga_text.gd
 msgid "The moon rises low and orange, and the reapers work all night by its light."
@@ -5143,7 +5147,7 @@ msgstr "La roue des Âges a tourné une fois de plus : %s revient, comme Âge %d
 
 #: scripts/game/saga_text.gd
 msgid "The island is whole again, as it was first made: every lair, ruin and Pass is back where it began."
-msgstr "L'île est entière à nouveau, telle qu'elle fut faite : chaque repaire, chaque ruine et chaque col est revenu là où tout a commencé."
+msgstr "L'île est entière à nouveau, telle qu'elle fut faite : chaque repaire, chaque ruine et chaque Col est revenu là où tout a commencé."
 
 #: scripts/game/saga_text.gd
 msgid "A smith's son who quenched his first sword in his own blood. He charges first and asks afterwards."
@@ -5271,7 +5275,7 @@ msgstr "« J'ai trouvé ses marteaux, ses pinces, et un moule que j'ai brisé sa
 
 #: scripts/game/saga_text.gd
 msgid "“%d Passes, shrines or Gates, Keeper. I want a beacon lit on each one, so the island learns whose fire it is.”"
-msgstr "« %d cols, sanctuaires ou Portes, Gardien. Je veux un fanal allumé sur chacun, pour que l'île apprenne à qui est ce feu. »"
+msgstr "« %d Cols, sanctuaires ou Portes, Gardien. Je veux un fanal allumé sur chacun, pour que l'île apprenne à qui est ce feu. »"
 
 #: scripts/game/saga_text.gd
 msgid "“The beacons are lit. From the highest one you can see the Godwell shining.”"
@@ -5311,7 +5315,7 @@ msgstr "« Fouillées, toutes. J'ai rapporté trois ancres et une cloche. Le ser
 
 #: scripts/game/saga_text.gd
 msgid "“A messenger needs roads. I swear to take %d Passes, shrines or Gates, and keep the roads through them open.”"
-msgstr "« Une messagère a besoin de routes. Je jure de prendre %d cols, sanctuaires ou Portes, et de garder ouvertes les routes qui les traversent. »"
+msgstr "« Une messagère a besoin de routes. Je jure de prendre %d Cols, sanctuaires ou Portes, et de garder ouvertes les routes qui les traversent. »"
 
 #: scripts/game/saga_text.gd
 msgid "“The roads are open, and the wind runs along them. Oath kept, Keeper, and on time as always.”"
@@ -5351,7 +5355,7 @@ msgstr "« J'ai trouvé une jeune pousse dans chacune. Petite, mais vivante. Le 
 
 #: scripts/game/saga_text.gd
 msgid "“A tree does not move, but its roots do. I swear to take %d Passes, shrines or Gates, and put down roots in each.”"
-msgstr "« Un arbre ne bouge pas, mais ses racines, si. Je jure de prendre %d cols, sanctuaires ou Portes, et d'y planter mes racines. »"
+msgstr "« Un arbre ne bouge pas, mais ses racines, si. Je jure de prendre %d Cols, sanctuaires ou Portes, et d'y planter mes racines. »"
 
 #: scripts/game/saga_text.gd
 msgid "“My roots are in every one of them now. Let anybody try to pull them up.”"
@@ -5391,7 +5395,7 @@ msgstr "« Ils l'ont dit. C'était surtout à ton sujet, Gardien. Que du bien. L
 
 #: scripts/game/saga_text.gd
 msgid "“Every Pass and shrine needs a lantern after dark. I swear to take %d Passes, shrines or Gates, and hang one in each.”"
-msgstr "« Chaque col et chaque sanctuaire a besoin d'une lanterne à la nuit tombée. Je jure de prendre %d cols, sanctuaires ou Portes, et d'en suspendre une dans chacun. »"
+msgstr "« Chaque Col et chaque sanctuaire a besoin d'une lanterne à la nuit tombée. Je jure de prendre %d Cols, sanctuaires ou Portes, et d'en suspendre une dans chacun. »"
 
 #: scripts/game/saga_text.gd
 msgid "“The lanterns are hung. Anything that comes up those roads at night will see its own worst night first.”"
@@ -5431,7 +5435,7 @@ msgstr "« J'ai tout recopié. Certaines lois étaient bonnes. La plupart parlai
 
 #: scripts/game/saga_text.gd
 msgid "“I swear to take %d Passes, shrines or Gates. An old sergeant knows what a good wall is worth.”"
-msgstr "« Je jure de prendre %d cols, sanctuaires ou Portes. Un vieux sergent sait ce que vaut un bon mur. »"
+msgstr "« Je jure de prendre %d Cols, sanctuaires ou Portes. Un vieux sergent sait ce que vaut un bon mur. »"
 
 #: scripts/game/saga_text.gd
 msgid "“Every one is taken. My knees hurt and my oath is kept.”"
@@ -5455,7 +5459,7 @@ msgstr "« J'ai trouvé une enclume de Kharzul dans la dernière ruine et redonn
 
 #: scripts/game/saga_text.gd
 msgid "“The giants broke on my shield. Now give me a gate to hold, like the one that burned. %d Passes, shrines or Gates, Keeper, and I stand in each.”"
-msgstr "« Les géants se sont brisés sur mon bouclier. Donne-moi une porte à tenir, comme celle qui a brûlé. %d cols, sanctuaires ou Portes, Gardien, et je tiens chacun. »"
+msgstr "« Les géants se sont brisés sur mon bouclier. Donne-moi une porte à tenir, comme celle qui a brûlé. %d Cols, sanctuaires ou Portes, Gardien, et je tiens chacun. »"
 
 #: scripts/game/saga_text.gd
 msgid "“Every one is taken and held. No gate burns while I stand in it. And no, I have not let go of the shield.”"
@@ -5495,7 +5499,7 @@ msgstr "« Chaque épave fouillée, chaque équipage salué de sel et de chant. 
 
 #: scripts/game/saga_text.gd
 msgid "“High places want lightning rods. I swear to take %d Passes, shrines or Gates, and plant a rod on each, so the storm knows where to strike.”"
-msgstr "« Les hauteurs veulent des paratonnerres. Je jure de prendre %d cols, sanctuaires ou Portes, et d'y planter une tige, pour que l'orage sache où frapper. »"
+msgstr "« Les hauteurs veulent des paratonnerres. Je jure de prendre %d Cols, sanctuaires ou Portes, et d'y planter une tige, pour que l'orage sache où frapper. »"
 
 #: scripts/game/saga_text.gd
 msgid "“Every height is ours and every rod has been struck. The ships are safe, the enemy is not. Oath kept, hair still up.”"
@@ -5535,7 +5539,7 @@ msgstr "« Chaque ruine fouillée. J'ai trouvé les herbes, et je me suis souven
 
 #: scripts/game/saga_text.gd
 msgid "“The herd needs pasture, and pasture needs holding. I swear to take %d Passes, shrines or Gates, and let the herd graze on each.”"
-msgstr "« Le troupeau a besoin de pâture, et une pâture, ça se tient. Je jure de prendre %d cols, sanctuaires ou Portes, et d'y faire paître le troupeau. »"
+msgstr "« Le troupeau a besoin de pâture, et une pâture, ça se tient. Je jure de prendre %d Cols, sanctuaires ou Portes, et d'y faire paître le troupeau. »"
 
 #: scripts/game/saga_text.gd
 msgid "“The herd grazes on every one of them. Anybody who wants them back can ask the bulls. Oath kept.”"
@@ -5575,7 +5579,7 @@ msgstr "« J'ai trouvé le tombeau. Il était vide, ce qui explique bien des cho
 
 #: scripts/game/saga_text.gd
 msgid "“Passes and shrines have the best locks on the island. I swear to take %d Passes, shrines or Gates. You will not see me open them.”"
-msgstr "« Les cols et les sanctuaires ont les meilleures serrures de l'île. Je jure de prendre %d cols, sanctuaires ou Portes. Tu ne me verras pas les ouvrir. »"
+msgstr "« Les Cols et les sanctuaires ont les meilleures serrures de l'île. Je jure de prendre %d Cols, sanctuaires ou Portes. Tu ne me verras pas les ouvrir. »"
 
 #: scripts/game/saga_text.gd
 msgid "“Every lock picked, every gate yours, and nobody saw a thing. Oath kept, Keeper. You are welcome.”"
@@ -5615,7 +5619,7 @@ msgstr "« La première règle est retrouvée et scellée. L'ordre se tient de n
 
 #: scripts/game/saga_text.gd
 msgid "“A shield needs a wall behind it. I swear to take %d Passes, shrines or Gates, so my soldiers have somewhere safe to stand.”"
-msgstr "« Un bouclier a besoin d'un mur derrière lui. Je jure de prendre %d cols, sanctuaires ou Portes, pour que mes soldats aient où se tenir à l'abri. »"
+msgstr "« Un bouclier a besoin d'un mur derrière lui. Je jure de prendre %d Cols, sanctuaires ou Portes, pour que mes soldats aient où se tenir à l'abri. »"
 
 #: scripts/game/saga_text.gd
 msgid "“Every one taken, and nobody behind me fell. Two oaths, and not one grave. Kept.”"
@@ -5683,7 +5687,7 @@ msgstr "Le feu sous sa forge a réveillé deux Béhémoths. C'est à moi d'en r�
 
 #: scripts/game/saga_two.gd
 msgid "Take three Passes or shrines. Every road you hold is a road her iron cannot travel."
-msgstr "Prends trois cols ou sanctuaires. Chaque route que tu tiens est une route que son fer ne peut emprunter."
+msgstr "Prends trois Cols ou sanctuaires. Chaque route que tu tiens est une route que son fer ne peut emprunter."
 
 #: scripts/game/saga_two.gd
 msgid "Now the Gates. Take two of them, the Heart counts as one, and stand where the Marshal can see you."
@@ -5727,11 +5731,11 @@ msgstr "La perle est lourde de la mer. Elle tire sur la terre autour d'elle. Rap
 
 #: scripts/game/saga_two.gd
 msgid "There. Under a ruin, in a deep vault, where the Hollow keep what they steal. Break into one deep vault, darling. Mind the water."
-msgstr "Là. Sous une ruine, dans un caveau profond, où les Creux gardent ce qu'ils volent. Force un caveau profond, mon cœur. Attention à l'eau."
+msgstr "Là. Sous une ruine, dans une crypte profonde, où les Creux gardent ce qu'ils volent. Perce une crypte profonde, mon cœur. Attention à l'eau."
 
 #: scripts/game/saga_two.gd
 msgid "Not that vault. The Drowned Choir swallowed my pearl a long time ago, and it still sings with my voice. Kill one Behemoth, and I will hear whether it was the right one."
-msgstr "Pas ce caveau-là. Le Chœur Noyé a avalé ma perle il y a longtemps, et il chante encore avec ma voix. Tue un Béhémoth, et j'entendrai si c'était le bon."
+msgstr "Pas cette crypte-là. Le Chœur Noyé a avalé ma perle il y a longtemps, et il chante encore avec ma voix. Tue un Béhémoth, et j'entendrai si c'était le bon."
 
 #: scripts/game/saga_two.gd
 msgid "It was. The pearl is loose and rolling toward the deep. Call on me six times and I will pull the tide the other way."
@@ -5771,7 +5775,7 @@ msgstr "Il a répondu ! Il veut la preuve que mes racines supportent son feu. Br
 
 #: scripts/game/saga_two.gd
 msgid "Now a place for the graft: high, open, near his mountains. Take three Passes or shrines and I will choose among them."
-msgstr "Maintenant, un lieu pour la greffe : haut, ouvert, près de ses montagnes. Prends trois cols ou sanctuaires et je choisirai parmi eux."
+msgstr "Maintenant, un lieu pour la greffe : haut, ouvert, près de ses montagnes. Prends trois Cols ou sanctuaires et je choisirai parmi eux."
 
 #: scripts/game/saga_two.gd
 msgid "Your champions will carry the cutting there. Let them lead twelve victories on the way."
@@ -5799,7 +5803,7 @@ msgstr "+6 % de foi à chaque Âge"
 
 #: scripts/game/saga_two.gd
 msgid "Lamp-bearer of Nocthis"
-msgstr "Porte-lampe de Nocthis"
+msgstr "Porteur de lampe de Nocthis"
 
 #: scripts/game/saga_two.gd
 msgid "“The Lady has no more secrets of mine to sell. I almost miss her. Almost.”"
@@ -5827,7 +5831,7 @@ msgstr "La lampe voyage dans une caravane, jamais deux fois la même. Arrête de
 
 #: scripts/game/saga_two.gd
 msgid "Not in the caravans. She hid it where I hid my own secrets once: in a deep vault. Break into one."
-msgstr "Pas dans les caravanes. Elle l'a cachée là où je cachais autrefois mes propres secrets : dans un caveau profond. Force-en un."
+msgstr "Pas dans les caravanes. Elle l'a cachée là où je cachais autrefois mes propres secrets : dans une crypte profonde. Perces-en une."
 
 #: scripts/game/saga_two.gd
 msgid "The Bone Bell guards it. Of course it does. Kill one Behemoth, Keeper, and bring me the lamp."
@@ -5867,7 +5871,7 @@ msgstr "Kharzul ne lit pas les lettres. Il lit les actes. Réponds à trois nouv
 
 #: scripts/game/saga_two.gd
 msgid "He wants to see the law hold on the roads. Take four Passes or shrines under my seal."
-msgstr "Il veut voir la loi tenir sur les routes. Prends quatre cols ou sanctuaires sous mon sceau."
+msgstr "Il veut voir la loi tenir sur les routes. Prends quatre Cols ou sanctuaires sous mon sceau."
 
 #: scripts/game/saga_two.gd
 msgid "An alliance laughs at our law and besieges what you hold. Break one siege. Laughter is not a defence."
@@ -5915,7 +5919,7 @@ msgstr "« Gardien. Tu as dû entendre parler de moi. Vingt ans que je marche po
 
 #: scripts/game/saga_two.gd
 msgid "“My father was a smith in Anvilhold. Ashmaw ate the city, and him in it. I was nine. I learned that iron is the only thing that stays. That is why we keep what we take. Varga.”"
-msgstr "« Mon père était forgeron à Anvilhold. Ashmaw a dévoré la cité, et lui avec. J'avais neuf ans. J'ai appris que seul le fer demeure. Voilà pourquoi nous gardons ce que nous prenons. Varga. »"
+msgstr "« Mon père était forgeron à Enclumeval. Gueule-de-cendre a dévoré la cité, et lui avec. J'avais neuf ans. J'ai appris que seul le fer demeure. Voilà pourquoi nous gardons ce que nous prenons. Varga. »"
 
 #: scripts/game/saga_two.gd
 msgid "“My captains say you fight well. My captains are paid to say what is true. I find that I would rather not have heard it. Varga.”"
@@ -5931,7 +5935,7 @@ msgstr "« Tu as acheté notre paix au prix du bois et tu l'as brisée sur nos c
 
 #: scripts/game/saga_two.gd
 msgid "“Two sieges broken. My engineers are dead or ashamed. I am going home to Anvilhold's ashes to think. Keep the field, Keeper; you earned it. Varga.”"
-msgstr "« Deux sièges brisés. Mes ingénieurs sont morts ou honteux. Je rentre réfléchir sur les cendres d'Anvilhold. Garde le terrain, Gardien ; tu l'as mérité. Varga. »"
+msgstr "« Deux sièges brisés. Mes ingénieurs sont morts ou honteux. Je rentre réfléchir sur les cendres d'Enclumeval. Garde le terrain, Gardien ; tu l'as mérité. Varga. »"
 
 #: scripts/game/saga_two.gd
 msgid "“The campaign is over and the Covenant still stands where it stood. Twenty years, and never lost a field. Varga Ironvow.”"
@@ -5947,7 +5951,7 @@ msgstr "« Cher Gardien, un aveu : j'ai parié une perle avec ma sœur que tu ne
 
 #: scripts/game/saga_two.gd
 msgid "“The House of the Drowned Moon was a court once, under the sea, before Merrowen drowned it. We are what floated up. We are very good at floating. Ondine.”"
-msgstr "« La Maison de la Lune Noyée fut jadis une cour, sous la mer, avant que Merrowen ne la noie. Nous sommes ce qui a remonté. Nous savons très bien flotter. Ondine. »"
+msgstr "« La Maison de la Lune noyée fut jadis une cour, sous la mer, avant que Merrowen ne la noie. Nous sommes ce qui a remonté. Nous savons très bien flotter. Ondine. »"
 
 #: scripts/game/saga_two.gd
 msgid "“My sister says you are winning. My sister is a liar, but she is rarely wrong. How tiresome. Ondine.”"
@@ -7263,7 +7267,7 @@ msgstr "Nocthis a un secret"
 
 #: scripts/game/tidings_more.gd
 msgid "“I heard something in the dark about %s, Keeper. It costs Faith to repeat. Secrets are not free between friends. Especially between friends.”"
-msgstr "« J'ai entendu quelque chose dans le noir, à propos de %s, Gardien. Le répéter coûte de la foi. Les secrets ne sont pas gratuits entre amis. Surtout pas entre amis. »"
+msgstr "« J'ai entendu quelque chose dans le noir, à propos de %s:art, Gardien. Le répéter coûte de la foi. Les secrets ne sont pas gratuits entre amis. Surtout pas entre amis. »"
 
 #: scripts/game/tidings_more.gd
 msgid "Buy the secret"
@@ -7431,7 +7435,7 @@ msgstr "Des mercenaires sans maître"
 
 #: scripts/game/tidings_more.gd
 msgid "A company of sellswords that fought for %s is between masters. They will march under your banner for Grain and Ore, paid up front."
-msgstr "Une compagnie de mercenaires qui combattait pour %s est sans maître. Elle marchera sous ta bannière, contre du grain et du minerai payés d'avance."
+msgstr "Une compagnie de mercenaires qui combattait pour %s:art est sans maître. Elle marchera sous ta bannière, contre du grain et du minerai payés d'avance."
 
 #: scripts/game/tidings_more.gd
 msgid "Hire them"
@@ -7455,7 +7459,7 @@ msgstr "Une cuisinière qui a des nouvelles"
 
 #: scripts/game/tidings_more.gd
 msgid "A woman who says she cooks for %s offers to tell you where their next host will strike. She wants Faith, and a house far from the war."
-msgstr "Une femme qui dit cuisiner pour %s propose de te dire où frappera leur prochaine armée. Elle veut de la foi, et une maison loin de la guerre."
+msgstr "Une femme qui dit cuisiner pour %s:art propose de te dire où frappera leur prochaine armée. Elle veut de la foi, et une maison loin de la guerre."
 
 #: scripts/game/tidings_more.gd
 msgid "Pay her"
@@ -8375,19 +8379,19 @@ msgstr "Attaque : %s"
 
 #: scripts/ui/details.gd
 msgid "They are far weaker than your defence."
-msgstr "Ils sont bien plus faibles que votre défense."
+msgstr "Ils sont bien plus faibles que ta défense."
 
 #: scripts/ui/details.gd
 msgid "They are weaker than your defence."
-msgstr "Ils sont plus faibles que votre défense."
+msgstr "Ils sont plus faibles que ta défense."
 
 #: scripts/ui/details.gd
 msgid "They are a match for your defence."
-msgstr "Ils valent votre défense."
+msgstr "Ils valent ta défense."
 
 #: scripts/ui/details.gd
 msgid "They are stronger than your defence."
-msgstr "Ils sont plus forts que votre défense."
+msgstr "Ils sont plus forts que ta défense."
 
 #: scripts/ui/details.gd
 msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils."
@@ -8847,7 +8851,7 @@ msgstr "Sanctum %d"
 
 #: scripts/ui/mission_card.gd
 msgid "Your god's missions, one at a time. Tap for the mission: Go takes you there, Claim takes the reward and the next one starts."
-msgstr "Les missions de votre dieu, une à la fois. Touchez pour la mission : Y aller vous y mène, Prendre prend la récompense et la suivante commence."
+msgstr "Les missions de ton dieu, une à la fois. Touche pour voir la mission : « Y aller » t'y mène, « Prendre » donne la récompense et la suivante commence."
 
 #: scripts/ui/mission_card.gd
 msgid "Chapter"
@@ -8871,11 +8875,11 @@ msgstr "Terminé"
 
 #: scripts/ui/mission_card.gd
 msgid "Done: claim the reward."
-msgstr "Faite : prenez la récompense."
+msgstr "Accomplie : prends la récompense."
 
 #: scripts/ui/mission_card.gd
 msgid "Mission done: %s. Claim it in Missions."
-msgstr "Mission faite : %s. Prenez-la dans Missions."
+msgstr "Mission accomplie : %s. Prends-la dans Missions."
 
 #: scripts/ui/mission_card.gd
 msgid "A new mission: %s"
@@ -8887,7 +8891,7 @@ msgstr "Chapitre terminé !"
 
 #: scripts/ui/mission_card.gd
 msgid "Every mission of the Age is done!"
-msgstr "Toutes les missions de l'Âge sont faites !"
+msgstr "Toutes les missions de l'Âge sont accomplies !"
 
 #: scripts/ui/mission_card.gd
 msgid "Chapter %d of %d"
@@ -9586,10 +9590,6 @@ msgid "See the Daily Rites"
 msgstr "Voir les Rites du jour"
 
 #: scripts/world/world_map.gd
-msgid "Your god grows: %s! New troops unlocked."
-msgstr "Ton dieu grandit : %s ! Nouvelles troupes débloquées."
-
-#: scripts/world/world_map.gd
 msgid "Your god becomes %s"
 msgstr "Ton dieu devient : %s"
 
@@ -9651,7 +9651,7 @@ msgstr "Chef"
 
 #: scripts/world/world_map.gd
 msgid "Tap to open it."
-msgstr "Touchez pour ouvrir."
+msgstr "Touche pour ouvrir."
 
 #: scripts/world/world_map.gd
 msgid "Beaten. %s is rebuilding: back in %s."
@@ -10055,23 +10055,23 @@ msgstr "%s est absent"
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: the besiegers (strength %d against your %d) are far weaker than your march."
-msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont bien plus faibles que votre marche."
+msgstr "Tes propres murs : les assiégeants (force %d contre tes %d) sont bien plus faibles que ta marche."
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: the besiegers (strength %d against your %d) are weaker than your march."
-msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont plus faibles que votre marche."
+msgstr "Tes propres murs : les assiégeants (force %d contre tes %d) sont plus faibles que ta marche."
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: the besiegers (strength %d against your %d) are a match for your march."
-msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) valent votre marche."
+msgstr "Tes propres murs : les assiégeants (force %d contre tes %d) valent ta marche."
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: the besiegers (strength %d against your %d) are stronger than your march."
-msgstr "Vos propres murs : les assiégeants (force %d contre votre %d) sont plus forts que votre marche."
+msgstr "Tes propres murs : les assiégeants (force %d contre tes %d) sont plus forts que ta marche."
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: pick troops to weigh against the besiegers (strength %d)."
-msgstr "Vos propres murs : choisissez des troupes à opposer aux assiégeants (force %d)."
+msgstr "Tes propres murs : choisis des troupes à opposer aux assiégeants (force %d)."
 
 #: scripts/world/world_map.gd
 msgid "No troops at home. Train some in your city."
@@ -10163,19 +10163,19 @@ msgstr "Marche envoyée."
 
 #: scripts/world/world_map.gd
 msgid "%s attacks your city in %s. They are far weaker than your defence."
-msgstr "%s attaque votre cité dans %s. Ils sont bien plus faibles que votre défense."
+msgstr "%s attaque ta cité dans %s. Ils sont bien plus faibles que ta défense."
 
 #: scripts/world/world_map.gd
 msgid "%s attacks your city in %s. They are weaker than your defence."
-msgstr "%s attaque votre cité dans %s. Ils sont plus faibles que votre défense."
+msgstr "%s attaque ta cité dans %s. Ils sont plus faibles que ta défense."
 
 #: scripts/world/world_map.gd
 msgid "%s attacks your city in %s. They are a match for your defence."
-msgstr "%s attaque votre cité dans %s. Ils valent votre défense."
+msgstr "%s attaque ta cité dans %s. Ils valent ta défense."
 
 #: scripts/world/world_map.gd
 msgid "%s attacks your city in %s. They are stronger than your defence."
-msgstr "%s attaque votre cité dans %s. Ils sont plus forts que votre défense."
+msgstr "%s attaque ta cité dans %s. Ils sont plus forts que ta défense."
 
 #: scripts/world/world_map.gd
 msgid "Attack on %s\n%s"

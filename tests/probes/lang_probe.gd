@@ -126,7 +126,7 @@ func _names() -> void:
 		"de": ["Belagert vom Eisernen Pakt", "Karawane der Dornengebundenen", "Zurück vom Bau der Hohlen St. 2\n1:00", "Angriff auf das Tor des Götterquells\n1:00", "Aschenschlund, wandernd"],
 		"pl": ["Oblegane przez Żelazne Przymierze", "Karawana Związanych Cierniem", "Powrót z Legowiska Wydrążonych, poz. 2\n1:00", "Atak na Bramę Boskiego Źródła\n1:00", "Popielna Paszcza, wędrująca"],
 		"fr": ["Assiégé par le Pacte de fer", "Caravane des Liés d'épines", "Retour du Repaire des Creux niv. 2\n1:00", "Attaque contre la Porte du Puits des Dieux\n1:00", "Gueule-de-cendre, errante"],
-		"es": ["Sitiado por el Pacto de Hierro", "Caravana de los Atados de Espinas", "Vuelta de la Guarida de Huecos nv. 2\n1:00", "Ataque a la Puerta del Pozo de los Dioses\n1:00", "Faucenizas, errante"],
+		"es": ["Asediado por el Pacto de Hierro", "Caravana de los Atados de Espinas", "Vuelta de la Guarida de Huecos nv. 2\n1:00", "Ataque a la Puerta del Pozo de los Dioses\n1:00", "Faucenizas, errante"],
 		"it": ["Assediato dal Patto di Ferro", "Carovana dei Legati di Spine", "Ritorno dalla Tana dei Vuoti liv. 2\n1:00", "Attacco alla Porta del Pozzo degli Dei\n1:00", "Fauci di cenere, errante"],
 		"pt_BR": ["Sitiado pelo Pacto de Ferro", "Caravana dos Atados por Espinhos", "Volta do Covil dos Vazios nv. 2\n1:00", "Ataque ao Portão do Poço dos Deuses\n1:00", "Goela de Cinza, vagando"]}
 	for c in want:

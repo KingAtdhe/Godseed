@@ -130,6 +130,10 @@ msgid "%s reached level %d."
 msgstr ""
 
 #: scripts/city/city_view.gd
+msgid "Your god grows: %s! New troops unlocked."
+msgstr ""
+
+#: scripts/city/city_view.gd
 msgid "%s is marching on your city!"
 msgstr ""
 
@@ -9583,10 +9587,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "See the Daily Rites"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Your god grows: %s! New troops unlocked."
 msgstr ""
 
 #: scripts/world/world_map.gd
