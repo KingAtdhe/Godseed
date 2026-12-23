@@ -1923,7 +1923,7 @@ msgstr "Zgniłoskrzydłe"
 
 #: scripts/game/lore.gd
 msgid "Fliers of the Heartlands that dive on archers first. Some say they were the Maker's dreams of birds."
-msgstr "Lotnicy Serca Krain, którzy najpierw nurkują na łuczników. Mówią, że były snami Stwórcy o ptakach."
+msgstr "Lotnicy Serca Krainy, którzy najpierw nurkują na łuczników. Mówią, że były snami Stwórcy o ptakach."
 
 #: scripts/game/lore.gd
 msgid "Hollow Knights"
@@ -3347,7 +3347,7 @@ msgstr "Każde legowisko pokazuje na mapie swój poziom. Niektóre w Dzikich Rub
 
 #: scripts/game/missions.gd
 msgid "Lairs this strong lie in the Heartlands, beyond the Outer Passes. A beaten lair fills up again within minutes."
-msgstr "Tak silne legowiska leżą w Sercu Krain, za Zewnętrznymi Przełęczami. Pokonane legowisko zapełnia się znów w kilka minut."
+msgstr "Tak silne legowiska leżą w Sercu Krainy, za Zewnętrznymi Przełęczami. Pokonane legowisko zapełnia się znów w kilka minut."
 
 #: scripts/game/missions.gd
 msgid "Few lairs are this strong, but a beaten one fills up again within minutes. Behemoths count too."
@@ -3355,7 +3355,7 @@ msgstr "Mało które legowisko jest tak silne, ale pokonane zapełnia się znów
 
 #: scripts/game/missions.gd
 msgid "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Behemoths count too."
-msgstr "Fala Wydrążonych wzmacnia każde legowisko o {up} [poziom|poziomy|poziomów]: teraz liczą się najsilniejsze w Sercu Krain. Behemoty też się liczą."
+msgstr "Fala Wydrążonych wzmacnia każde legowisko o {up} [poziom|poziomy|poziomów]: teraz liczą się najsilniejsze w Sercu Krainy. Behemoty też się liczą."
 
 #: scripts/game/missions.gd
 msgid "Bring home %d resources from fields"
@@ -3443,7 +3443,7 @@ msgstr "Zdobądź Wewnętrzną Przełęcz"
 
 #: scripts/game/missions.gd
 msgid "The Inner Passes stand in the second wall, at the far side of the Heartlands. They lead to the shrines and the Godwell."
-msgstr "Wewnętrzne Przełęcze stoją w drugim murze, na końcu Serca Krain. Prowadzą do chramów i Boskiego Źródła."
+msgstr "Wewnętrzne Przełęcze stoją w drugim murze, na końcu Serca Krainy. Prowadzą do chramów i Boskiego Źródła."
 
 #: scripts/game/missions.gd
 msgid "Take a shrine"
@@ -3483,7 +3483,7 @@ msgstr "Przeszukaj ruinę"
 
 #: scripts/game/missions.gd
 msgid "Ruins lie in the Heartlands. Only a march with your champion can search them."
-msgstr "Ruiny leżą w Sercu Krain. Tylko marsz z twoim czempionem może je przeszukać."
+msgstr "Ruiny leżą w Sercu Krainy. Tylko marsz z twoim czempionem może je przeszukać."
 
 #: scripts/game/missions.gd
 msgid "Raid or save %d [caravan|caravans]"
@@ -3539,7 +3539,7 @@ msgstr "Zabij Behemota"
 
 #: scripts/game/missions.gd
 msgid "Its lair stands in the Heartlands. It can be beaten once a day: send a full march with your god and your champion. A wandering Behemoth counts too."
-msgstr "Jego legowisko stoi w Sercu Krain. Można go pokonać raz dziennie: wyślij pełny marsz z bogiem i czempionem. Wędrujący Behemot też się liczy."
+msgstr "Jego legowisko stoi w Sercu Krainy. Można go pokonać raz dziennie: wyślij pełny marsz z bogiem i czempionem. Wędrujący Behemot też się liczy."
 
 #: scripts/game/missions.gd
 msgid "Today's Behemoth is slain. The next one rises in its lair tomorrow, in {t}. A wandering Behemoth counts too."
@@ -3891,15 +3891,15 @@ msgstr "Popiół zasypał legowisko Wydrążonych na Dzikich Rubieżach: w jego 
 
 #: scripts/game/saga.gd
 msgid "The storms moved the land: a lair and a field changed places, a Heartlands lair fell to ruins, and the Pass nearest your city collapsed."
-msgstr "Burze poruszyły ziemię: legowisko i pole zamieniły się miejscami, legowisko w Sercu Krain obróciło się w ruinę, a Przełęcz najbliżej twojego miasta się zawaliła."
+msgstr "Burze poruszyły ziemię: legowisko i pole zamieniły się miejscami, legowisko w Sercu Krainy obróciło się w ruinę, a Przełęcz najbliżej twojego miasta się zawaliła."
 
 #: scripts/game/saga.gd
 msgid "Miners broke into an old vault: a Heartlands lair is ruins now. A lair and a field changed places, and one Inner Pass caved in."
-msgstr "Górnicy przebili się do starej krypty: legowisko w Sercu Krain jest teraz ruiną. Legowisko i pole zamieniły się miejscami, a jedna Wewnętrzna Przełęcz się zapadła."
+msgstr "Górnicy przebili się do starej krypty: legowisko w Sercu Krainy jest teraz ruiną. Legowisko i pole zamieniły się miejscami, a jedna Wewnętrzna Przełęcz się zapadła."
 
 #: scripts/game/saga.gd
 msgid "The Hollow breed everywhere: two fields in the Outer Wilds and a Heartlands ruin are lairs now. One Outer Pass collapsed under them."
-msgstr "Wydrążeni mnożą się wszędzie: dwa pola na Dzikich Rubieżach i ruiny w Sercu Krain są teraz legowiskami. Jedna Zewnętrzna Przełęcz zawaliła się pod nimi."
+msgstr "Wydrążeni mnożą się wszędzie: dwa pola na Dzikich Rubieżach i ruiny w Sercu Krainy są teraz legowiskami. Jedna Zewnętrzna Przełęcz zawaliła się pod nimi."
 
 #: scripts/game/saga.gd
 msgid "Ascended"
@@ -6203,7 +6203,7 @@ msgstr "Otwierają się wewnętrzne Przełęcze i chramy. Chram daje Wiarę, pó
 
 #: scripts/game/season.gd
 msgid "Lairs grow {up} levels stronger and fill up faster. Every {tide_h} hours the Hollow take back a Pass or a shrine. About once a day a horde marches on your city, bigger each time, the last one with a Behemoth."
-msgstr "Legowiska rosną o {up} poz. i szybciej się zapełniają. Co {tide_h} godz. Wydrążeni odbierają Przełęcz lub chram. Mniej więcej raz dziennie horda maszeruje na twoje miasto, za każdym razem większa, ostatnia z Behemotem."
+msgstr "Legowiska rosną o {up} [poziom|poziomy|poziomów] i szybciej się zapełniają. Co {tide_h} godz. Wydrążeni odbierają Przełęcz lub chram. Mniej więcej raz dziennie horda maszeruje na twoje miasto, za każdym razem większa, ostatnia z Behemotem."
 
 #: scripts/game/season.gd
 msgid "The Godwell's Gates open. Each Gate earns 1 Dominion a minute, the Heart 6 for whoever also holds 2 Gates. Rivals storm what you hold. The most Dominion at the end wins the Age, and that can be a rival."
@@ -6215,7 +6215,7 @@ msgstr "Bezkrólewie"
 
 #: scripts/game/season.gd
 msgid "The Age is decided. The winner's god ascends, rewards go out and the next Age waits for you."
-msgstr "Era rozstrzygnięta. Bóg zwycięzcy wstępuje, nagrody zostają rozdane, a kolejna Era na ciebie czeka."
+msgstr "Era rozstrzygnięta. Bóg zwycięzcy wznosi się, nagrody zostają rozdane, a kolejna Era na ciebie czeka."
 
 #: scripts/game/season.gd
 msgid "Age of Plenty"
@@ -6267,11 +6267,11 @@ msgstr "Niezłomny"
 
 #: scripts/game/season.gd
 msgid "%dd %02dh"
-msgstr "%dd %02dh"
+msgstr "%d d %02d h"
 
 #: scripts/game/season.gd
 msgid "%dh %02dm"
-msgstr "%dh %02dm"
+msgstr "%d h %02d min"
 
 #: scripts/game/season.gd
 msgid "The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come."
@@ -6351,7 +6351,7 @@ msgstr "Burze tłuką w górskie ściany, aż wewnętrzne Przełęcze ustępują
 
 #: scripts/game/season.gd
 msgid "The Hollow ride the storm surge inland. Every ring floods with them."
-msgstr "Wydrążeni wjeżdżają w głąb lądu na fali sztormu. Każdy pierścień nimi zalewa."
+msgstr "Wydrążeni wjeżdżają w głąb lądu na fali sztormu. Zalewają każdy pierścień."
 
 #: scripts/game/season.gd
 msgid "The eye of the storm sits over the Godwell. Six Gates, one Heart, and every rival alliance on the march."
@@ -6387,7 +6387,7 @@ msgstr "Era Łowów. Wydrążeni mnożą się w tej Erze szybko, a każde legowi
 
 #: scripts/game/season.gd
 msgid "The Heartlands teem with Hollow, and the shrines lie behind them. The best hunters will get there first."
-msgstr "Serce Krain roi się od Wydrążonych, a chramy leżą za nimi. Najlepsi łowcy dotrą tam pierwsi."
+msgstr "Serce Krainy roi się od Wydrążonych, a chramy leżą za nimi. Najlepsi łowcy dotrą tam pierwsi."
 
 #: scripts/game/season.gd
 msgid "All Age you have hunted the Hollow. Now they have learned the way to your city."
@@ -8007,7 +8007,7 @@ msgstr "Templariusze"
 
 #: scripts/game/unit_defs.gd
 msgid "Godguard"
-msgstr "Gwardia Boża"
+msgstr "Boska Gwardia"
 
 #: scripts/game/unit_defs.gd
 msgid "Outrider"
@@ -9151,7 +9151,7 @@ msgstr "Otwierają się nowe wojska. Wybierz ciało boga w „Bóg i czempion”
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "W bitwie twój bóg ma teraz x%s zdrowia i obrażeń niż wcześniej."
+msgstr "W bitwie zdrowie i obrażenia twojego boga wynoszą teraz x%s poprzednich."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"
@@ -9335,7 +9335,7 @@ msgstr "Dzikie Rubieże"
 
 #: scripts/world/world_gen.gd
 msgid "Heartlands"
-msgstr "Serce Krain"
+msgstr "Serce Krainy"
 
 #: scripts/world/world_gen.gd
 msgid "Shrine ring"
@@ -9783,7 +9783,7 @@ msgstr "Zasadzono boga, wzniesiono miasto, wygrano pierwszą bitwę i wysłano z
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Poluj na legowiska Wydrążonych dla Wiary i rozwijaj nasiono.\n•  Buduj i ulepszaj w mieście; produkcja czeka tam na zebranie.\n•  Od dnia 5 zdobądź Zewnętrzną Przełęcz, by otworzyć Serce Krain. Ma mury, więc weź machiny.\n•  Przytrzymaj palec na czymkolwiek (surowcu, oddziale, przycisku), by o tym przeczytać.\n•  Królestwo zapisuje się samo, a czas płynie, gdy cię nie ma."
+msgstr "•  Poluj na legowiska Wydrążonych dla Wiary i rozwijaj nasiono.\n•  Buduj i ulepszaj w mieście; produkcja czeka tam na zebranie.\n•  Od dnia 5 zdobądź Zewnętrzną Przełęcz, by otworzyć Serce Krainy. Ma mury, więc weź machiny.\n•  Przytrzymaj palec na czymkolwiek (surowcu, oddziale, przycisku), by o tym przeczytać.\n•  Królestwo zapisuje się samo, a czas płynie, gdy cię nie ma."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."

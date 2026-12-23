@@ -6359,7 +6359,7 @@ msgstr "L'occhio della tempesta sta sopra il Pozzo degli Dei. Sei Porte, un Cuor
 
 #: scripts/game/season.gd
 msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
-msgstr "Le tempeste si spezzano. Nella quiete un dio si leva sul Pozzo degli Dei, più alto dell'ultima nube."
+msgstr "Le tempeste si placano. Nella quiete un dio si leva sul Pozzo degli Dei, più alto dell'ultima nube."
 
 #: scripts/game/season.gd
 msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
@@ -8071,7 +8071,7 @@ msgstr "Macchine titaniche"
 
 #: scripts/game/unit_defs.gd
 msgid "Ember Sapling"
-msgstr "Germ. di Brace"
+msgstr "Germoglio di Brace"
 
 #: scripts/game/unit_defs.gd
 msgid "Ashborn Berserkers"
@@ -8147,7 +8147,7 @@ msgstr "Fioritura"
 
 #: scripts/game/unit_defs.gd
 msgid "Stampede"
-msgstr "Fuga di mandria"
+msgstr "Carica della mandria"
 
 #: scripts/game/unit_defs.gd
 msgid "Thorn Rain"
@@ -9139,7 +9139,7 @@ msgstr "Il tuo dio diventa: %s"
 
 #: scripts/ui/stage_card.gd
 msgid "“You made me %s. I have not forgotten.”"
-msgstr "«Mi hai fatto %s. Non l'ho dimenticato.»"
+msgstr "«Questo hai fatto di me: %s. Non l'ho dimenticato.»"
 
 #: scripts/ui/stage_card.gd
 msgid "New troops open. Choose an Aspect in Powers & Aspects."
@@ -9151,7 +9151,7 @@ msgstr "Nuove truppe disponibili. Scegli il corpo del tuo dio in «Dio e campion
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "In battaglia il tuo dio ha ora x%s la vita e i danni di prima."
+msgstr "In battaglia il tuo dio ha ora %s volte la vita e i danni di prima."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"

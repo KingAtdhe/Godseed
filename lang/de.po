@@ -6359,7 +6359,7 @@ msgstr "Das Auge des Sturms steht über dem Götterquell. Sechs Tore, ein Herz, 
 
 #: scripts/game/season.gd
 msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
-msgstr "Die Stürme brechen. In der Stille erhebt sich ein Gott über dem Götterquell, höher als die letzte Wolke."
+msgstr "Die Stürme legen sich. In der Stille erhebt sich ein Gott über dem Götterquell, höher als die letzte Wolke."
 
 #: scripts/game/season.gd
 msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
@@ -9139,7 +9139,7 @@ msgstr "Dein Gott wird: %s"
 
 #: scripts/ui/stage_card.gd
 msgid "“You made me %s. I have not forgotten.”"
-msgstr "„Du hast mich zu %s gemacht. Ich habe es nicht vergessen.“"
+msgstr "„Das hast du aus mir gemacht: %s. Ich habe es nicht vergessen.“"
 
 #: scripts/ui/stage_card.gd
 msgid "New troops open. Choose an Aspect in Powers & Aspects."
@@ -9151,7 +9151,7 @@ msgstr "Neue Truppen sind frei. Wähle den Leib deines Gottes unter „Gott & Ch
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "Im Kampf hat dein Gott nun x%s so viel Leben und Schaden wie zuvor."
+msgstr "Im Kampf hat dein Gott nun das %s-Fache an Leben und Schaden."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"

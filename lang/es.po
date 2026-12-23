@@ -99,7 +99,7 @@ msgstr "Arietes"
 
 #: one
 msgid "Ember Saplings"
-msgstr "Brotes Ascua"
+msgstr "Brotes de Ascua"
 
 #: one
 msgid "Sunguard Phalanxes"
@@ -6359,7 +6359,7 @@ msgstr "El ojo de la tormenta se posa sobre el Pozo de los Dioses. Seis Puertas,
 
 #: scripts/game/season.gd
 msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
-msgstr "Las tormentas se quiebran. En la calma un dios se alza sobre el Pozo de los Dioses, más alto que la última nube."
+msgstr "Las tormentas amainan. En la calma un dios se alza sobre el Pozo de los Dioses, más alto que la última nube."
 
 #: scripts/game/season.gd
 msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
@@ -8071,7 +8071,7 @@ msgstr "Máquinas titánicas"
 
 #: scripts/game/unit_defs.gd
 msgid "Ember Sapling"
-msgstr "Brote Ascua"
+msgstr "Brote de Ascua"
 
 #: scripts/game/unit_defs.gd
 msgid "Ashborn Berserkers"
@@ -9139,7 +9139,7 @@ msgstr "Tu dios es ahora: %s"
 
 #: scripts/ui/stage_card.gd
 msgid "“You made me %s. I have not forgotten.”"
-msgstr "«Tú me hiciste %s. No lo he olvidado.»"
+msgstr "«Esto hiciste de mí: %s. No lo he olvidado.»"
 
 #: scripts/ui/stage_card.gd
 msgid "New troops open. Choose an Aspect in Powers & Aspects."
@@ -9151,7 +9151,7 @@ msgstr "Hay tropas nuevas. Elige el cuerpo de tu dios en «Dios y campeón»."
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "En combate tu dios tiene ahora x%s la vida y el daño de antes."
+msgstr "En combate tu dios tiene ahora %s veces la vida y el daño de antes."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"

@@ -6359,7 +6359,7 @@ msgstr "L'œil de la tempête est posé sur le Puits des Dieux. Six Portes, un C
 
 #: scripts/game/season.gd
 msgid "The storms break. In the quiet one god rises over the Godwell, taller than the last of the clouds."
-msgstr "Les tempêtes se brisent. Dans le silence, un dieu se dresse sur le Puits des Dieux, plus haut que le dernier nuage."
+msgstr "Les tempêtes s'apaisent. Dans le silence, un dieu se dresse sur le Puits des Dieux, plus haut que le dernier nuage."
 
 #: scripts/game/season.gd
 msgid "The Age of Iron. The mines run deep, the smiths work day and night, and a soldier in this Age is hard to kill."
@@ -9139,7 +9139,7 @@ msgstr "Ton dieu devient : %s"
 
 #: scripts/ui/stage_card.gd
 msgid "“You made me %s. I have not forgotten.”"
-msgstr "« Tu as fait de moi %s. Je n'ai pas oublié. »"
+msgstr "« Voilà ce que tu as fait de moi : %s. Je n'ai pas oublié. »"
 
 #: scripts/ui/stage_card.gd
 msgid "New troops open. Choose an Aspect in Powers & Aspects."
@@ -9151,7 +9151,7 @@ msgstr "De nouvelles troupes s'ouvrent. Choisis le corps de ton dieu dans « Di
 
 #: scripts/ui/stage_card.gd
 msgid "In battle your god now has x%s the health and damage it had."
-msgstr "Au combat, ton dieu a désormais x%s la vie et les dégâts d'avant."
+msgstr "Au combat, ton dieu a désormais %s fois la vie et les dégâts d'avant."
 
 #: scripts/ui/stage_card.gd
 msgid "Onward"
