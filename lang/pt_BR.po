@@ -10754,6 +10754,10 @@ msgid "%d %s"
 msgstr "%d %s"
 
 #: words.txt
+msgid "%s %s"
+msgstr "%s %s"
+
+#: words.txt
 msgid "Width"
 msgstr "Largura"
 
@@ -10940,6 +10944,10 @@ msgstr "Firme da Era do Ferro"
 #: words.txt
 msgid "Steadfast of the Age of the Hunt"
 msgstr "Firme da Era da Caça"
+
+#: words.txt
+msgid "+%d %s"
+msgstr "+%d %s"
 
 #: words.txt
 msgid "“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”"

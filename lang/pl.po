@@ -231,7 +231,7 @@ msgstr "Teraz: %s"
 
 #: scripts/city/city_view.gd
 msgid "Ready: %d %s"
-msgstr "Gotowe: %d %s"
+msgstr "Gotowe: %d %s:gen"
 
 #: scripts/city/city_view.gd
 msgid "Collect"
@@ -10754,6 +10754,10 @@ msgid "%d %s"
 msgstr "%d %s:gen"
 
 #: words.txt
+msgid "%s %s"
+msgstr "%s %s:gen"
+
+#: words.txt
 msgid "Width"
 msgstr "Szerokość"
 
@@ -10940,6 +10944,10 @@ msgstr "Niezłomny Ery Żelaza"
 #: words.txt
 msgid "Steadfast of the Age of the Hunt"
 msgstr "Niezłomny Ery Łowów"
+
+#: words.txt
+msgid "+%d %s"
+msgstr "+%d %s:gen"
 
 #: words.txt
 msgid "“We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”"

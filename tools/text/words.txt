@@ -20,6 +20,7 @@ Violet
 %s: %s
 %s: %d
 %d %s
+%s %s
 =Deutsch
 =Italiano
 =English
@@ -127,7 +128,7 @@ Steadfast of the Age of the Hunt
 =Umbra
 =Aurum
 =GODSEED
-=+%d %s
++%d %s
 =%s:%s
 “We five swore to tend the Maker's body as he tended us. Kharzul swore first. Kharzul broke it first.”
 5 min
