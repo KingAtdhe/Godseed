@@ -2074,3 +2074,23 @@ Nobody has listened: words checked by speech recognition, levels measured, momen
 - **Checked**: `sound_moments` has a chapter part (`ONLY=chapters` runs it alone); `missions_probe` checks `said` for old saves.
   One early run lost the line on the way from the map to the city; 18 later runs with a check there did not, cause not found.
   `sound_moments` once counted two chimes in one moment on the map (a research sound and a vow letter by chance), not in two reruns.
+
+## Languages: the older texts re-read (23 Dec 2026, localization)
+Every text from before 18 Dec (1,871 still in the game, the ~310 of round 43 among them) read beside the English in de, fr, es, it,
+pt_BR and pl, file by file; the 50 chapter lines and the 21 Behemoth texts of the same day too. Texts corrected: de 118, fr 92, es 120,
+it 109, pt_BR 103, pl 139 of 2,742. Still **machine-made: no native speaker has read any of it.**
+- **Wrong meaning**: Polish Ascension was "Wniebowstąpienie" (the feast of the Church), now "Wzniesienie"; the Hollow Tide and a Hollow
+  wave were both "Fala", a wave is "Nawała" now; the row "Walls: Stop 31%" read "Stop"; "March home" read as "march to home". Spanish
+  "linterna" is a battery torch ("farol"); "Faltan %d de Icor" said what is missing, the number is the whole price. German "Altholz"
+  is scrap wood ("Urbaum"), "Schiedsrichter" a football referee ("Schlichterin"), "die Marsch" stood beside "der Marsch" ("das Moor").
+  "Shieldwarden" was a squire in es, it, pt; "Gravekeeper" a gravedigger in fr, es, pt.
+- **Siege**: "bring siege" was the abstract word ("lleva asedio", "porta assedio", "bring Belagerung mit"); troops are engines now.
+- **"Attack"** is one key for a button and a troop's value: es, it, pt showed the verb beside the number. It is a noun now.
+- **Goddesses' Aspects** are feminine (Merrowen, Sylvara, Solenne): "Perlenhüterin", "Amie des bêtes", "Portatrice dell'alba".
+  The stage card puts the Aspects after a colon ("Das hast du aus mir gemacht: ...").
+- **Polish counts** stand in the sentence with three forms (25 goals, Deeds, oaths: "Wylecz 10 rannych żołnierzy", was "Wylecz rannych
+  żołnierzy: 10"), and amounts are genitive everywhere ("290 drewna"): `%s %s` and `+%d %s` are texts now (`words.txt`).
+- **Tiding answers** are all orders to the player (imperative) in the six languages; `tidings_more.gd` had infinitives. Statements
+  ("We have smiths") stay statements. Interface buttons keep the infinitive in de, fr, es and pt.
+- **Glossary**: `lang/glossary.md` (there is one file; none was made in `tools/text`) has the new terms and four rules.
+- **English source**: no text changed.

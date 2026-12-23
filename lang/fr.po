@@ -10315,7 +10315,7 @@ msgstr "Envoi de %d / %d troupes"
 
 #: scripts/world/world_map.gd
 msgid "Led by %s"
-msgstr "Mené par %s"
+msgstr "Menée par %s"
 
 #: scripts/world/world_map.gd
 msgid "%s leads"
