@@ -102,6 +102,29 @@ func _go_ok(go: Dictionary) -> bool:
 	return false
 
 
+## The line that opens each chapter: the running god's own, 50 different ones, no audio tag on the screen, translated.
+func _chapter_lines() -> void:
+	var code := Lang.code
+	var seen := {}
+	g._reset()
+	g.tut = -1
+	for dm in UnitDefs.DOMAINS:
+		g.set_domain(dm)
+		for ch in Missions.CHAPTERS.size():
+			g.missions["id"] = Missions.CHAIN[Missions._first_of(ch)]["id"]
+			var raw: String = Lore.GOD_VOICE[dm].get("chapter%d" % (ch + 1), "")
+			var n := Lore.subtitle(raw).length()
+			_ok(raw.begins_with("[") and n >= 60 and n <= 130 and not seen.has(raw), "%s chapter %d: a line of its own, 60-130 characters (%d)" % [dm, ch + 1, n])
+			seen[raw] = true
+			for c in ["en", "de", "fr", "es", "it", "pt_BR", "pl"]:
+				Lang.use(c)
+				var t: String = Missions.current(g)["chapter_text"]
+				_ok(t.length() > 40 and not t.contains("[") and not t.contains("%") and (t.contains(Lore.subtitle(raw)) == (c == "en")),
+						"%s chapter %d in %s: %s" % [dm, ch + 1, c, t])
+	Lang.use(code)
+	_ok(seen.size() == 50 and Lore.chapter_line("nobody", 1) == "" and Lore.chapter_line("ember", 11) == "", "50 lines; none for an unknown god or chapter")
+
+
 func _play_chain(dm: String, save_at: int) -> void:
 	seed(7)
 	g._reset()
@@ -287,6 +310,7 @@ func _lairs() -> void:
 func _process(_d: float) -> bool:
 	g = root.get_node("Game")
 	var k := 0
+	_chapter_lines()
 	for dm in UnitDefs.DOMAIN_ORDER:
 		k += 1
 		_play_chain(dm, 10 + 15 * k)

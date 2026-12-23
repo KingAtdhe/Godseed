@@ -13,7 +13,7 @@ class_name Missions
 ## API for the interface:
 ##   Missions.current(g) -> Dictionary, always the same keys:
 ##     id (String, "" when the chain of this Age is finished or the tutorial still runs), index (1-based), count (86),
-##     chapter (1-based), chapters (10), chapter_title, chapter_text (the god's line for the chapter), chapter_end (bool:
+##     chapter (1-based), chapters (10), chapter_title, chapter_text (your god's line for the chapter, in quotes, translated, no audio tags; "" when it has none), chapter_end (bool:
 ##     claiming this one also pays the chapter's reward), title (the goal, one line), text (how to do it, one line),
 ##     have, need (ints, have <= need), done (bool), reward (Dictionary like the Rites': grain, timber, stone, ore,
 ##     faith, ichor, sigils, relics, m5, h1, h8, and "champion": id / "banner": id at some chapter ends),
@@ -33,27 +33,18 @@ class_name Missions
 ##   Missions.tick(g)                  starts a waiting mission when its need is met (Game calls it once a second)
 ##   Missions.note(g, event, n)        counts an event (Game.note calls it)
 
+## The god's line that opens a chapter is Lore.GOD_VOICE[domain]["chapter1".."chapter10"] (one in each god's voice).
 const CHAPTERS := [
-	{"title": "The First Root", "text": "“A seed in the ash, Keeper. Small. Hungry. Yours. Build around me, and I will grow.”",
-		"old": 1, "grain": 200, "end": {"sigils": 5, "relics": 5, "ichor": 25, "h1": 1}},
-	{"title": "A Sapling Stirs", "text": "“I can feel the sun now. Give me a Sanctum worth growing in, and let me reach for it.”",
-		"old": 3, "grain": 300, "end": {"sigils": 6, "relics": 8, "ichor": 30, "h1": 1}},
-	{"title": "The Hunt Widens", "text": "“The Hollow nest wherever we are not. Go where they are, Keeper, and come home heavier than you left.”",
-		"old": 5, "grain": 400, "end": {"sigils": 8, "relics": 10, "ichor": 30, "h1": 1}},
-	{"title": "A Body for the God", "text": "“Roots, then hands. Raise me high enough, and I will walk with your marches.”",
-		"old": 8, "grain": 500, "end": {"sigils": 10, "relics": 12, "ichor": 40, "h1": 1, "champion": "rare"}},
-	{"title": "The Keeper's Roads", "text": "“Every road out of your city is a promise. Keep them open, and let the lords learn your banner.”",
-		"old": 10, "grain": 600, "end": {"sigils": 12, "relics": 14, "ichor": 40, "h1": 2}},
-	{"title": "The Shrine Wars", "text": "“The shrines are singing, Keeper, and not for me. Not yet. Take them, and let them learn my name.”",
-		"old": 12, "grain": 700, "end": {"sigils": 14, "relics": 16, "ichor": 50, "h1": 2}},
-	{"title": "Deep Places", "text": "“The old world is still down there, under the ruins. Go deep, and bring back what the Hollow guard.”",
-		"old": 15, "grain": 800, "end": {"sigils": 16, "relics": 18, "ichor": 50, "h1": 2}},
-	{"title": "The Hollow Tide", "text": "“Here it comes: the whole Hollow, all at once. Stand, Keeper. Stand, and I will stand with you.”",
-		"old": 18, "grain": 900, "end": {"sigils": 18, "relics": 20, "ichor": 60, "h1": 2, "champion": "epic"}},
-	{"title": "Ascension", "text": "“The Gates are open. Everything we built was for this. Walk to the Godwell, and take what is ours.”",
-		"old": 20, "grain": 1000, "end": {"sigils": 20, "relics": 22, "ichor": 60, "h1": 3}},
-	{"title": "The Godwell's Choice", "text": "“The Godwell will choose before the Age is out. Let it find us standing at its edge.”",
-		"old": 22, "grain": 1000, "end": {"sigils": 25, "relics": 25, "ichor": 100, "h8": 1, "banner": "keeper"}},
+	{"title": "The First Root", "old": 1, "grain": 200, "end": {"sigils": 5, "relics": 5, "ichor": 25, "h1": 1}},
+	{"title": "A Sapling Stirs", "old": 3, "grain": 300, "end": {"sigils": 6, "relics": 8, "ichor": 30, "h1": 1}},
+	{"title": "The Hunt Widens", "old": 5, "grain": 400, "end": {"sigils": 8, "relics": 10, "ichor": 30, "h1": 1}},
+	{"title": "A Body for the God", "old": 8, "grain": 500, "end": {"sigils": 10, "relics": 12, "ichor": 40, "h1": 1, "champion": "rare"}},
+	{"title": "The Keeper's Roads", "old": 10, "grain": 600, "end": {"sigils": 12, "relics": 14, "ichor": 40, "h1": 2}},
+	{"title": "The Shrine Wars", "old": 12, "grain": 700, "end": {"sigils": 14, "relics": 16, "ichor": 50, "h1": 2}},
+	{"title": "Deep Places", "old": 15, "grain": 800, "end": {"sigils": 16, "relics": 18, "ichor": 50, "h1": 2}},
+	{"title": "The Hollow Tide", "old": 18, "grain": 900, "end": {"sigils": 18, "relics": 20, "ichor": 60, "h1": 2, "champion": "epic"}},
+	{"title": "Ascension", "old": 20, "grain": 1000, "end": {"sigils": 20, "relics": 22, "ichor": 60, "h1": 3}},
+	{"title": "The Godwell's Choice", "old": 22, "grain": 1000, "end": {"sigils": 25, "relics": 25, "ichor": 100, "h8": 1, "banner": "keeper"}},
 ]
 
 ## The chain, in order. k = what is measured:
@@ -636,7 +627,7 @@ static func current(g) -> Dictionary:
 	out["index"] = i + 1
 	out["chapter"] = ch + 1
 	out["chapter_title"] = Lang.t(CHAPTERS[ch]["title"])
-	out["chapter_text"] = Lang.t(CHAPTERS[ch]["text"])
+	out["chapter_text"] = _chapter_text(g, ch)
 	out["chapter_end"] = _last_of_chapter(i)
 	out["title"] = _title(g, d)
 	out["text"] = _text(g, d)
@@ -653,6 +644,11 @@ static func current(g) -> Dictionary:
 	if d.has("lv"):
 		out["go"]["level"] = _lair_lv(g, d)
 	return out
+
+
+static func _chapter_text(g, ch: int) -> String:
+	var line := Lore.chapter_line(String(g.domain), ch + 1)
+	return Lang.f("“%s”", line) if line != "" else ""
 
 
 static func ready(g) -> bool:

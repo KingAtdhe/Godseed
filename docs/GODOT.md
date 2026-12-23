@@ -1642,7 +1642,7 @@ state as `g`); state `Game.missions` (saved). The tab and its Go button are the 
   failed; save, oldsave, troops, text, lang, tutorial (Ember, 16 shots, 1651 s on this machine), tidings, content pass.
   97 new texts in six languages, machine-made (no native speaker has read them).
 - **Left**: the tab, the Go button and a claim sound (interface; `claim` returns "mission" / "chapter" / "chain" for
-  it). The chapter lines are one voice for all five gods. Nothing tells the player when a mission starts by itself
+  it). (The chapter lines are in each god's own voice since 23 Dec, see the end.) Nothing tells the player when a mission starts by itself
   (a toast or the badge is the interface's choice). In the next Age the chain starts again at chapter 1 with the same
   rewards; a player who finished it early in an Age has nothing more until the next. The bot's `MISSIONS=follow` is a
   stand-in for a player who taps Go; nobody has played the chain by hand.
@@ -1985,3 +1985,21 @@ of battle with its HUD, and a march at three zooms). `missions_play.gd` takes `S
   first since); `ux39_shots` and `ux2_43` ran on headless Godot's square screen; `tutorial_probe`, `ruin_probe` and
   `units_probe` tried to save pictures without a screen (script errors that were not the game's).
 - `text_hunt` says FAIL as on 8cf61b4: the known leftover after Larger text is turned on (see "Test round on day two").
+
+## Chapter lines in each god's voice (23 Dec 2026, writer)
+The line that opens each of the 10 mission chapters was one text for all five gods. Now each god has its own: 50 lines in
+`Lore.GOD_VOICE`, keys `chapter1`-`chapter10`, for `audio/voice/<domain>_chapter<N>.ogg` (`SfxBus.god(domain, "chapterN")`).
+- **To be recorded: 5,171 characters (5,694 with the audio tags)**; Ember 970, Tide 1,044, Verdant 1,071, Umbra 1,050, Aurum 1,036
+  (with tags 1,070 / 1,158 / 1,169 / 1,158 / 1,139). 60-130 characters a line, one tag at the start of each. Chapters 1-3 are
+  whispered (Seed, Sapling), chapter 4 is soft (Kharzul growls), then the god's full voice; Nocthis whispers when he likes.
+- **On the card**: `Missions.current(g)["chapter_text"]` is the running god's line in quotes, translated, without tags
+  (`Lore.chapter_line`; "" for a god or chapter without one). The ten shared lines and their translations are gone.
+- **True whenever the chapter opens**: a player who is fast stands in chapter 6 before day 15, in chapter 8 before the Tide and in
+  chapter 9 before the Gates open, a slow one or an old save after it. So no line says that Gates or shrines "are open" or that the
+  Hollow come now (the old ones did), no line names a day, a body, an Aspect or a stage reached, and chapter 10 leaves the Age undecided.
+- **Languages**: de, fr, es, it, pt_BR, pl, machine-made like the rest (longest: French, Merrowen's chapter 2, 150 characters).
+- **Until the recordings are in** `rites_probe` ("god voices complete") and `text_probe` ("no recording: ...", 50 lines) fail on exactly
+  these 50 files; nothing was switched off. Playback is not wired. For it: `Sfx.voice` shows a subtitle, and the mission
+  card already shows the words (the stage card has the same case and its lines go without one).
+- **Checked**: `missions_probe` (50 different lines, length, no tags, seven languages), new `chapters_shots.gd` (every mission and
+  chapter's end for every god: card and button on the screen, the line whole).
