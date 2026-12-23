@@ -74,20 +74,34 @@ func _ready() -> void:
 		var one := Game.garrison(int(camp.get("level", 1)), "behemoth", 1.0)
 		host = _heads_in(camp.get("enemy", {})) >= 2.5 * _heads_in(one)
 	if host:
-		get_tree().create_timer(0.5).timeout.connect(func(): SfxBus.play("hollow_horn"))
+		get_tree().create_timer(0.5).timeout.connect(_sound.bind("hollow_horn"))
 	for u in _units(1):
 		if u.max_hp >= 1000.0 and not u.is_structure and UnitDefs.HOLLOW.has(u.get_meta("type", "")):
-			get_tree().create_timer(3.0 if host else 1.4).timeout.connect(func(): SfxBus.play("roar"))
+			get_tree().create_timer(3.0 if host else 1.4).timeout.connect(_sound.bind("roar"))
 			break
 	# walls the march's siege broke: the stone gives way as the battle opens
 	if UnitDefs.walls(camp.get("site_kind", ""), int(camp.get("level", 1))) > 0.0 and float(camp.get("army_mods", {}).get("breach", 0.0)) > 0.0:
-		get_tree().create_timer(1.0).timeout.connect(func(): SfxBus.play("collapse"))
+		get_tree().create_timer(1.0).timeout.connect(_sound.bind("collapse"))
 	# the siege row stands 12 m back: further out when there is one, or it starts under the buttons
 	var siege := _units(0).any(func(u): return u.unit_class == "siege")
 	var far := 35.0 if siege else 30.0
 	cam.distance = far
 	cam.zoom_by(far / 22.0)
 	cam.look_at_point(Vector3(0, 0, 4.5 if siege else 2.5))
+
+
+## The late sounds of a battle, as methods: a timer of a battle that was left finds nobody (a lambda without `self` still
+## played, a Behemoth's roar over the map, or the win line on top of the defence report's own).
+func _sound(n: String) -> void:
+	SfxBus.play(n)
+
+
+func _god_word(key: String) -> void:
+	SfxBus.god(Game.domain, key, Game.voice_body())
+
+
+func _exit_tree() -> void:
+	SfxBus.leave_battle()
 
 
 # ------------------------------------------------------------------------------------------------------ the world
@@ -573,7 +587,7 @@ func _end(won: bool) -> void:
 	SfxBus.music("")
 	SfxBus.crowd(0.0)
 	SfxBus.play("victory" if won else "defeat")
-	get_tree().create_timer(1.6).timeout.connect(func(): SfxBus.god(Game.domain, "win" if won else "loss", Game.voice_body()))
+	get_tree().create_timer(1.6).timeout.connect(_god_word.bind("win" if won else "loss"))
 	if won:
 		for u in _units(0, true):
 			if u.has_state("Cheer"):

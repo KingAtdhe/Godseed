@@ -167,6 +167,7 @@ var stored := {}                  # building id -> output waiting to be collecte
 var wounded := {}
 var _heal_t := 0.0
 signal built(id: String)
+signal researched(id: String)
 var god_wounded := 0.0            # clock until which the god is Wounded (the city was sacked)
 const WOUND_SECS := 8 * 3600.0
 var rebirths := 1                 # Rites of Rebirth left this season: each swaps one Aspect pick
@@ -2432,8 +2433,10 @@ func _tick_city(delta: float) -> void:
 	if not research_job.is_empty():
 		research_job["left"] -= delta * sp
 		if research_job["left"] <= 0.0:
-			research[research_job["id"]] = int(research_job["to"])
+			var rid := String(research_job["id"])
+			research[rid] = int(research_job["to"])
 			research_job = {}
+			researched.emit(rid)
 			changed.emit()
 	var pr := bonus("production")
 	for id in buildings:

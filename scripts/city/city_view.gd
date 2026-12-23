@@ -60,10 +60,11 @@ func _ready() -> void:
 	add_child(chat)
 	if Game.tut < 0 and Time.get_ticks_msec() - _greeted_ms > 180000:
 		_greeted_ms = Time.get_ticks_msec()
-		get_tree().create_timer(1.5).timeout.connect(func():
-			SfxBus.god(Game.domain, "greet_soft" if Game.stage() < 2 else "greet", Game.voice_body()))
+		get_tree().create_timer(1.5).timeout.connect(_greet)
 	Game.changed.connect(_on_changed)
 	Game.built.connect(_on_built)
+	Game.researched.connect(_on_researched)
+	Game.stage_up.connect(_on_stage_up)
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	SfxBus.ambient("city")
 	# methods, not lambdas: a lambda that does not use `self` stays connected to Game after the city is freed
@@ -959,10 +960,41 @@ func _on_built(id: String) -> void:
 	SfxBus.play("build_done")
 	_show_toast(Lang.f("%s reached level %d.", [Buildings.DEFS[id]["name"], Game.level(id)]))
 	if Game.tut < 0 and Game.stage() >= 1 and randf() < 0.35:   # now and then, or it wears off
-		get_tree().create_timer(0.9).timeout.connect(func(): SfxBus.god(Game.domain, "built"))
+		get_tree().create_timer(0.9).timeout.connect(_built_word.bind(Game.stage()))
 	if _panel.visible and _panel_id == id:
 		_open(id)
 	_offer_notifications()
+
+
+func _greet() -> void:
+	SfxBus.god(Game.domain, "greet_soft" if Game.stage() < 2 else "greet", Game.voice_body())
+
+
+func _built_word(st: int) -> void:
+	if Game.stage() == st:   # the build that raised the god: the stage line comes instead
+		SfxBus.god(Game.domain, "built")
+
+
+func _on_researched(id: String) -> void:
+	SfxBus.soft("build_done")
+	_show_toast(Lang.f("%s reached level %d.", [Buildings.RESEARCH[id]["name"], int(Game.research[id])]))
+
+
+## The Sanctum finished while you stood in the city and the god grew with it: silent until now (the map has its card).
+func _on_stage_up(st: int) -> void:
+	get_tree().create_timer(0.7).timeout.connect(_stage_sound.bind(st))   # after the building's own chime
+	GameSettings.buzz(80)
+	_show_toast(Lang.f("Your god grows: %s! New troops unlocked.", UnitDefs.STAGES[st]))
+
+
+func _stage_sound(st: int) -> void:
+	SfxBus.play("stage_up")
+	if st > 0:
+		get_tree().create_timer(1.2).timeout.connect(_stage_word.bind(st))
+
+
+func _stage_word(st: int) -> void:
+	SfxBus.stage_line(Game.domain, st)
 
 
 ## An attack sets out while you are in the city: the watchtower's bell (the world map shows the rest).
@@ -1146,7 +1178,7 @@ func _pinch_distance() -> float:
 
 
 ## What a building answers when it is tapped (the others: a storehouse door).
-const TAP_SOUND := {"farm": "tap_farm", "lumbercamp": "tap_lumber", "quarry": "tap_quarry", "mine": "tap_quarry",
+const TAP_SOUND := {"farm": "tap_farm", "lumbercamp": "tap_lumber", "quarry": "tap_quarry", "walls": "tap_quarry", "mine": "tap_quarry",
 		"temple": "tap_temple", "sanctum": "tap_temple", "barracks": "tap_barracks", "archeryrange": "bow",
 		"warcamp": "tap_barracks", "rallyhall": "tap_barracks", "stables": "tap_stables", "siegeworkshop": "build_start",
 		"forge": "forge", "academy": "research", "greatforge": "forge",

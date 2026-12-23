@@ -21,7 +21,7 @@ the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).
 | `scripts/game/icons.gd` | `Icons`: resource / class / domain / power icons (art/ui/icons) and unit portraits (art/ui/portraits) |
 | `scripts/fx/skill_fx.gd` | `SkillFX`: ground rings, rising motes, floating text (skills, captures, stage-ups, training) |
 | `scripts/world/minimap.gd` | `Minimap`: the island painted once, live dots, camera box, tap to look |
-| `audio/sfx`, `audio/music`, `audio/ambient`, `audio/voice` | 76 sound effects, two music loops (world, battle) and five domain themes, nine place beds, 180 god lines (all ElevenLabs). Levels: `scripts/game/sound_levels.gd`, written by `tools/audio/levels.py`. See "The mix" |
+| `audio/sfx`, `audio/music`, `audio/ambient`, `audio/voice` | 103 sound effects, two music loops (world, battle) and five domain themes, ten beds, 185 god lines (all ElevenLabs). Levels: `scripts/game/sound_levels.gd`, written by `tools/audio/levels.py`. See "The mix" |
 | `scripts/units/hero_flameborn.gd` | Flameborn: fire crown on the head and flare during Cast; `sword_drawn()` |
 | `scripts/fx/fire_crown.gd` | `FireCrown`: GPU particles + flickering light, built in code |
 | `scripts/units/ember_sapling.gd` | Ember Sapling: live flames on its three buds (BoneAttachment3D on crown / branch tips), flare on Cast, burn out on Death |
@@ -1584,7 +1584,8 @@ vow sit low (centroid 790 / 310 Hz) and the letter and the good answer high (4,0
   good or bad as meant, the bandits' odds both ways; vow kept, broken once; every Age's own event by slot (wave 3,
   wander 3, caravan 4); the second saga 7 steps and its own end; a lair battle with a chief (Battlefield scene): its
   call and its fall heard). `silence_probe` silent 0, 39 cues sent and 39 in the table. `sound_probe` 2.9-3.8 sounds a
-  second, at most 16 voices (the same as the base commit without these changes, 2.9 and 16, on this loaded machine).
+  second, at most 16 voices (the same as the base commit without these changes; too low, the machine was busy: the
+  battle of 40 makes 6.4 a second with 13 voices, see "Sound re-check, round 43").
   `check_scripts` 0 failed; save, oldsave, troops, tidings, content, qa38_tidings pass.
 - **Not checked**: how any of it sounds (nobody can listen here), the chief's call over a Behemoth's horn and roar (a
   chief stands only at lairs), the cues on a phone speaker.
@@ -1860,3 +1861,35 @@ takes `CHIEF=HollowKnight` and `STAGE`.
   lump ("z", "cut" in GodLook.PARTS).
 - Left: the Titan Engine and engine wheels do not move their legs / turn (one-piece models); Knights' and Outriders'
   horses slide a little on the world map; bodies that used to freeze now animate all the time (not timed on a phone).
+
+## Sound re-check, round 43 (23 Dec 2026, sound designer)
+Nobody listened: levels, times and counts are measured, words are checked by speech recognition. No new audio files, no
+credits. New probe `sound_moments.gd` (real time, no --fixed-fps; pass/fail: attacks against their sounds, music and beds
+per scene, retreat, missions, city works, a new stage, the volume settings on disk).
+- **Attacks were heard before they were seen**: the whoosh, twang or throw started with the clip, up to 1.24 s before
+  the sword landed or the arrow left. `Sfx.MOMENT` holds where in each file its moment is; `Unit._sound_event` starts the
+  sound that long before `hit_time` (or further into the file when the motion is quicker: the catapult's arm is up after
+  0.22 s, its file throws after 1 s). 77 fighters now at most 0.01 s off. **A new attack sound needs its MOMENT.** The
+  sounds of the hit itself were already right (they come with the damage). Troops on foot have no footsteps; horses
+  sound when ordered.
+- **After a retreat** the roar of the fight stayed under the world map for the rest of the visit, and a boss's roar,
+  horn or the god's win line could still come: `Battlefield._exit_tree` -> `Sfx.leave_battle`; late sounds are methods of
+  their scene, not lambdas (a lambda without `self` outlives it). A god's line stops at the title.
+- **Silent moments that now sound**: a waiting mission that starts by itself (`saga_step`); in the city, a god who grows
+  when the Sanctum is done (chime, toast, his stage line with a subtitle: `SfxBus.stage_line`) and research done; on the
+  map, a building or research done (chime and toast); Go with no such place on the map (refusal). Signal
+  `Game.researched`. Tapping the Walls sounds of stone.
+- **Doubled**: a chapter's and the chain's end played the claim chime and the horn at once; now the horn alone (`soft`,
+  which also gives way to `stage_up`).
+- **How busy a battle sounds**: 6.4 sounds a second, 13 voices (the notes of 17-18 Dec) is right. The 2.9-3.8 with 16 of
+  22 Dec came from a busy machine: with 20 busy processes beside it the same battle gives 5.6 with 15 voices at 13
+  frames a second, with 50 it gives 0.6. `sound_probe` now prints the frame rate and the battle's own clock and says when
+  the numbers cannot be used. `BIG=1` 7.9 a second, 15 voices. Mix -19.6 / -19.5 LUFS, peak -4.8 / -3.9 dB: no clipping.
+- **Voices**: all 185 files transcribed offline (sherpa-onnx, Whisper base.en, free): 178 of 180 lines match their
+  subtitle at 0.89 or more (letters), the other two (`ember_march`, `ember_stage1`) are the same words growled; the five
+  intro lines are word for word. Every line has a file and every file its text.
+- **Levels**: `levels.py` run over all 305 files writes the same table: everything is on its target.
+- Left: `music/world.ogg` (title, intro) has a tiny tick at its loop, every 150 s: the last 2 ms are 8 dB louder above
+  6 kHz than anything near (a 10 ms crossfade in the file would remove it). The other 16 loops: at the seam no louder than
+  their own surroundings, `theme_verdant` a trace at -50 dB. A stage reached in the city still has no card with the
+  Aspect hint (the map has one). The end of training makes no sound (it comes troop by troop).

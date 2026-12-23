@@ -102,6 +102,7 @@ func _ready() -> void:
 		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.is_pressed():
 			Packs.retry())
 	Packs.start(get_tree())
+	SfxBus.voice("")   # a line begun on the map does not go on over the title
 	SfxBus.music("world")
 	SfxBus.ambient("coast")
 
