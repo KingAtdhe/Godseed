@@ -6,6 +6,8 @@ extends SceneTree
 ## The player casts the god's powers, raises the champion, races for the Gates, and every day's work is counted
 ## ("todo" rows), so empty days show.
 ## godot --headless --path . -s tests/probes/pacing_sim.gd        (SESSIONS=5 DAYS=56 STEP=5)
+##   FIRST_HOUR=1 (CITY=1 WAIT=120): the first hour only; SPEND=1 spends Ichor and speed-ups at once
+##   MISSIONS=0 | claim | follow   KINDBG=1: a line per fight against a brood or chief
 ##   DOMAIN=ember|tide|verdant|umbra|aurum|all   PICKS=0000 (Aspect A or B at Sapling, Awakened, Exalted, Ascendant)
 ##   QUIET=1: only the summary line   DOMAIN=ember,tide: a list   EVFREEZE=1: one weekly event window all Age (before 22 Dec)
 ##   The same seed plays the same Age every time (22 Dec 2026: sounds silenced, leftover timers zeroed).
@@ -76,6 +78,10 @@ func _resolve(m: Dictionary) -> void:
 	if pb["army_mods"].has("breach"):
 		theirs *= _walls(pb["site_kind"], int(pb["level"]), float(pb["army_mods"]["breach"]))
 	var won := ours >= theirs
+	if OS.get_environment("KINDBG") != "" and (pb.has("brood") or pb.has("chief")):   # the fight as chief_probe takes it
+		print("KIN ", JSON.stringify({"day": g.day, "domain": g.domain, "level": pb["level"], "brood": pb.get("brood", ""), "chief": pb.get("chief", {}).get("kind", ""),
+				"player": pb["player"], "hero": pb["hero"], "stage": g.stage(), "champ": pb.get("champion", ""), "champ_lv": int(g.champ(pb.get("champion", "")).get("lv", 1)),
+				"stars": int(g.champ(pb.get("champion", "")).get("stars", 1)), "enemy": pb["enemy"], "odds": snappedf(ours / theirs, 0.01)}))
 	var loss := clampf(pow(theirs / maxf(ours, 1.0), 2.0) * (0.6 if won else 1.0), 0.0, 1.0)
 	var surv := {}
 	for t in pb["player"]:
@@ -573,6 +579,7 @@ func _first_hour(dm: String) -> void:
 	g.buildings = Buildings.START.duplicate()
 	g.champion = Tutorial.first_champion(dm)
 	g.champs = {g.champion: Champions.new_entry()}
+	stats = STATS.duplicate()
 	gen = WorldGen.new()
 	print("\n===== first hour, %s =====" % dm)
 	var idle_from := -1.0
@@ -581,6 +588,13 @@ func _first_hour(dm: String) -> void:
 	while t < 3600.0:
 		var before := _busy_sig()
 		_session()
+		if OS.get_environment("SPEND") != "":   # a player who spends what missions pay at once: Ichor and 1 h speed-ups too
+			for j in g.build_queue.duplicate():
+				var tg := "build:" + String(j["id"])
+				if g.timer_left(tg) > 120.0 and g.ichor_cost(tg) <= g.ichor and g.finish_with_ichor(tg) == "":
+					stats["hurries"] = int(stats.get("hurries", 0)) + 1
+				elif g.timer_left(tg) > 600.0 and g.use_speedup(tg, "h1"):
+					stats["hurries"] = int(stats.get("hurries", 0)) + 1
 		var did := _busy_sig() != before
 		if did:
 			acts += 1
@@ -594,8 +608,9 @@ func _first_hour(dm: String) -> void:
 		t += 5.0
 	if idle_from >= 0.0 and t - idle_from > WAIT:
 		print("  wait %3.0f s from %s to the end | %s" % [t - idle_from, _mmss(idle_from), _why])
-	print("FIRST HOUR %s: %d acting moments; stage %s, Sanctum %d, army %d, faith %d" % [dm, acts, g.stage_name(), g.level("sanctum"),
-			g.army_size(), g.faith_total])
+	print("FIRST HOUR %s: %d acting moments; stage %s, Sanctum %d, buildings %d, army %d, faith %d; missions %d (now %s), left: ichor %d, m5 %d, h1 %d" % [
+			dm, acts, g.stage_name(), g.level("sanctum"), g.buildings.values().reduce(func(x, y): return x + y, 0), g.army_size(), g.faith_total,
+			int(stats.get("missions", 0)), g.missions["id"], g.ichor, int(g.speedups["m5"]), int(g.speedups["h1"])])
 
 
 var _why := ""

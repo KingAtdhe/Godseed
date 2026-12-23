@@ -3,7 +3,7 @@ class_name HollowKin
 ## level 3 or more may hold a brood with a trait (Frenzied, Stone-shelled, Starving, Gilded, Swift, Dreaming: its
 ## Hollow's health, damage, speed or toughness and its loot change), and a lair of level 6 or more may be led by a
 ## named chief: one of its Hollow, bigger, as strong as CHIEF_ADD of its kind more, with loot of its own. Both are
-## read from the site, the Age and the day (nothing saved); start_battle puts them into the battle (foe_mods and
+## read from the site, the Age and the day (saved is only which chiefs fell today, saga.chief_down); start_battle puts them into the battle (foe_mods and
 ## "chief"), the world map's lair panel says what waits, the battlefield makes the chief and names it.
 ## This script must not name the autoload: rules take the game state as `g`.
 
@@ -50,7 +50,7 @@ static func brood(g, id: String, level: int, kind: String = "lair") -> String:
 
 ## Today's chief at a lair: {kind, name, epithet} or {}.
 static func chief(g, id: String, level: int, gar: Dictionary, kind: String = "lair") -> Dictionary:
-	if kind != "lair" or level < CHIEF_FROM:
+	if kind != "lair" or level < CHIEF_FROM or fallen(g, id):
 		return {}
 	var h := _roll(g, id, "chief")
 	if h % 100 >= CHIEF_CHANCE:
@@ -64,6 +64,12 @@ static func chief(g, id: String, level: int, gar: Dictionary, kind: String = "la
 	var t2: String = kinds[(h / 100) % kinds.size()]
 	var nm: Array = CHIEFS[t2][(h / 1000) % 2]
 	return {"kind": t2, "name": nm[0], "epithet": nm[1]}
+
+
+## A chief beaten today does not stand up again before tomorrow: its lair fills up again every few minutes, and an hour
+## of beating the same chief over and over paid more Ichor than a day of Rites (22 Dec 2026).
+static func fallen(g, id: String) -> bool:
+	return int(g.saga.get("chief_down", {}).get(id, -1)) == int(g.day)
 
 
 ## Puts today's brood and chief into a lair battle (Game.start_battle; not for map events). `kept`: the brood and chief
@@ -101,6 +107,12 @@ static func loot(g, pb: Dictionary, out: Dictionary) -> Dictionary:
 	if not pb.get("chief", {}).is_empty():
 		for r in CHIEF_LOOT:
 			out[r] = int(out.get(r, 0)) + int(CHIEF_LOOT[r])
+		var down: Dictionary = g.saga.get("chief_down", {})
+		for id in down.keys():   # only today's are kept
+			if int(down[id]) != int(g.day):
+				down.erase(id)
+		down[String(pb["camp"])] = int(g.day)
+		g.saga["chief_down"] = down
 		Saga._stat(g, "chiefs")
 		g.note("chief")
 	return out

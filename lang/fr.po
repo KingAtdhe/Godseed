@@ -4738,6 +4738,10 @@ msgid "broken this Age"
 msgstr "rompu pour cet Âge"
 
 #: scripts/game/saga_more.gd
+msgid "now %s"
+msgstr "actuellement %s"
+
+#: scripts/game/saga_more.gd
 msgid "%d of %d"
 msgstr "%d sur %d"
 
@@ -6766,8 +6770,28 @@ msgid "She rolls up her maps and sells them to someone else."
 msgstr "Elle roule ses cartes et les vend à quelqu'un d'autre."
 
 #: scripts/game/tidings.gd
+msgid "The nest bursts, and its Hollow join the wave that already floods the island. No second wave comes."
+msgstr "Le nid éclate, et ses Creux rejoignent la vague qui déferle déjà sur l'île. Aucune deuxième vague ne vient."
+
+#: scripts/game/tidings.gd
+msgid "Another caravan already waits at a field, and one is all your scouts can watch. This one turns back for home."
+msgstr "Une autre caravane attend déjà près d'un champ, et tes éclaireurs ne peuvent en surveiller qu'une. Celle-ci fait demi-tour."
+
+#: scripts/game/tidings.gd
+msgid "The maps were true, but another caravan is on the road already, and theirs stays at home until it is gone. Your ambush comes to nothing."
+msgstr "Les cartes disaient vrai, mais une autre caravane est déjà en route, et la leur reste chez elle en attendant. Ton embuscade ne donne rien."
+
+#: scripts/game/tidings.gd
+msgid "It was no new Behemoth: this one already stands at a lair, and its letter says for how long. No second one comes."
+msgstr "Ce n'était pas un nouveau Béhémoth : celui-ci se tient déjà près d'un repaire, et sa lettre dit pour combien de temps. Aucun deuxième ne vient."
+
+#: scripts/game/tidings.gd
 msgid "Answer within a day."
 msgstr "Réponds dans la journée."
+
+#: scripts/game/tidings.gd
+msgid "Nothing comes of it: the island is quiet just now."
+msgstr "Cela ne donne rien : l'île est calme en ce moment."
 
 #: scripts/game/tidings.gd
 msgid "Fields and camps %s"

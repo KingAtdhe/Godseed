@@ -116,6 +116,22 @@ static func all() -> Dictionary:
 	return _all
 
 
+## The map event an answer's "spawn" wakes (its slot in Game.saga), and what the letter says when one is already on by the
+## time it is answered: nothing new comes then, so it must not send the player looking for it.
+const SPAWN_SLOT := {"wave": "wave", "save": "caravan", "raid": "caravan", "wander": "wander"}
+const SPAWN_BUSY := {
+	"wave": "The nest bursts, and its Hollow join the wave that already floods the island. No second wave comes.",
+	"save": "Another caravan already waits at a field, and one is all your scouts can watch. This one turns back for home.",
+	"raid": "The maps were true, but another caravan is on the road already, and theirs stays at home until it is gone. Your ambush comes to nothing.",
+	"wander": "It was no new Behemoth: this one already stands at a lair, and its letter says for how long. No second one comes.",
+}
+
+
+## Is the map event this answer wakes on already? (one of each at a time)
+static func _busy(g, o: Dictionary) -> bool:
+	return o.has("spawn") and not g.saga[SPAWN_SLOT[o["spawn"]]].is_empty()
+
+
 ## A tiding the realm can have today (map events only on their days; the first hour only plain ones; one Age, one god,
 ## the war; answers that come back are never drawn).
 static func _can(g, id: String) -> bool:
@@ -126,6 +142,13 @@ static func _can(g, id: String) -> bool:
 		return false
 	if e.get("follow", false):
 		return false
+	for o in e["opts"]:
+		# an answer that comes back must do so, and run out, before the Age is decided: a loan taken in the last days was
+		# never paid back (QA 22 Dec 2026). A day to answer, the days it takes, a day to answer again.
+		if o.has("later") and int(g.day) + 1 + int(o["later"][1]) + 1 > Saga.ASC_END + 1:
+			return false
+		if _busy(g, o):   # its map event is on already: nothing new would come
+			return false
 	if e.has("age") and e["age"] != String(g.age):
 		return false
 	if e.has("god") and e["god"] != String(g.domain):
@@ -181,8 +204,10 @@ static func tick(g) -> void:
 					Saga._cue(g, "tiding_lapsed")
 	for l in t["later"].duplicate():   # an answer that comes back
 		if now >= int(l[1]):
-			t["later"].erase(l)
 			var le: Dictionary = all().get(String(l[0]), {})
+			if le.get("opts", []).any(func(o): return _busy(g, o)) and int(g.day) < Saga.ASC_END:
+				continue   # the captain's maps wait until the caravan now on the road is gone
+			t["later"].erase(l)
 			# a map follow-up comes on days MAP_FROM..ASC_END-1 only, as _can: answered a day later it must not wake
 			# an event after the map events' days (QA 22 Dec 2026)
 			if not le.is_empty() and not (le.get("map", false) and (int(g.day) < Saga.MAP_FROM or int(g.day) >= Saga.ASC_END)):
@@ -296,16 +321,18 @@ static func _apply(g, m: Dictionary, i: int) -> String:
 			healed += n
 		if healed > 0:
 			g.note("heal", healed)
+	var busy := _busy(g, o)
+	var woke := true
 	match o.get("spawn", ""):
 		"raid":
-			Saga.spawn_caravan(g, true, true, int(m["tiding"].get("r", -1)))   # the alliance the letter names
+			woke = Saga.spawn_caravan(g, true, true, int(m["tiding"].get("r", -1)))   # the alliance the letter names
 		"wave":
-			Saga.spawn_wave(g)
+			woke = Saga.spawn_wave(g)
 		"save":
-			Saga.spawn_caravan(g, false)
+			woke = Saga.spawn_caravan(g, false)
 		"wander":
-			Saga.spawn_wander(g)
-	var done: String = o.get("done", "")
+			woke = Saga.spawn_wander(g)
+	var done: String = o.get("done", "") if woke else (SPAWN_BUSY[o["spawn"]] if busy else "Nothing comes of it: the island is quiet just now.")
 	if done != "":
 		m["text"] = String(m["text"]) + "\n" + Lang.k(done)
 	g.changed.emit()

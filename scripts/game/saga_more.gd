@@ -258,7 +258,7 @@ const VOWS := {
 		{"id": "umbra_lords", "name": "The Vow of the Quiet Halls", "text": "Beat %d rival lords in one Age", "ev": "lord_win", "n": 200,
 			"title": "Hall-breaker", "gift": {"faith": 1.03}, "gift_text": "+3% Faith",
 			"say": "“The lords sleep badly when I am near, Keeper. Swear to visit every hall on the island, and to leave it quieter.”"},
-		{"id": "umbra_tidings", "name": "The Vow of the Listening Dark", "text": "Answer %d of the day's tidings in one Age", "ev": "tiding", "n": 55,
+		{"id": "umbra_tidings", "name": "The Vow of the Listening Dark", "text": "Answer %d of the day's tidings in one Age", "ev": "tiding", "n": 52,
 			"title": "Listener in the Dark", "gift": {"build_speed": 1.02}, "gift_text": "+2% building speed",
 			"say": "“Everything the island says is a secret to someone. Swear to answer all of it, and I will tell you which ones matter.”"}],
 	"aurum": [
@@ -393,6 +393,8 @@ static func season_lines(g) -> Array:
 			st = Lang.t("kept")
 		elif broken(g, v):
 			st = Lang.t("broken this Age")
+		elif v.get("st", "") == "stage":   # a stage by its name, not its number ("0 of 4")
+			st = Lang.f("now %s", UnitDefs.STAGES[g.stage()])
 		else:
 			st = Lang.f("%d of %d", [mini(progress(g, v), int(v["n"])), int(v["n"])])
 		rows.append(Lang.f("%s (%s): %s", [Lang.t(v["name"]), _goal_text(v), st]))

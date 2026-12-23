@@ -4,7 +4,7 @@ extends SceneTree
 ## the mean margin: the share of our health left after a win, minus the share of theirs left after a loss.
 ## "eq" turns the margin into the attack bonus that would have done the same (measured on the same bench first).
 ## timeout 540 godot --headless --path . --fixed-fps 60 -s tests/probes/gods_probe.gd
-##   ONLY=calib,bodies,saplings,elites,champs,aspects,powers,crowd,triangle,upkeep,siege (and hosts, scan)   SEEDS=3   MATCH=<text in the label>
+##   ONLY=calib,bodies,saplings,elites,champs,aspects,powers,crowd,triangle,upkeep,siege (and hosts, scan, kin)   SEEDS=3   MATCH=<text in the label>
 const T3 := {"Shieldwardens": 8, "Longbows": 6, "Knights": 4}
 const T4 := {"Templars": 8, "Arbalests": 6, "DreadRiders": 4}
 const T5 := {"Godguard": 8, "Starshot": 6, "Paragons": 4}
@@ -142,6 +142,22 @@ func _fill(only: String) -> void:
 			for k in 4:   # equal upkeep: n x tier the same on both sides
 				_both("%s T%d v T%d, equal upkeep" % [c, k + 2, k + 1], {t2[c][k + 1]: int(round(10.0 * UnitDefs.upkeep(t2[c][k]) / UnitDefs.upkeep(t2[c][k + 1])))},
 						{t2[c][k]: 10})
+	if only.contains("kin"):   # named chiefs and broods against modest marches of the days their lairs come in reach
+		var small := {"T2 24": {"Spearmen": 10, "Bowmen": 8, "Lancers": 6}, "T2 48": {"Spearmen": 20, "Bowmen": 16, "Lancers": 12},
+				"T3 24": {"Shieldwardens": 10, "Longbows": 8, "Knights": 6}, "T3 48": {"Shieldwardens": 20, "Longbows": 16, "Knights": 12}}
+		for a in small:
+			for lv in ([7, 9] if a.begins_with("T2") else [8, 10, 11]):   # 9 and 10: the Tide or a wave on top; 11: an Age's own wave
+				var gar := _garrison(lv, "lair")
+				var o2 := {"p": small[a], "e": gar, "level": float(lv), "stage": 1 if a.begins_with("T2") else 2}
+				_row("kin %s v Lv %d plain" % [a, lv], o2)
+				for c in HollowKin.CHIEFS:
+					if int(gar.get(c, 0)) > 0:
+						_row("kin %s v Lv %d chief %s" % [a, lv, c], o2.merged({"chief": c}, true))
+				if a.ends_with("24"):
+					for b in HollowKin.BROOD_ORDER:
+						_row("kin %s v Lv %d %s" % [a, lv, b], o2.merged({"brood": b}, true))
+					_row("kin %s v Lv %d gilded HollowKnight, god and champion" % [a, lv], o2.merged({"brood": "gilded", "chief": "HollowKnight",
+							"body": "Flameborn" if a.begins_with("T3") else "", "champ": "Kael", "lv": 8}, true))
 	if all or only.contains("siege"):
 		for kind in ["lair", "pass", "city"]:
 			for k in 4:
@@ -203,6 +219,9 @@ func _start() -> void:
 	am.merge(cur["mods"], true)
 	var fm: Dictionary = game.site_mod("probe")
 	fm.merge(cur["fmods"], true)
+	if cur.has("brood"):
+		for k in ["hp", "dmg", "speed", "def"]:
+			fm[k] = float(fm.get(k, 1.0)) * float(HollowKin.BROODS[cur["brood"]].get(k, 1.0))
 	var foe: Dictionary = cur["e"].duplicate()
 	if float(fm.get("knockout", 0.0)) > 0.0:
 		for t in foe:
@@ -210,6 +229,8 @@ func _start() -> void:
 	game.pending_battle = {"march_id": -1, "camp": "probe", "level": cur["level"], "biome": "steppe", "site_kind": cur["kind"],
 			"name": cur["label"], "tier": 1, "player": cur["p"].duplicate(), "hero": cur["body"] != "", "enemy": foe, "champion": cur["champ"],
 			"foe_mods": fm, "army_mods": am}
+	if cur.has("chief"):
+		game.pending_battle["chief"] = {"kind": cur["chief"], "name": HollowKin.CHIEFS[cur["chief"]][0][0], "epithet": ""}
 	setup = false
 	change_scene_to_file("res://scenes/game/Battlefield.tscn")
 	t0 = f
