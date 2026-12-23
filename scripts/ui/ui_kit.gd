@@ -377,6 +377,14 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 			fs -= 1
 		t.add_theme_font_size_override("font_size", fs)
 		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - 40.0 - pad.x)
+		var sub := bar_subtitle(t)
+		if sub.has_area():   # the god speaks up there too: the toast left of the words, in one or two lines
+			var beside := sub.position.x - 16.0 - pad.x
+			fs = 22
+			while fs > 13 and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, beside, fs).y > 62.0 - pad.y:
+				fs -= 1
+			t.add_theme_font_size_override("font_size", fs)
+			w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, beside)
 	var h := font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + pad.y
 	t.anchor_left = 0.0
 	t.anchor_right = 0.0
@@ -387,6 +395,8 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	var at := Vector2((view.x - w - pad.x) * 0.5, y)
 	if over_bar:
 		at.y = 4.0
+		if bar_subtitle(t).has_area():
+			at = Vector2(8.0, 2.0)
 	elif lane:
 		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
 		at.y = minf(at.y, view.y - 8.0 - h)
@@ -399,6 +409,18 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.update_minimum_size()   # the wrap or the width just changed: an old size must not hold
 	t.size = Vector2(w + pad.x, h)
 	t.get_parent().move_child(t, -1)   # over a modal's backdrop too
+
+
+## The god's subtitle while it stands in the top bar (Sfx._place_sub: a panel or card is open); no size when it does not.
+static func bar_subtitle(t: Control) -> Rect2:
+	var sfx := t.get_node_or_null("/root/Sfx")
+	var sub = sfx.get("_sub") if sfx else null
+	return sub.get_global_rect() if sub is Control and sub.visible and sub.global_position.y < 40.0 else Rect2()
+
+
+## A toast over the top bar and the god's words came to lie on each other: the toast must be placed again.
+static func on_subtitle(t: Control) -> bool:
+	return bar_subtitle(t).grow(-1.0).intersects(t.get_global_rect())
 
 
 const LANE_MAX := 520.0

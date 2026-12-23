@@ -106,6 +106,8 @@ func _run() -> void:
 	await _wait(2)
 	if OS.has_environment("SIZE"):
 		root.size = Vector2i(int(OS.get_environment("SIZE").get_slice("x", 0)), int(OS.get_environment("SIZE").get_slice("x", 1)))
+	elif DisplayServer.get_name() == "headless":   # (no window: a square 1920 x 1920)
+		root.size = Vector2i(1600, 900)
 	game = root.get_node("Game")
 	sfx = root.get_node("Sfx")
 	game._reset()
@@ -173,6 +175,28 @@ func _run() -> void:
 	_say("lost" if Lore.GOD_VOICE["ember"].has("lost") else "idle1")
 	await _wait(5)
 	_ok(sfx._sub.get_global_rect().position.y >= 60.0 and sfx._sub.size.y < 70.0, "map: the subtitle is back under the bar with the panel closed (%s)" % sfx._sub.get_global_rect())
+	# a long toast and the god's words, both sent up to the top bar by a panel or a card: side by side, whoever came first
+	for order in ["words first", "toast first"]:
+		for tx in ["Outer Pass (Guardian Lv 6) lost. Taken by: The Hollow Tide.", "Research finished: Harvest Lore 2",
+				"Mission done: 1200 grain, 150 faith, 12 Sigils, 14 Relics, 40 Ichor, 2 speed-ups (1 hour)"]:
+			w._season_panel()   # the tallest: it reaches up under the bar at every size
+			await _wait(4)
+			if order == "words first":
+				_say("idle3")
+				await _wait(4)
+				w._show_toast(tx)
+			else:
+				w._show_toast(tx)
+				await _wait(4)
+				_say("idle3")
+			await _wait(6)
+			var tr: Rect2 = w._toast.get_global_rect()
+			var sr: Rect2 = sfx._sub.get_global_rect()
+			var fsz: int = w._toast.get_theme_font_size("font_size")
+			_ok(not tr.intersects(sr) and tr.position.x >= 0.0 and tr.end.y < 74.0 or tr.position.y > 200.0, "map, %s: the toast %s (%d) beside the subtitle %s: %s" % [order, tr, fsz, sr, tx.left(20)])
+			await _shot("bar_%s_%d" % [order.get_slice(" ", 0), tx.length()])
+	w._close_panel()
+	await _wait(3)
 	var longest := ""
 	for k in Lore.GOD_VOICE["ember"]:
 		if Lore.subtitle(Lore.GOD_VOICE["ember"][k]).length() > (Lore.subtitle(Lore.GOD_VOICE["ember"][longest]).length() if longest != "" else 0):

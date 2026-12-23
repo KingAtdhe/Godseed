@@ -190,7 +190,8 @@ func _old_saves() -> void:
 		if not file.ends_with(".dat"):
 			continue
 		var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(dir + "/" + file))
-		_ok(not d.has("missions"), file + ": an old save")
+		# r42_*: from the first version with missions, in the middle of the shrine or the Inner Pass (missions_play SAVE= plays on)
+		_ok(d.has("missions") == file.begins_with("r42_"), file + ": an old save")
 		d["time"] = Time.get_unix_time_from_system() - 30.0
 		var f := FileAccess.open("user://save.dat", FileAccess.WRITE)
 		f.store_buffer(var_to_bytes(d))
@@ -200,6 +201,8 @@ func _old_saves() -> void:
 		g._process(1.0)
 		var cur: Dictionary = Missions.current(g)
 		_ok(cur["id"] != "" and cur["title"] != "", file + ": a mission")
+		if file.begins_with("r42_"):   # one of the two it stood at, nothing lost of what was claimed
+			_ok(cur["id"] in ["w_inner", "w_shrine"] and int(g.missions["claimed"]) == 38, file + ": goes on where it was (%s)" % cur["id"])
 		print("  %s: day %d, Sanctum %d -> chapter %d, %s (%d / %d) %s" % [file, g.day, g.level("sanctum"), cur["chapter"], cur["title"],
 				cur["have"], cur["need"], cur["waiting"]])
 		g.save_game()

@@ -12,6 +12,10 @@ var squad: Array[Unit] = []
 var _route: MeshInstance3D
 var _banner: Node3D
 var _phase := ""
+var _players: Array[AnimationPlayer] = []
+var _pace := 1        # 1: animated every frame, FAR_STEP: every third one, 0: not at all
+var _tick := 0
+var _owed := 0.0
 
 
 func setup(m: Dictionary, g: WorldGen) -> void:
@@ -47,6 +51,8 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 		if k == Game.god_body and m["hero"]:
 			u.scale *= GodLook.battle_scale(Game.stage())
 			GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
+		for ap in u.find_children("*", "AnimationPlayer", true, false):
+			_players.append(ap)
 	# banner carried over the squad
 	_banner = Node3D.new()
 	add_child(_banner)
@@ -117,7 +123,40 @@ func _build_route(m: Dictionary) -> void:
 	add_child(_route)
 
 
-func _process(_delta: float) -> void:
+## Bodies nobody can see are not animated, and from high above (a soldier is a few pixels) they move every third frame:
+## since every body animates all the time (23 Dec 2026) four marches cost the map almost half as much work again.
+const FAR := 110.0
+const FAR_STEP := 3
+const MARGIN := 16.0   # room for the column, the banner and the shadows
+
+func _spare(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or squad.is_empty():
+		return
+	var at := squad[0].global_position
+	var pace := FAR_STEP if cam.global_position.distance_squared_to(at) > FAR * FAR else 1
+	for pl in cam.get_frustum():
+		if pl.distance_to(at) > MARGIN:
+			pace = 0
+			break
+	if pace != _pace:
+		_pace = pace
+		_owed = 0.0
+		for u in squad:
+			u.process_mode = Node.PROCESS_MODE_DISABLED if pace == 0 else Node.PROCESS_MODE_INHERIT
+		for ap in _players:
+			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if pace == FAR_STEP \
+					else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if pace == FAR_STEP:
+		_owed += delta
+		_tick += 1
+		if (_tick + march_id) % FAR_STEP == 0:   # the marches take turns
+			for ap in _players:
+				ap.advance(_owed)
+			_owed = 0.0
+
+
+func _process(delta: float) -> void:
 	var m := Game.march_by_id(march_id)
 	if m.is_empty():
 		queue_free()
@@ -160,6 +199,7 @@ func _process(_delta: float) -> void:
 		var lead := squad[0].global_position
 		_banner.global_position = lead - fwd3 * 1.0 + side * 0.9
 	_phase = phase
+	_spare(delta)
 
 
 ## Screen anchor for the 2D marker.

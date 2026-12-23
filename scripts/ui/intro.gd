@@ -194,7 +194,7 @@ func _card(parent: Control, dm: String) -> Button:
 	b.add_child(v)
 	var pic := TextureRect.new()
 	pic.texture = Icons.portrait(d["bodies"][0])
-	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else (150 if Lang.code == "en" else 80))
+	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else (142 if Lang.code == "en" else 80))
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE

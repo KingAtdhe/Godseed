@@ -16,7 +16,8 @@ var fails := PackedStringArray()
 
 func _shot(tag: String) -> void:
 	shots += 1
-	root.get_texture().get_image().save_png(out + "/tut_%02d_%s.png" % [shots, tag])
+	if DisplayServer.get_name() != "headless" and out != "":
+		root.get_texture().get_image().save_png(out + "/tut_%02d_%s.png" % [shots, tag])
 	print("shot ", tag, "  tut=", game.tut)
 
 

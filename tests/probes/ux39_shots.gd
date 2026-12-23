@@ -88,6 +88,8 @@ func _physics_process(_d: float) -> bool:
 	match f:
 		1:
 			game = root.get_node("Game")
+			if DisplayServer.get_name() == "headless":   # (no window: a square 1920 x 1920, whose toasts wrap otherwise)
+				root.size = Vector2i(1600, 900)
 			game._reset()
 			GameSettings.big_text = OS.get_environment("BIG") != ""
 			GameSettings.apply()

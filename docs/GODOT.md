@@ -1963,3 +1963,25 @@ Probe `tests/probes/ux2_43.gd` (`GODSEED_LANG`, `BIG=1`, `SIZE=1280x720`, headle
   for three kinds and more; the "train" sound. It waits for the message on the screen; not in the first lessons, and what ended
   while you were away is only on the welcome-back card. In a battle nothing is said.
 - **Toasts** that would be three lines in a lane under about 370 wide go over the top bar; English talents use 18 px on narrow panels.
+
+## Final gate, round 43 (23 Dec 2026, qa)
+The nine roles' changes played together before main. New: `frame_probe.gd` (ms a frame in a big battle, on the map with
+four marches and in a full city; marches on the screen must move: pass/fail), `battle_kinds.gd` (a picture of every kind
+of battle with its HUD, and a march at three zooms). `missions_play.gd` takes `SEASON=3` (starts in the Age of Storms).
+- **What endless animation costs** (against 8cf61b4, headless, the game's own work, best medians of three runs): 48
+  bodies in a battle +0.2 to +0.5 ms (about 5-10%), a full city nothing, four marches on the map +0.7 ms (+45%), seen
+  from any height. Draw calls and triangles are the same (battle 267-276, map 264-340, city 157-196).
+- **Marches nobody sees stand still** (`MarchView._spare`): the squad is not processed while the camera does not see it
+  (16 m margin), and from more than 110 m away (a soldier is a few pixels) it is animated every third frame, the marches
+  taking turns. Whole map 1.3-1.4 ms a frame, no more than before the round (1.4-1.6); close to one march +0.4 ms.
+- **A toast on the god's words**: with a tall panel or a card open both the subtitle and a long toast went to the top bar,
+  one over the other (the Age's results: "Outer Pass lost..." half covered). The toast now stands left of the words, in
+  smaller letters if it must, whoever came first (`UiKit.bar_subtitle`, checked in `ux2_43`).
+- **Saves in the middle of the old "Take a shrine" / "Take an Inner Pass"** (`r42_w_shrine*.dat`, written by 8cf61b4):
+  each of the two missions is paid once and the chain goes on, for a shrine open, a shrine done, a Pass open, a Pass done.
+- **Larger text**: Polish prices under the champions ("20 Pieczęci") were cut by 5 px, and two god cards of the English
+  "Choose your god" ran 4 px over their foot. `lang_shots BIG=1`: 0 do not fit in all seven languages.
+- **Probe faults, mended**: `qa38_mailbox` still judged the list of before 21 Dec (letters that wait for an answer stand
+  first since); `ux39_shots` and `ux2_43` ran on headless Godot's square screen; `tutorial_probe`, `ruin_probe` and
+  `units_probe` tried to save pictures without a screen (script errors that were not the game's).
+- `text_hunt` says FAIL as on 8cf61b4: the known leftover after Larger text is turned on (see "Test round on day two").

@@ -22,7 +22,8 @@ func _find(n: Node, text: String) -> Button:
 
 
 func _shot(tag: String) -> void:
-	root.get_texture().get_image().save_png(out + "/ruin_%s.png" % tag)
+	if out != "" and DisplayServer.get_name() != "headless":
+		root.get_texture().get_image().save_png(out + "/ruin_%s.png" % tag)
 	print("shot ", tag)
 
 
