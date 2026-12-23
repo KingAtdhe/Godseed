@@ -328,19 +328,21 @@ func team_color() -> Color:
 	return Color(0.23, 0.55, 1.0) if team == 0 else Color(1.0, 0.22, 0.16)
 
 
-## The rings' brightness on this field: a pale ground (snow) wants darker paint. Battlefield sets it.
-static var ring_tone := 1.0
+## On a pale ground (snow) the rings are painted in deep, full colours. Battlefield sets it.
+static var ring_deep := false
 
 
 func _update_ring() -> void:
 	if _ring_mat == null:
 		return
-	var c := team_color() * ring_tone
+	var c := team_color()
+	if ring_deep:
+		c = Color.from_hsv(c.h, 1.0, 0.72)
 	if selected:
-		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0) if ring_tone >= 1.0 else Color(0.05, 0.55, 0.12, 1.0)
+		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0) if not ring_deep else Color(0.0, 0.5, 0.08, 1.0)
 		_ring.scale = Vector3(1.65, 1, 1.65) * radius
 	else:
-		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 0.85)
+		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 1.0 if ring_deep else 0.85)
 		_ring.scale = Vector3(1.4, 1, 1.4) * radius
 	_ring.visible = alive
 

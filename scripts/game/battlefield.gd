@@ -125,7 +125,7 @@ func _build_world() -> void:
 	pm.size = Vector2(160, 160)
 	var biome: String = camp.get("biome", "steppe")
 	pm.material = GroundMat.make(biome)
-	Unit.ring_tone = 0.55 if biome == "snow" and SagaScene.kind(camp) != "vault" else 1.0   # rings paled into the snow
+	Unit.ring_deep = biome == "snow" and SagaScene.kind(camp) != "vault"   # rings paled into the snow
 	ground.mesh = pm
 	add_child(ground)
 	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)   # pollen, dust, snow, mist or embers drifting over the field

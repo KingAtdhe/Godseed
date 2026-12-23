@@ -353,8 +353,8 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 	_begin()
 	# solid stone flights that go on where the model's own two stairs end (9.9 m out), in its dark warm stone;
 	# each step reaches the ground. They used to stand at the four quarters, brown slabs leading to a bare wall.
-	var stone := tmat("T_BasaltSlab", 2.0, Color(1.25, 0.98, 0.88))
-	var edge := tmat("T_BasaltSlab", 3.0, Color(0.85, 0.66, 0.6))
+	var stone := tmat("T_BasaltSlab", 2.0, Color(0.72, 0.7, 0.74))
+	var edge := tmat("T_BasaltSlab", 3.0, Color(0.55, 0.53, 0.56))
 	var drop := plateau_h - ground_h
 	plateau_r += 1.2
 	for a in [deg_to_rad(50.0), deg_to_rad(-50.0)]:
@@ -366,9 +366,9 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 			var top := -drop * t + 0.35
 			var bottom := -drop - 0.6
 			var p := out * (plateau_r + t * 6.0 - 0.9)
-			_box(root, Vector3(0.62, top - bottom, 3.6), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
+			_box(root, Vector3(0.62, top - bottom, 2.7), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
 		for s in [-1.0, 1.0]:  # low side walls along the flight
-			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 2.0 * s
+			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 1.5 * s
 					+ Vector3(0, -drop * 0.5 + 0.2, 0), -a, Vector2(0, -atan2(drop, 6.0)))
 	_finish(root)
 	_seed(root, 4.6, Vector3(0, 2.41 * S - 0.05, 0))
