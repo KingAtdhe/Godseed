@@ -1804,3 +1804,32 @@ Every screen walked in pictures and by measure (`lang_shots.gd`, `ux43.gd`). Wha
   panel, toasts, chapter titles, the Academy); `lang_shots.gd` also looks at every mission, the Saga tabs and toasts, and
   reports text out of its panel, words under an X, buttons too small or on one another, and panels that scroll
   (`SIZE=1280x720`). Sheet: `docs/godot_shots/ux_r43_sheet.jpg`.
+
+## Motion re-check, round 43 (23 Dec 2026, animator)
+Sheet: `docs/godot_shots/anim_r43_sheet.jpg`. New probes: `loop_probe.gd` (headless, pass/fail: every unit stands 40 s
+and walks 12 s without stopping, strikes at `hit_time` and is free when its clip ends), `villager_film.gd` (facing,
+turning, foot slip; pass/fail), `march_film.gd` (a march close up), `grip_shots.gd` (hand on the staff). `battle_film.gd`
+takes `CHIEF=HollowKnight` and `STAGE`.
+- **Frozen bodies**: a rigged unit's "Walk" and its preset "walk" are one clip under two names, and the second name
+  switched the loop off again: 61 of 77 units stopped after one cycle (2.3 s of walking, 15 s of standing) and glided.
+  `Unit._ready` now sets loops last. `loop_probe` on the old code: 120 failed, now 0.
+- **Beasts**: Attack and Hit are clips of their own (they end, the walk cycle does not). The Huntmother, Stonegrub and
+  Ashmaw (clips that run backwards) stayed locked 2.85 s after a blow instead of 1.16, so they struck less often than
+  their stats say. Measured after: Huntmother +0.32 / +0.50 (was +0.28 / +0.50), Stonegrub chiefs' lairs 0 to 0.09
+  harder (all still won 3/3). The Drowned Choir's "march" is one slow turn, not a cycle: it plays there and back.
+- **Marches** (`Unit.travel`): on the world map (6 m/s, bodies x1.35) those on foot use their run (3.4-4.1 m/s at 1x);
+  horses follow the ground up to 3.3x. The Militia and the Slinger have no run: 2.6x, they still slide about half.
+  The march buttons' time left now counts the march's own speed (a scout goes 2.5x).
+- **Siege Towers and Titan Engines** were built 90 degrees off: they rolled and shot sideways ("turn" in UnitDefs;
+  the turn sits inside the model node). The Titan's stone leaves the cannon's mouth.
+- **Sizes**: staves, spears and scythes follow the bearer's size every frame (the Ascendant city god held a 2 m scythe).
+- **The dead**: engines fall on their side (`_fall_over`, resting on their own points); wide beasts slump
+  (`RiggedUnit.SLUMP`); the whole body sinks away, however tall.
+- **Staffs**: `GripPose` closes the fingers round it (Benedikt, Toma, Silas, Oona; not Nerys, her sash is skinned to
+  her fingers).
+- **City and map**: the villagers' model faces +X, they walked sideways; steps match their pace, they turn round in
+  0.8 s. Bosses shown on the map with only a walk cycle breathe instead of treading on the spot (`RiggedUnit.stand`).
+- **God parts**: the Dawnbringer sun disc sits behind the head (it swallowed it); the Endless Night wings lose a loose
+  lump ("z", "cut" in GodLook.PARTS).
+- Left: the Titan Engine and engine wheels do not move their legs / turn (one-piece models); Knights' and Outriders'
+  horses slide a little on the world map; bodies that used to freeze now animate all the time (not timed on a phone).

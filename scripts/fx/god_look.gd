@@ -12,7 +12,8 @@ extends RefCounted
 
 const PARTS_DIR := "res://art/gods/parts/"
 ## Aspect id -> slot. Exalted picks sit on the head, Ascendant picks on the back. "w" = width of the part as a
-## share of the body's height.
+## share of the body's height. "z" = further behind the back (share of the height: the thick sun disc swallowed the
+## head), "cut" = a loose lump of the model that is left out (it hung in the air beside the god).
 const PARTS := {
 	"pyrelord": {"slot": "head", "w": 0.17}, "ashcaller": {"slot": "head", "w": 0.17},
 	"suneater": {"slot": "back", "w": 1.05}, "worldsmith": {"slot": "back", "w": 0.6},
@@ -21,9 +22,9 @@ const PARTS := {
 	"bloomward": {"slot": "head", "w": 0.17}, "wildbloom": {"slot": "head", "w": 0.3},
 	"worldroot": {"slot": "back", "w": 0.9}, "greencrown": {"slot": "back", "w": 1.0},
 	"soulbinder": {"slot": "head", "w": 0.17}, "nightveil": {"slot": "head", "w": 0.2},
-	"endlessnight": {"slot": "back", "w": 1.05}, "deathless": {"slot": "back", "w": 0.55},
+	"endlessnight": {"slot": "back", "w": 1.05, "cut": AABB(Vector3(-0.35, -0.48, -0.09), Vector3(0.22, 0.33, 0.11))}, "deathless": {"slot": "back", "w": 0.55},
 	"arbiter": {"slot": "head", "w": 0.17}, "bulwark": {"slot": "head", "w": 0.17},
-	"dawnbringer": {"slot": "back", "w": 0.6}, "highsun": {"slot": "back", "w": 0.85},
+	"dawnbringer": {"slot": "back", "w": 0.6, "z": 0.1}, "highsun": {"slot": "back", "w": 0.85},
 }
 ## Where a head piece sits on each rigged body, measured from its skinned head vertices: [seat height above the
 ## head bone, crown width, forward offset], all as shares of the body's height (crown width for a plain crown,
@@ -188,7 +189,7 @@ static func _attach(u: Node3D, part: Node3D, info: Dictionary, box: AABB, body: 
 	var at: Vector3
 	if bone >= 0:
 		var bg: Transform3D = u.global_transform.affine_inverse() * skel.global_transform * skel.get_bone_global_pose(bone)
-		at = bg.origin + (Vector3(0, h * float(fit[0]), h * float(fit[2])) if head else Vector3(0, h * 0.02, h * 0.06))
+		at = bg.origin + (Vector3(0, h * float(fit[0]), h * float(fit[2])) if head else Vector3(0, h * 0.02, h * (0.06 + float(info.get("z", 0.0)))))
 	else:
 		at = Vector3(box.get_center().x, box.end.y - h * (0.06 if head else 0.4),
 				box.get_center().z + (0.0 if head else box.size.z * 0.35))
@@ -208,6 +209,32 @@ static func _attach(u: Node3D, part: Node3D, info: Dictionary, box: AABB, body: 
 		host.add_child(part)
 		part.transform = host_u.affine_inverse() * want
 	part.set_meta("aspect_part", info["slot"])
+	if info.has("cut"):
+		_cut(part, info["cut"])
+
+
+static var _cuts := {}   # mesh -> the same without the triangles that lie wholly in the box
+
+static func _cut(part: Node3D, box: AABB) -> void:
+	for n in part.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if not _cuts.has(mi.mesh):
+			var out := ArrayMesh.new()
+			for si in mi.mesh.get_surface_count():
+				var arr := mi.mesh.surface_get_arrays(si)
+				if arr.is_empty():
+					continue
+				var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+				var keep := PackedInt32Array()
+				for t in range(0, ix.size(), 3):
+					if not (box.has_point(vs[ix[t]]) and box.has_point(vs[ix[t + 1]]) and box.has_point(vs[ix[t + 2]])):
+						keep.append_array([ix[t], ix[t + 1], ix[t + 2]])
+				arr[Mesh.ARRAY_INDEX] = keep
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				out.surface_set_material(out.get_surface_count() - 1, mi.mesh.surface_get_material(si))
+			_cuts[mi.mesh] = out
+		mi.mesh = _cuts[mi.mesh]
 
 
 static func _skeleton(u: Node) -> Skeleton3D:
