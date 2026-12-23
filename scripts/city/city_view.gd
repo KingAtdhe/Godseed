@@ -614,7 +614,7 @@ func _streets() -> void:
 	root.add_child(mi)
 	# houses first (they claim the best spots), then trees
 	var placed: Array[Vector2] = []
-	var houses := []   # [kind, scale, turn]
+	var houses := []   # [a cottage?, scale, turn]
 	var tree_x: Array[Transform3D] = []
 	var tries := 0
 	while placed.size() < HOUSES + TREES and tries < 6000:
@@ -626,7 +626,7 @@ func _streets() -> void:
 			continue
 		placed.append(q)
 		if house:
-			houses.append(["Cottage" if rng.randf() < 0.6 else "Townhouse", rng.randf_range(2.3, 2.7), rng.randf_range(-0.25, 0.25)])
+			houses.append([rng.randf() < 0.6, rng.randf_range(2.3, 2.7), rng.randf_range(-0.25, 0.25)])
 			if placed.size() == HOUSES:
 				_spread(placed, yards)   # before the trees look for room
 		else:
@@ -636,12 +636,12 @@ func _streets() -> void:
 		var q := placed[i]
 		if q == Vector2.INF:
 			continue
-		var kind: String = houses[i][0]
+		var kind := "Cottage" if houses[i][0] else "Townhouse"
 		var hn := MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), houses[i][1], atan2(-q.x, -q.y) + float(houses[i][2]))
 		hn.set_meta("house", true)
 		Look.rim(hn)
 		Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
-		if i % 4 == 0:  # every fourth house has a fire lit
+		if i % 6 == 0:  # some houses have a fire lit (each is a draw)
 			var pot := Vector3(-0.3, 1.75, -0.6) if kind == "Cottage" else Vector3(0.5, 3.15, -0.7)   # the model's chimney
 			Life.smoke(root, hn.transform * pot, 0.9)   # (it rose through the middle of the roof)
 	var cols := PackedColorArray()
