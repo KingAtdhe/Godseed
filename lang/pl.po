@@ -8678,16 +8678,40 @@ msgid "Speed"
 msgstr "Szybkość"
 
 #: scripts/ui/details.gd
-msgid "Elite"
-msgstr "Elita"
+msgid "Tier %d infantry"
+msgstr "Piechota, stopień %d"
 
 #: scripts/ui/details.gd
-msgid "Godseed"
-msgstr "Boskie Ziarno"
+msgid "Tier %d cavalry"
+msgstr "Jazda, stopień %d"
 
 #: scripts/ui/details.gd
-msgid "Tier %d"
-msgstr "Stopień %d"
+msgid "Tier %d archers"
+msgstr "Łucznicy, stopień %d"
+
+#: scripts/ui/details.gd
+msgid "Tier %d siege"
+msgstr "Machiny oblężnicze, stopień %d"
+
+#: scripts/ui/details.gd
+msgid "Elite infantry"
+msgstr "Elitarna piechota"
+
+#: scripts/ui/details.gd
+msgid "Elite cavalry"
+msgstr "Elitarna jazda"
+
+#: scripts/ui/details.gd
+msgid "Elite archers"
+msgstr "Elitarni łucznicy"
+
+#: scripts/ui/details.gd
+msgid "Elite siege"
+msgstr "Elitarne wojsko oblężnicze"
+
+#: scripts/ui/details.gd
+msgid "Godseed infantry"
+msgstr "Piechota z Boskiego Ziarna"
 
 #: scripts/ui/details.gd
 msgid "%s, Ascendant"
@@ -8707,7 +8731,7 @@ msgstr "%s (o %d%% więcej obrażeń)"
 
 #: scripts/ui/details.gd
 msgid "%s (they deal %d%% more)"
-msgstr "%s (zadają o %d%% więcej)"
+msgstr "%s (o %d%% więcej otrzymywanych obrażeń)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
@@ -8734,12 +8758,16 @@ msgid "Cost: %s; %s s to train."
 msgstr "Koszt: %s; szkolenie %s s."
 
 #: scripts/ui/details.gd
-msgid "Locked. Opens at: %s%s"
-msgstr "Zablokowane. Otwiera się: %s%s"
+msgid "Locked. Only the god of %s can raise them."
+msgstr "Zablokowane. Tylko dla domeny %s."
 
 #: scripts/ui/details.gd
-msgid " (%s Faith earned, Sanctum %d)."
-msgstr " (zdobyta Wiara: %s, Sanktuarium %d)."
+msgid "Locked. Opens when your god is %s (%s Faith earned, Sanctum %d)."
+msgstr "Zablokowane. Otwiera się, gdy twój bóg osiągnie etap: %s (zdobyta Wiara: %s, Sanktuarium %d)."
+
+#: scripts/ui/details.gd
+msgid "Locked. Build the %s to train them."
+msgstr "Zablokowane. Najpierw potrzebny budynek: %s."
 
 #: scripts/ui/details.gd
 msgid "Uses it after 5 s of fighting, then every %s s."

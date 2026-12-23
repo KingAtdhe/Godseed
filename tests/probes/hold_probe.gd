@@ -280,6 +280,35 @@ func _plan() -> void:
 				break, 2)
 
 
+## The troop card's words in every language, for every god: the kind is one whole text ("Elitarni łucznicy", 23 Dec 2026),
+## a locked troop says why in one sentence.
+func _troop_words() -> void:
+	var det: Script = load("res://scripts/ui/details.gd")
+	var was := [Lang.code, g.domain]
+	var en := {}
+	for l in Lang.NAMES:
+		Lang.use(l)
+		var bad_ones := PackedStringArray()
+		var show := {}
+		for dm in UnitDefs.DOMAIN_ORDER:
+			g.domain = dm
+			for t in g.TROOPS:
+				var c: Dictionary = det.troop(t)
+				var lock: String = c["lines"][2]
+				show[c["sub"]] = true
+				show[lock] = true
+				if l == "en":
+					en[dm + t] = [c["sub"], lock]
+				elif c["sub"] == en[dm + t][0] or lock != "" and lock == en[dm + t][1]:
+					bad_ones.append("%s: %s, %s" % [t, c["sub"], lock])
+				for w in [c["sub"], lock, c["good"], c["bad"]]:
+					if "%" in String(w).replace(" %", "%").replace("%)", ")").replace("% ", " ") or ": :" in w or ".." in w:
+						bad_ones.append("%s: %s" % [t, w])
+		_check(bad_ones.is_empty(), "troop cards in %s: %s" % [l, " | ".join(bad_ones if not bad_ones.is_empty() else PackedStringArray(show.keys()))])
+	Lang.use(was[0])
+	g.domain = was[1]
+
+
 func _tall() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(10, 900)
@@ -289,6 +318,7 @@ func _tall() -> Control:
 func _process(_d: float) -> bool:
 	if g == null:
 		_setup()
+		_troop_words()
 		_plan()
 	wait -= 1
 	if wait > 0:

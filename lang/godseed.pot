@@ -8678,15 +8678,39 @@ msgid "Speed"
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "Elite"
+msgid "Tier %d infantry"
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "Godseed"
+msgid "Tier %d cavalry"
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "Tier %d"
+msgid "Tier %d archers"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Tier %d siege"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Elite infantry"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Elite cavalry"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Elite archers"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Elite siege"
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Godseed infantry"
 msgstr ""
 
 #: scripts/ui/details.gd
@@ -8734,11 +8758,15 @@ msgid "Cost: %s; %s s to train."
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "Locked. Opens at: %s%s"
+msgid "Locked. Only the god of %s can raise them."
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid " (%s Faith earned, Sanctum %d)."
+msgid "Locked. Opens when your god is %s (%s Faith earned, Sanctum %d)."
+msgstr ""
+
+#: scripts/ui/details.gd
+msgid "Locked. Build the %s to train them."
 msgstr ""
 
 #: scripts/ui/details.gd

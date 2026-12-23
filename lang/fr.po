@@ -8678,16 +8678,40 @@ msgid "Speed"
 msgstr "Vitesse"
 
 #: scripts/ui/details.gd
-msgid "Elite"
-msgstr "Élite"
+msgid "Tier %d infantry"
+msgstr "Infanterie de palier %d"
 
 #: scripts/ui/details.gd
-msgid "Godseed"
-msgstr "Graine divine"
+msgid "Tier %d cavalry"
+msgstr "Cavalerie de palier %d"
 
 #: scripts/ui/details.gd
-msgid "Tier %d"
-msgstr "Palier %d"
+msgid "Tier %d archers"
+msgstr "Archers de palier %d"
+
+#: scripts/ui/details.gd
+msgid "Tier %d siege"
+msgstr "Siège de palier %d"
+
+#: scripts/ui/details.gd
+msgid "Elite infantry"
+msgstr "Infanterie d'élite"
+
+#: scripts/ui/details.gd
+msgid "Elite cavalry"
+msgstr "Cavalerie d'élite"
+
+#: scripts/ui/details.gd
+msgid "Elite archers"
+msgstr "Archers d'élite"
+
+#: scripts/ui/details.gd
+msgid "Elite siege"
+msgstr "Siège d'élite"
+
+#: scripts/ui/details.gd
+msgid "Godseed infantry"
+msgstr "Infanterie de la Graine divine"
 
 #: scripts/ui/details.gd
 msgid "%s, Ascendant"
@@ -8707,7 +8731,7 @@ msgstr "%s (%d %% de dégâts en plus)"
 
 #: scripts/ui/details.gd
 msgid "%s (they deal %d%% more)"
-msgstr "%s (ils infligent %d %% de plus)"
+msgstr "%s (%d %% de dégâts subis en plus)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
@@ -8734,12 +8758,16 @@ msgid "Cost: %s; %s s to train."
 msgstr "Coût : %s ; %s s d'entraînement."
 
 #: scripts/ui/details.gd
-msgid "Locked. Opens at: %s%s"
-msgstr "Verrouillé. S'ouvre à : %s%s"
+msgid "Locked. Only the god of %s can raise them."
+msgstr "Verrouillé. Réservé au domaine %s."
 
 #: scripts/ui/details.gd
-msgid " (%s Faith earned, Sanctum %d)."
-msgstr " (%s de foi gagnée, Sanctum %d)."
+msgid "Locked. Opens when your god is %s (%s Faith earned, Sanctum %d)."
+msgstr "Verrouillé. S'ouvre quand ton dieu atteint le stade : %s (%s de foi gagnée, Sanctum %d)."
+
+#: scripts/ui/details.gd
+msgid "Locked. Build the %s to train them."
+msgstr "Verrouillé. Bâtiment à construire d'abord : %s."
 
 #: scripts/ui/details.gd
 msgid "Uses it after 5 s of fighting, then every %s s."

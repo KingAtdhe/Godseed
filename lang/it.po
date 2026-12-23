@@ -8678,16 +8678,40 @@ msgid "Speed"
 msgstr "Velocità"
 
 #: scripts/ui/details.gd
-msgid "Elite"
-msgstr "Truppa scelta"
+msgid "Tier %d infantry"
+msgstr "Fanteria di grado %d"
 
 #: scripts/ui/details.gd
-msgid "Godseed"
-msgstr "Seme divino"
+msgid "Tier %d cavalry"
+msgstr "Cavalleria di grado %d"
 
 #: scripts/ui/details.gd
-msgid "Tier %d"
-msgstr "Grado %d"
+msgid "Tier %d archers"
+msgstr "Arcieri di grado %d"
+
+#: scripts/ui/details.gd
+msgid "Tier %d siege"
+msgstr "Assedio di grado %d"
+
+#: scripts/ui/details.gd
+msgid "Elite infantry"
+msgstr "Fanteria scelta"
+
+#: scripts/ui/details.gd
+msgid "Elite cavalry"
+msgstr "Cavalleria scelta"
+
+#: scripts/ui/details.gd
+msgid "Elite archers"
+msgstr "Arcieri scelti"
+
+#: scripts/ui/details.gd
+msgid "Elite siege"
+msgstr "Assedio scelto"
+
+#: scripts/ui/details.gd
+msgid "Godseed infantry"
+msgstr "Fanteria del Seme divino"
 
 #: scripts/ui/details.gd
 msgid "%s, Ascendant"
@@ -8707,7 +8731,7 @@ msgstr "%s (%d%% di danni in più)"
 
 #: scripts/ui/details.gd
 msgid "%s (they deal %d%% more)"
-msgstr "%s (infliggono il %d%% in più)"
+msgstr "%s (%d%% di danni subiti in più)"
 
 #: scripts/ui/details.gd
 msgid "walls (a tenth of a march in siege breaks them)"
@@ -8734,12 +8758,16 @@ msgid "Cost: %s; %s s to train."
 msgstr "Costo: %s; %s s di addestramento."
 
 #: scripts/ui/details.gd
-msgid "Locked. Opens at: %s%s"
-msgstr "Bloccato. Si apre con: %s%s"
+msgid "Locked. Only the god of %s can raise them."
+msgstr "Bloccato. Solo per il dominio %s."
 
 #: scripts/ui/details.gd
-msgid " (%s Faith earned, Sanctum %d)."
-msgstr " (%s di fede guadagnata, Sacrario %d)."
+msgid "Locked. Opens when your god is %s (%s Faith earned, Sanctum %d)."
+msgstr "Bloccato. Si apre quando il tuo dio raggiunge lo stadio: %s (%s di fede guadagnata, Sacrario %d)."
+
+#: scripts/ui/details.gd
+msgid "Locked. Build the %s to train them."
+msgstr "Bloccato. Prima va costruito l'edificio: %s."
 
 #: scripts/ui/details.gd
 msgid "Uses it after 5 s of fighting, then every %s s."
