@@ -2184,3 +2184,34 @@ it 109, pt_BR 103, pl 139 of 2,742. Still **machine-made: no native speaker has 
   redone, machine-made. `hold_probe` prints and checks every troop's card for every god in seven languages.
 - **Checked**: `check_scripts`, `save`, `oldsave`, `troops`, `lang`, `hold`, `missions`, `rewards`, `content` pass; `text_probe` fails on
   the six unrecorded chapter lines only; `lang.py --check` ok; the Veil Archers' card looked at in Polish and German.
+
+## Test round on rounds 44-46 (23 Dec 2026, qa)
+New probes: `qa47_play.gd` (real time; rules, open cards, voice, `ONLY=cross CROSS=20`), `qa47_marches.gd` (every body on a
+march, `GODSEED_NO_PACK=1` for the stand-ins). `balance_probe` takes `REPEAT=40 MATCH="Outrider v Slinger"`. No credits spent.
+- **Fixed, a march lost its fight** (older than round 44): a wandering Behemoth at a lair just cleared, or a caravan at a field just emptied,
+  stood there on the map, but the march sent for it turned back without a word (`Game._arrive` looked at the lair only).
+- **Fixed, open cards and panels stood still**: the mission card kept "slain" after midnight, "Go" on a mission done meanwhile and
+  "Close" on one whose day had come (`MissionCard._follow`, once a second, never under a finger); a site's panel kept
+  offering a wanderer, caravan or lair that was gone (`WorldMap._site_key`: day, alive, held, event, wave). A panel made anew picks the troops anew.
+- **Fixed, the subtitle went out after a second** when a god line began while the words before still faded.
+- **Fixed, the old chapter's words over the new card**: a chapter claimed within 0.6 s of opening the card, the next one without a
+  recording: he said the old line. Chapters without a recording are silent, no horn, no error, for all five gods.
+- **Fixed, small**: "march" is small talk now and does not cut a chapter's line (Go, then Attack at once, lost it for good); a chime waiting
+  as the phone put the app away rang on return; an eased old Rite could read "6 / 5"; "the Drowned Choir, wandering" began small; `UiKit.on_subtitle`
+  wrote an engine error every frame a toast stood beside a panel.
+- **The line lost between map and city: cause not found.** 36 crossings, left at any moment, 16 of them with three busy processes beside: heard to the
+  end each time. The one way to miss it found: the city takes longer to open than the line lasts (7 s; forced with a 12 s stall);
+  the sound goes on meanwhile, only the check comes too late. It may be what that run saw, not proven.
+- **Balance**: no drift. "Outrider v Slinger [A]" is a coin toss: with places jittered 26 of 40 won, margin +0.015 (sd 0.092); from the
+  other side 40 of 40, +0.267. The scripts of 2612440 give the same numbers to the last digit. Without jitter `balance_probe` plays one
+  same fight each time, so a single row near 0 says nothing. The other five pairs hold from both sides, 10 of 10. Champions (3 runs each): +0.17 (Ysra)
+  to +0.41 (Seraphine), none -0.03; round 43 had +0.20 to +0.44, none +0.01.
+- **Speed** against 2612440 (headless, quietest of 5 runs): battle standing 6.80 / 6.63 ms, fighting 3.45 / 3.45; the map with marches within the
+  noise of the machine (another role worked beside).
+- **Played**: the mission chain of a whole Age by real taps for Tide and Aurum and into the next Age (212 checks); `age_probe` Tide and Umbra;
+  the tutorial for Umbra (Polish, 20:9) and Aurum (English, 16:9) with pictures; 55 game minutes of random taps on three seeds (low graphics with
+  larger text; the extra pack landing midway): no script error, nothing lost. 30 minutes on the map with marches 164 -> 170 MB, mixed play
+  245-260 MB: level. `lang_shots` English and Polish at 16:9 and 20:9: 0 do not fit. All 16 fixture saves: one Behemoth, counted once.
+- **Probe fault, mended**: `ux2_43` counted the training chime before the chime queue (by the clock) had let it out in a fast headless run.
+- **Not looked at**: a phone; nobody listened. Marches of Saplings other than Ember's (they never march).
+- **Known, not new**: "!is_inside_tree" in the log after a scene change (a tween left behind; the same on 2612440).
