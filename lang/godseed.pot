@@ -1394,7 +1394,7 @@ msgid "Hunter's Rite"
 msgstr ""
 
 #: scripts/game/events.gd
-msgid "{hunt} points for every battle you win on the world map, {capture} for a Pass or shrine."
+msgid "{battle} points for every battle you win on the world map, {capture} for a Pass or shrine."
 msgstr ""
 
 #: scripts/game/events.gd
@@ -1410,7 +1410,7 @@ msgid "War Rite"
 msgstr ""
 
 #: scripts/game/events.gd
-msgid "{defend} points for a city defended, {capture} for a Pass or shrine, {hunt} for any other battle won on the world map. A rival lord adds {lord_win}, a champion in the lead {champion_win}. The Behemoth pays half as much loot again."
+msgid "{defend} points for a city defended, {capture} for a Pass or shrine, {battle} for any other battle won on the world map. A rival lord adds {lord_win}, a champion in the lead {champion_win}. The Behemoth, beaten once a day, pays half as much loot again."
 msgstr ""
 
 #: scripts/game/game_state.gd
@@ -3190,11 +3190,11 @@ msgid "Lairs this strong lie in the Heartlands, beyond the Outer Passes. A beate
 msgstr ""
 
 #: scripts/game/missions.gd
-msgid "Few lairs are this strong, but a beaten one fills up again within minutes. Rival lords and Behemoths of that level count too."
+msgid "Few lairs are this strong, but a beaten one fills up again within minutes. Behemoths count too."
 msgstr ""
 
 #: scripts/game/missions.gd
-msgid "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Rival lords and Behemoths of that level count too."
+msgid "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Behemoths count too."
 msgstr ""
 
 #: scripts/game/missions.gd
@@ -3378,7 +3378,11 @@ msgid "Slay a Behemoth"
 msgstr ""
 
 #: scripts/game/missions.gd
-msgid "Its lair stands in the Heartlands. Send a full march with your god and your champion. A wandering Behemoth counts too."
+msgid "Its lair stands in the Heartlands. It can be beaten once a day: send a full march with your god and your champion. A wandering Behemoth counts too."
+msgstr ""
+
+#: scripts/game/missions.gd
+msgid "Today's Behemoth is slain. The next one rises in its lair tomorrow, in {t}. A wandering Behemoth counts too."
 msgstr ""
 
 #: scripts/game/missions.gd
@@ -4339,6 +4343,10 @@ msgstr ""
 
 #: scripts/game/saga.gd
 msgid "Step %d: still hidden"
+msgstr ""
+
+#: scripts/game/saga.gd
+msgid "(Today's Behemoth is slain. The next one rises tomorrow, in %s.)"
 msgstr ""
 
 #: scripts/game/saga.gd
@@ -6095,6 +6103,14 @@ msgstr ""
 
 #: scripts/game/season.gd
 msgid "Steadfast"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "%dd %02dh"
+msgstr ""
+
+#: scripts/game/season.gd
+msgid "%dh %02dm"
 msgstr ""
 
 #: scripts/game/season.gd
@@ -8402,7 +8418,7 @@ msgid "They are stronger than your defence."
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils."
+msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it, apart from the one in its lair. Beat a horde for Faith, Relics and Sigils."
 msgstr ""
 
 #: scripts/ui/details.gd
@@ -9234,7 +9250,7 @@ msgid "There is none on the map right now."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A rival lord of that level counts too."
+msgid "No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A Behemoth counts too."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -9622,6 +9638,10 @@ msgid "Your army has arrived: %s. To battle!"
 msgstr ""
 
 #: scripts/world/world_map.gd
+msgid "Today's Behemoth is already slain: your march turns back. The next one rises tomorrow, in %s."
+msgstr ""
+
+#: scripts/world/world_map.gd
 msgid "March home. %s"
 msgstr ""
 
@@ -9646,6 +9666,30 @@ msgid "State"
 msgstr ""
 
 #: scripts/world/world_map.gd
+msgid "in its lair"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "slain"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Returns"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "tomorrow, in %s"
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "It can be beaten once a day."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "Tap to open it."
+msgstr ""
+
+#: scripts/world/world_map.gd
 msgid "cleared"
 msgstr ""
 
@@ -9655,10 +9699,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Chief"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Tap to open it."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -9766,11 +9806,15 @@ msgid "The Hollow Tide: this lair fights as level %d, and pays for it."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Slain. Another Behemoth rises from the Hollow in %s."
+msgid "Slain for today. The next Behemoth rises here tomorrow, in %s."
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "The biggest of the Hollow, and a different one each day. Bring your strongest army and your god."
+msgid "A wandering Behemoth is apart from it: you can fight one whenever it rests at a lair."
+msgstr ""
+
+#: scripts/world/world_map.gd
+msgid "The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -9802,7 +9846,7 @@ msgid "%s, wandering"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more."
+msgid "A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10450,7 +10494,7 @@ msgid "Cleared  %s"
 msgstr ""
 
 #: scripts/world/world_overlay.gd
-msgid "Behemoth slain  %s"
+msgid "Behemoth slain, back in %s"
 msgstr ""
 
 #: scripts/world/world_overlay.gd
@@ -10463,14 +10507,6 @@ msgstr ""
 
 #: scripts/world/world_overlay.gd
 msgid "cursed"
-msgstr ""
-
-#: scripts/world/world_overlay.gd
-msgid "%dd %02dh"
-msgstr ""
-
-#: scripts/world/world_overlay.gd
-msgid "%dh %02dm"
 msgstr ""
 
 #: words.txt

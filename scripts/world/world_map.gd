@@ -65,6 +65,7 @@ func _ready() -> void:
 	_built_domain = Game.domain
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	Game.battle_ready.connect(_on_battle_ready)
+	Game.march_arrived.connect(_on_march_arrived)
 	Game.march_home.connect(_on_march_home)
 	Game.built.connect(_on_built)
 	Game.researched.connect(_on_researched)
@@ -91,6 +92,7 @@ func _ready() -> void:
 		if m["phase"] == "battle":
 			if Game.fight_over(m):   # the march before it finished the job
 				m["phase"] = "back"
+				_on_march_arrived(m)
 				continue
 			_on_battle_ready(m)
 			break
@@ -561,6 +563,8 @@ func _process(_delta: float) -> void:
 	for s in gen.sites:
 		if s["kind"] in ["lair", "node", "behemoth"]:
 			site_nodes[s["id"]].visible = Game.site_state(s["id"])["alive"]
+			if s["kind"] == "behemoth":
+				_watch_behemoth(s)
 		elif s["kind"] == "pass":
 			site_nodes[s["id"]].get_node("hollow").visible = not Game.held(s["id"])
 	_update_march_list()
@@ -657,7 +661,7 @@ func mission_go(go: Dictionary) -> void:
 			cam.look_at_point(Vector3(p.x, 0, p.y + cam.distance * 0.22))   # above the panel that opens
 			_open_site(s)
 			if s["kind"] == "lair" and Saga.lair_level(Game, s["id"], int(s["level"])) < int(go.get("level", 0)):
-				_show_toast(Lang.f("No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A rival lord of that level counts too.",
+				_show_toast(Lang.f("No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A Behemoth counts too.",
 						int(go.get("level", 0))))
 			if site_nodes.has(s["id"]):
 				SkillFX.burst(self, site_top(s), Color(1.0, 0.85, 0.4), 2.2)
@@ -1468,6 +1472,39 @@ func _on_battle_ready(m: Dictionary) -> void:
 		get_tree().change_scene_to_file(BATTLE))
 
 
+## A march that finds the day's Behemoth already beaten (by one before it) turns round: say so, and when to come again.
+func _on_march_arrived(m: Dictionary) -> void:
+	if m["kind"] == "attack" and m["target"] == Game.BEHEMOTH and m["phase"] == "back" and Game.behemoth_down():
+		_show_toast(Lang.f("Today's Behemoth is already slain: your march turns back. The next one rises tomorrow, in %s.",
+				WorldOverlay.clock_nb(Game.to_tomorrow())))
+
+
+var _beh := ""          # the Behemoth standing on the map
+var _beh_up := true
+
+
+## The Behemoth's lair while the map is open: a new day's one takes the old one's place, and its open panel follows
+## when it falls due or the day turns.
+func _watch_behemoth(s: Dictionary) -> void:
+	var id := UnitDefs.behemoth_today()
+	var up: bool = not Game.behemoth_down()
+	if id == _beh and up == _beh_up:
+		return
+	var first := _beh == ""
+	if id != _beh and not first:
+		var old: Node3D = site_nodes[s["id"]]
+		var n := MapProps.behemoth(id)
+		n.position = old.position
+		n.visible = up
+		old.queue_free()
+		add_child(n)
+		site_nodes[s["id"]] = n
+	_beh = id
+	_beh_up = up
+	if not first and _panel.visible and _panel_site == s["id"]:
+		_open_site(s)
+
+
 func _on_mail(_m: Variant) -> void:
 	SfxBus.soft("mail")   # gives way to a Saga moment's own sound
 
@@ -1629,7 +1666,12 @@ func hold_details(p: Vector2) -> Variant:
 		stats.append(["Left", int(st["amount"])])
 	elif s["kind"] in ["pass", "shrine", "gate", "heart"]:
 		stats.append(["Held by", Lang.t("You") if Game.held(s["id"]) else Lang.t("the Hollow")])
-	elif s["kind"] in ["lair", "behemoth", "ruin"] and not st["alive"]:
+	elif s["kind"] == "behemoth":
+		stats.append(["State", Lang.t("slain") if not st["alive"] else Lang.t("in its lair")])
+		if not st["alive"]:
+			stats.append(["Returns", Lang.f("tomorrow, in %s", WorldOverlay.clock_nb(st["respawn"]))])
+		return {"title": site_label(s), "stats": stats, "lines": ["It can be beaten once a day.", "Tap to open it."]}
+	elif s["kind"] in ["lair", "ruin"] and not st["alive"]:
 		stats.append(["State", Lang.t("cleared")])
 	elif s["kind"] == "lair":   # today's brood and chief (HollowKin)
 		var lvk := Saga.lair_level(Game, s["id"], int(s.get("level", 1)))   # the level it fights at, as start_battle
@@ -1745,13 +1787,14 @@ func _open_site(s: Dictionary) -> void:
 		"behemoth":
 			_title(site_label(s), "lair")
 			if not st["alive"]:
-				_text(Lang.f("Slain. Another Behemoth rises from the Hollow in %s.", WorldOverlay._clock(st["respawn"])))
+				_text(Lang.f("Slain for today. The next Behemoth rises here tomorrow, in %s.", WorldOverlay.clock_nb(st["respawn"])) +
+						"\n" + Lang.t("A wandering Behemoth is apart from it: you can fight one whenever it rests at a lair."))
 			else:
-				_text(Lang.t("The biggest of the Hollow, and a different one each day. Bring your strongest army and your god.") +
+				_text(Lang.t("The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god.") +
 						(" " + Lang.t("The weekend's Behemoth Raid: half as much loot again.") if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
 				_text(Lang.f("Hollow: %s", _units_text(Game.guards(s["level"], "behemoth"))) + "\n" +
-						Lang.f("Loot: %s", _loot_text(Game.loot(s["level"], "behemoth", Game.BEHEMOTH_HOST[Game.stage()]))))
+						Lang.f("Loot: %s", _loot_text(Game.behemoth_loot(int(s["level"])))))
 				_send_rows("attack", s)
 		"node":
 			_title(site_label(s), "fields")
@@ -1782,8 +1825,9 @@ func _saga_site(s: Dictionary) -> bool:
 		match ev:
 			"wander":
 				_title(Lang.f("%s, wandering", eb["name"]), "lair")
-				_text(Lang.f("A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more.",
+				_text(Lang.f("A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day.",
 						WorldOverlay._clock(int(Game.saga["wander"]["until"]) - int(Game.clock))))
+				_text(Lang.f("Loot: %s", _loot_text(SagaMore.loot(Game, Game.saga["wander"], Saga.wander_loot(Game)))))
 			"caravan":
 				var raid: bool = Game.saga["caravan"].get("raid", true)
 				_title(Lang.f("Caravan of %s", eb["name"]) if raid else Lang.t("A caravan in danger"), "fields")

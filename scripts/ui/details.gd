@@ -202,7 +202,7 @@ static func raid() -> Dictionary:
 	return {"title": Lang.f("%s attacks", Game.raid["name"]), "icon": Icons.res("ui_defend"), "stats": stats,
 			"bad": ["They are far weaker than your defence.", "They are weaker than your defence.",
 					"They are a match for your defence.", "They are stronger than your defence."][Game.raid_odds_level()],
-			"lines": [Lang.t("A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils.") if tide else "",
+			"lines": [Lang.t("A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it, apart from the one in its lair. Beat a horde for Faith, Relics and Sigils.") if tide else "",
 			"Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive.",
 			Lang.f("If the city falls they plunder a quarter of what the Storehouse does not protect, and your god is Wounded for %d hours.", int(Game.WOUND_SECS / 3600.0))]}
 

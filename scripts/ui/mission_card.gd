@@ -420,6 +420,11 @@ static func find_site(sites: Array, go: Dictionary, home: Vector2) -> Dictionary
 					if not fresh:
 						continue
 					fresh = false
+			"behemoth":   # in its own lair (down until tomorrow once beaten), or one that wanders now
+				var wander := Saga.event_at(Game, id) == "wander"
+				if s["kind"] != kind and not wander:
+					continue
+				fresh = wander or Game.site_state(id)["alive"]
 			_:
 				if s["kind"] != kind or int(s.get("level", 0)) < lv:
 					continue

@@ -5,7 +5,7 @@ class_name Rites
 
 ## id -> text (%d = goal), the event Game.note() counts, the goal at Seed and its growth per stage, the minimum stage
 const POOL := {
-	"hunt": {"text": "Defeat %d Hollow lairs", "event": "hunt", "goal": 3, "grow": 1},
+	"hunt": {"text": "Defeat %d Hollow lairs", "event": "hunt", "goal": 3, "grow": 0.5},   # 3 to 5 lairs
 	"gather": {"text": "Bring home %d resources from fields", "event": "gather", "goal": 1500, "grow": 1500},
 	"train": {"text": "Train %d troops", "event": "train", "goal": 10, "grow": 10},
 	"build": {"text": "Start %d builds or upgrades", "event": "build", "goal": 2, "grow": 0},
@@ -41,9 +41,12 @@ static func roll(day: int, stage: int, built: Dictionary) -> Array:
 	ids.push_front("hunt")
 	var out: Array = []
 	for id in ids.slice(0, PER_DAY):
-		var d: Dictionary = POOL[id]
-		out.append({"id": id, "n": 0, "goal": int(d["goal"]) + int(d["grow"]) * stage, "claimed": false})
+		out.append({"id": id, "n": 0, "goal": goal(id, stage), "claimed": false})
 	return out
+
+
+static func goal(id: String, stage: int) -> int:
+	return int(float(POOL[id]["goal"]) + float(POOL[id]["grow"]) * stage)
 
 
 static func text(r: Dictionary) -> String:

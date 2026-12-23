@@ -1394,8 +1394,8 @@ msgid "Hunter's Rite"
 msgstr "Rite des chasseurs"
 
 #: scripts/game/events.gd
-msgid "{hunt} points for every battle you win on the world map, {capture} for a Pass or shrine."
-msgstr "{hunt} points pour chaque bataille gagnée sur la carte du monde, {capture} pour un Col ou un sanctuaire."
+msgid "{battle} points for every battle you win on the world map, {capture} for a Pass or shrine."
+msgstr "{battle} points pour chaque bataille gagnée sur la carte du monde, {capture} pour un Col ou un sanctuaire."
 
 #: scripts/game/events.gd
 msgid "Faith Festival"
@@ -1410,8 +1410,8 @@ msgid "War Rite"
 msgstr "Rite de guerre"
 
 #: scripts/game/events.gd
-msgid "{defend} points for a city defended, {capture} for a Pass or shrine, {hunt} for any other battle won on the world map. A rival lord adds {lord_win}, a champion in the lead {champion_win}. The Behemoth pays half as much loot again."
-msgstr "{defend} points pour une cité défendue, {capture} pour un Col ou un sanctuaire, {hunt} pour toute autre bataille gagnée sur la carte du monde. Un seigneur rival en ajoute {lord_win}, un champion en tête {champion_win}. Le Béhémoth donne moitié plus de butin."
+msgid "{defend} points for a city defended, {capture} for a Pass or shrine, {battle} for any other battle won on the world map. A rival lord adds {lord_win}, a champion in the lead {champion_win}. The Behemoth, beaten once a day, pays half as much loot again."
+msgstr "{defend} points pour une cité défendue, {capture} pour un Col ou un sanctuaire, {battle} pour toute autre bataille gagnée sur la carte du monde. Un seigneur rival en ajoute {lord_win}, un champion en tête {champion_win}. Le Béhémoth, à vaincre une fois par jour, donne moitié plus de butin."
 
 #: scripts/game/game_state.gd
 msgid "Event rewards"
@@ -3190,12 +3190,12 @@ msgid "Lairs this strong lie in the Heartlands, beyond the Outer Passes. A beate
 msgstr "Des repaires aussi forts sont dans les Terres du Cœur, au-delà des Cols extérieurs. Un repaire vaincu se remplit de nouveau en quelques minutes."
 
 #: scripts/game/missions.gd
-msgid "Few lairs are this strong, but a beaten one fills up again within minutes. Rival lords and Behemoths of that level count too."
-msgstr "Peu de repaires sont aussi forts, mais un repaire vaincu se remplit de nouveau en quelques minutes. Les seigneurs rivaux et les Béhémoths de ce niveau comptent aussi."
+msgid "Few lairs are this strong, but a beaten one fills up again within minutes. Behemoths count too."
+msgstr "Peu de repaires sont aussi forts, mais un repaire vaincu se remplit de nouveau en quelques minutes. Les Béhémoths comptent aussi."
 
 #: scripts/game/missions.gd
-msgid "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Rival lords and Behemoths of that level count too."
-msgstr "La Marée des Creux renforce chaque repaire de {up} niveaux : les plus forts des Terres du Cœur comptent maintenant. Les seigneurs rivaux et les Béhémoths de ce niveau comptent aussi."
+msgid "The Hollow Tide makes every lair {up} levels stronger: the strongest in the Heartlands count now. Behemoths count too."
+msgstr "La Marée des Creux renforce chaque repaire de {up} niveaux : les plus forts des Terres du Cœur comptent maintenant. Les Béhémoths comptent aussi."
 
 #: scripts/game/missions.gd
 msgid "Bring home %d resources from fields"
@@ -3378,8 +3378,12 @@ msgid "Slay a Behemoth"
 msgstr "Abats un Béhémoth"
 
 #: scripts/game/missions.gd
-msgid "Its lair stands in the Heartlands. Send a full march with your god and your champion. A wandering Behemoth counts too."
-msgstr "Son repaire est dans les Terres du Cœur. Envoie une marche pleine avec ton dieu et ton champion. Un Béhémoth errant compte aussi."
+msgid "Its lair stands in the Heartlands. It can be beaten once a day: send a full march with your god and your champion. A wandering Behemoth counts too."
+msgstr "Son repaire est dans les Terres du Cœur. Tu peux le vaincre une fois par jour : envoie une marche pleine avec ton dieu et ton champion. Un Béhémoth errant compte aussi."
+
+#: scripts/game/missions.gd
+msgid "Today's Behemoth is slain. The next one rises in its lair tomorrow, in {t}. A wandering Behemoth counts too."
+msgstr "Le Béhémoth du jour est abattu. Le prochain surgira demain dans son repaire, dans {t}. Un Béhémoth errant compte aussi."
 
 #: scripts/game/missions.gd
 msgid "Break %d [siege|sieges]"
@@ -4340,6 +4344,10 @@ msgstr "Les quatre Travaux de la semaine"
 #: scripts/game/saga.gd
 msgid "Step %d: still hidden"
 msgstr "Étape %d : encore cachée"
+
+#: scripts/game/saga.gd
+msgid "(Today's Behemoth is slain. The next one rises tomorrow, in %s.)"
+msgstr "(Le Béhémoth du jour est abattu. Le prochain surgira demain, dans %s.)"
 
 #: scripts/game/saga.gd
 msgid "Step %d: %s"
@@ -6096,6 +6104,14 @@ msgstr "Exalté"
 #: scripts/game/season.gd
 msgid "Steadfast"
 msgstr "Inébranlable"
+
+#: scripts/game/season.gd
+msgid "%dd %02dh"
+msgstr "%d j %02d h"
+
+#: scripts/game/season.gd
+msgid "%dh %02dm"
+msgstr "%d h %02d min"
 
 #: scripts/game/season.gd
 msgid "The Godwell is yours. Your god drinks from it, and its statue will stand on the rim in the Ages to come."
@@ -8402,8 +8418,8 @@ msgid "They are stronger than your defence."
 msgstr "Ils sont plus forts que ta défense."
 
 #: scripts/ui/details.gd
-msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it. Beat one for Faith, Relics and Sigils."
-msgstr "Tant que dure la Marée, une horde vient environ une fois par jour, chacune plus grande que la précédente. Au jour 42, un Béhémoth l'accompagne. Bats-en une pour de la foi, des reliques et des sceaux."
+msgid "A horde comes about once a day while the Tide lasts, each bigger than the last. On day 42 a Behemoth walks with it, apart from the one in its lair. Beat a horde for Faith, Relics and Sigils."
+msgstr "Tant que dure la Marée, une horde vient environ une fois par jour, chacune plus grande que la précédente. Au jour 42, un Béhémoth l'accompagne, un autre que celui du repaire. Bats une horde pour de la foi, des reliques et des sceaux."
 
 #: scripts/ui/details.gd
 msgid "Troops at home, your god, your champion and the Walls defend. Call your marches back before they arrive."
@@ -9234,8 +9250,8 @@ msgid "There is none on the map right now."
 msgstr "Il n'y en a aucun sur la carte pour l'instant."
 
 #: scripts/world/world_map.gd
-msgid "No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A rival lord of that level counts too."
-msgstr "Aucun repaire de niveau %d ou plus sur la carte pour l'instant : la Marée des Creux et leurs vagues les font monter. Un seigneur rival de ce niveau compte aussi."
+msgid "No lair of level %d or more on the map now: the Hollow Tide and Hollow waves raise them. A Behemoth counts too."
+msgstr "Aucun repaire de niveau %d ou plus sur la carte pour l'instant : la Marée des Creux et leurs vagues les font monter. Un Béhémoth compte aussi."
 
 #: scripts/world/world_map.gd
 msgid "Enter your city to go on."
@@ -9622,6 +9638,10 @@ msgid "Your army has arrived: %s. To battle!"
 msgstr "Ton armée est arrivée : %s. Au combat !"
 
 #: scripts/world/world_map.gd
+msgid "Today's Behemoth is already slain: your march turns back. The next one rises tomorrow, in %s."
+msgstr "Le Béhémoth du jour est déjà abattu : ta marche fait demi-tour. Le prochain surgira demain, dans %s."
+
+#: scripts/world/world_map.gd
 msgid "March home. %s"
 msgstr "Marche rentrée. %s"
 
@@ -9646,6 +9666,30 @@ msgid "State"
 msgstr "État"
 
 #: scripts/world/world_map.gd
+msgid "in its lair"
+msgstr "dans son repaire"
+
+#: scripts/world/world_map.gd
+msgid "slain"
+msgstr "abattu"
+
+#: scripts/world/world_map.gd
+msgid "Returns"
+msgstr "Retour"
+
+#: scripts/world/world_map.gd
+msgid "tomorrow, in %s"
+msgstr "demain, dans %s"
+
+#: scripts/world/world_map.gd
+msgid "It can be beaten once a day."
+msgstr "Tu peux le vaincre une fois par jour."
+
+#: scripts/world/world_map.gd
+msgid "Tap to open it."
+msgstr "Touche pour ouvrir."
+
+#: scripts/world/world_map.gd
 msgid "cleared"
 msgstr "nettoyé"
 
@@ -9656,10 +9700,6 @@ msgstr "Couvée"
 #: scripts/world/world_map.gd
 msgid "Chief"
 msgstr "Chef"
-
-#: scripts/world/world_map.gd
-msgid "Tap to open it."
-msgstr "Touche pour ouvrir."
 
 #: scripts/world/world_map.gd
 msgid "Beaten. %s is rebuilding: back in %s."
@@ -9766,12 +9806,16 @@ msgid "The Hollow Tide: this lair fights as level %d, and pays for it."
 msgstr "La Marée des Creux : ce repaire combat comme au niveau %d, et paie autant."
 
 #: scripts/world/world_map.gd
-msgid "Slain. Another Behemoth rises from the Hollow in %s."
-msgstr "Abattu. Un autre Béhémoth surgira des Creux dans %s."
+msgid "Slain for today. The next Behemoth rises here tomorrow, in %s."
+msgstr "Abattu pour aujourd'hui. Le prochain Béhémoth surgira ici demain, dans %s."
 
 #: scripts/world/world_map.gd
-msgid "The biggest of the Hollow, and a different one each day. Bring your strongest army and your god."
-msgstr "Le plus grand des Creux, et un autre chaque jour. Amène ta plus forte armée et ton dieu."
+msgid "A wandering Behemoth is apart from it: you can fight one whenever it rests at a lair."
+msgstr "Un Béhémoth errant est à part : tu peux le combattre dès qu'il se repose près d'un repaire."
+
+#: scripts/world/world_map.gd
+msgid "The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god."
+msgstr "Le plus grand des Creux, un autre chaque jour. Tu peux le vaincre une fois par jour : amène ta plus forte armée et ton dieu."
 
 #: scripts/world/world_map.gd
 msgid "The weekend's Behemoth Raid: half as much loot again."
@@ -9802,8 +9846,8 @@ msgid "%s, wandering"
 msgstr "%s, [1$m:errant|f:errante]"
 
 #: scripts/world/world_map.gd
-msgid "A Behemoth has left its lair and rests here for %s. Beat it for a Behemoth's loot and 5 Sigils more."
-msgstr "Un Béhémoth a quitté son repaire et se repose ici encore %s. Bats-le pour le butin d'un Béhémoth et 5 sceaux de plus."
+msgid "A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day."
+msgstr "Un Béhémoth a quitté son repaire et se repose ici encore %s. Il s'ajoute à celui que tu peux vaincre une fois par jour."
 
 #: scripts/world/world_map.gd
 msgid "Caravan of %s"
@@ -10450,8 +10494,8 @@ msgid "Cleared  %s"
 msgstr "Nettoyé  %s"
 
 #: scripts/world/world_overlay.gd
-msgid "Behemoth slain  %s"
-msgstr "Béhémoth abattu  %s"
+msgid "Behemoth slain, back in %s"
+msgstr "Béhémoth abattu, de retour dans %s"
 
 #: scripts/world/world_overlay.gd
 msgid "%s Lv%d  %d"
@@ -10464,14 +10508,6 @@ msgstr "Épuisé  %s"
 #: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "maudit"
-
-#: scripts/world/world_overlay.gd
-msgid "%dd %02dh"
-msgstr "%d j %02d h"
-
-#: scripts/world/world_overlay.gd
-msgid "%dh %02dm"
-msgstr "%d h %02d min"
 
 #: words.txt
 msgid "grain"

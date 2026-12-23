@@ -52,7 +52,7 @@ const ORDERS := {
 	"siege": {"text": "Break %d [siege|sieges]", "goal": 1, "ev": "siege"},
 	"lord": {"text": "Beat %d rival lords", "goal": 2, "ev": "lord_win"},
 	"gate": {"text": "Take %d Gates (the Heart counts too)", "goal": 2, "ev": "gate", "asc": true},
-	"hunt": {"text": "Defeat %d Hollow lairs", "goal": 8, "ev": "hunt"},
+	"hunt": {"text": "Defeat %d Hollow lairs", "goal": 5, "ev": "hunt"},   # (8 while lords counted too)
 	"champ": {"text": "Win %d battles led by your champion", "goal": 4, "ev": "champion_win"},
 	"caravan": {"text": "Raid or save %d [caravan|caravans]", "goal": 1, "ev": "caravan"},
 }
@@ -181,7 +181,7 @@ const CHAINS := {
 }
 ## Weekly Labours: four a week (a week of the Age), bigger than the Rites.
 const WEEKLY := {
-	"hunt": {"text": "Defeat %d Hollow lairs", "goal": 20},
+	"hunt": {"text": "Defeat %d Hollow lairs", "goal": 12},   # 36 for an Ascendant (20 and 60 while lords counted too)
 	"gather": {"text": "Bring home %d resources from fields", "goal": 25000},
 	"train": {"text": "Train %d troops", "goal": 120},
 	"build": {"text": "Start %d builds or upgrades", "goal": 8},
@@ -730,6 +730,14 @@ static func event_battle(g, event: String, id: String, level: int) -> Dictionary
 	return {}
 
 
+## What a wandering Behemoth pays (an Age event's own share comes on top, SagaMore.loot). It is fought apart from the
+## one in the lair, which falls once a day and pays Game.BEHEMOTH_PRIZE times as much.
+static func wander_loot(g) -> Dictionary:
+	var out: Dictionary = g.loot(12, "behemoth", maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6))
+	out["sigils"] = int(out.get("sigils", 0)) + 5
+	return out
+
+
 ## A ruin's deep vault: its loot times VAULT_LOOT and 25 Ichor.
 static func vault_loot(g, ruin_level: int) -> Dictionary:
 	var out: Dictionary = g.ruin_loot(ruin_level)
@@ -757,8 +765,7 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 	var age_ev: Dictionary = s.get(ev, {}).duplicate() if ev in ["wander", "caravan"] else {}   # an Age's own event (SagaMore)
 	match ev:
 		"wander":
-			out = g.loot(12, "behemoth", maxf(1.0, float(g.BEHEMOTH_HOST[g.stage()]) * 0.6))
-			out["sigils"] = int(out.get("sigils", 0)) + 5
+			out = wander_loot(g)
 			if s["wander"].has("boss"):
 				g.unlock_lore("deep_" + String(s["wander"]["boss"]))
 			s["wander"] = {}
@@ -813,6 +820,14 @@ static func event_loot(g, pb: Dictionary) -> Dictionary:
 	return SagaMore.loot(g, age_ev, out)
 
 
+## Is this a Hollow lair, for every goal that asks for them (the event "hunt": Rites, missions, Labours, War Orders,
+## sagas, Ember's vow, the Deed)? A lair of the map, and a Behemoth in its own lair or resting at another. Rival lords,
+## ruins, Gates, caravans, sieges and vaults are not (they counted until 23 Dec 2026).
+static func is_lair(pb: Dictionary) -> bool:
+	var kind: String = pb.get("site_kind", "lair")
+	return kind == "behemoth" or (kind == "lair" and not pb.has("event"))
+
+
 ## Every won battle: counts for sagas, Labours, oaths and Deeds that the plain events don't tell apart.
 static func battle_won(g, pb: Dictionary) -> void:
 	var kind: String = pb.get("site_kind", "lair")
@@ -827,7 +842,7 @@ static func battle_won(g, pb: Dictionary) -> void:
 		g.note("behemoth")
 	elif kind in ["gate", "heart"]:
 		g.note("gate")
-	if kind == "lair" and not pb.has("event"):
+	if is_lair(pb):
 		_stat(g, "hunt")
 	if kind == "shrine" and not pb.has("event") and not blessing(g, String(pb.get("camp", ""))).is_empty():
 		_cue(g, "blessing")
@@ -1192,7 +1207,25 @@ static func _roll_weekly(g) -> void:
 		ids[j] = t
 	s["weekly"] = []
 	for id in ids.slice(0, WEEKLY_N):
-		s["weekly"].append({"id": id, "n": 0, "goal": int(round(int(WEEKLY[id]["goal"]) * (1.0 + 0.5 * g.stage()))), "claimed": false})
+		s["weekly"].append({"id": id, "n": 0, "goal": weekly_goal(g, id), "claimed": false})
+
+
+static func weekly_goal(g, id: String) -> int:
+	return int(round(int(WEEKLY[id]["goal"]) * (1.0 + 0.5 * g.stage())))
+
+
+## A save from before 23 Dec 2026, when lords and Gates counted as Hollow lairs: the Rite, Orders and Labour drawn then
+## ask for no more lairs than one drawn now (what was counted stays).
+static func ease_hunts(g) -> void:
+	for q in g.rites:
+		if q["id"] == "hunt":
+			q["goal"] = mini(int(q["goal"]), Rites.goal("hunt", g.stage()))
+	for q in g.saga["orders"]:
+		if q["id"] == "hunt":
+			q["goal"] = mini(int(q["goal"]), int(ORDERS["hunt"]["goal"]))
+	for q in g.saga["weekly"]:
+		if q["id"] == "hunt":
+			q["goal"] = mini(int(q["goal"]), weekly_goal(g, "hunt"))
 
 
 static func _roll_orders(g) -> void:
@@ -1284,7 +1317,10 @@ static func rows(g, tab: String) -> Array:
 					out.append({"key": "", "text": Lang.f("Step %d: still hidden", i + 1), "n": 0, "goal": 1, "claimed": false,
 							"reward": {}, "locked": true})
 					continue
-				out.append({"key": "saga:%d" % i, "text": Lang.f("Step %d: %s", [i + 1, Lang.t(stp["text"])]),
+				var wait := ""
+				if not done and stp.get("ev", "") == "behemoth" and int(ch["n"]) < int(stp["n"]) and g.behemoth_down():
+					wait = " " + Lang.f("(Today's Behemoth is slain. The next one rises tomorrow, in %s.)", Season.clock(g.to_tomorrow()))
+				out.append({"key": "saga:%d" % i, "text": Lang.f("Step %d: %s", [i + 1, Lang.t(stp["text"])]) + wait,
 						"n": int(stp["n"]) if done else _check(g, stp, int(ch["n"])), "goal": int(stp["n"]), "claimed": done,
 						"reward": chain_reward(i + 1)})
 		"oaths":

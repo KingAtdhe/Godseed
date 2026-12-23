@@ -30,6 +30,8 @@ const GATE_HOST := 17           # a Gate's and the Heart's guards: a Pass's, tim
 const HEART_HOST := 14           # the Heart: 1.1 x a Gate, a full march with god and champion takes it (20 was 1.55 x)
 ## The Behemoth's lair is this many lairs strong, by your god's stage: a raid for a whole march all Age long.
 const BEHEMOTH_HOST := [1.0, 1.0, 3.0, 6.0, 10.0]
+const BEHEMOTH_PRIZE := 3.0       # its one kill a day pays what about three of a day's kills did before (pacing_sim)
+const BEHEMOTH := "behemoth"      # its lair's site id; beaten once a day (site state "down_day", see behemoth_down)
 
 
 ## What guards a place of the map now.
@@ -80,6 +82,14 @@ static func loot(level: int, kind: String = "lair", host: float = 1.0) -> Dictio
 		l["faith"] += 200
 		l["sigils"] += 5
 		l["faith"] = int(l["faith"] * pow(host, 0.5))   # a bigger raid, a bigger prize
+	return l
+
+
+## What the Behemoth in its lair pays now (before the weekend's Raid, the Age's bonuses and Ashcaller).
+func behemoth_loot(level: int) -> Dictionary:
+	var l := loot(level, "behemoth", BEHEMOTH_HOST[stage()])
+	for r in l:
+		l[r] = int(int(l[r]) * BEHEMOTH_PRIZE)
 	return l
 
 
@@ -450,6 +460,8 @@ func add(loot: Dictionary, src: String = "other") -> void:
 	ichor += int(loot.get("ichor", 0))
 	sigils += int(loot.get("sigils", 0))
 	relics += int(loot.get("relics", 0))
+	for k in ["sigils", "relics", "ichor"]:
+		_book(src, k, int(loot.get(k, 0)))
 	for k in SPEEDUPS:
 		speedups[k] = int(speedups.get(k, 0)) + int(loot.get(k, 0))
 	faith_total += maxi(0, int(loot.get("faith", 0)))
@@ -1461,13 +1473,29 @@ func init_site(id: String, amount: int) -> void:
 		s["amount"] = amount
 
 
+## Seconds until the game's next day.
+func to_tomorrow() -> float:
+	return maxf(1.0, DAY_LENGTH - _day_t)
+
+
+## Has the Behemoth of the Heartlands been beaten today? It stays down until the next day (23 Dec 2026; it stood up
+## again every 7.5 minutes, 21 Relics and 17 Sigils a time). Wandering Behemoths (Saga) and the one that walks with the
+## Tide's last horde are apart from it: they neither wait for it nor put it down.
+func behemoth_down() -> bool:
+	return not site_state(BEHEMOTH)["alive"]
+
+
 func _tick_sites(delta: float) -> void:
 	for id in sites:
 		var s: Dictionary = sites[id]
 		if not s["alive"]:
-			s["respawn"] -= delta
+			if s.has("down_day"):   # the Behemoth: down until tomorrow, whatever the clock did
+				s["respawn"] = 0.0 if int(s["down_day"]) != day else to_tomorrow()
+			else:
+				s["respawn"] -= delta
 			if s["respawn"] <= 0.0:
 				s["alive"] = true
+				s.erase("down_day")
 				# a field grows back whole at once: the world map fills fields only as it opens, so one that grew back
 				# under an open map (or while you were away) stood there with 0 and sent gatherers home empty-handed
 				s["amount"] = int(WorldGen.island().site(id).get("size", 0)) if "_node" in String(id) else 0
@@ -1676,6 +1704,14 @@ func start_battle(m: Dictionary) -> void:
 			pending_battle["event"] = ev
 			for k in eb:
 				pending_battle[k] = eb[k]
+	if m.has("fought") and pending_battle["site_kind"] == "behemoth" and ev == "":
+		# closed in the middle and opened on another day: it goes on against the Behemoth it began with (another one
+		# was not among those left standing, so the fight was won with nobody in it)
+		var foe: Dictionary = pending_battle["enemy"]
+		for b in UnitDefs.BEHEMOTHS:
+			if m["fought"].get("foes", {}).has(b) and not foe.has(b):
+				foe.erase(UnitDefs.behemoth_today())
+				foe[b] = 1
 	HollowKin.apply(self, pending_battle, m.get("kin", {}) if m.has("fought") else {})   # today's brood and chief at a lair
 	var am: Dictionary = pending_battle["army_mods"]
 	am["breach"] = breach(m["units"], m["hero"])
@@ -1752,7 +1788,9 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					if not codex.has(tb):
 						unlock_lore(tb)
 						break
-			note("capture" if kind_won in ["pass", "shrine"] else "hunt")
+			note("capture" if kind_won in ["pass", "shrine"] else "battle")   # (the weekly events count every battle)
+			if Saga.is_lair(pending_battle):
+				note("hunt")   # Rites, missions, Labours, Orders, sagas and vows that ask for Hollow lairs
 			if pending_battle.get("champion", "") != "":
 				note("champion_win")
 			var s := site_state(m["target"])
@@ -1778,11 +1816,14 @@ func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> vo
 					note("lord_win")
 				_:
 					s["alive"] = false
-					s["respawn"] = LAIR_RESPAWN * (3.0 if pending_battle.get("site_kind") == "behemoth" else 1.0) * \
-							float(Season.AGES[age].get("respawn", 1.0)) * \
-							(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
-					m["loot"] = loot(pending_battle["level"], pending_battle.get("site_kind", "lair"),
-							BEHEMOTH_HOST[stage()] if pending_battle.get("site_kind") == "behemoth" else 1.0)
+					if pending_battle.get("site_kind") == "behemoth":
+						s["down_day"] = day
+						s["respawn"] = to_tomorrow()
+					else:
+						s["respawn"] = LAIR_RESPAWN * float(Season.AGES[age].get("respawn", 1.0)) * \
+								(Season.TIDE_RESPAWN if Season.is_phase(day, "tide") else 1.0)
+					m["loot"] = behemoth_loot(int(pending_battle["level"])) if pending_battle.get("site_kind") == "behemoth" \
+							else loot(pending_battle["level"], pending_battle.get("site_kind", "lair"))
 					if pending_battle.get("site_kind") == "behemoth" and Events.behemoth_raid(
 							event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system()):
 						for r in m["loot"]:   # the weekend's Behemoth Raid
@@ -1909,6 +1950,11 @@ func load_game() -> bool:
 		champs = {champion: Champions.new_entry()}
 	saga = Saga.fix(saga)    # saves from before 18 Dec 2026 have none
 	missions = Missions.fix(d.get("missions", {}), self)   # saves from before 22 Dec 2026: the chapter reached
+	Saga.ease_hunts(self)
+	var bh: Dictionary = sites.get(BEHEMOTH, {})
+	if not bh.is_empty() and not bh["alive"] and not bh.has("down_day"):   # beaten before 23 Dec 2026, when it was back
+		bh["alive"] = true                                                # within 7.5 minutes: it is back now
+		bh["respawn"] = 0.0
 	if tut == Tutorial.DONE:   # closed on "Your realm is yours" (its gift is paid): the tutorial is over (QA 21 Dec 2026)
 		tut = -1
 	pending_battle = {}
