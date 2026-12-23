@@ -9783,7 +9783,7 @@ msgstr "Você plantou um deus, ergueu uma cidade, venceu sua primeira batalha e 
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Cace covis dos Vazios para ganhar fé e cultive sua semente.\n•  Construa e melhore na sua cidade; a produção espera lá para ser coletada.\n•  A partir do dia 5, tome uma Passagem externa para abrir as Terras do Coração. Ela tem muros, então leve cerco.\n•  Segure o dedo em qualquer coisa (recurso, tropa, botão) para ler sobre ela.\n•  Seu reino se salva sozinho, e o tempo continua correndo enquanto você está fora."
+msgstr "•  Cace covis dos Vazios para ganhar fé e cultive sua semente.\n•  Construa e melhore na sua cidade; a produção espera lá para ser coletada.\n•  A partir do dia 5, tome uma Passagem externa para abrir as Terras do Coração. Ela tem muros, então leve máquinas de cerco.\n•  Segure o dedo em qualquer coisa (recurso, tropa, botão) para ler sobre ela.\n•  Seu reino se salva sozinho, e o tempo continua correndo enquanto você está fora."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, enquanto você o controlar (esta Era)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Mudou na Era: %s."
+msgstr "Mudou nesta Era: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Quebre o cerco em até %s, ou o lugar cai nas mãos deles. Quebrado na A
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Esta Passagem desabou na Era: %s. A rocha a enche de parede a parede: ninguém passa até a próxima Era."
+msgstr "Esta Passagem desabou nesta Era: %s. A rocha a enche de parede a parede: ninguém passa até a próxima Era."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10295,7 +10295,7 @@ msgstr "Nenhuma tropa em casa. Treine algumas na sua cidade."
 
 #: scripts/world/world_map.gd
 msgid "Attack"
-msgstr "Atacar"
+msgstr "Ataque"
 
 #: scripts/world/world_map.gd
 msgid "Gather"

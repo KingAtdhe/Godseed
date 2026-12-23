@@ -9783,7 +9783,7 @@ msgstr "Hai piantato un dio, innalzato una città, vinto la prima battaglia e ma
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Caccia le tane dei Vuoti per la fede e fai crescere il seme.\n•  Costruisci e migliora in città; la produzione aspetta lì di essere raccolta.\n•  Dal giorno 5 prendi un Passo esterno per aprire le Terre del Cuore. Ha mura, quindi porta assedio.\n•  Tieni il dito su qualsiasi cosa (risorsa, truppa, pulsante) per leggerne.\n•  Il regno si salva da solo, e il tempo corre anche quando non ci sei."
+msgstr "•  Caccia le tane dei Vuoti per la fede e fai crescere il seme.\n•  Costruisci e migliora in città; la produzione aspetta lì di essere raccolta.\n•  Dal giorno 5 prendi un Passo esterno per aprire le Terre del Cuore. Ha mura, quindi porta macchine d'assedio.\n•  Tieni il dito su qualsiasi cosa (risorsa, truppa, pulsante) per leggerne.\n•  Il regno si salva da solo, e il tempo corre anche quando non ci sei."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -9855,7 +9855,7 @@ msgstr "Tocca per aprirlo."
 
 #: scripts/world/world_map.gd
 msgid "cleared"
-msgstr "ripulito"
+msgstr "ripulita"
 
 #: scripts/world/world_map.gd
 msgid "Brood"
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, finché lo tieni (questa Era)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Cambiato nell'Era: %s."
+msgstr "Cambiato in quest'Era: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Spezza l'assedio entro %s, o il luogo cadrà nelle loro mani. Spezzato n
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Questo Passo è crollato nell'Era: %s. La roccia lo riempie da parete a parete: nessuno passa fino alla prossima Era."
+msgstr "Questo Passo è crollato in quest'Era: %s. La roccia lo riempie da parete a parete: nessuno passa fino alla prossima Era."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10135,7 +10135,7 @@ msgstr "Tocca uno dei tuoi per metterlo al comando; tocca un altro per reclutarl
 
 #: scripts/world/world_map.gd
 msgid "%s\nLv %d"
-msgstr "%s\nLv %d"
+msgstr "%s\nLiv. %d"
 
 #: scripts/world/world_map.gd
 msgid "%s\n%d Sigils"
@@ -10179,7 +10179,7 @@ msgstr " (dal livello %d)"
 
 #: scripts/world/world_map.gd
 msgid "Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."
-msgstr "Campo: marce guidate da questo campione. Guarnigione e Raccolta: la città, finché è il tuo campione principale."
+msgstr "Campagna: marce guidate da questo campione. Guarnigione e Raccolta: la città, finché è il tuo campione principale."
 
 #: scripts/world/world_map.gd
 msgid "Reset talents (50 Ichor)"
@@ -10295,7 +10295,7 @@ msgstr "Nessuna truppa in città. Addestrane qualcuna."
 
 #: scripts/world/world_map.gd
 msgid "Attack"
-msgstr "Attacca"
+msgstr "Attacco"
 
 #: scripts/world/world_map.gd
 msgid "Gather"
@@ -10499,11 +10499,11 @@ msgstr "Bentornato"
 
 #: scripts/world/world_map.gd
 msgid "You were away %s (your realm then slept; time away counts up to 3 days)."
-msgstr "Sei stato via %s (poi il regno ha dormito; l'assenza conta fino a 3 giorni)."
+msgstr "La tua assenza è durata %s (poi il regno ha dormito; conta fino a 3 giorni)."
 
 #: scripts/world/world_map.gd
 msgid "You were away %s."
-msgstr "Sei stato via %s."
+msgstr "La tua assenza è durata %s."
 
 #: scripts/world/world_map.gd
 msgid "Brought home: %s"

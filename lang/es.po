@@ -4499,7 +4499,7 @@ msgstr "Las tres Órdenes de guerra"
 
 #: scripts/game/saga.gd
 msgid "All four Labours of the week"
-msgstr "Las cuatro Labores de la semana"
+msgstr "Los cuatro Trabajos de la semana"
 
 #: scripts/game/saga.gd
 msgid "Step %d: still hidden"
@@ -9663,7 +9663,7 @@ msgstr "Órdenes de guerra"
 
 #: scripts/world/world_map.gd
 msgid "Labours"
-msgstr "Labores"
+msgstr "Trabajos"
 
 #: scripts/world/world_map.gd
 msgid "God's saga"
@@ -9679,7 +9679,7 @@ msgstr "Órdenes de guerra: tres al día desde el día 40 hasta el final de la A
 
 #: scripts/world/world_map.gd
 msgid "Labours of the week: four bigger tasks, new every seven days of the Age."
-msgstr "Labores de la semana: cuatro tareas más grandes, nuevas cada siete días de la Era."
+msgstr "Trabajos de la semana: cuatro tareas más grandes, nuevas cada siete días de la Era."
 
 #: scripts/world/world_map.gd
 msgid "Each champion has sworn one oath. Lead them to keep it: a kept oath makes them 5% stronger for good, and they swear a deeper one, worth 3% more."
@@ -9783,7 +9783,7 @@ msgstr "Plantaste un dios, levantaste una ciudad, ganaste tu primera batalla y e
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Caza guaridas de Huecos para ganar fe y haz crecer tu semilla.\n•  Construye y mejora tu ciudad; la producción espera allí a que la recojas.\n•  Desde el día 5, toma un Paso exterior para abrir las Tierras del Corazón. Tiene muros, así que lleva asedio.\n•  Deja el dedo sobre cualquier cosa (recurso, tropa, botón) para leer sobre ella.\n•  Tu reino se guarda solo, y el tiempo sigue corriendo mientras no estás."
+msgstr "•  Caza guaridas de Huecos para ganar fe y haz crecer tu semilla.\n•  Construye y mejora tu ciudad; la producción espera allí a que la recojas.\n•  Desde el día 5, toma un Paso exterior para abrir las Tierras del Corazón. Tiene muros, así que lleva máquinas de asedio.\n•  Deja el dedo sobre cualquier cosa (recurso, tropa, botón) para leer sobre ella.\n•  Tu reino se guarda solo, y el tiempo sigue corriendo mientras no estás."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -9855,7 +9855,7 @@ msgstr "Toca para abrirlo."
 
 #: scripts/world/world_map.gd
 msgid "cleared"
-msgstr "despejado"
+msgstr "despejada"
 
 #: scripts/world/world_map.gd
 msgid "Brood"
@@ -9963,7 +9963,7 @@ msgstr "Lo guardan los Huecos. Te da %d de fe por hora mientras lo tengas. Los r
 
 #: scripts/world/world_map.gd
 msgid "Cleared. The Hollow gather here again in %s."
-msgstr "Despejado. Los Huecos se reúnen aquí de nuevo en %s."
+msgstr "Despejada. Los Huecos se reúnen aquí de nuevo en %s."
 
 #: scripts/world/world_map.gd
 msgid "The Hollow Tide: this lair fights as level %d, and pays for it."
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, mientras lo tengas (esta Era)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Cambiado en la Era: %s."
+msgstr "Cambiado en esta Era: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Rompe el asedio en menos de %s, o el lugar caerá en sus manos. Roto en 
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Este Paso se derrumbó en la Era: %s. La roca lo llena de pared a pared: nadie pasa hasta la próxima Era."
+msgstr "Este Paso se derrumbó en esta Era: %s. La roca lo llena de pared a pared: nadie pasa hasta la próxima Era."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10067,7 +10067,7 @@ msgstr "Lucha en %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
-msgstr "Retirar"
+msgstr "Hacer volver"
 
 #: scripts/world/world_map.gd
 msgid "Follow"
@@ -10295,7 +10295,7 @@ msgstr "No hay tropas en casa. Entrena algunas en tu ciudad."
 
 #: scripts/world/world_map.gd
 msgid "Attack"
-msgstr "Atacar"
+msgstr "Ataque"
 
 #: scripts/world/world_map.gd
 msgid "Gather"

@@ -9783,7 +9783,7 @@ msgstr "Tu as planté un dieu, bâti une cité, gagné ta première bataille et 
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Chasse les repaires des Creux pour la foi et fais grandir ta graine.\n•  Construis et améliore dans ta cité ; la production t'y attend.\n•  Dès le jour 5, prends un Col extérieur pour ouvrir les Terres du Cœur. Il a des murs : amène du siège.\n•  Garde le doigt sur une chose (ressource, troupe, bouton) pour en savoir plus.\n•  Ton royaume s'enregistre seul, et le temps court pendant ton absence."
+msgstr "•  Chasse les repaires des Creux pour la foi et fais grandir ta graine.\n•  Construis et améliore dans ta cité ; la production t'y attend.\n•  Dès le jour 5, prends un Col extérieur pour ouvrir les Terres du Cœur. Il a des murs : amène des engins de siège.\n•  Garde le doigt sur une chose (ressource, troupe, bouton) pour en savoir plus.\n•  Ton royaume s'enregistre seul, et le temps court pendant ton absence."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -10003,7 +10003,7 @@ msgstr "%s : %s, tant que tu le tiens (cet Âge)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Changé à l'Âge : %s."
+msgstr "Changé en cet Âge : %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Brise le siège dans les %s, sinon le lieu tombe entre leurs mains. Bris
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Ce Col s'est effondré à l'Âge : %s. La roche le remplit d'une paroi à l'autre : personne ne passe avant le prochain Âge."
+msgstr "Ce Col s'est effondré en cet Âge : %s. La roche le remplit d'une paroi à l'autre : personne ne passe avant le prochain Âge."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10499,11 +10499,11 @@ msgstr "Te revoilà"
 
 #: scripts/world/world_map.gd
 msgid "You were away %s (your realm then slept; time away counts up to 3 days)."
-msgstr "Tu es parti %s (ton royaume a ensuite dormi ; l'absence compte jusqu'à 3 jours)."
+msgstr "Ton absence a duré %s (ton royaume a ensuite dormi ; elle compte jusqu'à 3 jours)."
 
 #: scripts/world/world_map.gd
 msgid "You were away %s."
-msgstr "Tu es parti %s."
+msgstr "Ton absence a duré %s."
 
 #: scripts/world/world_map.gd
 msgid "Brought home: %s"

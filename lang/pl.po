@@ -9615,19 +9615,19 @@ msgstr "Twoje miasto zostało złupione"
 
 #: scripts/world/world_map.gd
 msgid "%s attacked while you were away. Your city held."
-msgstr "%s – atak pod twoją nieobecność. Miasto się obroniło."
+msgstr "Atak pod twoją nieobecność: %s. Miasto wytrzymało."
 
 #: scripts/world/world_map.gd
 msgid "%s attacked while you were away and broke through."
-msgstr "%s – atak pod twoją nieobecność, obrona przełamana."
+msgstr "Atak pod twoją nieobecność: %s. Obrona przełamana."
 
 #: scripts/world/world_map.gd
 msgid "%s attacked. Your city held."
-msgstr "%s – atak. Miasto się obroniło."
+msgstr "Atak: %s. Miasto się obroniło."
 
 #: scripts/world/world_map.gd
 msgid "%s attacked and broke through."
-msgstr "%s – atak, obrona przełamana."
+msgstr "Atak: %s. Obrona przełamana."
 
 #: scripts/world/world_map.gd
 msgid "Losses: %s (wounded go to the Hospital while it has room)"
@@ -9651,7 +9651,7 @@ msgstr "Łupy: %s"
 
 #: scripts/world/world_map.gd
 msgid "%s lost. %s"
-msgstr "%s – stracono. %s"
+msgstr "Stracono: %s. %s"
 
 #: scripts/world/world_map.gd
 msgid "Rites"
@@ -9707,7 +9707,7 @@ msgstr "Obrzędy dnia  -  dzień %d"
 
 #: scripts/world/world_map.gd
 msgid "Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at the next day (in %dh %02dm)."
-msgstr "Pięć obrzędów dziennie. Każdy daje Wiarę i surowce; ukończ wszystkie pięć, by dostać Obrzęd Dnia. Nowe obrzędy następnego dnia (za %dh %02dm)."
+msgstr "Pięć obrzędów dziennie. Każdy daje Wiarę i surowce; ukończ wszystkie pięć, by dostać Obrzęd Dnia. Nowe obrzędy następnego dnia (za %d h %02d min)."
 
 #: scripts/world/world_map.gd
 msgid "Rite done: %s"
@@ -9807,7 +9807,7 @@ msgstr "Dzisiejszy Behemot już nie żyje: twój marsz zawraca. Następny powsta
 
 #: scripts/world/world_map.gd
 msgid "March home. %s"
-msgstr "Marsz do domu. %s"
+msgstr "Marsz wrócił. %s"
 
 #: scripts/world/world_map.gd
 msgid "Nothing gained."
@@ -9819,7 +9819,7 @@ msgstr "Zostało"
 
 #: scripts/world/world_map.gd
 msgid "Held by"
-msgstr "W rękach"
+msgstr "Posiadacz"
 
 #: scripts/world/world_map.gd
 msgid "the Hollow"
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, dopóki go trzymasz (ta Era)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Zmienione w Erze: %s."
+msgstr "Zmienione w tej Erze: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Przerwij oblężenie w ciągu %s, inaczej miejsce wpadnie w ich ręce. P
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Ta Przełęcz zawaliła się w Erze: %s. Skała wypełnia ją od ściany do ściany: nikt nie przejdzie aż do następnej Ery."
+msgstr "Ta Przełęcz zawaliła się w tej Erze: %s. Skała wypełnia ją od ściany do ściany: nikt nie przejdzie aż do następnej Ery."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10067,7 +10067,7 @@ msgstr "Walka: %s"
 
 #: scripts/world/world_map.gd
 msgid "Recall"
-msgstr "Odwołaj"
+msgstr "Zawróć"
 
 #: scripts/world/world_map.gd
 msgid "Follow"
@@ -10167,7 +10167,7 @@ msgstr "Walczy obok głównego czempiona własną siłą i umiejętnością."
 
 #: scripts/world/world_map.gd
 msgid "The march's bonuses, talents and gear still come from the lead."
-msgstr "Premie, talenty i ekwipunek marszu wciąż pochodzą od przywódcy."
+msgstr "Premie, talenty i ekwipunek marszu wciąż pochodzą od głównego czempiona."
 
 #: scripts/world/world_map.gd
 msgid "%d talent [point|points] to spend%s."
@@ -10179,7 +10179,7 @@ msgstr " (od poziomu %d)"
 
 #: scripts/world/world_map.gd
 msgid "Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."
-msgstr "Pole: marsze prowadzone przez tego czempiona. Garnizon i Zbieranie: twoje miasto, póki to twój główny czempion."
+msgstr "Kampania: marsze prowadzone przez tego czempiona. Garnizon i Zbieranie: twoje miasto, póki to twój główny czempion."
 
 #: scripts/world/world_map.gd
 msgid "Reset talents (50 Ichor)"
@@ -10219,7 +10219,7 @@ msgstr "• %s (%d [gwiazdka|gwiazdki|gwiazdek]): %s"
 
 #: scripts/world/world_map.gd
 msgid "Star up: %d Sigils"
-msgstr "Gwiazda wyżej: %d Pieczęci"
+msgstr "Gwiazda: %d Pieczęci"
 
 #: scripts/world/world_map.gd
 msgid "Gear (forged at the Forge, Forge level %d):"
@@ -10499,7 +10499,7 @@ msgstr "Witaj z powrotem"
 
 #: scripts/world/world_map.gd
 msgid "You were away %s (your realm then slept; time away counts up to 3 days)."
-msgstr "Nie było cię %s (królestwo wtedy spało; czas nieobecności liczy się do 3 dni)."
+msgstr "Nie było cię %s (potem królestwo spało; czas nieobecności liczy się do 3 dni)."
 
 #: scripts/world/world_map.gd
 msgid "You were away %s."
@@ -10607,7 +10607,7 @@ msgstr "Obrzęd Odrodzenia"
 
 #: scripts/world/world_map.gd
 msgid "Change your %s pick to %s? You have %d [Rite|Rites] of Rebirth this Age. The new pick holds."
-msgstr "Zmienić wybór %s na %s? Obrzędy Odrodzenia w tej Erze: %d. Nowy wybór obowiązuje."
+msgstr "Zmienić wybór (%s) na: %s? Obrzędy Odrodzenia w tej Erze: %d. Nowy wybór obowiązuje."
 
 #: scripts/world/world_map.gd
 msgid "Change"

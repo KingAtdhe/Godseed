@@ -9483,7 +9483,7 @@ msgstr "%d Punkte:  %s"
 
 #: scripts/world/world_map.gd
 msgid "Event reward: %s"
-msgstr "Ereignislohn: %s"
+msgstr "Ereignisbelohnung: %s"
 
 #: scripts/world/world_map.gd
 msgid "%d points"
@@ -9499,7 +9499,7 @@ msgstr "Dein Gott hat dir zur Rückkehr eine Gabe bewahrt: %s."
 
 #: scripts/world/world_map.gd
 msgid "Catch up: claim today's Daily Rites, check this week's event, and send your marches out again."
-msgstr "Hol auf: hol die Tagesriten ab, sieh nach dem Wochenereignis und schick deine Märsche wieder los."
+msgstr "Zum Aufholen: Hol die Tagesriten ab, sieh nach dem Wochenereignis und schick deine Märsche wieder los."
 
 #: scripts/world/world_map.gd
 msgid "Thank you"
@@ -9755,7 +9755,7 @@ msgstr "Ein Champion schließt sich dir an"
 
 #: scripts/world/world_map.gd
 msgid "%s champion of %s"
-msgstr "%s, Champion aus %s"
+msgstr "Champion (%s) der Domäne %s"
 
 #: scripts/world/world_map.gd
 msgid "Your champion leads every attack and uses the skill without being told. %s: %s Of your god's domain, so %d%% stronger (Kinship)."
@@ -9783,7 +9783,7 @@ msgstr "Du hast einen Gott gepflanzt, eine Stadt gebaut, deine erste Schlacht ge
 
 #: scripts/world/world_map.gd
 msgid "•  Hunt Hollow lairs for Faith and grow your seed.\n•  Build and upgrade in your city; output waits there to be collected.\n•  From day 5, take an Outer Pass to open the Heartlands. It has walls, so bring siege.\n•  Hold your finger on anything (a resource, a troop, a button) to read about it.\n•  Your realm saves itself, and time keeps running while you are away."
-msgstr "•  Jage Baue der Hohlen für Glaube und zieh deinen Samen groß.\n•  Baue deine Stadt aus; die Erträge warten dort auf dich.\n•  Ab Tag 5 nimm einen äußeren Pass, um die Herzlande zu öffnen. Er hat Mauern, also bring Belagerung mit.\n•  Halte den Finger auf etwas (Rohstoff, Truppe, Knopf), um mehr darüber zu lesen.\n•  Dein Reich speichert sich selbst, und die Zeit läuft weiter, während du fort bist."
+msgstr "•  Jage Baue der Hohlen für Glaube und zieh deinen Samen groß.\n•  Baue deine Stadt aus; die Erträge warten dort auf dich.\n•  Ab Tag 5 nimm einen äußeren Pass, um die Herzlande zu öffnen. Er hat Mauern, also bring Belagerungsgerät mit.\n•  Halte den Finger auf etwas (Rohstoff, Truppe, Knopf), um mehr darüber zu lesen.\n•  Dein Reich speichert sich selbst, und die Zeit läuft weiter, während du fort bist."
 
 #: scripts/world/world_map.gd
 msgid "A gift from your god: %s. Ichor finishes timers at once; speed-ups cut them short."
@@ -10003,7 +10003,7 @@ msgstr "%s: %s, solange du ihn hältst (dieses Zeitalter)."
 
 #: scripts/world/world_map.gd
 msgid "Changed in the %s."
-msgstr "Verändert im Zeitalter: %s."
+msgstr "In diesem Zeitalter verändert: %s."
 
 #: scripts/world/world_map.gd
 msgid "%s, wandering"
@@ -10035,7 +10035,7 @@ msgstr "Brich die Belagerung innerhalb von %s, sonst fällt der Ort an sie. Im A
 
 #: scripts/world/world_map.gd
 msgid "This Pass collapsed in the %s. Rocks fill it from wall to wall: nobody goes through until the next Age."
-msgstr "Dieser Pass ist im Zeitalter eingestürzt: %s. Fels füllt ihn von Wand zu Wand: Niemand kommt hindurch bis zum nächsten Zeitalter."
+msgstr "Dieser Pass ist in diesem Zeitalter eingestürzt: %s. Fels füllt ihn von Wand zu Wand: Niemand kommt hindurch bis zum nächsten Zeitalter."
 
 #: scripts/world/world_map.gd
 msgid "Search the ruins"
@@ -10167,7 +10167,7 @@ msgstr "Kämpft neben deinem ersten Champion mit eigener Stärke und Fähigkeit.
 
 #: scripts/world/world_map.gd
 msgid "The march's bonuses, talents and gear still come from the lead."
-msgstr "Boni, Talente und Ausrüstung des Marsches kommen weiter vom Anführer."
+msgstr "Boni, Talente und Ausrüstung des Marsches kommen weiter vom ersten Champion."
 
 #: scripts/world/world_map.gd
 msgid "%d talent [point|points] to spend%s."
