@@ -17,6 +17,8 @@ const ARMS := {
 	"catapult": {"hinge": Vector3(0, 1.2, 1.03), "swing": 1.1},
 	"trebuchet": {"hinge": Vector3(0, 2.97, -0.95), "swing": -0.95},
 }
+## The points of a weapon held by a body without a skeleton (the Tempest's trident), in model space.
+var _tip := Vector3.ZERO
 static var _cut := {}   # source mesh -> [frame mesh, arm mesh]
 var static_weapons: Array = []
 
@@ -34,6 +36,10 @@ func _prepare_model() -> void:
 			var w: Node3D = (load(p) as PackedScene).instantiate()
 			w.position = Vector3(1.3, 0.6, 0.3)
 			model.add_child(w)
+			var info := WeaponFit.measure(w)
+			if not info.is_empty():   # the end that points ahead (the model faces +Z)
+				var half: Vector3 = (info["e"] as Vector3) * float(info["len"]) * 0.5
+				_tip = w.transform * ((info["centre"] as Vector3) + half * (1.0 if (w.basis * half).z > 0.0 else -1.0))
 	if arm != "":
 		_hinge_arm()
 	var top := 0.0   # the health bar floats over the model, whatever its height
@@ -75,7 +81,7 @@ func _prepare_model() -> void:
 		_:
 			lib.add_animation("Idle", _sway(3.0, base_y, 0.0, 0.004))
 			lib.add_animation("Walk", _roll(0.8, base_y))
-			lib.add_animation("Attack", _lunge(1.4, base_y, -0.5) if ranged else _strike(1.2, base_y, 0.9))
+			lib.add_animation("Attack", (_recoil(1.4, base_y, 0.22) if arm == "" else _lunge(1.4, base_y, -0.5)) if ranged else _strike(1.2, base_y, 0.9))
 			lib.add_animation("Hit", _sway(0.3, base_y, 0.0, 0.03))
 			if arm != "":   # up in a fifth of a second as the stone leaves, winched down again
 				var th := lib.get_animation("Attack")
@@ -178,6 +184,8 @@ func _muzzle() -> Vector3:
 			if p.dot(fwd) > tip.dot(fwd):
 				tip = p
 		return model.global_transform * tip
+	if model != null and _tip != Vector3.ZERO:   # the Tempest: from the points of its trident (not from its chest)
+		return model.global_transform * _tip
 	if arm == "" or model == null:
 		return super._muzzle()
 	return model.global_transform * ((ARMS[arm]["hinge"] as Vector3) + Vector3.UP * 1.7)
@@ -191,6 +199,17 @@ func _lunge(len: float, y: float, dir: float) -> Animation:
 	_track(a, "rotation:x", [[0.0, 0.0], [len * 0.14, -kick], [len * 0.45, kick * 0.3], [len, 0.0]])
 	_track(a, "position:z", [[0.0, 0.0], [len * 0.14, -absf(dir) * 0.4 * signf(dir)], [len, 0.0]])
 	_track(a, "position:y", [[0.0, y], [len * 0.14, y + 0.08], [len, y]])
+	return a
+
+
+## A cannon (the Titan Engine): it stands still until the shot leaves at `fire`, then the whole engine is thrown back,
+## its muzzle up, and settles again. (With `_lunge` it had already kicked back when the stone left.)
+func _recoil(len: float, y: float, fire: float) -> Animation:
+	var a := Animation.new()
+	a.length = len
+	_track(a, "rotation:x", [[0.0, 0.0], [fire, 0.0], [fire + 0.09, -0.1], [fire + 0.45, 0.02], [len, 0.0]])
+	_track(a, "position:z", [[0.0, 0.0], [fire, 0.0], [fire + 0.09, 0.3], [fire + 0.25, 0.32], [len - 0.1, 0.0], [len, 0.0]])
+	_track(a, "position:y", [[0.0, y], [fire, y], [fire + 0.09, y + 0.1], [fire + 0.4, y], [len, y]])
 	return a
 
 

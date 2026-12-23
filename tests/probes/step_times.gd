@@ -5,6 +5,7 @@ extends SceneTree
 ## godot --headless --path . -s tests/probes/step_times.gd      CHECK=1: only compares with the file (pass/fail)
 ## Also prints the speed of the foot while it carries, against the pace the game plays the clip at.
 const N := 120
+const Tips := preload("res://tests/probes/foot_tips.gd")
 const OUT := "res://scripts/units/step_times.gd"
 var done := false
 
@@ -72,15 +73,12 @@ func _strikes(u: Unit, sk: Skeleton3D, st: String) -> Array:
 	var frames := []
 	for k in N:
 		u.anim.seek(len * k / N, true)
-		var now := PackedVector3Array()
-		for i in sk.get_bone_count():
-			now.append(u.to_local(sk.global_transform * sk.get_bone_global_pose(i).origin))
-		frames.append(now)
+		frames.append(Tips.pose(u, sk))
 	var top := 0.0
 	for p in frames[0]:
 		top = maxf(top, p.y)
 	var feet := []
-	for i in sk.get_bone_count():
+	for i in frames[0].size():
 		var lo := Vector3.INF
 		var hi := -Vector3.INF
 		for fr in frames:
@@ -88,17 +86,15 @@ func _strikes(u: Unit, sk: Skeleton3D, st: String) -> Array:
 			hi = hi.max(fr[i])
 		if lo.y < top * 0.12 and hi.z - lo.z > top * 0.08 and hi.y - lo.y > top * 0.02:
 			feet.append(i)
-	var named := feet.filter(func(i): return sk.get_bone_name(i).to_lower().contains("foot") or sk.get_bone_name(i).to_lower().contains("toe"))
-	if named.size() >= 2:              # two legs: not the low hands and coat tails of the big ones
-		feet = named
-	var tips := feet.filter(func(i): return not feet.any(func(j): return sk.get_bone_parent(j) == i))
+	feet = Tips.named(sk, feet)        # two legs: not the low hands and coat tails of the big ones
+	var tips := feet.filter(func(i): return not feet.any(func(j): return Tips.parent(sk, j) == i))
 	var out := []
 	var speeds := []
 	for i in tips:
 		var chain := [i]           # the toe and the ankle above it: whichever is lower for its own rest touches first
 		var h := PackedFloat32Array()
-		if sk.get_bone_parent(i) in feet:
-			chain.append(sk.get_bone_parent(i))
+		if Tips.parent(sk, i) in feet:
+			chain.append(Tips.parent(sk, i))
 		var low := []
 		for c in chain:
 			var m := INF

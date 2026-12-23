@@ -1,7 +1,7 @@
 extends SceneTree
 ## A march on the world map, close up, four pictures a tenth of a second apart (not shipped): do the legs keep up with
 ## the ground? Prints, for each of the squad, the clip, its rate and the ground speed. Rows of four units.
-## ARMY="Militia,Spearmen,Knights,Bowmen;Paragons,Ram,Slinger,Outrider" BODY=Reaper DOMAIN=umbra STAGE=4 (the god leads the first row)
+## ARMY="Militia,Spearmen,Knights,Bowmen;Paragons,Ram,Slinger,Outrider" BODY=Reaper DOMAIN=umbra STAGE=4 ASPECT=0|1 DIST=14 (the god leads the first row)
 ## SHOT_DIR=out xvfb-run -a godot --path . --resolution 640x400 --fixed-fps 30 -s tests/probes/march_film.gd
 var f := 0
 var t0 := 0
@@ -22,6 +22,9 @@ func _physics_process(_d: float) -> bool:
 			game.domain = OS.get_environment("DOMAIN")
 			game.god_body = OS.get_environment("BODY")
 			game.faith_total = UnitDefs.STAGE_FAITH[int(OS.get_environment("STAGE"))]
+			game.buildings["sanctum"] = 20   # a stage needs its Sanctum too (every STAGE used to film the Awakened size)
+			var pick := int(OS.get_environment("ASPECT"))
+			game.aspects = {1: pick, 3: pick, 4: pick}
 		var a := OS.get_environment("ARMY")
 		rows = Array((a if a != "" else "Militia,Spearmen,Knights,Bowmen;Paragons,Ram,Slinger,Outrider").split(";"))
 		change_scene_to_file("res://scenes/world/WorldMap.tscn")
@@ -58,8 +61,9 @@ func _physics_process(_d: float) -> bool:
 		strip = Image.create(root.size.x * 4, root.size.y, false, Image.FORMAT_RGB8)
 		return false
 	var p: Vector2 = game.march_pos(game.marches[0])
-	w.cam.distance = 14.0
-	w.cam._zoom_target = 14.0
+	var dist := float(OS.get_environment("DIST")) if OS.get_environment("DIST") != "" else 14.0
+	w.cam.distance = dist
+	w.cam._zoom_target = dist
 	w.cam.look_at_point(Vector3(p.x, 0, p.y))
 	for c in w.find_children("*", "CanvasLayer", true, false) + root.find_children("*", "CanvasLayer", false, false):
 		c.visible = false

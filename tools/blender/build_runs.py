@@ -1,17 +1,18 @@
-"""AN_Militia_Run and AN_Slinger_Run (23 Dec 2026): the run of the rigged troops (the Tripo preset "run" on the Spearmen's
-Mixamo skeleton) retargeted to the two hand-made skeletons, and added to their GLBs as one more animation. Meshes,
+"""AN_Militia_Run, AN_Slinger_Run and AN_Flameborn_Run (23 Dec 2026): the run of the rigged troops (the Tripo preset "run" on the Spearmen's
+Mixamo skeleton) retargeted to the hand-made skeletons, and added to their GLBs as one more animation. Meshes,
 textures, weights and the other four clips stay byte for byte as they are.
 
   python3 -c "import bpy,sys; sys.argv=['x','militia']; __file__='tools/blender/build_runs.py'; exec(open(__file__).read())"
-  (and 'slinger'; bpy 5.3 or newer, run from the project's folder; OUT=<glb> writes elsewhere. Run it again after
+  (and 'slinger', 'flameborn'; bpy 5.3 or newer, run from the project's folder; OUT=<glb> writes elsewhere. Run it again after
   build_militia.py / build_slinger.py: they write a GLB without a run.)
 
 How: the two gait cycles of the preset are averaged into one (0.63 s, so it closes on itself); pelvis, spine and head take
 the preset's turns; the balls of the feet follow its path scaled to the length of these legs, held on the ground at one
 constant speed while they carry (2-bone IK, knees over the toes); the arms carry the weapon: the Militia his spear leaning
-ahead and the shield before him, the Slinger pumps his free arm and the sling trails from his fist.
+ahead and the shield before him, the Slinger pumps his free arm and the sling trails from his fist; the Flameborn runs heavily
+(0.73 s, sinking on each foot), the greatsword on his back where his walk carries it.
 """
-import json, math, os, struct, sys, tempfile
+import math, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 import bpy
@@ -23,10 +24,13 @@ WHO = sys.argv[1]
 CFG = {
     'militia': dict(glb='Militia_anim.glb', blend='militia_anim.blend', walk='AN_Militia_Walk', clip='AN_Militia_Run', up=-0.015),
     'slinger': dict(glb='Slinger_anim.glb', blend='slinger_anim.blend', walk='AN_Slinger_Walk', clip='AN_Slinger_Run'),
+    # the Ember god: 2.1 m of plate, so a slower cadence, a deeper sink on each foot, arms held off the body
+    'flameborn': dict(glb='Flameborn_anim.glb', blend='flameborn_anim.blend', walk='AN_Flameborn_Walk', clip='AN_Flameborn_Run',
+                      frames=22, up=-0.035, sink=1.25, lean=-5.0, chin=-7.0, apart=0.6),
 }[WHO]
 SRC = f'{ROOT}/art/troops/troop_spearmen/SK_Spearmen.glb'
 FPS, CYCLES = 30, 2
-N = 19                                  # frames of the clip (0.633 s; the preset's cycle is 0.625 s)
+N = CFG.get('frames', 19)                                  # frames of the clip (0.633 s; the preset's cycle is 0.625 s)
 
 # ------------------------------------------------------------------------------------------------ the preset's run
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -101,8 +105,14 @@ rig.animation_data.action = wact
 if hasattr(rig.animation_data, 'action_slot') and rig.animation_data.action_slot is None: rig.animation_data.action_slot = wact.slots[0]
 hold = {}
 w1 = int(wact.frame_range[1])
+ON_BACK = WHO == 'flameborn'                              # the greatsword hangs on the back, whatever the hands do
 for f in range(w1):
     sc.frame_set(f)
+    if ON_BACK:
+        rel = P['spine_03'].matrix.inverted() @ P['weapon'].matrix
+        if f == 0: back = rel.copy()
+        slack = max((rel.translation - back.translation).length, (rel.to_quaternion().rotation_difference(back.to_quaternion())).angle)
+        if f in (0, w1 // 2): print('sword against the back, frame', f, 'moved', round(slack, 4))
     for pb in P:
         q = pb.rotation_quaternion.copy()
         if pb.name in hold and hold[pb.name].dot(q) < 0: q.negate()
@@ -131,7 +141,7 @@ for s in 'LR':
     rb = B[s + '_toe'].head_local
     side = 1 if s == 'L' else -1
     xs = sum(v.x for v in rel) / N
-    path[s] = [Vector((rb.x * 0.55 + (v.x - xs), v.y, v.z - zmin + rb.z)) for v in rel]
+    path[s] = [Vector((rb.x * CFG.get('apart', 0.55) + (v.x - xs), v.y, v.z - zmin + rb.z)) for v in rel]
 # while it carries (its ball within 1.5 cm of the ground) it goes back at one speed
 step = SRC_SPEED * K / FPS
 FRAME = (LEN / CYCLES) / N                                # preset frames a clip frame
@@ -165,7 +175,7 @@ worst = 0.0
 hands = {s: [K * (f[s + '_hand'][0] - f['spine_03'][0]).y for f in src] for s in 'LR'}
 swing = {s: [(v - sum(h) / N) / max(1e-6, max(abs(x - sum(h) / N) for x in h)) for v in h] for s, h in hands.items()}   # -1 forward .. 1 back
 calm = {}
-for b in ('L_clavicle', 'L_upperarm', 'L_forearm'):
+for b in ('L_clavicle', 'L_upperarm', 'L_forearm', 'R_clavicle', 'R_upperarm', 'R_forearm'):
     m = Quaternion((0, 0, 0, 0))
     for f in src: m = m + (f[b][1] if f[b][1].dot(src[0][b][1]) >= 0 else -f[b][1])
     calm[b] = m.normalized()
@@ -175,9 +185,12 @@ for i in range(N + 1):
         pb.rotation_quaternion = hold.get(pb.name, Quaternion()); pb.location = Vector(); pb.scale = Vector((1, 1, 1))
     upd()
     dp = K * (f['pelvis'][0] - src_hip_rest); mid = K * (hip0 - src_hip_rest)
-    at = Vector((pel_rest.x + dp.x - mid.x, pel_rest.y + dp.y - mid.y, pel_rest.z + dp.z + CFG.get('up', 0.0)))
+    at = Vector((pel_rest.x + dp.x - mid.x, pel_rest.y + dp.y - mid.y, pel_rest.z + mid.z + (dp.z - mid.z) * CFG.get('sink', 1.0) + CFG.get('up', 0.0)))
     for b in ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck', 'head'):
         q = f[b][1]
+        if b in ('spine_01', 'spine_02', 'spine_03'):
+            q = Quaternion((1, 0, 0), math.radians(CFG.get('lean', 0.0) * {'spine_01': 0.4, 'spine_02': 0.8, 'spine_03': 1.0}[b])) @ q
+        if b == 'head': q = Quaternion((1, 0, 0), math.radians(CFG.get('chin', 0.0))) @ q
         set_world(b, q.to_matrix() @ B[b].matrix_local.to_3x3(), at if b == 'pelvis' else None)
     # ---- legs
     for s in 'LR':
@@ -214,6 +227,17 @@ for i in range(N + 1):
         turn('R_upperarm', (13 * sr - 4, 0, 0)); turn('R_forearm', (-6 * sr, 0, 0))
         turn('L_upperarm', (7 * sl, 0, 0)); upd()
         TA.aim_world(rig, 'weapon', Vector((0.03, -0.52 - 0.07 * sr, 1.0)), Vector((0, -1, -0.4)))
+    elif WHO == 'flameborn':
+        for s, o in (('L', 1), ('R', -1)):               # both arms pump, heavily: elbows bent and clear of the breastplate
+            for b, nxt in ((s + '_clavicle', s + '_upperarm'), (s + '_upperarm', s + '_forearm'), (s + '_forearm', s + '_hand')):
+                d0 = (B[b].tail_local - B[b].head_local).normalized()
+                d1 = (rest[nxt][0] - rest[b][0]).normalized()
+                q = f[b][1].slerp(calm[b], 0.3 if 'clav' not in b else 0.6)
+                if 'clav' not in b: q = Quaternion((0, 1, 0), math.radians(-o * 12)) @ q
+                set_world(b, q.to_matrix() @ d0.rotation_difference(d1).to_matrix() @ B[b].matrix_local.to_3x3())
+            P[s + '_hand'].rotation_quaternion = Quaternion()
+        upd()
+        P['weapon'].matrix = TA.clean(P['spine_03'].matrix @ back); upd()
     else:
         sr, sl = swing['R'][i % N], swing['L'][i % N]
         for b in ('L_clavicle', 'L_upperarm', 'L_forearm', 'L_hand'):       # the free arm runs as the preset's does
@@ -245,54 +269,7 @@ def low(f):
 print('lowest point of the mesh, cm:', [round(low(f) * 100, 1) for f in range(N)])
 if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['BLEND'], compress=True)
 
-# ------------------------------------------------------------------------------------------------ into the GLB
-for t in list(rig.animation_data.nla_tracks): rig.animation_data.nla_tracks.remove(t)
-rig.animation_data.action = None
-tr = rig.animation_data.nla_tracks.new(); tr.name = CFG['clip']; st = tr.strips.new(CFG['clip'], 0, act); st.name = CFG['clip']
-for o in bpy.data.objects: o.select_set(o in meshes or o == rig)
-tmp = os.path.join(tempfile.mkdtemp(), 'run.glb')
-bpy.ops.export_scene.gltf(filepath=tmp, export_format='GLB', use_selection=True, export_yup=True, export_animations=True,
-                          export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_frame_range=False,
-                          export_image_format='NONE')
-
-
-def read(p):
-    d = open(p, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]
-    j = json.loads(d[20:20 + n]); return j, bytearray(d[20 + n + 8:20 + n + 8 + struct.unpack('<I', d[20 + n:20 + n + 4])[0]])
-
-
+import glb_clip
 dst = f"{A}/{CFG['glb']}"
-j, b = read(dst); r, rb = read(tmp)
-name = {n['name']: i for i, n in enumerate(j['nodes'])}
-for n in r['nodes']:       # the same skeleton in both, or the turns would mean something else
-    m = j['nodes'][name[n['name']]]
-    for k, d0 in (('translation', [0, 0, 0]), ('rotation', [0, 0, 0, 1])):
-        if n['name'] not in [x['name'] for x in r['nodes'] if 'mesh' in x]:
-            assert max(abs(x - y) for x, y in zip(n.get(k, d0), m.get(k, d0))) < 1e-4, (n['name'], k)
-anim = [a for a in r['animations'] if a['name'] == CFG['clip']][0]
-j['animations'] = [a for a in j['animations'] if a['name'] != CFG['clip']]
-got = {}
-
-
-def take(i):
-    if i not in got:
-        a = dict(r['accessors'][i]); v = r['bufferViews'][a['bufferView']]
-        size = {5126: 4}[a['componentType']] * {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']] * a['count']
-        o = v.get('byteOffset', 0) + a.pop('byteOffset', 0)
-        while len(b) % 4: b.append(0)
-        j['bufferViews'].append({'buffer': 0, 'byteOffset': len(b), 'byteLength': size})
-        b.extend(rb[o:o + size]); a['bufferView'] = len(j['bufferViews']) - 1
-        j['accessors'].append(a); got[i] = len(j['accessors']) - 1
-    return got[i]
-
-
-for s in anim['samplers']: s['input'] = take(s['input']); s['output'] = take(s['output'])
-for c in anim['channels']: c['target']['node'] = name[r['nodes'][c['target']['node']]['name']]
-j['animations'].append(anim)
-while len(b) % 4: b.append(0)
-j['buffers'][0]['byteLength'] = len(b)
-js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
-out = os.environ.get('OUT', dst)
-open(out, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(b)) + struct.pack('<II', len(js), 0x4E4F534A) + js
-                      + struct.pack('<II', len(b), 0x004E4942) + bytes(b))
-print('wrote', out, os.path.getsize(out), 'run pace %.3f' % (step * FPS))
+glb_clip.add(rig, meshes, act, CFG['clip'], dst, os.environ.get('OUT', dst))
+print('run pace %.3f' % (step * FPS))

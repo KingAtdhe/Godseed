@@ -8,6 +8,7 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 clip_prefix = "AN_Ember_Sapling_"
 move_speed = 0.75
+run_speed = 3.0
 display_name = "Ember Sapling"
 max_hp = 170.0
 damage = 18.0

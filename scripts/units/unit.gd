@@ -193,7 +193,7 @@ func play(s: String, blend: float = -1.0) -> void:
 ## Cross-fade (s) from one state to the next (RiggedUnit measures its own: tests/probes/blend_probe.gd).
 func blend_for(from: String, to: String) -> float:
 	if to == "Death":
-		return 0.1
+		return 0.1 if from != "Run" else 0.2
 	return maxf(blend_time, RUN_BLEND) if from == "Run" or to == "Run" else blend_time
 
 
