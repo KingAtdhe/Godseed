@@ -9811,7 +9811,7 @@ msgstr "Für heute erschlagen. Der nächste Behemoth erhebt sich hier morgen, in
 
 #: scripts/world/world_map.gd
 msgid "A wandering Behemoth is apart from it: you can fight one whenever it rests at a lair."
-msgstr "Ein wandernder Behemoth zählt nicht dazu: Du kannst ihn bekämpfen, wann immer einer an einem Bau rastet."
+msgstr "Ein wandernder Behemoth ist davon unabhängig: Du kannst ihn bekämpfen, wann immer er an einem Bau rastet."
 
 #: scripts/world/world_map.gd
 msgid "The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god."

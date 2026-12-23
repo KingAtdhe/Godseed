@@ -267,10 +267,16 @@ func _map(up: bool) -> Dictionary:
 	change_scene_to_file("res://scenes/world/WorldMap.tscn")
 	await _wait(50)
 	var s: Dictionary = current_scene.gen.site("behemoth")
-	_ok(current_scene.site_nodes["behemoth"].visible == up, "the lair %s on the map" % ("stands" if up else "is empty"))
+	_ok(current_scene.site_nodes["behemoth"].get_node("boss").visible == up, "the Behemoth %s its lair on the map" % ("stands in" if up else "is gone from"))
 	current_scene.cam.look_at_point(Vector3(s["pos"].x, 0, s["pos"].y))
 	await _wait(4)
 	return s
+
+
+## Does a text say how long until the next day, in the language of the run?
+func _says_when(t: String) -> bool:
+	var nb := char(160)
+	return Season.clock(18720.0) in t.replace(nb, " ") or Season.clock(18660.0) in t.replace(nb, " ")
 
 
 func _screens() -> void:
@@ -289,8 +295,9 @@ func _screens() -> void:
 	await _wait(3)
 	var t := _texts(current_scene._panel_box)
 	print("PANEL down: ", t.c_escape())
-	_ok("5h" in t.replace(" ", " ") and current_scene._panel_site == "behemoth" and _find(current_scene._panel_box, func(n): return n is Button and Lang.en(n.text) == "Attack") == null,
+	_ok(_says_when(t) and current_scene._panel_site == "behemoth" and _find(current_scene._panel_box, func(n): return n is Button and Lang.en(n.text) == "Attack") == null,
 			"the open panel turns: when it is back, no Attack")
+	_ok(not current_scene.site_nodes["behemoth"].get_node("boss").visible and current_scene.site_nodes["behemoth"].visible, "its lair stays, empty")
 	await _shot("beh_down_panel")
 	current_scene._close_panel()
 	await _wait(12)
@@ -298,7 +305,7 @@ func _screens() -> void:
 	var p: Vector2 = current_scene.cam.unproject_position(Vector3(s["pos"].x, current_scene.gen.height_at(s["pos"].x, s["pos"].y) + 1.5, s["pos"].y))
 	var hd = current_scene.hold_details(p)
 	print("HOLD down: ", hd)
-	_ok(hd is Dictionary and str(hd).contains("5h"), "the hold card says when")
+	_ok(hd is Dictionary and _says_when(str(hd)), "the hold card says when")
 	HoldCard.current.show_card(hd, p)
 	await _wait(6)
 	await _shot("beh_down_hold")
@@ -308,12 +315,12 @@ func _screens() -> void:
 	# ---- the mission: its card says when, Go opens the lair's panel, which says it too
 	var cur := Missions.current(game)
 	print("MISSION down: ", cur["text"])
-	_ok(not cur["done"] and "5h" in cur["text"], "the mission's text says when")
+	_ok(not cur["done"] and _says_when(cur["text"]), "the mission's text says when")
 	_ok(await _open_card(), "the mission card opens")
 	await _shot("beh_mission")
 	await _tap_button(_card_part("Main") as Control)
 	await _wait(12)
-	_ok(current_scene._panel_site == "behemoth" and "5h" in _texts(current_scene._panel_box), "Go: the lair's panel, which says when")
+	_ok(current_scene._panel_site == "behemoth" and _says_when(_texts(current_scene._panel_box)), "Go: the lair's panel, which says when")
 	Saga.spawn_wander(game, false)
 	var w: String = game.saga["wander"]["site"]
 	var to: Dictionary = MC.find_site(current_scene.gen.sites, cur["go"], current_scene.gen.site("home")["pos"])
@@ -328,7 +335,7 @@ func _screens() -> void:
 	game.saga["chain"] = {"ember": {"step": 5, "n": 0}}
 	var row: Dictionary = Saga.rows(game, "saga")[5]
 	print("SAGA down: ", row["text"])
-	_ok("5h" in row["text"], "the god's saga says when")
+	_ok(_says_when(row["text"]), "the god's saga says when")
 
 	# ---- a march that comes too late
 	var late := _march("behemoth", "behemoth", 12)
@@ -345,7 +352,7 @@ func _screens() -> void:
 	game._day_t = DAY - 0.05
 	UnitDefs.behemoth_shift += 1
 	await _wait(8)
-	_ok(game.day == 31 and not _down() and current_scene.site_nodes["behemoth"].visible and current_scene.site_nodes["behemoth"] != node0, "midnight: the next one stands on the map")
+	_ok(game.day == 31 and not _down() and current_scene.site_nodes["behemoth"].get_node("boss").visible and current_scene.site_nodes["behemoth"] != node0, "midnight: the next one stands on the map")
 	_ok(_find(current_scene._panel_box, func(n): return n is Button and Lang.en(n.text) == "Attack") != null, "the open panel turns to it, with Attack")
 	UnitDefs.behemoth_shift = Season.AGE_ORDER.find(game.age)
 

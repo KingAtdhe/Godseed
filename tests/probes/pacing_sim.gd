@@ -466,18 +466,21 @@ func _godwell() -> void:
 func _lairs_wanted() -> bool:
 	if skill == 0:
 		return false
+	var going: int = g.marches.filter(func(m): return m["phase"] != "back" and m["info"].get("site_kind", "") in ["lair", "behemoth"]).size()
 	for q in g.rites_today() + g.saga["orders"] + g.saga["weekly"]:
-		if q["id"] == "hunt" and not q["claimed"] and int(q["n"]) < int(q["goal"]):
-			return true
+		if q["id"] == "hunt" and not q["claimed"] and int(q["n"]) + going < int(q["goal"]):
+			# a Labour is spread over its week: only what is due by today
+			if not q in g.saga["weekly"] or int(q["n"]) + going < int(q["goal"]) * ((int(g.day) - 1) % 7 + 1) / 7:
+				return true
 	return false
 
 
 func _send_marches() -> void:
-	var wants_lairs := _lairs_wanted()
 	var home: Vector2 = gen.site("home")["pos"]
 	var tries := 0
 	while g.marches.size() < g.march_slots() and g.army_size() > 4 and tries < 6 and unreachable.size() < 200:
 		tries += 1
+		var wants_lairs := _lairs_wanted()
 		var gather: bool = g.marches.filter(func(m): return m["kind"] == "gather").size() == 0 and g.army_size() > 20
 		var best := {}
 		var best_v := -1.0

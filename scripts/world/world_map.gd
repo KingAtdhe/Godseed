@@ -561,10 +561,10 @@ func _process(_delta: float) -> void:
 				_close_panel()
 	# cleared lairs and empty nodes vanish until they come back; a captured Pass loses its Hollow crystals
 	for s in gen.sites:
-		if s["kind"] in ["lair", "node", "behemoth"]:
+		if s["kind"] in ["lair", "node"]:
 			site_nodes[s["id"]].visible = Game.site_state(s["id"])["alive"]
-			if s["kind"] == "behemoth":
-				_watch_behemoth(s)
+		elif s["kind"] == "behemoth":   # down for the day: its empty lair stays
+			_watch_behemoth(s)
 		elif s["kind"] == "pass":
 			site_nodes[s["id"]].get_node("hollow").visible = not Game.held(s["id"])
 	_update_march_list()
@@ -1495,10 +1495,10 @@ func _watch_behemoth(s: Dictionary) -> void:
 		var old: Node3D = site_nodes[s["id"]]
 		var n := MapProps.behemoth(id)
 		n.position = old.position
-		n.visible = up
 		old.queue_free()
 		add_child(n)
 		site_nodes[s["id"]] = n
+	(site_nodes[s["id"]].get_node("boss") as Node3D).visible = up
 	_beh = id
 	_beh_up = up
 	if not first and _panel.visible and _panel_site == s["id"]:
