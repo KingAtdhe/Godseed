@@ -3127,7 +3127,7 @@ msgstr "Pod ruinami leży wszystko, o czym my, bogowie, wolelibyśmy zapomnieć.
 
 #: scripts/game/lore.gd voiced
 msgid "When the Hollow come, every law comes down to one word, Keeper. The word is: stand. I will say it with you."
-msgstr "Gdy nadchodzą Wydrążeni, każde prawo sprowadza się do jednego słowa, Strażniku. To słowo brzmi: stój. Wypowiem je z tobą."
+msgstr "Gdy nadchodzą Wydrążeni, każde prawo sprowadza się do jednego słowa, Strażniku. To słowo brzmi: wytrwaj. Wypowiem je z tobą."
 
 #: scripts/game/lore.gd voiced
 msgid "The Gates of the Godwell are a court, and we will be heard. Bring your champions, Keeper. Bring witnesses."
@@ -6419,7 +6419,7 @@ msgstr "Kupiec ze sznurem mułów prosi o handel u twojej bramy. Chce drewna i p
 
 #: scripts/game/tidings.gd
 msgid "Trade Timber for Stone"
-msgstr "Drewno za kamień"
+msgstr "Wymień drewno na kamień"
 
 #: scripts/game/tidings.gd
 msgid "The mules leave lighter, and your quarry yard is fuller."
@@ -6499,7 +6499,7 @@ msgstr "Gorączka ustępuje. Nikt nie umarł."
 
 #: scripts/game/tidings.gd
 msgid "Let it run its course"
-msgstr "Niech minie samo"
+msgstr "Pozwól jej minąć"
 
 #: scripts/game/tidings.gd
 msgid "The fever burns out, and takes some of your troops with it."
@@ -6667,7 +6667,7 @@ msgstr "Wały trzymają. Rzeka wraca do koryta."
 
 #: scripts/game/tidings.gd
 msgid "Let the river take its share"
-msgstr "Niech rzeka weźmie swoje"
+msgstr "Oddaj rzece jej część"
 
 #: scripts/game/tidings.gd
 msgid "The water takes the low granaries and the Grain in them."
@@ -7095,7 +7095,7 @@ msgstr "Myśliwi przynieśli młode Wydrążonych, nie większe od psa. Nie gryz
 
 #: scripts/game/tidings_more.gd
 msgid "Let the children keep it"
-msgstr "Niech dzieci je zatrzymają"
+msgstr "Zostaw je dzieciom"
 
 #: scripts/game/tidings_more.gd
 msgid "The whelp sleeps in the barracks straw. Nobody is quite comfortable."
@@ -7527,7 +7527,7 @@ msgstr "Czysty kamień, czysta woda. Wojsko pije."
 
 #: scripts/game/tidings_more.gd
 msgid "Drink it anyway"
-msgstr "Pić mimo to"
+msgstr "Pij mimo to"
 
 #: scripts/game/tidings_more.gd
 msgid "The troops drink, and cough: for half a day they train 10% slower."
@@ -7835,7 +7835,7 @@ msgstr "Górnicy, których odkopano, sami zeszli z powrotem. Tam, gdzie zawalił
 
 #: scripts/game/tidings_more.gd
 msgid "Props and a share"
-msgstr "Stemple i udział"
+msgstr "Daj stemple za udział"
 
 #: scripts/game/tidings_more.gd
 msgid "The vein is rich: Ore comes up by the cartload."

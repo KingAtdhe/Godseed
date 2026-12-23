@@ -38,6 +38,14 @@ All translations here are **machine-made** (Claude, 17 Dec 2026). No native spea
 | Claim (the button) | Abholen | Prendre | Recibir | Ritira | Receber | Odbierz |
 | Ashmaw / Anvilhold | Aschenschlund / Ambosshalt | Gueule-de-cendre / Enclumeval | Faucenizas / Yunquehondo | Fauci di cenere / Incudinfonda | Goela de Cinza / Bigorna Funda | Popielna Paszcza (f) / Kowadłogród |
 | Behemoth / Husks | Behemoth / Hüllen | Béhémoth / Coquilles | Behemot / Cáscaras | Behemoth / Gusci | Behemoth / Cascas | Behemot / Łupiny |
+| siege (the troops) | Belagerungsgerät | engins de siège | máquinas de asedio | macchine d'assedio | máquinas de cerco | machiny (the bare word only as the class's name: "Belagerung", "Siège", "Asedio", "Assedio", "Cerco", "Oblężnicze") |
+| Shieldwarden (a troop) / Shieldbearer (an Aspect) | Schildwächter / Schildträgerin | Porte-pavois / Porte-bouclier | Guardia de escudo / Portaescudo | Guardia con scudo / Portascudo | Guarda de escudo / Porta-escudo | Pawężnik / Tarczowniczka |
+| Ascension (the phase) | Aufstieg | Ascension | Ascensión | Ascensione | Ascensão | Wzniesienie (never "Wniebowstąpienie": the feast of the Church) |
+| the Hollow Tide / a Hollow wave | Flut / Welle | Marée / vague | Marea / ola | Marea / ondata | Maré / onda | Fala / Nawała (they were both "Fala") |
+| the Burning Hand | Brennende Hand | Main ardente | Mano Ardiente | Mano Ardente | Mão Ardente | Płonąca Dłoń |
+| Heartlands | Herzlande | Terres du Cœur | Tierras del Corazón | Terre del Cuore | Terras do Coração | Serce Krainy |
+| lantern | Laterne | lanterne | farol (not "linterna": a torch with a battery) | lanterna | lanterna | latarnia |
+| Labours (of the week) | Arbeiten | Travaux | Trabajos | Fatiche | Trabalhos | Prace |
 | darling (Merrowen) / little one (Sylvara) | Liebling / Kleines | mon cœur / petit | cariño / pequeño | tesoro / piccolo | querido / pequeno | kochanie / maleńki |
 
 ## Rules
@@ -50,4 +58,8 @@ All translations here are **machine-made** (Claude, 17 Dec 2026). No native spea
 - French says "tu" to the player; "vous" only where a god speaks to the soldiers. Pass, Gate, Heart keep their capital everywhere (Col, Paso, Passo, Passagem, Przełęcz).
 - `%2$s` is the second value, for another word order.
 - Buttons are short: the widest is about 24 letters, the map's left menu about 18.
+- An Aspect is a title of the god who wears it: Merrowen's, Sylvara's and Solenne's are feminine where the language can ("Wogenruferin", "Portadora del alba", "Zwiastunka Świtu"), Kharzul's and Nocthis' masculine.
+- The answers of a tiding (the choice buttons) are orders in the "du / tu / tú / tu / você / ty" form, in all six languages: "Bau Deiche", "Bâtis des digues", "Construye diques", "Costruisci argini", "Construa diques", "Zbuduj wały". Only an answer that is a statement in English stays one ("Wir haben Schmiede"). Buttons of the interface (Upgrade, Train, Accept the truce) keep the infinitive in de, fr, es and pt, as phones have it.
+- "Attack" is one text with two uses, a button and a troop's value: it needs the noun ("Ataque", "Attacco").
+- A list of names after a colon needs no case: "Das hast du aus mir gemacht: %s".
 - After a change: `python3 tools/text/lang.py --check`, then `tests/probes/lang_shots.gd` in that language.
