@@ -62,8 +62,8 @@ def write(out, name, inst, props, K, CH, PCH, extra=None, kits=(), whole=(), y=N
     for n, x, yy, z, ry, s, t in props:
         k = (int(np.floor(x / PCH)), int(np.floor(z / PCH))); c = ((k[0] + .5) * PCH, (k[1] + .5) * PCH); m = merged.setdefault(k, [Mesh(), Mesh()]); M = rot("y", ry); at = (x - c[0], yy, z - c[1])
         m[0].add(K.KIT_PROP[n], at, M=M, s=s, col=t)
-        if n in HOUSE: m[1].add(K.KIT_PROP["house_far"], at, M=M, s=s * (1.25 if n == "barn" else 1), col=(.95, .85, .6) if n in ("cottage0", "barn") else t)
-        elif n in ("windmill", "volcano", "waystone", "shrinelet", "jetty", "pillar", "stall0", "stall1", "stall2", "tent"): m[1].add(K.KIT_PROP[n], at, M=M, s=s, col=t)
+        if n + "_f" in K.KIT_PROP: m[1].add(K.KIT_PROP[n + "_f"], at, M=M, s=s, col=t)
+        elif n in ("volcano", "waystone", "shrinelet", "jetty", "pillar", "pillar_b", "stall0", "stall1", "stall2", "tent", "firebowl", "menhir"): m[1].add(K.KIT_PROP[n], at, M=M, s=s, col=t)
     raw = Raw(); pl = []
     for kit in kits:
         for n, m in kit.items(): raw.add(n, m.arrays())

@@ -5,7 +5,8 @@ import numpy as np
 
 # slices of art/world/nature/T_PropArray.png (make_textures.py writes them in this order)
 SL = {n: i for i, n in enumerate(["planks", "beam", "bark", "stone", "roof", "thatch", "plaster", "cloth", "hay",
-        "logend", "cobble", "rock", "window", "door", "soil", "leaf"])}
+        "logend", "cobble", "rock", "window", "door", "soil", "leaf",
+        "marble", "slate", "gold", "ashlar", "iron", "shingle", "flag", "magma", "lancet", "basalt", "copper", "frieze"])}
 
 
 def rot(ax, a):
@@ -85,14 +86,14 @@ class Mesh:
         nn = d + sl_n; nn /= np.linalg.norm(nn, axis=1, keepdims=True); nn = np.concatenate([nn, nn]) @ R.T
         uu = np.arange(n + 1) / n * per
         u = np.concatenate([np.stack([uu, np.full(n + 1, h / tile)], 1), np.stack([uu, np.zeros(n + 1)], 1)])
-        c = np.ones((2 * n + 2, 4)); c[:, :3] = col; c[:n + 1, :3] *= foot
+        c = np.ones((2 * n + 2, 4)); c[:, :len(col)] = col; c[:n + 1, :3] *= foot
         idx = []
         for k in range(n): idx += [k, n + 1 + k, k + 1, k + 1, n + 1 + k, n + 2 + k]
         self.verts(p, nn, u, np.tile([SL[sl], 0.0], (2 * n + 2, 1)), c, idx)
         if cap and r1 > 1e-3:
             q = hi[:n][::-1] @ R.T + at
             uv = 0.5 + d[:n][::-1][:, [0, 2]] * 0.48
-            self.face(q, cap, capcol or col, uv=uv)
+            self.face(q, cap, capcol or col[:3], uv=uv)
 
     def cone(self, r, h, at, sl="roof", col=(1, 1, 1), n=10, tile=1.0, ov=0.0, tip=1.0, foot=0.8):
         a = np.arange(n + 1) * 2 * np.pi / n

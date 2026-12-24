@@ -18,8 +18,9 @@ void vertex() {
 	VERTEX.x += (0.35 + sin(t)) * sway * max(VERTEX.y, 0.0) * gust;
 	// sinks into the ground with distance instead of popping
 	float d = distance(wp, CAMERA_POSITION_WORLD);
-	VERTEX *= 1.0 - smoothstep(fade_from, fade_to, d);
 	float cell = floor(INSTANCE_CUSTOM.b + 0.5);
+	float far_k = cell > 0.0 ? 1.0 : 2.1;   // crops stand on much farther out than grass; past them the field is painted
+	VERTEX *= 1.0 - smoothstep(fade_from * far_k, fade_to * far_k, d);
 	if (cell > 0.0) {
 		// the card faces the camera, leaning back a little: painted clumps from every side
 		vec3 rt = normalize((INV_VIEW_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);

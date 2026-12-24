@@ -1,6 +1,6 @@
 class_name MapProps
 extends RefCounted
-## World map structures. Each builder returns one Node3D: the finished Tripo model (art/world) plus the live
+## World map structures. Each builder returns one Node3D: the kit's model (art/world, tools/world/make_buildings.py) plus the live
 ## gameplay pieces that go with it (Ember Seeds, fires, lights, team banners, the Hollow crystals on Passes).
 ## Forests, spires and clouds are still built from simple shapes (MultiMesh, cheap on phones).
 
@@ -167,45 +167,37 @@ static func _seed(parent: Node3D, scl: float, pos: Vector3, dm: String = "ember"
 ## The finished world models (Tripo, baked with colour / normal / ORM maps) live in art/world/<dir>/SM_<Name>.glb.
 ## Their front faces local +Z and their origin is on the floor. sink lowers a model's base into the ground.
 static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3 = Vector3.ZERO, scl: float = 1.0,
-		rot_y: float = 0.0) -> Node3D:
+		rot_y: float = 0.0, foe := false) -> Node3D:
 	var n: Node3D = scene("res://art/world/%s/SM_%s.glb" % [dir, model_name]).instantiate()
 	n.position = pos
 	n.rotation.y = rot_y
 	n.scale = Vector3.ONE * scl
 	parent.add_child(n)
-	if PAINT.has(model_name):
-		_repaint(n, model_name)
-	_add_far_lod(n, "res://art/world/%s/SM_%s_far.glb" % [dir, model_name], FAR_AT * maxf(scl, 1.0))
+	var kit_made := wear(n, foe)
+	_add_far_lod(n, "res://art/world/%s/SM_%s_far.glb" % [dir, model_name], FAR_AT * maxf(scl, 1.0), kit_made)
 	return n
 
 
-## Models whose own colours fall out of the picture (walls near black-blue, a quarry like white plastic): multiplied.
-const PAINT := {"CityWalls": Color(1.42, 1.30, 1.16), "StoneQuarry": Color(0.80, 0.75, 0.68), "PassFortress": Color(1.14, 1.08, 1.0),
-		"GreatHall": Color(1.35, 1.2, 1.1), "HollowLair": Color(0.92, 0.88, 0.94), "Ruins": Color(1.15, 1.1, 1.0)}
-static var _painted := {}
-
-
-static func _repaint(n: Node3D, model_name: String) -> void:
+## Kit-made models bring no material: they wear the kit's one (T_PropArray). foe = cloth in the enemy's red. False: a model
+## with pictures of its own.
+static func wear(n: Node, foe := false) -> bool:
+	var any := false
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		var src := mi.get_active_material(0) as StandardMaterial3D
-		if src == null:
-			continue
-		var key := model_name + str(src.get_instance_id())
-		if not _painted.has(key):
-			var c := src.duplicate() as StandardMaterial3D
-			c.albedo_color = PAINT[model_name]
-			_painted[key] = c
-		mi.set_surface_override_material(0, _painted[key])
+		var src := mi.get_active_material(0) as BaseMaterial3D
+		if src == null or src.albedo_texture == null:
+			mi.material_override = nat_mat("prop_foe" if foe else "prop")
+			any = true
+	return any
 
 
-## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~20% of the triangles, no textures of
-## its own: it wears the near model's material). No margins: they are a dead band in which a model that was hidden
+## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~15% of the triangles, made by the same builder
+## with arch.LOD = 1; it also throws the near one's shadow). No margins: they are a dead band in which a model that was hidden
 ## stays hidden, so a camera that jumped to ~95 m saw neither mesh (whole Pass fortresses and lairs missing).
 const FAR_AT := 95.0
 
 
-static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
+static func _add_far_lod(n: Node3D, far_path: String, at: float, shadow_too := false) -> void:
 	if not ResourceLoader.exists(far_path):
 		return
 	var near: Array = n.find_children("*", "MeshInstance3D", true, false)
@@ -218,10 +210,13 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		return
 	for m in near:
 		(m as MeshInstance3D).visibility_range_end = at
+		if shadow_too:
+			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var fm := MeshInstance3D.new()
 	fm.mesh = far_mesh
 	fm.material_override = mat
 	fm.visibility_range_begin = at
+	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # out there the painted shadows serve
 	# the far mesh sits where the near one does inside the GLB
 	var xf := Transform3D.IDENTITY
 	var p: Node = nm
@@ -230,6 +225,12 @@ static func _add_far_lod(n: Node3D, far_path: String, at: float) -> void:
 		p = p.get_parent()
 	fm.transform = xf
 	n.add_child(fm)
+	if shadow_too and GameSettings.quality == "high":
+		var sh := fm.duplicate() as MeshInstance3D
+		sh.visibility_range_begin = 0.0
+		sh.visibility_range_end = at
+		sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		n.add_child(sh)
 
 
 const SMOKE_FAR := 130.0   # smoke and small flames are not drawn beyond this
@@ -261,19 +262,23 @@ static func _far_cull(n: Node, dist: float) -> void:
 
 # -------------------------------------------------------------------------------------------------- city
 
+const TOWN_FAR := 95.0   # metres from which a map city shows its plain houses
+
+
 ## Walled town (SM_CityWalls, gate to the front) with cottages, townhouses and the great hall inside, and the
 ## Ember Seed on its altar in the square. team 0 = blue banners.
 static func city(team: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
-	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
+	var floor_y := 0.30
+	var foe := team != 0
+	_model(root, "city_walls", "CityWalls", Vector3.ZERO, 1.0, 0.0, foe)
 	if GameSettings.quality == "high":
 		Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
 		Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
 	# the great hall at the back of the square, facing the gate
-	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
+	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.5), 1.05, 0.0, foe)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
 	var spots: Array[Vector3] = [Vector3(0, 0, -5.6)]
 	var town := SurfaceTool.new()
@@ -299,18 +304,18 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		spots.append(p)
 		var face := atan2(-p.x, -p.z)
 		var kind: String = ["cottage1", "house0", "house1", "cottage0"][rng.randi() % 4]
-		var hs := rng.randf_range(0.42, 0.50) * (0.92 if kind.begins_with("house") else 1.05)
+		var hs := rng.randf_range(0.42, 0.49) * (0.92 if kind.begins_with("house") else 1.05)
 		var spot := Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * hs), p + Vector3(0, floor_y, 0))
 		town.append_from(kit(kind), 0, spot)
-		far_town.append_from(kit("house_far"), 0, spot)
+		far_town.append_from(kit(kind + "_f"), 0, spot)
 		placed += 1
-	var paved := _disc(7.7, 10)
-	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.11, 0)))
-	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.11, 0)))
+	var paved := _disc(8.7, 10)
+	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
+	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	var out_there := MeshInstance3D.new()
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
-	out_there.visibility_range_begin = 150.0
+	out_there.visibility_range_begin = TOWN_FAR
 	if GameSettings.quality != "high":   # Low: far out the walls and roofs read as a town
 		out_there.visibility_range_end = 190.0
 	out_there.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -318,16 +323,17 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	var homes := MeshInstance3D.new()   # the whole town's houses in one draw
 	homes.mesh = town.commit()
 	homes.material_override = nat_mat("prop")
-	homes.visibility_range_end = 150.0
+	homes.visibility_range_end = TOWN_FAR
+	homes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(homes)
-	# team banners by the gate and at the back
-	_begin()
-	var tc := BLUE if team == 0 else RED
-	for b in [Vector3(-2.4, floor_y, 7.6), Vector3(2.4, floor_y, 7.6), Vector3(-6.0, floor_y, -5.4), Vector3(6.0, floor_y, -5.4)]:
-		_banner(root, b, tc, 3.6)
-	_finish(root)
+	if GameSettings.quality == "high":   # the plain houses throw the shadow
+		var shade := out_there.duplicate() as MeshInstance3D
+		shade.visibility_range_begin = 0.0
+		shade.visibility_range_end = TOWN_FAR
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		root.add_child(shade)
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
-	_far_cull(_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember"), 220.0)
+	_far_cull(_seed(root, 1.6, Vector3(0, floor_y, 0), Game.domain if team == 0 else "ember"), 220.0)
 	return root
 
 
@@ -373,11 +379,11 @@ static func camp(level: int, rng_seed: int) -> Node3D:
 # -------------------------------------------------------------------------------------------------- fields
 
 const FIELD_MODELS := {
-	"grain": ["grain_farm", "GrainFarm", 1.0, -1.55],
-	"timber": ["lumber_camp", "LumberCamp", 1.15, -0.3],
-	"stone": ["stone_quarry", "StoneQuarry", 1.15, -1.0],
-	"ore": ["ore_mine", "OreMine", 1.1, -1.1],
-	"ember": ["ember_crystals", "EmberCrystals", 1.8, -0.4],
+	"grain": ["grain_farm", "GrainFarm", 1.0, 0.02],
+	"timber": ["lumber_camp", "LumberCamp", 1.15, 0.0],
+	"stone": ["stone_quarry", "StoneQuarry", 1.05, 0.0],
+	"ore": ["ore_mine", "OreMine", 1.1, 0.0],
+	"ember": ["ember_crystals", "EmberCrystals", 1.8, 0.0],
 }
 
 
@@ -387,7 +393,10 @@ static func field(res: String, rng_seed: int) -> Node3D:
 	var d: Array = FIELD_MODELS[res]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	_model(root, d[0], d[1], Vector3(0, d[3], 0), d[2], (rng.randi() % 3 - 1) * 0.35)
+	var yaw := (rng.randi() % 3 - 1) * 0.35
+	_model(root, d[0], d[1], Vector3(0, d[3], 0), d[2], yaw)
+	if res == "grain" and GameSettings.quality == "high":
+		_ears(root, yaw)
 	if res == "ember":
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.45, 0.1)
@@ -398,35 +407,36 @@ static func field(res: String, rng_seed: int) -> Node3D:
 	return root
 
 
+## Standing corn with its ears on the grain farm's three plots (kit rows that wave), one draw a farm; the model's own swaths
+## show from farther out.
+static func _ears(root: Node3D, yaw: float) -> void:
+	var at := PackedVector3Array()
+	for plot in [Vector3(-2.75, 0, 2.5), Vector3(2.75, 0, 2.5), Vector3(-2.75, 0, -2.4)]:
+		for r in 6:
+			for k in 2:
+				at.append(plot + Vector3((k - 0.5) * 1.95, 0.12, (r - 2.5) * 0.62))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = kit("wheat")
+	mm.instance_count = at.size()
+	var b := Basis(Vector3.UP, yaw)
+	for i in at.size():
+		mm.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(0.96, 0.92, 0.9)), b * at[i]))
+		mm.set_instance_color(i, Color(1.02, 1.0, 0.94))
+		mm.set_instance_custom_data(i, Color(1.0, 0, 0, 0))
+	_put_multi(root, mm, Vector3.ZERO, nat_mat("cover"), 0.0, 75.0, false)
+
+
 # -------------------------------------------------------------------------------------------------- temple
 
-## The Ember Sanctum (SM_Sanctum) on its plateau, its two stairs carried on down to the lava, and the giant Ember Seed
-## on the dais in the middle.
-static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3D:
+## The Ember Sanctum (SM_Sanctum) on its plateau, its two flights of stairs going down to the lava, and the giant Ember
+## Seed on the dais in the middle.
+static func temple(_ground_h: float, _plateau_h: float, _plateau_r: float) -> Node3D:
 	var root := Node3D.new()
 	const S := 1.4
 	_model(root, "sanctum", "Sanctum", Vector3(0, -0.05, 0), S)
-	_begin()
-	# solid stone flights that go on where the model's own two stairs end (9.9 m out), in its dark warm stone;
-	# each step reaches the ground. They used to stand at the four quarters, brown slabs leading to a bare wall.
-	var stone := tmat("T_BasaltSlab", 2.0, Color(0.72, 0.7, 0.74))
-	var edge := tmat("T_BasaltSlab", 3.0, Color(0.55, 0.53, 0.56))
-	var drop := plateau_h - ground_h
-	plateau_r += 1.2
-	for a in [deg_to_rad(50.0), deg_to_rad(-50.0)]:
-		var out := Vector3(cos(a), 0, sin(a))
-		var side := Vector3(-out.z, 0, out.x)
-		var steps := 10
-		for st in steps:
-			var t := (st + 1.0) / steps
-			var top := -drop * t + 0.35
-			var bottom := -drop - 0.6
-			var p := out * (plateau_r + t * 6.0 - 0.9)
-			_box(root, Vector3(0.62, top - bottom, 2.7), stone, p + Vector3(0, (top + bottom) * 0.5, 0), -a)
-		for s in [-1.0, 1.0]:  # low side walls along the flight
-			_box(root, Vector3(6.4, 0.9, 0.5), edge, out * (plateau_r + 2.1) + side * 1.5 * s
-					+ Vector3(0, -drop * 0.5 + 0.2, 0), -a, Vector2(0, -atan2(drop, 6.0)))
-	_finish(root)
 	_seed(root, 4.6, Vector3(0, 2.41 * S - 0.05, 0))
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.48, 0.12)
@@ -440,7 +450,7 @@ static func temple(ground_h: float, plateau_h: float, plateau_r: float) -> Node3
 ## A stone bridge over a river (SM_StoneBridge: 14 m long along local Z, its deck about 1.7 m up).
 static func bridge() -> Node3D:
 	var root := Node3D.new()
-	_model(root, "stone_bridge", "StoneBridge", Vector3(0, -0.5, 0), 1.15)
+	_model(root, "stone_bridge", "StoneBridge", Vector3(0, -0.12, 0), 1.15)
 	return root
 
 
@@ -448,7 +458,7 @@ static func ruin(rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	_model(root, "ruins", "Ruins", Vector3(0, -0.3, 0), 1.3, rng.randf() * TAU)
+	_model(root, "ruins", "Ruins", Vector3(0, 0.0, 0), 1.3, [0.0, 0.5, -0.5, 0.25][rng.randi() % 4])
 	return root
 
 
@@ -486,26 +496,37 @@ static func kit(n: String, from: Resource = null) -> ArrayMesh:
 
 
 ## The kit's materials: "tree" (leaf cards that turn to the camera), "cover" (grass, reeds, crops), "rock", "prop"
-## (houses, fences, carts) and "sails" (props that turn round their local Z).
+## (houses, fences, carts, every kit-made building; its banners in the player's colour), "prop_foe" (in the enemy's red),
+## "sails" (props that turn round their local Z) and "boat" (they rock).
 static func nat_mat(k: String) -> ShaderMaterial:
-	if _nat_mats.has(k):
-		if k == "rock":
-			_nat_mats[k].set_shader_parameter("high_quality", GameSettings.quality == "high")
-		return _nat_mats[k]
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/%s.gdshader" % {"tree": "tree", "cover": "tuft", "rock": "rock", "prop": "prop", "sails": "prop",
-			"boat": "prop"}[k])
-	match k:
-		"tree", "cover":
-			m.set_shader_parameter("albedo_tex", load(NAT + "T_Foliage.png"))
-		"rock":
-			m.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
-			m.set_shader_parameter("high_quality", GameSettings.quality == "high")
-		_:
-			m.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
-			m.set_shader_parameter("spin", 0.5 if k == "sails" else 0.0)
-			m.set_shader_parameter("bob", 1.0 if k == "boat" else 0.0)
-	_nat_mats[k] = m
+	var hq := GameSettings.quality == "high"
+	var fresh := not _nat_mats.has(k)
+	if fresh:
+		_nat_mats[k] = ShaderMaterial.new()
+	var m: ShaderMaterial = _nat_mats[k]
+	if fresh:
+		m.shader = load("res://shaders/%s.gdshader" % {"tree": "tree", "cover": "tuft", "rock": "rock"}.get(k, "prop"))
+		match k:
+			"tree", "cover":
+				m.set_shader_parameter("albedo_tex", load(NAT + "T_Foliage.png"))
+			"rock":
+				m.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
+			_:
+				m.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
+				m.set_shader_parameter("normal_arr", load(NAT + "T_PropArray_N.png"))
+				m.set_shader_parameter("spin", 0.5 if k == "sails" else 0.0)
+				m.set_shader_parameter("bob", 1.0 if k == "boat" else 0.0)
+	if not k in ["tree", "cover"]:
+		m.set_shader_parameter("high_quality", hq)
+	if k in ["prop", "prop_foe", "boat"]:
+		m.set_shader_parameter("house", Game.banner_colour() if k != "prop_foe" else Color(0.70, 0.13, 0.09))
+	var still: bool = GameSettings.reduce_motion
+	if not k in ["tree", "cover", "rock"]:
+		m.set_shader_parameter("wind", 0.0 if still else 1.0)
+		if k == "sails":
+			m.set_shader_parameter("spin", 0.0 if still else 0.5)
+	elif k != "rock":
+		m.set_shader_parameter("sway", 0.0 if still else (0.05 if k == "tree" else 0.09))
 	return m
 
 
@@ -608,7 +629,7 @@ const COVER_FAR := 92.0        # tufts sink into the ground at 60-78 m (tuft.gds
 
 ## Plants a painted scene (the island, the city): MultiMeshes per chunk under "Near", the far picture of the woods under
 ## "Whole", merged props near and far.
-static func plant(r: Resource, prop_far: float = 105.0) -> Node3D:
+static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Forest"
 	var hq := GameSettings.quality == "high"
@@ -676,7 +697,13 @@ static func plant(r: Resource, prop_far: float = 105.0) -> Node3D:
 			mi.visibility_range_end = prop_far
 		else:
 			mi.visibility_range_begin = prop_far
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if int(p["far"]) == 1 and hq:   # the plain houses throw the near ones' shadow
+			var sh := mi.duplicate() as MeshInstance3D
+			sh.visibility_range_begin = 0.0
+			sh.visibility_range_end = minf(prop_far, 140.0)
+			sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			root.add_child(sh)
 		(root if hq else near).add_child(mi)   # Low drops the hamlets from the picture of the whole island
 	return root
 
@@ -705,7 +732,59 @@ static func painted_world() -> Node3D:
 			var b: Array = mine[i]
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, b[3]).scaled(Vector3.ONE * float(b[4])), Vector3(b[1], 0.0, b[2])))
 		_put_multi(root, mm, Vector3.ZERO, nat_mat("boat"), 0.0, 0.0, false)
+	if GameSettings.quality == "high" and not GameSettings.reduce_motion:
+		road_life(root, r.get_meta("ways"), 46, 14)
 	return root
+
+
+## Life on the roads (road_life.gdshader): `folk` walkers and `carts` ox carts going to and fro, four draws, no script.
+## ways = [{len, pts: 64 x [x, y, z]}, ...]; near = metres to where they are drawn; big = people a little larger than life.
+static func road_life(parent: Node3D, ways: Array, folk: int, carts: int, near: float = 100.0, big: float = 0.62) -> void:
+	if ways.is_empty():
+		return
+	var img := Image.create(64, ways.size(), false, Image.FORMAT_RGBAF)
+	var reach := 0.0
+	for j in ways.size():
+		for i in 64:
+			var p: Array = ways[j]["pts"][i]
+			img.set_pixel(i, j, Color(p[0], p[1], p[2], ways[j]["len"]))
+			reach = maxf(reach, maxf(absf(p[0]), absf(p[2])))
+	var tex := ImageTexture.create_from_image(img)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 88
+	var weight := []
+	for j in ways.size():
+		for q in maxi(1, int(float(ways[j]["len"]) / 14.0)):
+			weight.append(j)
+	const CLOTH := [Color(0.62, 0.30, 0.22), Color(0.28, 0.42, 0.62), Color(0.55, 0.52, 0.30), Color(0.72, 0.62, 0.44), Color(0.36, 0.48, 0.34),
+			Color(0.60, 0.44, 0.60), Color(0.85, 0.78, 0.66)]
+	for kind in [["folk0", folk / 3.0, 1.15], ["folk1", folk / 3.0, 1.0], ["folk2", folk / 3.0, 1.05], ["oxcart", carts, 0.8]]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = kit(kind[0])
+		mm.instance_count = ceili(kind[1])
+		if mm.instance_count == 0:
+			continue
+		var cart: bool = kind[0] == "oxcart"
+		for i in mm.instance_count:
+			var c: Color = Color.WHITE if cart else (CLOTH[rng.randi() % CLOTH.size()] as Color).lightened(rng.randf() * 0.25)
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * big * (rng.randf_range(0.94, 1.08) if not cart else 0.95)), Vector3.ZERO))
+			mm.set_instance_color(i, c)
+			mm.set_instance_custom_data(i, Color(weight[rng.randi() % weight.size()], rng.randf(), rng.randf_range(0.85, 1.15) * float(kind[2]) * big / 0.9,
+					rng.randf_range(0.25, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0) * (0.35 if cart else 1.0)))
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/road_life.gdshader")
+		mat.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
+		mat.set_shader_parameter("ways", tex)
+		mat.set_shader_parameter("rows", float(ways.size()))
+		mat.set_shader_parameter("stride", 0.0 if cart else 1.25 / big)
+		mat.set_shader_parameter("hide_from", near * 0.85)
+		mat.set_shader_parameter("hide_to", near)
+		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 0.0, false)
+		mmi.name = "RoadLife"
+		mmi.custom_aabb = AABB(Vector3(-reach, -2, -reach), Vector3(reach * 2.0, 40, reach * 2.0))
 
 
 ## Trees placed by a scene of its own (battle, city). kinds: 0 pine, 1 oak. cols tint the leaves (around white), snow
@@ -910,14 +989,14 @@ static func _crystals(parent: Node3D, pos: Vector3, h: float, rot_y: float, lean
 ## wall, local +Z faces outward (toward the rim). The Hollow crystals ("hollow" child) show while the Hollow hold it.
 static func pass_fortress(tier: int) -> Node3D:
 	var root := Node3D.new()
-	_model(root, "pass_fortress", "PassFortress", Vector3(0, -0.4, 0))
+	_model(root, "pass_fortress", "PassFortress", Vector3.ZERO, 1.0, 0.0, true)
 	var hollow := Node3D.new()
 	hollow.name = "hollow"
 	root.add_child(hollow)
 	_begin()
 	for i in 4:
 		var h := 2.2 + (i % 2) * 1.1 + tier * 0.3
-		_crystals(hollow, Vector3(-4.6 + i * 3.1, 0.7, 6.2 + 0.7 * sin(i * 2.4)), h, i * 1.3)
+		_crystals(hollow, Vector3([-7.4, -5.2, 5.4, 7.8][i], -0.1, 3.4 + 0.9 * sin(i * 2.4)), h, i * 1.3)
 	_finish(hollow)
 	return root
 
@@ -950,7 +1029,7 @@ static func gate() -> Node3D:
 ## through its idle (the same rigged model the battle uses, so no extra files ship).
 static func behemoth(id: String) -> Node3D:
 	var root := Node3D.new()
-	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.6, 0), 1.45, 0.6)
+	_model(root, "hollow_lair", "HollowLair", Vector3(0, 0.0, 0), 1.45, 0.0)
 	_begin()
 	for i in 7:
 		var a := TAU * i / 7.0 + 0.2 * sin(i * 3.7)
@@ -963,7 +1042,7 @@ static func behemoth(id: String) -> Node3D:
 	boss.name = "boss"
 	boss.scale = Vector3.ONE * 0.75
 	boss.rotation.y = PI * 0.15
-	boss.position.y = 1.6 if d.get("float", "") == "" else 2.4
+	boss.position = Vector3(0, 0.4 if d.get("float", "") == "" else 1.3, 3.2)
 	root.add_child(boss)
 	var ap: AnimationPlayer = boss.find_child("AnimationPlayer", true, false)
 	RiggedUnit.stand(ap)
@@ -974,7 +1053,7 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	_model(root, "hollow_lair", "HollowLair", Vector3(0, -0.45, 0), 1.0, rng.randf() * TAU)
+	_model(root, "hollow_lair", "HollowLair", Vector3.ZERO, 1.0, [0.0, 0.6, -0.6, 0.3, -0.3][rng.randi() % 5])
 	if level > 2:
 		_begin()
 		for i in mini(level - 2, 6):

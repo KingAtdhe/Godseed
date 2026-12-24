@@ -1,7 +1,7 @@
 shader_type spatial;
 // Crags, cliffs and boulders of the painted kit: flat cut facets, the island's own rock tile laid on from three sides,
 // mesh colour = painted shade (dark foot, bright top), instance colour = the rock of the land it stands in,
-// INSTANCE_CUSTOM = snow, turf on whatever faces up, and that turf's kind (.b steppe, .a forest).
+// mesh alpha = height within the rock, INSTANCE_CUSTOM = snow (how far down it comes), turf on whatever faces up, and that turf's kind (.b steppe, .a forest).
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool high_quality = true;
 uniform float tile = 6.0;
@@ -35,8 +35,9 @@ void fragment() {
 	float g = v_top.g * smoothstep(0.74, 0.88, v_nrm.y - (a.a - 0.5) * 0.5 + (gr.a - 0.5) * 0.3);
 	vec3 tu = mix(mix(turf, turf_dry, v_top.b), turf_dark, v_top.a);
 	c = mix(c, tu * (0.35 + gr.a * 0.70), g);
-	float s = v_top.r * smoothstep(0.30, 0.62, v_nrm.y + (a.a - 0.5) * 0.3);
-	ALBEDO = mix(c, vec3(0.55, 0.63, 0.76) * (0.75 + 0.4 * a.a), s);
+	// snow: from the top down to where the land is cold enough, thin on what is steep
+	float s = smoothstep(0.0, 0.22, COLOR.a + v_top.r * 1.35 - 1.12 + (a.a - 0.5) * 0.34 + (v_nrm.y - 0.45) * 0.55) * step(0.01, v_top.r);
+	ALBEDO = mix(c, vec3(0.66, 0.72, 0.82) * (0.80 + 0.35 * a.a), s);
 	// snow lies soft over the cuts
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, s * 0.45));
 	ROUGHNESS = 0.92;
