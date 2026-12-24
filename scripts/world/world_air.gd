@@ -20,7 +20,7 @@ var _mine := Vector2.ZERO
 ## The hour of the Age as a tone laid over the whole picture (shadows, middle, lights): cold and green while the Hollow Tide
 ## runs, brown and smoky in the war, violet dusk with ember lights on the Last Night. No cost beyond the grade already there.
 const MOODS := {"tide": [Color(0.0, 0.03, 0.05), Color(0.43, 0.51, 0.49), Color(0.92, 1.0, 0.98), 0.96],
-		"war": [Color(0.035, 0.012, 0.0), Color(0.53, 0.48, 0.43), Color(1.0, 0.96, 0.88), 0.96],
+		"war": [Color(0.02, 0.008, 0.0), Color(0.515, 0.49, 0.46), Color(1.0, 0.97, 0.91), 0.98],
 		"last": [Color(0.035, 0.012, 0.09), Color(0.44, 0.40, 0.52), Color(1.0, 0.90, 0.80), 0.93]}
 var _mood := ""
 

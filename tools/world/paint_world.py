@@ -521,6 +521,7 @@ for i, j in cand:
     if R.random() > DENS[i, j] * .22 or OCC[i, j]: continue
     x, z = X[i, j] + R.uniform(-.09, .09), Z[i, j] + R.uniform(-.09, .09); edge = WOOD[i, j] < .75
     pine = R.random() < np.round(PINE_P[i, j] * 1.0, 2); s = R.uniform(.60, .92) * (.86 if edge else 1.0)
+    if MASK[i, j] > .30 and (H[i, j] > 8.5 or not pine): continue   # no oaks on the peaks
     if DENS[i, j] < .1: s *= 1.12
     need = s * (.62 if pine else .74)
     if not free(x, z, need * .8): continue

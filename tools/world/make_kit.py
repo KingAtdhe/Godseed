@@ -510,10 +510,10 @@ def cone_volcano():
         for k in range(n): q = (k + 1) % n; v = g.uniform(.85, 1.12); m.face([a[q], a[k], b[k], b[q]], "rock", np.array((.25, .20, .20)) * v, tile=2.2, shade=[s, s, s * 1.15, s * 1.15])
         for k in (3, 9):   # streams down two gullies
             o = lambda P, w: [P[k] * 1.035 + (P[(k + 1) % n] - P[k]) * w, P[k] * 1.035 + (P[(k - 1) % n] - P[k]) * w]; w0, w1 = (.42, .30, .24, .20, .22)[i], (.42, .30, .24, .20, .22)[i + 1]
-            A, B = o(a, w0), o(b, w1); m.face([A[0] + [0, .08, 0], A[1] + [0, .08, 0], B[1] + [0, .08, 0], B[0] + [0, .08, 0]], "rock", (1, .36, .06), tile=2); m.c[-1][:, 3] = 0
+            A, B = o(a, w0), o(b, w1); m.face([A[0] + [0, .08, 0], A[1] + [0, .08, 0], B[1] + [0, .08, 0], B[0] + [0, .08, 0]], "magma", (1.5, 1.2, .9), tile=1.6); m.c[-1][:, 3] = .5
     top = R[-1]; c = np.array([0, 3.9, 0])
     for k in range(n): m.face([top[(k + 1) % n], top[k], top[k] * [.62, 1, .62] - [0, .55, 0], top[(k + 1) % n] * [.62, 1, .62] - [0, .55, 0]], "rock", (.24, .16, .14), tile=2)
-    m.face([(p_ * [.7, 0, .7]) + [0, 4.25, 0] for p_ in top][::-1], "rock", (1, .42, .08), tile=2); m.c[-1][:, 3] = 0
+    m.face([(p_ * [.7, 0, .7]) + [0, 4.25, 0] for p_ in top][::-1], "magma", (1.6, 1.3, .9), tile=1.2); m.c[-1][:, 3] = .5
     return m
 
 

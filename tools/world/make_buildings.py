@@ -1167,7 +1167,6 @@ def stone_quarry():
             if lv == 2 and (k < 2 or k > 10): continue
             w = (r0 + r1) / 2 * (PI - .24) / n * 1.08; hh = 1.0 * g.uniform(.94, 1.12); rm = (r0 + r1) / 2; m.cb((w, hh, r1 - r0), (np.cos(a) * rm, lv * 1.0 - (.3 if lv == 0 else 0), np.sin(a) * rm), "rock", np.array(LI) * g.uniform(.88, 1.08), PI / 2 - a, .10, 3.6, foot=.7)
     for k in range(5): a = PI + .3 + k * .62; m.lump((np.cos(a) * 5.0, .3, np.sin(a) * 5.0), g.uniform(.6, 1.0), "rock", np.array(LI) * .85, 13, tile=2.4)
-    for a, y in ((4.0, 3.0), (5.2, 3.0), (4.6, 3.0)): m.lump((np.cos(a) * 4.6, y + .1, np.sin(a) * 4.6), .55, "leaf", (.62, .92, .42), 9, (1.4, .5, 1.2))
     m.hoist((-3.2, .7 if False else 0, 1.0), 4.2, 2.1, .35, "stone", 2.2)
     for bx, bz, n, l in ((2.6, 1.9, 3, 2), (.2, 3.4, 3, 1)):
         for lv in range(l):

@@ -2334,3 +2334,29 @@ code from the textures already in the project. Sheet: `docs/godot_shots/look48_w
   186 -> 188, Godwell 43 -> 55, city far 121 -> 129, near 64 -> 55. Video memory on the map 199 -> 275 MB (PC textures).
   Making the woods 396 -> about 70 ms.
 - **Not done**: no phone measured, and the slimmed (ASTC) textures were not looked at; Low is not cheaper in every view.
+
+## Look round 49: the world and the city (24 Dec 2026)
+Every building of the city and every place on the map is new, made by code from the kit; no generator, no credits, no third-party
+assets. Sheet: `docs/godot_shots/look49_world.jpg` (round 48 left, now right; the phone's textures).
+- **Instead of re-laying the Tripo pictures**: re-atlasing gives cleaner texels, but the shapes stayed soft. So the models were
+  built again after the pictures in `docs/reference`: `tools/world/arch.py` (bevelled blocks, roofs in real courses, arches of cut
+  stones, columns, battlements, domes, cloth, soft limbs; light baked into the vertices with embree) and
+  `tools/world/make_buildings.py <project> [name part ...]` (all `SM_City*` + `Grand`, `Wall`, `Tower`, `Gatehouse`, and the map's places).
+  They have **no pictures of their own**: UV2.x is the slice of `T_PropArray` (28 tiles now, with `T_PropArray_N`), colour = paint x light,
+  colour alpha = a code (1 plain, .75 cloth in the player's colour, .62 loose cloth, .5 fire, .3 cold light, 0 lava): see `prop.gdshader`.
+  The Grove of Beasts keeps its sculpted trees and was re-laid with `reatlas.py`; `detail()` is only for models like it.
+- **Far twins**: `arch.LOD = 1` runs the same builder without small parts: `SM_*_far.glb`, about 15% of the triangles, for the city too. The
+  far twin also throws the near one's shadow (`_add_far_lod`, `shadow_too`). Always make both: the script does.
+- `quickview.py` draws kit meshes without the engine in a second; `kit_sheet.gd` does it with the engine.
+- `MapProps.wear(node, foe)` gives a kit model its material; `nat_mat("prop_foe")` has the enemy's red cloth. A building's front turns to the
+  player on both sides of the Sanctum (`_make_plot`). `SMOKES` in `city_view.gd` has the chimney tops.
+- **Mountains**: `paint_world.py` folds ridges over the walls and lets rain cut them (`erode.py`); drawing only, `WorldGen.VERSION` and walking
+  did not move. Snow lies by height (`cap_from` in `terrain`, vertex alpha in `rock`). Fields keep their crop's colour from afar.
+- **Life**: `MapProps.road_life` (folk and ox carts on the roads and streets, one draw a kind, moved in `road_life.gdshader` along a texture of
+  the ways), herds, `WorldAir` (weather of the land under a near camera, birds, clearer air from high up, the tone of the Hollow Tide, the war and
+  the Last Night: `MOODS`). All still or absent with "reduce motion"; none on Low.
+- **Low**: woods and crags in five draws at every distance (`one_wood`), a map city in one, city buildings as far twins folded by `Batch`.
+- **Rebuild**: `make_textures.py` -> `make_buildings.py <project>` -> `make_kit.py <out>` -> `paint_world.py` -> `paint_city.py` -> `pack_world.gd` -> import.
+  Needs `pip install embreex numba scipy pillow`. `paint_world.py` takes 3 minutes and 3 GB.
+- `slim_import.gd` needs no new line (`T_PropArray_N` is under `art/world/nature/*`). Not used by the game any more: `art/world/cottage`,
+  `townhouse`, `tree_oak`, `tree_pine` (only `artdir_mock.gd` loads them).
