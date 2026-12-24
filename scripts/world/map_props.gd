@@ -253,6 +253,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
 	var spots: Array[Vector3] = [Vector3(0, 0, -5.6)]
+	var town := SurfaceTool.new()
+	town.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var placed := 0
 	var tries := 0
 	while placed < 12 and tries < 400:
@@ -271,16 +273,15 @@ static func city(team: int, rng_seed: int) -> Node3D:
 			continue
 		spots.append(p)
 		var face := atan2(-p.x, -p.z)
-		var house: Node3D
-		if rng.randf() < 0.5:
-			house = _model(root, "cottage", "Cottage", p + Vector3(0, floor_y, 0), rng.randf_range(1.0, 1.15), face)
-		else:
-			house = _model(root, "townhouse", "Townhouse", p + Vector3(0, floor_y, 0), rng.randf_range(0.95, 1.1), face)
-		_far_cull(house, 190.0)  # far out the walls and roofs read as a town; the houses are not drawn
-		for fm in house.get_children():
-			if fm is MeshInstance3D and (fm as MeshInstance3D).visibility_range_begin > 0.0:
-				(fm as MeshInstance3D).visibility_range_end = 190.0
+		var kind: String = ["cottage1", "house0", "house1", "cottage0"][rng.randi() % 4]
+		var hs := rng.randf_range(0.42, 0.50) * (0.92 if kind.begins_with("house") else 1.05)
+		town.append_from(kit(kind), 0, Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * hs), p + Vector3(0, floor_y, 0)))
 		placed += 1
+	var homes := MeshInstance3D.new()   # the whole town's houses in one draw
+	homes.mesh = town.commit()
+	homes.material_override = nat_mat("prop")
+	homes.visibility_range_end = 230.0
+	root.add_child(homes)
 	# team banners by the gate and at the back
 	_begin()
 	var tc := BLUE if team == 0 else RED
@@ -398,39 +399,168 @@ static func ruin(rng_seed: int) -> Node3D:
 
 # -------------------------------------------------------------------------------------------------- nature
 
-## Trees (SM_TreePine, SM_TreeOak) as MultiMeshes, split into a grid of chunks so the ones off screen are
-## culled. kinds: 0 pine, 1 oak. cols tint the leaves, snow (0..1) whitens their tops.
-const TREE_CHUNK := 64.0
+## The painted world (tools/world: paint_world.py composes it once on a computer, pack_world.gd packs it): kit meshes,
+## and where every tree, crag, tuft, field row, fence and cottage of the island stands.
+const NATURE := "res://art/world/nature/Nature.res"
+const NAT := "res://art/world/nature/"
+static var _nature: Resource
+static var _kit := {}
+static var _nat_mats := {}
+
+
+static func nature() -> Resource:
+	if _nature == null:
+		_nature = load(NATURE)
+	return _nature
+
+
+## A mesh of the kit: oak0, oak_far, pine0, pine_far, cypress, dead, bush, cover, peak0, cliff0, slab, boulder0, stones,
+## cottage0, house0, barn, windmill, fence, hay, cart, stall0, well... (tools/world/make_kit.py has the list).
+static func kit(n: String) -> ArrayMesh:
+	if _kit.has(n):
+		return _kit[n]
+	var d: Dictionary = nature().get_meta("meshes")[n]
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = d["p"]
+	arr[Mesh.ARRAY_NORMAL] = d["n"]
+	arr[Mesh.ARRAY_TEX_UV] = d["u"]
+	arr[Mesh.ARRAY_TEX_UV2] = d["u2"]
+	arr[Mesh.ARRAY_COLOR] = d["c"]
+	arr[Mesh.ARRAY_INDEX] = d["i"]
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_kit[n] = m
+	return m
+
+
+## The kit's materials: "tree" (leaf cards that turn to the camera), "cover" (grass, reeds, crops), "rock", "prop"
+## (houses, fences, carts) and "sails" (props that turn round their local Z).
+static func nat_mat(k: String) -> ShaderMaterial:
+	if _nat_mats.has(k):
+		return _nat_mats[k]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % {"tree": "tree", "cover": "tuft", "rock": "rock", "prop": "prop", "sails": "prop",
+			"boat": "prop"}[k])
+	match k:
+		"tree", "cover":
+			m.set_shader_parameter("albedo_tex", load(NAT + "T_Foliage.png"))
+		"rock":
+			m.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
+		_:
+			m.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
+			m.set_shader_parameter("spin", 0.5 if k == "sails" else 0.0)
+			m.set_shader_parameter("bob", 1.0 if k == "boat" else 0.0)
+	_nat_mats[k] = m
+	return m
+
+
+## A MultiMesh from half floats, 20 a piece: 12 transform, 4 colour, 4 custom (native conversion: no loop over pieces).
+static func _multi(mesh: Mesh, b: PackedByteArray, n: int) -> MultiMesh:
+	var img := Image.create_from_data(5, n, false, Image.FORMAT_RGBAH, b)
+	img.convert(Image.FORMAT_RGBAF)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = n
+	mm.buffer = img.get_data().to_float32_array()
+	return mm
+
+
+static func _put_multi(root: Node3D, mm: MultiMesh, at: Vector3, m: Material, from: float, to: float, shadow: bool) -> MultiMeshInstance3D:
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.position = at
+	mmi.material_override = m
+	mmi.visibility_range_begin = from
+	mmi.visibility_range_end = to
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mmi)
+	return mmi
+
+
 const TREE_FAR_AT := 72.0      # metres from the chunk where the trees switch to their far meshes
+const FAR_TREES := {"oak0": "oak_far", "pine0": "pine_far", "cypress": "", "dead": ""}
+const COVER_FAR := 92.0        # tufts sink into the ground at 60-78 m (tuft.gdshader); the chunk goes after them
+
+
+## The whole painted land for the world map: woods, crags, ground cover, crops, props. Low keeps trees, rocks and
+## houses, and drops the ground cover.
+static func painted_world() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Forest"
+	var hq := GameSettings.quality == "high"
+	var r := nature()
+	for c in r.get_meta("chunks"):
+		var g: String = c["g"]
+		var at := Vector3(c["at"].x, 0.0, c["at"].y)
+		match String(c["k"]):
+			"tree":
+				var far: String = FAR_TREES[g]
+				var mm := _multi(kit(g), c["b"], c["n"])
+				_put_multi(root, mm, at, nat_mat("tree"), 0.0, TREE_FAR_AT if far != "" else 150.0, true)
+				if far != "":
+					var fm := MultiMesh.new()
+					fm.transform_format = MultiMesh.TRANSFORM_3D
+					fm.use_colors = true
+					fm.use_custom_data = true
+					fm.mesh = kit(far)
+					fm.instance_count = mm.instance_count
+					fm.buffer = mm.buffer
+					_put_multi(root, fm, at, nat_mat("tree"), TREE_FAR_AT, 0.0, false)
+			"bush":
+				_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 150.0 if hq else 70.0, false)
+			"rock":
+				var small := g in ["boulder0", "stones"]
+				_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, (150.0 if hq else 80.0) if small else 0.0, not small)
+			"cover", "lily", "crop":
+				if hq or c["k"] == "crop":
+					_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("cover"), 0.0, COVER_FAR if c["k"] != "crop" else 110.0, false)
+	for p in r.get_meta("props"):
+		var mi := MeshInstance3D.new()
+		mi.mesh = kit(p["m"])
+		mi.material_override = nat_mat("prop")
+		mi.position = Vector3(p["at"][0], 0.0, p["at"][1])
+		if int(p["far"]) == 0:
+			mi.visibility_range_end = 105.0
+		else:
+			mi.visibility_range_begin = 105.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	for w in r.get_meta("mills"):
+		var s := MeshInstance3D.new()
+		s.mesh = kit("sails")
+		s.material_override = nat_mat("sails")
+		s.position = Vector3(w[0], w[1], w[2]) + Vector3(sin(0.5) * 2.2, 6.6, cos(0.5) * 2.2) * 0.8
+		s.rotation.y = 0.5
+		s.scale = Vector3.ONE * 0.8
+		s.visibility_range_end = 220.0
+		root.add_child(s)
+	for kind in ["boat", "rowboat"]:
+		var mine: Array = r.get_meta("boats").filter(func(b): return b[0] == kind)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = kit(kind)
+		mm.instance_count = mine.size()
+		for i in mine.size():
+			var b: Array = mine[i]
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, b[3]).scaled(Vector3.ONE * float(b[4])), Vector3(b[1], 0.0, b[2])))
+		_put_multi(root, mm, Vector3.ZERO, nat_mat("boat"), 0.0, 0.0, false)
+	return root
+
+
+## Trees placed by a scene of its own (battle, city). kinds: 0 pine, 1 oak. cols tint the leaves (around white), snow
+## (0..1) whitens their tops. Split into a grid of chunks so the ones off screen are culled.
+const TREE_CHUNK := 64.0
+const LEAF := [Color(0.62, 0.92, 0.56), Color(0.86, 1.1, 0.40)]
 
 
 static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: PackedByteArray,
 		snow: PackedFloat32Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Forest"
-	var parts := []   # [mesh, material, node transform] per kind
-	for k in 2:
-		var dir: String = ["tree_pine", "tree_oak"][k]
-		var nm: String = ["TreePine", "TreeOak"][k]
-		var inst: Node = scene("res://art/world/%s/SM_%s.glb" % [dir, nm]).instantiate()
-		var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0]
-		var src: StandardMaterial3D = mi.mesh.surface_get_material(0)
-		if mi.get_surface_override_material(0) is StandardMaterial3D:
-			src = mi.get_surface_override_material(0)
-		var sm := ShaderMaterial.new()
-		sm.shader = load("res://shaders/tree.gdshader")
-		sm.set_shader_parameter("albedo_tex", src.albedo_texture)
-		sm.set_shader_parameter("normal_tex", src.normal_texture)
-		sm.set_shader_parameter("orm_tex", src.roughness_texture)
-		sm.set_shader_parameter("calm", float(k))
-		sm.set_shader_parameter("top_y", (mi.get_aabb().end.y if k == 0 else 1000.0))   # the pine's tip has bad normals
-		var xf: Transform3D = Transform3D.IDENTITY
-		var n: Node = mi
-		while n != inst and n is Node3D:
-			xf = (n as Node3D).transform * xf
-			n = n.get_parent()
-		parts.append([mi.mesh, sm, xf])
-		inst.free()
 	var chunks := {}
 	for i in xforms.size():
 		var o := xforms[i].origin
@@ -443,40 +573,27 @@ static func forest(xforms: Array[Transform3D], cols: PackedColorArray, kinds: Pa
 		var k: int = key.y
 		# the chunk node sits at the chunk centre, so its visibility range is measured from there
 		var centre := Vector3((key.x + 0.5) * TREE_CHUNK, 0.0, (key.z + 0.5) * TREE_CHUNK)
-		var far_mesh := far_mesh_of(["res://art/world/tree_pine/SM_TreePine_far.glb",
-				"res://art/world/tree_oak/SM_TreeOak_far.glb"][k])
-		for lod in (2 if far_mesh != null else 1):
+		for lod in 2:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true
 			mm.use_custom_data = true
-			mm.mesh = parts[k][0] if lod == 0 else far_mesh
+			mm.mesh = kit(["pine0", "oak0"][k] if lod == 0 else ["pine_far", "oak_far"][k])
 			mm.instance_count = ids.size()
 			for j in ids.size():
 				var i: int = ids[j]
-				var t: Transform3D = xforms[i] * parts[k][2]
+				var t: Transform3D = xforms[i]
 				t.origin -= centre
 				mm.set_instance_transform(j, t)
-				mm.set_instance_color(j, cols[i])
-				mm.set_instance_custom_data(j, Color(snow[i], 0, 0, 0))
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			mmi.position = centre
-			mmi.material_override = parts[k][1]
-			if lod == 0 and far_mesh != null:
-				mmi.visibility_range_end = TREE_FAR_AT
-			else:
-				mmi.visibility_range_begin = TREE_FAR_AT if far_mesh != null else 0.0
-				mmi.visibility_range_end = 205.0   # zoomed right out the trees are specks: skip them
-				mmi.visibility_range_end_margin = 20.0
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(mmi)
+				mm.set_instance_color(j, cols[i] * LEAF[k])
+				mm.set_instance_custom_data(j, Color(snow[i], fposmod(i * 0.37, 1.0), 0, 0))
+			_put_multi(root, mm, centre, nat_mat("tree"), TREE_FAR_AT if lod == 1 else 0.0, TREE_FAR_AT if lod == 0 else 0.0, lod == 0)
 	return root
 
 
-## Small things on the ground of the world map, so the land between the sites is not one bare carpet: grass tufts and
-## reeds, flowers, rocks. lists = [[transforms, colours] for tufts, flowers, rocks]. One MultiMesh per kind and chunk,
-## drawn only up close (DRESS_FAR); Low quality keeps the rocks.
+## Small things on the ground of a scene of its own (the battlefield): grass tufts and reeds, flowers, rocks.
+## lists = [[transforms, colours] for tufts, flowers, rocks]. One MultiMesh per kind and chunk, drawn only up close;
+## Low quality keeps the rocks.
 const DRESS_FAR := 115.0
 const DRESS_CHUNK := 80.0
 
@@ -484,16 +601,6 @@ const DRESS_CHUNK := 80.0
 static func dressing(lists: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Dressing"
-	var leaf := ShaderMaterial.new()
-	leaf.shader = load("res://shaders/tuft.gdshader")
-	var rock := tmat("T_Rock", 1.6).duplicate() as StandardMaterial3D
-	rock.vertex_color_use_as_albedo = true
-	var boulder := SphereMesh.new()
-	boulder.radius = 1.0
-	boulder.height = 1.5
-	boulder.radial_segments = 6
-	boulder.rings = 3
-	var meshes: Array[Mesh] = [_tuft(false), _tuft(true), boulder]
 	for k in 3:
 		if k < 2 and GameSettings.quality != "high":
 			continue
@@ -511,53 +618,26 @@ static func dressing(lists: Array) -> Node3D:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true
-			mm.mesh = meshes[k]
+			mm.use_custom_data = true
+			mm.mesh = kit("cover" if k < 2 else "boulder0")
 			mm.instance_count = ids.size()
 			for j in ids.size():
 				var t: Transform3D = xf[ids[j]]
 				t.origin -= centre
+				var c: Color = lists[k][1][ids[j]]
+				var cell := 0.0
+				if k == 0:
+					t.basis = t.basis * Basis.from_scale(Vector3(1.0, 0.72, 1.0))
+					c = Color(c.r / 0.32, c.g / 0.43, c.b / 0.16)   # blades were a plain colour; the card has its own
+					cell = 4.0 if c.g > c.r else 5.0
+				elif k == 1:
+					cell = 8.0 if c.b < 0.72 and c.r > 0.6 else 12.0
+					c = Color(0.95, 0.97, 0.7)
 				mm.set_instance_transform(j, t)
-				mm.set_instance_color(j, lists[k][1][ids[j]])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			mmi.position = centre
-			mmi.material_override = rock if k == 2 else leaf
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = DRESS_FAR if k != 1 else 80.0   # flowers are specks beyond
-			mmi.visibility_range_end_margin = 8.0
-			root.add_child(mmi)
+				mm.set_instance_color(j, c)
+				mm.set_instance_custom_data(j, Color(0.0, 0.0, cell, 0.0))
+			_put_multi(root, mm, centre, nat_mat("rock" if k == 2 else "cover"), 0.0, DRESS_FAR if k != 1 else 80.0, false)
 	return root
-
-
-## A tuft of 9 blades (one triangle each), dark at the root; flowers = green stems with a small star on top.
-static func _tuft(flower: bool) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_normal(Vector3.UP)
-	for i in (5 if flower else 9):
-		var a := TAU * i / (5.0 if flower else 9.0) + rng.randf() * 0.5
-		var out := Vector3(cos(a), 0, sin(a))
-		var side := Vector3(-out.z, 0, out.x)
-		var foot := out * rng.randf_range(0.05, 0.3)
-		if flower:
-			# the star: two crossed triangles facing up, on an invisible stem (seen from above, the stem hides anyway)
-			var c := foot * 1.6 + Vector3.UP * rng.randf_range(0.18, 0.34)
-			st.set_color(Color.WHITE)
-			for f in [1.0, -1.0]:
-				st.add_vertex(c + out * 0.13 * f)
-				st.add_vertex(c + (side * 0.11 - out * 0.07) * f)
-				st.add_vertex(c + (-side * 0.11 - out * 0.07) * f)
-			continue
-		var h := rng.randf_range(0.45, 0.85)
-		var w := rng.randf_range(0.07, 0.11)
-		st.set_color(Color(0.5, 0.5, 0.5))
-		st.add_vertex(foot - side * w)
-		st.add_vertex(foot + side * w)
-		st.set_color(Color(1.0, 1.0, 0.9))
-		st.add_vertex(foot + out * rng.randf_range(0.15, 0.42) + Vector3.UP * h)
-	return st.commit()
 
 
 ## Black basalt spires with glowing tips for the Ember lands.

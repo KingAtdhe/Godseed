@@ -12,6 +12,9 @@ const SHOWCASE := "res://scenes/test/UnitShowcase.tscn"
 const CITY := "res://scenes/city/City.tscn"
 const TAP_PX := 18.0
 const TAP_TIME := 0.45
+## The sun: low, warm, from the upper left, so everything has a lit and a shaded side and throws a long shadow.
+## tools/world/paint_world.py marches the far shadows with the same two angles: change both together.
+const SUN := Vector3(-40.0, -68.0, 0.0)
 const RES_NAME := {"grain": "Grain field", "timber": "Timber forest", "stone": "Stone quarry", "ore": "Ore mine"}
 
 var gen: WorldGen
@@ -128,25 +131,27 @@ func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.5, 0.68, 0.82)
+	e.background_color = Color(0.58, 0.72, 0.84)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.62, 0.66, 0.72)
 	e.ambient_light_energy = 0.6
-	Look.sky_ambient(e, 0.75)
-	Look.grade(e, 1.08, 1.0, 1.0, 1.2)  # contrast, saturation, glow on lava, Seeds and crystals
+	Look.sky_ambient(e, 0.62)
+	Look.grade(e, 1.10, 1.04, 1.0, 1.2)  # contrast, saturation, glow on lava, Seeds and crystals
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.46, 0.62, 0.78)
-	e.fog_density = 0.00028   # a breath of haze far out; more turned the whole-world view pale
+	e.fog_light_color = Color(0.60, 0.72, 0.84)
+	e.fog_density = 0.0007   # aerial haze: the far hills go pale and blue, the near land keeps its colour
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
 
+	var hq := GameSettings.quality == "high"
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, 35, 0)
-	sun.light_energy = 1.25
-	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.rotation_degrees = SUN
+	sun.light_energy = 1.75
+	sun.light_color = Color(1.0, 0.90, 0.74)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 140.0
+	sun.shadow_blur = 1.4
+	sun.directional_shadow_max_distance = 125.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL  # one shadow pass: phones
 	add_child(sun)
 
@@ -154,18 +159,12 @@ func _build_world() -> void:
 	tm.shader = load("res://shaders/terrain.gdshader")
 	tm.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
 	tm.set_shader_parameter("normal_arr", load("res://art/terrain/T_GroundArray_N.png"))
-	var mnoise := NoiseTexture2D.new()  # soft large-scale light/dark patches that hide texture repeats
-	mnoise.width = 256
-	mnoise.height = 256
-	mnoise.seamless = true
-	var fn := FastNoiseLite.new()
-	fn.seed = 7
-	fn.frequency = 0.012
-	mnoise.noise = fn
-	mnoise.generate_mipmaps = true
-	tm.set_shader_parameter("macro_noise", mnoise)
-	tm.set_shader_parameter("soil", load("res://art/textures/T_Soil.png"))
-	tm.set_shader_parameter("high_quality", GameSettings.quality == "high")
+	tm.set_shader_parameter("tint_map", load(MapProps.NAT + "T_IslandTint.png"))
+	tm.set_shader_parameter("form_map", load(MapProps.NAT + "T_IslandForm.png"))
+	tm.set_shader_parameter("macro_noise", load("res://art/textures/T_GroundNoise.png"))
+	tm.set_shader_parameter("high_quality", hq)
+	if not hq:   # Low has no live shadows: the painted ones serve from the camera on
+		tm.set_shader_parameter("baked_from", Vector2(-2.0, -1.0))
 	var terrain := Node3D.new()
 	terrain.name = "Terrain"
 	for m in gen.build_chunks():
@@ -185,39 +184,26 @@ func _build_world() -> void:
 	sea.mesh = sp
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://shaders/water.gdshader")
-	wm.set_shader_parameter("surface", load("res://art/textures/T_Water.png"))
-	wm.set_shader_parameter("has_depth", true)
-	wm.set_shader_parameter("depth_map", gen.height_texture())
+	wm.set_shader_parameter("ripple", load(MapProps.NAT + "T_Ripple.png"))
+	wm.set_shader_parameter("shore_map", load(MapProps.NAT + "T_IslandShore.png"))
 	wm.set_shader_parameter("map_half", WorldGen.HALF.x)
+	wm.set_shader_parameter("high_quality", hq)
+	wm.set_shader_parameter("sun_dir", Basis.from_euler(SUN * PI / 180.0).z)
 	sea.material_override = wm
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 
 	var marsh := MeshInstance3D.new()
 	var mp := CylinderMesh.new()  # a disc over the marsh sector, kept inside the coast
-	mp.top_radius = 38.0   # clear of the beach
-	mp.bottom_radius = 38.0
+	mp.top_radius = 46.0
+	mp.bottom_radius = 46.0
 	mp.height = 0.02
 	mp.radial_segments = 40
 	marsh.mesh = mp
-	var mm := ShaderMaterial.new()
-	mm.shader = wm.shader
-	mm.set_shader_parameter("has_depth", true)
-	mm.set_shader_parameter("depth_map", wm.get_shader_parameter("depth_map"))
-	mm.set_shader_parameter("map_half", WorldGen.HALF.x)
-	mm.set_shader_parameter("level", WorldGen.MARSH_POOL_Y)
-	mm.set_shader_parameter("deep_at", Vector2(0.0, 0.22))
-	mm.set_shader_parameter("foam_amount", 0.0)
-	mm.set_shader_parameter("shallow_color", Color(0.17, 0.27, 0.17, 0.72))
-	mm.set_shader_parameter("deep_color", Color(0.07, 0.19, 0.17, 0.95))
-	mm.set_shader_parameter("crest_color", Color(0.55, 0.7, 0.6, 1.0))
-	mm.set_shader_parameter("wave_scale", 0.15)
-	mm.set_shader_parameter("speed", 0.12)
-	mm.set_shader_parameter("surface", load("res://art/textures/T_MarshWater.png"))
-	mm.set_shader_parameter("surface_tile", 9.0)
-	mm.set_shader_parameter("surface_amount", 0.75)
+	var mm := wm.duplicate() as ShaderMaterial
+	mm.set_shader_parameter("pool", true)
 	marsh.material_override = mm
-	var mc := WorldGen.polar(150.0, 116.0)
+	var mc := WorldGen.polar(150.0, 114.0)
 	marsh.position = Vector3(mc.x, WorldGen.MARSH_POOL_Y, mc.y)
 	marsh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(marsh)
@@ -400,119 +386,9 @@ func _bridge_span(p: Vector2, d: Vector2) -> Array:
 	return best
 
 
+## Woods, crags, fields, cottages, ground cover: composed once on a computer (tools/world/paint_world.py).
 func _build_nature() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	var xf: Array[Transform3D] = []
-	var cols := PackedColorArray()
-	var kinds := PackedByteArray()
-	var snow := PackedFloat32Array()
-	var spires: Array[Transform3D] = []
-	# ground dressing: [tufts, flowers, rocks], each [transforms, colours]
-	var dress := [[[], []], [[], []], [[], []]]
-	for i in 15000:
-		var x := rng.randf_range(-168, 168)
-		var z := rng.randf_range(-168, 168)
-		var tree := i < 9000
-		if Vector2(x, z).length() > WorldGen.ISLAND_R + 2.0:
-			continue
-		var h := gen.height_at(x, z)
-		var rd := gen.road_at(x, z)
-		if h < 0.6 or rd < (4.0 if tree else 3.0) or _near_site(Vector2(x, z), 4.0 if tree else 1.5):
-			continue
-		var core := gen.core_mask(x, z)
-		if core > 0.3:
-			if i < 6500 and core > 0.6 and rng.randf() < 0.25 and h > WorldGen.LAVA_Y + 0.4:
-				var s := rng.randf_range(0.5, 1.4)
-				spires.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.6), s)), Vector3(x, h - 0.3, z)))
-			continue
-		var marsh := gen.marsh_mask(x, z)
-		var forest := gen.biome_w(x, z, "forest")
-		var steppe := gen.biome_w(x, z, "steppe")
-		var sn := gen.snow_mask(x, z)
-		# 0..1, the heart of a wood .. open ground
-		var clump := gen._n_hill.get_noise_2d(x * 2.5 + 400.0, z * 2.5) * 0.5 + 0.5
-		if not tree:
-			_dress(rng, dress, Vector3(x, h, z), clump, marsh, steppe, forest, sn)
-			continue
-		if h > 8.0 or (marsh > 0.5 and h < WorldGen.MARSH_POOL_Y + 0.1):
-			continue
-		# woods with clearings between them: thick where the noise says so, a lone tree here and there elsewhere
-		var dens := 0.05 + 0.75 * smoothstep(0.52, 0.66, clump + forest * 0.1 - steppe * 0.06)
-		dens *= 1.0 - steppe * 0.6 - marsh * 0.25
-		if rng.randf() > dens:
-			continue
-		# pines in the forest, snow and marsh sectors, mostly oaks on open grass and steppe
-		var pine_p := 0.35 + forest * 0.5 + sn + marsh * 0.4 - steppe * 0.2
-		var kind := 0 if rng.randf() < pine_p else 1
-		var s := rng.randf_range(0.8, 1.35) * (1.0 if kind == 0 else 0.9)
-		var tilt := Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.0, 0.06))
-		xf.append(Transform3D(tilt * Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, h - 0.15, z)))
-		# leaf tint around white: a little darker and bluer in the marsh, warmer on the steppe
-		var tint := Color(1, 1, 1).lerp(Color(0.8, 0.88, 0.78), rng.randf())
-		if marsh > 0.3:
-			tint = Color(0.72, 0.8, 0.72)
-		elif steppe > 0.4:
-			tint = tint * Color(1.05, 1.0, 0.85)
-		if kind == 1:
-			tint = tint * Color(0.86, 0.92, 0.82)   # the oak's painted leaves are brighter than the pine's
-		# none on a bridge's ends (dropped here, after the dice, so every other tree keeps its place)
-		if gen.bridges.any(func(b): return (b[0] as Vector2).distance_to(Vector2(x, z)) < 11.0):
-			xf.pop_back()
-			continue
-		cols.append(tint)
-		kinds.append(kind)
-		snow.append(clampf((sn - 0.25) * 1.6, 0.0, 0.85))
-	add_child(MapProps.forest(xf, cols, kinds, snow))
-	add_child(MapProps.spires(spires))
-	add_child(MapProps.dressing(dress))
-
-
-## One spot of ground dressing: a group of tufts, reeds or flowers, or a few rocks, by the land it lies in.
-func _dress(rng: RandomNumberGenerator, dress: Array, at: Vector3, clump: float, marsh: float, steppe: float,
-		forest: float, sn: float) -> void:
-	var rock_p := 0.1 + sn * 0.12 + steppe * 0.08 + (0.3 if at.y > 4.5 else 0.0)
-	if rng.randf() < rock_p:
-		for q in rng.randi_range(1, 3):
-			var r := rng.randf_range(0.25, 0.8) * (1.25 if q == 0 else 0.6)
-			var p := at + Vector3(rng.randf_range(-1.4, 1.4), 0, rng.randf_range(-1.4, 1.4)) * float(mini(q, 1))
-			p.y = gen.height_at(p.x, p.z) - r * 0.15
-			dress[2][0].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)).scaled(
-					Vector3(r, r * rng.randf_range(0.6, 1.0), r * rng.randf_range(0.7, 1.2))), p))
-			var g := rng.randf_range(0.75, 1.0)
-			dress[2][1].append(Color(g, g, g).lerp(Color(1.5, 1.6, 1.75), clampf(sn * 0.8, 0.0, 0.8)).lerp(
-					Color(g * 1.05, g * 0.95, g * 0.75), steppe))
-		return
-	if at.y > 5.5 or sn > 0.35:
-		return
-	var col := Color(0.2, 0.34, 0.08)
-	var tall := 1.0
-	if marsh > 0.5:
-		col = Color(0.3, 0.33, 0.12)
-		tall = 1.5
-	elif steppe > 0.5:
-		col = Color(0.62, 0.45, 0.14)
-		tall = 1.15
-	elif forest > 0.5:
-		col = Color(0.12, 0.22, 0.06)
-	var bloom := marsh < 0.4 and steppe < 0.5 and forest < 0.5 and clump < 0.5 and rng.randf() < 0.3
-	var petal: Color = [Color(0.85, 0.82, 0.7), Color(0.85, 0.62, 0.12), Color(0.5, 0.35, 0.75)][rng.randi() % 3]
-	for q in rng.randi_range(2, 5):
-		var p := at + Vector3(rng.randf_range(-1.8, 1.8), 0, rng.randf_range(-1.8, 1.8))
-		if gen.road_at(p.x, p.z) < 2.8:
-			continue
-		p.y = gen.height_at(p.x, p.z) - 0.03
-		var s := rng.randf_range(0.75, 1.25)
-		var k := 1 if bloom else 0
-		dress[k][0].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * tall, s)), p))
-		dress[k][1].append(petal if bloom else col * rng.randf_range(0.8, 1.25))
-
-
-func _near_site(p: Vector2, pad: float) -> bool:
-	for s in gen.sites:
-		if p.distance_to(s["pos"]) < float(s["r"]) + pad:
-			return true
-	return false
+	add_child(MapProps.painted_world())
 
 
 ## Point above a site for its label.

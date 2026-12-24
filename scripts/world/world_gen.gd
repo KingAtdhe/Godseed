@@ -681,7 +681,6 @@ func build_chunks() -> Array[ArrayMesh]:
 			var nrm := _normal(i, j)
 			norms[k] = nrm
 			var w := _weights(x, z, h, nrm.y, k)
-			_over(w, 8, pads[0][k])
 			_over(w, 9, pads[1][k])
 			_over(w, 2, pads[2][k])
 			for q in 4:
@@ -744,7 +743,7 @@ func build_chunks() -> Array[ArrayMesh]:
 ## Worn ground round the sites, per vertex: [trodden earth, loose flagstones, the Hollow's dead ground].
 func _pads() -> Array:
 	var out := []
-	for q in 3:
+	for q in 3:   # the first (trodden earth) is painted by tools/world/paint_world.py now
 		var a := PackedFloat32Array()
 		a.resize(nx * nz)
 		out.append(a)
@@ -812,10 +811,7 @@ func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32A
 			_over(w, 4, clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn * mtn)
 	if r < HEART_R + 1.0:
 		_over(w, 9, 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
-	var rd := road_d[k]
-	if rd < 4.0:
-		_over(w, 8, 1.0 - _ss(0.9, 3.9, rd))
-	return w
+	return w   # roads, yards and ploughland are painted at 19 cm a pixel (T_IslandTint's alpha), not per vertex
 
 
 # ------------------------------------------------------------------------------------------------------ walking
