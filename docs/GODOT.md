@@ -2285,10 +2285,12 @@ Asked for because the installed game looked bad on a phone. Three causes, none v
   `docs/godot_shots/look48_battle.jpg`. Grass clumps next to an OmniLight3D crash this machine's stock lavapipe:
   `export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json VK_DRIVER_FILES=/opt/lavapipe/lvp_icd.json`.
 **Measured** (`tests/probes/perf_battle.gd`, 1600x900, the sandbox battle at the play view, before -> after): High 273 -> 305 draws,
-432k -> 538k triangles, texture memory with the phone's textures 131 -> 233 MB; Low 174 -> 160 draws, 205k -> 179k, 90 -> 137 MB. Download,
+432k -> 538k triangles, texture memory 131 -> 233 MB (the second with the phone's textures; the
+before copy was only partly slimmed, so its figures, 131 and Low 90, are not exactly the phone's); Low 174 -> 160 draws, 205k -> 179k, 90 -> 137 MB. Download,
 worked out from the deflated files, not from a built APK: app 109 -> about 164 MB, extra pack 71 -> about 120 MB. `battle_probe`
 gives the same numbers as before to the frame.
 **Pictures of the models to make again** (the shape, not the texture): Elderwood and Rootbreaker (a tangle without a face),
 Rotroot, the Bone Bell (legs), the Drowned Choir (no readable head), Tempest (hair like wax), the Longbows' bow, the Militia's
-shield boss (a hole), Titan Engine (solid smoke spirals). The Sunknight's leg cuts through his cape in some poses.
+shield boss (a hole), Titan Engine (solid smoke spirals). The Sunknight shows a dark patch in his cape in some
+poses; the mesh has no hole there and the picture is clean, so probably a leg through the cloth (not proven).
 **Not checked**: a phone; frame times.
