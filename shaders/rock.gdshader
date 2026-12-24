@@ -4,8 +4,8 @@ shader_type spatial;
 // INSTANCE_CUSTOM = snow, turf on whatever faces up, and that turf's kind (.b steppe, .a forest).
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile = 6.0;
-uniform vec3 turf : source_color = vec3(0.42, 0.49, 0.19);
-uniform vec3 turf_dry : source_color = vec3(0.70, 0.57, 0.30);
+uniform vec3 turf : source_color = vec3(0.36, 0.42, 0.16);
+uniform vec3 turf_dry : source_color = vec3(0.62, 0.52, 0.28);
 uniform vec3 turf_dark : source_color = vec3(0.28, 0.33, 0.16);
 varying vec3 v_pos;
 varying vec3 v_nrm;
@@ -29,9 +29,11 @@ void fragment() {
 	vec4 gr = texture(albedo_arr, vec3(v_pos.xz / 5.2, 0.0));
 	float g = v_top.g * smoothstep(0.58, 0.74, v_nrm.y - (a.a - 0.5) * 0.5 + (gr.a - 0.5) * 0.3);
 	vec3 tu = mix(mix(turf, turf_dry, v_top.b), turf_dark, v_top.a);
-	c = mix(c, tu * (0.45 + gr.a * 0.9), g);
+	c = mix(c, tu * (0.35 + gr.a * 0.70), g);
 	float s = v_top.r * smoothstep(0.30, 0.62, v_nrm.y + (a.a - 0.5) * 0.3);
 	ALBEDO = mix(c, vec3(0.55, 0.63, 0.76) * (0.75 + 0.4 * a.a), s);
+	// snow lies soft over the cuts
+	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, s * 0.45));
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;
 }

@@ -138,8 +138,8 @@ func _build_world() -> void:
 	Look.sky_ambient(e, 0.62)
 	Look.grade(e, 1.10, 1.04, 1.0, 1.2)  # contrast, saturation, glow on lava, Seeds and crystals
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.60, 0.72, 0.84)
-	e.fog_density = 0.0005   # aerial haze: the far hills go pale and blue, the near land keeps its colour
+	e.fog_light_color = Color(0.52, 0.68, 0.84)
+	e.fog_density = 0.00036   # aerial haze: the far hills go pale and blue, the near land keeps its colour
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
@@ -185,6 +185,7 @@ func _build_world() -> void:
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://shaders/water.gdshader")
 	wm.set_shader_parameter("ripple", load(MapProps.NAT + "T_Ripple.png"))
+	wm.set_shader_parameter("noise", load("res://art/textures/T_GroundNoise.png"))
 	wm.set_shader_parameter("shore_map", load(MapProps.NAT + "T_IslandShore.png"))
 	wm.set_shader_parameter("map_half", WorldGen.HALF.x)
 	wm.set_shader_parameter("high_quality", hq)

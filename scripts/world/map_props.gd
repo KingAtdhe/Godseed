@@ -304,8 +304,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		far_town.append_from(kit("house_far"), 0, spot)
 		placed += 1
 	var paved := _disc(7.7, 10)
-	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.02, 0)))
-	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.02, 0)))
+	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.07, 0)))
+	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.07, 0)))
 	var out_there := MeshInstance3D.new()
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
@@ -463,10 +463,10 @@ static func nature() -> Resource:
 
 ## A mesh of the kit: oak0, oak_far, pine0, pine_far, cypress, dead, bush, cover, peak0, cliff0, slab, boulder0, stones,
 ## cottage0, house0, barn, windmill, fence, hay, cart, stall0, well... (tools/world/make_kit.py has the list).
-static func kit(n: String) -> ArrayMesh:
+static func kit(n: String, from: Resource = null) -> ArrayMesh:
 	if _kit.has(n):
 		return _kit[n]
-	var d: Dictionary = nature().get_meta("meshes")[n]
+	var d: Dictionary = (from if from != null else nature()).get_meta("meshes")[n]
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = d["p"]
@@ -502,6 +502,57 @@ static func nat_mat(k: String) -> ShaderMaterial:
 	return m
 
 
+## A generated building's StandardMaterial turned into building.gdshader: real roof tiles, stone and wood close up.
+static var _built := {}
+
+
+static func detail_mat(src: StandardMaterial3D, roofs: float = 0.85) -> ShaderMaterial:
+	var key := "%d|%s" % [src.get_instance_id(), GameSettings.quality]
+	if _built.has(key):
+		return _built[key]
+	if _built.size() > 90:   # models are loaded again on every visit: forget the old ones
+		_built.clear()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/building.gdshader")
+	m.set_shader_parameter("albedo_tex", src.albedo_texture)
+	m.set_shader_parameter("normal_tex", src.normal_texture)
+	m.set_shader_parameter("orm_tex", src.roughness_texture)
+	if src.emission_enabled and src.emission_texture != null:
+		m.set_shader_parameter("emission_tex", src.emission_texture)
+		m.set_shader_parameter("emission_energy", src.emission_energy_multiplier)
+	m.set_shader_parameter("roof_mix", roofs)
+	m.set_shader_parameter("detail", load(NAT + "T_PropArray.png"))
+	m.set_shader_parameter("high_quality", GameSettings.quality == "high")
+	_built[key] = m
+	return m
+
+
+## roofs = 0 for places whose red slopes are cloth (tents, targets, awnings).
+static func detail(n: Node, roofs: float = 0.85) -> void:
+	for x in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := x as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i) as StandardMaterial3D
+			if src != null and src.albedo_texture != null:
+				mi.set_surface_override_material(i, detail_mat(src, roofs))
+
+
+## Kit pieces merged into one mesh with the kit's prop material: list = [[name, position, turn, scale, tint?], ...].
+static func kit_group(parent: Node3D, list: Array) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q in list:
+		st.append_from(kit(q[0]), 0, Transform3D(Basis(Vector3.UP, float(q[2])) * Basis.from_scale(Vector3.ONE * float(q[3])), q[1]))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = nat_mat("prop")
+	mi.set_meta("batch_any", true)   # Batch may fold all the yards into one draw
+	parent.add_child(mi)
+	return mi
+
+
 ## A MultiMesh from half floats, 20 a piece: 12 transform, 4 colour, 4 custom (native conversion: no loop over pieces).
 static func _multi(mesh: Mesh, b: PackedByteArray, n: int) -> MultiMesh:
 	var img := Image.create_from_data(5, n, false, Image.FORMAT_RGBAH, b)
@@ -533,13 +584,12 @@ const FAR_TREES := {"oak0": "oak_far", "pine0": "pine_far", "cypress": "", "dead
 const COVER_FAR := 92.0        # tufts sink into the ground at 60-78 m (tuft.gdshader); the chunk goes after them
 
 
-## The whole painted land for the world map: woods, crags, ground cover, crops, props. Low keeps trees, rocks and
-## houses, and drops the ground cover.
-static func painted_world() -> Node3D:
+## Plants a painted scene (the island, the city): MultiMeshes per chunk under "Near", the far picture of the woods under
+## "Whole", merged props near and far.
+static func plant(r: Resource, prop_far: float = 105.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Forest"
 	var hq := GameSettings.quality == "high"
-	var r := nature()
 	var near := Node3D.new()
 	near.name = "Near"
 	root.add_child(near)
@@ -581,15 +631,23 @@ static func painted_world() -> Node3D:
 	root.add_child(whole)
 	for p in r.get_meta("props"):
 		var mi := MeshInstance3D.new()
-		mi.mesh = kit(p["m"])
+		mi.mesh = kit(p["m"], r)
 		mi.material_override = nat_mat("prop")
 		mi.position = Vector3(p["at"][0], 0.0, p["at"][1])
 		if int(p["far"]) == 0:
-			mi.visibility_range_end = 105.0
+			mi.visibility_range_end = prop_far
 		else:
-			mi.visibility_range_begin = 105.0
+			mi.visibility_range_begin = prop_far
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
+	return root
+
+
+## The whole painted land for the world map: woods, crags, ground cover, crops, props. Low keeps trees, rocks and
+## houses, and drops the ground cover.
+static func painted_world() -> Node3D:
+	var r := nature()
+	var root := plant(r)
 	for w in r.get_meta("mills"):
 		var s := MeshInstance3D.new()
 		s.mesh = kit("sails")

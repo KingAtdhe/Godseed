@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque, unshaded;
 
 uniform sampler2D ripple : filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D shore_map : filter_linear, repeat_disable, hint_default_black;
 uniform float map_half = 190.0;
 uniform bool pool = false;
@@ -35,7 +36,7 @@ void fragment() {
 	vec2 n = (r1.xy + r2.xy - 1.0);
 	vec2 fine = texture(ripple, w / 3.1 + vec2(-t * 0.03, t * 0.022)).rg - 0.5;
 	float far = smoothstep(60.0, 240.0, dist);
-	float slow = texture(ripple, w / 140.0 + vec2(t * 0.0012, 0.0)).r + texture(ripple, w.yx / 83.0 - vec2(0.0, t * 0.0016)).g - 1.0;
+	float slow = (texture(noise, w / 170.0 + vec2(t * 0.0012, 0.0)).r + texture(noise, w.yx / 95.0 - vec2(0.0, t * 0.0016)).g - 1.0) * 1.2;
 	vec3 c;
 	float a;
 	float foam = 0.0;
@@ -47,10 +48,12 @@ void fragment() {
 		n *= 0.35;
 		foam = 0.0;
 	} else {
+		float river = clamp(sm.b * 2.0, 0.0, 1.0);
 		float d = off + slow * 1.6 * smoothstep(1.0, 5.0, off);
 		c = mix(clear_col * 0.62, shallow_col * 0.62, smoothstep(0.0, 2.2, d));
 		c = mix(c, mid_col * 0.70, smoothstep(1.8, 7.0, d));
 		c = mix(c, deep_col, smoothstep(6.0, 14.5, d));
+		c = mix(c, vec3(0.035, 0.20, 0.22), river * 0.75 * smoothstep(0.0, 1.4, off));
 		c *= 1.0 + slow * 0.30;
 		c = mix(c, c * (0.86 + 0.36 * (r1.r * 0.5 + r2.g * 0.5)), 0.8);
 		a = mix(0.45, 0.97, smoothstep(0.2, 4.0, d));
@@ -59,9 +62,8 @@ void fragment() {
 		float patchy = smoothstep(-0.35, 0.25, slow + 0.1);
 		float ph = fract(off / 3.6 + t * 0.09 + slow * 0.5);
 		float band = smoothstep(0.72, 0.95, ph) * (1.0 - smoothstep(0.95, 1.0, ph));
-		float river = clamp(sm.b * 2.0, 0.0, 1.0);
 		foam = band * (1.0 - smoothstep(1.5, 7.5, off)) * patchy * (0.35 + 0.9 * lace) * (1.0 - river);
-		foam = max(foam, (1.0 - smoothstep(0.15, 0.75 + slow * 0.35, off)) * (0.55 + lace * 0.6));
+		foam = max(foam, (1.0 - smoothstep(0.15, 0.75 + slow * 0.35, off)) * (0.55 + lace * 0.6) * (1.0 - 0.75 * river));
 		foam = max(foam, lace * 0.26 * (1.0 - smoothstep(0.8, 4.0, off)) * mix(1.0, 0.4, river));
 		a *= smoothstep(0.0, 0.3, off);
 	}

@@ -3,10 +3,19 @@ extends SceneTree
 ## game loads for the painted world: kit meshes, merged props, and every tree, crag and tuft as half floats.
 ##   IN=/tmp/out godot --headless --path . -s tools/world/pack_world.gd
 func _initialize() -> void:
+	_pack("world", "res://art/world/nature/Nature.res")
+	_pack("city", "res://art/world/nature/City.res")
+	quit()
+
+
+func _pack(what: String, out: String) -> void:
 	var dir := OS.get_environment("IN")
-	var kb := FileAccess.get_file_as_bytes(dir + "/kit.bin")
+	if not FileAccess.file_exists(dir + "/%s.json" % what):
+		return
+	var w: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/%s.json" % what))
+	var kb := FileAccess.get_file_as_bytes(dir + "/%s_mesh.bin" % what)
 	var meshes := {}
-	for e in JSON.parse_string(FileAccess.get_file_as_string(dir + "/kit.json")):
+	for e in w["meshes"]:
 		var nv := int(e["nv"])
 		var o := int(e["off"])
 		var arr := {}
@@ -33,8 +42,7 @@ func _initialize() -> void:
 		arr["c"] = c
 		arr["i"] = kb.slice(o + nv * 56, o + nv * 56 + int(e["ni"]) * 4).to_int32_array()
 		meshes[e["name"]] = arr
-	var w: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/world_out.json"))
-	var wb := FileAccess.get_file_as_bytes(dir + "/world.bin")
+	var wb := FileAccess.get_file_as_bytes(dir + "/%s.bin" % what)
 	var chunks := []
 	for ch in w["chunks"]:
 		var n := int(ch["n"])
@@ -44,12 +52,11 @@ func _initialize() -> void:
 	r.set_meta("version", int(w["version"]))
 	r.set_meta("meshes", meshes)
 	r.set_meta("chunks", chunks)
-	r.set_meta("heights", FileAccess.get_file_as_bytes(dir + "/heights.bin").to_float32_array())
-	r.set_meta("props", w["props"])
-	r.set_meta("mills", w["mills"])
-	r.set_meta("boats", w["boats"])
-	var out := "res://art/world/nature/Nature.res"
+	if what == "world":
+		r.set_meta("heights", FileAccess.get_file_as_bytes(dir + "/heights.bin").to_float32_array())
+	for k in ["props", "mills", "boats", "streets"]:
+		if w.has(k):
+			r.set_meta(k, w[k])
 	var err := ResourceSaver.save(r, out, ResourceSaver.FLAG_COMPRESS)
-	print("pack: %d meshes, %d chunks, error %d, %.2f MB" % [meshes.size(), chunks.size(), err,
+	print("pack: %s, %d meshes, %d chunks, error %d, %.2f MB" % [what, meshes.size(), chunks.size(), err,
 			FileAccess.get_file_as_bytes(out).size() / 1e6])
-	quit()

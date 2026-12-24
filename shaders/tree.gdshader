@@ -7,7 +7,7 @@ render_mode cull_disabled, specular_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float sway = 0.05;
-uniform float snow_line = 0.35;
+uniform float snow_line = 0.72;
 uniform float up_light = 0.35;     // turns the normals toward the sky: soft, painted light
 
 varying float snow;

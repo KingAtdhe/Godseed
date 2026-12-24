@@ -224,7 +224,7 @@ for i, j in cand:
     x, z = X[i, j], Z[i, j]
     if DR[i, j] < 3 or SITE_D[i, j] < .5 or not sparse(x, z, 1.7): continue
     n = np.array([-gx2[i, j], -gz2[i, j]]); n /= np.linalg.norm(n) + 1e-6; s = R.uniform(1.15, 1.75); ry = np.arctan2(n[0], n[1]) + R.normal() * .3
-    top = hat(x - n[0] * 1.6, z - n[1] * 1.6) + R.uniform(-.75, .22); k = "cliff%d" % R.integers(2)
+    top = hat(x - n[0] * 1.6, z - n[1] * 1.6) + (R.uniform(-1.0, -.25) if R.random() < .72 else R.uniform(-.1, .5)); k = "cliff%d" % R.integers(2)
     put(k, x - n[0] * R.uniform(-.1, .5), z - n[1] * R.uniform(-.1, .5), (s, (top + 1.0) / 1.55, s), ry=ry, y=-1.0, col=rockcol(x, z) * [1.04, 1.0, .95], cust=(lambda q: (q[0], .9 if q[0] < .3 else 0, q[2], q[3]))(snowmoss(x, z)), tilt=.05, tall=.6, wide=1.2, shade=.45)
     block(x, z, 1.0)
     if R.random() < .42:
@@ -338,10 +338,10 @@ TREES = [0]
 
 
 def tree(x, z, kind="oak", s=.8, blk=None):
-    s = s * R.uniform(.86, 1.16); c = leaf(x, z); sn = float(np.clip((at(SNOW, x, z) - .25) * 1.4, 0, .72)) * R.uniform(.7, 1); fl = R.random()
+    s = s * R.uniform(.86, 1.16); c = leaf(x, z); sn = float(np.clip((at(SNOW, x, z) - .25) * 1.4, 0, .72)) * R.uniform(.6, 1); fl = R.random()
     if kind == "pine": c = np.array([.33, .52, .32]) * R.uniform(.74, 1.16) * (1 + .5 * (float(at(n25, x, z)) - .5) * np.array([.9, .4, -.6])) * (1 - .3 * at(STEPPE, x, z) * np.array([0, .2, 1])); g = "pine%d" % (fl < .4)
     elif kind == "cypress": c = np.array([.24, .38, .17]) * R.uniform(.9, 1.1); g = "cypress"
-    elif kind == "dead": c = np.array([.8, .76, .7]) * R.uniform(.8, 1.1); g = "dead"
+    elif kind == "dead": c = np.array([1.25, 1.12, .95]) * R.uniform(.8, 1.15); g = "dead"
     else:
         g = "oak%d" % (fl < .5)
         if fl > .93: c = c * [1.75, 1.05, .7]     # one in a while already turning
@@ -363,7 +363,7 @@ for s in by["ruin"]:
     around(c, 4.6, 9, 9, lambda x, z, a: put("bush", x, z, R.uniform(.7, 1.1), col=leaf(x, z), wide=.8, shade=.5, tall=.7), .4); around(c, 6, 11, 7, lambda x, z, a: tree(x, z, "oak", .85), .8)
 for s in by["lair"] + by["behemoth"]:
     c = P(s); r = s["r"]
-    around(c, r + .8, r + 5, 7, lambda x, z, a: tree(x, z, "dead", .85), .5); around(c, r + .2, r + 6, 14, lambda x, z, a: put("twig", x, z, R.uniform(.7, 1.2), col=(.50, .44, .42), wide=.6, shade=.3), .3)
+    around(c, r + .8, r + 5, 7, lambda x, z, a: tree(x, z, "dead", .85), .5); around(c, r + .2, r + 6, 14, lambda x, z, a: put("twig", x, z, R.uniform(.7, 1.2), col=(.85, .76, .66), wide=.6, shade=.3), .3)
     around(c, r + .4, r + 5, 13, lambda x, z, a: put(["boulder0", "boulder1", "slab"][R.integers(3)], x, z, R.uniform(.35, .85), col=np.array([.50, .50, .56]) * R.uniform(.85, 1.1), tilt=.2, wide=.7, shade=.5, y=hat(x, z) - .1), .5)
 for s in by["node"]:
     c = P(s); r = s["r"]
@@ -465,7 +465,7 @@ for k in range(150):
     s = R.uniform(.9, 1.5); y = hat(x, z); put("peak%d" % R.integers(3) if R.random() < .7 else "cliff0", x, z, (s, s * R.uniform(.9, 1.5), s), y=min(y, 5.3 - s * 1.5) - .3, ry=np.pi / 2 - a, col=rockcol(x, z), tilt=.08, wide=s, shade=.4, tall=s)
 print("woods")
 lone = np.clip(.030 + .02 * MARSH - .02 * STEPPE, 0, 1)
-wd = wood + FOREST * .20 - STEPPE * .13 - MARSH * .10 + SNOW * .06 + .05 * ss(5, 16, np.minimum(DR, 16)) + .05 * WALL
+wd = wood + FOREST * .20 - STEPPE * .13 - MARSH * .10 + SNOW * .06 + .05 * ss(5, 16, np.minimum(DR, 16)) + .05 * WALL + .045 * ss(60, 50, RAD)
 DENS = np.maximum(ss(.55, .62, wd) * (1 - .92 * ss(.60, .68, clear)), lone * (clear < .5))
 DENS *= (H > .75) & (H < 8.5) & (SD > 1.8) & (CORE < .12) & ~POOL & (SLOPE < .85)
 # timber camps stand in woods of their own
@@ -518,7 +518,7 @@ band = .5 + .5 * np.sin(H * 1.5 + n25 * 11 + n8 * 5); rockm = np.clip(np.maximum
 mul(rockm * ss(.4, .95, band) * .45, (1.20, 1.08, .92)); mul(rockm * ss(.4, .95, 1 - band) * .45, (.76, .78, .84)); mul(rockm * ss(5.5, 2.5, H) * .5, (.80, .86, .66))
 mul(SNOW * ss(.55, .9, noise(12, 61)) * (1 - rockm), (.84, .92, 1.06)); mul(SNOW * ss(.6, .9, noise(26, 62)) * (1 - rockm) * .8, (1.08, 1.04, .98))
 # wet sand, then dry sand
-sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(np.clip(CORE * ss(5.4, 4.0, H) + (RAD < 12.5) * (RAD > 7.0) * 1.0, 0, 1) * rockm, (.40, .33, .33)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))
+sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(np.clip(ss(14, 12, RAD) * ss(6.2, 7.4, RAD), 0, 1), (.34, .27, .27)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))
 # verges: trodden, dusty, a little greener just beside
 mul(ss(3.2, 1.5, DR + (n3 - .5) * 1.4) * veg * .7, (1.18, 1.02, .76))
 # round the sites
@@ -619,63 +619,10 @@ print("cover", nt)
 
 # --------------------------------------------------------------------------------------------------- write
 print("write")
-CH = {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 64.0, "bush": 64.0}
-# fewer kinds, fewer draws: turning and stretching make the variety
-COVER = {"tuft": (4, .95, .62), "tall": (5, 1.0, .82), "reed": (6, 1.0, 1.5), "fern": (9, 1.1, .72), "flower": (8, .95, .72), "flower2": (12, .95, .72), "twig": (13, 1.2, 1.0)}
-for a_, b_ in {"oak1": "oak0", "pine1": "pine0", "peak2": "peak1", "cliff1": "cliff0", "boulder1": "boulder0", "bush2": "bush"}.items(): inst[b_] = inst.get(b_, []) + inst.pop(a_, [])
-cov = []
-for g_, (cl, w_, h_) in COVER.items():
-    for r_ in inst.pop(g_, []):
-        r_ = list(r_)
-        for q_ in range(3): r_[3 + q_ * 3] *= w_; r_[4 + q_ * 3] *= h_; r_[5 + q_ * 3] *= w_
-        r_[17] = cl; cov.append(r_)
-inst["cover"] = cov
-kind_of = lambda g: "tree" if g.startswith(("oak", "pine", "cypress", "dead")) else "rock" if g.startswith(("peak", "cliff", "slab", "boulder", "stones")) else "crop" if g in ("wheat", "cabbage") else g
-blob = bytearray(); chunks = []
-for g in sorted(inst):
-    A_ = np.array(inst[g], np.float64); cs = CH[kind_of(g)]; key = np.floor(A_[:, [0, 2]] / cs).astype(int)
-    for kx, kz in sorted(set(map(tuple, key))):
-        S = A_[(key[:, 0] == kx) & (key[:, 1] == kz)]; S = S[R.permutation(len(S))]; c = np.array([(kx + .5) * cs, 0, (kz + .5) * cs]); o = np.zeros((len(S), 20), np.float32); p_ = S[:, :3] - c; B = S[:, 3:12]
-        o[:, 0:3] = B[:, 0:3]; o[:, 3] = p_[:, 0]; o[:, 4:7] = B[:, 3:6]; o[:, 7] = p_[:, 1]; o[:, 8:11] = B[:, 6:9]; o[:, 11] = p_[:, 2]; o[:, 12:15] = S[:, 12:15]; o[:, 15] = 1; o[:, 16:20] = S[:, 15:19]
-        chunks.append({"g": g, "k": kind_of(g), "at": [float(c[0]), float(c[2])], "off": len(blob), "n": len(S)}); blob.extend(o.astype(np.float16).tobytes())
-for g, pick in (("oak0", .80), ("pine0", .80), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)):
-    S = np.array(inst[g], np.float64); S = S[R.permutation(len(S))[:int(len(S) * pick)]]; o = np.zeros((len(S), 20), np.float32); B = S[:, 3:12]
-    if pick < 1: B = B * 1.10
-    o[:, 0:3] = B[:, 0:3]; o[:, 3] = S[:, 0]; o[:, 4:7] = B[:, 3:6]; o[:, 7] = S[:, 1]; o[:, 8:11] = B[:, 6:9]; o[:, 11] = S[:, 2]; o[:, 12:15] = S[:, 12:15]; o[:, 15] = 1; o[:, 16:20] = S[:, 15:19]
-    chunks.append({"g": g, "k": "whole", "at": [0., 0.], "off": len(blob), "n": len(S)}); blob.extend(o.astype(np.float16).tobytes())
+import pack_common as PC
 open(OUT + "/heights.bin", "wb").write(HV.astype(np.float32).tobytes())
-open(OUT + "/world.bin", "wb").write(bytes(blob))
-# props: one merged mesh per square of 48 m, and a far one with only the houses
-PC = 48.0; merged = {}
-for n_, x, y, z, ry, s, t in props:
-    k = (int(np.floor(x / PC)), int(np.floor(z / PC))); c = ((k[0] + .5) * PC, (k[1] + .5) * PC); m = merged.setdefault(k, [Mesh(), Mesh()]); M_ = rot("y", ry)
-    m[0].add(K.KIT_PROP[n_], (x - c[0], y, z - c[1]), M=M_, s=s, col=t)
-    if n_ in ("cottage0", "cottage1", "house0", "house1", "barn"): m[1].add(K.KIT_PROP["house_far"], (x - c[0], y, z - c[1]), M=M_, s=s * (1.25 if n_ == "barn" else 1), col=(.95, .85, .6) if n_ in ("cottage0", "barn") else t)
-    elif n_ in ("windmill", "volcano", "waystone", "shrinelet", "jetty", "pillar"): m[1].add(K.KIT_PROP[n_], (x - c[0], y, z - c[1]), M=M_, s=s, col=t)
-out = {}; pl = []
-for k, (a, b) in merged.items():
-    for lod, m in enumerate((a, b)):
-        if not m.nv: continue
-        nm = f"props_{k[0]}_{k[1]}_{lod}"; pl.append({"m": nm, "at": [(k[0] + .5) * PC, (k[1] + .5) * PC], "far": lod})
-print("props", len(props), "tris near", sum(m[0].tris for m in merged.values()), "far", sum(m[1].tris for m in merged.values()), "squares", len(merged))
-kb = bytearray(); idx_ = []
-def raw(name, a):
-    key = np.concatenate([np.round(a["p"], 3), np.round(a["n"], 2), np.round(a["u"], 3), np.round(a["u2"], 3), np.round(np.clip(a["c"], 0, 1) * 255)], 1)
-    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); order = np.argsort(first); rank = np.empty_like(order); rank[order] = np.arange(len(order)); first = first[order]
-    e = {"name": name, "nv": len(first), "ni": len(a["i"]), "off": len(kb)}
-    ii = rank[inv[a["i"]]].reshape(-1, 3)[:, [0, 2, 1]]   # Godot's fronts are clockwise
-    for q_, ty in (("p", "<f4"), ("n", "<f4"), ("u", "<f4"), ("u2", "<f4"), ("c", "<f4")): kb.extend(a[q_][first].astype(ty).tobytes())
-    kb.extend(ii.astype("<i4").tobytes()); idx_.append(e)
-for kit in (K.KIT_FOL, K.KIT_ROCK, K.KIT_PROP):
-    for n_, m in kit.items(): raw(n_, m.arrays())
-for k, ab in merged.items():
-    for lod, m in enumerate(ab):
-        if m.nv: raw(f"props_{k[0]}_{k[1]}_{lod}", m.arrays())
-open(OUT + "/kit.bin", "wb").write(bytes(kb)); json.dump(idx_, open(OUT + "/kit.json", "w"))
-json.dump({"version": D["version"], "chunks": chunks, "props": pl, "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS}, open(OUT + "/world_out.json", "w"))
-tot = {}
-for c in chunks: tot[c["g"]] = tot.get(c["g"], 0) + c["n"]
-print({k: v for k, v in tot.items()}, "chunks", len(chunks), "bytes", len(blob))
+PC.write(OUT, "world", inst, props, K, {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 64.0, "bush": 64.0}, 48.0, kits=(K.KIT_FOL, K.KIT_ROCK, K.KIT_PROP),
+         whole=(("oak0", .80), ("pine0", .80), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)), extra={"version": D["version"], "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS})
 # a picture of the land for a quick look
 pic = GC * AO[..., None] * (.45 + .55 * SUN[..., None]); pic = np.where(land[..., None], pic, [.03, .14, .22]); road = trod[..., None]; pic = pic * (1 - road) + MEAN[8] * tint * road * AO[..., None] * (.5 + .5 * SUN[..., None])
 Image.fromarray((np.clip(pic * 1.5, 0, 1) ** (1 / 2.2) * 255).astype("u1")).save(OUT + "/land.png")

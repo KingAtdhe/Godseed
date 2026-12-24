@@ -87,46 +87,46 @@ func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.55, 0.72, 0.9)
-	Look.sky_ambient(e, 0.8)  # cool from above, warm earth from below
-	Look.grade(e, 1.08, 1.0)
+	e.background_color = Color(0.58, 0.72, 0.84)
+	Look.sky_ambient(e, 0.66)  # cool from above, warm earth from below
+	Look.grade(e, 1.10, 1.02)
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.56, 0.70, 0.84)
+	e.fog_density = 0.00045
 	_env = e
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
+	var hq := GameSettings.quality == "high"
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 32, 0)
-	sun.light_energy = 1.25
-	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.rotation_degrees = Vector3(-42, -62, 0)   # low, from the upper left, as on the map
+	sun.light_energy = 1.7
+	sun.light_color = Color(1.0, 0.91, 0.77)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 120.0
+	sun.shadow_blur = 1.3
+	sun.directional_shadow_max_distance = 130.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
 	_sun = sun
-	# grass and the Sanctum's stone plaza; streets, houses and trees come with the plots (_streets)
+	# lawns, streets, yards and gardens: painted (tools/world/paint_city.py), drawn by city_ground.gdshader
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(320, 320)
-	pm.material = GroundMat.make("city")
+	pm.size = Vector2(520, 520)
+	var gm := ShaderMaterial.new()
+	gm.shader = load("res://shaders/city_ground.gdshader")
+	gm.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
+	gm.set_shader_parameter("normal_arr", load("res://art/terrain/T_GroundArray_N.png"))
+	gm.set_shader_parameter("cobble", load("res://art/textures/T_Cobblestone.png"))
+	gm.set_shader_parameter("cobble_n", load("res://art/textures/T_Cobblestone_N.png"))
+	gm.set_shader_parameter("city_map", load(MapProps.NAT + "T_CityGround.png"))
+	gm.set_shader_parameter("city_tint", load(MapProps.NAT + "T_CityTint.png"))
+	gm.set_shader_parameter("noise", load("res://art/textures/T_GroundNoise.png"))
+	gm.set_shader_parameter("high_quality", hq)
 	g.mesh = pm
+	g.material_override = gm
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(g)
 	_walls()
-	# trees beyond the walls
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var pine_x: Array[Transform3D] = []
-	var pine_c := PackedColorArray()
-	var pine_k := PackedByteArray()
-	var pine_s := PackedFloat32Array()
-	for i in 70:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(WALL_R + 8.0, WALL_R + 40.0)
-		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(3.0, 4.5))
-		pine_x.append(Transform3D(b, Vector3(cos(a) * r, 0, sin(a) * r)))
-		pine_c.append(Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.8), rng.randf()))
-		pine_k.append(0)
-		pine_s.append(0.0)
-	add_child(MapProps.forest(pine_x, pine_c, pine_k, pine_s))  # one MultiMesh per chunk instead of 70 draws
 	cam = RTSCamera.new()
 	cam.pitch_deg = 48.0
 	cam.min_distance = 25.0
@@ -134,27 +134,8 @@ func _build_world() -> void:
 	cam.distance = 140.0
 	cam.bounds = Rect2(-WALL_R, -WALL_R, WALL_R * 2.0, WALL_R * 2.0)
 	add_child(cam)
-	cam.far = 500.0
+	cam.far = 420.0
 	cam.look_at_point(Vector3(0, 0, 10))
-
-
-## A flat ring (annulus) on the ground.
-func _ring(r0: float, r1: float, c: Color, y: float) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg := 96
-	for i in seg:
-		var a0 := TAU * i / seg
-		var a1 := TAU * (i + 1) / seg
-		var p := [Vector3(cos(a0) * r0, y, sin(a0) * r0), Vector3(cos(a0) * r1, y, sin(a0) * r1),
-				Vector3(cos(a1) * r1, y, sin(a1) * r1), Vector3(cos(a1) * r0, y, sin(a1) * r0)]
-		for k in [0, 2, 1, 0, 3, 2]:
-			st.set_normal(Vector3.UP)
-			st.add_vertex(p[k])
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = MapProps.tmat("T_Cobblestone", 3.0, c)
-	add_child(mi)
 
 
 ## Stone walls with towers and a gatehouse to the south; taller with the Walls' level (rebuilt when it changes).
@@ -216,7 +197,13 @@ func _update_mood() -> void:
 	if st == _mood_stage or _env == null:
 		return
 	_mood_stage = st
-	Look.stage_mood(_env, _sun, _divine, st)
+	# a new city is bright and clear; each stage adds a little warmth and gold (Look.stage_mood turned the whole town orange)
+	var t := clampf(st / 4.0, 0.0, 1.0)
+	_sun.light_color = Color(1.0, 0.92, 0.79).lerp(Color(1.0, 0.87, 0.70), t)
+	_sun.light_energy = lerpf(1.7, 1.85, t)
+	_env.adjustment_saturation = lerpf(1.0, 1.06, t)
+	if _divine:
+		_divine.light_energy = lerpf(0.8, 2.0, t)
 
 
 func _wall_run(root: Node3D, p0: Vector3, p1: Vector3, h: float, pad0: float = TOWER_R, pad1: float = TOWER_R) -> void:
@@ -420,18 +407,7 @@ func _make_plot(id: String) -> void:
 	# art direction: no round stone pads. The Sanctum keeps its plaza (_ring); a building stands on the grass of its
 	# fenced yard; an empty lot is a fenced dirt yard.
 	if id == "sanctum":
-		# the Sanctum's raised plaza: two cobbled steps
-		for step in 2:
-			var pz := MeshInstance3D.new()
-			var pc := CylinderMesh.new()
-			pc.top_radius = foot * (0.92 - 0.12 * step)
-			pc.bottom_radius = pc.top_radius + 0.25
-			pc.height = 0.3
-			pc.radial_segments = 40
-			pz.mesh = pc
-			pz.position.y = 0.15 + 0.3 * step
-			pz.material_override = MapProps.tmat("T_Mosaic" if step == 1 else "T_Paving", 11.0 if step == 1 else 5.0, Color(0.9, 0.86, 0.8))
-			root.add_child(pz)
+		_plaza(root)
 	elif lv <= 0:
 		var base := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -454,7 +430,7 @@ func _make_plot(id: String) -> void:
 			m.position.y += 0.6  # stands on its plaza
 		elif lv >= 10:
 			m.position.y += 0.62  # stands on its plinth (_tier_trim)
-		Look.rim(m)
+		MapProps.detail(m, 0.0 if id in ["archeryrange", "warcamp", "barracks", "market"] else 0.85)
 		Look.corner_shade(root, foot * 1.25)
 		if id != "sanctum":
 			_tier_trim(root, foot, lv)
@@ -524,9 +500,6 @@ func _make_plot(id: String) -> void:
 
 
 const YARD_K := 0.66            # yard (fence) radius = footprint x this
-const HOUSES := 28
-const TREES := 34
-var _path_pts: Array[Vector2] = []
 var _paths: Array = []                # each street as its own point list (villagers walk them)
 const VILLAGER_GLB := "res://art/city/villager/SK_CityVillager.glb"
 var _env: Environment
@@ -538,127 +511,189 @@ var _god_sig := ""
 var _mood_stage := -1   # sampled street centre lines (houses and trees keep clear)
 
 
-## A low wooden fence round a yard, open toward the Sanctum (the plot root's -Z), with a few crates or hay bales
-## inside a built yard. The plot root's +Z faces the Sanctum (models face +Z). One merged mesh per material.
+## What stands about in each yard (kit pieces, tools/world/make_kit.py): [piece, angle from the gate in degrees, how far
+## out (1 = the yard's rim), turn, scale]. The gate side (0) stays open.
+const YARD_THINGS := {
+	"farm": [["hay", 70, 0.96, 0, 1.1], ["hay", 95, 1.0, 1, 0.95], ["cart", 255, 0.98, 0.4, 1.0], ["barrel", 285, 0.95, 0, 1.0]],
+	"lumbercamp": [["logs", 80, 0.98, 1.2, 1.15], ["logs", 262, 1.0, 0.2, 1.15], ["stump", 120, 1.0, 0, 1.3], ["stump", 225, 0.98, 1, 1.2], ["crate", 300, 0.95, 0.4, 1.0]],
+	"quarry": [["cart", 75, 0.98, 0.6, 1.05], ["crate", 280, 0.95, 0.2, 1.0], ["crate", 268, 1.0, 0.9, 0.8]],
+	"mine": [["wagon", 285, 1.0, 0.8, 1.05], ["barrel", 75, 0.95, 0, 1.0], ["barrel", 84, 1.0, 1, 1.0], ["crate", 95, 0.98, 0.5, 1.0]],
+	"storehouse": [["crate", 60, 0.98, 0.3, 1.1], ["crate", 70, 1.02, 0.8, 0.9], ["barrel", 82, 1.0, 0, 1.1], ["wagon", 282, 1.0, 0.5, 1.05]],
+	"market": [["stall0", 62, 1.02, 0, 0.95], ["stall1", 298, 1.02, 0, 0.95], ["barrel", 90, 1.0, 0, 1.0], ["crate", 270, 1.0, 0.4, 1.0]],
+	"stables": [["hay", 80, 1.0, 0, 1.0], ["bale", 280, 1.0, 0.7, 1.1], ["bale", 292, 1.02, 1.9, 1.0], ["cart", 250, 1.02, 0.2, 1.0]],
+	"siegeworkshop": [["logs", 75, 1.0, 1.0, 1.1], ["wagon", 280, 1.02, 0.4, 1.0], ["crate", 100, 1.0, 0.3, 1.0]],
+	"forge": [["barrel", 70, 1.0, 0, 1.0], ["crate", 82, 1.0, 0.4, 1.0], ["logs", 280, 1.0, 1.1, 1.0]],
+	"hospital": [["well", 285, 0.98, 0.3, 0.95], ["laundry", 85, 1.02, 1.2, 1.0]],
+	"warcamp": [["barrel", 75, 1.0, 0, 1.0], ["cart", 285, 1.0, 0.3, 1.0]],
+	"barracks": [["barrel", 72, 1.0, 0, 1.0], ["crate", 288, 1.0, 0.5, 1.1]],
+	"archeryrange": [["bale", 72, 1.0, 0.4, 1.1], ["bale", 290, 1.0, 1.4, 1.1]],
+	"rallyhall": [["crate", 70, 1.0, 0.5, 1.0], ["barrel", 290, 1.0, 0, 1.0]],
+	"academy": [["pillar_b", 75, 1.0, 0, 0.8], ["pillar_b", 285, 1.0, 1, 0.8]],
+	"temple": [["shrinelet", 70, 1.0, 0, 1.0], ["shrinelet", 290, 1.0, 0, 1.0]],
+	"embassy": [["wagon", 280, 1.02, 0.4, 1.0], ["tent", 80, 1.05, 0, 0.8]],
+	"watchtower": [["crate", 75, 0.95, 0.3, 1.0], ["barrel", 285, 0.95, 0, 1.0], ["logs", 180, 0.95, 1.5, 1.0]],
+}
+
+
+## An empty lot is fenced off; a built one has its trade's things standing about on the trodden ground.
 func _yard(root: Node3D, id: String, r: float, built: bool) -> void:
-	var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.85, 0.74, 0.62))
-	var crate := MapProps.tmat("T_Timber", 1.6, Color(1.0, 0.92, 0.82))
-	var hay := MapProps.tmat("T_Steppe", 1.0, Color(1.0, 0.9, 0.62))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(id + "yard")
-	var posts := 22
-	var gate := Vector3(0, 0, 1)
-	MapProps._begin()
-	for k in posts:
-		var d0 := Vector3(sin(TAU * k / posts), 0, cos(TAU * k / posts))
-		var d1 := Vector3(sin(TAU * (k + 1) / posts), 0, cos(TAU * (k + 1) / posts))
-		if d0.dot(gate) > 0.9:
-			continue
-		var p0 := d0 * r
-		MapProps._box(root, Vector3(0.18, 0.95, 0.18), wood, p0 + Vector3(0, 0.47, 0))
-		if d1.dot(gate) > 0.9:
-			continue
-		var p1 := d1 * r
-		MapProps._box(root, Vector3(0.08, 0.1, p0.distance_to(p1)), wood, (p0 + p1) * 0.5 + Vector3(0, 0.66, 0),
-				atan2(p1.x - p0.x, p1.z - p0.z))
-		MapProps._box(root, Vector3(0.08, 0.1, p0.distance_to(p1)), wood, (p0 + p1) * 0.5 + Vector3(0, 0.32, 0),
-				atan2(p1.x - p0.x, p1.z - p0.z))
-	if built:
-		for k in 3:
-			var a := rng.randf_range(0.6, TAU - 0.6)   # away from the gate side
-			var at := Vector3(sin(a), 0, cos(a)) * (r - 1.1)
-			if rng.randf() < 0.55:
-				MapProps._box(root, Vector3(0.8, 0.8, 0.8), crate, at + Vector3(0, 0.4, 0), rng.randf() * TAU)
-				MapProps._box(root, Vector3(0.55, 0.55, 0.55), crate, at + Vector3(0.45, 1.07, 0.15), rng.randf() * TAU)
-			else:
-				MapProps._cyl(root, 0.55, 0.55, 0.85, hay, at + Vector3(0, 0.42, 0), 10, Vector2(PI / 2, 0), rng.randf() * TAU)
-	MapProps._finish(root)
+	var list := []
+	if not built:
+		var bays := 24
+		for k in bays:
+			var a := TAU * (k + 0.5) / bays
+			if cos(a) > 0.86:
+				continue
+			list.append(["fence", Vector3(sin(a), 0, cos(a)) * r, a, TAU * r / bays / 2.02])
+	else:
+		for t in YARD_THINGS.get(id, [["crate", 75, 0.98, 0.3, 1.0], ["barrel", 285, 0.98, 0, 1.0]]):
+			var a := deg_to_rad(float(t[1]))
+			list.append([t[0], Vector3(sin(a), 0, cos(a)) * r * float(t[2]), a + PI + float(t[3]), t[4]])
+	if not list.is_empty():
+		MapProps.kit_group(root, list)
 
 
-## Streets and life between the yards: curving stone paths from the plaza to every yard's gate and from the
-## gatehouse, cottages and townhouses and oaks in the free ground, and the domain's Seed in front of the Sanctum
-## with its light. Built once (the plots never move). Fixed seed, so the town looks the same every visit.
+## The god's plaza: two steps of pale stone, a sunburst of sixteen rays round the Sanctum, bands of mosaic and gilt, low
+## walls and lamps between the ways in. One mesh of the kit's material and one of gold.
+const PLAZA_R := 19.2
+
+
+func _plaza(root: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var gold := SurfaceTool.new()
+	gold.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pale := Color(1.22, 1.08, 0.86)
+	var warm := Color(1.02, 0.66, 0.40)
+	var slate := Color(0.62, 0.60, 0.62)
+	# [from, to, height, slice (3 stone, 10 cobble), colours of the two alternating segments, segments]
+	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 3, pale * 0.92, pale * 0.84, 48)
+	_riser(st, PLAZA_R, 0.0, 0.30, pale * 0.7)
+	_riser(st, PLAZA_R - 1.6, 0.30, 0.58, pale * 0.75)
+	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 3, slate, slate * 0.9, 64)
+	_annulus(gold, 16.12, 16.3, 0.59, 0, Color.WHITE, Color.WHITE, 64)
+	_annulus(st, 10.4, 16.12, 0.58, 3, pale, warm, 32)
+	_annulus(gold, 10.22, 10.4, 0.59, 0, Color.WHITE, Color.WHITE, 64)
+	_annulus(st, 0.0, 10.22, 0.58, 3, pale, pale * 0.95, 32)
+	for i in 16:   # gilt lozenges on the slate band
+		var a := TAU * (i + 0.5) / 16.0
+		var c := Vector3(cos(a), 0, sin(a)) * 16.95 + Vector3(0, 0.592, 0)
+		var o := Vector3(cos(a), 0, sin(a)) * 0.46
+		var s := Vector3(-sin(a), 0, cos(a)) * 0.30
+		for v in [c - o, c - s, c + o, c - o, c + o, c + s]:
+			gold.set_normal(Vector3.UP)
+			gold.set_uv(Vector2(v.x, v.z) * 0.5)
+			gold.add_vertex(v)
+	for i in 8:   # low walls with a lamp at each end, between the streets
+		var mid := TAU * (i + 0.5) / 8.0
+		for k in [-1, 0, 1]:
+			var a: float = mid + float(k) * 0.115
+			_block(st, Vector3(cos(a), 0, sin(a)) * (PLAZA_R - 0.35) + Vector3(0, 0.30, 0), Vector3(0.5, 0.62, 2.18), -a, pale * 0.95)
+			_block(st, Vector3(cos(a), 0, sin(a)) * (PLAZA_R - 0.35) + Vector3(0, 0.92, 0), Vector3(0.66, 0.12, 2.24), -a, pale * 1.05)
+		for k in [-1.0, 1.0]:
+			var a: float = mid + k * 0.185
+			var at := Vector3(cos(a), 0, sin(a)) * (PLAZA_R - 0.35)
+			_block(st, at + Vector3(0, 0.30, 0), Vector3(0.8, 1.15, 0.8), -a, pale)
+			_block(st, at + Vector3(0, 1.45, 0), Vector3(1.0, 0.16, 1.0), -a, pale * 1.05)
+			_gem(gold, at + Vector3(0, 2.2, 0), 0.42, 0.62)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = MapProps.nat_mat("prop")
+	root.add_child(mi)
+	var g := MeshInstance3D.new()
+	g.mesh = gold.commit()
+	var gm := MapProps.tmat("T_Gold", 2.0, Color(0.95, 0.80, 0.52)).duplicate() as StandardMaterial3D
+	gm.metallic = 0.55
+	gm.roughness = 0.35
+	g.material_override = gm
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(g)
+
+
+## A flat ring of paving whose courses run round it, alternating two colours.
+func _annulus(st: SurfaceTool, r0: float, r1: float, y: float, slice: int, c0: Color, c1: Color, seg: int) -> void:
+	var tile := 2.2
+	var rm := (r0 + r1) * 0.5
+	var around := maxf(1.0, roundf(TAU * rm / tile))
+	var sub := 2 if seg < 48 else 1
+	for i in seg * sub:
+		var a0 := TAU * i / (seg * sub)
+		var a1 := TAU * (i + 1) / (seg * sub)
+		@warning_ignore("integer_division")
+		var c := c0 if (i / sub) % 2 == 0 else c1
+		var q := [[a0, r0], [a0, r1], [a1, r1], [a0, r0], [a1, r1], [a1, r0]]
+		for v in q:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(c.r, c.g, c.b, 1.0))
+			st.set_uv(Vector2(float(v[0]) / TAU * around, float(v[1]) / tile))
+			st.set_uv2(Vector2(slice, 0))
+			st.add_vertex(Vector3(cos(v[0]) * float(v[1]), y, sin(v[0]) * float(v[1])))
+
+
+func _riser(st: SurfaceTool, r: float, y0: float, y1: float, c: Color) -> void:
+	for i in 64:
+		var a0 := TAU * i / 64.0
+		var a1 := TAU * (i + 1) / 64.0
+		for v in [[a0, y0], [a1, y0], [a1, y1], [a0, y0], [a1, y1], [a0, y1]]:
+			st.set_normal(Vector3(cos(v[0]), 0, sin(v[0])))
+			st.set_color(Color(c.r, c.g, c.b, 1.0))
+			st.set_uv(Vector2(float(v[0]) * r / 1.6, -float(v[1]) / 1.6))
+			st.set_uv2(Vector2(3, 0))
+			st.add_vertex(Vector3(cos(v[0]) * r, float(v[1]), sin(v[0]) * r))
+
+
+## An eight-sided gilt stone round `at`.
+func _gem(st: SurfaceTool, at: Vector3, r: float, h: float) -> void:
+	for i in 4:
+		var a := Vector3(cos(TAU * i / 4.0), 0, sin(TAU * i / 4.0)) * r
+		var b := Vector3(cos(TAU * (i + 1) / 4.0), 0, sin(TAU * (i + 1) / 4.0)) * r
+		for tip in [Vector3(0, h, 0), Vector3(0, -h, 0)]:
+			var q := [tip, b, a] if tip.y < 0.0 else [tip, a, b]
+			var n: Vector3 = (q[2] - q[0]).cross(q[1] - q[0]).normalized()
+			for v in q:
+				st.set_normal(n)
+				st.set_uv(Vector2(v.x, v.y))
+				st.add_vertex(at + v)
+
+
+## A stone block standing on `at`.
+func _block(st: SurfaceTool, at: Vector3, size: Vector3, turn: float, c: Color) -> void:
+	var b := Basis(Vector3.UP, turn)
+	for f in [[Vector3.RIGHT, Vector3.BACK], [Vector3.LEFT, Vector3.FORWARD], [Vector3.BACK, Vector3.LEFT], [Vector3.FORWARD, Vector3.RIGHT], [Vector3.UP, Vector3.RIGHT]]:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var w := n.cross(u)
+		for q in [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]:
+			var p: Vector3 = (n + u * float(q[0]) + w * float(q[1])) * size * 0.5
+			var shade := 0.72 if p.y < 0.0 else 1.0
+			st.set_normal(b * n)
+			st.set_color(Color(c.r * shade, c.g * shade, c.b * shade, 1.0))
+			st.set_uv(Vector2(p.dot(u), -p.dot(w)) / 1.4 if absf(n.y) > 0.5 else Vector2(p.dot(u), -p.y) / 1.4)
+			st.set_uv2(Vector2(3, 0))
+			st.add_vertex(at + b * p + Vector3(0, size.y * 0.5, 0))
+
+
+## Streets, houses, gardens, trees and the land outside the walls: composed once on a computer
+## (tools/world/paint_city.py -> City.res). The villagers walk its streets.
 func _streets() -> void:
+	var town: Resource = load("res://art/world/nature/City.res")
+	_paths.clear()
+	for line in town.get_meta("streets"):
+		var pts: Array[Vector2] = []
+		for q in line:
+			pts.append(Vector2(q[0], q[1]))
+		_paths.append(pts)
 	var root := Node3D.new()
 	root.name = "Streets"
 	add_child(root)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 23
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_path_pts.clear()
-	_paths.clear()
-	var yards: Array = []
-	for id in plots:
-		var pos: Vector2 = plots[id]["pos"]
-		if id == "sanctum":
-			continue
-		var r := 12.0 * YARD_K
-		yards.append([pos, r])
-		var gate := pos - pos.normalized() * r
-		_path(st, pos.normalized() * 18.0, gate, rng.randf_range(-0.3, 0.3), 1.15)
-	# the main street from the gatehouse, stepping round any yard that sits in its way
-	var from := Vector2(0, WALL_R - 2.0)
-	var to := Vector2(0, 18.5)
-	var via := Vector2.INF
-	for y in yards:
-		var yp: Vector2 = y[0]
-		if Geometry2D.get_closest_point_to_segment(yp, from, to).distance_to(yp) < float(y[1]) + 2.0:
-			via = yp + Vector2(-1.0 if yp.x >= 0.0 else 1.0, 0.0) * (float(y[1]) + 3.5)
-	if via == Vector2.INF:
-		_path(st, from, to, 0.0, 1.6)
-	else:
-		_path(st, from, via, 0.12, 1.6)
-		_path(st, via, to, -0.12, 1.6)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = MapProps.tmat("T_Cobblestone", 2.5, Color(0.95, 0.86, 0.72))
-	root.add_child(mi)
-	# houses first (they claim the best spots), then trees
-	var placed: Array[Vector2] = []
-	var houses := []   # [a cottage?, scale, turn]
-	var tree_x: Array[Transform3D] = []
-	var tries := 0
-	while placed.size() < HOUSES + TREES and tries < 6000:
-		tries += 1
-		var a := rng.randf() * TAU
-		var q := Vector2(cos(a), sin(a)) * rng.randf_range(23.0, WALL_R - 6.0)
-		var house := placed.size() < HOUSES
-		if not _free(q, yards, placed, 3.4 if house else 2.6, 4.4 if house else 3.0):
-			continue
-		placed.append(q)
-		if house:
-			houses.append([rng.randf() < 0.6, rng.randf_range(2.3, 2.7), rng.randf_range(-0.25, 0.25)])
-			if placed.size() == HOUSES:
-				_spread(placed, yards)   # before the trees look for room
-		else:
-			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.2, 3.0))
-			tree_x.append(Transform3D(b, Vector3(q.x, 0, q.y)))
-	for i in houses.size():
-		var q := placed[i]
-		if q == Vector2.INF:
-			continue
-		var kind := "Cottage" if houses[i][0] else "Townhouse"
-		var hn := MapProps._model(root, kind.to_lower(), kind, Vector3(q.x, 0, q.y), houses[i][1], atan2(-q.x, -q.y) + float(houses[i][2]))
-		hn.set_meta("house", true)
-		Look.rim(hn)
-		Look.corner_shade(root, 7.0).position = Vector3(q.x, 0.025, q.y)
-		if i % 6 == 0:  # some houses have a fire lit (each is a draw)
-			var pot := Vector3(-0.3, 1.75, -0.6) if kind == "Cottage" else Vector3(0.5, 3.15, -0.7)   # the model's chimney
-			Life.smoke(root, hn.transform * pot, 0.9)   # (it rose through the middle of the roof)
-	var cols := PackedColorArray()
-	var kinds := PackedByteArray()
-	var snow := PackedFloat32Array()
-	for t in tree_x:
-		cols.append(Color(0.62, 0.66, 0.56).lerp(Color(0.74, 0.62, 0.5), rng.randf() * 0.4))
-		kinds.append(1)
-		snow.append(0.0)
-	root.add_child(MapProps.forest(tree_x, cols, kinds, snow))
+	root.add_child(MapProps.plant(town, 190.0))
+	for h in [Vector3(-24.0, 6.6, 40.6), Vector3(33.0, 6.6, 33.0), Vector3(-42.0, 6.6, -20.0)]:
+		Life.smoke(root, h, 0.9)
 	# the domain's Seed on its altar in front of the Sanctum, and its warm light over the plaza
 	_god_root = root
 	_update_god()
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
-	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl, 26.0, 2.5)
+	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl.lerp(Color.WHITE, 0.35), 15.0, 0.8)
 	_update_mood()
 	Batch.merge(root)
 	_life(root)
@@ -691,83 +726,6 @@ func _life(root: Node3D) -> void:
 		root.add_child(v)
 		Look.rim(m)
 		Look.blob_shadow(v, 1.0)
-
-
-## The houses found their spots by their middles; a house is about 6 m across and a Grand building reaches past its
-## fence, so some stood in each other's walls and in the yards. This pushes them apart (yards, each other, streets,
-## the wall), a little at a time.
-func _spread(at: Array[Vector2], yards: Array) -> void:
-	const FROM_YARD := 4.6
-	const APART := 7.4
-	const FROM_STREET := 4.0
-	for turn in 60:
-		var moved := false
-		for i in at.size():
-			var push := Vector2.ZERO
-			for y in yards:
-				var d: Vector2 = at[i] - y[0]
-				push += d.normalized() * maxf(0.0, float(y[1]) + FROM_YARD - d.length())
-			for j in at.size():
-				if j != i:
-					var d2: Vector2 = at[i] - at[j]
-					push += d2.normalized() * maxf(0.0, APART - d2.length()) * 0.5
-			for pp in _path_pts:
-				var d3: Vector2 = at[i] - pp
-				if d3.length() < FROM_STREET:
-					push += d3.normalized() * (FROM_STREET - d3.length()) * 0.25
-			if push.length() > 0.02:
-				moved = true
-				var q := (at[i] + push.limit_length(0.8)).limit_length(WALL_R - 6.0)
-				if absf(q.x) < 6.0 and q.y > WALL_R - 16.0:
-					q.x = 6.0 * signf(q.x) if q.x != 0.0 else 6.0   # the space inside the gatehouse stays open
-				at[i] = q
-		if not moved:
-			break
-	for i in range(at.size() - 1, -1, -1):   # no room after all: that house is not built
-		var bad := yards.any(func(y): return at[i].distance_to(y[0]) < float(y[1]) + FROM_YARD - 0.6)
-		for j in i:
-			bad = bad or at[i].distance_to(at[j]) < APART - 0.8
-		if bad:
-			at[i] = Vector2.INF
-
-
-## Is q clear of yards, streets and other houses or trees?
-func _free(q: Vector2, yards: Array, placed: Array[Vector2], street_gap: float, spacing: float) -> bool:
-	if absf(q.x) < 6.0 and q.y > WALL_R - 16.0:
-		return false  # keep the space inside the gatehouse open
-	for y in yards:
-		if q.distance_to(y[0]) < float(y[1]) + 2.6:
-			return false
-	for pp in _path_pts:
-		if q.distance_to(pp) < street_gap:
-			return false
-	for o in placed:
-		if q.distance_to(o) < spacing:
-			return false
-	return true
-
-
-## A gently curving street (quadratic curve with a sideways bend), width w each side, a little wavy at the edges.
-func _path(st: SurfaceTool, a: Vector2, b: Vector2, bend: float, w: float) -> void:
-	var side := Vector2(-(b - a).y, (b - a).x).normalized()
-	var ctrl := (a + b) * 0.5 + side * bend * a.distance_to(b)
-	var seg := 20
-	var pts: Array[Vector2] = []
-	for i in seg + 1:
-		var t := float(i) / seg
-		pts.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
-	_path_pts.append_array(pts)
-	_paths.append(pts)
-	for i in seg:
-		var p0: Vector2 = pts[i]
-		var p1: Vector2 = pts[i + 1]
-		var sd := Vector2(-(p1 - p0).y, (p1 - p0).x).normalized()
-		var w0 := w + 0.15 * sin(i * 1.7)
-		var w1 := w + 0.15 * sin((i + 1) * 1.7)
-		var q: Array[Vector2] = [p0 - sd * w0, p0 + sd * w0, p1 + sd * w1, p1 - sd * w1]
-		for k in [0, 2, 1, 0, 3, 2]:  # Godot fronts are clockwise seen from above
-			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(q[k].x, 0.035, q[k].y))
 
 
 ## Buildings look richer as they grow (art direction: "three looks by level"): from level 10 a raised stone plinth
