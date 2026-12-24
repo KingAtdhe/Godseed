@@ -640,7 +640,7 @@ func _hang(key: Array) -> void:
 	cloth.subdivide_depth = 7
 	cloth.orientation = PlaneMesh.FACE_Z
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/banner.gdshader")
+	m.shader = load("res://shaders/battle_banner.gdshader")
 	m.set_shader_parameter("colour", colour)
 	m.set_shader_parameter("trim", Color(1.0, 0.78, 0.38) if sign_no != 6 else Color(1.0, 0.55, 0.16))
 	m.set_shader_parameter("width", 1.36)
@@ -667,7 +667,7 @@ func crags(at: Array) -> void:
 
 var our_colour := Color(0.62, 0.12, 0.08)
 var foe_colour := Color(0, 0, 0, 0)      # alpha 0: the Hollow, who carry none
-var our_sign := 1       # banner.gdshader's emblems
+var our_sign := 1       # battle_banner.gdshader's emblems
 var foe_sign := 9
 
 
