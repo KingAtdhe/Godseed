@@ -132,7 +132,7 @@ class Mesh:
                 a = [q(-W, 0, e * D), q(W, 0, e * D), q(0, h, e * D)]
                 self.face(a if e > 0 else a[::-1], wall, wallcol, tile=wtile or tile, shade=[1, 1, 0.8])
 
-    def hull(self, pts, sl="rock", col=(1, 1, 1), tile=2.0, lo=0.55, y0=None, y1=None):
+    def hull(self, pts, sl="rock", col=(1, 1, 1), tile=2.0, lo=0.55, y0=None, y1=None, vary=None):
         """Convex hull of points, flat facets, darker to the foot."""
         from scipy.spatial import ConvexHull
         pts = np.asarray(pts, float); h = ConvexHull(pts); c = pts[h.vertices].mean(0)
@@ -143,7 +143,8 @@ class Mesh:
             if nn.dot(a.mean(0) - c) < 0: a = a[::-1]
             nn = np.cross(a[1] - a[0], a[2] - a[0])
             if nn[1] < -0.75 * np.linalg.norm(nn): continue   # undersides are never seen
-            self.face(a, sl, col, tile=tile, shade=lo + (1 - lo) * np.clip((a[:, 1] - y0) / max(y1 - y0, 1e-3), 0, 1) ** 0.8)
+            v = 1.0 if vary is None else vary.uniform(.84, 1.06)
+            self.face(a, sl, np.array(col) * v, tile=tile, shade=lo + (1 - lo) * np.clip((a[:, 1] - y0) / max(y1 - y0, 1e-3), 0, 1) ** 0.8)
 
     def quad(self, pts, uv, col=(1, 1, 1), n=None, shade=None, sl=0, u2=None):
         p = np.asarray(pts, float)

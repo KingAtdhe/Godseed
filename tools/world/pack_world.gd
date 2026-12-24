@@ -44,6 +44,7 @@ func _initialize() -> void:
 	r.set_meta("version", int(w["version"]))
 	r.set_meta("meshes", meshes)
 	r.set_meta("chunks", chunks)
+	r.set_meta("heights", FileAccess.get_file_as_bytes(dir + "/heights.bin").to_float32_array())
 	r.set_meta("props", w["props"])
 	r.set_meta("mills", w["mills"])
 	r.set_meta("boats", w["boats"])

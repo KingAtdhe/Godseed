@@ -77,7 +77,7 @@ def oak(seed, blobs, per, size, h=3.6, far=False):
 def pine(seed, tiers=5, per=6, h=4.2, r=1.25, far=False, y0=.62):
     """Whorls of drooping boughs round a dark core."""
     g = np.random.default_rng(seed); m = Mesh()
-    trunk(m, .13, h * .5, n=3 if far else 5, roots=not far)
+    trunk(m, .13, h * .4, n=3 if far else 4, roots=not far)
     uvd = cell(14, .4, .4, .6, .6)
     n = 5   # core: hides the see-through between boughs
     for k in range(n):
@@ -157,9 +157,13 @@ def cards(cel, n, w, h, lean=.18, sh=(.62, 1.05), ring=.0, x0=0., x1=1.):
 
 
 def cards3():
-    """Three crossed cards, 1 x 1 m, UV over one cell: the instance says which cell of the atlas (tuft.gdshader)."""
-    m = cards(0, 3, 1., 1., .22)
-    m.u = [np.array([(0, 1), (1, 1), (1, 0), (0, 0)], float) for _ in m.u]; return m
+    """Three tufts side by side, each a 1 x 1 card that turns to the camera (tuft.gdshader): UV over one cell, the
+    instance says which. The foot of each card is its fixed point, UV2 the corner."""
+    m = Mesh()
+    for x, z, s, f in ((0, .10, 1.0, 0), (-.34, -.14, .82, 1), (.30, -.22, .74, 0)):
+        uv = [(0, 1), (1, 1), (1, 0), (0, 0)]; uv = [uv[1], uv[0], uv[3], uv[2]] if f else uv
+        m.verts([[x, 0, z]] * 4, np.tile([0, 1, 0.], (4, 1)), uv, [(-.5 * s, 0), (.5 * s, 0), (.5 * s, s), (-.5 * s, s)], [[.62, .62, .62, 1]] * 2 + [[1.0, 1.0, 1.0, 1]] * 2, [0, 1, 2, 0, 2, 3])
+    return m
 
 
 def flat(cel, w, y=.03):
@@ -192,7 +196,7 @@ def crag(seed, kind):
 
     def block(x, z, r, h, lean=(0, 0), top=.55, n=6, flat_top=0.0, y0=-.6):
         P = []; ph = g.random() * 6
-        for lv, (y, s) in enumerate(((y0, 1.0), (h * g.uniform(.38, .55), g.uniform(.84, .98)), (h * g.uniform(.88, .96), top))):
+        for lv, (y, s) in enumerate(((y0, 1.0), (h * g.uniform(.24, .36), g.uniform(.90, 1.0)), (h * g.uniform(.55, .68), g.uniform(.72, .84) if not flat_top else .95), (h * g.uniform(.88, .96), top))):
             for k in range(n):
                 a = ph + k * 2 * np.pi / n + g.normal() * .16; q = r * s * g.uniform(.86, 1.12)
                 yy = y if lv == 0 else y + g.normal() * h * (.05 if not flat_top or lv == 1 else .012)
@@ -202,7 +206,7 @@ def crag(seed, kind):
         return np.array(P)
     B = []
     if kind == "peak":
-        B.append(block(0, 0, 1.0, 2.5, (g.normal() * .06, g.normal() * .06), .30))
+        B.append(block(0, 0, 1.0, 2.5, (g.normal() * .06, g.normal() * .06), .26, 7))
         for i in range(4):
             a = i * 1.57 + g.normal() * .3; B.append(block(np.cos(a) * .72, np.sin(a) * .72, g.uniform(.45, .68), g.uniform(.9, 1.7), (np.cos(a) * -.10, np.sin(a) * -.10), .34, 5))
     elif kind == "cliff":   # local +z is the open side
@@ -211,7 +215,7 @@ def crag(seed, kind):
     elif kind == "slab":
         B.append(block(0, 0, .8, 1.1, (.25, 0), .75, 6, 1)); B.append(block(.7, .3, .5, .7, (.2, .1), .6, 5)); B.append(block(-.6, .35, .36, .45, (.1, .1), .6, 5))
     y1 = max(b[:, 1].max() for b in B)
-    for b in B: m.hull(b, "rock", WHITE, 2.0, lo=.50, y0=-.1, y1=y1 * .8)
+    for b in B: m.hull(b, "rock", WHITE, 2.0, lo=.50, y0=-.1, y1=y1 * .8, vary=g)
     return m
 
 
@@ -312,7 +316,7 @@ def sails():
     for k in range(4):
         a = k * np.pi / 2; d = np.array([np.cos(a), np.sin(a), 0]); s = np.array([-d[1], d[0], 0]); m.beam(d * .1, d * 4.0, .13, col=DARK)
         q = [d * .9 + s * .06, d * 3.9 + s * .06, d * 3.9 + s * 1.05, d * .9 + s * .85]
-        for z, qq in ((.06, q), (.05, q[::-1])): m.face([p + [0, 0, z] for p in qq], "cloth", (.98, .90, .76), tile=1.2)
+        for z, qq in ((.06, q), (.05, q[::-1])): m.face([p + [0, 0, z] for p in qq], "cloth", (.98, .90, .76), tile=1.2, n=(0, .55, .83))
         for t in (.9, 1.65, 2.4, 3.15, 3.9): m.beam(d * t + [0, 0, .08], d * t + s * 1.0 + [0, 0, .08], .06, col=OAK)
         m.beam(d * .9 + s * .95 + [0, 0, .08], d * 3.9 + s * 1.05 + [0, 0, .08], .06, col=OAK)
     return m
@@ -481,19 +485,25 @@ def pillar(broken=0):
 
 
 def cone_volcano():
-    """A small cinder cone with a glowing throat (COLOR.a = 0 marks the glow)."""
-    m = Mesh(); g = np.random.default_rng(5); n = 11; prof = [(3.6, -.4), (2.5, 1.3), (1.55, 3.1), (1.0, 4.1)]; R = [[(np.cos(k * 2 * np.pi / n) * r * g.uniform(.86, 1.14), y + g.normal() * .14, np.sin(k * 2 * np.pi / n) * r * g.uniform(.86, 1.14)) for k in range(n)] for r, y in prof]
-    for a, b, s in zip(R, R[1:], (.6, .8, 1.0)):
-        for k in range(n): q = (k + 1) % n; m.face([a[q], a[k], b[k]], "rock", (.42, .36, .35), tile=2.2, shade=[s, s, s * 1.15]); m.face([a[q], b[k], b[q]], "rock", (.42, .36, .35), tile=2.2, shade=[s, s * 1.15, s * 1.15])
-    top = R[-1]; c = np.array([0, 3.3, 0])
-    for k in range(n): m.face([top[(k + 1) % n], top[k], c], "rock", (.5, .34, .3), tile=2)
+    """A cinder cone with a glowing throat and two streams of lava (colour alpha 0 = it glows)."""
+    m = Mesh(); g = np.random.default_rng(5); n = 14; prof = [(3.7, -.5), (2.9, .7), (2.0, 2.3), (1.35, 3.9), (.95, 4.9)]
+    R = [[np.array((np.cos(k * 2 * np.pi / n) * r * (1 + .13 * (-1) ** k * (i < 4) + g.normal() * .03), y + g.normal() * .12 - (.55 if k in (3, 9) and i == 4 else 0), np.sin(k * 2 * np.pi / n) * r * (1 + .13 * (-1) ** k * (i < 4) + g.normal() * .03))) for k in range(n)] for i, (r, y) in enumerate(prof)]
+    for i, (a, b) in enumerate(zip(R, R[1:])):
+        s = (.62, .78, .92, 1.05)[i]
+        for k in range(n): q = (k + 1) % n; v = g.uniform(.85, 1.12); m.face([a[q], a[k], b[k], b[q]], "rock", np.array((.25, .20, .20)) * v, tile=2.2, shade=[s, s, s * 1.15, s * 1.15])
+        for k in (3, 9):   # streams down two gullies
+            o = lambda P, w: [P[k] * 1.035 + (P[(k + 1) % n] - P[k]) * w, P[k] * 1.035 + (P[(k - 1) % n] - P[k]) * w]; w0, w1 = (.42, .30, .24, .20, .22)[i], (.42, .30, .24, .20, .22)[i + 1]
+            A, B = o(a, w0), o(b, w1); m.face([A[0] + [0, .08, 0], A[1] + [0, .08, 0], B[1] + [0, .08, 0], B[0] + [0, .08, 0]], "rock", (1, .36, .06), tile=2); m.c[-1][:, 3] = 0
+    top = R[-1]; c = np.array([0, 3.9, 0])
+    for k in range(n): m.face([top[(k + 1) % n], top[k], top[k] * [.62, 1, .62] - [0, .55, 0], top[(k + 1) % n] * [.62, 1, .62] - [0, .55, 0]], "rock", (.24, .16, .14), tile=2)
+    m.face([(p_ * [.7, 0, .7]) + [0, 4.25, 0] for p_ in top][::-1], "rock", (1, .42, .08), tile=2); m.c[-1][:, 3] = 0
     return m
 
 
 KIT_FOL = {"oak0": oak(1, [(0, 2.75, 0, 1.05), (.95, 2.25, .2, .82), (-.85, 2.3, .4, .85), (-.1, 2.2, -.95, .85), (.35, 2.05, .95, .72)], 6, 1.42),
            "oak1": oak(2, [(0, 2.9, 0, 1.0), (.75, 2.35, -.5, .82), (-.75, 2.55, -.1, .85), (.1, 2.2, .8, .82)], 7, 1.42),
            "oak_far": oak(1, [(0, 2.75, 0, 1.15), (.75, 2.25, .35, .95), (-.75, 2.3, .0, .95)], 3, 1.75, far=True),
-           "pine0": pine(3, 6, 7, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.35, far=True),
+           "pine0": pine(3, 5, 6, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.42, far=True),
            "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
            "tuft": cards(4, 3, 1.05, .62, .30), "tall": cards(5, 3, 1.15, .82, .22), "reed": cards(6, 3, 1.25, 1.75, .10), "flower": cards(8, 2, .95, .72, .25), "flower2": cards(12, 2, .95, .72, .25),
            "lily": flat(10, 1.7), "wheat": crop_row("wheat"), "cabbage": crop_row("cabbage"), "twig": cards(13, 2, 1.3, 1.0, .1)}

@@ -27,6 +27,7 @@ void fragment() {
 	ALBEDO = t.rgb * COLOR.rgb;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
+	if (COLOR.a < 0.5) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.24, 0.03) * (0.7 + 2.2 * t.g * t.g) * (0.9 + 0.2 * sin(TIME * 1.7)); }   // lava
 	// lit panes
 	if (slice > 11.5 && slice < 12.5) { EMISSION = t.rgb * smoothstep(0.12, 0.4, t.r - t.b) * window_glow; }
 }

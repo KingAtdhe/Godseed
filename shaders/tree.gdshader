@@ -46,7 +46,7 @@ void fragment() {
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
 	float s = snow * smoothstep(snow_line, snow_line + 0.35, wn.y * 0.6 + lum * 0.9);
-	ALBEDO = mix(c, vec3(0.80, 0.86, 0.94), s);
+	ALBEDO = mix(c, vec3(0.55, 0.63, 0.76), s);
 	ROUGHNESS = 0.9;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	// leaves let some sun through

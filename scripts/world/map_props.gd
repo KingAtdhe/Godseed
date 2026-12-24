@@ -173,8 +173,30 @@ static func _model(parent: Node3D, dir: String, model_name: String, pos: Vector3
 	n.rotation.y = rot_y
 	n.scale = Vector3.ONE * scl
 	parent.add_child(n)
+	if PAINT.has(model_name):
+		_repaint(n, model_name)
 	_add_far_lod(n, "res://art/world/%s/SM_%s_far.glb" % [dir, model_name], FAR_AT * maxf(scl, 1.0))
 	return n
+
+
+## Models whose own colours fall out of the picture (walls near black-blue, a quarry like white plastic): multiplied.
+const PAINT := {"CityWalls": Color(1.42, 1.30, 1.16), "StoneQuarry": Color(0.80, 0.75, 0.68), "PassFortress": Color(1.14, 1.08, 1.0),
+		"GreatHall": Color(1.35, 1.2, 1.1), "HollowLair": Color(0.92, 0.88, 0.94), "Ruins": Color(1.15, 1.1, 1.0)}
+static var _painted := {}
+
+
+static func _repaint(n: Node3D, model_name: String) -> void:
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var src := mi.get_active_material(0) as StandardMaterial3D
+		if src == null:
+			continue
+		var key := model_name + str(src.get_instance_id())
+		if not _painted.has(key):
+			var c := src.duplicate() as StandardMaterial3D
+			c.albedo_color = PAINT[model_name]
+			_painted[key] = c
+		mi.set_surface_override_material(0, _painted[key])
 
 
 ## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~20% of the triangles, no textures of
@@ -255,6 +277,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	var spots: Array[Vector3] = [Vector3(0, 0, -5.6)]
 	var town := SurfaceTool.new()
 	town.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var far_town := SurfaceTool.new()
+	far_town.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var placed := 0
 	var tries := 0
 	while placed < 12 and tries < 400:
@@ -275,12 +299,23 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		var face := atan2(-p.x, -p.z)
 		var kind: String = ["cottage1", "house0", "house1", "cottage0"][rng.randi() % 4]
 		var hs := rng.randf_range(0.42, 0.50) * (0.92 if kind.begins_with("house") else 1.05)
-		town.append_from(kit(kind), 0, Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * hs), p + Vector3(0, floor_y, 0)))
+		var spot := Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * hs), p + Vector3(0, floor_y, 0))
+		town.append_from(kit(kind), 0, spot)
+		far_town.append_from(kit("house_far"), 0, spot)
 		placed += 1
+	var paved := _disc(7.7, 10)
+	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.02, 0)))
+	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.02, 0)))
+	var out_there := MeshInstance3D.new()
+	out_there.mesh = far_town.commit()
+	out_there.material_override = nat_mat("prop")
+	out_there.visibility_range_begin = 150.0
+	out_there.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(out_there)
 	var homes := MeshInstance3D.new()   # the whole town's houses in one draw
 	homes.mesh = town.commit()
 	homes.material_override = nat_mat("prop")
-	homes.visibility_range_end = 230.0
+	homes.visibility_range_end = 150.0
 	root.add_child(homes)
 	# team banners by the gate and at the back
 	_begin()
@@ -291,6 +326,22 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	# the square: altar with the Ember Seed (its lava cracks glow; no extra light, phones get few)
 	_far_cull(_seed(root, 1.6, Vector3(0, floor_y + 0.05, 0), Game.domain if team == 0 else "ember"), 220.0)
 	return root
+
+
+## A round floor of kit slice `slice` (T_PropArray), radius r, darker toward its rim.
+static func _disc(r: float, slice: int, tint := Color(0.92, 0.84, 0.74)) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 24:
+		for v in [[0.0, i], [r, i], [r, i + 1]]:
+			var a: float = TAU * float(v[1]) / 24.0
+			var p := Vector3(cos(a), 0, sin(a)) * float(v[0])
+			st.set_normal(Vector3.UP)
+			st.set_color(tint if v[0] == 0.0 else tint * 0.72)
+			st.set_uv(Vector2(p.x, p.z) / 2.6)
+			st.set_uv2(Vector2(slice, 0))
+			st.add_vertex(p)
+	return st.commit()
 
 
 # -------------------------------------------------------------------------------------------------- camp
@@ -320,7 +371,7 @@ static func camp(level: int, rng_seed: int) -> Node3D:
 const FIELD_MODELS := {
 	"grain": ["grain_farm", "GrainFarm", 1.0, -1.55],
 	"timber": ["lumber_camp", "LumberCamp", 1.15, -0.3],
-	"stone": ["stone_quarry", "StoneQuarry", 1.15, -0.35],
+	"stone": ["stone_quarry", "StoneQuarry", 1.15, -1.0],
 	"ore": ["ore_mine", "OreMine", 1.1, -1.1],
 	"ember": ["ember_crystals", "EmberCrystals", 1.8, -0.4],
 }
@@ -401,17 +452,13 @@ static func ruin(rng_seed: int) -> Node3D:
 
 ## The painted world (tools/world: paint_world.py composes it once on a computer, pack_world.gd packs it): kit meshes,
 ## and where every tree, crag, tuft, field row, fence and cottage of the island stands.
-const NATURE := "res://art/world/nature/Nature.res"
 const NAT := "res://art/world/nature/"
-static var _nature: Resource
 static var _kit := {}
 static var _nat_mats := {}
 
 
 static func nature() -> Resource:
-	if _nature == null:
-		_nature = load(NATURE)
-	return _nature
+	return WorldGen.nature()
 
 
 ## A mesh of the kit: oak0, oak_far, pine0, pine_far, cypress, dead, bush, cover, peak0, cliff0, slab, boulder0, stones,
@@ -493,14 +540,24 @@ static func painted_world() -> Node3D:
 	root.name = "Forest"
 	var hq := GameSettings.quality == "high"
 	var r := nature()
+	var near := Node3D.new()
+	near.name = "Near"
+	root.add_child(near)
+	var whole := Node3D.new()   # zoomed right out: all the woods and crags of the island in six draws (world_map.gd swaps)
+	whole.name = "Whole"
+	whole.visible = false
 	for c in r.get_meta("chunks"):
 		var g: String = c["g"]
 		var at := Vector3(c["at"].x, 0.0, c["at"].y)
+		if c["k"] == "whole":
+			var tree := FAR_TREES.has(g)
+			_put_multi(whole, _multi(kit(FAR_TREES[g] if tree else g), c["b"], c["n"]), at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
+			continue
 		match String(c["k"]):
 			"tree":
 				var far: String = FAR_TREES[g]
 				var mm := _multi(kit(g), c["b"], c["n"])
-				_put_multi(root, mm, at, nat_mat("tree"), 0.0, TREE_FAR_AT if far != "" else 150.0, true)
+				_put_multi(near, mm, at, nat_mat("tree"), 0.0, TREE_FAR_AT if far != "" else 150.0, far == "")
 				if far != "":
 					var fm := MultiMesh.new()
 					fm.transform_format = MultiMesh.TRANSFORM_3D
@@ -509,15 +566,19 @@ static func painted_world() -> Node3D:
 					fm.mesh = kit(far)
 					fm.instance_count = mm.instance_count
 					fm.buffer = mm.buffer
-					_put_multi(root, fm, at, nat_mat("tree"), TREE_FAR_AT, 0.0, false)
+					_put_multi(near, fm, at, nat_mat("tree"), TREE_FAR_AT, 0.0, false)
+					if hq:   # the light far mesh throws the near one's shadow
+						_put_multi(near, fm, at, nat_mat("tree"), 0.0, TREE_FAR_AT, true).cast_shadow = \
+								GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			"bush":
 				_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 150.0 if hq else 70.0, false)
 			"rock":
 				var small := g in ["boulder0", "stones"]
-				_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, (150.0 if hq else 80.0) if small else 0.0, not small)
+				_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, (150.0 if hq else 80.0) if small else 0.0, not small)
 			"cover", "lily", "crop":
 				if hq or c["k"] == "crop":
-					_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("cover"), 0.0, COVER_FAR if c["k"] != "crop" else 110.0, false)
+					_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("cover"), 0.0, {"crop": 240.0, "lily": 130.0}.get(c["k"], COVER_FAR), false)
+	root.add_child(whole)
 	for p in r.get_meta("props"):
 		var mi := MeshInstance3D.new()
 		mi.mesh = kit(p["m"])

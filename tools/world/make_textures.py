@@ -344,7 +344,7 @@ def height_of(a, inv=False):
 def road_tile():
     """Trodden earth with pebbles, no ruts (those are painted along the road itself)."""
     r = np.random.default_rng(3); n = 512
-    a = np.array([176, 136, 92.])[None, None] * (.84 + .32 * fbm(n, 31, 5, 6))[..., None] * (1 + .16 * (fbm(n, 32, 48, 3) - .5))[..., None]
+    a = np.array([166, 138, 102.])[None, None] * (.84 + .32 * fbm(n, 31, 5, 6))[..., None] * (1 + .16 * (fbm(n, 32, 48, 3) - .5))[..., None]
     k = 2; im = Image.fromarray(np.clip(a, 0, 255).astype("u1")).resize((n * k, n * k), Image.BICUBIC); d = ImageDraw.Draw(im)
     for i in range(430):
         x, y = r.random(2) * n * k; s = r.gamma(2.0, 2.1) * k + 2
@@ -372,12 +372,12 @@ def ground():
     ref = lambda q: np.asarray(Image.open(f"{ROOT}/docs/reference/terrain/T_Ground_{q}.png").convert("RGB").resize((512, 512), Image.LANCZOS)).astype(float)
     T = lambda q: tex(q, 512)
     # palette after docs/reference/world_map_ref_v1.png: olive meadows, warm grey rock, tan earth
-    grass = grade(flat(ref("grass") * .55 + T("T_Grass") * .45, .2), (104, 122, 52), .62, .80)
+    grass = grade(flat(ref("grass") * .55 + T("T_Grass") * .45, .2), (98, 112, 50), .60, .85)
     forest = grade(flat(ref("forest"), .3), (74, 82, 44), .70, .80)
     marsh = grade(flat(ref("marsh"), .3), (84, 92, 56), .8, .95)
-    steppe = grade(flat(ref("steppe"), .25), (178, 148, 82), .72, .78)
-    snow = grade(flat(ref("snow"), .3), (214, 222, 234), .75, 1.1)
-    rock = grade(flat(ref("rock"), .3), (136, 128, 118), .8, 1.12)
+    steppe = grade(flat(ref("steppe"), .25), (170, 146, 86), .70, .85)
+    snow = grade(flat(ref("snow"), .3), (188, 200, 222), .85, 1.0)
+    rock = grade(flat(ref("rock"), .3), (132, 124, 114), .8, .85)
     basalt = grade(flat(ref("basalt"), .5), (66, 46, 40), 1.0, 1.0)
     paving = grade(flat(ref("paving"), .3), (142, 134, 120), .9, 1.0)
     L = [grass, forest, marsh, steppe, snow, sand_tile(), rock, basalt, road_tile(), paving]

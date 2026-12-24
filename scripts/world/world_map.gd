@@ -139,7 +139,7 @@ func _build_world() -> void:
 	Look.grade(e, 1.10, 1.04, 1.0, 1.2)  # contrast, saturation, glow on lava, Seeds and crystals
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.60, 0.72, 0.84)
-	e.fog_density = 0.0007   # aerial haze: the far hills go pale and blue, the near land keeps its colour
+	e.fog_density = 0.0005   # aerial haze: the far hills go pale and blue, the near land keeps its colour
 	env.environment = e
 	add_child(env)
 	Look.vignette(self, 0.3)
@@ -387,8 +387,13 @@ func _bridge_span(p: Vector2, d: Vector2) -> Array:
 
 
 ## Woods, crags, fields, cottages, ground cover: composed once on a computer (tools/world/paint_world.py).
+const WHOLE_FROM := 235.0   # camera distance from which the woods and crags are drawn as one
+var _nature: Node3D
+
+
 func _build_nature() -> void:
-	add_child(MapProps.painted_world())
+	_nature = MapProps.painted_world()
+	add_child(_nature)
 
 
 ## Point above a site for its label.
@@ -419,6 +424,10 @@ func _listen() -> void:
 
 
 func _process(_delta: float) -> void:
+	var far_out := cam.distance > WHOLE_FROM
+	if _nature.get_node("Whole").visible != far_out:
+		_nature.get_node("Whole").visible = far_out
+		_nature.get_node("Near").visible = not far_out
 	_listen_t -= _delta
 	if _listen_t <= 0.0:
 		_listen_t = 1.0

@@ -33,6 +33,7 @@ void fragment() {
 	vec3 r1 = texture(ripple, w / 7.5 + vec2(t * 0.021, t * 0.013)).rgb;
 	vec3 r2 = texture(ripple, w.yx / 19.0 + vec2(-t * 0.009, t * 0.012)).rgb;
 	vec2 n = (r1.xy + r2.xy - 1.0);
+	vec2 fine = texture(ripple, w / 3.1 + vec2(-t * 0.03, t * 0.022)).rg - 0.5;
 	float far = smoothstep(60.0, 240.0, dist);
 	float slow = texture(ripple, w / 140.0 + vec2(t * 0.0012, 0.0)).r + texture(ripple, w.yx / 83.0 - vec2(0.0, t * 0.0016)).g - 1.0;
 	vec3 c;
@@ -41,10 +42,10 @@ void fragment() {
 	if (pool) {
 		float d = (sm.g - 0.5);
 		float k = smoothstep(0.0, 0.16, d);
-		c = mix(vec3(0.16, 0.17, 0.08), vec3(0.045, 0.105, 0.085), k);
+		c = mix(vec3(0.075, 0.075, 0.035), vec3(0.030, 0.085, 0.060), k);
 		a = smoothstep(-0.01, 0.05, d) * mix(0.72, 0.95, k);
 		n *= 0.35;
-		foam = (1.0 - smoothstep(0.0, 0.035, abs(d - 0.035))) * 0.16;
+		foam = 0.0;
 	} else {
 		float d = off + slow * 1.6 * smoothstep(1.0, 5.0, off);
 		c = mix(clear_col * 0.62, shallow_col * 0.62, smoothstep(0.0, 2.2, d));
@@ -61,17 +62,17 @@ void fragment() {
 		float river = clamp(sm.b * 2.0, 0.0, 1.0);
 		foam = band * (1.0 - smoothstep(1.5, 7.5, off)) * patchy * (0.35 + 0.9 * lace) * (1.0 - river);
 		foam = max(foam, (1.0 - smoothstep(0.15, 0.75 + slow * 0.35, off)) * (0.55 + lace * 0.6));
-		foam = max(foam, lace * 0.45 * (1.0 - smoothstep(0.8, 5.0, off)) * mix(1.0, 0.4, river));
+		foam = max(foam, lace * 0.26 * (1.0 - smoothstep(0.8, 4.0, off)) * mix(1.0, 0.4, river));
 		a *= smoothstep(0.0, 0.3, off);
 	}
 	vec3 nrm = normalize(vec3(n.x * 0.5, 1.0, n.y * 0.5));
 	float fres = pow(1.0 - clamp(dot(v, nrm), 0.0, 1.0), 4.0);
-	c = mix(c, sky_col * (pool ? 0.55 : 0.8), clamp(fres * 0.75 + (pool ? 0.10 : 0.0) + n.x * 0.05, 0.0, 0.7));
+	c = mix(c, sky_col * (pool ? 0.55 : 0.8), clamp(fres * 0.75 + (pool ? 0.13 + 0.25 * max(slow, 0.0) : 0.0) + n.x * 0.05, 0.0, 0.7));
 	if (high_quality) {
 		vec3 hv = normalize(v + normalize(sun_dir));
-		vec3 gl = normalize(vec3(n.x * 1.5, 1.0, n.y * 1.5));
+		vec3 gl = normalize(vec3((n.x + fine.x) * 0.95, 1.0, (n.y + fine.y) * 0.95));
 		float s = pow(max(dot(gl, hv), 0.0), 220.0);
-		c += sun_col * s * (pool ? 0.35 : 1.3) * (1.0 - far * 0.6);
+		c += sun_col * s * (pool ? 0.25 : 1.1) * smoothstep(-0.2, 0.3, slow) * (1.0 - far * 0.6);
 	}
 	c = mix(c, vec3(0.86, 0.94, 0.95), clamp(foam, 0.0, 1.0) * 0.9);
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.5, 0.2))) * vec3(0.92, 0.96, 1.0), war * 0.45);

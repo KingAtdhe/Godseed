@@ -59,7 +59,7 @@ def hat(x, z):   # the drawn ground's own height (bilinear, as WorldGen.height_a
     q = [[(z + HALF) / STEP], [(x + HALF) / STEP]]; return float(ni.map_coordinates(HV, q, order=1, mode="nearest")[0])
 
 
-HV = g2("heights")
+HV = g2("heights")   # replaced below by the drawn heights
 
 # ------------------------------------------------------------------------------------------------ roads, water, sites
 print("roads")
@@ -82,12 +82,12 @@ def raster(lines):
 
 MAIN_N = 21
 roads = [chaikin(r) for r in D["roads"]]; mains, spurs = roads[:MAIN_N], roads[MAIN_N:]
-dm, dsp = edt(raster(mains)), edt(raster(spurs)); DR = np.minimum(dm, dsp + .35)
+dm, dsp = edt(raster(mains)), edt(raster(spurs)); DR = np.minimum(dm, dsp + .30)
 n8, n3, n25, n70 = noise(8, 1), noise(3, 2, 3), noise(25, 3), noise(70, 4, 3)
-halfw = 1.75 + (n8 - .5) * 1.5
+halfw = 1.30 + (n8 - .5) * 1.1
 ROAD = np.clip((halfw - DR) / .9 + .5, 0, 1) * (1 - ss(7.0, 9.5, 9.5 - np.abs(RAD * 0 + 0)) * 0)
 ROAD *= RAD > 9.5
-RUT = np.maximum(np.exp(-((dm - .62) / .17) ** 2), .8 * np.exp(-((dsp - .5) / .16) ** 2)) * ss(.35, .65, noise(14, 5, 2)) * ROAD
+RUT = np.maximum(np.exp(-((dm - .55) / .16) ** 2), .8 * np.exp(-((dsp - .45) / .15) ** 2)) * ss(.35, .65, noise(14, 5, 2)) * ROAD
 CROWN = np.exp(-(DR / .30) ** 2) * ss(.5, .72, noise(11, 6, 2)) * ROAD * (RAD > 30)    # grass between the wheels
 land = H > 0.02
 SD = np.where(land, edt(~land), -edt(land))
@@ -95,11 +95,23 @@ river = raster([np.array(r) for r in D["rivers"]]); DRIV = edt(river)
 SITE_D = np.full((N, N), 1e3, np.float32)
 for s in SITES: SITE_D = np.minimum(SITE_D, np.hypot(X - s["pos"][0], Z - s["pos"][1]) - s["r"])
 
+# --------------------------------------------------------------------------------------------------- the drawn land
+# WorldGen's heights stay as they are (walking, sites, saves); what is drawn may differ where nobody walks
+bluff = noise(46, 21, 2); bluff = np.where((MARSH > .4), bluff * .55, bluff); COAST = LAND < .06; home0 = [s for s in SITES if s["kind"] == "city"][0]["pos"]
+CLIFF = ss(.47, .55, bluff) * ss(8, 11, DRIV) * (1 - ss(13, 10, np.abs(X - home0[0])) * (Z > 140)) * ss(3, 5, DR)
+inland = ni.maximum_filter(ni.gaussian_filter(np.where(land, H, 0), 1.0 / PX)[::4, ::4], int(6.5 / PX / 4) * 2 + 1); inland = ni.gaussian_filter(ni.zoom(inland, 4, order=1), 1.5 / PX)
+HD = H + np.clip(np.clip(inland, 1.9, 3.6) + (n8 - .5) * .7 - H, 0, 4) * CLIFF * ss(.5, 1.3, SD) * ss(9, 5, SD) * COAST
+calm = ss(5.5, 9, DR) * ss(2, 6, SITE_D)
+rib = 1 - np.abs(noise(17, 72, 4, .55) * 2 - 1); rib = (rib - rib.mean())
+snowhill = np.clip((H - 5) / 4, 0, 1) * SNOW
+HD = HD + calm * np.maximum(WALL, snowhill) * (rib * 9.0 + (noise(7, 75, 3) - .5) * 3.2)
+q = (np.arange(NX) * STEP) / PX - .5; HV = ni.map_coordinates(HD, np.meshgrid(q, q, indexing="ij"), order=1, mode="nearest").astype(np.float32)
+H0 = H; H = up(HV)
 # --------------------------------------------------------------------------------------------------- placement
 print("placement")
 OCC = np.zeros((N, N), bool)   # taken ground
-OCC |= (DR < 2.5) | (H < .45) | (SITE_D < .6)
-POOL = (H < MARSH_POOL + .05) & (MARSH > .35)
+OCC |= (DR < 2.1) | (H < .45) | (SITE_D < .6)
+POOL = (H < MARSH_POOL + .02) & (MARSH > .35)
 inst = {}     # group -> list of [x, y, z, basis(9), col(3), custom(4)]
 props = []    # [name, x, y, z, ry, scale, tint]
 canopy = np.zeros((N, N), np.float32)     # height of what stands there, for the painted shadows
@@ -156,10 +168,10 @@ ROCKC = np.array([.98, .93, .86])
 def rockcol(x, z):
     c = ROCKC * R.uniform(.84, 1.10); st = at(STEPPE, x, z); fo = at(FOREST, x, z); sn = at(SNOW, x, z); co = at(CORE, x, z)
     c = c * (1 - st) + c * [1.18, .98, .76] * st; c = c * (1 - fo * .5) + c * [.86, .94, .86] * fo * .5; c = c * (1 - sn) + c * [.84, .92, 1.06] * sn
-    return c * (1 - co) + np.array([.42, .36, .36]) * co
+    return c * (1 - co) + np.array([.27, .215, .21]) * co
 
 
-def snowmoss(x, z): sn = float(at(SNOW, x, z)); return (np.clip((sn - .25) * 1.5, 0, .95), 0 if sn > .3 else float(np.clip(.75 - at(STEPPE, x, z) * .6 - at(CORE, x, z), 0, 1)), 0, 0)
+def snowmoss(x, z): sn = float(at(SNOW, x, z)); return (np.clip((sn - .25) * 1.5, 0, .95), 0 if sn > .3 else float(np.clip(.75 - at(STEPPE, x, z) * .6 - at(CORE, x, z), 0, 1)), float(at(STEPPE, x, z)), float(np.clip(at(FOREST, x, z) + at(MARSH, x, z), 0, 1)))
 
 
 passes = [(P(s), s["ang"]) for s in by["pass"]]
@@ -182,12 +194,12 @@ for i, j in cand[:26000]:
     x, z, h = X[i, j], Z[i, j], H[i, j]; w = WALL[i, j]
     big = w > .80 and h > 8.5; d = 5.4 if big else 3.6
     if min(np.hypot(*(np.array([x, z]) - p)) for p, _ in passes) < (12.5 if big else 10.5) or DR[i, j] < 5.5 or SITE_D[i, j] < 3: continue
-    if not sparse(x, z, d): continue
+    if not sparse(x, z, d * 1.12): continue
     a = np.arctan2(z, x)
     if big:
         s = R.uniform(2.5, 3.7); hh = R.uniform(1.0, 1.5); put("peak%d" % R.integers(3), x, z, (s, s * hh, s * R.uniform(.7, 1.0)), y=h - s * .9, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.09, tall=s * hh * 2.0 - 1, wide=s * 1.25, shade=.3)
     else:
-        s = R.uniform(1.3, 2.4); g = ["slab", "peak%d" % R.integers(3), "cliff%d" % R.integers(2)][R.integers(3)]
+        s = R.uniform(1.3, 2.4); g = "slab" if R.random() < .25 else "peak%d" % R.integers(3)
         put(g, x, z, (s, s * R.uniform(.9, 1.5), s), y=h - s * .55, ry=np.pi / 2 - np.arctan2(-gz[i, j], -gx[i, j]) + R.normal() * .4, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.10, tall=s * 1.4, wide=s * 1.1, shade=.35)
     block(x, z, s * .9)
 # the snow country's own peaks
@@ -204,28 +216,27 @@ for i, j in cand[:5200]:
     s = R.gamma(3, .22) + .25; put("boulder%d" % R.integers(2) if R.random() < .72 else "stones", x, z, (s, s * R.uniform(.7, 1.2), s), y=H[i, j] - s * .12, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.25, wide=s, shade=.5, tall=s * .6)
     if s > .7: block(x, z, s * .8)
 # the coast: bluffs where the noise says so, beaches between them
-bluff = noise(46, 21, 2); bluff = np.where((MARSH > .4), bluff * .55, bluff); COAST = LAND < .06
-CLIFF = (bluff > .5) & (DRIV > 9)
 home = P(by["city"][0])
-cand = np.argwhere((np.abs(SD - .9) < .30) & COAST & CLIFF); R.shuffle(cand)
+cand = np.argwhere((np.abs(SD - .55) < .30) & COAST & (CLIFF > .5)); R.shuffle(cand)
 gz2, gx2 = np.gradient(ni.gaussian_filter(SD, 2.5 / PX), PX)
 grid.clear()
 for i, j in cand:
     x, z = X[i, j], Z[i, j]
-    if DR[i, j] < 4 or SITE_D[i, j] < 1 or (abs(x - home[0]) < 11 and z > 140) or not sparse(x, z, 2.7): continue
-    n = np.array([-gx2[i, j], -gz2[i, j]]); n /= np.linalg.norm(n) + 1e-6; s = R.uniform(1.6, 2.2); ry = np.arctan2(n[0], n[1]) + R.normal() * .22
-    inl = max(1.6, hat(x - n[0] * 4, z - n[1] * 4)); put("cliff%d" % R.integers(2), x - n[0] * .4, z - n[1] * .4, (s, (inl + 1.15 + R.uniform(-.25, .5)) / 1.5, s), ry=ry, y=-1.0, col=rockcol(x, z) * [1.04, 1.0, .95], cust=snowmoss(x, z), tilt=.03, tall=1.2, wide=1.5, shade=.45)
-    block(x, z, 1.6)
-    if R.random() < .55:
-        q = np.array([x, z]) + n * R.uniform(1.6, 3.4) + R.normal(size=2) * .8; s = R.uniform(.4, 1.0); put("boulder%d" % R.integers(2), *q, (s, s * R.uniform(.8, 1.3), s), y=-.25, col=rockcol(*q) * .84, tilt=.3)
+    if DR[i, j] < 3 or SITE_D[i, j] < .5 or not sparse(x, z, 1.7): continue
+    n = np.array([-gx2[i, j], -gz2[i, j]]); n /= np.linalg.norm(n) + 1e-6; s = R.uniform(1.15, 1.75); ry = np.arctan2(n[0], n[1]) + R.normal() * .3
+    top = hat(x - n[0] * 1.6, z - n[1] * 1.6) + R.uniform(-.75, .22); k = "cliff%d" % R.integers(2)
+    put(k, x - n[0] * R.uniform(-.1, .5), z - n[1] * R.uniform(-.1, .5), (s, (top + 1.0) / 1.55, s), ry=ry, y=-1.0, col=rockcol(x, z) * [1.04, 1.0, .95], cust=(lambda q: (q[0], .9 if q[0] < .3 else 0, q[2], q[3]))(snowmoss(x, z)), tilt=.05, tall=.6, wide=1.2, shade=.45)
+    block(x, z, 1.0)
+    if R.random() < .42:
+        q = np.array([x, z]) + n * R.uniform(1.3, 3.2) + R.normal(size=2) * .8; s = R.uniform(.35, .95); put("boulder%d" % R.integers(2), *q, (s, s * R.uniform(.8, 1.3), s), y=-.25, col=rockcol(*q) * .84, tilt=.3)
 ISLETS = []
-cand = np.argwhere((SD < -5) & (SD > -17) & (DRIV > 14) & (bluff > .42)); R.shuffle(cand)
+cand = np.argwhere((SD < -5) & (SD > -17) & (DRIV > 14) & (bluff > .40)); R.shuffle(cand)
 for i, j in cand:
     if len(ISLETS) > 30: break
     x, z = X[i, j], Z[i, j]
     if any(np.hypot(x - a, z - b) < 13 for a, b, _ in ISLETS) or (abs(x - home[0]) < 26 and z > 140): continue
     s = R.uniform(1.0, 2.7); ISLETS.append((x, z, s)); sn = snowmoss(x * .93, z * .93)
-    put("peak%d" % R.integers(3), x, z, (s, s * R.uniform(.7, 1.15), s * .85), y=-1.5, col=rockcol(x * .93, z * .93), cust=(sn[0], .8 * (1 - sn[0]), 0, 0), tilt=.06)
+    put("peak%d" % R.integers(3), x, z, (s, s * R.uniform(.7, 1.15), s * .85), y=-1.5, col=rockcol(x * .93, z * .93), cust=(sn[0], .8 * (1 - sn[0]), sn[2], sn[3]), tilt=.06)
     for k in range(R.integers(2, 5)): a = R.random() * 6.28; q = s * R.uniform(1.0, 1.7); b = R.uniform(.35, .9); put("boulder%d" % R.integers(2), x + np.cos(a) * q, z + np.sin(a) * q, b, y=-.25, col=rockcol(x * .93, z * .93) * .85, tilt=.3)
 
 # ---- farms: a patchwork of strips round every grain field and beside the cities
@@ -257,7 +268,7 @@ def plot(c, ang, a, b, kind, border):
     for side in range(4):
         b_ = border[side]
         if not b_: continue
-        e, f, L, W = (u, v, a, b) if side < 2 else (v, u, b, a); sg = 1 if side % 2 == 0 else -1; n = int(round(2 * L / 2.0)); gap = R.integers(n)
+        e, f, L, W = (u, v, a, b) if side < 2 else (v, u, b, a); sg = 1 if side % 2 == 0 else -1; n = max(1, int(round(2 * L / {"fence": 1.24, "wall": 1.42}.get(str(b_), 2.0)))); gap = R.integers(n)
         for k in range(n):
             if k == gap and n > 2: continue
             q = c + f * sg * (W + .45) + e * ((k + .5) / n * 2 - 1) * L
@@ -270,9 +281,11 @@ def plot(c, ang, a, b, kind, border):
 
 # leaves take their colour from the land they stand on
 def leaf(x, z, kind="oak"):
-    m, s, f, sn = at(MARSH, x, z), at(STEPPE, x, z), at(FOREST, x, z), at(SNOW, x, z); b = np.array([.66, .82, .30])
-    b = b * (1 - f) + np.array([.42, .66, .27]) * f; b = b * (1 - s) + np.array([.92, .74, .24]) * s; b = b * (1 - m) + np.array([.52, .62, .30]) * m; b = b * (1 - sn) + np.array([.50, .66, .46]) * sn
-    return b * R.uniform(.86, 1.12)
+    m, s, f, sn = at(MARSH, x, z), at(STEPPE, x, z), at(FOREST, x, z), at(SNOW, x, z); b = np.array([.40, .52, .155])
+    b = b * (1 - f) + np.array([.25, .42, .15]) * f; b = b * (1 - s) + np.array([.66, .50, .13]) * s; b = b * (1 - m) + np.array([.34, .40, .17]) * m; b = b * (1 - sn) + np.array([.30, .42, .28]) * sn
+    q = float(at(n25, x, z)) * .65 + float(at(n8, x, z)) * .35 - .5   # groves differ: some fresher, some deep and cool
+    b = b * (np.array([1.30, 1.12, .85]) if q > 0 else np.array([.62, .86, 1.05])) ** min(1, abs(q) * 3.2)
+    return b * R.uniform(.80, 1.18)
 
 
 def field_ring(c, r0, n, base):
@@ -325,13 +338,13 @@ TREES = [0]
 
 
 def tree(x, z, kind="oak", s=.8, blk=None):
-    s = s * R.uniform(.86, 1.16); c = leaf(x, z); sn = float(np.clip((at(SNOW, x, z) - .25) * 1.6, 0, .9)); fl = R.random()
-    if kind == "pine": c = np.array([.50, .72, .46]) * R.uniform(.80, 1.12) * (1 - .3 * at(STEPPE, x, z) * np.array([0, .2, 1])); g = "pine%d" % (fl < .4)
-    elif kind == "cypress": c = np.array([.34, .52, .26]) * R.uniform(.9, 1.1); g = "cypress"
+    s = s * R.uniform(.86, 1.16); c = leaf(x, z); sn = float(np.clip((at(SNOW, x, z) - .25) * 1.4, 0, .72)) * R.uniform(.7, 1); fl = R.random()
+    if kind == "pine": c = np.array([.33, .52, .32]) * R.uniform(.74, 1.16) * (1 + .5 * (float(at(n25, x, z)) - .5) * np.array([.9, .4, -.6])) * (1 - .3 * at(STEPPE, x, z) * np.array([0, .2, 1])); g = "pine%d" % (fl < .4)
+    elif kind == "cypress": c = np.array([.24, .38, .17]) * R.uniform(.9, 1.1); g = "cypress"
     elif kind == "dead": c = np.array([.8, .76, .7]) * R.uniform(.8, 1.1); g = "dead"
     else:
         g = "oak%d" % (fl < .5)
-        if fl > .93: c = c * [1.45, 1.02, .8]     # one in a while already turning
+        if fl > .93: c = c * [1.75, 1.05, .7]     # one in a while already turning
     h = {"pine": 4.2, "oak": 3.6, "cypress": 4, "dead": 2.6}[kind]
     put(g, x, z, s, col=c, cust=(sn, R.random(), 0, 0), tilt=.035, y=hat(x, z) - .08, sy=s * R.uniform(.92, 1.14), tall=h * s * .85, wide=(1.0 if kind != "cypress" else .5) * s + .15, shade=.62 if kind != "dead" else .3); block(x, z, blk or .62 * s); TREES[0] += 1
 
@@ -350,7 +363,7 @@ for s in by["ruin"]:
     around(c, 4.6, 9, 9, lambda x, z, a: put("bush", x, z, R.uniform(.7, 1.1), col=leaf(x, z), wide=.8, shade=.5, tall=.7), .4); around(c, 6, 11, 7, lambda x, z, a: tree(x, z, "oak", .85), .8)
 for s in by["lair"] + by["behemoth"]:
     c = P(s); r = s["r"]
-    around(c, r + .8, r + 5, 7, lambda x, z, a: tree(x, z, "dead", .85), .5); around(c, r + .2, r + 6, 14, lambda x, z, a: put("twig", x, z, R.uniform(.7, 1.2), col=(.62, .58, .58), wide=.6, shade=.3), .3)
+    around(c, r + .8, r + 5, 7, lambda x, z, a: tree(x, z, "dead", .85), .5); around(c, r + .2, r + 6, 14, lambda x, z, a: put("twig", x, z, R.uniform(.7, 1.2), col=(.50, .44, .42), wide=.6, shade=.3), .3)
     around(c, r + .4, r + 5, 13, lambda x, z, a: put(["boulder0", "boulder1", "slab"][R.integers(3)], x, z, R.uniform(.35, .85), col=np.array([.50, .50, .56]) * R.uniform(.85, 1.1), tilt=.2, wide=.7, shade=.5, y=hat(x, z) - .1), .5)
 for s in by["node"]:
     c = P(s); r = s["r"]
@@ -423,17 +436,17 @@ for e in ends:
     for t in range(20):
         a = R.random() * 6.28; q = e + np.array([np.cos(a), np.sin(a)]) * R.uniform(2.9, 4)
         if free(*q, .35): prop("sign", *q, ry=R.random() * 6, s=.8, wide=.3); break
-cand = np.argwhere((np.abs(DR - 2.55 - (n3 - .5)) < .4) & (H > .6) & (SITE_D > 0) & (CORE < .5)); R.shuffle(cand)
+cand = np.argwhere((np.abs(DR - 2.0 - (n3 - .5)) < .4) & (H > .6) & (SITE_D > 0) & (CORE < .5)); R.shuffle(cand)
 grid.clear()
 for i, j in cand[:9000]:
     x, z = X[i, j], Z[i, j]
     if not sparse(x, z, 2.6 + 3 * n25[i, j]): continue
     s = R.gamma(3, .055) + .08; put("stones" if R.random() < .45 else "boulder%d" % R.integers(2), x, z, s * (2.2 if R.random() < .3 else 1.5), col=rockcol(x, z) * [1.08, 1.03, .95], tilt=.2, wide=.35, shade=.3)
 # fences along the roads by the farms and hamlets
-cand = np.argwhere((np.abs(DR - 2.75) < .1) & (SITE_D > 1.2) & (SITE_D < 9) & (H > 1) & (MARSH < .6) & (SNOW < .7) & (CORE < .1) & (noise(17, 33, 2) > .6)); R.shuffle(cand); grid.clear()
+cand = np.argwhere((np.abs(DR - 2.35) < .1) & (SITE_D > 1.2) & (SITE_D < 9) & (H > 1) & (MARSH < .6) & (SNOW < .7) & (CORE < .1) & (noise(17, 33, 2) > .6)); R.shuffle(cand); grid.clear()
 for i, j in cand[:1500]:
     x, z = X[i, j], Z[i, j]
-    if not sparse(x, z, 1.28) or at(OCC, x + gdx[i, j] * .6, z + gdz[i, j] * .6): continue
+    if not sparse(x, z, 1.24) or at(OCC, x + gdx[i, j] * .6, z + gdz[i, j] * .6): continue
     prop("fence", x, z, ry=np.arctan2(gdx[i, j], gdz[i, j]), s=.62, wide=.4, shade=.3, blk=0)
 
 # ---- the Godwell: cinder cones and spires in the lava
@@ -444,6 +457,12 @@ for i, j in cand[:6000]:
     if sparse(x, z, 2.1): s = R.gamma(3, .22) + .3; put("peak%d" % R.integers(3) if s > .75 else "boulder%d" % R.integers(2), x, z, (s, s * R.uniform(.9, 1.6), s), y=H[i, j] - s * .3, col=rockcol(x, z), tilt=.18, wide=s, shade=.4, tall=s)
 
 # ---- woods
+for k in range(150):
+    a = R.random() * 6.2832; r = R.uniform(8.6, 12.4)
+    if min(abs((a - np.radians(q) + np.pi) % (2 * np.pi) - np.pi) for q in (50, -50)) < .27: continue
+    x, z = np.cos(a) * r, np.sin(a) * r
+    if not sparse(x, z, 1.9): continue
+    s = R.uniform(.9, 1.5); y = hat(x, z); put("peak%d" % R.integers(3) if R.random() < .7 else "cliff0", x, z, (s, s * R.uniform(.9, 1.5), s), y=min(y, 5.3 - s * 1.5) - .3, ry=np.pi / 2 - a, col=rockcol(x, z), tilt=.08, wide=s, shade=.4, tall=s)
 print("woods")
 lone = np.clip(.030 + .02 * MARSH - .02 * STEPPE, 0, 1)
 wd = wood + FOREST * .20 - STEPPE * .13 - MARSH * .10 + SNOW * .06 + .05 * ss(5, 16, np.minimum(DR, 16)) + .05 * WALL
@@ -492,29 +511,30 @@ cv = np.clip((HILL - ni.gaussian_filter(H, 14 / PX)) * .9 + .5, 0, 1)
 mul(ss(.52, .85, n70 * .6 + n25 * .4) * veg, (1.24, 1.06, .70)); mul(ss(.55, .9, 1 - n70 * .55 - n25 * .45) * veg, (.76, .92, .80)); mul(ss(.55, .9, cv) * veg * .8, (1.18, 1.05, .78))
 mul(ss(.62, .85, n8) * veg * .5, (1.12, 1.06, .84)); mul(ss(.6, .85, 1 - n8) * veg * .5, (.86, .94, .84))
 mul(STEPPE * ss(.5, .8, noise(20, 51)) * .8, (1.10, .84, .62)); mul(STEPPE * ss(.55, .85, noise(31, 52)) * .8, (.80, .92, .60))
-mul(np.clip(MARSH * ss(1.5, .6, H), 0, 1) * .8, (.66, .72, .58)); mul(MARSH * ss(.55, .8, n25) * .6, (1.15, 1.16, .72))
+mul(np.clip(MARSH * ss(1.5, .7, H), 0, 1) * .5, (.78, .84, .66)); mul(np.clip((MARSH > .3) * ss(.80, .58, H + (n3 - .5) * .15), 0, 1) * .85, (.46, .44, .40)); mul(MARSH * ss(.55, .8, n25) * .6, (1.15, 1.16, .72))
 under = ni.gaussian_filter((canopy > .8).astype(np.float32), .9 / PX); mul(np.clip(under * 1.1, 0, 1) * (1 - SNOW * .7), (.60, .62, .44))   # the floor of the woods
 # strata and lichen on the rock, warm ledges
 band = .5 + .5 * np.sin(H * 1.5 + n25 * 11 + n8 * 5); rockm = np.clip(np.maximum(WALL * ss(4, 7, H), LAYERS_R := up(LAYERS[6])), 0, 1)
 mul(rockm * ss(.4, .95, band) * .45, (1.20, 1.08, .92)); mul(rockm * ss(.4, .95, 1 - band) * .45, (.76, .78, .84)); mul(rockm * ss(5.5, 2.5, H) * .5, (.80, .86, .66))
 mul(SNOW * ss(.55, .9, noise(12, 61)) * (1 - rockm), (.84, .92, 1.06)); mul(SNOW * ss(.6, .9, noise(26, 62)) * (1 - rockm) * .8, (1.08, 1.04, .98))
 # wet sand, then dry sand
-sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))
+sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(np.clip(CORE * ss(5.4, 4.0, H) + (RAD < 12.5) * (RAD > 7.0) * 1.0, 0, 1) * rockm, (.40, .33, .33)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))
 # verges: trodden, dusty, a little greener just beside
-mul(ss(3.9, 2.0, DR + (n3 - .5) * 1.4) * veg * .75, (1.30, 1.06, .72))
+mul(ss(3.2, 1.5, DR + (n3 - .5) * 1.4) * veg * .7, (1.18, 1.02, .76))
 # round the sites
 mul(ss(2.8, -.5, SITE_D + (n3 - .5) * 2) * .5, (1.12, .98, .80))
 pad = np.zeros((N, N), np.float32)
 for s in SITES:
     k = {"city": (.2, .95), "node": (-.4, .85), "pass": (-1.4, .8)}.get(s["kind"])
     if k: pad = np.maximum(pad, k[1] * ss(.9, -1.2, np.hypot(X - s["pos"][0], Z - s["pos"][1]) - s["r"] - k[0] + (n3 - .5) * 3.2 + (n8 - .5) * 3.0))
+rd_ = np.clip(ROAD, 0, 1)[..., None] * .9; tint[...] = tint * (1 - rd_) + rd_ * (1 + (n25[..., None] - .5) * .22 + (n3[..., None] - .5) * .16)
 trod = np.clip(np.maximum(ROAD * (1 - CROWN * .75), pad), 0, 1)
 soilm = np.zeros((N, N), np.float32)
 furrow = np.zeros((N, N), np.float32)
 for c, u, v, a, b, kind in PLOTS:
     d0, d1 = X - c[0], Z - c[1]; ax, bx = d0 * u[0] + d1 * u[1], d0 * v[0] + d1 * v[1]; e = np.minimum(a - np.abs(ax), b - np.abs(bx)) + (n3 - .5) * .35; m = ss(-.12, .16, e)
     col, _ = CROPS[kind]; m3 = m[..., None]
-    base = {"wheat": (1.75, 1.18, .62), "young": (.90, 1.02, .50), "soil": (.86, .66, .56), "cabbage": (.88, .82, .56), "stubble": (1.95, 1.42, .86)}[kind]; tint[...] = tint * (1 - m3) + np.array(base, np.float32) * m3
+    base = {"wheat": (1.05, .86, .52), "young": (.62, .66, .42), "soil": (.60, .52, .50), "cabbage": (.62, .58, .46), "stubble": (1.30, 1.12, .80)}[kind]; tint[...] = tint * (1 - m3) + np.array(base, np.float32) * m3
     soilm = np.maximum(soilm, m * {"wheat": .62, "young": .55, "soil": .95, "cabbage": .85, "stubble": .5}[kind])
     stepf = .74 if kind != "cabbage" else .86; furrow += m * np.cos(bx / stepf * 2 * np.pi) * (.10 if kind in ("soil", "cabbage", "young") else .05)
 # contact shade and open sky
@@ -550,7 +570,8 @@ tint = np.clip(tint, 0, 2); Image.fromarray(np.dstack([T8(tint[..., k] / 2) for 
 Image.fromarray(np.dstack([T8(enc(sx)), T8(enc(sz)), T8(AO), T8(SUN)])).save(NAT + "T_IslandForm.png")
 isl = np.zeros((N, N), bool)
 for x, z, s in ISLETS: stamp(isl, x, z, s * 1.15, 1, mode="bool")
-l2 = land | isl; SD2 = np.where(l2, edt(~l2), -edt(l2)); pool = (MARSH_POOL - ni.gaussian_filter(H, 1.0 / PX) + (n3 - .5) * .16 + (n8 - .5) * .10) * (MARSH > .3) - .3 * (MARSH <= .3)
+l2 = land | isl; SD2 = np.where(l2, edt(~l2), -edt(l2)); pool = np.where((MARSH > .3) & (np.abs(X) < 185), MARSH_POOL - H - .02 - n3 * .11 - (n8 - .5) * .10, -.4); pool = ni.gaussian_filter(np.clip(pool, -.4, .5), .35 / PX)
+SD2 = ni.gaussian_filter(np.clip(SD2, -20, 20), 2.2)
 Image.fromarray(np.dstack([T8(small(SD2) / 32 + .5), T8(small(pool) * 1.0 + .5), T8(small(ni.gaussian_filter(river.astype(np.float32), 5 / PX) * 30))])).save(NAT + "T_IslandShore.png")
 
 # --------------------------------------------------------------------------------------------------- ground cover
@@ -559,33 +580,36 @@ lin = lambda c: (np.array(c) / 255.) ** 2.2
 strip = np.asarray(Image.open(ROOT + "/art/terrain/T_GroundArray_BC.png").convert("RGB")).reshape(10, 512 * 512, 3).astype(np.float32)
 MEAN = np.array([((strip[i] / 255) ** 2.2).mean(0) for i in range(10)], np.float32)
 wl = np.stack([up(LAYERS[i]) for i in range(10)], 2); wl[..., 8] = 0; GC = (wl @ MEAN) / np.maximum(wl.sum(2, keepdims=True), .05) * tint
-FOL = lin((150, 172, 104))      # a tuft card's own middle colour
+fa = np.asarray(Image.open(NAT + "T_Foliage.png")).astype(np.float32) / 255; FOLC = {}
+for nm_, cl_ in (("tuft", 4), ("tall", 5), ("fern", 9)):
+    c_ = fa[cl_ // 4 * 256:cl_ // 4 * 256 + 200, cl_ % 4 * 256:cl_ % 4 * 256 + 256]; FOLC[nm_] = (c_[..., :3][c_[..., 3] > .5] ** 2.2).mean(0)
 cand = np.argwhere((H > .7) & (H < 6.5) & (CORE < .05) & (SD > 1.5) & (SLOPE < .8) & (SITE_D > -.4) & (ROAD < .25) & (soilm < .2)); R.shuffle(cand)
 thick = noise(6, 81, 3); nt = {}
 WATER = POOL & (H > .02)
 for i, j in cand[:140000]:
     x, z = X[i, j], Z[i, j]
     m, st, f, sn = MARSH[i, j], STEPPE[i, j], FOREST[i, j], SNOW[i, j]
-    if WALL[i, j] > .55 or (sn > .4 and R.random() > .10): continue
-    p = .12 + .75 * ss(.45, .7, thick[i, j]) + .25 * np.exp(-((DR[i, j] - 2.7) / .5) ** 2)
+    if WALL[i, j] > .45 or (sn > .4 and R.random() > .10): continue
+    p = .12 + .25 * (st > .5) + .75 * ss(.45, .7, thick[i, j]) + .25 * np.exp(-((DR[i, j] - 2.7) / .5) ** 2)
     if WATER[i, j]:
         if H[i, j] < .56: continue
     if R.random() > p: continue
-    col = GC[i, j] / FOL; col = np.clip(col * R.uniform(.92, 1.25), .05, 2.2); lum = col.mean()
-    g = "tuft"; s = R.uniform(.55, .95)
-    if m > .5: g = "tall" if R.random() < .5 else "tuft"; s *= 1.05
-    elif st > .5: g = "tall"; col = col * [1.12, 1.0, .84]
+    gc = GC[i, j] * R.uniform(1.10, 1.55)
+    g = "tuft"; s = R.uniform(.55, .95); col = None
+    if m > .5: g = "tall" if R.random() < .35 else "tuft"; s *= 1.05
+    elif st > .5: g = "tall"; gc = gc * [1.10, 1.0, .82]
     elif sn > .4: g = "tall"; col = np.array([1.1, 1.0, .82]); s *= .8
-    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; col = np.maximum(col * 1.35, .22)
+    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; gc = np.maximum(gc * 1.5, [.05, .075, .02])
     elif R.random() < .10 * ss(.5, .7, n25[i, j]) + .02: g = "flower" if n70[i, j] > .5 else "flower2"; col = np.array([.95, .97, .62]) * 1.0
+    if col is None: col = np.clip(gc / FOLC[g], .05, 2.6)
     if nt.get(g, 0) > {"tuft": 21000, "tall": 13000, "fern": 3500}.get(g, 3600): continue
     put(g, x, z, s, col=col, y=hat(x, z) - .03, cust=(float(np.clip(AO[i, j], .4, 1)), 0, 0, 0)); nt[g] = nt.get(g, 0) + 1
 # reeds and lilies round the pools, reeds on the river banks
 rim = np.argwhere(((np.abs(H - .60) < .13) & (MARSH > .4) & (DR > 2.6) & (SITE_D > .5)) | ((np.abs(SD - .2) < .9) & (DRIV < 9) & (SD > -1) & (DR > 3))); R.shuffle(rim); k = 0; reedn = noise(9, 91, 2)
 for i, j in rim:
     if k > 2600: break
-    if reedn[i, j] < .45 or R.random() > .5: continue
-    x, z = X[i, j], Z[i, j]; put("reed", x, z, R.uniform(.55, .95), col=np.array([.78, .86, .46]) * R.uniform(.85, 1.15), y=max(hat(x, z), 0 if DRIV[i, j] < 9 else .4) - .05); k += 1
+    if reedn[i, j] < .5 or R.random() > .32: continue
+    x, z = X[i, j], Z[i, j]; put("reed", x, z, R.uniform(.50, .85), col=np.array([.62, .80, .40]) * R.uniform(.85, 1.15), y=max(hat(x, z), 0 if DRIV[i, j] < 9 else .4) - .05); k += 1
 wat = np.argwhere(WATER & (H < .45) & (MARSH > .5)); R.shuffle(wat); k = 0
 for i, j in wat:
     if k > 420: break
@@ -595,9 +619,9 @@ print("cover", nt)
 
 # --------------------------------------------------------------------------------------------------- write
 print("write")
-CH = {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 128.0, "bush": 64.0}
+CH = {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 64.0, "bush": 64.0}
 # fewer kinds, fewer draws: turning and stretching make the variety
-COVER = {"tuft": (4, 1.05, .62), "tall": (5, 1.15, .82), "reed": (6, 1.25, 1.75), "fern": (9, 1.15, .62), "flower": (8, .95, .72), "flower2": (12, .95, .72), "twig": (13, 1.3, 1.0)}
+COVER = {"tuft": (4, .95, .62), "tall": (5, 1.0, .82), "reed": (6, 1.0, 1.5), "fern": (9, 1.1, .72), "flower": (8, .95, .72), "flower2": (12, .95, .72), "twig": (13, 1.2, 1.0)}
 for a_, b_ in {"oak1": "oak0", "pine1": "pine0", "peak2": "peak1", "cliff1": "cliff0", "boulder1": "boulder0", "bush2": "bush"}.items(): inst[b_] = inst.get(b_, []) + inst.pop(a_, [])
 cov = []
 for g_, (cl, w_, h_) in COVER.items():
@@ -614,6 +638,12 @@ for g in sorted(inst):
         S = A_[(key[:, 0] == kx) & (key[:, 1] == kz)]; S = S[R.permutation(len(S))]; c = np.array([(kx + .5) * cs, 0, (kz + .5) * cs]); o = np.zeros((len(S), 20), np.float32); p_ = S[:, :3] - c; B = S[:, 3:12]
         o[:, 0:3] = B[:, 0:3]; o[:, 3] = p_[:, 0]; o[:, 4:7] = B[:, 3:6]; o[:, 7] = p_[:, 1]; o[:, 8:11] = B[:, 6:9]; o[:, 11] = p_[:, 2]; o[:, 12:15] = S[:, 12:15]; o[:, 15] = 1; o[:, 16:20] = S[:, 15:19]
         chunks.append({"g": g, "k": kind_of(g), "at": [float(c[0]), float(c[2])], "off": len(blob), "n": len(S)}); blob.extend(o.astype(np.float16).tobytes())
+for g, pick in (("oak0", .80), ("pine0", .80), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)):
+    S = np.array(inst[g], np.float64); S = S[R.permutation(len(S))[:int(len(S) * pick)]]; o = np.zeros((len(S), 20), np.float32); B = S[:, 3:12]
+    if pick < 1: B = B * 1.10
+    o[:, 0:3] = B[:, 0:3]; o[:, 3] = S[:, 0]; o[:, 4:7] = B[:, 3:6]; o[:, 7] = S[:, 1]; o[:, 8:11] = B[:, 6:9]; o[:, 11] = S[:, 2]; o[:, 12:15] = S[:, 12:15]; o[:, 15] = 1; o[:, 16:20] = S[:, 15:19]
+    chunks.append({"g": g, "k": "whole", "at": [0., 0.], "off": len(blob), "n": len(S)}); blob.extend(o.astype(np.float16).tobytes())
+open(OUT + "/heights.bin", "wb").write(HV.astype(np.float32).tobytes())
 open(OUT + "/world.bin", "wb").write(bytes(blob))
 # props: one merged mesh per square of 48 m, and a far one with only the houses
 PC = 48.0; merged = {}
