@@ -444,7 +444,7 @@ func _works() -> void:
 				var p := Vector3(x0 + (i / 2 - 1.5) * 1.05 + rng.randf_range(-0.08, 0.08), 0.75, z0)
 				logs.append([Transform3D(Basis.from_euler(Vector3((0.78 if i % 2 == 0 else -0.78) + rng.randf_range(-0.08, 0.08),
 						rng.randf_range(-0.12, 0.12), 0)).scaled(Vector3(1, rng.randf_range(0.82, 1.0), 1)), p), Color.WHITE])
-			poles.append([Transform3D(Basis(Vector3.FORWARD, PI * 0.5).scaled(Vector3(1.5, 0.5, 1.5)), Vector3(x0, 0.86, z0)), Color.WHITE])
+			poles.append([Transform3D(Basis(Vector3.FORWARD, PI * 0.5).scaled(Vector3(0.5, 1.5, 1.5)), Vector3(x0, 0.86, z0)), Color.WHITE])
 		for x in [-11.5, 11.5, -17.5, 17.5]:
 			var at := Vector3(x + rng.randf_range(-0.6, 0.6), 0, z0 - fwd * rng.randf_range(4.0, 6.0))
 			var lean := Basis.from_euler(Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.06, 0.06)))

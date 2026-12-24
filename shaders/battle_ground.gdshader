@@ -92,13 +92,13 @@ void fragment() {
 	c *= 0.80 + 0.40 * m.a;
 	float wet = 0.0;
 	if (pools > 0.0) {
-		float deep = bare + (m.r - 0.5) * 0.10;
-		wet = smoothstep(0.115, 0.135, deep) * pools;
-		c *= 1.0 - 0.45 * smoothstep(0.04, 0.12, deep) * pools;      // the mud round it is soaked
+		float deep = m.g * 0.80 + m2.g * 0.20 - (1.0 - amount_c) + (m2.b - 0.5) * 0.03;     // in hollows of their own, never the track
+		wet = smoothstep(0.02, 0.045, deep) * wc * pools;
+		c *= 1.0 - 0.45 * smoothstep(-0.06, 0.03, deep) * wc * pools;      // the mud round it is soaked
 		c = mix(c, vec3(0.020, 0.030, 0.026), wet * 0.88);
 		float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		float ripple = texture(mask, p / 5.0 + vec2(TIME * 0.012, TIME * 0.008)).b;
-		EMISSION += pool_sky * wet * (0.10 + 0.55 * f) * (0.7 + 0.6 * ripple);
+		EMISSION += pool_sky * wet * (0.03 + 0.42 * f) * smoothstep(0.2, 0.9, 0.5 * ripple + 0.5 * m2.a);
 	}
 	ALBEDO = c;
 	ROUGHNESS = mix(0.95, 0.95 - gloss, clamp(wc + 0.3, 0.0, 1.0));

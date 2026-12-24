@@ -18,16 +18,16 @@ const STAMP := "res://.godot/slim.json"
 ## 0 = leave alone. Powers of two only (Godot 4.3 makes broken ASTC 8x8 mipmaps of other sizes).
 ## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre; with the new
 ## atlases (tools/textures/reatlas.py, 24 Dec 2026) a 1024 px map holds about 450 per metre of a man, 512 about 230.
-## Formats: "fine" = ASTC 4x4 (8 bits a pixel) where the eye rests: gods, the Hollow, the battlefield's ground. "good" =
-## ETC2 (4 bits): troops, champions, Behemoths. "plain" = ASTC 8x8 (2 bits) for weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
+## Formats: "fine" = ASTC 4x4 (8 bits a pixel) for the battlefield's ground and the trees. "good" = ETC2
+## (4 bits): every body. (Gods in "fine" with 1024 px normals would be 19 MB more in the app.) "plain" = ASTC 8x8 (2 bits) for weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
 ## channels): ASTC 8x8 broke them into flat squares, every plate and fold went to clay. Glow maps keep 1024: thin
 ## bright lines suffer first, and a mostly black map packs to little.
 const SIZES := [
 	["art/terrain/*", 0, 0, 0, 0, "plain"],
 	["art/textures/T_GroundNoise.png", 0, 0, 0, 0, "plain"],
 	["art/textures/T_FieldMask.png", 0, 0, 0, 0, "plain"],
-	["art/textures/T_Grass*", 1024, 1024, 512, 512, "fine"],
-	["art/textures/T_Steppe*", 1024, 1024, 512, 512, "fine"],
+	["art/textures/T_Grass*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Steppe*", 1024, 512, 512, 512, "fine"],
 	["art/textures/T_Snow*", 1024, 512, 512, 512, "fine"],
 	["art/textures/T_Marsh*", 1024, 512, 512, 512, "fine"],
 	["art/textures/T_Ash*", 1024, 512, 512, 512, "fine"],
@@ -40,11 +40,10 @@ const SIZES := [
 	["art/world/*", 1024, 512, 256, 1024, "plain"],
 	["art/gods/parts/*", 512, 256, 128, 512, "good"],
 	["art/gods/*_*_*_*/SM_*", 512, 256, 128, 512, "good"],   # their weapons
-	["art/gods/*", 1024, 1024, 512, 1024, "fine"],
-	["art/flameborn/*", 1024, 1024, 512, 1024, "fine"],
+	["art/gods/*", 1024, 512, 256, 1024, "good"],
+	["art/flameborn/*", 1024, 512, 256, 1024, "good"],
 	["art/champions/*_*_*/SM_*", 512, 256, 128, 512, "plain"],   # weapons
 	["art/troops/*_*_*/SM_*", 512, 256, 128, 512, "plain"],
-	["art/hollow/hollow_*", 1024, 512, 256, 1024, "fine"],
 	["art/*", 1024, 512, 256, 1024, "good"],
 ]
 
