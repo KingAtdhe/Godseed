@@ -86,7 +86,7 @@ func _ready() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_sound.bind("collapse"))
 	# the siege row stands 12 m back: further out when there is one, or it starts under the buttons
 	var siege := _units(0).any(func(u): return u.unit_class == "siege")
-	var far := 35.0 if siege else 30.0
+	var far := 32.0 if siege else 27.0
 	cam.distance = far
 	cam.zoom_by(far / 22.0)
 	cam.look_at_point(Vector3(0, 0, 4.5 if siege else 2.5))
@@ -127,21 +127,27 @@ func _build_world() -> void:
 	var sun := DirectionalLight3D.new()
 	Look.battle_sun(sun, land)
 	add_child(sun)
+	_sun = sun
 
 	Unit.ring_deep = biome == "snow" and not cave
 	Look.cloth = [_cloth_of(0), _cloth_of(1)]
 	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)   # pollen, dust, snow, mist or embers drifting over the field
 	_ground = BattleGround.build(camp, kind, land)
+	_ground.our_colour = Look.CLOTH.get(Game.domain, Look.CLOTH["ember"])
+	if not _foes_hollow():
+		_ground.foe_colour = Color((Look.cloth[1] as Color).lightened(0.12), 1.0)
 	add_child(_ground)
 	_edges(land)
 	SagaScene.mood(camp, self, e, sun)
 
 	cam = RTSCamera.new()
+	cam.pitch_deg = 49.0     # a little lower than the map's: bodies show more than their heads
 	cam.bounds = Rect2(-25, -28, 50, 52)
 	add_child(cam)
 
 
 var _env: Environment
+var _sun: DirectionalLight3D
 var _haze := 62.0     # metres until the air is at its thickest
 var _ground: BattleGround
 
@@ -168,23 +174,23 @@ func _edges(biome: String) -> void:
 	var cols := PackedColorArray()
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
-	var count: int = {"steppe": 34, "ember": 40, "cave": 44, "marsh": 60}.get(biome, 72)
+	var count: int = {"steppe": 34, "ember": 40, "cave": 44, "marsh": 54}.get(biome, 62)
 	var tries := 0
 	while xf.size() < count and tries < 4000:
 		tries += 1
-		var p := Vector3(rng.randf_range(-58, 58), 0, rng.randf_range(-60, 62))
-		if absf(p.x) < 21.0 + 3.0 * sin(p.z * 0.31) and absf(p.z - 2.0) < 34.0:
+		var p := Vector3(rng.randf_range(-48, 48), 0, rng.randf_range(-54, 58))
+		if pow(p.x / 20.5, 2.0) + pow((p.z - 4.0) / 33.0, 2.0) < 1.0 + 0.16 * sin(p.z * 0.31):
 			continue  # the field
 		if p.z > 26.0 and absf(p.x) < 34.0:
 			continue  # between the camera and the army
 		if fposmod(sin(p.x * 0.13 + 1.7) * cos(p.z * 0.11) + 1.0, 1.0) < 0.30 and rng.randf() < 0.75:
 			continue  # they stand in groves, with gaps of light between
 		p.y = _ground.height(p.x, p.z) - 0.1
-		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.5, 2.5)), p))
+		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.25, 2.0)), p))
 		var tone := rng.randf_range(0.82, 1.12)
 		match biome:
 			"snow":
-				kinds.append(0); snow.append(rng.randf_range(0.6, 0.95)); cols.append(Color(0.52, 0.62, 0.62) * tone)
+				kinds.append(0); snow.append(rng.randf_range(0.35, 0.75)); cols.append(Color(0.52, 0.62, 0.62) * tone)
 			"steppe":
 				kinds.append(1); snow.append(0.0); cols.append(Color(0.80, 0.66, 0.34) * tone)
 			"marsh":
@@ -195,8 +201,7 @@ func _edges(biome: String) -> void:
 		for i in xf.size():
 			xf[i] = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(0.8, 1.6),
 					rng.randf_range(0.9, 2.2), rng.randf_range(0.8, 1.6))), xf[i].origin)
-		add_child(MapProps.spires(xf, Color(0.42, 0.36, 0.34) if biome == "ember" else Color(0.32, 0.34, 0.4), 0.15 if biome == "ember" else 0.02,
-				"T_Obsidian" if biome == "ember" else "T_Rock"))
+		_ground.spires(xf)
 	else:
 		add_child(MapProps.forest(xf, cols, kinds, snow))
 
@@ -617,6 +622,7 @@ func _end_art(won: bool) -> void:
 func _process(delta: float) -> void:
 	_env.fog_depth_begin = cam.distance * 1.02 + 1.0     # the haze begins behind the army, at every zoom
 	_env.fog_depth_end = _env.fog_depth_begin + _haze
+	_sun.directional_shadow_max_distance = cam.distance * 1.35 + 14.0
 	time += delta
 	_divine_tick(delta)
 	if camp.is_empty():

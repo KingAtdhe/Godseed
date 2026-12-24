@@ -49,9 +49,9 @@ void fragment() {
 	metal = clamp(orm.b * metal_scale, 0.0, 1.0);
 	float rough = clamp(orm.g + rough_add, 0.12, 1.0);
 
-	// cloth: what is clearly red in the painting (skin and leather are orange, brass is yellow)
+	// cloth: what is clearly red in the painting (skin, leather and a bay horse are orange, brass is yellow)
 	float mx = max(c.g, c.b);
-	float red = smoothstep(0.42, 0.62, (c.r - mx) / max(c.r, 0.02)) * smoothstep(0.02, 0.06, c.r);
+	float red = smoothstep(0.66, 0.84, (c.r - mx) / max(c.r, 0.02)) * smoothstep(0.02, 0.06, c.r);
 	float fold = c.r;
 	vec3 dyed = cloth.rgb * (0.18 + 1.9 * fold) + vec3(0.12) * smoothstep(0.45, 0.9, fold);
 	c = mix(c, mix(vec3(luma(c)), c, 0.86) * 0.84, red);       // the painted red shouts: a tone down
@@ -90,7 +90,7 @@ void fragment() {
 	// rim: strongest where the surface looks up or away, never at the feet
 	float rim = pow(1.0 - ndv, 3.0) * smoothstep(-0.35, 0.6, wn.y) * ground * ao;
 	e += rim_col * rim * rim_amount * (0.05 + 0.55 * mix(c, vec3(luma(c)), 0.35)) ;
-	e += vec3(1.0, 0.86, 0.66) * flash * (0.05 + 0.75 * pow(1.0 - ndv, 2.5));
+	e += vec3(1.0, 0.86, 0.66) * flash * (0.03 + 0.8 * pow(1.0 - ndv, 4.0));
 #else
 	e += vec3(1.0, 0.86, 0.66) * flash * 0.3 + c * metal * 0.35;
 #endif

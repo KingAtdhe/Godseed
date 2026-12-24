@@ -51,7 +51,23 @@ static func build(camp: Dictionary, saga_kind: String, biome: String) -> BattleG
 	return g
 
 
+## Only teeth of rock at the places given (the walls of a vault, SagaScene).
+static func teeth(at: Array[Transform3D], where: String) -> BattleGround:
+	var g := BattleGround.new()
+	g.land = where
+	g.bank = 0.0
+	g.rng.seed = at.size()
+	g.only = at
+	return g
+
+
+var only: Array[Transform3D] = []
+
+
 func _ready() -> void:
+	if not only.is_empty():
+		spires(only)
+		return
 	var m := GroundMat.battle(land, shift)
 	amount_c = float(m.get_shader_parameter("amount_c"))
 	lane = float(m.get_shader_parameter("lane"))
@@ -68,8 +84,9 @@ func _ready() -> void:
 	_plants()
 	_stones()
 	_litter()
+	_works()
 	_scars()
-	field = self
+	ImpactFX.ground = self
 
 
 # ---------------------------------------------------------------------------------------------------- the ground
@@ -197,7 +214,7 @@ func _spread(mesh: Mesh, list: Array, mat: Material, far: float, shadow: bool = 
 static func _mesh_of(k: String) -> Mesh:
 	if not _meshes.has(k):
 		match k:
-			"turf": _meshes[k] = _clump(16, 0.17, 0.36, 0.021, 0.30, 0.55)
+			"turf": _meshes[k] = _clump(12, 0.17, 0.36, 0.021, 0.30, 0.55)
 			"tall": _meshes[k] = _clump(11, 0.55, 1.05, 0.020, 0.16, 0.42)
 			"bloom": _meshes[k] = _flowers()
 			"rock0": _meshes[k] = _rock(3, 9)
@@ -292,23 +309,47 @@ static func _rock(sd: int, cuts: int, subdiv: int = 2) -> ArrayMesh:
 			pts.append(v)
 		if pts.all(func(v): return v.y < -0.35):
 			continue      # under the ground
-		var nn: Vector3 = (pts[2] - pts[0]).cross(pts[1] - pts[0])
+		var nn: Vector3 = (pts[1] - pts[0]).cross(pts[2] - pts[0])
 		if nn.length() < 0.00001:
 			continue
 		st.set_normal(nn.normalized())
-		for v in pts:
-			st.add_vertex(v)
+		for i in [0, 2, 1]:      # (Godot's front faces run clockwise)
+			st.add_vertex(pts[i])
 	return st.commit()
+
+
+## Tall broken rock where no tree grows (ember, a cave): at each place a tooth of stone, its lesser ones and its rubble.
+func spires(at: Array[Transform3D]) -> void:
+	var mat := _rock_mat("T_BasaltSlab" if land == "ember" else "T_Rock")
+	if land == "ember":
+		mat.set_shader_parameter("tint", Color(0.72, 0.66, 0.68))
+	var list: Array = []
+	for t in at:
+		var k: float = t.basis.get_scale().x
+		for q in 4:
+			var r := k * (1.0 if q == 0 else rng.randf_range(0.35, 0.7))
+			var tall := r * (rng.randf_range(2.6, 3.8) if q < 2 else rng.randf_range(0.8, 1.6))
+			var off := Vector2.ZERO if q == 0 else Vector2.from_angle(rng.randf() * TAU) * k * rng.randf_range(0.8, 1.5)
+			var tone := rng.randf_range(0.8, 1.1)
+			list.append([Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.16, 0.16), rng.randf() * TAU, rng.randf_range(-0.16, 0.16)))
+					.scaled(Vector3(r, tall, r * rng.randf_range(0.75, 1.1))), t.origin + Vector3(off.x, tall * 0.25, off.y)), Color(tone, tone, tone)])
+	_spread(_mesh_of("rock0"), list, mat, 160.0, true, 48.0)
+
+
+func _rock_mat(tex_name: String = "T_Rock") -> ShaderMaterial:
+	var d: Dictionary = LANDS[land]
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/battle_rock.gdshader")
+	mat.set_shader_parameter("tex", GroundMat.tex(tex_name))
+	mat.set_shader_parameter("tint", d["rock"])
+	mat.set_shader_parameter("cover", d["cover"])
+	mat.set_shader_parameter("cover_amount", d["cov"])
+	return mat
 
 
 func _stones() -> void:
 	var d: Dictionary = LANDS[land]
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/battle_rock.gdshader")
-	mat.set_shader_parameter("tex", GroundMat.tex("T_Rock"))
-	mat.set_shader_parameter("tint", d["rock"])
-	mat.set_shader_parameter("cover", d["cover"])
-	mat.set_shader_parameter("cover_amount", d["cov"])
+	var mat := _rock_mat()
 	var put := {"rock0": [], "rock1": [], "pebble": []}
 	var tries := 0
 	var made := 0
@@ -378,6 +419,70 @@ func _litter() -> void:
 		inst.free()
 
 
+## What each side set up before the fight: sharpened stakes at the ends of its line and standards in its colour behind
+## them; the Hollow have neither: crystals break out of the ground where they gather. They frame the field.
+func _works() -> void:
+	if kind == "vault":
+		return
+	var hollow := foe_colour.a <= 0.0
+	var logs: Array = []
+	var poles: Array = []
+	var flags := [[], []]
+	for side in [0, 1]:
+		var z0 := 5.0 if side == 0 else -11.0
+		var fwd := -1.0 if side == 0 else 1.0
+		if side == 1 and (hollow or kind == "siege" or kind == "night"):
+			continue
+		for x0 in [-15.0, 15.0]:
+			for i in 7:
+				var p := Vector3(x0 + (i - 3) * 0.62 + rng.randf_range(-0.12, 0.12), 0, z0 + rng.randf_range(-0.35, 0.35))
+				logs.append([Transform3D(Basis.from_euler(Vector3(fwd * rng.randf_range(0.65, 0.9), rng.randf_range(-0.25, 0.25), 0))
+						.scaled(Vector3(1, rng.randf_range(0.85, 1.15), 1)), p), Color(1, 1, 1) * rng.randf_range(0.8, 1.1)])
+		for x in [-11.5, 11.5, -17.5, 17.5]:
+			var at := Vector3(x + rng.randf_range(-0.6, 0.6), 0, z0 - fwd * rng.randf_range(4.0, 6.0))
+			var lean := Basis.from_euler(Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.06, 0.06)))
+			poles.append([Transform3D(lean, at), Color.WHITE])
+			flags[side].append([Transform3D(lean, at + lean * Vector3(0.66, 3.35, 0.0)), Color.WHITE])
+	var wood := MapProps.tmat("T_Timber", 1.1, Color(0.72, 0.60, 0.50))
+	var stake := CylinderMesh.new()
+	stake.top_radius = 0.0
+	stake.bottom_radius = 0.17
+	stake.height = 2.9
+	stake.radial_segments = 6
+	stake.rings = 1
+	_spread(stake, logs, wood, 120.0, true, 400.0)
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.045
+	pole.bottom_radius = 0.06
+	pole.height = 9.0       # half of it in the ground
+	pole.radial_segments = 6
+	pole.rings = 1
+	_spread(pole, poles, wood, 120.0, true, 400.0)
+	var cloth := PlaneMesh.new()
+	cloth.size = Vector2(1.25, 2.1)
+	cloth.subdivide_width = 5
+	cloth.subdivide_depth = 5
+	cloth.orientation = PlaneMesh.FACE_Z
+	for side in [0, 1]:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/banner.gdshader")
+		m.set_shader_parameter("colour", our_colour if side == 0 else foe_colour)
+		m.set_shader_parameter("width", 1.25)
+		m.set_shader_parameter("weave", GroundMat.tex("T_Cloth"))
+		_spread(cloth, flags[side], m, 120.0, false, 400.0)
+	if hollow and kind == "":
+		MapProps._begin()
+		var root := Node3D.new()
+		add_child(root)
+		for x in [-15.5, -12.5, 13.0, 16.0]:
+			MapProps._crystals(root, Vector3(x, -0.25, -13.5 + rng.randf_range(-3.5, 3.5)), rng.randf_range(1.2, 2.6), rng.randf() * TAU)
+		MapProps._finish(root)
+
+
+var our_colour := Color(0.62, 0.12, 0.08)
+var foe_colour := Color(0, 0, 0, 0)      # alpha 0: the Hollow, who carry none
+
+
 static func _under(top: Node3D, n: Node3D) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var c: Node = n
@@ -390,7 +495,6 @@ static func _under(top: Node3D, n: Node3D) -> Transform3D:
 # ------------------------------------------------------------------------------------------- what the fight leaves
 
 const SCARS := 72
-static var field: BattleGround
 var _scar_mm: MultiMesh
 var _scar_i := 0
 
@@ -417,10 +521,10 @@ func _scars() -> void:
 
 
 ## A blow at `p` churns the ground (kind "hit", "dust", "stone"), fire burns it. The oldest marks are used again.
-static func scar(p: Vector3, size: float, what: String) -> void:
-	if not is_instance_valid(field) or not field.is_inside_tree() or p.y > 3.0:
+func scar(p: Vector3, size: float, what: String) -> void:
+	if p.y > 3.0:
 		return
-	var g := field
+	var g := self
 	var i := g._scar_i % SCARS
 	g._scar_i += 1
 	g._scar_mm.visible_instance_count = mini(g._scar_i, SCARS)

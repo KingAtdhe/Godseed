@@ -7,6 +7,10 @@ extends GPUParticles3D
 ##   "fire"  - Flameborn's Fire Burst: a ring of flame racing outward along the ground (size = radius)
 ## ImpactFX.spawn(parent, world_position, kind, size)
 
+## The battlefield's land, which keeps the marks of the blows (BattleGround sets itself; no class name here: the Game
+## autoload compiles this script).
+static var ground: Node
+
 var kind := "hit"
 var size := 1.0
 
@@ -19,7 +23,8 @@ static func spawn(parent: Node, pos: Vector3, k: String, s: float = 1.0) -> Impa
 	fx.size = s
 	parent.add_child(fx)
 	fx.global_position = pos
-	BattleGround.scar(pos, s, k)
+	if is_instance_valid(ground):
+		ground.call("scar", pos, s, k)
 	return fx
 
 
@@ -103,6 +108,7 @@ func _ready() -> void:
 			_grow_curve(pm, 0.6, 1.4)
 			# normal blending: additive flames wash out to cream on the light steppe ground
 			quad.size = Vector2(1.3, 1.5)
+			quad.center_offset = Vector3(0, 0.62, 0)     # they stand on the ground (the earth cut their feet off in a straight line)
 			ramp.set_color(0, Color(1.0, 0.9, 0.5, 0.95))
 			ramp.set_color(1, Color(0.18, 0.16, 0.15, 0.0))   # ends as thin smoke
 			ramp.add_point(0.25, Color(1.0, 0.5, 0.06, 0.9))

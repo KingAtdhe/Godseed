@@ -47,7 +47,7 @@ func _shot(n: String) -> void:
 	if OS.get_environment("CENSUS") != "":     # what each part of the scene costs
 		var all: Dictionary = {}
 		for g in current_scene.get_children():
-			var parts: Array = g.get_children() if g is BattleGround else [g]
+			var parts: Array = g.get_children() if g.name == "Land" else [g]
 			for c in parts:
 				if c is Node3D and not c is Camera3D and not c is Light3D and (c as Node3D).visible:
 					var k := "units" if c is Unit else String(c.name).rstrip("0123456789")
@@ -64,8 +64,8 @@ func _shot(n: String) -> void:
 			await _frames(2)
 			print("   %-28s x%3d  draws %4d  tris %7d" % [k, all[k].size(), d0 - rs.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 					t0 - rs.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
-			for c in all[k]:
-				c.visible = true
+			d0 = rs.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)      # (what is hidden stays hidden)
+			t0 = rs.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	root.disable_3d = true
 
 

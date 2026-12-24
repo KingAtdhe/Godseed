@@ -82,20 +82,21 @@ const BATTLE := preload("res://shaders/battle_ground.gdshader")
 const FIELDS := {
 	"grass": {"a": "T_Grass", "ta": Color(0.60, 0.70, 0.56), "ta2": Color(0.80, 0.76, 0.50), "sat": 0.70, "tile_a": 3.0, "b": "T_Steppe", "tb": Color(0.46, 0.60, 0.50),
 			"c": "T_Soil", "tc": Color(0.98, 1.06, 1.08), "amount_b": 0.20, "amount_c": 0.13, "lane": 0.42},
-	"steppe": {"a": "T_Steppe", "ta": Color(0.80, 0.76, 0.66), "ta2": Color(0.98, 0.84, 0.66), "sat": 0.78, "b": "T_Grass", "tb": Color(0.80, 0.70, 0.36),
-			"c": "T_Soil", "tc": Color(1.42, 1.40, 1.26), "amount_b": 0.16, "amount_c": 0.22, "lane": 0.40, "tile_a": 3.8},
+	"steppe": {"a": "T_Steppe", "ta": Color(0.70, 0.72, 0.74), "ta2": Color(0.86, 0.80, 0.74), "sat": 0.52, "b": "T_Grass", "tb": Color(0.80, 0.70, 0.36),
+			"c": "T_Soil", "tc": Color(1.40, 1.62, 1.75), "amount_b": 0.14, "amount_c": 0.18, "lane": 0.40, "tile_a": 3.8},
 	"snow": {"a": "T_Snow", "ta": Color(0.66, 0.72, 0.84), "ta2": Color(0.80, 0.80, 0.86), "sat": 0.9, "b": "T_Snow", "tb": Color(0.52, 0.60, 0.76),
-			"c": "T_Rock", "tc": Color(0.50, 0.50, 0.54), "amount_b": 0.34, "amount_c": 0.10, "lane": 0.24, "tile_a": 7.0, "tile_b": 4.4,
+			"c": "T_Rock", "tc": Color(0.74, 0.76, 0.84), "amount_b": 0.34, "amount_c": 0.07, "lane": 0.22, "tile_a": 7.0, "tile_b": 4.4,
 			"tile_c": 4.0, "normal": 0.7, "gloss": 0.2},
-	"marsh": {"a": "T_Marsh", "ta": Color(0.92, 0.92, 0.78), "ta2": Color(1.10, 1.00, 0.76), "sat": 0.85, "b": "T_Grass", "tb": Color(0.42, 0.47, 0.26),
+	"marsh": {"a": "T_Marsh", "ta": Color(0.92, 0.92, 0.78), "ta2": Color(1.10, 1.00, 0.76), "sat": 0.85, "b": "T_Grass", "tb": Color(0.44, 0.44, 0.34),
 			"c": "T_Soil", "tc": Color(0.62, 0.58, 0.50), "amount_b": 0.34, "amount_c": 0.16, "lane": 0.34, "tile_a": 5.6, "gloss": 0.45},
-	"ember": {"a": "T_Ash", "ta": Color(0.92, 0.84, 0.82), "ta2": Color(1.15, 0.96, 0.88), "sat": 0.9, "b": "T_BasaltSlab", "tb": Color(0.62, 0.58, 0.60),
-			"c": "T_Soil", "tc": Color(0.52, 0.44, 0.42), "amount_b": 0.26, "amount_c": 0.16, "lane": 0.40, "tile_a": 5.0, "tile_b": 5.0, "emit": 1.5},
-	"cave": {"a": "T_Rock", "ta": Color(0.42, 0.46, 0.56), "ta2": Color(0.56, 0.58, 0.66), "sat": 0.7, "b": "T_BasaltSlab", "tb": Color(0.62, 0.72, 0.95),
+	"ember": {"a": "T_Ash", "ta": Color(0.72, 0.74, 0.82), "ta2": Color(1.10, 1.02, 1.00), "sat": 0.22, "b": "T_BasaltSlab", "tb": Color(0.80, 0.84, 0.92),
+			"c": "T_Soil", "tc": Color(0.50, 0.58, 0.68), "amount_b": 0.26, "amount_c": 0.16, "lane": 0.40, "tile_a": 4.4, "tile_b": 5.0, "emit": 2.4,
+			"calm": 0.35, "normal": 0.9},
+	"cave": {"a": "T_Rock", "ta": Color(0.56, 0.58, 0.64), "ta2": Color(0.74, 0.74, 0.78), "sat": 0.6, "b": "T_BasaltSlab", "tb": Color(0.95, 1.05, 1.25),
 			"c": "T_Soil", "tc": Color(0.46, 0.48, 0.56), "amount_b": 0.36, "amount_c": 0.20, "lane": 0.36, "tile_a": 5.0, "tile_b": 4.6, "gloss": 0.3},
 }
 ## The middle colour of each cover's painting (measured; the shader calms it toward this).
-const MEAN := {"T_Grass": Color(0.36, 0.55, 0.15), "T_Steppe": Color(0.76, 0.58, 0.24), "T_Snow": Color(0.84, 0.88, 0.95), "T_Marsh": Color(0.28, 0.26, 0.17), "T_Ash": Color(0.26, 0.14, 0.10), "T_Rock": Color(0.46, 0.46, 0.45)}
+const MEAN := {"T_Grass": Color(0.36, 0.55, 0.15), "T_Steppe": Color(0.76, 0.58, 0.24), "T_Snow": Color(0.84, 0.88, 0.95), "T_Marsh": Color(0.28, 0.26, 0.17), "T_Ash": Color(0.17, 0.14, 0.13), "T_Rock": Color(0.46, 0.46, 0.45)}
 static var _battle_shader: Array = [null, null]
 
 

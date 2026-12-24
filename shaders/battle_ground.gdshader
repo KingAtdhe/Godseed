@@ -55,6 +55,10 @@ void fragment() {
 	a = mix(a, texture(tex_a, ua2).rgb, turn);
 #endif
 	vec3 raw = a;
+	float hot = smoothstep(0.58, 0.84, m.a * 0.5 + m.r * 0.5);
+	if (emit > 0.0) {     // ember: outside the hot places the web of cracks is cold black
+		a = mix(a, vec3(0.012, 0.011, 0.012), smoothstep(0.02, 0.16, a.r - a.b) * (1.0 - hot));
+	}
 	a = mix(a, mean_a, calm);
 #ifndef LOW
 	a *= 0.75 + 0.25 * luma(texture(tex_a, p / 27.0, 1.5).rgb) / luma(mean_a);     // the painting once more, huge and soft: broad brushwork
@@ -89,9 +93,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = normal_strength;
 #endif
 	if (emit > 0.0) {
-		float hot = smoothstep(0.55, 0.85, m.a * 0.5 + m.r * 0.5);
 		float crack = smoothstep(0.16, 0.42, raw.r - raw.b) * (1.0 - wb) * (1.0 - wc);
-		ALBEDO = mix(ALBEDO, vec3(0.035, 0.03, 0.03), crack * (1.0 - hot));
 		EMISSION = emit_color * crack * emit * hot * 1.6;
 	}
 }

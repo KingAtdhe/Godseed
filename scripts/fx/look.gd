@@ -152,11 +152,11 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 ## contrast, saturation].
 const BATTLE_LIGHT := {
 	"grass": [Color(1.0, 0.89, 0.72), 1.95, 52.0, Color(0.72, 0.80, 0.86), Color(0.52, 0.66, 0.72), 0.55, 1.06, 1.02],
-	"steppe": [Color(1.0, 0.82, 0.56), 2.0, 42.0, Color(0.86, 0.78, 0.68), Color(0.80, 0.66, 0.48), 0.60, 1.12, 1.05],
+	"steppe": [Color(1.0, 0.87, 0.68), 1.9, 46.0, Color(0.86, 0.78, 0.68), Color(0.80, 0.66, 0.48), 0.60, 1.08, 1.0],
 	"snow": [Color(1.0, 0.90, 0.78), 1.6, 40.0, Color(0.66, 0.76, 0.92), Color(0.62, 0.72, 0.88), 0.70, 1.12, 1.05],
 	"marsh": [Color(0.96, 0.92, 0.72), 1.7, 46.0, Color(0.62, 0.72, 0.68), Color(0.40, 0.50, 0.44), 0.75, 1.12, 1.02],
-	"ember": [Color(1.0, 0.70, 0.48), 2.0, 44.0, Color(0.74, 0.54, 0.50), Color(0.36, 0.17, 0.12), 0.75, 1.10, 1.06],
-	"cave": [Color(0.66, 0.84, 1.0), 1.4, 58.0, Color(0.42, 0.54, 0.72), Color(0.03, 0.05, 0.09), 0.9, 1.10, 1.05]}
+	"ember": [Color(1.0, 0.80, 0.62), 2.4, 46.0, Color(0.72, 0.62, 0.62), Color(0.30, 0.17, 0.13), 0.7, 1.06, 1.02],
+	"cave": [Color(0.86, 0.93, 1.0), 1.7, 58.0, Color(0.42, 0.54, 0.72), Color(0.03, 0.05, 0.09), 0.9, 1.10, 1.05]}
 
 
 static func battle_sun(sun: DirectionalLight3D, land: String) -> void:
@@ -169,9 +169,11 @@ static func battle_sun(sun: DirectionalLight3D, land: String) -> void:
 	sun.shadow_blur = 1.0
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2
-	sun.directional_shadow_max_distance = 62.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS     # two passes instead of four
-	sun.directional_shadow_split_1 = 0.45
+	# one pass over just what is in view (Battlefield follows the zoom with the distance): as sharp as the two splits were,
+	# and every body is drawn into the shadow map once instead of twice
+	sun.directional_shadow_max_distance = 56.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_fade_start = 0.9
 	unit_air(Color(0.40, 0.55, 0.82).lerp(d[3], 0.25), (d[0] as Color).lerp(Color.WHITE, 0.3) * 1.15, Color(0.15, 0.12, 0.09), d[0])
 
 
@@ -222,7 +224,7 @@ static var _air: Array = [Color(0.42, 0.56, 0.8), Color(1.0, 0.95, 0.84), Color(
 static var cloth := [Color(0.7, 0.1, 0.08, 0.0), Color(0.7, 0.1, 0.08, 0.0)]
 ## Cloth colours by domain: DOMAIN_MAIN is for roofs, on a man of 90 pixels it has to be clearer.
 const CLOTH := {"ember": Color(0.72, 0.10, 0.06), "tide": Color(0.05, 0.42, 0.50), "verdant": Color(0.20, 0.42, 0.10),
-		"umbra": Color(0.34, 0.16, 0.56), "aurum": Color(0.10, 0.25, 0.68)}
+		"umbra": Color(0.24, 0.12, 0.38), "aurum": Color(0.08, 0.17, 0.42)}
 
 
 static func _unit_shader(two_sided: bool, low: bool) -> Shader:
@@ -292,10 +294,11 @@ static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> Shade
 	if src.roughness_texture == null:
 		m.set_shader_parameter("metal_scale", src.metallic)
 		m.set_shader_parameter("rough_add", src.roughness - 1.0)
+	var paragon := "Paragons" in src.resource_name     # manes and tails of light: half its picture glows
 	if src.emission_enabled:
 		m.set_shader_parameter("emission_tex", src.emission_texture)
-		m.set_shader_parameter("emission_energy", minf(src.emission_energy_multiplier, 1.7 if hollow else 3.0))
-		m.set_shader_parameter("emission_col", src.emission if src.emission != Color.BLACK else Color.WHITE)
+		m.set_shader_parameter("emission_energy", minf(src.emission_energy_multiplier, 1.7 if hollow else (1.2 if paragon else 2.2)))
+		m.set_shader_parameter("emission_col", Color(1.0, 0.70, 0.22) if paragon else (src.emission if src.emission != Color.BLACK else Color.WHITE))
 	if hollow:
 		m.set_meta("own_rim", true)
 		m.set_shader_parameter("rim_col", Color(0.45, 0.8, 1.0))

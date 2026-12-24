@@ -49,8 +49,8 @@ static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: Directio
 		"vault":
 			e.background_color = Color(0.02, 0.03, 0.05)
 			e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-			e.ambient_light_color = Color(0.36, 0.48, 0.68)
-			e.ambient_light_energy = 0.75   # (0.65 of the old, grey light left your own troops as black shapes)
+			e.ambient_light_color = Color(0.46, 0.52, 0.64)
+			e.ambient_light_energy = 0.8   # (0.65 of the old, grey light left your own troops as black shapes)
 			e.fog_light_color = Color(0.03, 0.06, 0.10)
 			Look.unit_air(Color(0.20, 0.42, 0.62), Color(0.70, 0.95, 1.0), Color(0.05, 0.06, 0.09), Color(0.55, 0.85, 1.0))
 			for at in [Vector3(-14, 3.5, -8), Vector3(14, 3.5, -10), Vector3(0, 9.0, -19)]:
@@ -180,7 +180,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 		wall.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.0, 1.6),
 				rng.randf_range(0.5, 0.9), rng.randf_range(1.0, 1.6))), Vector3(side * rng.randf_range(7.0, 16.0), -0.6,
 				rng.randf_range(-28.0, -23.0))))
-	root.add_child(MapProps.spires(wall, Color(0.6, 0.64, 0.74), 0.03, "T_Rock"))   # (obsidian was black with ember cracks)
+	root.add_child(BattleGround.teeth(wall, "cave"))
 	# the cave: dark spires closing in on every side, the lane left open
 	var xf: Array[Transform3D] = []
 	for i in 46:
@@ -189,11 +189,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r * 0.9 - 4.0)
 		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.8, 3.4),
 				rng.randf_range(2.5, 5.5), rng.randf_range(1.8, 3.4))), p))
-	for i in 10:   # hanging teeth far over the field, catching the crystal light
-		var p2 := Vector3(rng.randf_range(-30, 30), 22.0, rng.randf_range(-60, -32))
-		xf.append(Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3(2.0, rng.randf_range(2.0, 3.5), 2.0)), p2))
-	var sp := MapProps.spires(xf, Color(0.4, 0.43, 0.52), 0.02, "T_Rock")
-	root.add_child(sp)
+	root.add_child(BattleGround.teeth(xf, "cave"))
 	MapProps._begin()
 	for i in 12:   # Hollow crystals round the edge: the cyan light
 		var side := -1.0 if i % 2 == 0 else 1.0
