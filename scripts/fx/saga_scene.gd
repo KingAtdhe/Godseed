@@ -192,7 +192,7 @@ static func _siege(camp: Dictionary, ground: BattleGround) -> Node3D:
 	if id == "heart":
 		place = Node3D.new()
 		MapProps._model(place, "sanctum", "Sanctum", Vector3(0, -0.2, 0), 1.25)
-		place.position = Vector3(0, 0, -41)
+		place.position = Vector3(0, 0, -38)
 	elif id.begins_with("gate"):
 		place = MapProps.gate()
 		place.scale = Vector3.ONE * 0.8
@@ -205,7 +205,7 @@ static func _siege(camp: Dictionary, ground: BattleGround) -> Node3D:
 		place = MapProps.pass_fortress(int(camp.get("tier", 1)))
 		place.get_node("hollow").queue_free()
 		place.scale = Vector3.ONE * 1.15
-		place.position = Vector3(0, 0, -38)
+		place.position = Vector3(0, 0, -34)
 	root.add_child(place)
 	# their line toward you: palisade and shooting walls with gaps they sally through; behind it the engines, on both sides the tents
 	ground.props([["palisade", Vector3(-10.6, 0, -18.4), 0.12, 1.0], ["palisade", Vector3(-7.7, 0, -18.7), 0.05, 1.0], ["palisade", Vector3(7.7, 0, -18.7), -0.05, 1.0], ["palisade", Vector3(10.6, 0, -18.4), -0.12, 1.0],

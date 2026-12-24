@@ -86,10 +86,10 @@ func _ready() -> void:
 		get_tree().create_timer(1.0).timeout.connect(_sound.bind("collapse"))
 	# the siege row stands 12 m back: further out when there is one, or it starts under the buttons
 	var siege := _units(0).any(func(u): return u.unit_class == "siege")
-	var far := 32.0 if siege else 27.0
+	var far := 26.5 if siege else 22.5
 	cam.distance = far
 	cam.zoom_by(far / 22.0)
-	cam.look_at_point(Vector3(0, 0, 4.5 if siege else 2.5))
+	cam.look_at_point(Vector3(0, 0, 3.4 if siege else 1.6))
 
 
 ## The late sounds of a battle, as methods: a timer of a battle that was left finds nobody (a lambda without `self` still
@@ -103,6 +103,7 @@ func _god_word(key: String) -> void:
 
 
 func _exit_tree() -> void:
+	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"), true)
 	SfxBus.leave_battle()
 
 
@@ -126,6 +127,7 @@ func _build_world() -> void:
 	# lies beside it, not hidden under it (from the front, as before, everything was evenly lit and flat)
 	var sun := DirectionalLight3D.new()
 	Look.battle_sun(sun, land)
+	RenderingServer.directional_shadow_atlas_set_size(3072, true)      # one tight pass that follows the zoom: 14 MB less than the map's
 	add_child(sun)
 	_sun = sun
 
@@ -143,9 +145,13 @@ func _build_world() -> void:
 	SagaScene.mood(camp, self, e, sun)
 
 	cam = RTSCamera.new()
-	cam.pitch_range = Vector2(30.0, 38.0)     # lower than the map's: bodies show more than their heads, and the land behind them
+	# lower and wider than the map's: bodies show more than their heads, and what stands behind the enemy closes the picture
+	cam.pitch_range = Vector2(27.0, 37.0)
+	cam.min_distance = 6.5
+	cam.max_distance = 38.0
 	cam.bounds = Rect2(-25, -28, 50, 52)
 	add_child(cam)
+	cam.fov = 48.0
 
 
 var _env: Environment
@@ -622,12 +628,38 @@ func _end(won: bool) -> void:
 	SfxBus.crowd(0.0)
 	SfxBus.play("victory" if won else "defeat")
 	get_tree().create_timer(1.6).timeout.connect(_god_word.bind("win" if won else "loss"))
+	_end_light(won)
 	if won:
 		for u in _units(0, true):
 			if u.has_state("Cheer"):
 				u.play("Cheer")
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
 	_banner.visible = true
+
+
+## The field answers the end of the battle: won, the god's sign opens round your leader, light rises from those who stand and
+## the camera comes nearer; lost, the colours leave the land.
+func _end_light(won: bool) -> void:
+	if not won:
+		var tl := create_tween().set_parallel(true)
+		tl.tween_property(_env, "adjustment_saturation", _env.adjustment_saturation * 0.35, 1.8)
+		tl.tween_property(_env, "adjustment_brightness", 0.82, 1.8)
+		return
+	var stand := _units(0, true)
+	if stand.is_empty():
+		return
+	var lead: Unit = hero if is_instance_valid(hero) and hero.alive else (champ if is_instance_valid(champ) and champ.alive else stand[0])
+	var col: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["aurum"])
+	FxLayer.power(self, lead.global_position, Game.domain, 5.0, false)
+	SkillFX.ring(self, lead.global_position, col, 5.0, 3.2, SkillFX.circle_of(Game.domain))
+	if GameSettings.quality == "high":
+		for i in mini(stand.size(), 12):
+			FxLayer.puff(self, stand[i].global_position + Vector3.UP * 0.2, {"sprite": "sparkle", "n": 6, "life": 2.2, "size": 0.40, "r": 0.5, "up": 1.5, "drag": 0.2, "add": true, "erode": 0.3, "boost": 1.5,
+					"burst": 0.1, "grow": [0.5, 1.0], "cols": [Color(col, 0.0), Color(col.lightened(0.4), 0.9), Color(col, 0.0)], "offs": [0.0, 0.25, 1.0]})
+	if not GameSettings.reduce_motion and _touches.is_empty():
+		var tw := create_tween()
+		tw.tween_method(func(p: Vector3) -> void: cam.look_at_point(p), cam.focus, lead.global_position, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		cam._zoom_target = clampf(cam.distance, 12.5, 17.0)
 
 
 ## A painted band across the middle of the screen behind the VICTORY / DEFEAT lettering, with a gold rail above and

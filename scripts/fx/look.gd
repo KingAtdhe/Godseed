@@ -151,9 +151,9 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 ## Each land its own hour: [sun colour, energy, height of the sun in degrees, horizon of the ambient sky, haze, its share,
 ## contrast, saturation].
 const BATTLE_LIGHT := {
-	"grass": [Color(1.0, 0.89, 0.72), 2.05, 50.0, Color(0.74, 0.82, 0.88), Color(0.56, 0.69, 0.74), 0.72, 1.06, 1.04],
-	"steppe": [Color(1.0, 0.86, 0.66), 2.0, 44.0, Color(0.88, 0.80, 0.70), Color(0.86, 0.71, 0.52), 0.78, 1.08, 1.02],
-	"snow": [Color(1.0, 0.90, 0.78), 1.65, 40.0, Color(0.74, 0.80, 0.90), Color(0.68, 0.76, 0.87), 0.85, 1.10, 0.96],
+	"grass": [Color(1.0, 0.89, 0.72), 2.05, 50.0, Color(0.74, 0.82, 0.88), Color(0.56, 0.69, 0.74), 0.68, 1.06, 1.04],
+	"steppe": [Color(1.0, 0.86, 0.66), 2.0, 44.0, Color(0.88, 0.80, 0.70), Color(0.86, 0.71, 0.52), 0.70, 1.08, 1.02],
+	"snow": [Color(1.0, 0.90, 0.78), 1.65, 40.0, Color(0.74, 0.80, 0.90), Color(0.68, 0.76, 0.87), 0.72, 1.10, 0.96],
 	"marsh": [Color(1.0, 0.92, 0.68), 2.1, 44.0, Color(0.76, 0.82, 0.70), Color(0.58, 0.66, 0.50), 0.80, 1.06, 1.04],
 	"ember": [Color(1.0, 0.84, 0.70), 2.3, 44.0, Color(0.80, 0.70, 0.70), Color(0.42, 0.20, 0.14), 0.80, 1.06, 1.05],
 	"cave": [Color(0.86, 0.93, 1.0), 1.9, 58.0, Color(0.46, 0.60, 0.80), Color(0.04, 0.09, 0.15), 0.9, 1.08, 1.06]}
@@ -298,6 +298,12 @@ static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> Shade
 	m.set_shader_parameter("albedo_tex", src.albedo_texture)
 	m.set_shader_parameter("albedo_col", src.albedo_color)
 	m.set_shader_parameter("orm_tex", src.roughness_texture)
+	# Low never reads the normal map: let go of it (the model's own material kept it in memory); High fetches it again
+	if low and src.normal_texture and src.normal_texture.resource_path != "":
+		src.set_meta("normal", src.normal_texture.resource_path)
+		src.normal_texture = null
+	elif not low and src.normal_texture == null and src.has_meta("normal"):
+		src.normal_texture = load(src.get_meta("normal"))
 	if src.normal_texture and not low:
 		m.set_shader_parameter("normal_tex", src.normal_texture)
 	if src.roughness_texture == null:
@@ -311,7 +317,7 @@ static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> Shade
 	if hollow:
 		m.set_meta("own_rim", true)
 		m.set_shader_parameter("rim_col", Color(0.45, 0.8, 1.0))
-		m.set_shader_parameter("rim_amount", 1.7)
+		m.set_shader_parameter("rim_amount", 3.2)
 		m.set_shader_parameter("pulse", 1.0)
 	_breathe(m)
 	return m
