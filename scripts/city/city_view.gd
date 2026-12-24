@@ -408,17 +408,6 @@ func _make_plot(id: String) -> void:
 	# fenced yard; an empty lot is a fenced dirt yard.
 	if id == "sanctum":
 		_plaza(root)
-	elif lv <= 0:
-		var base := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = foot * 0.4   # a small worked patch inside the yard, grass round it
-		cm.bottom_radius = foot * 0.42
-		cm.height = 0.12
-		cm.radial_segments = 24
-		base.mesh = cm
-		base.position.y = 0.05
-		base.material_override = GroundMat.make("plot")
-		root.add_child(base)
 	if id != "sanctum":
 		_yard(root, id, foot * YARD_K, lv > 0)
 	if lv > 0 and d["model"] != "" and not (id == "sanctum" and Game.tut == Tutorial.PLANT):
@@ -435,45 +424,19 @@ func _make_plot(id: String) -> void:
 		if id != "sanctum":
 			_tier_trim(root, foot, lv)
 	elif lv <= 0:
-		# an empty plot: packed dirt (GroundMat "plot"), loose stones round the rim, a few stakes
+		# a lot waiting for work: a footing of dressed stone laid out, timber, a cart, tools and a sign by the way in
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(id)
-		var rock := MapProps.tmat("T_Rock", 1.5, Color(0.85, 0.82, 0.78))
-		var stones := SurfaceTool.new()  # all the stones of a plot in one mesh: one draw call
-		stones.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var sm := SphereMesh.new()
-		sm.radial_segments = 6
-		sm.rings = 3
-		for k in 14:
-			var a := TAU * k / 14.0 + rng.randf_range(-0.15, 0.15)
-			var sz := rng.randf_range(0.25, 0.5)
-			var at := Vector3(cos(a), 0, sin(a)) * foot * rng.randf_range(0.38, 0.44) + Vector3(0, 0.25, 0)
-			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(
-					Vector3(sz * 2.0, sz * 1.1 * rng.randf_range(0.45, 0.7), sz * 2.0 * rng.randf_range(0.7, 1.2)))
-			stones.append_from(sm, 0, Transform3D(b, at))
-		var rk := MeshInstance3D.new()
-		rk.mesh = stones.commit()
-		rk.material_override = rock
-		root.add_child(rk)
-		for k in 4:
-			var a := TAU * k / 4.0 + PI / 4.0
-			var st := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.25, 1.2, 0.25)
-			st.mesh = bm
-			st.material_override = MapProps.tmat("T_WoodPlanks", 1.0)
-			st.position = Vector3(cos(a), 0, sin(a)) * foot * 0.32 + Vector3(0, 0.6, 0)
-			root.add_child(st)
-		# a builder's timber pile and a sign by the gate: this is a site waiting for work
-		var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.9, 0.78, 0.62))
-		MapProps._begin()
-		for row in 3:
-			for k in 3 - row:
-				MapProps._box(root, Vector3(2.6, 0.3, 0.3), wood,
-						Vector3(-foot * 0.15, 0.15 + row * 0.28, foot * 0.1 + (k - (2 - row) * 0.5) * 0.32), PI * 0.5)
-		MapProps._box(root, Vector3(0.12, 1.4, 0.12), wood, Vector3(foot * 0.18, 0.7, foot * 0.5))
-		MapProps._box(root, Vector3(1.1, 0.6, 0.08), wood, Vector3(foot * 0.18, 1.3, foot * 0.5))
-		MapProps._finish(root)
+		var lot := [["logs", Vector3(-3.6, 0, 1.8), 1.4, 1.1], ["cart" if rng.randf() < 0.5 else "wagon", Vector3(3.9, 0, 1.2), rng.randf_range(0.6, 2.2), 1.05],
+				["sign", Vector3(2.2, 0, 6.6), 0.2, 1.1], ["crate", Vector3(4.6, 0, -2.4), 0.4, 1.1], ["crate", Vector3(4.2, 0.85, -2.3), 1.0, 0.7],
+				["barrel", Vector3(-4.6, 0, -1.6), 0.0, 1.1], ["stump", Vector3(-3.2, 0, -5.2), 0.0, 1.4]]
+		for k in 5:   # the first course of the walls, a gap where the door will be
+			for side in [-1.0, 1.0]:
+				lot.append(["wall", Vector3(side * 2.75, -0.12, -3.6 + k * 1.05), PI * 0.5, 0.56])
+			if k != 2:
+				lot.append(["wall", Vector3(-2.1 + k * 1.05, -0.12, 1.1), 0.0, 0.56])
+			lot.append(["wall", Vector3(-2.1 + k * 1.05, -0.12, -4.1), 0.0, 0.56])
+		MapProps.kit_group(root, lot)
 	var l := Label3D.new()
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true

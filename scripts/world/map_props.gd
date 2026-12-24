@@ -304,8 +304,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		far_town.append_from(kit("house_far"), 0, spot)
 		placed += 1
 	var paved := _disc(7.7, 10)
-	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.07, 0)))
-	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.07, 0)))
+	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.11, 0)))
+	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y + 0.11, 0)))
 	var out_there := MeshInstance3D.new()
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
@@ -341,6 +341,7 @@ static func _disc(r: float, slice: int, tint := Color(0.92, 0.84, 0.74)) -> Arra
 			st.set_uv(Vector2(p.x, p.z) / 2.6)
 			st.set_uv2(Vector2(slice, 0))
 			st.add_vertex(p)
+	st.index()   # append_from drops unindexed triangles once the batch has indices
 	return st.commit()
 
 

@@ -58,7 +58,7 @@ void fragment() {
 		vec2 uv = vec2(along, run);
 		vec3 rt = texture(detail, vec3(uv / row, 4.0)).rgb;
 		float rl = luma(rt) / 0.115;
-		vec3 roof_col = mix(soft, vec3(l) * vec3(1.85, 0.72, 0.42), 0.45) * clamp(rl, 0.25, 1.9);
+		vec3 roof_col = mix(soft, vec3(l) * vec3(1.62, 0.60, 0.36), 0.55) * clamp(rl, 0.25, 1.9);
 		alb = mix(alb, roof_col, roof * roof_mix * mix(0.55, 1.0, close));
 		vec3 sw = texture(detail, vec3(uv / 1.3, stone > wood ? 11.0 : 0.0)).rgb;
 		float sl = luma(sw) / (stone > wood ? 0.29 : 0.17);

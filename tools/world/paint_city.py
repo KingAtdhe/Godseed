@@ -196,9 +196,9 @@ for k in range(16):
         p = pol(a, r)
         if at(YD, *p) > YARD - .6: tree(*p, "cypress", 1.25)
 scatter(46, 41, 63, 1.5, lambda x, z: tree(x, z, "oak", 1.35)); scatter(16, 58, 64, 1.0, lambda x, z: tree(x, z, "pine", 1.3)); scatter(130, 34, 63.5, .55, lambda x, z: (put("bush", x, z, R.uniform(.9, 1.35), col=leaf(x, z), shade=.5, wide=.9), stamp(OCC, x, z, .6, 1, "bool")))
-for k in range(150):   # hedges behind the inner yards
-    a = k * 2 * np.pi / 150; p = pol(a, 35.7)
-    if free(*p, .3): put("bush", *p, R.uniform(.85, 1.0), col=leaf(*p) * .9, shade=.5, wide=.8); stamp(OCC, *p, .5, 1, "bool")
+for k in range(270):   # hedges behind the inner yards
+    a = k * 2 * np.pi / 270; p = pol(a, 35.7)
+    if free(*p, .25): put("bush", *p, R.uniform(.80, .95), col=leaf(*p) * .9, shade=.5, wide=.8); stamp(OCC, *p, .2, 1, "bool")
 # ---- outside: the road, fields against the wall, woods all round, crags in the north
 RO = np.minimum(edt(raster(out_road)), 99); FIELDS = []
 for t in range(500):
@@ -221,7 +221,7 @@ for t in range(60000):
     if nt > 1700: break
     p = R.uniform(-HALF - 22, HALF + 22, 2); r = np.hypot(*p); inside = np.abs(p).max() < HALF - 2
     if r < 72.5 or r > 138 or (inside and (not free(*p, 1.2) or at(RO, *p) < 4.5)): continue
-    if inside and at(wood, *p) + ss(74, 100, r) * .45 < .56: continue
+    if inside and at(wood, *p) + ss(73, 88, r) * .40 < .50: continue
     tree(*p, "pine" if R.random() < (.62 if p[1] < 0 else .35) else "oak", R.uniform(1.25, 1.75)); nt += 1
 for t in range(160):
     a = R.random() * 6.28; p = pol(a, WALL_R + 3.2 + R.gamma(2, .5)); 
