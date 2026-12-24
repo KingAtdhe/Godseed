@@ -60,7 +60,7 @@ func _tex(t: Variant, seen: Dictionary) -> void:
 	var size := ""
 	if t is Texture2D and not t is GradientTexture1D and not t is CurveTexture:
 		var i := (t as Texture2D).get_image()
-		if i:
+		if i and i.get_width() > 0:
 			b = i.get_data().size()
 			size = "%dx%d f%d" % [i.get_width(), i.get_height(), i.get_format()]
 	elif t is TextureLayered:

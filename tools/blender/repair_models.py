@@ -128,7 +128,7 @@ def treants():
         g = Glb(path); p = g.prim(); P, N, T = g.get(p); UV = acc(g.j, g.b, p['attributes']['TEXCOORD_0']).astype(float); v, im = g.image(p); S = im.shape[0]
         tid, bar = raster(UV[T], S, 1.5); mask = tid >= 0; tt = T[np.where(mask, tid, 0)]; wp = (P[tt] * bar[..., None]).sum(2); wn = norm((N[tt] * bar[..., None]).sum(2)); bc = im[..., 2::-1].astype(np.float32) / 255
         green = st(.02, .12, bc[..., 1] - bc[..., 0] * .92)[..., None]; h = np.clip((wp[..., 1] - P[:, 1].min()) / np.ptp(P[:, 1]), 0, 1)[..., None]; grey = st(.10, .04, bc.max(2) - bc.min(2))[..., None] * (1 - green)
-        bark = bc * np.array([.86, .70, .58]) * (.72 + .42 * h); moss = np.clip(bc * (np.array([.70, .92, .62]) * (1 - st(.72, .85, h)) + np.array([1.02, 1.16, .62]) * st(.72, .85, h)), 0, 1)
+        bark = bc * np.array([.84, .75, .66]) * (.72 + .42 * h); moss = np.clip(bc * (np.array([.70, .92, .62]) * (1 - st(.72, .85, h)) + np.array([1.02, 1.16, .62]) * st(.72, .85, h)), 0, 1)
         out = moss * green + (bark * (1 - grey) + bc * grey) * (1 - green); glow = np.zeros((S, S))
         for ex, ey in eyes:
             d = np.hypot((wp[..., 0] - ex) * .8, wp[..., 1] - ey); front = (wn[..., 2] > .15) & (wp[..., 2] > 0) & mask

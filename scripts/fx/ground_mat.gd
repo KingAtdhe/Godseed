@@ -92,7 +92,7 @@ const FIELDS := {
 			"deep": Color(0.16, 0.34, 0.46), "shore": Color(0.46, 0.64, 0.74), "sky": Color(0.80, 0.90, 0.98)},
 	"marsh": {"a": "T_Grass", "ta": Color(0.84, 0.74, 0.58), "ta2": Color(1.12, 0.90, 0.58), "sat": 0.50, "tile_a": 3.4, "b": "T_Grass", "tb": Color(0.52, 0.66, 0.44),
 			"c": "T_Marsh", "tc": Color(1.25, 1.20, 1.05), "amount_b": 0.30, "tile_c": 5.0, "gloss": 0.45, "has": "WATER",
-			"deep": Color(0.05, 0.20, 0.18), "shore": Color(0.27, 0.30, 0.13), "sky": Color(0.74, 0.80, 0.60), "mist": Color(0.70, 0.76, 0.62, 0.30)},
+			"deep": Color(0.05, 0.20, 0.18), "shore": Color(0.27, 0.30, 0.13), "sky": Color(0.58, 0.74, 0.68), "mist": Color(0.68, 0.76, 0.66, 0.26)},
 	"ember": {"a": "T_Snow", "ta": Color(0.355, 0.36, 0.385), "ta2": Color(0.50, 0.475, 0.455), "sat": 0.10, "tile_a": 6.4, "b": "T_Basalt", "tb": Color(1.35, 1.25, 1.25),
 			"c": "T_Rock", "tc": Color(0.46, 0.42, 0.42), "amount_b": 0.24, "tile_b": 4.2, "tile_c": 4.4, "keep": 0.18,
 			"calm": 0.35, "normal": 0.7, "has": "LAVA", "glow": 1.0},
@@ -133,8 +133,8 @@ static func battle(land: String, shift: Vector2, plan: Vector3) -> ShaderMateria
 	m.set_shader_parameter("mask", tex("T_FieldMask"))
 	m.set_shader_parameter("field", tex("T_Field_" + (land if FIELDS.has(land) else "steppe")))
 	m.set_shader_parameter("sat_a", d["sat"])
-	for k in {"calm": 0.52, "amount_b": 0.0, "tile_a": 4.6, "tile_b": 5.2, "tile_c": 3.4, "gloss": 0.0, "keep": 0.0, "glow": 0.0}:
-		m.set_shader_parameter(k, d.get(k, {"calm": 0.52, "tile_a": 4.6, "tile_b": 5.2, "tile_c": 3.4}.get(k, 0.0)))
+	for k in {"calm": 0.52, "amount_b": 0.0, "tile_a": 4.6, "tile_b": 5.2, "tile_c": 2.5, "gloss": 0.0, "keep": 0.0, "glow": 0.0}:
+		m.set_shader_parameter(k, d.get(k, {"calm": 0.52, "tile_a": 4.6, "tile_b": 5.2, "tile_c": 2.5}.get(k, 0.0)))
 	for k in ["deep", "shore", "sky"]:
 		if d.has(k):
 			m.set_shader_parameter(k + "_col", d[k])

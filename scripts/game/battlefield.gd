@@ -127,7 +127,7 @@ func _build_world() -> void:
 	# lies beside it, not hidden under it (from the front, as before, everything was evenly lit and flat)
 	var sun := DirectionalLight3D.new()
 	Look.battle_sun(sun, land)
-	RenderingServer.directional_shadow_atlas_set_size(3072, true)      # one tight pass that follows the zoom: 14 MB less than the map's
+	RenderingServer.directional_shadow_atlas_set_size(2048, true)      # one tight pass that follows the zoom: 24 MB less than the map's (powers of two only)
 	add_child(sun)
 	_sun = sun
 
@@ -143,6 +143,7 @@ func _build_world() -> void:
 	add_child(_ground)
 	_edges(land)
 	SagaScene.mood(camp, self, e, sun)
+	ImpactFX.dim = {"night": 0.45, "vault": 0.7}.get(kind, 1.0)
 
 	cam = RTSCamera.new()
 	# lower and wider than the map's: bodies show more than their heads, and what stands behind the enemy closes the picture

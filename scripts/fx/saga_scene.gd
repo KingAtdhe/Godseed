@@ -108,8 +108,8 @@ static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: Directio
 		"night":
 			e.background_color = Color(0.03, 0.04, 0.09)
 			e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-			e.ambient_light_color = Color(0.26, 0.34, 0.62)
-			e.ambient_light_energy = 0.8   # dark enough for night, light enough to tell the troops apart
+			e.ambient_light_color = Color(0.28, 0.36, 0.62)
+			e.ambient_light_energy = 0.95   # dark enough for night, light enough to tell the troops apart
 			e.fog_light_color = Color(0.05, 0.07, 0.15)
 			e.fog_density = 0.8
 			sun.light_color = Color(0.58, 0.72, 1.0)   # the moon
@@ -119,7 +119,7 @@ static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: Directio
 			Look.unit_air(Color(0.16, 0.24, 0.46), Color(0.72, 0.84, 1.0), Color(0.05, 0.05, 0.08), Color(0.62, 0.76, 1.0))
 			var l2 := OmniLight3D.new()   # the besiegers' fires behind them
 			l2.light_color = Color(1.0, 0.5, 0.18)
-			l2.light_energy = 4.0
+			l2.light_energy = 2.4
 			l2.omni_range = 26.0
 			l2.position = Vector3(0, 3.0, -18)
 			parent.add_child(l2)

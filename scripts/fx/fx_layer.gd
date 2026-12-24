@@ -68,6 +68,7 @@ static func puff(parent: Node, at: Vector3, d: Dictionary) -> GPUParticles3D:
 	p.amount = maxi(1, int(float(d["n"]) * (1.0 if GameSettings.quality == "high" else 0.5)))
 	p.lifetime = d["life"]
 	p.one_shot = d.get("once", true)
+	p.preprocess = 0.0 if p.one_shot else p.lifetime
 	p.explosiveness = d.get("burst", 0.92)
 	p.randomness = 0.3
 	var pm := ParticleProcessMaterial.new()
@@ -241,7 +242,7 @@ const SMOKE := [Color(0.20, 0.17, 0.155, 0.0), Color(0.19, 0.165, 0.155, 0.75), 
 static func fire(parent: Node, at: Vector3, r: float) -> void:
 	var k := clampf(r / 4.0, 0.4, 1.4)
 	shock(parent, at, Color(1.0, 0.36, 0.07), r * 1.35, 1.7)
-	puff(parent, at, {"sprite": "flame", "n": int(26 + 26 * k), "life": 0.95, "size": 1.0 + 0.5 * k, "r": r * 0.78, "ring": true, "inner": 0.15, "up": 0.6, "out": r * 0.35, "drag": 1.5,
+	puff(parent, at, {"sprite": "flame", "n": int(34 + 34 * k), "life": 1.0, "size": 1.0 + 0.55 * k, "r": r * 0.78, "ring": true, "inner": 0.15, "up": 0.6, "out": r * 0.35, "drag": 1.5,
 			"turn": 12.0, "tall": true, "add": true, "erode": 0.9, "boost": 1.35, "burst": 0.75, "grow": [0.55, 1.1],
 			"cols": [Color(1.0, 0.80, 0.34, 0.0), Color(1.0, 0.62, 0.16, 0.95), Color(1.0, 0.24, 0.03, 0.8), Color(0.5, 0.05, 0.0, 0.0)], "offs": [0.0, 0.10, 0.55, 1.0]})
 	puff(parent, at + Vector3.UP * 0.5, {"sprite": "smoke", "n": int(10 + 8 * k), "life": 2.3, "size": 1.5 + 0.7 * k, "r": r * 0.55, "ring": true, "up": 1.5, "drag": 0.35, "wind": 0.35, "spin": 25.0,

@@ -118,7 +118,7 @@ void fragment() {
 	// what the water mirrors: the sky, darker where the woods behind stand in it
 	vec3 sky = sky_col * mix(0.45, 1.25, smoothstep(0.35, 0.85, r.y + rip.x * 0.25));
 	c = mix(c, w, wet);
-	e += sky * fr * wet * 0.95;
+	e += sky * fr * wet * 0.62;
 	e += sky_col * wet * smoothstep(0.17, 0.05, abs(shore - 0.10 - rip.x * 0.05)) * 0.30;      // a bright hem at the shore
 	e += sky_col * wet * smoothstep(0.62, 0.95, rip.x + rip.y) * 0.55;
 	e += glow_col * glow * wet * (0.5 + 1.6 * smoothstep(0.9, 0.0, shore) + 0.8 * smoothstep(0.55, 0.85, rip.x + rip.y + 0.3)) * (0.8 + 0.4 * m2.r);

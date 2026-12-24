@@ -11,6 +11,7 @@ extends Node3D
 ## The battlefield's land, which keeps the marks of the blows (BattleGround sets itself; no class name here: the Game
 ## autoload compiles this script).
 static var ground: Node
+static var dim := 1.0        # how light the air is (Battlefield: a night, a cave): dust shines no brighter than the land
 static var _n := 0            # counts blows: turns the stars without the shared random numbers (they are the rules')
 static var _busy := 0         # stars alight now: in a crush only the streaks show
 
@@ -26,13 +27,14 @@ static func spawn(parent: Node, pos: Vector3, k: String, s: float = 1.0) -> void
 		ground.call("scar", pos, s, k)
 	var hq := GameSettings.quality == "high"
 	var earth: Color = DUST.get(ground.get("land"), DUST["grass"]) if is_instance_valid(ground) else DUST["grass"]
+	earth = Color(earth.r * dim, earth.g * dim, earth.b * dim)
 	match k:
 		"hit":
 			FxLayer.sparks(parent, pos, Color(1.0, 0.56, 0.16), int(12 + 5 * s), 4.5 + 2.0 * s, 0.26 + 0.12 * s, 0.38)
 			if hq and _busy < 7:
 				_star(parent, pos, Color(1.0, 0.84, 0.56), 0.75 * s)
 				if s > 1.2 or _n % 3 == 0:
-					_dust(parent, Vector3(pos.x, 0.1, pos.z), earth, 0.55 * s, 5)
+					_dust(parent, Vector3(pos.x, 0.1 if pos.y < 3.0 else pos.y - 0.4, pos.z), earth, 0.55 * s, 5)
 			if s > 1.2:
 				FxLayer.lamp(parent, pos, Color(1.0, 0.6, 0.25), 1.6 * s, 2.6 * s, 0.3)
 		"dust", "stone":
@@ -41,8 +43,8 @@ static func spawn(parent: Node, pos: Vector3, k: String, s: float = 1.0) -> void
 			if hq and not small:
 				FxLayer.sparks(parent, pos, earth.darkened(0.45), 10, 4.0 + s, 0.12, 0.7, 60.0, 0.3 * s)
 		"fire":
-			FxLayer.fire(parent, Vector3(pos.x, 0.05, pos.z), s)
-			if s > 2.5:
+			FxLayer.fire(parent, Vector3(pos.x, 0.05 if pos.y < 1.0 else pos.y - 0.3, pos.z), s)      # (on the map the ground is higher)
+			if s > 2.5 and is_instance_valid(ground):
 				FxLayer.shake(parent, 0.22)
 		"fall":
 			_dust(parent, pos, earth, s, 8)

@@ -3,6 +3,7 @@ extends SceneTree
 ##   SET=units   IDS=Militia,Husk or a group (troops, elites, champs, gods, saplings, hollow, bosses): rows on the real
 ##               field, three quarters to the camera, at the closest zoom (D=8). BIOME=grass. BACK=1 shows their backs.
 ##   SET=battle  ONLY=grass,steppe,snow,marsh,ember,caravan,vault,siege,night,behemoth,defend  VIEWS=start,fight,close,edge
+##   SET=fx      WHAT=fire,hit,ember,tide,verdant,umbra,aurum,great,win,loss  AT=4,10,20,36 (frames after it breaks out): the effects
 ## QUALITY=low, HUD=1 keeps the interface, TAG=x prefixes the names. The 3D view is drawn only for the frames that count.
 ## SET=battle SHOT_DIR=out xvfb-run -a godot --path . --resolution 2400x1080 --fixed-fps 30 -s tests/probes/look48.gd
 const GROUPS := {
@@ -145,9 +146,47 @@ func _run() -> void:
 		GameSettings.apply()
 	if _env("SET", "battle") == "units":
 		await _units()
+	elif _env("SET", "battle") == "fx":
+		await _effects()
 	else:
 		await _battles()
 	quit()
+
+
+func _effects() -> void:
+	for w in _env("WHAT", "fire,hit,ember,tide,verdant,umbra,aurum,great,win,loss").split(","):
+		var land := _env("BIOME", {"tide": "snow", "verdant": "marsh", "umbra": "ember", "aurum": "steppe"}.get(w, "grass"))
+		await _open(_camp(land))
+		var bf := current_scene
+		bf.enemy_attack_at = 999.0
+		var foe: Unit = bf._units(1, true)[3]
+		var at := Vector3(foe.global_position.x, 0, foe.global_position.z)
+		_look(at + Vector3(0, 0, 1.5), float(_env("D", "11")))
+		root.disable_3d = false
+		await _frames(10)
+		match w:
+			"fire":
+				ImpactFX.spawn(bf, at, "fire", 4.5)
+			"hit":
+				for u in bf._units(1, true).slice(1, 6):
+					ImpactFX.spawn(bf, u.global_position + Vector3.UP, "hit", 1.0 if u != foe else 2.2)
+			"great":
+				ImpactFX.spawn(bf, at, "great", 1.0)
+			"win", "loss":
+				_look(Vector3(0, 0, 4), 18.0)
+				bf._end(w == "win")
+			_:
+				FxLayer.power(bf, at, w, 4.0, true)
+				var c: Unit = bf.champ
+				if c:
+					FxLayer.power(bf, c.global_position, w, 5.0, false)
+		var t := 0
+		for f in _env("AT", "1,9,20,40").split(","):
+			await _frames(maxi(1, int(f) - t))
+			t = int(f)
+			await _shot("fx_%s_%02d" % [w, t])
+			root.disable_3d = false      # (particles stand still while nothing is drawn)
+			t += 5
 
 
 func _units() -> void:

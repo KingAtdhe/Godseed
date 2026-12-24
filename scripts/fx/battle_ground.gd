@@ -210,7 +210,7 @@ func _plants() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/battle_grass.gdshader")
 	for k in put:
-		_spread(_mesh_of(k), put[k], mat, 62.0 if k in ["turf", "bloom"] else 90.0, false, CELL if k == "turf" else 27.0)
+		_spread(_mesh_of(k), put[k], mat, 62.0 if k in ["turf", "bloom"] else 90.0, false, 27.0)
 
 
 ## Instances [[transform, colour], ...] as MultiMeshes, one per square of the field.
@@ -458,9 +458,9 @@ func _stones() -> void:
 		var tone := rng.randf_range(0.7, 1.15)
 		put["pebble"].append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.7, r * rng.randf_range(0.7, 1.2))),
 				Vector3(p.x, r * 0.15, p.y)), Color(tone, tone, tone)])
-	_spread(_mesh_of("rock0"), put["rock0"], mat, 120.0, true, 40.0)
-	_spread(_mesh_of("rock1"), put["rock1"], mat, 120.0, true, 40.0)
-	_spread(_mesh_of("pebble"), put["pebble"], mat, 42.0, false, 27.0)
+	_spread(_mesh_of("rock0"), put["rock0"], mat, 120.0, true, 64.0)
+	_spread(_mesh_of("rock1"), put["rock1"], mat, 0.0, true, 400.0)
+	_spread(_mesh_of("pebble"), put["pebble"], mat, 60.0, false, 400.0)
 
 
 # ---------------------------------------------------------------------------------------- the litter of older fights
@@ -562,33 +562,47 @@ static func piece(n: String) -> Mesh:
 	return _kit[n] if _kit.has(n) else MapProps.kit(n)
 
 
-## Pieces merged into one draw, their cloth in one colour: list = [[name, position, turn, scale (, tilt x, tilt z)], ...].
-func props(list: Array, cloth: Color, shadow: bool = true) -> MeshInstance3D:
-	if list.is_empty():
-		return null
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for q in list:
-		var b := Basis.from_euler(Vector3(q[4] if q.size() > 4 else 0.0, q[2], q[5] if q.size() > 5 else 0.0)) * Basis.from_scale(Vector3.ONE * float(q[3]))
-		var at: Vector3 = q[1]
-		at.y += height(at.x, at.z)
-		st.append_from(piece(q[0]), 0, Transform3D(b, at))
-	var mi := MeshInstance3D.new()
-	mi.name = "Props"
-	mi.mesh = st.commit()
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/battle_prop.gdshader")
-	m.set_shader_parameter("albedo_arr", load("res://art/world/nature/T_PropArray.png"))
-	m.set_shader_parameter("cloth", cloth)
-	m.set_shader_parameter("land", LANDS[land]["soil"])
-	if land == "snow":
-		m.set_shader_parameter("cover", Color(0.80, 0.87, 0.97, 0.9))
-	elif land == "ember":
-		m.set_shader_parameter("cover", Color(0.42, 0.37, 0.36, 0.5))
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	return mi
+## Pieces of the kit, their cloth in one colour: list = [[name, position, turn, scale (, tilt x, tilt z)], ...]. All that wear one
+## colour become one mesh when the scene is built (_join), whoever asked for them: a camp costs one draw.
+var _heap := {}
+
+
+func props(list: Array, cloth: Color) -> void:
+	if _heap.is_empty() and not list.is_empty():
+		_join.call_deferred()
+	if not _heap.has(cloth):
+		_heap[cloth] = []
+	_heap[cloth].append_array(list)
+
+
+func _join() -> void:
+	var white: Array = _heap.get(Color.WHITE, [])      # (bones and ruins have no cloth: they go with whoever is there)
+	if _heap.size() > 1 and _heap.has(Color.WHITE):
+		_heap.erase(Color.WHITE)
+		_heap[_heap.keys()[0]].append_array(white)
+	for cloth in _heap:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q in _heap[cloth]:
+			var b := Basis.from_euler(Vector3(q[4] if q.size() > 4 else 0.0, q[2], q[5] if q.size() > 5 else 0.0)) * Basis.from_scale(Vector3.ONE * float(q[3]))
+			var at: Vector3 = q[1]
+			at.y += height(at.x, at.z)
+			st.append_from(piece(q[0]), 0, Transform3D(b, at))
+		var mi := MeshInstance3D.new()
+		mi.name = "Props"
+		mi.mesh = st.commit()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/battle_prop.gdshader")
+		m.set_shader_parameter("albedo_arr", load("res://art/world/nature/T_PropArray.png"))
+		m.set_shader_parameter("cloth", cloth)
+		m.set_shader_parameter("land", LANDS[land]["soil"])
+		if land == "snow":
+			m.set_shader_parameter("cover", Color(0.80, 0.87, 0.97, 0.9))
+		elif land == "ember":
+			m.set_shader_parameter("cover", Color(0.42, 0.37, 0.36, 0.5))
+		mi.material_override = m
+		add_child(mi)
+	_heap = {}
 
 
 ## Standards on their poles at the places given, with the sign of whose they are.
@@ -602,6 +616,24 @@ func banners(at: Array, colour: Color, sign_no: int, k: float = 1.0) -> void:
 		wood.append(["pole", p, turn, k, rng.randf_range(-0.03, 0.03), rng.randf_range(-0.03, 0.03)])
 		flags.append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * k), p + Vector3(0, height(p.x, p.z), 0) + Basis(Vector3.UP, turn) * Vector3(0, 3.10, 0.10) * k), Color.WHITE])
 	props(wood, colour)
+	_flags(flags, colour, sign_no)
+
+
+var _cloths := {}
+
+
+func _flags(flags: Array, colour: Color, sign_no: int) -> void:
+	var key := [colour, sign_no]
+	if _cloths.has(key):
+		_cloths[key].append_array(flags)
+		return
+	_cloths[key] = flags
+	_hang.call_deferred(key)
+
+
+func _hang(key: Array) -> void:
+	var colour: Color = key[0]
+	var sign_no: int = key[1]
 	var cloth := PlaneMesh.new()
 	cloth.size = Vector2(1.36, 2.4)
 	cloth.subdivide_width = 7
@@ -615,7 +647,7 @@ func banners(at: Array, colour: Color, sign_no: int, k: float = 1.0) -> void:
 	m.set_shader_parameter("hang", 1.0)
 	m.set_shader_parameter("emblem", sign_no)
 	m.set_shader_parameter("weave", GroundMat.tex("T_Cloth"))
-	_spread(cloth, flags, m, 140.0, false, 400.0)
+	_spread(cloth, _cloths[key], m, 0.0, false, 400.0)
 
 
 ## The world kit's crags in this land's own rock: at = [[piece, position, turn, scale], ...]; they close the picture at its top.

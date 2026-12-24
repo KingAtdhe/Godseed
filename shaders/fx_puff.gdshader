@@ -25,7 +25,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(tex, UV);
+	vec2 uv = UV;
+	if (fract(seedy.x * 3.65) > 0.5) { uv.x = 1.0 - uv.x; }      // no two alike: mirrored, and drawn out of shape as they rise
+	uv.x += (texture(mask, vec2(UV.x * 0.25, UV.y * 0.45 + age * 0.55) + seedy).a - 0.5) * 0.34 * (1.0 - UV.y);
+	vec4 t = texture(tex, clamp(uv, 0.0, 1.0));
 	float n = texture(mask, UV * 0.33 + seedy + vec2(0.0, age * 0.10)).g * 0.6 + texture(mask, UV * 0.8 - seedy).b * 0.4;
 	float d = t.a * (0.55 + 0.9 * n);
 	float cut = erode * age * 0.92;
@@ -33,7 +36,7 @@ void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(2.2));      // (the ramps are written in display colours)
 	float shape = dot(t.rgb, vec3(0.333)) * 0.7 + n * 0.5;
 	c *= mix(1.0, (0.45 + 0.75 * shape) * (1.12 - 0.42 * (UV.x * 0.45 + UV.y * 0.55)), lit);
-	c += heat * lit * (1.0 - smoothstep(0.0, 0.45, age)) * (0.4 + shape) * smoothstep(0.1, 0.9, UV.y);
+	c += heat * lit * (1.0 - smoothstep(0.0, 0.30, age)) * 0.45 * shape * smoothstep(0.35, 1.0, UV.y);
 	ALBEDO = c * boost;
 	ALPHA = a * COLOR.a;
 }
