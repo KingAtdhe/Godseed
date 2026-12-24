@@ -78,14 +78,18 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 - animator: runs for the Flameborn and the Ember Sapling, blow times.
 - gameplay-designer: Tide and Umbra over 100 Ages (luck, no change), troop card texts.
 
-## Next jobs (from 23 Dec 2026)
+## Done 24 Dec (HANDOFF item 47)
+- qa-tester: test round on rounds 44-46, nine faults fixed.
+- animator: hooves, wheels and legs that meet the ground, room for wings on marches.
+
+## Next jobs (from 24 Dec 2026)
 | Role | Job |
 |---|---|
 | build-engineer | When GitHub Actions builds again (billing): check the full APK; the split needs a public place for the 68 MB pack (Saba decides) |
-| gameplay-designer | The Crown decides most Ages (41 of 42 with it, 13 of 58 without): too much? |
-| qa-tester | Test round on rounds 44-46 |
+| gameplay-designer | The Crown decides most Ages (41 of 42 with it, 13 of 58 without): too much? (Saba decides) |
+| ux-engineer | A site panel that refreshes itself forgets the troops you picked |
 | sound-designer | The six chapter lines left (about 360 credits, when Saba agrees) |
 | sound-designer | War versions of the themes (costs credits: ask Saba first) |
-| animator | The Ember Sapling's battle walk; steps of the Huntmother, Knights and engines cover too little ground |
+| animator | The Huntmother's blow on her new stride; draw calls of the engines in a siege |
 | localization | Native readers |
 | everyone | A six-mission prologue campaign, if Saba wants it; a real phone |
