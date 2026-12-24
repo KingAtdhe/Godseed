@@ -124,6 +124,13 @@ def cypress(seed, far=False):
     return m
 
 
+def speck(puffs, cel):
+    """A tree for the view of the whole island: a few clouds, no trunk."""
+    m = Mesh(); top = max(p[1] for p in puffs)
+    for i, (x, y, z, s) in enumerate(puffs): puff(m, [x, y, z], s, cel if cel else i % 2, np.array([0, y - .8, 0]), .55 + .5 * (y / top) ** 1.5, flip=i % 2 == 0, asp=.9 if cel else 1.)
+    return m
+
+
 def birch(seed):
     m = oak(seed, [(0, 3.0, 0, .85), (.35, 2.3, .2, .7), (-.35, 2.45, -.2, .7), (0, 3.7, .05, .55)], 5, 1.25); return m
 
@@ -512,11 +519,14 @@ KIT_FOL = {"oak0": oak(1, [(0, 2.75, 0, 1.05), (.95, 2.25, .2, .82), (-.85, 2.3,
            "oak1": oak(2, [(0, 2.9, 0, 1.0), (.75, 2.35, -.5, .82), (-.75, 2.55, -.1, .85), (.1, 2.2, .8, .82)], 7, 1.42),
            "oak_far": oak(1, [(0, 2.75, 0, 1.15), (.75, 2.25, .35, .95), (-.75, 2.3, .0, .95)], 3, 1.75, far=True),
            "pine0": pine(3, 5, 6, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.42, far=True),
-           "pine_speck": cypress(4, True), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
+           "pine_speck": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3), "oak_speck": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
            "tuft": cards(4, 3, 1.05, .62, .30), "tall": cards(5, 3, 1.15, .82, .22), "reed": cards(6, 3, 1.25, 1.75, .10), "flower": cards(8, 2, .95, .72, .25), "flower2": cards(12, 2, .95, .72, .25),
            "lily": flat(10, 1.7), "wheat": crop_row("wheat"), "cabbage": crop_row("cabbage"), "twig": cards(13, 2, 1.3, 1.0, .1)}
 KIT_ROCK = {"peak0": crest(1), "peak1": crest(2, tall=2.1), "peak2": crest(7), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "peak0_far": crest(1, True), "peak1_far": crest(2, True, 2.1), "cliff0_far": crag(3, "cliff", True), "slab_far": crag(5, "slab", True), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}
 R1, R2, R3 = (.86, .72, .68), (.82, .80, .84), (1.05, .86, .70)
+for q_ in KIT_ROCK.values():   # how high in the rock: the snow lies by it
+    y_ = np.concatenate(q_.p)[:, 1]; lo_, hi_ = max(y_.min(), 0.), y_.max()
+    for p_, c_ in zip(q_.p, q_.c): c_[:, 3] = np.clip((p_[:, 1] - lo_) / (hi_ - lo_), 0, 1)
 KIT_PROP = {"cottage0": house(3.6, 4.6, 2.2, 2.6, 1, "thatch", (1, .96, .90), sag=.14, seed=2, shut=(.36, .52, .72)), "cottage1": house(3.7, 5.0, 2.3, 2.6, 1, "roof", R1, lean_to=True, seed=3, shut=(.62, .78, .52)), "house0": house(3.9, 5.2, 2.4, 2.8, 2, "roof", R1, jetty=.22, seed=4, shut=(.72, .30, .24)),
             "house1": house(4.3, 5.6, 2.5, 3.0, 2, "slate", (1.05, 1.02, 1.0), pcol=(1.02, .95, .82), jetty=.18, dormer=True, porch=True, seed=5), "house_far": house(3.8, 5.0, 3.6, 2.5, 1, "roof", R1, timber=False, detail=0, chimney=0),
             "barn": house(5.0, 7.0, 3.0, 3.2, 1, "thatch", (.95, .88, .80), pcol=(1.05, .50, .36), chimney=0, timber="plank", sag=.14, seed=6, shut=(1.05, 1.0, .92)), "windmill": windmill(), "sails": sails(), "fence": fence(), "wall": wall_run(), "hay": hay(), "bale": bale(), "logs": logs(), "stump": stump(),

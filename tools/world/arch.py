@@ -514,22 +514,28 @@ class A(Mesh):
         for i in range(3): self.lump(p + R @ V((i - 1) * w * .32, h * .78, self.r.normal() * .05), max(w, d) * .30, "hay", c * 1.12, 8, (1, .7, .9), .8, .75)
         return self
 
-    def mound(self, at, r, h, n=22, sl="rock", col=GREY, tile=2.4, seed=3, flat=.15, ring=5, rough=.16, hole=None):
-        """A hill of rock: a radial surface with ledges, flat facets, dark at the foot."""
-        if LOD: n = min(n, 9); ring = min(ring, 3)
-        g = np.random.default_rng(seed); at = V(*at); P = []
+    def mound(self, at, r, h, n=16, sl="rock", col=GREY, tile=2.4, seed=3, flat=.15, ring=5, rough=.16, hole=None):
+        """A hill of rock: ridges run down from its top, gullies between; normals half smooth, dark at the foot."""
+        if LOD: n = min(n, 10); ring = min(ring, 3)
+        g = np.random.default_rng(seed); at = V(*at); k = max(4, n // 3); ph = g.random() * 6.28; off = np.arange(k) + g.uniform(0, .5, k); am = g.uniform(.6, 1.2, k); P = np.zeros((ring + 1, n, 3)); L = np.zeros((ring + 1, n))
         for j in range(ring + 1):
-            t = j / ring; row = []
-            for k in range(n): a = (k + .5 * (j % 2)) * 2 * np.pi / n; q = r * (1 - t) ** .75 * (1 + g.normal() * rough) + r * flat * t; y = h * (t ** .85) * (1 + (g.normal() * rough * .8 if j not in (0,) else 0)); row.append(V(np.cos(a) * q, y if j else -.1, np.sin(a) * q))
-            P.append(row)
+            t = j / ring
+            for i in range(n):
+                a = i * 2 * np.pi / n; u = (a + ph) / 6.2832 * k % k; dd = [min(abs(u - o), k - abs(u - o)) for o in off]; q = int(np.argmin(dd)); rd = np.clip(1 - dd[q] * 1.7, -.2, 1) * am[q]; rr = r * ((1 - flat) * (1 - t) ** 1.15 + flat) * (1 + .30 * (rd - .35)) * (1 + (g.normal() * rough * .35 if j else 0)); y = h * t ** .9 * (1 + .22 * (rd - .4) * np.sin(np.pi * t)) + (g.normal() * rough * .3 * h if 0 < j < ring else 0)
+                P[j, i] = [np.cos(a) * rr, y if j else -.15, np.sin(a) * rr]; L[j, i] = .56 + .28 * np.clip(rd, 0, 1) + .24 * t
+        N = np.zeros_like(P); F = []
+        def tri(*c):
+            nn = np.cross(P[c[1]] - P[c[0]], P[c[2]] - P[c[0]]); F.append((c, nn))
+            for q in c: N[q] += nn
         for j in range(ring):
-            for k in range(n):
-                q = (k + 1) % n; a, b, c, d = P[j][k], P[j][q], P[j + 1][q], P[j + 1][k]
-                if hole and hole((a + b + c + d) / 4): continue
-                v = g.uniform(.86, 1.10); s0, s1 = .60 + .42 * j / ring, .60 + .42 * (j + 1) / ring
-                for tri, sh in (((b, a, d), (s0, s0, s1)), ((b, d, c), (s0, s1, s1))) if (j + k) % 2 else (((b, a, c), (s0, s0, s1)), ((a, d, c), (s0, s1, s1))): self.face([x + at for x in tri], sl, np.array(col) * v, tile=tile, shade=sh)
-        top = P[-1]; m = np.mean(top, 0) + [0, .1, 0]
-        for k in range(n): self.face([top[(k + 1) % n] + at, top[k] + at, m + at], sl, np.array(col) * 1.05, tile=tile)
+            for i in range(n):
+                q = (i + 1) % n; a_, b_, c_, d_ = (j, i), (j, q), (j + 1, q), (j + 1, i)
+                if (i + j) % 2: tri(b_, a_, d_); tri(b_, d_, c_)
+                else: tri(b_, a_, c_); tri(a_, d_, c_)
+        for i in range(1, n - 1): tri((ring, i + 1), (ring, i), (ring, 0))
+        N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
+        for c, nn in F:
+            nn = nn / (np.linalg.norm(nn) + 1e-9); pts = np.array([P[q] for q in c]); no = np.array([N[q] * .6 + nn * .4 for q in c]); no /= np.linalg.norm(no, axis=1, keepdims=True); ax = int(np.argmax(np.abs(nn))); uv = {1: pts[:, [0, 2]], 0: np.stack([pts[:, 2], -pts[:, 1]], 1), 2: np.stack([pts[:, 0], -pts[:, 1]], 1)}[ax] / tile; cc = np.ones((3, 4)); cc[:, :3] = np.array(col[:3]) * np.array([L[q] for q in c])[:, None] * g.uniform(.95, 1.05); self.verts(pts + at, no, uv, np.tile([SL[sl], 0.], (3, 1)), cc, [0, 1, 2])
         return self
 
 

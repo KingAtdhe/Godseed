@@ -495,7 +495,7 @@ def ground():
     marsh = grade(flat(ref("marsh"), .3), (84, 92, 56), .8, .95)
     steppe = grade(flat(ref("steppe"), .25), (170, 146, 86), .70, .85)
     snow = grade(flat(ref("snow"), .3), (188, 200, 222), .85, 1.0)
-    rock = grade(flat(ref("rock"), .3), (132, 124, 114), .8, .85)
+    rock = grade(flat(T("T_Rock") * .8 + ref("rock") * .2, .25), (134, 126, 116), .55, 1.0)
     basalt = grade(flat(ref("basalt"), .5), (66, 46, 40), 1.0, 1.0)
     paving = grade(flat(ref("paving"), .3), (142, 134, 120), .9, 1.0)
     L = [grass, forest, marsh, steppe, snow, sand_tile(), rock, basalt, road_tile(), paving]

@@ -263,6 +263,7 @@ static func _far_cull(n: Node, dist: float) -> void:
 # -------------------------------------------------------------------------------------------------- city
 
 const TOWN_FAR := 95.0   # metres from which a map city shows its plain houses
+const TOWN_SPECK := 200.0
 
 
 ## Walled town (SM_CityWalls, gate to the front) with cottages, townhouses and the great hall inside, and the
@@ -285,6 +286,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	town.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var far_town := SurfaceTool.new()
 	far_town.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var speck_town := SurfaceTool.new()
+	speck_town.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var placed := 0
 	var tries := 0
 	while placed < 12 and tries < 400:
@@ -308,18 +311,26 @@ static func city(team: int, rng_seed: int) -> Node3D:
 		var spot := Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * hs), p + Vector3(0, floor_y, 0))
 		town.append_from(kit(kind), 0, spot)
 		far_town.append_from(kit(kind + "_f"), 0, spot)
+		speck_town.append_from(kit("house_far"), 0, spot)
 		placed += 1
 	var paved := _disc(8.7, 10)
+	speck_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	var out_there := MeshInstance3D.new()
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
 	out_there.visibility_range_begin = TOWN_FAR
-	if GameSettings.quality != "high":   # Low: far out the walls and roofs read as a town
-		out_there.visibility_range_end = 190.0
+	out_there.visibility_range_end = TOWN_SPECK
 	out_there.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(out_there)
+	if GameSettings.quality == "high":   # from the height of the whole island: boxes under roofs (Low: the walls alone say town)
+		var speck := MeshInstance3D.new()
+		speck.mesh = speck_town.commit()
+		speck.material_override = nat_mat("prop")
+		speck.visibility_range_begin = TOWN_SPECK
+		speck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(speck)
 	var homes := MeshInstance3D.new()   # the whole town's houses in one draw
 	homes.mesh = town.commit()
 	homes.material_override = nat_mat("prop")
@@ -514,6 +525,7 @@ static func nat_mat(k: String) -> ShaderMaterial:
 			_:
 				m.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
 				m.set_shader_parameter("normal_arr", load(NAT + "T_PropArray_N.png"))
+				m.set_shader_parameter("land_shade", load(NAT + "T_IslandForm.png"))
 				m.set_shader_parameter("spin", 0.5 if k == "sails" else 0.0)
 				m.set_shader_parameter("bob", 1.0 if k == "boat" else 0.0)
 	if not k in ["tree", "cover"]:
@@ -630,6 +642,8 @@ const COVER_FAR := 92.0        # tufts sink into the ground at 60-78 m (tuft.gds
 ## Plants a painted scene (the island, the city): MultiMeshes per chunk under "Near", the far picture of the woods under
 ## "Whole", merged props near and far.
 static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
+	for k in ["prop", "prop_foe"]:
+		nat_mat(k).set_shader_parameter("shade_k", 0.0)   # painted_world turns it on
 	var root := Node3D.new()
 	root.name = "Forest"
 	var hq := GameSettings.quality == "high"
@@ -646,7 +660,7 @@ static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 			var tree := FAR_TREES.has(g)
 			if not hq and (tree or g == "slab"):
 				continue   # Low: from that far the painted ground shows the woods
-			var wm := _multi(kit({"oak0": "oak_far", "pine0": "pine_speck"}[g] if tree else FAR_ROCKS[g]), c["b"], c["n"])
+			var wm := _multi(kit({"oak0": "oak_speck", "pine0": "pine_speck"}[g] if tree else FAR_ROCKS[g]), c["b"], c["n"])
 			_put_multi(whole, wm, at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
 			continue
 		match String(c["k"]):
@@ -713,6 +727,8 @@ static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 static func painted_world() -> Node3D:
 	var r := nature()
 	var root := plant(r)
+	for k in ["prop", "prop_foe"]:
+		nat_mat(k).set_shader_parameter("shade_k", 1.0)
 	for w in r.get_meta("mills"):
 		var s := MeshInstance3D.new()
 		s.mesh = kit("sails")
@@ -782,7 +798,7 @@ static func road_life(parent: Node3D, ways: Array, folk: int, carts: int, near: 
 		mat.set_shader_parameter("stride", 0.0 if cart else 1.25 / big)
 		mat.set_shader_parameter("hide_from", near * 0.85)
 		mat.set_shader_parameter("hide_to", near)
-		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 0.0, false)
+		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 300.0, false)
 		mmi.name = "RoadLife"
 		mmi.custom_aabb = AABB(Vector3(-reach, -2, -reach), Vector3(reach * 2.0, 40, reach * 2.0))
 

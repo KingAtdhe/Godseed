@@ -28,7 +28,7 @@ uniform vec3 glow_color : source_color = vec3(1.0, 0.32, 0.05);
 uniform float glow_energy = 1.5;
 uniform float seam_glow = 2.6;
 uniform float cloud_shadow = 0.34;
-uniform float cap_from = 11.5;       // metres: the mountains' snow begins here, in patches
+uniform float cap_from = 10.0;       // metres: the mountains' snow begins here, in patches
 uniform vec2 cloud_wind = vec2(2.2, 0.9);   // metres a second
 uniform float cloud_scale = 230.0;
 uniform vec2 baked_from = vec2(85.0, 125.0);  // metres from the camera where the painted sun shadows take over
@@ -63,7 +63,7 @@ void fragment() {
 	float n_up = clamp(v_nrm.y, 0.0, 1.0);
 
 	// snow on the high rock, where it is not too steep, blown into the lee
-	float cap = w[6] * smoothstep(0.0, 3.2, v_pos.y - cap_from + (texture(macro_noise, p / 23.0).g - 0.5) * 7.0 + (form.b - 0.8) * -3.0) * smoothstep(0.42, 0.66, n_up);
+	float cap = w[6] * smoothstep(0.0, 3.2, v_pos.y - cap_from + (texture(macro_noise, p / 23.0).g - 0.5) * 7.0 + (form.b - 0.8) * -3.0) * smoothstep(0.36, 0.60, n_up);
 	w[4] += cap;
 	w[6] -= cap;
 

@@ -36,7 +36,7 @@ void fragment() {
 	vec3 tu = mix(mix(turf, turf_dry, v_top.b), turf_dark, v_top.a);
 	c = mix(c, tu * (0.35 + gr.a * 0.70), g);
 	// snow: from the top down to where the land is cold enough, thin on what is steep
-	float s = smoothstep(0.0, 0.22, COLOR.a + v_top.r * 1.35 - 1.12 + (a.a - 0.5) * 0.34 + (v_nrm.y - 0.45) * 0.55) * step(0.01, v_top.r);
+	float s = smoothstep(0.0, 0.25, COLOR.a + v_top.r * 1.35 - 1.10 + (a.a - 0.5) * 0.3) * smoothstep(0.34, 0.60, v_nrm.y + (a.a - 0.5) * 0.45) * step(0.01, v_top.r);
 	ALBEDO = mix(c, vec3(0.66, 0.72, 0.82) * (0.80 + 0.35 * a.a), s);
 	// snow lies soft over the cuts
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, s * 0.45));

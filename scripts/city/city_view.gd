@@ -419,9 +419,12 @@ func _make_plot(id: String) -> void:
 	var root := Node3D.new()
 	var pos: Vector2 = p["pos"]
 	root.position = Vector3(pos.x, 0, pos.y)
-	# face the Sanctum
+	# front to the Sanctum in the north, to the street in the south: the player always sees a face, never a back
 	if pos.length() > 1.0:
-		root.rotation.y = atan2(-pos.x, -pos.y)
+		var yaw := atan2(-pos.x, -pos.y)
+		if absf(yaw) > PI * 0.58:
+			yaw = wrapf(yaw + PI, -PI, PI)
+		root.rotation.y = yaw * 0.72
 	add_child(root)
 	p["node"] = root
 	var lv := Game.level(id)
@@ -553,18 +556,18 @@ func _plaza(root: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var gold := SurfaceTool.new()
 	gold.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pale := Color(1.22, 1.08, 0.86)
-	var warm := Color(1.02, 0.66, 0.40)
-	var slate := Color(0.62, 0.60, 0.62)
+	var pale := Color(0.92, 0.88, 0.80)
+	var warm := Color(0.90, 0.74, 0.54)
+	var slate := Color(0.52, 0.50, 0.54)
 	# [from, to, height, slice (3 stone, 10 cobble), colours of the two alternating segments, segments]
-	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 3, pale * 0.92, pale * 0.84, 48)
+	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 19, pale * 0.98, pale * 0.90, 48)
 	_riser(st, PLAZA_R, 0.0, 0.30, pale * 0.7)
 	_riser(st, PLAZA_R - 1.6, 0.30, 0.58, pale * 0.75)
-	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 3, slate, slate * 0.9, 64)
+	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 19, slate, slate * 0.9, 64)
 	_annulus(gold, 16.12, 16.3, 0.59, 0, Color.WHITE, Color.WHITE, 64)
-	_annulus(st, 10.4, 16.12, 0.58, 3, pale, warm, 32)
+	_annulus(st, 10.4, 16.12, 0.58, 16, pale, warm, 32)
 	_annulus(gold, 10.22, 10.4, 0.59, 0, Color.WHITE, Color.WHITE, 64)
-	_annulus(st, 0.0, 10.22, 0.58, 3, pale, pale * 0.95, 32)
+	_annulus(st, 0.0, 10.22, 0.58, 16, pale, pale * 0.95, 32)
 	for i in 16:   # gilt lozenges on the slate band
 		var a := TAU * (i + 0.5) / 16.0
 		var c := Vector3(cos(a), 0, sin(a)) * 16.95 + Vector3(0, 0.592, 0)

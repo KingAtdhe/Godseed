@@ -117,9 +117,9 @@ calm = calm * (1 - .8 * VEIL)
 import erode
 MASK = np.clip(np.maximum(WALL, snowhill), 0, 1) * calm; wx, wz = (noise(30, 76, 2) - .5) * 16, (noise(30, 77, 2) - .5) * 16
 def ridged(sc, sd): a_ = noise(sc, sd, 3, .5); c_ = np.clip(np.stack([(Z + wz + HALF) / PX - .5, (X + wx + HALF) / PX - .5]), 0, N - 1); a_ = ni.map_coordinates(a_, c_, order=1); return 1 - np.abs(a_ * 2 - 1) ** .8
-R1_, R2_ = ridged(24, 72), ridged(11, 73); PEAKS = R1_ * R1_ * 11.0 + R1_ * R2_ * 5.0 - 4.2
+R1_, R2_ = ridged(24, 72), ridged(11, 73); PEAKS = R1_ * R1_ * 13.0 + R1_ * R2_ * 8.0 + R2_ * R2_ * 3.0 - 6.4
 HM = HD + MASK ** 1.3 * PEAKS; q4 = 4; sm = ni.zoom(HM, 1 / q4, order=1).astype(np.float64); mk = ni.zoom(np.clip(MASK * 1.6, 0, 1), 1 / q4, order=1).astype(np.float64)
-sm = erode.rain(sm, mk, 420000, 5); HE = ni.zoom(sm.astype(np.float32), q4, order=3); HM = HM + (HE - ni.zoom(ni.zoom(HM, 1 / q4, order=1), q4, order=3)); HD = np.where(MASK > .01, HD + (HM - HD) * ss(0, .25, MASK), HD); PEAKH = HD.astype(np.float32).copy(); HD = HD.astype(np.float32); del R1_, R2_, PEAKS, HM, HE, sm, mk, wx, wz
+sm = erode.rain(sm, mk, 620000, 5); HE = ni.zoom(sm.astype(np.float32), q4, order=3); HM = HM + (HE - ni.zoom(ni.zoom(HM, 1 / q4, order=1), q4, order=3)); HD = np.where(MASK > .01, HD + (HM - HD) * ss(0, .25, MASK), HD); PEAKH = HD.astype(np.float32).copy(); HD = HD.astype(np.float32); del R1_, R2_, PEAKS, HM, HE, sm, mk, wx, wz
 HD = np.where((MARSH > .2) & (LAND > .05) & (DRIV > 9), np.maximum(HD, .26), HD)   # the sea must not show through
 q = (np.arange(NX) * STEP) / PX - .5; HV = ni.map_coordinates(HD, np.meshgrid(q, q, indexing="ij"), order=1, mode="nearest").astype(np.float32)
 H0 = H; H = up(HV)
@@ -189,7 +189,7 @@ def rockcol(x, z):
     return c * (1 - co) + np.array([.27, .215, .21]) * co
 
 
-def snowmoss(x, z): sn = float(at(SNOW, x, z)); return (max(float(np.clip((sn - .25) * 1.5, 0, .95)), float(np.clip((at(H, x, z) - 9.5) / 9, 0, .5) * (1 - at(CORE, x, z)))), 0 if sn > .3 else float(np.clip(.75 - at(STEPPE, x, z) * .6 - at(CORE, x, z), 0, 1)), float(at(STEPPE, x, z)), float(np.clip(at(FOREST, x, z) + at(MARSH, x, z), 0, 1)))
+def snowmoss(x, z): sn = float(at(SNOW, x, z)); return (max(float(np.clip((sn - .25) * 1.5, 0, .95)), float(np.clip((at(H, x, z) - 9.5) / 9, 0, .5) * (1 - at(CORE, x, z)))), 0 if sn > .3 else float(np.clip(.55 - at(STEPPE, x, z) * .6 - at(CORE, x, z), 0, 1)), float(at(STEPPE, x, z)), float(np.clip(at(FOREST, x, z) + at(MARSH, x, z), 0, 1)))
 
 
 passes = [(P(s), s["ang"]) for s in by["pass"]]
@@ -225,8 +225,8 @@ for i, j in cand[:26000]:
 cand = np.argwhere((SNOW > .5) & (WALL < .4) & (H > 7.0)); R.shuffle(cand)
 for i, j in cand[:5000]:
     x, z = X[i, j], Z[i, j]
-    if DR[i, j] < 6 or SITE_D[i, j] < 5 or not sparse(x, z, 9.5): continue
-    s = R.uniform(1.8, 3.2); put("peak%d" % R.integers(3), x, z, (s, s * R.uniform(1.0, 1.5), s * .9), y=H[i, j] - s * 1.2, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.05, tall=s * 1.2, wide=s * 1.2, shade=.3); block(x, z, s)
+    if DR[i, j] < 7 or SITE_D[i, j] < 6 or MASK[i, j] < .5 or not sparse(x, z, 15): continue
+    s = R.uniform(2.2, 3.6); put("peak%d" % R.integers(3), x, z, (s, s * R.uniform(1.0, 1.5), s * .9), y=H[i, j] - s * 1.2, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.05, tall=s * 1.2, wide=s * 1.2, shade=.3); block(x, z, s)
 # feet of the mountains: scree and boulders
 cand = np.argwhere((H > 2.2) & (H < 5.2) & (SLOPE > .35) & (WALL > .05)); R.shuffle(cand)
 for i, j in cand[:5200]:
@@ -551,12 +551,12 @@ veg = np.clip(1 - WALL - CORE - SNOW, 0, 1)
 cv = np.clip((HILL - ni.gaussian_filter(H, 14 / PX)) * .9 + .5, 0, 1)
 mul(ss(.52, .85, n70 * .6 + n25 * .4) * veg, (1.24, 1.06, .70)); mul(ss(.55, .9, 1 - n70 * .55 - n25 * .45) * veg, (.76, .92, .80)); mul(ss(.55, .9, cv) * veg * .8, (1.18, 1.05, .78))
 mul(ss(.62, .85, n8) * veg * .5, (1.12, 1.06, .84)); mul(ss(.6, .85, 1 - n8) * veg * .5, (.86, .94, .84))
-swale = noise(31, 52); red = noise(20, 51); mul(STEPPE, (.93, .97, .94)); mul(STEPPE * ss(.42, .70, swale) * .95, (.62, .90, .58)); mul(STEPPE * ss(.60, .80, red) * (1 - ss(.45, .7, swale)) * .9, (1.02, .70, .52)); mul(STEPPE * ss(.60, .82, noise(9, 53)) * .55, (.82, .80, .70))
+swale = noise(31, 52); red = noise(20, 51); mul(STEPPE, (.93, .97, .94)); OFFR = 1 - np.clip(WALL * 1.4, 0, 1); mul(STEPPE * OFFR * ss(.42, .70, swale) * .95, (.62, .90, .58)); mul(STEPPE * ss(.60, .80, red) * (1 - ss(.45, .7, swale)) * .9, (1.02, .70, .52)); mul(STEPPE * ss(.60, .82, noise(9, 53)) * .55, (.82, .80, .70))
 mul(np.clip(MARSH * ss(1.5, .7, H), 0, 1) * .5, (.78, .84, .66)); mul(np.clip((MARSH > .3) * ss(.80, .58, H + (n3 - .5) * .15), 0, 1) * .85, (.46, .44, .40)); mul(MARSH * ss(.55, .8, n25) * .6, (1.15, 1.16, .72))
 under = ni.gaussian_filter((canopy > .8).astype(np.float32), .9 / PX); mul(np.clip(under * 1.1, 0, 1) * (1 - SNOW * .7), (.60, .62, .44))   # the floor of the woods
 # strata and lichen on the rock, warm ledges
 band = .5 + .5 * np.sin(H * 1.5 + n25 * 11 + n8 * 5); rockm = np.clip(np.maximum(WALL * ss(4, 7, H), LAYERS_R := up(LAYERS[6])), 0, 1)
-mul(rockm * ss(.4, .95, band) * .45, (1.20, 1.08, .92)); mul(rockm * ss(.4, .95, 1 - band) * .45, (.76, .78, .84)); mul(rockm * ss(5.5, 2.5, H) * .6, (.80, .88, .62)); mul(rockm, (1.10, 1.05, .98))
+mul(rockm * ss(.4, .95, band) * .45, (1.20, 1.08, .92)); mul(rockm * ss(.4, .95, 1 - band) * .45, (.76, .78, .84)); mul(rockm * ss(5.5, 2.5, H) * .6, (.80, .88, .62)); mul(rockm, (1.10, 1.05, .98)); fine_ = np.where(MASK > .02, PEAKH, H); curv = (fine_ - ni.gaussian_filter(fine_, .9 / PX)) * 1.1 + (fine_ - ni.gaussian_filter(fine_, 3.0 / PX)) * .42; mk_ = np.clip(MASK * 2.5, 0, 1); mul(mk_ * np.clip(curv * 1.9, 0, 1) * .9, (1.40, 1.34, 1.24)); mul(mk_ * np.clip(-curv * 1.9, 0, 1) * .9, (.40, .40, .47))
 mul(SNOW * ss(.55, .9, noise(12, 61)) * (1 - rockm), (.84, .92, 1.06)); mul(SNOW * ss(.6, .9, noise(26, 62)) * (1 - rockm) * .8, (1.08, 1.04, .98))
 # wet sand, then dry sand
 sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(np.clip(ss(14, 12, RAD) * ss(6.2, 7.4, RAD), 0, 1), (.34, .27, .27)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))

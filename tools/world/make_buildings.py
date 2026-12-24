@@ -945,7 +945,7 @@ def city_walls():
         if not gate:
             m.box((L, .45, 1.65), mid - [0, .25, 0], "ashlar", np.array(S) * .9, ry, tile=1.9, foot=.65, skip="blr", taper=.98); m.box((L, 2.0, 1.4), mid + [0, .2, 0], "ashlar", S, ry, tile=1.9, foot=.85, skip="btlr"); m.box((L, .02, 1.2), mid + [0, 2.18, 0], "stone", (1.0, .95, .86), ry, tile=1.6); f = m.frame(mid, ry)
             for s in (1, -1):
-                m.cb((L, .24, .34), f(0, 2.12, s * .66), "ashlar", np.array(S) * 1.05, ry, .04, 1.9, under=True); nb = 5
+                m.cb((L, .24, .34), f(0, 2.12, s * .66), "ashlar", np.array(S) * 1.05, ry, .04, 1.9, under=True); nb = 5 if not arch.LOD else 3
                 for q in range(nb): m.cb((L / nb * .56, .46, .30), f((q + .5) / nb * L - L / 2, 2.36, s * .66), "ashlar", np.array(S) * m.r.uniform(.95, 1.08), ry, .05, 1.9)
         else:
             f = m.frame(mid, ry); m.box((L, 1.5, 1.7), mid + [0, 1.7, 0], "ashlar", S, ry, tile=1.9, skip=""); m.roof(1.7, L - 1.4, .9, mid + [0, 3.2, 0], ry + PI / 2, "roof", RED, .28, course=.5, per=2.0, finial=None)
@@ -954,7 +954,7 @@ def city_walls():
     for k, p in enumerate(P):
         big = k in (0, n - 1); r = .98 if big else .84; h = 3.5 if big else 2.95
         m.cyl(r * 1.28, r * 1.06, .7, p - [0, .25, 0], "ashlar", np.array(S) * .9, 12, tile=1.9, cap=None, foot=.65); m.cyl(r * 1.04, r, h - .45, p + [0, .45, 0], "ashlar", S, 12, tile=1.9, cap=None); m.ring(.1, r + .24, h, .42, p, "ashlar", np.array(S) * 1.05, 12, 1.9)
-        for q in range(8): a = (q + .5) * PI / 4; m.box((.42, .34, .22), p + [np.cos(a) * (r + .12), h + .42, np.sin(a) * (r + .12)], "ashlar", S, PI / 2 - a, tile=1.9, skip="b", foot=.9)
+        for q in range(0 if arch.LOD else 8): a = (q + .5) * PI / 4; m.box((.42, .34, .22), p + [np.cos(a) * (r + .12), h + .42, np.sin(a) * (r + .12)], "ashlar", S, PI / 2 - a, tile=1.9, skip="b", foot=.9)
         m.cyl(r * .8, r * .8, .5, p + [0, h + .4, 0], "plaster", (.62, .5, .4), 10, cap=None); m.rcone(r + .42, r * 1.75, p + [0, h + .78, 0], "roof", RED, 12, .5, 2.0, .06, finial=(.5,)); d = p / np.linalg.norm(p); m.slit(p + d * r * 1.0 + [0, 1.5, 0], np.arctan2(d[0], d[2]), .6, .16, S)
         if k % 2 == 0: m.flag(p + [0, h + .7 + r * 1.75, 0], 1.3, .95, .5, fh=.55)
     return m
@@ -1098,11 +1098,11 @@ def heart():
 @bld("HollowLair", "hollow_lair", True)
 def hollow_lair():
     """A wound in the ground: cracked black floor with cold light in the cracks, a crown of leaning slabs, old bones, crystals."""
-    m = A(47); g = np.random.default_rng(47); RK = (.50, .50, .60); CO = (.40, 1.05, 1.25, .3)
+    m = A(47); g = np.random.default_rng(47); RK = (.34, .34, .43); CO = (.12, .62, .80, .3)
     m.ring(0, 5.0, -.5, .62, (0, 0, 0), "rock", (.42, .42, .52), 18, 3.0, top="rock")
     # the floor's plates, light between them
     m.face([V(np.cos(a) * 4.7, .13, -np.sin(a) * 4.7) for a in np.arange(18) * PI / 9], "plaster", CO, tile=2.)
-    for ringr, n, r in ((0, 1, .95), (1.65, 6, .90), (3.05, 11, .90), (4.3, 15, .90)):
+    for ringr, n, r in ((0, 1, .95), (2.2, 9, 1.0), (4.0, 13, 1.1)) if arch.LOD else ((0, 1, .95), (1.65, 6, .90), (3.05, 11, .90), (4.3, 15, .90)):
         for k in range(n):
             a = k * 2 * PI / n + ringr; c = V(np.cos(a) * ringr, .10, np.sin(a) * ringr); q = 6; b = np.sort(g.uniform(0, 1, q)) * .7 + np.arange(q); top = .10 + g.uniform(0, .10); P = [c + V(np.cos(x * 2 * PI / q) * r * g.uniform(.82, 1.02), 0, -np.sin(x * 2 * PI / q) * r * g.uniform(.82, 1.02)) for x in b]; v = g.uniform(.8, 1.2); m.face([p + [0, top, 0] for p in P], "rock", np.array(RK) * v, tile=2.6); [m.face([P[i], P[(i + 1) % q], P[(i + 1) % q] + [0, top, 0], P[i] + [0, top, 0]], "rock", np.array(RK) * v * .6, tile=2.6) for i in range(q)]
     # the crown of slabs, leaning out, the tallest at the back
@@ -1124,7 +1124,7 @@ def hollow_lair():
     for a, h in ((2.4, 1.3), (.6, 1.1), (4.0, 1.7)): cry((np.cos(a) * 3.7, .1, np.sin(a) * 3.7), h, .24, (.2, .1)); cry((np.cos(a) * 3.7 + .35, .1, np.sin(a) * 3.7 + .2), h * .6, .17, (.5, .2))
     # ribs of something large, a broken pillar, a banner of the dead
     BO = (.92, .88, .78)
-    for k in range(5):
+    for k in range(0 if arch.LOD else 5):
         z = .9 + k * .42; r = 1.0 - .08 * abs(k - 2)
         for s in (1, -1): m.tube([(2.4 + s * .15, .15, z), (2.4 + s * r * .85, .5, z), (2.4 + s * r * .8, 1.15, z), (2.4 + s * r * .35, 1.5 - .1 * k, z)], [.09, .08, .07, .03], "plaster", BO, 5)
     m.tube([(2.4, .28, .5), (2.4, .32, 1.7), (2.4, .22, 3.0)], [.13, .14, .08], "plaster", BO, 6); m.lump((2.4, .42, 3.35), .36, "plaster", BO, 14, (.8, .8, 1.15)); m.column((-2.5, .15, 1.9), 2.2, .34, "stone", (.62, .60, .70), 9); m.column((-3.3, .15, -.9), 1.1, .34, "stone", (.62, .60, .70), 9); m.cyl(.32, .3, 1.5, (-1.2, .42, 3.0), "stone", (.62, .60, .70), 9, M=rot("z", PI / 2), cap="stone")
