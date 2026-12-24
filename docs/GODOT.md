@@ -2362,6 +2362,6 @@ Sheet `docs/godot_shots/look49_battle.jpg` (before left, after right; the last t
 Texture memory as Godot counts it here 231 -> 211 MB High, 136 -> 131 Low. This computer unpacks ASTC to 32 bits; with the sizes of the phone's files
 instead, about 155 -> 136 and 59 -> 56 MB (worked out, not read on a phone; at 1600x900: larger screens add buffers). The saving is the shadow map,
 2048 px in battle (Godot rounds to powers of two). Staged scenes in `look48.gd`: start views -5% to +5% draws, up to 13% more triangles;
-**close views at the same distance 14-31% more draws**, because the wider camera shows more men.
+**close views at the same distance 9-31% more draws**, because the wider camera shows more men.
 **Still weak**: Bone Bell and Drowned Choir (the shape: need new models), Rotroot better but busy, Elderwood's and Rootbreaker's faces vanish at play
 distance, Umbra champions' faces are nearly black, the Tidelord has no readable face. Not checked: a phone, frame times.
