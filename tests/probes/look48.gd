@@ -247,6 +247,11 @@ func _battles() -> void:
 		if "start" in views:
 			await _frames(20)
 			await _shot("%s_start" % k)
+		if "north" in views:      # as far as a finger can drag the camera, near and far
+			_look(Vector3(0, 0, -28), 12.0)
+			await _shot("%s_north" % k)
+			_look(Vector3(25, 0, -28), 30.0)
+			await _shot("%s_north2" % k)
 		if not ("fight" in views or "close" in views):
 			continue
 		bf._select_all()

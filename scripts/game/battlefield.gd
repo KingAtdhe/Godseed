@@ -150,7 +150,7 @@ func _build_world() -> void:
 	cam.pitch_range = Vector2(27.0, 37.0)
 	cam.min_distance = 6.5
 	cam.max_distance = 38.0
-	cam.bounds = Rect2(-25, -28, 50, 52)
+	cam.bounds = Rect2(-23, -19, 46, 42)      # (further north the camera would stand in the Pass or the shrine)
 	add_child(cam)
 	cam.fov = 48.0
 
