@@ -83,8 +83,8 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 - animator: hooves, wheels and legs that meet the ground, room for wings on marches.
 
 ## Working: the look (from 24 Dec 2026, HANDOFF item 48)
-- technical-artist A: characters, battles, phone textures. First pass merged.
-- technical-artist B: map and city. First pass merged; next: re-lay the building textures, re-make the worst models.
+- technical-artist A: characters, battles, phone textures. Two passes merged.
+- technical-artist B: map and city. Two passes merged.
 
 ## Next jobs (from 24 Dec 2026)
 | Role | Job |
