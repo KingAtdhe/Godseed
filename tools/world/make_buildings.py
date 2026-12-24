@@ -9,7 +9,7 @@ from meshkit import Mesh, rot, write_glb
 import arch
 from arch import *
 
-PI = np.pi; WARM = (1.02, .93, .80); PLAS = (1.06, .99, .88); BRICK = (.92, .80, .70); ORANGE = (1.12, .98, .84); BLUES = (.95, .98, 1.05); MARB = (.90, .875, .82); SHUT = (.62, .78, .72)
+PI = np.pi; WARM = (1.02, .93, .80); PLAS = (1.06, .99, .88); BRICK = (.92, .80, .70); ORANGE = (.98, .80, .70); BLUES = (.95, .98, 1.05); MARB = (.90, .875, .82); SHUT = (.62, .78, .72)
 B = {}; far_ok = set()
 
 
@@ -1090,7 +1090,7 @@ def heart():
         u = V(np.cos(a), 0, np.sin(a)); ry = PI / 2 - a; n = 16; F = m.frame((0, 0, 0), ry)
         for k in range(n): t = (k + 1) / n; top = .86 - 3.9 * t; m.cb((2.3, .5, .42), F(0, top - .5, 5.4 + k * .36), "ashlar", np.array(S) * m.r.uniform(.94, 1.06), ry, .04, 2.0)
         for s in (1, -1):
-            for k in range(4): t = k / 3; m.cb((.5, 1.9, 1.62), F(s * 1.4, -.95 - 3.0 * t, 6.0 + k * 1.52), "basalt", D, ry, .08, 2.0); m.cb((.62, .12, 1.7), F(s * 1.4, .93 - 3.0 * t, 6.0 + k * 1.52), "ashlar", S, ry, .03, 2.0)
+            m.beam(F(s * 1.4, .28, 5.3), F(s * 1.4, -3.55, 11.35), .5, "basalt", D, 1.5, tile=2.0); m.beam(F(s * 1.4, 1.08, 5.35), F(s * 1.4, -2.75, 11.4), .62, "ashlar", S, .16, tile=2.0)   # one sloping wall: steps of it threw a saw's shadow
             m.brazier(F(s * 1.4, 1.05, 5.75), .1, .8, "gold", stem=False)
     return m
 
@@ -1127,7 +1127,7 @@ def hollow_lair():
     for k in range(0 if arch.LOD else 5):
         z = .9 + k * .42; r = 1.0 - .08 * abs(k - 2)
         for s in (1, -1): m.tube([(2.4 + s * .15, .15, z), (2.4 + s * r * .85, .5, z), (2.4 + s * r * .8, 1.15, z), (2.4 + s * r * .35, 1.5 - .1 * k, z)], [.09, .08, .07, .03], "plaster", BO, 5)
-    m.tube([(2.4, .28, .5), (2.4, .32, 1.7), (2.4, .22, 3.0)], [.13, .14, .08], "plaster", BO, 6); m.lump((2.4, .42, 3.35), .36, "plaster", BO, 14, (.8, .8, 1.15)); m.column((-2.5, .15, 1.9), 2.2, .34, "stone", (.62, .60, .70), 9); m.column((-3.3, .15, -.9), 1.1, .34, "stone", (.62, .60, .70), 9); m.cyl(.32, .3, 1.5, (-1.2, .42, 3.0), "stone", (.62, .60, .70), 9, M=rot("z", PI / 2), cap="stone")
+    m.tube([(2.4, .28, .5), (2.4, .32, 1.7), (2.4, .22, 3.0)], [.13, .14, .08], "plaster", BO, 6); m.lump((2.4, .42, 3.35), .36, "plaster", BO, 14, (.8, .8, 1.15)); m.column((-2.5, .15, 1.9), 2.2, .34, "stone", (.42, .41, .50), 9, cap="stone", ccol=(.42, .41, .50)); m.column((-3.3, .15, -.9), 1.1, .34, "stone", (.42, .41, .50), 9, cap="stone", ccol=(.42, .41, .50)); m.cyl(.32, .3, 1.5, (-1.2, .42, 3.0), "stone", (.62, .60, .70), 9, M=rot("z", PI / 2), cap="stone")
     return m
 
 

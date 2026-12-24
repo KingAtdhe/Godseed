@@ -119,8 +119,10 @@ MASK = np.clip(np.maximum(WALL, snowhill), 0, 1) * calm; wx, wz = (noise(30, 76,
 def ridged(sc, sd): a_ = noise(sc, sd, 3, .5); c_ = np.clip(np.stack([(Z + wz + HALF) / PX - .5, (X + wx + HALF) / PX - .5]), 0, N - 1); a_ = ni.map_coordinates(a_, c_, order=1); return 1 - np.abs(a_ * 2 - 1) ** .8
 R1_, R2_ = ridged(24, 72), ridged(11, 73); PEAKS = R1_ * R1_ * 13.0 + R1_ * R2_ * 8.0 + R2_ * R2_ * 3.0 - 6.4
 HM = HD + MASK ** 1.3 * PEAKS; q4 = 4; sm = ni.zoom(HM, 1 / q4, order=1).astype(np.float64); mk = ni.zoom(np.clip(MASK * 1.6, 0, 1), 1 / q4, order=1).astype(np.float64)
-sm = erode.rain(sm, mk, 620000, 5); HE = ni.zoom(sm.astype(np.float32), q4, order=3); HM = HM + (HE - ni.zoom(ni.zoom(HM, 1 / q4, order=1), q4, order=3)); HD = np.where(MASK > .01, HD + (HM - HD) * ss(0, .25, MASK), HD); PEAKH = HD.astype(np.float32).copy(); HD = HD.astype(np.float32); del R1_, R2_, PEAKS, HM, HE, sm, mk, wx, wz
+sm = erode.rain(sm, mk, 620000, 5); HE = ni.zoom(sm.astype(np.float32), q4, order=3); HE = np.maximum(HE, ni.gaussian_filter(HM, 2.2 / PX) - .8); HM = HM + (HE - ni.zoom(ni.zoom(HM, 1 / q4, order=1), q4, order=3)); HD = np.where(MASK > .01, HD + (HM - HD) * ss(0, .25, MASK), HD); PEAKH = HD.astype(np.float32).copy(); HD = HD.astype(np.float32); del R1_, R2_, PEAKS, HM, HE, sm, mk, wx, wz
 HD = np.where((MARSH > .2) & (LAND > .05) & (DRIV > 9), np.maximum(HD, .26), HD)   # the sea must not show through
+# the drawn ground dips under the waterline a little early: the painted shore, not the mesh's facets, cuts the edge
+SDS = ni.gaussian_filter(SD, 1.0 / PX); bank = np.where((CLIFF < .3) & (DR > 2.4), (SDS - .8) * 1.15, 99.); HD = np.minimum(HD, np.maximum(bank, -1.2))
 q = (np.arange(NX) * STEP) / PX - .5; HV = ni.map_coordinates(HD, np.meshgrid(q, q, indexing="ij"), order=1, mode="nearest").astype(np.float32)
 H0 = H; H = up(HV)
 # --------------------------------------------------------------------------------------------------- placement
@@ -551,7 +553,7 @@ veg = np.clip(1 - WALL - CORE - SNOW, 0, 1)
 cv = np.clip((HILL - ni.gaussian_filter(H, 14 / PX)) * .9 + .5, 0, 1)
 mul(ss(.52, .85, n70 * .6 + n25 * .4) * veg, (1.24, 1.06, .70)); mul(ss(.55, .9, 1 - n70 * .55 - n25 * .45) * veg, (.76, .92, .80)); mul(ss(.55, .9, cv) * veg * .8, (1.18, 1.05, .78))
 mul(ss(.62, .85, n8) * veg * .5, (1.12, 1.06, .84)); mul(ss(.6, .85, 1 - n8) * veg * .5, (.86, .94, .84))
-swale = noise(31, 52); red = noise(20, 51); mul(STEPPE, (.93, .97, .94)); OFFR = 1 - np.clip(WALL * 1.4, 0, 1); mul(STEPPE * OFFR * ss(.42, .70, swale) * .95, (.62, .90, .58)); mul(STEPPE * ss(.60, .80, red) * (1 - ss(.45, .7, swale)) * .9, (1.02, .70, .52)); mul(STEPPE * ss(.60, .82, noise(9, 53)) * .55, (.82, .80, .70))
+swale = noise(31, 52); red = noise(20, 51); mul(STEPPE, (.80, .92, .98)); OFFR = 1 - np.clip(WALL * 1.4, 0, 1); mul(STEPPE * OFFR * ss(.42, .70, swale) * .95, (.62, .90, .58)); mul(STEPPE * ss(.60, .80, red) * (1 - ss(.45, .7, swale)) * .9, (1.02, .70, .52)); mul(STEPPE * ss(.60, .82, noise(9, 53)) * .55, (.82, .80, .70))
 mul(np.clip(MARSH * ss(1.5, .7, H), 0, 1) * .5, (.78, .84, .66)); mul(np.clip((MARSH > .3) * ss(.80, .58, H + (n3 - .5) * .15), 0, 1) * .85, (.46, .44, .40)); mul(MARSH * ss(.55, .8, n25) * .6, (1.15, 1.16, .72))
 under = ni.gaussian_filter((canopy > .8).astype(np.float32), .9 / PX); mul(np.clip(under * 1.1, 0, 1) * (1 - SNOW * .7), (.60, .62, .44))   # the floor of the woods
 # strata and lichen on the rock, warm ledges
@@ -614,7 +616,7 @@ Image.fromarray(np.dstack([T8(enc(sx)), T8(enc(sz)), T8(AO), T8(SUN)])).save(NAT
 isl = np.zeros((N, N), bool)
 for x, z, s in ISLETS: stamp(isl, x, z, s * 1.15, 1, mode="bool")
 l2 = land | isl; SD2 = np.where(l2, edt(~l2), -edt(l2)); pool = poolm
-SD2 = ni.gaussian_filter(np.clip(SD2, -20, 20), 2.2)
+SD2 = ni.gaussian_filter(np.clip(SD2, -20, 20), 1.0 / PX)
 Image.fromarray(np.dstack([T8(small(SD2) / 32 + .5), T8(small(pool) * 1.0 + .5), T8(small(ni.gaussian_filter(river.astype(np.float32), 5 / PX) * 30))])).save(NAT + "T_IslandShore.png")
 
 # --------------------------------------------------------------------------------------------------- ground cover

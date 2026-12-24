@@ -443,7 +443,10 @@ func _make_plot(id: String) -> void:
 		var k := (1.12 + 0.15 * minf(lv, 25.0) / 25.0)
 		if MapProps.wear(m):   # the kit's buildings are drawn to one scale, 12 m to the plot (the Sanctum 14)
 			m.scale = Vector3.ONE * k * (foot / 14.0 if id == "sanctum" else foot / 12.0)
-			MapProps._add_far_lod(m, path.replace(".glb", "_far.glb"), 118.0 if GameSettings.quality == "high" else 0.1, true)
+			if GameSettings.quality == "high":
+				MapProps._add_far_lod(m, path.replace(".glb", "_far.glb"), 118.0, true)
+			else:
+				MapProps.plain(m, path.replace(".glb", "_far.glb"))   # Low: the light model, all of them in one draw (Batch)
 			m.position.y = 0.58 if id == "sanctum" else 0.03
 			_smokes(m, String(path).get_file())
 		else:   # the Grove of Beasts keeps its sculpted trees

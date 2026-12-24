@@ -215,7 +215,7 @@ for t in range(500):
 for t in range(400):
     a = R.uniform(-2.9, -.25); p = pol(a, R.uniform(98, 122)); s = R.uniform(5, 10) * (.6 + .4 * np.sin(-a))
     if np.abs(p).max() > HALF + 12 or any(np.hypot(*(p - q_)) < 6.5 for q_, _ in [(k_, 0) for k_ in getattr(put, "crag", [])]): continue
-    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s, s * R.uniform(.8, 1.15), s), y=-.8, col=np.array([.98, .93, .86]) * R.uniform(.84, 1.08), cust=(max(0, .30 * np.sin(-a) + .12 * R.normal()), .7, 0, 0), tilt=.03, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
+    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s * 1.25, s * R.uniform(.50, .72), s * 1.1), y=-.8, col=np.array([1.16, 1.10, 1.02]) * R.uniform(.88, 1.08), cust=(max(0, .42 * np.sin(-a) + .10 * R.normal()), .7, 0, 0), tilt=.03, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
 wood = noise(30, 9, 3); nt = 0
 for t in range(60000):
     if nt > 1700: break

@@ -20,7 +20,7 @@ void vertex() {
 
 void fragment() {
 	vec3 b = abs(v_nrm);
-	vec2 uv = b.y > max(b.x, b.z) ? v_pos.xz : (b.x > b.z ? v_pos.zy : v_pos.xy) * vec2(1.35, 0.62);   // cliffs: cracks run down them
+	vec2 uv = b.y > max(b.x, b.z) ? v_pos.xz : (b.x > b.z ? v_pos.zy : v_pos.xy) * vec2(1.1, 0.88);   // cliffs: cracks run down them
 	vec4 a = texture(albedo_arr, vec3(uv / tile, 6.0));
 	if (high_quality) {   // a finer grain up close
 		vec4 f = texture(albedo_arr, vec3(uv.yx / (tile * 0.29), 6.0));

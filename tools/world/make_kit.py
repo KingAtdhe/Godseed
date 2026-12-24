@@ -124,9 +124,11 @@ def cypress(seed, far=False):
     return m
 
 
-def speck(puffs, cel):
+def speck(puffs, cel, foot=False):
     """A tree for the view of the whole island: a few clouds, no trunk."""
     m = Mesh(); top = max(p[1] for p in puffs)
+    if foot:   # Low quality looks at these from near too: a flat trunk
+        uv = cell(14); m.verts([[0, 0, 0]] * 4, np.tile([0, .6, .8], (4, 1)), uv, [(-.16, 0), (.16, 0), (.12, 1.7), (-.12, 1.7)], [[.6, .6, .6, 1]] * 4, [0, 1, 2, 0, 2, 3])
     for i, (x, y, z, s) in enumerate(puffs): puff(m, [x, y, z], s, cel if cel else i % 2, np.array([0, y - .8, 0]), .55 + .5 * (y / top) ** 1.5, flip=i % 2 == 0, asp=.9 if cel else 1.)
     return m
 
@@ -519,7 +521,7 @@ KIT_FOL = {"oak0": oak(1, [(0, 2.75, 0, 1.05), (.95, 2.25, .2, .82), (-.85, 2.3,
            "oak1": oak(2, [(0, 2.9, 0, 1.0), (.75, 2.35, -.5, .82), (-.75, 2.55, -.1, .85), (.1, 2.2, .8, .82)], 7, 1.42),
            "oak_far": oak(1, [(0, 2.75, 0, 1.15), (.75, 2.25, .35, .95), (-.75, 2.3, .0, .95)], 3, 1.75, far=True),
            "pine0": pine(3, 5, 6, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.42, far=True),
-           "pine_speck": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3), "oak_speck": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
+           "pine_speck": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3), "pine_lo": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3, True), "oak_lo": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0, True), "oak_speck": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
            "tuft": cards(4, 3, 1.05, .62, .30), "tall": cards(5, 3, 1.15, .82, .22), "reed": cards(6, 3, 1.25, 1.75, .10), "flower": cards(8, 2, .95, .72, .25), "flower2": cards(12, 2, .95, .72, .25),
            "lily": flat(10, 1.7), "wheat": crop_row("wheat"), "cabbage": crop_row("cabbage"), "twig": cards(13, 2, 1.3, 1.0, .1)}
 KIT_ROCK = {"peak0": crest(1), "peak1": crest(2, tall=2.1), "peak2": crest(7), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "peak0_far": crest(1, True), "peak1_far": crest(2, True, 2.1), "cliff0_far": crag(3, "cliff", True), "slab_far": crag(5, "slab", True), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}

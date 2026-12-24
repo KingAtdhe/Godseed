@@ -191,6 +191,15 @@ static func wear(n: Node, foe := false) -> bool:
 	return any
 
 
+## Low quality: a model shows its light twin only, and Batch may fold it into its neighbours.
+static func plain(n: Node3D, far_path: String) -> void:
+	var far := far_mesh_of(far_path)
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		if far != null:
+			(m as MeshInstance3D).mesh = far
+		m.set_meta("batch_any", true)
+
+
 ## Distance (m) where world models switch to their far LOD (SM_*_far.glb: ~15% of the triangles, made by the same builder
 ## with arch.LOD = 1; it also throws the near one's shadow). No margins: they are a dead band in which a model that was hidden
 ## stays hidden, so a camera that jumped to ~95 m saw neither mesh (whole Pass fortresses and lairs missing).
@@ -274,12 +283,15 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	var floor_y := 0.30
 	var foe := team != 0
-	_model(root, "city_walls", "CityWalls", Vector3.ZERO, 1.0, 0.0, foe)
+	var low := GameSettings.quality != "high"
+	if not low:
+		_model(root, "city_walls", "CityWalls", Vector3.ZERO, 1.0, 0.0, foe)
 	if GameSettings.quality == "high":
 		Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
 		Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
 	# the great hall at the back of the square, facing the gate
-	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.5), 1.05, 0.0, foe)
+	if not low:
+		_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.5), 1.05, 0.0, foe)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
 	var spots: Array[Vector3] = [Vector3(0, 0, -5.6)]
 	var town := SurfaceTool.new()
@@ -317,6 +329,16 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	speck_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
 	far_town.append_from(paved, 0, Transform3D(Basis(), Vector3(0, floor_y, 0)))
+	if low:   # walls, hall and houses in one draw
+		far_town.append_from(far_mesh_of("res://art/world/city_walls/SM_CityWalls_far.glb"), 0, Transform3D.IDENTITY)
+		far_town.append_from(far_mesh_of("res://art/world/great_hall/SM_GreatHall_far.glb"), 0,
+				Transform3D(Basis.from_scale(Vector3.ONE * 1.05), Vector3(0, floor_y, -5.5)))
+		var all := MeshInstance3D.new()
+		all.mesh = far_town.commit()
+		all.material_override = nat_mat("prop_foe" if foe else "prop")
+		root.add_child(all)
+		_far_cull(_seed(root, 1.6, Vector3(0, floor_y, 0), Game.domain if team == 0 else "ember"), 70.0)
+		return root
 	var out_there := MeshInstance3D.new()
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
@@ -451,7 +473,7 @@ static func temple(_ground_h: float, _plateau_h: float, _plateau_r: float) -> No
 	_seed(root, 4.6, Vector3(0, 2.41 * S - 0.05, 0))
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.48, 0.12)
-	l.light_energy = 5.0
+	l.light_energy = 2.2
 	l.omni_range = 26.0
 	l.position = Vector3(0, 8.0, 0)
 	root.add_child(l)
@@ -653,15 +675,22 @@ static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 	var whole := Node3D.new()   # zoomed right out: all the woods and crags of the island in six draws (world_map.gd swaps)
 	whole.name = "Whole"
 	whole.visible = false
+	# Low: the woods and crags of the whole island in five draws at every distance, instead of two or three a chunk
+	var one_wood: bool = not hq and r.get_meta("chunks").any(func(c): return c["k"] == "whole")
 	for c in r.get_meta("chunks"):
 		var g: String = c["g"]
 		var at := Vector3(c["at"].x, 0.0, c["at"].y)
 		if c["k"] == "whole":
 			var tree := FAR_TREES.has(g)
-			if not hq and (tree or g == "slab"):
-				continue   # Low: from that far the painted ground shows the woods
+			if one_wood:
+				if g != "slab":
+					var lw := _multi(kit({"oak0": "oak_lo", "pine0": "pine_lo"}[g] if tree else FAR_ROCKS[g]), c["b"], c["n"])
+					_put_multi(root, lw, at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
+				continue
 			var wm := _multi(kit({"oak0": "oak_speck", "pine0": "pine_speck"}[g] if tree else FAR_ROCKS[g]), c["b"], c["n"])
 			_put_multi(whole, wm, at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
+			continue
+		if one_wood and String(c["k"]) in ["tree", "rock"]:
 			continue
 		match String(c["k"]):
 			"tree":
@@ -1021,6 +1050,8 @@ static func pass_fortress(tier: int) -> Node3D:
 static func shrine() -> Node3D:
 	var root := Node3D.new()
 	_model(root, "shrine", "Shrine")
+	if GameSettings.quality != "high":
+		return root   # its braziers burn in the model
 	var f := FireCrown.new()
 	f.flame_size = 0.3
 	f.flame_count = 22
@@ -1070,7 +1101,7 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	_model(root, "hollow_lair", "HollowLair", Vector3.ZERO, 1.0, [0.0, 0.6, -0.6, 0.3, -0.3][rng.randi() % 5])
-	if level > 2:
+	if level > 2 and GameSettings.quality == "high":
 		_begin()
 		for i in mini(level - 2, 6):
 			var a := rng.randf() * TAU

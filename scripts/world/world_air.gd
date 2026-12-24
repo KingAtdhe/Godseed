@@ -17,6 +17,12 @@ var _fog := 0.0
 var _sat := 1.0
 var _con := 1.0
 var _mine := Vector2.ZERO
+## The hour of the Age as a tone laid over the whole picture (shadows, middle, lights): cold and green while the Hollow Tide
+## runs, brown and smoky in the war, violet dusk with ember lights on the Last Night. No cost beyond the grade already there.
+const MOODS := {"tide": [Color(0.0, 0.03, 0.05), Color(0.43, 0.51, 0.49), Color(0.92, 1.0, 0.98), 0.96],
+		"war": [Color(0.035, 0.012, 0.0), Color(0.53, 0.48, 0.43), Color(1.0, 0.96, 0.88), 0.96],
+		"last": [Color(0.035, 0.012, 0.09), Color(0.44, 0.40, 0.52), Color(1.0, 0.90, 0.80), 0.93]}
+var _mood := ""
 
 
 func setup(c: RTSCamera, g: WorldGen, e: Environment) -> WorldAir:
@@ -37,7 +43,37 @@ func _ready() -> void:
 			b.visibility_range_end = 150.0
 
 
+func _tone() -> void:
+	var now := ""
+	if Saga.at_war(Game):
+		var siege: Dictionary = Game.saga.get("siege", {})
+		now = "last" if not siege.is_empty() and bool(siege.get("last", false)) else "war"
+	elif String(Game.season_phase()["id"]) == "tide":
+		now = "tide"
+	if now == _mood:
+		return
+	_mood = now
+	if now == "":
+		env.adjustment_color_correction = null
+		env.adjustment_brightness = 1.0
+		return
+	var m: Array = MOODS[now]
+	var g := Gradient.new()
+	g.colors = PackedColorArray([m[0], m[1], m[2]])
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	var t := GradientTexture1D.new()
+	t.gradient = g
+	t.width = 64
+	env.adjustment_color_correction = t
+	env.adjustment_brightness = m[3]
+
+
 func _process(delta: float) -> void:
+	_t -= delta
+	var tick := _t <= 0.0
+	if tick:
+		_t = 0.25
+		_tone()
 	# from high up the air is clearer and the colours fuller: the island as a map
 	if not is_equal_approx(env.fog_density, _mine.x):   # the war's light (SagaLook) set it anew: work on from there
 		_fog = env.fog_density
@@ -52,10 +88,8 @@ func _process(delta: float) -> void:
 		return
 	if _air:
 		_air.global_position = Vector3(cam.focus.x, _air.position.y, cam.focus.z)
-	_t -= delta
-	if _t > 0.0:
+	if not tick:
 		return
-	_t = 0.25
 	var here := ""
 	if cam.distance < NEAR:
 		here = gen.biome_at(Vector2(cam.focus.x, cam.focus.z))

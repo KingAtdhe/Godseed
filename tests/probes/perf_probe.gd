@@ -2,7 +2,7 @@ extends SceneTree
 ## Rendering cost per view: draw calls, objects, primitives (triangles) and video memory, for the world map
 ## (whole island, home, Godwell), the battle sandbox and the city. Needs Vulkan (xvfb-run + lavapipe works; numbers are
 ## the GPU workload, not phone frame times). The distance goes in before the point: until 24 Dec 2026 each view was
-## measured from the distance of the one before ("home" from 330 m).
+## measured from the distance of the one before ("home" from 330 m). SKIP=battle leaves the battle out.
 var f := 0
 var w: Node
 var stage := 0
@@ -61,7 +61,11 @@ func _process(_d):
 		70:
 			w.cam.distance = 62.0; w.cam._zoom_target = 62.0; w.cam.look_at_point(Vector3.ZERO)
 		90: _info("world godwell")
-		95: change_scene_to_file("res://scenes/game/Battlefield.tscn")
+		95:
+			if OS.get_environment("SKIP") == "battle":
+				f = 604
+			else:
+				change_scene_to_file("res://scenes/game/Battlefield.tscn")
 		160: _info("battle start")
 		161: current_scene.enemy_attack_at = 0.0
 		600: _info("battle fight")
