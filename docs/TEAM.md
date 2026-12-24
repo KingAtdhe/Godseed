@@ -85,7 +85,7 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 ## Next jobs (from 24 Dec 2026)
 | Role | Job |
 |---|---|
-| build-engineer | When GitHub Actions builds again (billing): check the full APK; the split needs a public place for the 68 MB pack (Saba decides) |
+| build-engineer | If the repository goes private again: build the full APK (the split needs a public place for the 71 MB pack) |
 | gameplay-designer | The Crown decides most Ages (41 of 42 with it, 13 of 58 without): too much? (Saba decides) |
 | sound-designer | The six chapter lines left (about 360 credits, when Saba agrees) |
 | sound-designer | War versions of the themes (costs credits: ask Saba first) |
