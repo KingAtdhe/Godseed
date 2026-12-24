@@ -106,7 +106,7 @@ var _action_t := 0.0
 var _action_len := 0.0
 var _events: Array = []      # [[time, Callable], ...] fired while the action plays
 var _ring: MeshInstance3D
-var _ring_mat: StandardMaterial3D
+static var _ring_mesh: PlaneMesh
 var _stuck_t := 0.0
 var _last_dist := INF
 var _chase_t := 0.0
@@ -135,10 +135,10 @@ func _ready() -> void:
 		add_child(model)
 	if not is_structure:
 		Look.blob_shadow(self, radius * 2.8)  # contact shadow (the Mobile renderer has no SSAO)
-	if model:
-		Look.rim(model)  # warm rim: silhouettes read against the ground
 	anim = _find_anim(self)
 	_prepare_model()
+	# body, mount and weapons (in the hands by now) in the unit shader: steel, cloth, rim, contact shade
+	Look.unit(self, UnitDefs.HOLLOW.has(String(get_meta("type", ""))))
 	hp = max_hp
 	if display_name == "":
 		display_name = String(name)
@@ -353,11 +353,28 @@ func setup_battle(t: int) -> void:
 	hp = max_hp
 	alive = true
 	add_to_group("units")
-	_ring = UiSkin.decal("ring_select", Color.WHITE)
-	_ring_mat = _ring.material_override
+	# the team mark and the contact shadow in one quad (unit_ring.gdshader), so a unit costs one draw less than before
+	var blob := get_node_or_null("BlobShadow")
+	if blob:
+		blob.queue_free()
+	if _ring_mesh == null:
+		_ring_mesh = PlaneMesh.new()
+		_ring_mesh.size = Vector2.ONE * 2.5
+		var rm := ShaderMaterial.new()
+		rm.shader = load("res://shaders/unit_ring.gdshader")
+		_ring_mesh.material = rm
+	_ring = MeshInstance3D.new()
+	_ring.mesh = _ring_mesh
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring.position.y = 0.03
 	add_child(_ring)
 	_update_ring()
+	if UnitDefs.TROOPS.has(String(get_meta("type", ""))):
+		Look.unit_set(self, "cloth", Look.cloth[clampi(t, 0, 1)])
+		# men of one unit differ a little in tone and warmth (from where they stand: the shared random numbers are the rules')
+		var h := hash(Vector2(position.x * 7.0 + t, position.z * 13.0))
+		Look.unit_set(self, "vary", Vector4((h % 100) / 50.0 - 1.0, (h / 100 % 100) / 100.0, (h / 10000 % 100) / 50.0 - 1.0,
+				(h / 1000000 % 100) / 100.0))
 
 
 func team_color() -> Color:
@@ -370,18 +387,18 @@ static var ring_deep := false
 
 
 func _update_ring() -> void:
-	if _ring_mat == null:
+	if _ring == null:
 		return
 	var c := team_color()
 	if ring_deep:
-		c = Color.from_hsv(c.h, 1.0, 0.72)
+		c = Color.from_hsv(c.h, 1.0, 0.62)
 	if selected:
-		_ring_mat.albedo_color = Color(0.45, 1.0, 0.45, 1.0) if not ring_deep else Color(0.0, 0.5, 0.08, 1.0)
-		_ring.scale = Vector3(1.65, 1, 1.65) * radius
-	else:
-		_ring_mat.albedo_color = Color(c.r, c.g, c.b, 1.0 if ring_deep else 0.85)
-		_ring.scale = Vector3(1.4, 1, 1.4) * radius
-	_ring.visible = alive
+		c = Color(0.62, 1.0, 0.72) if not ring_deep else Color(0.0, 0.42, 0.10)
+	c.a = 0.0 if not alive else (1.0 if selected else (0.80 if ring_deep else 0.52))
+	_ring.scale = Vector3(1.12, 1, 1.12) * radius
+	_ring.set_instance_shader_parameter("colour", c)
+	_ring.set_instance_shader_parameter("enemy", float(team))
+	_ring.set_instance_shader_parameter("chosen", 1.0 if selected and alive else 0.0)
 
 
 func can_move() -> bool:
@@ -470,30 +487,27 @@ func _rally(attacker: Unit) -> void:
 			u.order_attack(attacker)
 
 
-## A short warm-white flash over the whole model when struck, so hits read at a glance on a phone. The overlay
-## is only attached while it fades (no cost otherwise).
-var _flash_mat: StandardMaterial3D
+## A short warm light from the rim inward when struck, so hits read at a glance on a phone (the unit shader's `flash`:
+## no extra draw, where an overlay drew the whole body again in pale pink).
 var _flash_tw: Tween
+var _flash_on: Array = []
+
+
 func _flash() -> void:
 	if model == null or is_structure:
 		return
-	if _flash_mat == null:
-		_flash_mat = StandardMaterial3D.new()
-		_flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	var meshes := model.find_children("*", "MeshInstance3D", true, false)
-	for mi in meshes:
-		(mi as MeshInstance3D).material_overlay = _flash_mat
-	_flash_mat.albedo_color = Color(1.0, 0.9, 0.75, 0.55)
+	if _flash_on.is_empty():
+		_flash_on = find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.material_override == null)
 	if _flash_tw:
 		_flash_tw.kill()
 	_flash_tw = create_tween()
-	_flash_tw.tween_property(_flash_mat, "albedo_color:a", 0.0, 0.18)
-	_flash_tw.tween_callback(func():
-		for mi in meshes:
-			if is_instance_valid(mi):
-				(mi as MeshInstance3D).material_overlay = rest_overlay)
+	_flash_tw.tween_method(_flash_at, 0.85, 0.0, 0.2)
+
+
+func _flash_at(v: float) -> void:
+	for mi in _flash_on:
+		if is_instance_valid(mi):
+			(mi as MeshInstance3D).set_instance_shader_parameter("flash", v)
 
 
 func die() -> void:
@@ -506,8 +520,7 @@ func die() -> void:
 	_events.clear()
 	_action = "Death"
 	remove_from_group("units")
-	if _ring:
-		_ring.visible = false
+	_update_ring()   # the mark goes, the shadow stays under the fallen
 	if has_state("Death"):
 		play("Death")
 	var t := String(get_meta("type", ""))

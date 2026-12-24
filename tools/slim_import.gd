@@ -6,42 +6,46 @@ extends SceneTree
 ## Godot takes the result as its own import. Done here and not with import settings because (1) the settings of
 ## textures that come out of a GLB cannot be committed (see tools/import.sh), and (2) Godot's importer offers no
 ## ASTC 8x8 (2 bits per pixel, half of ETC2) and no rounding of animation keys.
-##   textures    the phone's version (etc2) of every 3D texture: size by use (SIZES), ASTC 8x8. The PC version
-##               (s3tc) stays as imported, so the editor and the probes look as before.
+##   textures    the phone's version (etc2) of every 3D texture: size and format by use (SIZES). The PC version (s3tc)
+##               stays as imported. To SEE what the phone gets: tools/phone_view.sh.
 ##   animations  keys thinned and rounded, clips nothing plays emptied (see _slim_scene).
-## SLIM_FORMAT=etc2 keeps the same sizes in ETC2, twice as heavy: the way back should a phone ever show ASTC 8x8 wrongly.
+## SLIM_FORMAT=etc2 keeps the same sizes in ETC2: the way back should a phone ever show ASTC wrongly.
 ## Remembers what it did in .godot/slim.json, so a second run only does what changed.
-const VERSION := 1
+const VERSION := 2
 const STAMP := "res://.godot/slim.json"
 
-## [path pattern, colour map size, normal map size, ORM size, glow map size]: the first match counts. 0 = leave alone.
-## Powers of two only (Godot 4.3 makes broken ASTC 8x8 mipmaps of other sizes).
-## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre and its
-## 1024 px map holds about 550; a city building gets 60 and holds 50, so buildings keep 1024. The god before the
-## Sanctum fills the screen at the last stage: gods keep 1024 too.
-## Glow maps keep 1024: thin bright lines suffer first, and a mostly black map packs to little.
+## [path pattern, colour map size, normal map size, ORM size, glow map size, colour format]: the first match counts.
+## 0 = leave alone. Powers of two only (Godot 4.3 makes broken ASTC 8x8 mipmaps of other sizes).
+## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre; with the new
+## atlases (tools/textures/reatlas.py, 24 Dec 2026) a 1024 px map holds about 450 per metre of a man, 512 about 230.
+## Formats: "fine" = ASTC 4x4 (8 bits a pixel) for the battlefield's ground and the trees. "good" = ETC2
+## (4 bits): every body. (Gods in "fine" with 1024 px normals would be 19 MB more in the app.) "plain" = ASTC 8x8
+## (2 bits): weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
+## channels): ASTC 8x8 broke them into flat squares, every plate and fold went to clay. Glow maps keep 1024: thin
+## bright lines suffer first, and a mostly black map packs to little.
 const SIZES := [
-	["art/terrain/*", 0, 0, 0, 0],
-	["art/textures/T_GroundNoise.png", 0, 0, 0, 0],
-	["art/textures/*", 1024, 1024, 512, 512],
-	["art/city/villager/*", 256, 256, 128, 128],
-	["art/city/*", 1024, 512, 256, 1024],
-	["art/world/tree_*", 512, 256, 128, 128],
-	["art/world/*", 1024, 512, 256, 1024],
-	["art/gods/parts/*", 512, 256, 256, 1024],
-	["art/gods/*_*_*_*/SM_*", 512, 512, 256, 1024],   # their weapons
-	["art/gods/*", 1024, 512, 256, 1024],
-	["art/flameborn/*", 1024, 512, 256, 1024],
-	["art/*/*_*_*/SM_*", 256, 256, 128, 1024],   # weapons
-	# big in battle: horses, siege engines, bosses
-	["art/troops/*_horse/*", 1024, 512, 256, 1024],
-	["art/troops/*_mount/*", 1024, 512, 256, 1024],
-	["art/troops/*/SM_*", 1024, 512, 256, 1024],
-	["art/ram/*", 1024, 512, 256, 1024],
-	["art/hollow/behemoth_*", 1024, 512, 256, 1024],
-	["art/hollow/hollow_passguardian/*", 1024, 512, 256, 1024],
-	["art/hollow/hollow_tidelord/*", 1024, 512, 256, 1024],
-	["art/*", 512, 512, 256, 1024],
+	["art/terrain/*", 0, 0, 0, 0, "plain"],
+	["art/textures/T_GroundNoise.png", 0, 0, 0, 0, "plain"],
+	["art/textures/T_FieldMask.png", 0, 0, 0, 0, "plain"],
+	["art/textures/T_Grass*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Steppe*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Snow*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Marsh*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Ash*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Soil*", 1024, 512, 512, 512, "fine"],
+	["art/textures/T_Rock*", 1024, 512, 512, 512, "fine"],
+	["art/textures/*", 1024, 512, 512, 512, "plain"],
+	["art/city/villager/*", 512, 256, 128, 128, "plain"],
+	["art/city/*", 1024, 512, 256, 1024, "plain"],
+	["art/world/tree_*", 512, 256, 128, 128, "fine"],
+	["art/world/*", 1024, 512, 256, 1024, "plain"],
+	["art/gods/parts/*", 512, 256, 128, 512, "good"],
+	["art/gods/*_*_*_*/SM_*", 512, 256, 128, 512, "good"],   # their weapons
+	["art/gods/*", 1024, 512, 256, 1024, "good"],
+	["art/flameborn/*", 1024, 512, 256, 1024, "good"],
+	["art/champions/*_*_*/SM_*", 512, 256, 128, 512, "plain"],   # weapons
+	["art/troops/*_*_*/SM_*", 512, 256, 128, 512, "plain"],
+	["art/*", 1024, 512, 256, 1024, "good"],
 ]
 
 var _stamp := {}
@@ -137,7 +141,7 @@ func _add(src: String) -> void:
 			j["kind"] = "tex"
 			j["out"] = out
 			j["px"] = px
-			j["fmt"] = "etc2" if OS.get_environment("SLIM_FORMAT") == "etc2" else "astc8"
+			j["fmt"] = "etc2" if OS.get_environment("SLIM_FORMAT") == "etc2" else _format(src.trim_prefix("res://"))
 			j["how"] = "v%d %s %d" % [VERSION, j["fmt"], px]
 		"scene":
 			j["kind"] = "scene"
@@ -162,6 +166,18 @@ func _wanted(path: String) -> int:
 		if path.match(s[0]):
 			return s[col]
 	return 0
+
+
+func _format(path: String) -> String:
+	var base := path.get_basename()
+	if base.ends_with("_N") or base.ends_with("_normal"):
+		return "rg11"
+	if base.ends_with("_ORM") or base.ends_with("_rm") or base.ends_with("_E"):
+		return "astc8"
+	for s: Array in SIZES:
+		if path.match(s[0]):
+			return {"fine": "astc4", "good": "etc2"}.get(s[5], "astc8")
+	return "astc8"
 
 
 func _size(p: String) -> int:
@@ -213,22 +229,45 @@ func _slim_texture(j: Dictionary) -> bool:
 		var k := float(j["px"]) / big
 		img.resize(maxi(4, roundi(img.get_width() * k)), maxi(4, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 	img.generate_mipmaps(normal)
-	if j["fmt"] == "etc2":
-		img.compress(Image.COMPRESS_ETC2, Image.COMPRESS_SOURCE_GENERIC)
-	else:
-		img.compress(Image.COMPRESS_ASTC, Image.COMPRESS_SOURCE_GENERIC, Image.ASTC_FORMAT_8x8)
-		if img.get_format() != Image.FORMAT_ASTC_8x8:
-			return false
+	var small := img.duplicate() as Image if OS.get_environment("SLIM_VIEW") != "" else null
+	match j["fmt"]:
+		"rg11":
+			img.convert(Image.FORMAT_RG8)
+			img.compress(Image.COMPRESS_ETC2, Image.COMPRESS_SOURCE_NORMAL)
+			if img.get_format() != Image.FORMAT_ETC2_RG11:
+				return false
+		"etc2":
+			img.compress(Image.COMPRESS_ETC2, Image.COMPRESS_SOURCE_GENERIC)
+		"astc4":
+			img.compress(Image.COMPRESS_ASTC, Image.COMPRESS_SOURCE_GENERIC, Image.ASTC_FORMAT_4x4)
+			if img.get_format() != Image.FORMAT_ASTC_4x4:
+				return false
+		_:
+			img.compress(Image.COMPRESS_ASTC, Image.COMPRESS_SOURCE_GENERIC, Image.ASTC_FORMAT_8x8)
+			if img.get_format() != Image.FORMAT_ASTC_8x8:
+				return false
 	if not img.is_compressed():
 		return false
-	# the .ctex layout of Godot 4.3 (CompressedTexture2D): keep the imported header's flags, new size and data
-	var old := FileAccess.get_file_as_bytes(j["out"])
+	if OS.get_environment("SLIM_VIEW") != "":   # tools/phone_view.sh: the same picture where this computer looks for it
+		var pc := (j["out"] as String).replace(".etc2.ctex", ".s3tc.ctex")
+		if FileAccess.file_exists(pc):
+			var see := img
+			if j["fmt"] in ["rg11", "etc2"]:     # (nothing here unpacks EAC or ETC2; BC5 and BC1 are their twins, bit for bit)
+				see = small
+				see.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_NORMAL if j["fmt"] == "rg11" else Image.COMPRESS_SOURCE_GENERIC)
+			_store(pc, see)
+	return _store(j["out"], img)
+
+
+## The .ctex layout of Godot 4.3 (CompressedTexture2D): keeps the imported header's flags, new size and data.
+func _store(to: String, img: Image) -> bool:
+	var old := FileAccess.get_file_as_bytes(to)
 	if old.size() < 52 or old.slice(0, 4).get_string_from_ascii() != "GST2" or old.decode_u32(4) != 1:
 		return false
 	var head := old.slice(0, 36)
 	head.encode_u32(8, img.get_width())
 	head.encode_u32(12, img.get_height())
-	var f := FileAccess.open(j["out"], FileAccess.WRITE)
+	var f := FileAccess.open(to, FileAccess.WRITE)
 	f.store_buffer(head)
 	f.store_32(0)   # raw image data
 	f.store_16(img.get_width())

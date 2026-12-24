@@ -2,8 +2,8 @@ class_name GameSettings
 extends RefCounted
 ## Player settings, kept in user://settings.cfg: music and sound volume, graphics quality and the battery saver.
 ## Static, so any script can read or change them; the Game autoload loads and applies them at start.
-##   high quality: full resolution, shadows, glow, vignette, normal maps.
-##   low: 3D drawn at 75% resolution, no shadows, no glow / vignette / ground and prop normal maps (see Look).
+##   high quality: full resolution, 4x MSAA, sharper mipmaps, soft shadows, glow, vignette, normal maps.
+##   low: 3D drawn at 75% resolution, 2x MSAA, no shadows, no glow / vignette / ground and prop normal maps (see Look).
 ##   battery saver: 30 frames a second instead of 60.
 
 const PATH := "user://settings.cfg"
@@ -79,7 +79,11 @@ static func apply() -> void:
 	var sfx := tree.root.get_node_or_null("Sfx")
 	if sfx != null and sfx.has_method("set_volumes"):
 		sfx.set_volumes(-8.0 + _db(music), -2.0 + _db(sound))
-	tree.root.scaling_3d_scale = 1.0 if quality == "high" else 0.75
+	var hq := quality == "high"
+	tree.root.scaling_3d_scale = 1.0 if hq else 0.75
+	tree.root.msaa_3d = Viewport.MSAA_4X if hq else Viewport.MSAA_2X      # (phones resolve MSAA in their tile memory)
+	tree.root.mesh_lod_threshold = 3.5 if hq else 8.0
+	tree.root.texture_mipmap_bias = -0.35 if hq else 0.0      # a crisper mipmap: MSAA and the new atlases can take it
 	tree.root.content_scale_factor = 1.15 if big_text else 1.0
 	Engine.max_fps = 30 if battery_saver else 60
 	for n in tree.root.find_children("*", "DirectionalLight3D", true, false):

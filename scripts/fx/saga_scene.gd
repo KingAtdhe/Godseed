@@ -47,15 +47,12 @@ static func decor(camp: Dictionary) -> Node3D:
 static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: DirectionalLight3D) -> void:
 	match kind(camp):
 		"vault":
-			e.background_color = Color(0.02, 0.025, 0.04)
-			e.ambient_light_color = Color(0.42, 0.52, 0.66)
-			e.ambient_light_energy = 1.2   # (0.65 left your own troops as black shapes on a black floor)
-			e.ambient_light_sky_contribution = 0.0
-			e.fog_light_color = Color(0.03, 0.05, 0.08)
-			e.fog_density = 0.007
-			sun.light_color = Color(0.62, 0.82, 0.98)
-			sun.light_energy = 1.0
-			sun.rotation_degrees = Vector3(-75, 20, 0)
+			e.background_color = Color(0.02, 0.03, 0.05)
+			e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			e.ambient_light_color = Color(0.46, 0.52, 0.64)
+			e.ambient_light_energy = 0.8   # (0.65 of the old, grey light left your own troops as black shapes)
+			e.fog_light_color = Color(0.03, 0.06, 0.10)
+			Look.unit_air(Color(0.20, 0.42, 0.62), Color(0.70, 0.95, 1.0), Color(0.05, 0.06, 0.09), Color(0.55, 0.85, 1.0))
 			for at in [Vector3(-14, 3.5, -8), Vector3(14, 3.5, -10), Vector3(0, 9.0, -19)]:
 				var l := OmniLight3D.new()
 				l.light_color = Color(0.35, 0.85, 1.0)
@@ -68,15 +65,15 @@ static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: Directio
 				w.queue_free()   # no pollen or snow underground
 		"night":
 			e.background_color = Color(0.03, 0.04, 0.09)
-			e.ambient_light_color = Color(0.36, 0.42, 0.62)
-			e.ambient_light_energy = 1.0   # dark enough for night, light enough to tell the troops apart
-			e.ambient_light_sky_contribution = 0.0
-			e.fog_light_color = Color(0.06, 0.07, 0.14)
-			e.fog_density = 0.006
-			e.adjustment_saturation = 0.85
-			sun.light_color = Color(0.6, 0.7, 1.0)   # the moon
-			sun.light_energy = 1.0
-			sun.rotation_degrees = Vector3(-38, -40, 0)
+			e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			e.ambient_light_color = Color(0.26, 0.34, 0.62)
+			e.ambient_light_energy = 0.8   # dark enough for night, light enough to tell the troops apart
+			e.fog_light_color = Color(0.05, 0.07, 0.15)
+			e.fog_density = 0.8
+			sun.light_color = Color(0.58, 0.72, 1.0)   # the moon
+			sun.light_energy = 1.5
+			sun.rotation_degrees.x = -40.0
+			Look.unit_air(Color(0.16, 0.24, 0.46), Color(0.72, 0.84, 1.0), Color(0.05, 0.05, 0.08), Color(0.62, 0.76, 1.0))
 			var l2 := OmniLight3D.new()   # the besiegers' fires behind them
 			l2.light_color = Color(1.0, 0.5, 0.18)
 			l2.light_energy = 4.0
@@ -162,13 +159,6 @@ static func _strip(w: float, l: float, tex: String, tile: float, tint: Color, or
 
 static func _vault(camp: Dictionary) -> Node3D:
 	var root := Node3D.new()
-	var floor := MeshInstance3D.new()   # the cave floor over the field's grass
-	var fm := PlaneMesh.new()
-	fm.size = Vector2(160, 160)
-	floor.mesh = fm
-	floor.material_override = MapProps.tmat("T_Rock", 7.0, Color(0.5, 0.54, 0.62))
-	floor.position.y = 0.02
-	root.add_child(floor)
 	# behind the Hollow: the vault's own sealed door (the Godwell Gate's arch and runes) in a wall of rock, crystals
 	# lighting its foot; the ruin's chapel and trees stay on the surface, far above
 	var door := MapProps.gate()
@@ -190,7 +180,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 		wall.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.0, 1.6),
 				rng.randf_range(0.5, 0.9), rng.randf_range(1.0, 1.6))), Vector3(side * rng.randf_range(7.0, 16.0), -0.6,
 				rng.randf_range(-28.0, -23.0))))
-	root.add_child(MapProps.spires(wall, Color(0.6, 0.64, 0.74), 0.03, "T_Rock"))   # (obsidian was black with ember cracks)
+	root.add_child(BattleGround.teeth(wall, "cave"))
 	# the cave: dark spires closing in on every side, the lane left open
 	var xf: Array[Transform3D] = []
 	for i in 46:
@@ -199,11 +189,7 @@ static func _vault(camp: Dictionary) -> Node3D:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r * 0.9 - 4.0)
 		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(1.8, 3.4),
 				rng.randf_range(2.5, 5.5), rng.randf_range(1.8, 3.4))), p))
-	for i in 10:   # hanging teeth far over the field, catching the crystal light
-		var p2 := Vector3(rng.randf_range(-30, 30), 22.0, rng.randf_range(-60, -32))
-		xf.append(Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3(2.0, rng.randf_range(2.0, 3.5), 2.0)), p2))
-	var sp := MapProps.spires(xf, Color(0.4, 0.43, 0.52), 0.02, "T_Rock")
-	root.add_child(sp)
+	root.add_child(BattleGround.teeth(xf, "cave"))
 	MapProps._begin()
 	for i in 12:   # Hollow crystals round the edge: the cyan light
 		var side := -1.0 if i % 2 == 0 else 1.0

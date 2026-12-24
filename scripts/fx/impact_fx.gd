@@ -7,6 +7,10 @@ extends GPUParticles3D
 ##   "fire"  - Flameborn's Fire Burst: a ring of flame racing outward along the ground (size = radius)
 ## ImpactFX.spawn(parent, world_position, kind, size)
 
+## The battlefield's land, which keeps the marks of the blows (BattleGround sets itself; no class name here: the Game
+## autoload compiles this script).
+static var ground: Node
+
 var kind := "hit"
 var size := 1.0
 
@@ -19,6 +23,8 @@ static func spawn(parent: Node, pos: Vector3, k: String, s: float = 1.0) -> Impa
 	fx.size = s
 	parent.add_child(fx)
 	fx.global_position = pos
+	if is_instance_valid(ground):
+		ground.call("scar", pos, s, k)
 	return fx
 
 
@@ -40,21 +46,24 @@ func _ready() -> void:
 
 	match kind:
 		"hit":
-			amount = 30
-			lifetime = 0.45
+			amount = 14
+			lifetime = 0.32
+			transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY     # thin streaks that fly apart
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.08
 			pm.direction = Vector3(0, 1, 0)
-			pm.spread = 180.0
-			pm.initial_velocity_min = 2.0
-			pm.initial_velocity_max = 4.5
-			pm.gravity = Vector3(0, -9.0, 0)
+			pm.spread = 120.0
+			pm.initial_velocity_min = 2.5
+			pm.initial_velocity_max = 6.0
+			pm.gravity = Vector3(0, -11.0, 0)
 			pm.scale_min = 0.5
 			pm.scale_max = 1.0
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			quad.size = Vector2(0.2, 0.2) * size
-			ramp.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
-			ramp.set_color(1, Color(1.0, 0.3, 0.05, 0.0))
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			quad.size = Vector2(0.05, 0.34) * size
+			ramp.set_color(0, Color(1.0, 0.96, 0.8, 1.0))
+			ramp.set_color(1, Color(1.0, 0.36, 0.06, 0.0))
 			light_col = Color(1.0, 0.6, 0.25)
 		"dust", "stone":
 			var small := kind == "stone"
@@ -99,6 +108,7 @@ func _ready() -> void:
 			_grow_curve(pm, 0.6, 1.4)
 			# normal blending: additive flames wash out to cream on the light steppe ground
 			quad.size = Vector2(1.3, 1.5)
+			quad.center_offset = Vector3(0, 0.62, 0)     # they stand on the ground (the earth cut their feet off in a straight line)
 			ramp.set_color(0, Color(1.0, 0.9, 0.5, 0.95))
 			ramp.set_color(1, Color(0.18, 0.16, 0.15, 0.0))   # ends as thin smoke
 			ramp.add_point(0.25, Color(1.0, 0.5, 0.06, 0.9))
@@ -151,7 +161,7 @@ func _flash() -> void:
 	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.shaded = false
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	s.pixel_size = (0.9 if kind == "hit" else 1.5) * size / maxf(1.0, s.texture.get_width())
+	s.pixel_size = (0.62 if kind == "hit" else 1.5) * size / maxf(1.0, s.texture.get_width())
 	s.modulate = Color(1.0, 0.82, 0.5, 0.9) if kind == "hit" else Color(0.5, 0.42, 0.32, 0.75)
 	if kind == "hit":
 		s.rotation.z = randf() * TAU
