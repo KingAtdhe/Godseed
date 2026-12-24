@@ -64,7 +64,16 @@ static func fire(u: Unit, target: Unit) -> void:
 			for a in _near(u, u.global_position, 8.0, false):
 				a.buff(1.0 + RALLY * pw, 1.0, BUFF_SECS)
 			col = Color(1.0, 0.6, 0.85)
-	SkillFX.ring(parent, at, col, {"heal": 8.0, "guard": 8.0, "rally": 8.0, "volley": 4.0}.get(u.skill, 3.0), 0.8, "ring_shock", true)
+	var reach: float = {"heal": 8.0, "guard": 8.0, "rally": 8.0, "volley": 4.0}.get(u.skill, 3.0)
+	var dm := UnitDefs.domain_of(String(u.get_meta("type", "")))
+	FxLayer.power(parent, at, dm, reach, u.skill in ["strike", "volley"])
+	if u.skill in ["heal", "guard", "rally"]:
+		SkillFX.ring(parent, at, col, reach, 1.1, SkillFX.circle_of(dm) if dm != "" else "ring_shock", true)
+		for a in _near(u, u.global_position, 8.0, false):      # who has it shows it
+			FxLayer.puff(parent, a.global_position + Vector3.UP * 0.3, {"sprite": "sparkle", "n": 5, "life": 1.1, "size": 0.42, "r": 0.45, "up": 1.5, "add": true, "erode": 0.3, "boost": 1.4,
+					"burst": 0.4, "grow": [0.5, 1.0], "cols": [Color(col, 0.0), Color(col, 0.95), Color(col, 0.0)], "offs": [0.0, 0.2, 1.0]})
+	elif u.skill == "strike" and UnitDefs.GODS.has(String(u.get_meta("type", ""))):
+		FxLayer.shake(parent, 0.18)
 	SkillFX.label(parent, u, u.skill_name, col)
 	SfxBus.play_at("skill_" + u.skill, u.global_position)
 

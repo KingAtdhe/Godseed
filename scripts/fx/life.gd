@@ -180,10 +180,9 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			pm.turbulence_noise_strength = 0.6
 			pm.color = Color(1, 1, 1, 0.95)
 			pm.emission_box_extents = Vector3(size * 0.32, 6.0, size * 0.32)
-			quad = 0.24
-			sprite = "snow"
-			pm.angle_min = -180.0
-			pm.angle_max = 180.0
+			quad = 0.11      # (soft flakes the size of a thumb; the painted six-armed stars were as big as heads)
+			pm.scale_min = 0.5
+			pm.scale_max = 1.5
 			p.position = centre + Vector3(0, 9, 0)
 		"ember":
 			p.amount = 160
@@ -201,20 +200,24 @@ static func weather(parent: Node3D, biome: String, centre: Vector3, size: float 
 			quad = 0.34
 			p.position = centre + Vector3(0, 0.3, 0)
 		"marsh":
-			p.amount = 40
-			p.lifetime = 9.0
-			pm.direction = Vector3(1, 0, 0.3)
-			pm.spread = 30.0
-			pm.initial_velocity_min = 0.2
-			pm.initial_velocity_max = 0.4
+			# gnats and glow-worms over the wet ground (its mist lies on the land itself: battle_ground.gdshader)
+			p.amount = 90
+			p.lifetime = 6.0
+			pm.emission_box_extents.y = 0.9
+			pm.direction = Vector3(1, 0.3, 0.4)
+			pm.spread = 80.0
+			pm.initial_velocity_min = 0.1
+			pm.initial_velocity_max = 0.45
 			pm.gravity = Vector3.ZERO
-			pm.scale_min = 1.0
-			pm.scale_max = 1.6
-			pm.color_ramp = _ramp(PackedColorArray([Color(0.8, 0.86, 0.82, 0.0), Color(0.82, 0.88, 0.84, 0.28),
-					Color(0.8, 0.86, 0.82, 0.0)]), PackedFloat32Array([0.0, 0.5, 1.0]))
-			quad = 5.0
-			sprite = "smoke2"
-			p.position = centre + Vector3(0, 2.6, 0)  # high enough that the tilted puffs never cut into the ground
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.9
+			pm.scale_min = 0.5
+			pm.scale_max = 1.3
+			pm.color_ramp = _ramp(PackedColorArray([Color(0.86, 0.95, 0.40, 0.0), Color(0.92, 1.0, 0.50, 0.95), Color(0.5, 0.6, 0.2, 0.15),
+					Color(0.92, 1.0, 0.50, 0.9), Color(0.8, 0.9, 0.4, 0.0)]), PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0]))
+			emissive = true
+			quad = 0.16
+			p.position = centre + Vector3(0, 1.0, 0)
 		_:  # grass and steppe: pollen / dust motes in the light
 			p.amount = 70
 			p.lifetime = 8.0

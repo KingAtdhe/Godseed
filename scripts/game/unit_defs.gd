@@ -283,6 +283,16 @@ static func behemoth_today() -> String:
 static var behemoth_shift := 0
 
 
+## The domain a champion or a god belongs to ("" for everybody else).
+static func domain_of(id: String) -> String:
+	if CHAMPIONS.has(id):
+		return CHAMPIONS[id]["domain"]
+	for dm in DOMAINS:
+		if id in DOMAINS[dm]["bodies"]:
+			return dm
+	return ""
+
+
 static func display_name(id: String) -> String:
 	for table in [TROOPS, HOLLOW, CHAMPIONS, GODS, SAPLINGS]:
 		if table.has(id):

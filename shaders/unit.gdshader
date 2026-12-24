@@ -85,7 +85,8 @@ void fragment() {
 	vec3 env = mix(gs_earth, gs_horizon, smoothstep(-soft - 0.05, soft * 0.5, r.y));
 	env = mix(env, gs_sky, smoothstep(0.1, 0.35 + soft, r.y));
 	float fres = pow(1.0 - ndv, 4.0);
-	vec3 steel = env * mix(c * 1.6 + 0.02, vec3(1.0), fres * 0.6);
+	vec3 tone = c * (1.45 - 0.55 * smoothstep(0.25, 0.8, luma(c))) + 0.055;     // black steel still shows its form, a worn white edge does not shout
+	vec3 steel = env * mix(tone, vec3(1.0), fres * 0.6);
 	e += steel * metal * ao * shade * mix(1.0, 0.45, rough);
 	// rim: strongest where the surface looks up or away, never at the feet
 	float rim = pow(1.0 - ndv, 3.0) * smoothstep(-0.35, 0.6, wn.y) * ground * ao;

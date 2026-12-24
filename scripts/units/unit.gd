@@ -527,6 +527,10 @@ func die() -> void:
 	SfxBus.play_at("collapse" if is_structure else ("god_fall" if UnitDefs.GODS.has(t) else \
 			("hollow_death" if UnitDefs.HOLLOW.has(t) else "death")), global_position)
 	_on_died()
+	if not is_structure:      # the ground takes the body: dust round a man, cold light out of a Hollow, an earthquake under the great
+		var great: bool = max_hp >= 1000.0 and radius >= 1.5 or UnitDefs.GODS.has(t)
+		get_tree().create_timer(clampf(clip_length("Death") * 0.45, 0.35, 1.3)).timeout.connect(_fallen.bind(
+				"great" if great else ("hollow" if UnitDefs.HOLLOW.has(t) else "fall")))
 	died.emit(self)
 	if not is_structure:
 		# lie on the field a while, then sink into the ground and go
@@ -534,6 +538,11 @@ func die() -> void:
 		tw.tween_interval(maxf(clip_length("Death"), 1.0) + 4.0)
 		tw.tween_property(self, "position:y", -maxf(1.2, bar_height * 0.6), 2.5)   # all of it: a Behemoth lies 2 m high
 		tw.tween_callback(queue_free)
+
+
+func _fallen(how: String) -> void:
+	if is_inside_tree():
+		ImpactFX.spawn(get_parent(), global_position + Vector3.UP * 0.15, how, clampf(radius / 0.6, 0.8, 2.0) if how != "great" else clampf(radius / 2.2, 0.6, 1.2))
 
 
 ## Edge-to-edge ground distance to another unit.

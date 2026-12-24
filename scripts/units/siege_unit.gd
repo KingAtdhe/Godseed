@@ -45,6 +45,10 @@ static var _cut := {}   # source mesh -> [frame mesh, arm mesh]
 var static_weapons: Array = []
 
 
+func _titan() -> bool:
+	return model_scene != null and "SM_Titanengine" in model_scene.resource_path
+
+
 func _prepare_model() -> void:
 	model.name = "Model"
 	if arm != "":   # ARMS are measured in the untouched model
@@ -65,6 +69,11 @@ func _prepare_model() -> void:
 	if arm != "":
 		_hinge_arm()
 	_fit_gear()
+	if _titan():      # its chimneys smoke (the model's own smoke was stone: tools/blender/repair_models.py)
+		for q in [Vector3(-1.95, 3.0, -0.55), Vector3(-1.95, 3.0, 0.55), Vector3(-1.75, 3.2, 0.0)]:
+			var gm: Node3D = model.get_child(0)
+			FxLayer.puff(model, Vector3.ZERO, {"sprite": "smoke", "n": 7, "life": 2.4, "size": 0.62, "r": 0.06, "up": 1.1, "wind": 0.3, "spin": 20.0, "lit": 1.0, "burst": 0.0, "once": false,
+					"heat": Color(1.0, 0.32, 0.05), "grow": [0.4, 1.9], "cols": FxLayer.SMOKE, "offs": [0.0, 0.15, 0.5, 1.0]}).position = gm.transform * q
 	var top := 0.0   # the health bar floats over the model, whatever its height
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		top = maxf(top, to_local((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb().end).y)

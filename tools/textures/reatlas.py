@@ -249,7 +249,7 @@ def paint(bc, orm, wn, wp, tid, mask, S, k, kind, box, glow):
     if kind == 'hollow':
         b2, orm, g2 = hollow(bc, orm, glow, convex, concave, ao, h, up, wp, mask, k, box)
         bc = bc * (1 - MIX) + b2 * MIX
-        glow = g2 if glow is None else np.maximum(glow, g2 * MIX)
+        glow = g2 if glow is None or MIX >= 1 else np.maximum(glow * (1 - MIX), g2 * MIX)
     return np.clip(bc, 0, 1), np.clip(orm, 0, 1), glow
 
 
@@ -276,29 +276,39 @@ def veins(p, seed, width):
 
 
 def hollow(bc, orm, glow, convex, concave, ao, h, up, wp, mask, k, box):
-    """The Hollow: an ashen body gone nearly black in its hollows, bone-pale on the ridges, split by cold glowing cracks."""
+    """The Hollow (round 49): big quiet dark shapes, ash above and near black below; bone only where the model has a large pale
+    piece; the cold light sits where the model itself glows (eyes, chest, joints, crystals) and spills a little round it."""
+    S = mask.shape[0]; q = S / 1024.0
     L = lum(bc)
-    cyan = np.clip((bc[..., 2] + bc[..., 1]) * 0.5 - bc[..., 0] - 0.035, 0, 1) * 7.0     # what Tripo painted as crystal
-    cyan = np.clip(cyan, 0, 1) * np.clip(L * 3.0, 0, 1)
-    lo, hi = np.percentile(L[mask], [4, 96])
-    v = np.clip((L - lo) / max(hi - lo, 0.05), 0, 1)
-    dark, body, bone = np.array([0.045, 0.05, 0.085]), np.array([0.21, 0.205, 0.27]), np.array([0.74, 0.70, 0.66])
-    v = np.clip(v * 0.72 + 0.35 * np.clip(convex, 0, 1) - 0.5 * concave - 0.35 * (1 - ao) + 0.06 * up, 0, 1)
-    c = np.where(v[..., None] < 0.5, dark + (body - dark) * (v[..., None] * 2), body + (bone - body) * np.clip((v[..., None] - 0.5) * 2, 0, 1) ** 1.4)
+    big = smooth(L, mask, 7.0 * q)                                    # the shapes, without the scratches
+    lo, hi = np.percentile(big[mask], [5, 96])
+    v = np.clip((big - lo) / max(hi - lo, 0.05), 0, 1)
+    fine = np.clip((L - big) * 1.1, -0.10, 0.07)                      # a breath of the painting's own detail
+    dark, body, bone = np.array([0.105, 0.115, 0.155]), np.array([0.36, 0.37, 0.44]), np.array([0.66, 0.62, 0.58])
+    t = np.clip(v * 0.62 + 0.20 * np.clip(h, 0, 1) + 0.10 * up - 0.40 * concave - 0.35 * (1 - ao) + 0.10, 0, 1)
+    c = dark + (body - dark) * t[..., None] ** 1.1
+    pale = np.clip((v - 0.74) / 0.2, 0, 1) * np.clip(ao * 1.6 - 0.6, 0, 1)
+    c = c + (bone - c) * (0.62 * pale)[..., None]
+    c = c * (1 + 2.6 * fine[..., None]) + 0.05 * np.clip(convex, 0, 0.6)[..., None]
+    cyan = np.clip((bc[..., 2] + bc[..., 1]) * 0.5 - bc[..., 0] - 0.06, 0, 1) * 6.0      # what Tripo painted as crystal
+    cyan = np.clip(cyan, 0, 1) * np.clip(L * 2.6 - 0.2, 0, 1)
+    own = np.clip(glow.max(2) * 1.3 - 0.12, 0, 1) if glow is not None else np.zeros_like(L)
+    src = np.maximum(own, cyan * (0.35 if own[mask].mean() > 0.01 else 1.0))
+    solid = np.clip(smooth(src, mask, 5.0 * q) * 2.2 - 0.25, 0, 1)    # thin threads go, pieces of light stay
+    core = np.clip(src * solid * 1.5, 0, 1)
+    if core[mask].mean() > 0.07:                                       # a model that glows all over: only its strongest places
+        cut = np.percentile(core[mask], 90); core = np.clip((core - cut) / max(1 - cut, 0.1), 0, 1)
+    halo = np.clip(smooth(core, mask, 20.0 * q) * 3.6, 0, 1)
     size = max(box[1] - box[0], 1e-6)
-    p = wp / size
-    line = veins(p * 5.0 + 3.0, 5, 0.045) * np.clip(value_noise(p * 2.2, 9) * 3.2 - 1.35, 0, 1)
-    line *= np.clip(1.2 - 0.9 * np.clip(h - 0.55, 0, 1), 0, 1)
-    rim = np.clip(smooth(line, mask, 5.0) * 2.4, 0, 1)
-    ice = np.array([0.42, 0.95, 1.0])
-    c = c * (1 - 0.55 * rim[..., None])                       # burnt dark beside the crack
-    c = c * (1 - cyan[..., None]) + (np.array([0.16, 0.52, 0.62]) * (0.5 + L[..., None] * 1.3)) * cyan[..., None]
-    g = np.clip(line ** 1.5 * 1.1 + cyan * (0.25 + 0.9 * np.clip(L * 1.6, 0, 1)) + (glow.max(2) if glow is not None else 0) * 1.0, 0, 1)
-    g = np.clip(g + 0.10 * rim * (line < 0.1), 0, 1)
-    e = np.stack([g ** 2.2 * 0.75, g * 0.86, g ** 0.85], -1).astype('f4')
-    c = c * (1 - 0.8 * np.clip(line, 0, 1)[..., None]) + ice * 0.5 * np.clip(line, 0, 1)[..., None]
-    orm[..., 1] = np.clip(orm[..., 1] * 0.9 + 0.05 - 0.45 * cyan - 0.12 * convex, 0.15, 1)
-    return c.astype('f4'), orm, e
+    crack = veins(wp / size * 4.2 + 3.0, 5, 0.035) * np.clip(halo * 1.8 - 0.25, 0, 1)      # a few cracks, only round the light
+    ice = np.array([0.30, 0.86, 1.0])
+    c = c * (1 - 0.35 * (halo * (1 - core))[..., None]) + ice * (0.10 * halo)[..., None]
+    c = c * (1 - core[..., None]) + (np.array([0.13, 0.46, 0.58]) * (0.45 + 0.9 * L[..., None])) * core[..., None]
+    g = np.clip(core * (0.45 + 0.8 * L) + 0.75 * crack ** 1.5, 0, 1)
+    e = np.stack([g ** 2.4 * 0.62, g * 0.84, g ** 0.86], -1) + ice * (0.11 * halo ** 1.5)[..., None]
+    orm[..., 1] = np.clip(0.62 + 0.3 * (1 - v) - 0.35 * core - 0.10 * pale, 0.2, 1)
+    orm[..., 2] = orm[..., 2] * 0.35 * (1 - core)
+    return c.astype('f4'), orm, e.astype('f4')
 
 
 def run(path, out, size, k, kind, sheet, pad, cost):
@@ -398,7 +408,7 @@ def one(path, j, b, pr, size, k, kind, sheet, pad, cost, views, new):
             done['ORM'] = orm
         if g is not None and 'E' in done:
             done['E'] = g
-    if k > 0:   # a little crispness back after two resamplings
+    if k > 0 and kind != 'hollow':   # a little crispness back after two resamplings
         d = done['BC']
         done['BC'] = np.clip(d + 0.45 * k * (d - smooth(d, m1, 1.0)), 0, 1)
     if 'N' in done:

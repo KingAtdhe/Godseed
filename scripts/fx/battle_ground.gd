@@ -1,40 +1,48 @@
 class_name BattleGround
 extends Node3D
-## The battlefield's land (technical artist, 24 Dec 2026): the ground at a man's scale (GroundMat.battle), grass that
-## stands ankle high where the painting shows grass, cut stones, the litter of older fights, woods or spires on low banks
-## all round. Everything is MultiMeshes in squares of CELL metres: only what is in view is drawn.
-## Every battle lies on another piece of the land: the masks shift and the placement follows them (`seed_of` the camp).
+## The battlefield's land (technical artist, 24 Dec 2026): the ground at a man's scale (GroundMat.battle) on a drawn plan
+## (T_Field_<land>: road, bare places, water), grass that stands ankle high where the plan has grass, reeds and lilies at the
+## water, cut stones, the litter of older fights, what each side built, crags on low banks all round.
+## Everything is MultiMeshes in squares of CELL metres: only what is in view is drawn.
+## Every battle lies on another piece of the land: the plan is mirrored and moved, and the placement follows it.
 
 const SIZE := 170.0
 const CELL := 18.0
-const MASK_M := 62.0      # metres per repeat of T_FieldMask (as in the shader)
+const MASK_M := 62.0      # metres per repeat of T_FieldMask,
+const PLAN_M := 128.0     # and of the plans (as in the shader)
 
 ## Per land: grass clumps a square metre, their colours (from .. to), height; the share of tall plants and flowers;
 ## the stones' tint, what covers them; how many stones; the banks' height.
 const LANDS := {
-	"grass": {"turf": 1.45, "c0": Color(0.13, 0.27, 0.05), "c1": Color(0.30, 0.42, 0.10), "h": 1.0, "tall": 0.10, "bloom": 0.05,
-			"tc": Color(0.36, 0.40, 0.14), "rock": Color(0.86, 0.85, 0.80), "cover": Color(0.22, 0.34, 0.09), "cov": 0.75, "stones": 46, "bank": 2.6},
-	"steppe": {"turf": 1.0, "c0": Color(0.46, 0.32, 0.09), "c1": Color(0.68, 0.53, 0.22), "h": 1.15, "tall": 0.22, "bloom": 0.0,
-			"tc": Color(0.72, 0.58, 0.28), "rock": Color(0.98, 0.82, 0.62), "cover": Color(0.62, 0.48, 0.25), "cov": 0.35, "stones": 60, "bank": 2.0},
-	"snow": {"turf": 0.16, "c0": Color(0.34, 0.31, 0.24), "c1": Color(0.56, 0.53, 0.46), "h": 0.9, "tall": 0.1, "bloom": 0.0,
-			"tc": Color(0.46, 0.42, 0.34), "rock": Color(0.66, 0.72, 0.84), "cover": Color(0.82, 0.88, 0.97), "cov": 1.0, "stones": 64, "bank": 3.2},
-	"marsh": {"turf": 1.3, "c0": Color(0.12, 0.17, 0.05), "c1": Color(0.27, 0.32, 0.10), "h": 1.1, "tall": 0.30, "bloom": 0.02,
-			"tc": Color(0.36, 0.34, 0.15), "rock": Color(0.52, 0.55, 0.48), "cover": Color(0.18, 0.27, 0.07), "cov": 0.9, "stones": 40, "bank": 1.4},
-	"ember": {"turf": 0.20, "c0": Color(0.035, 0.03, 0.03), "c1": Color(0.13, 0.10, 0.085), "h": 1.0, "tall": 0.15, "bloom": 0.0,
-			"tc": Color(0.10, 0.08, 0.07), "rock": Color(0.26, 0.23, 0.23), "cover": Color(0.20, 0.17, 0.16), "cov": 0.5, "stones": 84, "bank": 2.6},
+	"grass": {"turf": 1.35, "c0": Color(0.14, 0.28, 0.05), "c1": Color(0.34, 0.45, 0.10), "h": 1.0, "tall": 0.10, "bloom": 0.06,
+			"tc": Color(0.40, 0.44, 0.14), "reed": Color(0.24, 0.36, 0.10), "rock": Color(0.86, 0.85, 0.80), "cover": Color(0.22, 0.34, 0.09), "cov": 0.75,
+			"stones": 40, "bank": 2.6, "soil": Color(0.30, 0.22, 0.13)},
+	"steppe": {"turf": 1.0, "c0": Color(0.50, 0.36, 0.11), "c1": Color(0.74, 0.58, 0.24), "h": 1.15, "tall": 0.22, "bloom": 0.0,
+			"tc": Color(0.78, 0.63, 0.30), "reed": Color(0.7, 0.55, 0.26), "rock": Color(1.0, 0.80, 0.58), "cover": Color(0.66, 0.50, 0.26), "cov": 0.35,
+			"stones": 52, "bank": 2.0, "soil": Color(0.50, 0.36, 0.20)},
+	"snow": {"turf": 0.10, "c0": Color(0.42, 0.38, 0.30), "c1": Color(0.62, 0.58, 0.50), "h": 0.9, "tall": 0.1, "bloom": 0.0,
+			"tc": Color(0.52, 0.47, 0.38), "reed": Color(0.62, 0.55, 0.42), "rock": Color(0.62, 0.68, 0.80), "cover": Color(0.84, 0.90, 0.98), "cov": 1.0,
+			"stones": 52, "bank": 3.2, "soil": Color(0.62, 0.66, 0.74)},
+	"marsh": {"turf": 1.25, "c0": Color(0.30, 0.34, 0.09), "c1": Color(0.56, 0.52, 0.18), "h": 1.15, "tall": 0.26, "bloom": 0.02,
+			"tc": Color(0.66, 0.60, 0.26), "reed": Color(0.34, 0.42, 0.12), "rock": Color(0.62, 0.64, 0.54), "cover": Color(0.26, 0.34, 0.09), "cov": 0.9,
+			"stones": 34, "bank": 1.4, "soil": Color(0.20, 0.19, 0.11)},
+	"ember": {"turf": 0.10, "c0": Color(0.05, 0.042, 0.04), "c1": Color(0.20, 0.16, 0.14), "h": 1.0, "tall": 0.15, "bloom": 0.0,
+			"tc": Color(0.16, 0.13, 0.12), "reed": Color(0.1, 0.08, 0.07), "rock": Color(0.40, 0.36, 0.37), "cover": Color(0.50, 0.44, 0.42), "cov": 0.8,
+			"stones": 64, "bank": 2.6, "soil": Color(0.30, 0.26, 0.25)},
 	"cave": {"turf": 0.0, "c0": Color.BLACK, "c1": Color.BLACK, "h": 1.0, "tall": 0.0, "bloom": 0.0,
-			"tc": Color.BLACK, "rock": Color(0.40, 0.44, 0.54), "cover": Color(0.22, 0.26, 0.34), "cov": 0.3, "stones": 90, "bank": 2.2}}
+			"tc": Color.BLACK, "reed": Color.BLACK, "rock": Color(0.44, 0.48, 0.60), "cover": Color(0.24, 0.30, 0.40), "cov": 0.3, "stones": 70, "bank": 2.2,
+			"soil": Color(0.14, 0.15, 0.19)}}
 
 static var _meshes := {}
 static var _mask: Image
+static var _plans := {}
 
 var land := "grass"
 var kind := ""
 var shift := Vector2.ZERO
+var plan := Vector3(1, 0, 0)      # x mirrored (-1), moved by y, z metres (GroundMat.battle)
+var _plan: Image
 var bank := 2.0
-var amount_c := 0.12
-var lane := 0.5
-var track := 0.9
 var rng := RandomNumberGenerator.new()
 
 
@@ -46,6 +54,7 @@ static func build(camp: Dictionary, saga_kind: String, biome: String) -> BattleG
 	g.kind = saga_kind
 	g.rng.seed = hash(String(camp.get("camp", "")) + biome) % 100003
 	g.shift = Vector2(g.rng.randf() * MASK_M, g.rng.randf() * MASK_M).round()
+	g.plan = Vector3(1.0 if g.rng.randf() < 0.5 else -1.0, g.rng.randf_range(-2.5, 2.5), g.rng.randf_range(-5.0, 4.0))
 	g.bank = float(LANDS[g.land]["bank"])
 	if saga_kind != "" or String(camp.get("site_kind", "")) in ["defend", "city", "pass"]:
 		g.bank *= 0.0    # walls, camps and palisades stand there
@@ -69,16 +78,12 @@ func _ready() -> void:
 	if not only.is_empty():
 		spires(only)
 		return
-	var m := GroundMat.battle(land, shift)
-	amount_c = float(m.get_shader_parameter("amount_c"))
-	lane = float(m.get_shader_parameter("lane"))
-	if kind in ["caravan", "vault"]:
-		track = 0.0      # (a paved road of its own; no road in a cave)
-	m.set_shader_parameter("track", track)
+	var m := GroundMat.battle(land, shift, plan)
 	if _mask == null:
-		_mask = GroundMat.tex("T_FieldMask").get_image()
-		if _mask.is_compressed():
-			_mask.decompress()
+		_mask = _image("T_FieldMask")
+	if not _plans.has(land):
+		_plans[land] = _image("T_Field_" + land)
+	_plan = _plans[land]
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground"
 	mi.mesh = _relief()
@@ -91,6 +96,13 @@ func _ready() -> void:
 	_works()
 	_scars()
 	ImpactFX.ground = self
+
+
+static func _image(n: String) -> Image:
+	var i := GroundMat.tex(n).get_image()
+	if i.is_compressed():
+		i.decompress()
+	return i
 
 
 # ---------------------------------------------------------------------------------------------------- the ground
@@ -136,13 +148,15 @@ func _m(p: Vector2, ch: int) -> float:
 	return _px((p + shift) / MASK_M, ch)
 
 
-## How bare the earth is here, as in battle_ground.gdshader: > 0 soil, just below 0 the turf's border.
+## The plan here: x = metres inside the trodden ground (below 0: outside), y = metres from the shore, in the water.
+func spot(p: Vector2) -> Vector2:
+	var c := _plan.get_pixel(posmod(int((p.x * plan.x + plan.y + PLAN_M * 0.5) / PLAN_M * _plan.get_width()), _plan.get_width()),
+			posmod(int((p.y + plan.z + PLAN_M * 0.5) / PLAN_M * _plan.get_height()), _plan.get_height()))
+	return Vector2((c.r - 0.5) * 4.0, (c.a - 0.5) * 8.0)
+
+
 func bare(p: Vector2) -> float:
-	var q := Vector2(p.x * 0.055, (p.y + 2.0) * 0.045)
-	var tx := p.x - 3.4 * sin(p.y * 0.085 + shift.x) - 1.3 * sin(p.y * 0.21 + shift.y)
-	var trod := lane * (1.0 - smoothstep(0.25, 1.15, q.length()))
-	return _m(p, 1) * 0.62 + _px((Vector2(p.y, p.x) - shift) / 9.5, 1) * 0.38 + trod * 0.42 - (1.0 - amount_c) \
-			+ track * (0.30 * (1.0 - smoothstep(0.22, 0.95, absf(absf(tx) - 0.85))) + 0.16 * (1.0 - smoothstep(0.6, 2.6, absf(tx))))
+	return spot(p).x
 
 
 # -------------------------------------------------------------------------------------------------- what grows
@@ -154,17 +168,28 @@ func _plants() -> void:
 	if GameSettings.quality != "high":
 		return      # Low: the painting has to do
 	var per := float(d["turf"])
-	var put := {"turf": [], "tall": [], "bloom": []}
+	var put := {"turf": [], "tall": [], "bloom": [], "reed": [], "lily": []}
 	var half := Vector2(37.0, 40.0)
 	var n := int(per * half.x * half.y * 4.0)
 	for i in n:
 		var p := Vector2(rng.randf_range(-half.x, half.x), rng.randf_range(-half.y, half.y + 4.0))
-		var b := bare(p)
-		if b > 0.004:
+		var at := spot(p)
+		var b := at.x
+		if at.y > -0.9 and land in ["marsh", "grass"]:      # the water's edge: reeds in stands, lilies on the still water
+			var stand := _px((p + shift * 0.7) / 19.0, 1)
+			if at.y < 0.35 and stand > 0.52 and rng.randf() < 0.75 and (absf(p.x) > 8.0 or land == "marsh"):
+				var rs := rng.randf_range(0.75, 1.25)
+				put["reed"].append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rs, rs * rng.randf_range(0.8, 1.2), rs)),
+						Vector3(p.x, height(p.x, p.y) - 0.02, p.y)), (d["reed"] as Color) * rng.randf_range(0.8, 1.3)])
+			elif at.y > 0.5 and land == "marsh" and stand > 0.45 and rng.randf() < 0.5:
+				put["lily"].append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.35)),
+						Vector3(p.x, 0.015, p.y)), Color(0.24, 0.42, 0.12) * rng.randf_range(0.8, 1.3)])
+			continue
+		if b > -0.02:
 			continue
 		var tuft := _px((p + shift * 0.5) / 13.0, 0)          # they grow in drifts, thickest along the bare earth
 		var want := clampf(tuft * 1.5 - 0.42, 0.04, 1.0)
-		if b > -0.07:
+		if b > -0.45:
 			want = maxf(want, 0.85)
 		var off := clampf(maxf((absf(p.x) - 15.0) / 9.0, (absf(p.y) - 22.0) / 9.0), 0.0, 1.0)
 		if rng.randf() > want:
@@ -185,7 +210,7 @@ func _plants() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/battle_grass.gdshader")
 	for k in put:
-		_spread(_mesh_of(k), put[k], mat, 62.0 if k != "tall" else 90.0)
+		_spread(_mesh_of(k), put[k], mat, 62.0 if k in ["turf", "bloom"] else 90.0, false, 27.0)
 
 
 ## Instances [[transform, colour], ...] as MultiMeshes, one per square of the field.
@@ -224,6 +249,8 @@ static func _mesh_of(k: String) -> Mesh:
 			"turf": _meshes[k] = _clump(12, 0.17, 0.36, 0.021, 0.30, 0.55)
 			"tall": _meshes[k] = _clump(11, 0.55, 1.05, 0.020, 0.16, 0.42)
 			"bloom": _meshes[k] = _flowers()
+			"reed": _meshes[k] = _clump(9, 0.75, 1.55, 0.026, 0.24, 0.22, 5)
+			"lily": _meshes[k] = _lilies()
 			"rock0": _meshes[k] = _rock(3, 9)
 			"rock1": _meshes[k] = _rock(8, 6, 1)
 			"pebble": _meshes[k] = _rock(12, 5, 1)
@@ -231,7 +258,8 @@ static func _mesh_of(k: String) -> Mesh:
 
 
 ## A clump of `n` blades (3 triangles each), h0 .. h1 high, w wide at the root, standing within r, leaning out by `lean`.
-static func _clump(n: int, h0: float, h1: float, w: float, r: float, lean: float) -> ArrayMesh:
+## heads: this many carry a brown bulrush head.
+static func _clump(n: int, h0: float, h1: float, w: float, r: float, lean: float, heads: int = 0) -> ArrayMesh:
 	var rg := RandomNumberGenerator.new()
 	rg.seed = n * 7 + int(h1 * 100)
 	var st := SurfaceTool.new()
@@ -252,6 +280,49 @@ static func _clump(n: int, h0: float, h1: float, w: float, r: float, lean: float
 				[knee - side * 0.8, 0.6], [knee - side * 0.8, 0.6], [knee + side * 0.8, 0.6], [top, 1.0]]:
 			st.set_uv(Vector2(0, v[1]))
 			st.add_vertex(v[0])
+		if i < heads:
+			var up := (top - knee).normalized()
+			var wide := side.normalized() * 0.042
+			var deep := wide.cross(up)
+			st.set_color(Color(1.05, 0.50, 0.30))
+			st.set_uv(Vector2(0, 0.7))
+			for sd: Vector3 in [wide, deep]:
+				for v in [top - sd, top + sd, top + up * 0.26 + sd, top - sd, top + up * 0.26 + sd, top + up * 0.26 - sd]:
+					st.add_vertex(v)
+	return st.commit()
+
+
+## Lily pads lying on the water, one in bloom.
+static func _lilies() -> ArrayMesh:
+	var rg := RandomNumberGenerator.new()
+	rg.seed = 11
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in 5:
+		var c := Vector2.from_angle(i * 1.3) * (0.0 if i == 0 else rg.randf_range(0.34, 0.62))
+		var r := rg.randf_range(0.17, 0.27)
+		var a0 := rg.randf() * TAU
+		var tone := rg.randf_range(0.8, 1.2)
+		st.set_uv(Vector2(0, 0.5))
+		for q in 8:      # (a pad is a disc with a notch)
+			var a := a0 + 0.35 + q * (TAU - 0.7) / 8.0
+			var b := a + (TAU - 0.7) / 8.0
+			st.set_color(Color(tone * 0.8, tone * 0.8, tone * 0.8))
+			st.add_vertex(Vector3(c.x, 0.004 * i, c.y))
+			st.set_color(Color(tone * 1.15, tone * 1.1, tone))
+			st.add_vertex(Vector3(c.x + cos(a) * r, 0.012 + 0.004 * i, c.y + sin(a) * r))
+			st.add_vertex(Vector3(c.x + cos(b) * r, 0.012 + 0.004 * i, c.y + sin(b) * r))
+	for ring in 2:
+		for q in 6:
+			var a := TAU * (q + ring * 0.5) / 6.0
+			var out := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-out.z, 0, out.x) * 0.045
+			st.set_color(Color(4.2, 2.3, 7.0) if ring == 0 else Color(4.4, 2.5, 5.0))      # (over the pads' green: white and rose)
+			st.set_uv(Vector2(0, 0.8))
+			for v in [Vector3(0, 0.03, 0), out * 0.09 + side + Vector3.UP * (0.07 + ring * 0.05), out * (0.15 - ring * 0.05) + Vector3.UP * (0.12 + ring * 0.07),
+					Vector3(0, 0.03, 0), out * (0.15 - ring * 0.05) + Vector3.UP * (0.12 + ring * 0.07), out * 0.09 - side + Vector3.UP * (0.07 + ring * 0.05)]:
+				st.add_vertex(v)
 	return st.commit()
 
 
@@ -327,9 +398,7 @@ static func _rock(sd: int, cuts: int, subdiv: int = 2) -> ArrayMesh:
 
 ## Tall broken rock where no tree grows (ember, a cave): at each place a tooth of stone, its lesser ones and its rubble.
 func spires(at: Array[Transform3D]) -> void:
-	var mat := _rock_mat("T_BasaltSlab" if land == "ember" else "T_Rock")
-	if land == "ember":
-		mat.set_shader_parameter("tint", Color(0.72, 0.66, 0.68))
+	var mat := _rock_mat()
 	var list: Array = []
 	for t in at:
 		var k: float = t.basis.get_scale().x
@@ -365,7 +434,7 @@ func _stones() -> void:
 		tries += 1
 		var p := Vector2(rng.randf_range(-46, 46), rng.randf_range(-42, 46))
 		var out := maxf((absf(p.x) - 14.0) / 12.0, (absf(p.y) - 24.0) / 10.0)
-		if out <= 0.0 or (absf(p.x) < 13.0 and kind == "caravan"):
+		if out <= 0.0 or (absf(p.x) < 13.0 and kind == "caravan") or (land == "ember" and spot(p).y > -0.6):
 			continue
 		made += 1
 		var big := rng.randf_range(0.35, 1.0) * lerpf(0.6, 1.9, clampf(out, 0.0, 1.0))
@@ -383,15 +452,15 @@ func _stones() -> void:
 			break
 		var p := Vector2(rng.randf_range(-26, 26), rng.randf_range(-30, 30))
 		var b := bare(p)
-		if b < -0.01 or b > 0.16:
+		if b < -0.05 or b > 0.45:
 			continue      # they gather along the borders, where no foot kicks them away
 		var r := rng.randf_range(0.03, 0.10) * (2.0 if rng.randf() < 0.06 else 1.0)
 		var tone := rng.randf_range(0.7, 1.15)
 		put["pebble"].append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.7, r * rng.randf_range(0.7, 1.2))),
 				Vector3(p.x, r * 0.15, p.y)), Color(tone, tone, tone)])
-	_spread(_mesh_of("rock0"), put["rock0"], mat, 120.0, true, 40.0)
-	_spread(_mesh_of("rock1"), put["rock1"], mat, 120.0, true, 40.0)
-	_spread(_mesh_of("pebble"), put["pebble"], mat, 42.0, false, 27.0)
+	_spread(_mesh_of("rock0"), put["rock0"], mat, 120.0, true, 64.0)
+	_spread(_mesh_of("rock1"), put["rock1"], mat, 0.0, true, 400.0)
+	_spread(_mesh_of("pebble"), put["pebble"], mat, 60.0, false, 400.0)
 
 
 # ---------------------------------------------------------------------------------------- the litter of older fights
@@ -413,6 +482,8 @@ func _litter() -> void:
 		for i in int(list[path]):
 			var side := -1.0 if i % 2 == 0 else 1.0
 			var p := Vector2(side * rng.randf_range(13.0, 23.0), rng.randf_range(-20.0, 14.0))
+			if spot(p).y > -0.4:
+				p.x = side * 12.5
 			var b: Basis
 			if spear:    # head down in the earth, leaning
 				b = WeaponFit._frame(up, info["thin"], Vector3(rng.randf_range(-0.35, 0.35), -1.0, rng.randf_range(-0.35, 0.35)), Vector3.RIGHT)
@@ -429,69 +500,175 @@ func _litter() -> void:
 		inst.free()
 
 
-## What each side set up before the fight: sharpened stakes at the ends of its line and standards in its colour behind
-## them; the Hollow have neither: crystals break out of the ground where they gather. They frame the field.
+## What each side set up before the fight: stakes dug into a bank at the ends of its line, its standards, its camp at the
+## picture's edges; the Hollow have neither: bones and crystals break out of the ground where they gather. They frame the field.
 func _works() -> void:
 	if kind == "vault":
 		return
 	var hollow := foe_colour.a <= 0.0
-	var logs: Array = []
-	var poles: Array = []
-	var flags := [[], []]
+	var ours: Array = []
+	var theirs: Array = []
+	var poles := [[], []]
 	for side in [0, 1]:
-		var z0 := 5.0 if side == 0 else -11.0
-		var fwd := -1.0 if side == 0 else 1.0
-		if side == 1 and (hollow or kind == "siege" or kind == "night"):
+		if side == 1 and hollow:
 			continue
-		for x0 in [-15.0, 15.0]:
-			for i in 8:      # crossed in pairs over a beam
-				var p := Vector3(x0 + (i / 2 - 1.5) * 1.05 + rng.randf_range(-0.08, 0.08), 0.75, z0)
-				logs.append([Transform3D(Basis.from_euler(Vector3((0.78 if i % 2 == 0 else -0.78) + rng.randf_range(-0.08, 0.08),
-						rng.randf_range(-0.12, 0.12), 0)).scaled(Vector3(1, rng.randf_range(0.82, 1.0), 1)), p), Color.WHITE])
-			poles.append([Transform3D(Basis(Vector3.FORWARD, PI * 0.5).scaled(Vector3(0.5, 1.5, 1.5)), Vector3(x0, 0.86, z0)), Color.WHITE])
-		for x in [-11.5, 11.5, -17.5, 17.5]:
-			var at := Vector3(x + rng.randf_range(-0.6, 0.6), 0, z0 - fwd * rng.randf_range(4.0, 6.0))
-			var lean := Basis.from_euler(Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.06, 0.06)))
-			poles.append([Transform3D(lean, at), Color.WHITE])
-			flags[side].append([Transform3D(lean, at + lean * Vector3(0.66, 3.35, 0.0)), Color.WHITE])
-	var wood := MapProps.tmat("T_Timber", 1.1, Color(0.72, 0.60, 0.50))
-	var stake := CylinderMesh.new()
-	stake.top_radius = 0.0
-	stake.bottom_radius = 0.12
-	stake.height = 2.9
-	stake.radial_segments = 6
-	stake.rings = 1
-	_spread(stake, logs, wood, 120.0, true, 400.0)
-	var pole := CylinderMesh.new()
-	pole.top_radius = 0.045
-	pole.bottom_radius = 0.06
-	pole.height = 9.0       # half of it in the ground
-	pole.radial_segments = 6
-	pole.rings = 1
-	_spread(pole, poles, wood, 120.0, true, 400.0)
-	var cloth := PlaneMesh.new()
-	cloth.size = Vector2(1.25, 2.1)
-	cloth.subdivide_width = 5
-	cloth.subdivide_depth = 5
-	cloth.orientation = PlaneMesh.FACE_Z
+		var list := ours if side == 0 else theirs
+		var z0 := 3.6 if side == 0 else -10.5
+		var turn := PI if side == 0 else 0.0
+		var back := 1.0 if side == 0 else -1.0
+		for sx in [-1.0, 1.0]:
+			var j := rng.randf_range(-0.9, 0.9)      # (two men never dug the same line)
+			list.append(["abatis", Vector3(sx * 13.4 + j * 0.3, 0, z0 + j), turn + sx * back * 0.16 + j * 0.08, 1.0])
+			list.append(["abatis", Vector3(sx * 17.6 + j * 0.5, 0, z0 + back * 1.3 - j * 0.6), turn + sx * back * 0.42 - j * 0.1, rng.randf_range(0.85, 1.05)])
+			poles[side].append(Vector3(sx * 11.6, 0, z0 + back * 2.6))
+			poles[side].append(Vector3(sx * 19.8, 0, z0 + back * 4.4))
+		if side == 0:
+			list.append_array([["tent", Vector3(-20.5, 0, 13.0), 2.5, 1.05], ["goods", Vector3(-17.2, 0, 12.4), 0.7, 1.0], ["rack", Vector3(17.4, 0, 9.6), -0.5, 1.0],
+					["tent", Vector3(21.0, 0, 13.5), -2.6, 1.05], ["mantlet", Vector3(-16.6, 0, 7.4), PI - 0.2, 1.0]])
+	if GameSettings.quality != "high":
+		ours = ours.slice(0, 4)
+	props(ours, our_colour)
+	if not theirs.is_empty():
+		props(theirs, foe_colour)
 	for side in [0, 1]:
-		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/banner.gdshader")
-		m.set_shader_parameter("colour", our_colour if side == 0 else foe_colour)
-		m.set_shader_parameter("width", 1.25)
-		m.set_shader_parameter("weave", GroundMat.tex("T_Cloth"))
-		_spread(cloth, flags[side], m, 120.0, false, 400.0)
+		banners(poles[side], our_colour if side == 0 else foe_colour, our_sign if side == 0 else foe_sign)
 	if hollow and kind == "":
 		MapProps._begin()
 		var root := Node3D.new()
 		add_child(root)
-		for x in [-15.5, -12.5, 13.0, 16.0]:
-			MapProps._crystals(root, Vector3(x, -0.25, -13.5 + rng.randf_range(-3.5, 3.5)), rng.randf_range(1.2, 2.6), rng.randf() * TAU)
+		for x in [-17.5, -14.5, 14.0, 18.0]:
+			MapProps._crystals(root, Vector3(x, -0.25, -13.5 + rng.randf_range(-3.5, 3.5)), rng.randf_range(1.6, 3.4), rng.randf() * TAU)
 		MapProps._finish(root)
+		var bones: Array = [["ribs", Vector3(-20.0 * plan.x, -0.3, -17.5), 0.7 * plan.x, 1.0], ["ribs", Vector3(17.5 * plan.x, -0.9, -21.0), -0.9 * plan.x, 0.8]]
+		if land != "ember":
+			bones.append_array([["column_b", Vector3(15.5 * plan.x, -0.1, -15.0), 0.4, 0.9], ["fallen", Vector3(19.0 * plan.x, -0.1, -13.5), 0.5 * plan.x, 0.9]])
+		props(bones, Color.WHITE)
+
+
+# ------------------------------------------------------------------------------------ the battle's own kit of props
+
+const KIT := "res://art/battle/SM_BattleKit.glb"
+static var _kit := {}
+static var _wood: Shader
+
+
+## A piece of tools/battle/make_battle_kit.py ("tent", "wagon", "tower"...) or of the world's kit ("cottage0", "fence"...).
+static func piece(n: String) -> Mesh:
+	if _kit.is_empty():
+		var inst: Node = (load(KIT) as PackedScene).instantiate()
+		for mi in inst.find_children("*", "MeshInstance3D", true, false):
+			_kit[String(mi.name)] = (mi as MeshInstance3D).mesh
+		inst.free()
+	return _kit[n] if _kit.has(n) else MapProps.kit(n)
+
+
+## Pieces of the kit, their cloth in one colour: list = [[name, position, turn, scale (, tilt x, tilt z)], ...]. All that wear one
+## colour become one mesh when the scene is built (_join), whoever asked for them: a camp costs one draw.
+var _heap := {}
+
+
+func props(list: Array, cloth: Color) -> void:
+	if _heap.is_empty() and not list.is_empty():
+		_join.call_deferred()
+	if not _heap.has(cloth):
+		_heap[cloth] = []
+	_heap[cloth].append_array(list)
+
+
+func _join() -> void:
+	var white: Array = _heap.get(Color.WHITE, [])      # (bones and ruins have no cloth: they go with whoever is there)
+	if _heap.size() > 1 and _heap.has(Color.WHITE):
+		_heap.erase(Color.WHITE)
+		_heap[_heap.keys()[0]].append_array(white)
+	for cloth in _heap:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q in _heap[cloth]:
+			var b := Basis.from_euler(Vector3(q[4] if q.size() > 4 else 0.0, q[2], q[5] if q.size() > 5 else 0.0)) * Basis.from_scale(Vector3.ONE * float(q[3]))
+			var at: Vector3 = q[1]
+			at.y += height(at.x, at.z)
+			st.append_from(piece(q[0]), 0, Transform3D(b, at))
+		var mi := MeshInstance3D.new()
+		mi.name = "Props"
+		mi.mesh = st.commit()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/battle_prop.gdshader")
+		m.set_shader_parameter("albedo_arr", load("res://art/world/nature/T_PropArray.png"))
+		m.set_shader_parameter("cloth", cloth)
+		m.set_shader_parameter("land", LANDS[land]["soil"])
+		if land == "snow":
+			m.set_shader_parameter("cover", Color(0.80, 0.87, 0.97, 0.9))
+		elif land == "ember":
+			m.set_shader_parameter("cover", Color(0.42, 0.37, 0.36, 0.5))
+		mi.material_override = m
+		add_child(mi)
+	_heap = {}
+
+
+## Standards on their poles at the places given, with the sign of whose they are.
+func banners(at: Array, colour: Color, sign_no: int, k: float = 1.0) -> void:
+	if at.is_empty():
+		return
+	var wood: Array = []
+	var flags: Array = []
+	for p: Vector3 in at:
+		var turn := rng.randf_range(-0.28, 0.28)
+		wood.append(["pole", p, turn, k, rng.randf_range(-0.03, 0.03), rng.randf_range(-0.03, 0.03)])
+		flags.append([Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * k), p + Vector3(0, height(p.x, p.z), 0) + Basis(Vector3.UP, turn) * Vector3(0, 3.10, 0.10) * k), Color.WHITE])
+	props(wood, colour)
+	_flags(flags, colour, sign_no)
+
+
+var _cloths := {}
+
+
+func _flags(flags: Array, colour: Color, sign_no: int) -> void:
+	var key := [colour, sign_no]
+	if _cloths.has(key):
+		_cloths[key].append_array(flags)
+		return
+	_cloths[key] = flags
+	_hang.call_deferred(key)
+
+
+func _hang(key: Array) -> void:
+	var colour: Color = key[0]
+	var sign_no: int = key[1]
+	var cloth := PlaneMesh.new()
+	cloth.size = Vector2(1.36, 2.4)
+	cloth.subdivide_width = 7
+	cloth.subdivide_depth = 7
+	cloth.orientation = PlaneMesh.FACE_Z
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/battle_banner.gdshader")
+	m.set_shader_parameter("colour", colour)
+	m.set_shader_parameter("trim", Color(1.0, 0.78, 0.38) if sign_no != 6 else Color(1.0, 0.55, 0.16))
+	m.set_shader_parameter("width", 1.36)
+	m.set_shader_parameter("hang", 1.0)
+	m.set_shader_parameter("emblem", sign_no)
+	m.set_shader_parameter("weave", GroundMat.tex("T_Cloth"))
+	_spread(cloth, _cloths[key], m, 0.0, false, 400.0)
+
+
+## The world kit's crags in this land's own rock: at = [[piece, position, turn, scale], ...]; they close the picture at its top.
+func crags(at: Array) -> void:
+	var mat := _rock_mat()
+	mat.set_shader_parameter("tile", 7.0)
+	var by := {}
+	for q in at:
+		if not by.has(q[0]):
+			by[q[0]] = []
+		var tone := rng.randf_range(0.85, 1.1)
+		var s: Vector3 = q[3] if q[3] is Vector3 else Vector3.ONE * float(q[3])
+		by[q[0]].append([Transform3D(Basis(Vector3.UP, q[2]) * Basis.from_scale(s), (q[1] as Vector3) + Vector3(0, height(q[1].x, q[1].z), 0)), Color(tone, tone, tone)])
+	for k in by:
+		_spread(piece(k), by[k], mat, 0.0, true, 400.0)
 
 
 var our_colour := Color(0.62, 0.12, 0.08)
 var foe_colour := Color(0, 0, 0, 0)      # alpha 0: the Hollow, who carry none
+var our_sign := 1       # battle_banner.gdshader's emblems
+var foe_sign := 9
 
 
 static func _under(top: Node3D, n: Node3D) -> Transform3D:
@@ -543,8 +720,8 @@ func scar(p: Vector3, size: float, what: String) -> void:
 	var a := g._scar_i * 2.4       # (not the shared random numbers: they are the rules')
 	var at := Vector3(p.x + cos(a) * 0.35, 0.008, p.z + sin(a) * 0.35)
 	g._scar_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, a).scaled(Vector3(r, 1, r * 0.8)), at))
-	var c: Color = {"grass": Color(0.13, 0.085, 0.05), "steppe": Color(0.30, 0.20, 0.11), "snow": Color(0.34, 0.36, 0.44), "marsh": Color(0.07, 0.055, 0.035),
-			"ember": Color(0.035, 0.028, 0.026), "cave": Color(0.06, 0.065, 0.08)}.get(g.land, Color(0.13, 0.09, 0.05))
+	var c: Color = {"grass": Color(0.13, 0.085, 0.05), "steppe": Color(0.30, 0.20, 0.11), "snow": Color(0.40, 0.43, 0.52), "marsh": Color(0.07, 0.055, 0.035),
+			"ember": Color(0.07, 0.055, 0.052), "cave": Color(0.06, 0.065, 0.08)}.get(g.land, Color(0.13, 0.09, 0.05))
 	c.a = 0.34
 	if what == "fire":
 		c = Color(0.02, 0.016, 0.014, 0.85)
