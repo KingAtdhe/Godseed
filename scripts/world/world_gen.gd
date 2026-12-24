@@ -662,6 +662,31 @@ const CHUNK := 60
 
 
 func build_chunks() -> Array[ArrayMesh]:
+	var walked := heights
+	heights = drawn_heights()
+	var out := _chunks()
+	heights = walked
+	return out
+
+
+## The heights the map draws: bluffs carry the land to their edge and the mountains have ribs, only where nobody walks
+## (tools/world/paint_world.py). Walking, sites and the saved terrain keep `heights`.
+func drawn_heights() -> PackedFloat32Array:
+	var d: PackedFloat32Array = nature().get_meta("heights", PackedFloat32Array())
+	return d if d.size() == nx * nz and int(nature().get_meta("version")) == VERSION else heights
+
+
+static var _nature: Resource
+
+
+## The painted world's one file (tools/world/pack_world.gd): meshes, places of everything, drawn heights.
+static func nature() -> Resource:
+	if _nature == null:
+		_nature = load("res://art/world/nature/Nature.res")
+	return _nature
+
+
+func _chunks() -> Array[ArrayMesh]:
 	var n := nx * nz
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
@@ -681,7 +706,6 @@ func build_chunks() -> Array[ArrayMesh]:
 			var nrm := _normal(i, j)
 			norms[k] = nrm
 			var w := _weights(x, z, h, nrm.y, k)
-			_over(w, 8, pads[0][k])
 			_over(w, 9, pads[1][k])
 			_over(w, 2, pads[2][k])
 			for q in 4:
@@ -744,7 +768,7 @@ func build_chunks() -> Array[ArrayMesh]:
 ## Worn ground round the sites, per vertex: [trodden earth, loose flagstones, the Hollow's dead ground].
 func _pads() -> Array:
 	var out := []
-	for q in 3:
+	for q in 3:   # the first (trodden earth) is painted by tools/world/paint_world.py now
 		var a := PackedFloat32Array()
 		a.resize(nx * nz)
 		out.append(a)
@@ -811,11 +835,9 @@ func _weights(x: float, z: float, h: float, up: float, k: int) -> PackedFloat32A
 		if sn > 0.3 and h > 7.0:
 			_over(w, 4, clampf((h - 7.0) * 0.25, 0.0, 0.85) * sn * mtn)
 	if r < HEART_R + 1.0:
-		_over(w, 9, 1.0 - _ss(HEART_R - 1.0, HEART_R + 1.0, r))
-	var rd := road_d[k]
-	if rd < 4.0:
-		_over(w, 8, 1.0 - _ss(0.9, 3.9, rd))
-	return w
+		_over(w, 6, 1.0)   # black crag round the plateau, flagstones on top
+		_over(w, 9, 1.0 - _ss(HEART_R - 3.0, HEART_R - 1.5, r))
+	return w   # roads, yards and ploughland are painted at 19 cm a pixel (T_IslandTint's alpha), not per vertex
 
 
 # ------------------------------------------------------------------------------------------------------ walking

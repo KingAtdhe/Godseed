@@ -1,40 +1,54 @@
 shader_type spatial;
-// World-map trees (MultiMesh). Instance colour tints the leaves per biome, INSTANCE_CUSTOM.r adds snow on
-// up-facing surfaces, and the crowns sway a little in the wind.
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
-uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
-uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap;
-uniform float sway = 0.05;
-uniform float normal_depth = 0.5;   // the low tree meshes are far from the generator mesh: keep the baked normals soft
-uniform float calm = 0.0;   // the oak's painted leaves are a neon yellow-green: takes them down to a summer green
+// Trees, bushes and ground cover of the painted kit (tools/world/make_kit.py), drawn as MultiMeshes. One leaf atlas
+// (T_Foliage). A leaf cloud is a card that turns to the camera: UV2 holds its corner in metres, (0, 0) = a fixed point
+// (trunks, boughs, grass). Mesh colour = painted shade, instance colour = the leaves' tint, INSTANCE_CUSTOM.r = snow
+// on the tops, .g = the tree's own beat in the wind.
+render_mode cull_disabled, specular_disabled;
 
-uniform float top_y = 1000.0;   // the mesh's height: its tip's normals point sideways, so snow left it bare green
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform float sway = 0.05;
+uniform float snow_line = 0.72;
+uniform float up_light = 0.35;     // turns the normals toward the sky: soft, painted light
 
 varying float snow;
-varying float tip;
+varying vec3 tint;
+varying float leafy;
 
 void vertex() {
-	float h = max(VERTEX.y - 0.9, 0.0);
 	vec3 wp = MODEL_MATRIX[3].xyz;
-	float t = TIME * 1.2 + wp.x * 0.21 + wp.z * 0.17;
-	VERTEX.x += sin(t) * sway * h * h * 0.12;
-	VERTEX.z += cos(t * 0.8) * sway * h * h * 0.08;
+	vec3 n = NORMAL;
+	leafy = 1.0;
+	if (dot(UV2, UV2) > 1e-6) {
+		mat3 mv = mat3(MODELVIEW_MATRIX);
+		vec3 off = (UV2.x * vec3(mv[0].x, mv[1].x, mv[2].x) + UV2.y * vec3(mv[0].y, mv[1].y, mv[2].y)) / length(mv[1]);
+		VERTEX += off;
+		n = normalize(n + off * 0.55 / max(length(UV2), 0.1));
+	}
+	NORMAL = normalize(mix(n, vec3(0.0, 1.0, 0.0), up_light));
+	float h = max(VERTEX.y - 0.5, 0.0);
+	float t = TIME * 1.15 + wp.x * 0.19 + wp.z * 0.15 + INSTANCE_CUSTOM.g * 2.0;
+	float gust = 0.6 + 0.4 * sin(TIME * 0.4 + wp.x * 0.05);
+	VERTEX.x += (sin(t) * h * h * 0.10 + sin(t * 2.7 + VERTEX.z * 3.0) * h * 0.10) * sway * gust;
+	VERTEX.z += cos(t * 0.8) * sway * h * h * 0.07;
 	snow = INSTANCE_CUSTOM.r;
-	tip = smoothstep(0.78, 0.9, VERTEX.y / top_y);
+	tint = COLOR.rgb;
+	if (UV.y > 0.75 && UV.x > 0.5) { leafy = 0.0; }   // bark
 }
 
 void fragment() {
-	vec3 c = texture(albedo_tex, UV).rgb;
-	float leaf = calm * smoothstep(0.02, 0.2, c.g - c.b);
-	c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.72) * vec3(0.74, 0.84, 0.62), leaf) * COLOR.rgb;
+	vec4 t = texture(albedo_tex, UV);
+	// far mips lose their alpha: give it back, or the woods thin out with distance
+	vec2 q = fwidth(UV) * 1024.0;
+	float a = t.a * (1.0 + clamp(log2(max(q.x, q.y)), 0.0, 5.0) * 0.28);
+	ALPHA = a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	vec3 c = t.rgb * tint * mix(1.0, 1.0, leafy);
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
-	float s = snow * max(smoothstep(0.15, 0.7, wn.y), tip);
-	ALBEDO = mix(c, vec3(0.88, 0.92, 0.95), s);
-	vec3 orm = texture(orm_tex, UV).rgb;
-	AO = mix(1.0, orm.r, 0.6);
-	AO_LIGHT_AFFECT = 0.3;
-	ROUGHNESS = mix(orm.g, 0.75, s);
-	METALLIC = 0.0;
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = normal_depth;
+	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
+	float s = snow * smoothstep(snow_line, snow_line + 0.35, wn.y * 0.6 + lum * 0.9);
+	ALBEDO = mix(c, vec3(0.55, 0.63, 0.76), s);
+	ROUGHNESS = 0.9;
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+	// leaves let some sun through
+	BACKLIGHT = c * 0.35 * leafy;
 }

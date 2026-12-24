@@ -1,7 +1,8 @@
 extends SceneTree
 ## Rendering cost per view: draw calls, objects, primitives (triangles) and video memory, for the world map
 ## (whole island, home, Godwell), the battle sandbox and the city. Needs Vulkan (xvfb-run + lavapipe works; numbers are
-## the GPU workload, not phone frame times).
+## the GPU workload, not phone frame times). The distance goes in before the point: until 24 Dec 2026 each view was
+## measured from the distance of the one before ("home" from 330 m).
 var f := 0
 var w: Node
 var stage := 0
@@ -51,14 +52,14 @@ func _process(_d):
 				if hide == "sites" and c is Node3D and not (c is MeshInstance3D) and c.name != "Forest" and not (c is Camera3D) and not (c is DirectionalLight3D):
 					c.visible = false
 		20:
-			w.cam.look_at_point(Vector3(0, 0, 10)); w.cam.distance = 330.0; w.cam._zoom_target = 330.0
+			w.cam.distance = 330.0; w.cam._zoom_target = 330.0; w.cam.look_at_point(Vector3(0, 0, 10))
 		40: _info("world whole")
 		45:
 			var h: Vector2 = w.gen.site("home")["pos"]
-			w.cam.look_at_point(Vector3(h.x, 0, h.y - 14)); w.cam.distance = 80.0; w.cam._zoom_target = 80.0
+			w.cam.distance = 80.0; w.cam._zoom_target = 80.0; w.cam.look_at_point(Vector3(h.x, 0, h.y - 14))
 		65: _info("world home")
 		70:
-			w.cam.look_at_point(Vector3.ZERO); w.cam.distance = 62.0; w.cam._zoom_target = 62.0
+			w.cam.distance = 62.0; w.cam._zoom_target = 62.0; w.cam.look_at_point(Vector3.ZERO)
 		90: _info("world godwell")
 		95: change_scene_to_file("res://scenes/game/Battlefield.tscn")
 		160: _info("battle start")

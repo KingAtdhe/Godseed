@@ -37,6 +37,7 @@ const SIZES := [
 	["art/textures/*", 1024, 512, 512, 512, "plain"],
 	["art/city/villager/*", 512, 256, 128, 128, "plain"],
 	["art/city/*", 1024, 512, 256, 1024, "plain"],
+	["art/world/nature/*", 0, 0, 0, 0, "plain"],   # painted maps and the kit: as imported
 	["art/world/tree_*", 512, 256, 128, 128, "fine"],
 	["art/world/*", 1024, 512, 256, 1024, "plain"],
 	["art/gods/parts/*", 512, 256, 128, 512, "good"],
