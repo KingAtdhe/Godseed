@@ -23,6 +23,8 @@ var _ui: CanvasLayer
 var _blockers: Array[Control] = []
 var _res_labels := {}
 var _status: Label
+var _top := {}
+var _collect_btn: Button
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _panel_id := ""
@@ -964,8 +966,6 @@ func _offer_notifications() -> void:
 
 
 func _on_changed() -> void:
-	for r in Game.RES:
-		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
 	var rebuilt := false
 	for id in plots:
 		if int(_shown_levels.get(id, -1)) != Game.level(id):
@@ -986,9 +986,7 @@ func _process(delta: float) -> void:
 		SfxBus.soft("train")
 		_show_toast(_later)
 		_later = ""
-	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: the status line goes under it
-	_status.position.y = sub.get_global_rect().end.y + 6.0 if sub is Control and sub.visible \
-			and sub.get_global_rect().intersects(Rect2(Vector2(16, 72), _status.size)) else 72.0
+	_status.position.y = Hud.TOP_FOOT + (MissionCard.H + 8.0 if _missions_btn.visible else 0.0)
 	if _toast and _toast.modulate.a > 0.01 and (_card_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):   # a card opened under a toast
 		_place_toast()
 	if _guide:
@@ -1030,9 +1028,34 @@ func _scale_labels() -> void:
 			b.pixel_size = 0.03 * maxf(k, 0.5)
 
 
+## Opens a panel of the world map (the god, the season): they are made there.
+func _to_world(panel: String) -> void:
+	if Game.tut >= 0:   # the first lessons lead there themselves
+		return
+	MissionCard.pending = {"to": "panel", "panel": panel}
+	Veil.go(get_tree(), WORLD)
+
+
+func _open_menu() -> void:
+	var on := Game.tut < 0
+	var ke := Game.event_ready()
+	var kr := Game.rites_ready() + Saga.ready(Game)
+	var km := Game.mail_unread()
+	GameMenu.open(self, [["Daily Rites", Icons.res("ui_rites"), _to_world.bind("rites"), str(kr) if kr > 0 else "", true],
+			["Mail", Icons.res("ui_mail"), _to_world.bind("mail"), str(km) if km > 0 else ""],
+			["Weekly event", Icons.res("ui_event"), _to_world.bind("event"), str(ke) if ke > 0 else "", true],
+			["Powers & Aspects", Icons.res("ui_powers"), _to_world.bind("powers")],
+			["God & champion", Icons.res("ui_god"), _to_world.bind("heroes")]] if on else [])
+
+
 func _update_status() -> void:
+	Hud.refresh_top(_top)
+	var ready := 0
+	for id in Game.buildings:
+		if Buildings.storage(id, Game.level(id)) > 0.0 and Game.ready_output(id) >= Buildings.storage(id, Game.level(id)) * 0.25:
+			ready += 1
+	Hud.badge(_collect_btn, str(ready) if ready > 0 else "", true)
 	var parts := PackedStringArray()
-	parts.append(Lang.f("%s stage  ·  Day %d", [Game.stage_name(), Game.day]))
 	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
 		parts.append(Lang.f("%s to level %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
@@ -1054,27 +1077,18 @@ func _update_status() -> void:
 var _status_parts := PackedStringArray()
 
 
-## The status line: one line left of the buttons (316 wide, from y 80), on two where that is too narrow; while a card
-## reaches up there, one item a line in the column beside it (the line ran on under the card, cut off).
+## What is being built and studied, one item a line under the running mission.
 func _place_status() -> void:
-	var view := get_viewport().get_visible_rect().size.x
-	var lane := _panel.visible and _panel.get_global_rect().position.y < UiKit.CHIPS_FOOT
-	_status.text = ("\n" if lane else "   |   ").join(_status_parts)
-	var room := view - 370.0
-	var fs := 24
-	while not lane and fs > 19 and _status.get_theme_font("font").get_string_size(_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 62.0 > room:
-		fs -= 1
-	UiKit.chip(_status, UiKit.lane_free(_panel) if lane else room, fs, 20)
+	_status.text = "\n".join(_status_parts)
+	UiKit.chip(_status, 326.0, 22, 21)
 
 
 ## Where the god's subtitle goes while a card reaches up under the top bar: the bar, right of the stocks (Sfx._place_sub).
 func subtitle_bar() -> Rect2:
 	if UiKit.open_top(_panel) > UiKit.SUBTITLE_FOOT:
 		return Rect2()
-	var x := 0.0
-	for r in _res_labels:
-		x = maxf(x, _res_labels[r].get_global_rect().end.x + 20.0)
-	return Rect2(x, 2.0, _panel.get_viewport_rect().size.x - x - 8.0, 60.0)
+	var x: float = _top["troops"].get_global_rect().position.x - 6.0
+	return Rect2(x, 4.0, _panel.get_viewport_rect().size.x - x - 88.0, 64.0)
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -1209,62 +1223,49 @@ func _build_hud() -> void:
 	names.walls = _walls_name
 	names.blockers = _blockers   # the same list: what is added to it later counts too
 	_ui.add_child(names)
-	var top := PanelContainer.new()
-	top.add_theme_stylebox_override("panel", UiSkin.topbar())
-	top.anchor_right = 1.0
-	_ui.add_child(top)
-	_blockers.append(top)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 26)
-	top.add_child(hb)
-	for r in Game.RES:
-		var box := HBoxContainer.new()
-		box.add_theme_constant_override("separation", 6)
-		hb.add_child(box)
-		HoldCard.on(box, Details.resource.bind(r))
-		var ic := TextureRect.new()
-		ic.texture = Icons.res(r)
-		ic.custom_minimum_size = Vector2(40, 40)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		box.add_child(ic)
-		var l := UiKit.label(box, "0", 28)
-		_res_labels[r] = l
+	Veil.sign = Game.domain
+	_top = Hud.top(_ui, func(): _to_world("heroes"), func(): _to_world("season"), _open_menu)
+	_res_labels = _top["chips"]
+	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
+	_missions_btn = MissionCard.tracker(_ui, self)
+	_missions_btn.position = Vector2(12, Hud.TOP_FOOT)
+	_blockers.append(_missions_btn)
 	_status = Label.new()
-	_status.position = Vector2(16, 72)
-	_status.add_theme_font_size_override("font_size", 24)
-	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
-	_status.add_theme_color_override("font_outline_color", Color.BLACK)
-	_status.add_theme_constant_override("outline_size", 6)
+	_status.position = Vector2(12, Hud.TOP_FOOT)
+	_status.add_theme_font_size_override("font_size", 22)
+	_status.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
+	_status.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.9))
+	_status.add_theme_constant_override("outline_size", 5)
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)
 	_blockers.append(_status)
 	var nav := VBoxContainer.new()
+	nav.name = "Nav"
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -316
+	nav.anchor_top = 1.0
+	nav.anchor_bottom = 1.0
 	nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	nav.offset_right = -16
-	nav.offset_top = 80
-	nav.add_theme_constant_override("separation", 12)
+	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	nav.offset_right = -6
+	nav.offset_left = -6 - 144
+	nav.offset_bottom = -8
+	nav.offset_top = -8
+	nav.alignment = BoxContainer.ALIGNMENT_END
+	nav.add_theme_constant_override("separation", 4)
 	_ui.add_child(nav)
 	_blockers.append(nav)
-	UiKit.button(nav, "World map", func():
-		get_tree().change_scene_to_file(WORLD), 284, 72)
-	UiKit.button(nav, "Collect all", func():
+	Hud.medal(nav, "Research", Icons.res("ui_codex"), func(): _open("academy"), 88.0, "medal", 144.0)
+	_collect_btn = Hud.medal(nav, "Collect all", Icons.res("ui_gather"), func():
 		var got := Game.collect_all()
 		if got.is_empty():
 			SfxBus.play("error")
 			_show_toast("Nothing to collect yet.")
 		else:
 			SfxBus.play("collect")
-			_show_toast(Lang.f("Collected %s", _res_text(got))), 284, 72)
-	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
-	_missions_btn = UiKit.button(nav, "Missions", func(): MissionCard.open(self), 284, 72)
-	MissionCard.dress(_missions_btn)
-	for b in nav.get_children():   # the column stays as wide as the cards leave for it: "Collect all" made it 339
-		b.set_meta("fit_w", 318.0)
+			_show_toast(Lang.f("Collected %s", _res_text(got))), 88.0, "medal", 144.0)
+	Hud.medal(nav, "World map", Icons.res("ui_map"), func(): Veil.go(get_tree(), WORLD), 122.0, "medal_big", 144.0)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
@@ -1330,12 +1331,13 @@ func _place_toast() -> void:
 	_toast_lane = _card_open()
 	# one place (UiKit.place_toast): under the status line with nothing open; with a panel open, the lane at the foot
 	# of the left column, beside the panel
-	var y := maxf(132.0, _status.get_global_rect().end.y + 10.0) if _status.visible else 132.0
+	var y := 132.0
+	var foot := _status.get_global_rect().end.y + 10.0
 	if _guide and _guide._panel.is_visible_in_tree():
 		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
 	var view := _toast.get_viewport_rect().size
 	_toast_room = UiKit.lane_free(_panel)
-	UiKit.place_toast(_toast, _toast_lane, y, 340.0, y, view.y - 20.0, _toast_room)
+	UiKit.place_toast(_toast, _toast_lane, y, 340.0, foot, view.y - 20.0, _toast_room)
 
 
 func _notification(what: int) -> void:
@@ -1345,7 +1347,7 @@ func _notification(what: int) -> void:
 		if _panel.visible:
 			_close()
 		else:
-			get_tree().change_scene_to_file(WORLD)
+			Veil.go(get_tree(), WORLD)
 
 
 static func _res_text(c: Dictionary) -> String:
@@ -1381,7 +1383,7 @@ func mission_go(go: Dictionary) -> void:
 		return
 	if String(go.get("to", "")) != "city":
 		MissionCard.pending = go
-		get_tree().change_scene_to_file(WORLD)
+		Veil.go(get_tree(), WORLD)
 		return
 	var id := String(go.get("building", "sanctum"))
 	if not Buildings.DEFS.has(id):
@@ -1403,6 +1405,8 @@ func mission_go(go: Dictionary) -> void:
 func _clear() -> void:
 	if not _panel.visible:   # opening, not a refresh
 		SfxBus.play("panel_open")
+		UiKit.appear(_panel)
+	_panel.set_meta("shift", (Hud.SIDE_L - Hud.SIDE_R) * 0.5)
 	for c in _panel_box.get_children():
 		_panel_box.remove_child(c)
 		c.queue_free()
@@ -1417,7 +1421,7 @@ func _close() -> void:
 
 ## The widest a card may be and leave the buttons on the right alone.
 func _room() -> float:
-	return clampf(_panel.get_viewport_rect().size.x - 2.0 * 340.0 - 78.0, 720.0, 1212.0)
+	return clampf(_panel.get_viewport_rect().size.x - Hud.SIDE_L - Hud.SIDE_R - 78.0, 720.0, 1212.0)
 
 
 func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
@@ -1528,7 +1532,7 @@ func _open(id: String) -> void:
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if d.has("cls") and lv > 0:
 		UiKit.button(row2, "Train", func():
-			get_tree().change_scene_to_file(WORLD)
+			Veil.go(get_tree(), WORLD)
 			Game.set_meta("open_city_panel", d["cls"]), 240, 76)
 	if id == "academy":
 		_research_rows(row2)

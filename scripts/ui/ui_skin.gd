@@ -1,8 +1,9 @@
 class_name UiSkin
 extends RefCounted
 ## The painted look of everything that is drawn by code: panels, plates, bars, paintings, header banners, gold-leaf
-## lettering, effect sprites and ground circles. The pictures are made on ElevenLabs and cut by
-## tools/textures/cut_ui.py. A missing picture returns null and callers keep their plain drawing.
+## lettering, effect sprites and ground circles. Metal, wood and enamel are painted by
+## tools/ui/paint_skin.py, the paintings and icons were cut by tools/textures/cut_ui.py, the figures are renders of the
+## game's own models (tools/ui/portraits.sh). A missing picture returns null and callers keep their plain drawing.
 ## Takes no game state, so probes can use it.
 
 const GILDED := preload("res://shaders/gilded.gdshader")
@@ -36,13 +37,14 @@ static func fx(name: String) -> Texture2D:
 
 ## A panel: "panel" (plain, gold studs) or "panel_grand" (leaf corners, for cards over a dimmed screen).
 static func panel(name: String = "panel", pad: float = 26.0, rim_only: bool = false) -> StyleBox:
+	if name == "panel" and pad <= 24.0:   # a few lines over the map: the slim frame
+		name = "panel_small"
 	var t := tex(name + "_rim" if rim_only else name)
 	if t == null:
 		return UiKit.style(UiKit.INK, int(pad), 14, UiKit.GOLD)
 	var s := StyleBoxTexture.new()
 	s.texture = t
-	var m := 68.0 if name == "panel_grand" else 42.0
-	s.set_texture_margin_all(m)
+	s.set_texture_margin_all({"panel_grand": 78.0, "panel_small": 28.0}.get(name, 64.0))
 	s.content_margin_left = pad + 6.0
 	s.content_margin_right = pad + 6.0
 	s.content_margin_top = pad
@@ -69,19 +71,53 @@ static func parchment(parent: Node) -> PanelContainer:
 	return box
 
 
-## The strip along the top of the screen: dark leather with a gold line under it.
-static func topbar() -> StyleBox:
-	var t := tex("topbar")
+## A tray in a panel's board that holds one thing of a list: "row", "row_gold" (yours, chosen, to claim) or "slot" (sunk, dark).
+static func tray(name: String = "row", pad_x: float = 14.0, pad_y: float = 8.0, tint: Color = Color.WHITE) -> StyleBox:
+	var t := tex(name)
 	if t == null:
-		return UiKit.style(Color(0.08, 0.07, 0.07, 0.85), 8, 0)
+		return UiKit.style(Color(0, 0, 0, 0.25), int(pad_y), 8)
+	var key := "%s|%s|%s|%s" % [name, pad_x, pad_y, tint]
+	if _trays.has(key):
+		return _trays[key]
 	var s := StyleBoxTexture.new()
 	s.texture = t
-	s.texture_margin_bottom = 20.0
-	s.content_margin_left = 16.0
-	s.content_margin_right = 16.0
-	s.content_margin_top = 6.0
-	s.content_margin_bottom = 16.0
+	s.set_texture_margin_all(16.0)
+	s.content_margin_left = pad_x
+	s.content_margin_right = pad_x
+	s.content_margin_top = pad_y
+	s.content_margin_bottom = pad_y
+	s.modulate_color = tint
+	_trays[key] = s
 	return s
+
+
+static var _trays := {}
+
+
+## The frame of a portrait card, tinted (a champion's rarity); its window is empty.
+static func card_frame(tint: Color) -> StyleBox:
+	var t := tex("card")
+	if t == null:
+		return UiKit.style(Color(0, 0, 0, 0), 0, 8, tint)
+	var s := StyleBoxTexture.new()
+	s.texture = t
+	s.set_texture_margin_all(30.0)
+	s.draw_center = false
+	s.modulate_color = tint
+	return s
+
+
+## A thin rule with a stud: between the parts of a panel.
+static func rule(parent: Node, height: float = 18.0) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex("rule")
+	r.custom_minimum_size = Vector2(0, height)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(r)
+	return r
 
 
 ## A button plate: "button", "button_pressed", "button_disabled" or "tab".
@@ -89,12 +125,8 @@ static func plate(name: String, pad_x: float = 26.0, pad_y: float = 10.0, tint: 
 	var t := tex(name)
 	if t == null:
 		return UiKit.style(UiKit.STONE * tint, int(pad_y), 10, UiKit.RIM)
-	var sq: Color = {"button_pressed": Color(1.75, 1.3, 0.75), "button_disabled": Color(0.62, 0.64, 0.68)}.get(name, Color.WHITE)
-	var s := PlateBox.make(t, {"tab": 50.0, "plaque": 56.0, "ribbon": 130.0}.get(name, 74.0), pad_x, pad_y,
-			tex("square") if name.begins_with("button") else null, tint)
-	if name != "button" and name.begins_with("button"):
-		s.tint_tall = sq
-	return s
+	var sq := name.replace("button", "square") if name.begins_with("button") else ""
+	return PlateBox.make(t, {"plaque": 40.0, "chip": 34.0}.get(name, 32.0), pad_x, pad_y, tex(sq) if sq != "" else null, tint)
 
 
 static func bar(name: String) -> StyleBox:
@@ -109,12 +141,13 @@ static func bar(name: String) -> StyleBox:
 static var _wide := {}
 
 static func clear_ends(b: Button, h: float, tile: bool = false) -> void:
-	var pad := 20.0 if tile and b.icon == null and b.text.length() > 3 else 12.0 if tile else 8.0 + 44.0 * clampf(h, 40.0, 110.0) / 104.0
-	for e in [["normal", "button", Color.WHITE], ["hover", "button", Color(1.22, 1.18, 1.1)],
-			["pressed", "button_pressed", Color.WHITE], ["disabled", "button_disabled", Color(0.8, 0.8, 0.82)]]:
+	var pad := 20.0 if tile and b.icon == null and b.text.length() > 3 else 12.0 if tile else 10.0 + 20.0 * clampf(h, 40.0, 110.0) / 104.0
+	var face := "button_primary" if b.has_meta("primary") else "button"
+	for e in [["normal", face, Color.WHITE], ["hover", face, Color(1.12, 1.1, 1.06)],
+			["pressed", "button_pressed", Color.WHITE], ["disabled", "button_disabled", Color.WHITE]]:
 		if b.has_theme_stylebox_override(e[0]):
 			continue
-		var k := "%s%d%s" % [e[0], int(pad), tile]
+		var k := "%s%s%d%s" % [e[0], face, int(pad), tile]
 		if not _wide.has(k):
 			_wide[k] = plate(e[1], pad, 13.0 if tile else 10.0, e[2])
 			if tile and _wide[k] is PlateBox:
@@ -200,8 +233,8 @@ static func plaque(b: QuadBatch, font: Font, p: Vector2, text: String, col: Colo
 	if face:
 		var pr := r.grow_individual(12, 4, 12, 4)
 		b.claim(pr)
-		b.plate(pr, face, 56.0, Color(bg.lightened(0.12), maxf(bg.a, 0.8)))
-		b.plate(pr, tex("plaque_rim"), 56.0)
+		b.plate(pr, face, 40.0, Color(bg.lightened(0.12), maxf(bg.a, 0.8)))
+		b.plate(pr, tex("plaque_rim"), 40.0)
 	else:
 		b.claim(r)
 		b.box(r, bg)

@@ -31,7 +31,7 @@ var _tap_time := 0.0
 var _pinch_d := 0.0
 
 var _res_labels := {}
-var _army_label: Label
+var _army_label: Control   # the troops in the row of stocks
 var _march_box: VBoxContainer
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
@@ -68,6 +68,7 @@ func _ready() -> void:
 	Game.changed.connect(_on_game_changed)
 	Game.stage_up.connect(_on_stage_up)
 	_built_domain = Game.domain
+	Veil.sign = Game.domain
 	SfxBus.music("theme_" + Game.domain)   # each domain has its theme (GDD Audio)
 	add_child(Footsteps.new().setup(_on_foot, func(p): return gen.biome_at(Vector2(p.x, p.z))))
 	Game.battle_ready.connect(_on_battle_ready)
@@ -482,9 +483,9 @@ func _process(_delta: float) -> void:
 		_raid_label.text = ""
 	# the left column, one under the other: active powers, the attack on its way, your marches
 	# a panel that reaches up there: they keep to the column beside it, on more lines (they lay on its title)
-	var y := 72.0
+	var y := Hud.TOP_FOOT + (MissionCard.H + 8.0 if _missions_btn.visible else 0.0)
 	var lane := _panel.visible and _panel.get_global_rect().position.y < UiKit.CHIPS_FOOT
-	var wide := UiKit.lane_free(_panel) if lane else get_viewport().get_visible_rect().size.x - SIDE
+	var wide := UiKit.lane_free(_panel) if lane else get_viewport().get_visible_rect().size.x - SIDE - Hud.SIDE_R
 	var tight := lane and Game.marches.size() > 2   # the column is full: who attacks and when (hold for the rest), no powers' line
 	if tight and not Game.raid.is_empty():
 		_raid_label.text = Lang.f("%s: %s", [Game.raid["name"], WorldOverlay.clock_nb(maxf(0.0, float(Game.raid["arrive"]) - Game.clock))])
@@ -501,7 +502,7 @@ func _process(_delta: float) -> void:
 				y = sub.get_global_rect().end.y + 6.0
 			l.position = Vector2(16, y)
 			y += l.size.y + 6.0
-	_march_box.position.y = y + 8.0
+	_march_box.position.y = y + 2.0
 	if _march_box.size.y > _march_box.get_combined_minimum_size().y:   # marches that came home left their room behind, and it took taps
 		_march_box.reset_size()
 	if not Game.season_result.is_empty() and not _results_shown and not _leaving:
@@ -539,7 +540,7 @@ func mission_go(go: Dictionary) -> void:
 		"city":
 			MissionCard.pending = go
 			_leaving = true
-			get_tree().change_scene_to_file(CITY)
+			Veil.go(get_tree(), CITY)
 		"panel":
 			match String(go.get("panel", "")):
 				"powers":
@@ -550,6 +551,8 @@ func mission_go(go: Dictionary) -> void:
 					_mail_panel()
 				"season":
 					_season_panel()
+				"event":
+					_event_panel()
 				"rites":
 					_rites_tab = String(go.get("tab", "rites"))
 					_rites_panel()
@@ -1016,7 +1019,7 @@ func _on_raid_arrived(_r: Dictionary) -> void:
 	_go_home()
 	SfxBus.play("alarm")
 	_show_toast(Lang.f("%s is at your gates. Defend!", Game.pending_battle["lord_name"]))
-	get_tree().create_timer(1.2).timeout.connect(func(): get_tree().change_scene_to_file(BATTLE))
+	get_tree().create_timer(1.2).timeout.connect(func(): Veil.go(get_tree(), BATTLE))
 
 
 ## A defence fought while you were away (or the last one): who came, what it cost.
@@ -1318,7 +1321,8 @@ var _built_domain := "ember"
 var _hud: CanvasLayer
 var _rites_btn: Button
 var _missions_btn: Button
-var _ichor_label: Label
+var _top := {}
+var _powers_btn: Button
 var _event_btn: Button
 var _mail_btn: Button
 var _story_t := 2.0
@@ -1837,7 +1841,7 @@ var _train_class := "infantry"
 func _city_panel() -> void:
 	_title(Lang.f("Your city  -  %s stage", Game.stage_name()), "city")
 	var er := _row(16)
-	var eb := _button(er, "Enter city", func(): get_tree().change_scene_to_file(CITY))
+	var eb := _button(er, "Enter city", func(): Veil.go(get_tree(), CITY))
 	eb.custom_minimum_size = Vector2(310, 72)
 	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var facts := UiKit.label(er, "", 24, Color(0.9, 0.87, 0.8))
@@ -2543,8 +2547,10 @@ func _close_panel() -> void:
 func _clear_panel() -> void:
 	if not _panel.visible:   # opening, not a refresh
 		SfxBus.play("panel_open")
+		UiKit.appear(_panel)
 	# as wide as fits between the minimap and the navigation, so a panel covers neither
-	_w = clampf(_panel.get_viewport_rect().size.x - 2.0 * SIDE - 78.0, 720.0, 1240.0)
+	_w = clampf(_panel.get_viewport_rect().size.x - SIDE - Hud.SIDE_R - 78.0, 720.0, 1300.0)
+	_panel.set_meta("shift", (SIDE - Hud.SIDE_R) * 0.5)
 	_panel_box.add_theme_constant_override("separation", 10)
 	for c in _panel_box.get_children():
 		c.queue_free()
@@ -2693,91 +2699,40 @@ func _build_hud() -> void:
 	ov.cam = cam
 	ui.add_child(ov)
 
-	# top bar: resources and army
-	var top := PanelContainer.new()
-	top.anchor_right = 1.0
-	top.offset_bottom = 64
-	top.add_theme_stylebox_override("panel", UiSkin.topbar())
-	ui.add_child(top)
-	_blockers.append(top)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 26 if not GameSettings.big_text else 14)
-	top.add_child(hb)
-	var pad := Control.new()
-	pad.custom_minimum_size = Vector2(8, 0)
-	hb.add_child(pad)
-	for r in Game.RES:
-		var box := HBoxContainer.new()
-		box.add_theme_constant_override("separation", 8)
-		hb.add_child(box)
-		HoldCard.on(box, Details.resource.bind(r))
-		var ic := TextureRect.new()
-		ic.texture = Icons.res(r)
-		ic.custom_minimum_size = Vector2(44, 44)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		box.add_child(ic)
-		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 28)
-		box.add_child(l)
-		_res_labels[r] = l
-	var ib := HBoxContainer.new()
-	ib.add_theme_constant_override("separation", 8)
-	hb.add_child(ib)
-	HoldCard.on(ib, Details.ichor)
-	var iic := TextureRect.new()
-	iic.texture = Icons.res("ichor")
-	iic.custom_minimum_size = Vector2(44, 44)
-	iic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	iic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	iic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ib.add_child(iic)
-	_ichor_label = Label.new()
-	_ichor_label.add_theme_font_size_override("font_size", 28)
-	_ichor_label.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
-	ib.add_child(_ichor_label)
-	_army_label = Label.new()
-	_army_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_army_label.clip_text = true
-	_army_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UiKit.fit(_army_label)
-	_army_label.add_theme_font_size_override("font_size", 23 if not GameSettings.big_text else 19)
-	_army_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
-	hb.add_child(_army_label)
-	_army_label.size_flags_vertical = Control.SIZE_FILL
-	_army_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	HoldCard.on(_army_label, Details.realm)
+	# the top: the god's plate, the stocks, the day, the menu (Hud)
+	_top = Hud.top(ui, _heroes_panel, _season_panel, _open_menu)
+	_res_labels = _top["chips"]
+	_army_label = _top["troops"]
+	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
 
-	# right column: navigation
+	# under the right thumb: the city in the corner, over it what is opened most
 	var nav := VBoxContainer.new()
+	nav.name = "Nav"
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -306
+	nav.anchor_top = 1.0
+	nav.anchor_bottom = 1.0
 	nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	nav.offset_right = -16
-	nav.offset_top = 80
-	nav.add_theme_constant_override("separation", 12)
+	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	nav.offset_right = -6
+	nav.offset_left = -6 - 144
+	nav.offset_bottom = -8
+	nav.offset_top = -8
+	nav.alignment = BoxContainer.ALIGNMENT_END
+	nav.add_theme_constant_override("separation", 4)
 	ui.add_child(nav)
 	_blockers.append(nav)
-	_nav_button(nav, "My city", _go_home)
-	_nav_button(nav, "Missions", _missions_card)
-	_missions_btn = nav.get_child(nav.get_child_count() - 1)
-	MissionCard.dress(_missions_btn)
-	_nav_button(nav, "Daily Rites", _rites_panel)
-	_rites_btn = nav.get_child(nav.get_child_count() - 1)
-	_nav_button(nav, "Mail", _mail_panel)
-	_mail_btn = nav.get_child(nav.get_child_count() - 1)
-	_nav_button(nav, "Weekly event", _event_panel)
-	_event_btn = nav.get_child(nav.get_child_count() - 1)
-	_nav_button(nav, "Season", _season_panel)
-	_nav_button(nav, "God & champion", _heroes_panel)
-	_nav_button(nav, "Powers & Aspects", _powers_panel)
-	_nav_button(nav, "Godwell", func(): cam.look_at_point(Vector3(0, 0, 0)))
-	_nav_button(nav, "Whole map", func():
-		cam.look_at_point(Vector3(0, 0, 10))
-		cam.zoom_by(330.0 / maxf(cam.distance, 1.0)))
-	_nav_button(nav, "Menu", _open_menu)
+	_event_btn = Hud.medal(nav, "Weekly event", Icons.res("ui_event"), _event_panel, 88.0, "medal", 144.0)
+	_mail_btn = Hud.medal(nav, "Mail", Icons.res("ui_mail"), _mail_panel, 88.0, "medal", 144.0)
+	_rites_btn = Hud.medal(nav, "Daily Rites", Icons.res("ui_rites"), _rites_panel, 88.0, "medal", 144.0)
+	_powers_btn = Hud.medal(nav, "Powers & Aspects", Icons.res("ui_powers"), _powers_panel, 88.0, "medal", 144.0)
+	Hud.medal(nav, "God & champion", Icons.res("ui_god"), _heroes_panel, 88.0, "medal", 144.0)
+	Hud.medal(nav, "My city", Icons.res("ui_city"), _city_button, 122.0, "medal_big", 144.0)
+
+	# the running mission, under the god's plate
+	_missions_btn = MissionCard.tracker(ui, self)
+	_missions_btn.position = Vector2(12, Hud.TOP_FOOT)
+	_blockers.append(_missions_btn)
 
 	# left column: marches
 	_raid_label = Label.new()
@@ -2822,9 +2777,27 @@ func _build_hud() -> void:
 	mini.world = self
 	mini.anchor_top = 1.0
 	mini.anchor_bottom = 1.0
-	mini.offset_left = 44   # room for its frame
-	mini.offset_top = -Minimap.SIZE - 44
+	mini.offset_left = 24   # room for its frame
+	mini.offset_top = -Minimap.SIZE - 26
 	ui.add_child(mini)
+	# the whole map and the Godwell: beside the small map, one tap each
+	var eyes := VBoxContainer.new()
+	eyes.anchor_top = 1.0
+	eyes.anchor_bottom = 1.0
+	eyes.offset_left = 24 + Minimap.SIZE - 26.0
+	eyes.offset_top = -154
+	eyes.offset_bottom = -14
+	eyes.add_theme_constant_override("separation", 6)
+	ui.add_child(eyes)
+	for e in [["Whole map", "ui_map", func():
+			cam.look_at_point(Vector3(0, 0, 10))
+			cam.zoom_by(330.0 / maxf(cam.distance, 1.0))],
+			["Godwell", "ui_godwell", func(): cam.look_at_point(Vector3(0, 0, 0))]]:
+		var eb := Hud.medal(eyes, "", Icons.res(e[1]), e[2], 66.0, "gem")
+		eb.name = String(e[0]).replace(" ", "")
+		HoldCard.on(eb, {"title": e[0], "icon": Icons.res(e[1]), "lines": ["Tap to look there."]})
+	_blockers.append(eyes)
+	ui.move_child(eyes, _panel.get_index())
 	ui.move_child(mini, _panel.get_index())   # open panels cover it
 	_blockers.append(mini)
 
@@ -2843,49 +2816,44 @@ func _build_hud() -> void:
 	ui.add_child(_toast)
 
 
-func _nav_button(parent: Control, text: String, cb: Callable) -> void:
-	var b := _button(parent, text, cb)
-	b.custom_minimum_size = Vector2(290, 64)
-	b.add_theme_font_size_override("font_size", 20)  # Cinzel runs wide
-	b.add_theme_constant_override("icon_max_width", 46)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.set_meta("fit_w", 318.0)   # a long word (Polish, French) made the whole column wider, into the panels
+## The corner medal: home; there already, the city's panel.
+func _city_button() -> void:
+	var h: Vector2 = gen.site("home")["pos"]
+	if Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(h.x, h.y - 8.0)) < 6.0 and Game.tut < 0 and _panel_site != "home":
+		_open_site(gen.site("home"))
+		return
+	_go_home()
 
 
 func _refresh_hud() -> void:
-	for r in Game.RES:
-		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
-	_ichor_label.text = UiKit.short(Game.ichor)
-	var gname := Game.god_name()
-	var hero := Lang.f("%s: home", gname)
-	if not Game.hero_home:
-		hero = Lang.f("%s: recovering %s", [gname, WorldOverlay._clock(Game.hero_recover)]) if Game.hero_recover > 0.0 \
-				else Lang.f("%s: marching", gname)
-	_army_label.text = Lang.f("Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d", [Game.day, Game.season_phase()["name"], Game.stage_name(), Game.army_size(), hero,
-			Game.marches.size(), Game.march_slots()])
+	Hud.refresh_top(_top)
 	if _panel.visible and _panel_site == "home":
 		_update_training_line()
 	_update_effects_line()
 	MissionCard.refresh(_missions_btn)
-	if _rites_btn:
-		var k := Game.rites_ready() + Saga.ready(Game)
-		_rites_btn.text = Lang.f("Daily Rites (%d)", k) if k > 0 else "Daily Rites"
-		UiKit.fit_button(_rites_btn)
-		_rites_btn.visible = Game.tut < 0
-		if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
-			_rites_panel()
-	if _mail_btn:
-		var km := Game.mail_unread()
-		_mail_btn.text = Lang.f("Mail (%d)", km) if km > 0 else "Mail"
-		UiKit.fit_button(_mail_btn)
-		_mail_btn.visible = Game.tut < 0
-	if _event_btn:
-		var ke := Game.event_ready()
-		_event_btn.text = Lang.f("Weekly event (%d)", ke) if ke > 0 else "Weekly event"
-		UiKit.fit_button(_event_btn)
-		_event_btn.visible = Game.tut < 0
-		if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
-			_event_panel()
+	var on := Game.tut < 0
+	var k := Game.rites_ready() + Saga.ready(Game)
+	Hud.badge(_rites_btn, str(k) if k > 0 else "", true)
+	_rites_btn.visible = on
+	if _panel.visible and _panel_site == "rites" and _rites_shown != _rites_key():
+		_rites_panel()
+	var km := Game.mail_unread()
+	Hud.badge(_mail_btn, str(km) if km > 0 else "")
+	_mail_btn.visible = on
+	var ke := Game.event_ready()      # the week's event stands here only while it pays; else it is in the menu
+	Hud.badge(_event_btn, str(ke) if ke > 0 else "", true)
+	_event_btn.visible = on and ke > 0
+	if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
+		_event_panel()
+	Hud.badge(_powers_btn, "!" if on and _aspect_waits() else "", true)
+
+
+## An Aspect of a stage already reached that has not been picked.
+func _aspect_waits() -> bool:
+	for st in [1, 3, 4]:
+		if Game.stage() >= st and not Game.aspects.has(st):
+			return true
+	return false
 
 
 var _march_list_t := 0.0
@@ -2994,7 +2962,7 @@ func subtitle_bar() -> Rect2:
 	if UiKit.open_top(_panel) > UiKit.SUBTITLE_FOOT:
 		return Rect2()
 	var x := _army_label.get_global_rect().position.x - 6.0
-	return Rect2(x, 2.0, _panel.get_viewport_rect().size.x - x - 8.0, 60.0)
+	return Rect2(x, 4.0, _panel.get_viewport_rect().size.x - x - 88.0, 64.0)
 
 
 ## Is a panel, a card or a modal open (the toast then goes to the lane at the foot of the left column)?
@@ -3067,33 +3035,24 @@ func _notification(what: int) -> void:
 
 
 func _open_menu() -> void:
-	var box := _modal("Menu", 620)
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 14)
-	box.add_child(col)
-	UiKit.button(col, "Resume", func(): UiKit.close_modal(box), 560)
-	UiKit.button(col, "Settings", func():
-		UiKit.close_modal(box)
-		_blockers.append(UiKit.settings_modal(_modal_parent).get_meta("backdrop")), 560)
-	UiKit.button(col, "Save", func():
-		Game.save_game()
-		UiKit.close_modal(box)
-		SfxBus.play("research")
-		_show_toast("Realm saved."), 560)
-	UiKit.button(col, "Save and exit", func():
-		Game.save_game()
-		Notify.deliver(Game)
-		Game.playing = false
-		get_tree().change_scene_to_file("res://scenes/ui/Title.tscn"), 560)
+	var on := Game.tut < 0
+	var ke := Game.event_ready()
+	var places := [["Weekly event", Icons.res("ui_event"), _event_panel, str(ke) if ke > 0 else "", true]] if on else []
+	places += [["Season", Icons.res("ui_season"), _season_panel],
+			["Codex", Icons.res("ui_codex"), _codex_panel.bind("")],
+			["Godwell", Icons.res("ui_godwell"), func(): cam.look_at_point(Vector3(0, 0, 0))],
+			["Whole map", Icons.res("ui_map"), func():
+				cam.look_at_point(Vector3(0, 0, 10))
+				cam.zoom_by(330.0 / maxf(cam.distance, 1.0))]]
+	var box := GameMenu.open(self, places)
 	if not OS.has_feature("editor"):   # test screens are for the workshop, not for players
 		return
 	var dev := HBoxContainer.new()
 	dev.alignment = BoxContainer.ALIGNMENT_CENTER
 	dev.add_theme_constant_override("separation", 14)
 	box.add_child(dev)
-	_button(dev, "Battle test", func(): get_tree().change_scene_to_file(BATTLE))
-	_button(dev, "Showcase", func(): get_tree().change_scene_to_file(SHOWCASE))
+	for e in [["Battle test", BATTLE], ["Showcase", SHOWCASE]]:
+		UiKit.small_button(dev, e[0], func(): get_tree().change_scene_to_file(e[1]), Vector2(170, 60), 19)
 
 
 func _away_panel(r: Dictionary) -> void:

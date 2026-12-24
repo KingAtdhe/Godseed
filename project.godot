@@ -25,6 +25,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[gui]
+
+theme/custom_font="res://art/ui/fonts/GodseedSans.ttf"
+
 [importer_defaults]
 
 texture={
@@ -49,6 +53,7 @@ import/fbx2gltf/enabled=false
 [rendering]
 
 renderer/rendering_method="mobile"
+textures/canvas_textures/default_texture_filter=2
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/size.mobile=4096

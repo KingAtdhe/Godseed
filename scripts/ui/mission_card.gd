@@ -21,63 +21,85 @@ static var claims := 0     # probes
 
 # ------------------------------------------------------------------------------------------------------ the button
 
-## Dresses a column button as the Missions tab: the progress bar along its foot, the badge, the short need.
-static func dress(b: Button) -> void:
+## The tracker under the god's plate (round 50; it was a button among eleven): the mission's name, its progress and Go or Claim.
+## A tap on it opens the card, Go goes there at once. `host` is the scene.
+const W := 326.0
+const H := 88.0
+
+static func tracker(parent: Node, host: Node) -> Button:
+	var b := Button.new()
 	b.name = "Missions"
+	b.set_meta("bare", true)
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(W, H)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, UiSkin.panel("panel", 12.0) if st != "pressed" else UiSkin.panel("panel", 12.0))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(func(): open(host))
+	var ic := UiKit.picture(Icons.res("ui_banner"), 50.0)
+	ic.name = "Icon"
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic.position = Vector2(8, 8)
+	ic.size = Vector2(50, 50)
+	b.add_child(ic)
+	var title := Label.new()
+	title.name = "Title"
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.position = Vector2(62, 8)
+	title.size = Vector2(W - 62.0 - 86.0, 52)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_constant_override("line_spacing", -4)
+	title.add_theme_color_override("font_color", Color(1.0, 0.94, 0.82))
+	b.add_child(title)
 	var bar := ProgressBar.new()
 	bar.name = "Bar"
 	bar.show_percentage = false
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.anchor_left = 0.0
-	bar.anchor_right = 1.0
-	bar.anchor_top = 1.0
-	bar.anchor_bottom = 1.0
-	bar.offset_left = 62.0      # under the words, clear of the icon and the plate's ends
-	bar.offset_right = -22.0
-	bar.offset_top = -17.0
-	bar.offset_bottom = -7.0
-	bar.custom_minimum_size = Vector2(0, 10)
+	bar.position = Vector2(14, 62)
+	bar.size = Vector2(W - 100.0, 18)
+	bar.custom_minimum_size = Vector2(0, 18)
 	b.add_child(bar)
-	var need := Label.new()   # what the chain waits for, short ("Day 15"), a tag on the top right corner; the card says it whole
+	var need := Label.new()   # "3 / 10", or what the chain waits for ("Day 15")
 	need.name = "Need"
 	need.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	need.anchor_left = 1.0
-	need.anchor_right = 1.0
-	need.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	need.offset_right = 2.0
-	need.offset_top = -16.0
+	need.position = Vector2(14, 57)
+	need.size = Vector2(W - 100.0, 26)
+	need.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	need.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	need.add_theme_font_size_override("font_size", 19)
-	need.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
-	need.add_theme_color_override("font_outline_color", Color.BLACK)
-	need.add_theme_constant_override("outline_size", 3)
-	UiSkin.backed(need, 10.0, 1.0)
+	need.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
+	need.add_theme_constant_override("outline_size", 7)
 	b.add_child(need)
-	var badge := TextureRect.new()   # a mission is done: claim it
-	badge.name = "Badge"
-	badge.texture = UiKit._dot(34, Color(0.86, 0.2, 0.14))
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.anchor_left = 1.0
-	badge.anchor_right = 1.0
-	badge.offset_left = -30.0
-	badge.offset_right = 4.0
-	badge.offset_top = -8.0
-	badge.offset_bottom = 26.0
-	var mark := Label.new()
-	mark.text = "!"
-	mark.set_anchors_preset(Control.PRESET_FULL_RECT)
-	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	mark.add_theme_font_size_override("font_size", 24)
-	mark.add_theme_color_override("font_outline_color", Color(0.3, 0.02, 0.0))
-	mark.add_theme_constant_override("outline_size", 4)
-	mark.auto_translate = false
-	badge.add_child(mark)
-	b.add_child(badge)
+	var go := Button.new()
+	go.name = "Act"
+	go.text = "Go"
+	go.set_meta("bare", true)
+	go.set_meta("primary", true)
+	go.set_meta("fit_w", 80.0)
+	go.focus_mode = Control.FOCUS_NONE
+	go.add_theme_font_size_override("font_size", 23)
+	go.custom_minimum_size = Vector2(76, 68)
+	go.position = Vector2(W - 84.0, 10)
+	go.size = Vector2(76, 68)
+	UiSkin.clear_ends(go, 0.0, true)
+	b.add_child(go)
+	go.pressed.connect(func():
+		var cur := Missions.current(Game)
+		if cur["done"]:   # what it paid, and the next one, on the card
+			_claim(host, open(host))
+		elif cur["id"] != "" and cur["waiting"] == "":
+			went = cur["go"].duplicate()
+			host.get_tree().create_timer(0.08).timeout.connect(host.mission_go.bind(cur["go"]))
+		else:
+			open(host))
 	HoldCard.on(b, details)
+	parent.add_child(b)
 	refresh(b)
+	return b
 
 
-## Brings the button up to date (the scenes call it twice a second and on every change).
+## Brings the tracker up to date (the scenes call it twice a second and on every change).
 static func refresh(b: Button) -> void:
 	if b == null or not is_instance_valid(b):
 		return
@@ -85,23 +107,31 @@ static func refresh(b: Button) -> void:
 	if not b.visible:
 		return
 	var cur := Missions.current(Game)
-	var bar := b.get_node("Bar") as ProgressBar
-	var need := b.get_node("Need") as Label
-	var badge := b.get_node("Badge") as Control
-	badge.visible = bool(cur["done"])
 	var running: bool = cur["id"] != "" and cur["waiting"] == ""
-	bar.visible = running and not cur["done"]
-	if bar.visible:
-		bar.max_value = maxi(1, int(cur["need"]))
-		bar.value = int(cur["have"])
-	need.text = short_need(cur) if not running else ""
-	need.visible = need.text != ""
-	if badge.visible and not GameSettings.reduce_motion and not badge.has_meta("tw"):
-		var tw := badge.create_tween().set_loops()
-		badge.set_meta("tw", tw)
-		badge.pivot_offset = Vector2(17, 17)
-		tw.tween_property(badge, "scale", Vector2(1.15, 1.15), 0.45)
-		tw.tween_property(badge, "scale", Vector2.ONE, 0.45)
+	var bar := b.get_node("Bar") as ProgressBar
+	bar.max_value = maxi(1, int(cur["need"])) if running else 1
+	bar.value = int(cur["have"]) if running else 0
+	var words := Lang.t(cur["title"]) if cur["id"] != "" else Lang.t("Missions")
+	var title := b.get_node("Title") as Label
+	if title.text != words:
+		title.text = words
+		var f := title.get_theme_font("font")
+		var fs := 22   # two lines, smaller letters for a long name
+		while fs > 15 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y - 4.0 > 2.0 * f.get_height(fs) + 1.0 or f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 58.0:
+			fs -= 1
+		title.add_theme_font_size_override("font_size", fs)
+	var need := b.get_node("Need") as Label
+	need.text = "%s / %s" % [Lang.group(int(cur["have"])), Lang.group(int(cur["need"]))] if running else short_need(cur)
+	need.add_theme_color_override("font_color", Color.WHITE if running else Color(1.0, 0.82, 0.55))
+	var go := b.get_node("Act") as Button
+	var word := "Claim" if cur["done"] else ("Go" if running else "Open")
+	if go.text != word:
+		go.text = word
+		var fs2 := 23
+		while fs2 > 13 and go.get_theme_font("font").get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > 62.0:
+			fs2 -= 1
+		go.add_theme_font_size_override("font_size", fs2)
+	Hud.badge(b, "!" if cur["done"] else "", true, Vector2(W - 30.0, -12.0))
 
 
 ## What the chain waits for, in a word or two for the button ("Day 15", "Sanctum 12"); "" when it does not wait.

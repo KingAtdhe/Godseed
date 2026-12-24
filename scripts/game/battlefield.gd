@@ -576,9 +576,16 @@ func _row(team: int, id: String, n: int, z: float, gap: float, x0: float = 0.0) 
 
 
 ## Ends a camp battle and walks the survivors back onto the world map.
+var _leaving := false
+
+
 func _return_to_map() -> void:
+	if _leaving:   # a second tap while the veil closes
+		return
+	_leaving = true
+	Veil.sign = Game.domain
 	if camp.is_empty():
-		get_tree().change_scene_to_file(WORLD)
+		Veil.go(get_tree(), WORLD)
 		return
 	var survivors := {}
 	var st := _state()
@@ -586,7 +593,7 @@ func _return_to_map() -> void:
 		survivors[t] = mini(int(_sent.get(t, 0)), int(st["mine"][t][0]))
 	var hero_alive := is_instance_valid(hero) and hero.alive
 	Game.finish_battle(_won, survivors, hero_alive)
-	get_tree().change_scene_to_file(WORLD)
+	Veil.go(get_tree(), WORLD)
 
 
 func _units(team: int, troops_only: bool = false) -> Array[Unit]:

@@ -154,4 +154,6 @@ func _go(start: Callable, text: String, to: String = WORLD) -> void:
 	# a realm still in its tutorial goes back to where the tutorial is
 	if to == WORLD and Game.tut >= 0 and Tutorial.WHERE.get(Game.tut, "world") == "city":
 		to = "res://scenes/city/City.tscn"
-	get_tree().change_scene_to_file(to)
+	if to == WORLD or Game.tut >= 0:
+		Veil.sign = Game.domain
+	Veil.go(get_tree(), to, true, text)

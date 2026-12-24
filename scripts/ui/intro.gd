@@ -242,4 +242,5 @@ func _plant_seed() -> void:
 		Game.champion = Tutorial.first_champion(_pick)
 		Game.champs = {Game.champion: Champions.new_entry()}
 	Game.save_game()
-	get_tree().change_scene_to_file(CITY if Game.tut >= 0 else "res://scenes/world/WorldMap.tscn")
+	Veil.sign = Game.domain
+	Veil.go(get_tree(), CITY if Game.tut >= 0 else "res://scenes/world/WorldMap.tscn")
