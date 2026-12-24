@@ -18,8 +18,8 @@ const STAMP := "res://.godot/slim.json"
 ## 0 = leave alone. Powers of two only (Godot 4.3 makes broken ASTC 8x8 mipmaps of other sizes).
 ## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre; with the new
 ## atlases (tools/textures/reatlas.py, 24 Dec 2026) a 1024 px map holds about 450 per metre of a man, 512 about 230.
-## Formats: "fine" = ASTC 4x4 (8 bits a pixel) where the eye rests: bodies, gods, champions, bosses, the battlefield's
-## ground. "plain" = ASTC 8x8 (2 bits) for what is seen from further off. Normal maps are always EAC RG11 (8 bits, two exact
+## Formats: "fine" = ASTC 4x4 (8 bits a pixel) where the eye rests: gods, the Hollow, the battlefield's ground. "good" =
+## ETC2 (4 bits): troops, champions, Behemoths. "plain" = ASTC 8x8 (2 bits) for weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
 ## channels): ASTC 8x8 broke them into flat squares, every plate and fold went to clay. Glow maps keep 1024: thin
 ## bright lines suffer first, and a mostly black map packs to little.
 const SIZES := [
@@ -38,12 +38,14 @@ const SIZES := [
 	["art/city/*", 1024, 512, 256, 1024, "plain"],
 	["art/world/tree_*", 512, 256, 128, 128, "fine"],
 	["art/world/*", 1024, 512, 256, 1024, "plain"],
-	["art/gods/parts/*", 512, 256, 256, 512, "fine"],
-	["art/gods/*_*_*_*/SM_*", 512, 512, 256, 512, "fine"],   # their weapons
+	["art/gods/parts/*", 512, 256, 128, 512, "good"],
+	["art/gods/*_*_*_*/SM_*", 512, 256, 128, 512, "good"],   # their weapons
 	["art/gods/*", 1024, 1024, 512, 1024, "fine"],
 	["art/flameborn/*", 1024, 1024, 512, 1024, "fine"],
-	["art/*/*_*_*/SM_*", 512, 256, 128, 512, "fine"],   # weapons
-	["art/*", 1024, 512, 512, 1024, "fine"],
+	["art/champions/*_*_*/SM_*", 512, 256, 128, 512, "plain"],   # weapons
+	["art/troops/*_*_*/SM_*", 512, 256, 128, 512, "plain"],
+	["art/hollow/hollow_*", 1024, 512, 256, 1024, "fine"],
+	["art/*", 1024, 512, 256, 1024, "good"],
 ]
 
 var _stamp := {}
@@ -174,7 +176,7 @@ func _format(path: String) -> String:
 		return "astc8"
 	for s: Array in SIZES:
 		if path.match(s[0]):
-			return "astc4" if s[5] == "fine" else "astc8"
+			return {"fine": "astc4", "good": "etc2"}.get(s[5], "astc8")
 	return "astc8"
 
 
@@ -227,6 +229,7 @@ func _slim_texture(j: Dictionary) -> bool:
 		var k := float(j["px"]) / big
 		img.resize(maxi(4, roundi(img.get_width() * k)), maxi(4, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
 	img.generate_mipmaps(normal)
+	var small := img.duplicate() as Image if OS.get_environment("SLIM_VIEW") != "" else null
 	match j["fmt"]:
 		"rg11":
 			img.convert(Image.FORMAT_RG8)
@@ -245,14 +248,26 @@ func _slim_texture(j: Dictionary) -> bool:
 				return false
 	if not img.is_compressed():
 		return false
-	# the .ctex layout of Godot 4.3 (CompressedTexture2D): keep the imported header's flags, new size and data
-	var old := FileAccess.get_file_as_bytes(j["out"])
+	if OS.get_environment("SLIM_VIEW") != "":   # tools/phone_view.sh: the same picture where this computer looks for it
+		var pc := (j["out"] as String).replace(".etc2.ctex", ".s3tc.ctex")
+		if FileAccess.file_exists(pc):
+			var see := img
+			if j["fmt"] in ["rg11", "etc2"]:     # (nothing here unpacks EAC or ETC2; BC5 and BC1 are their twins, bit for bit)
+				see = small
+				see.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_NORMAL if j["fmt"] == "rg11" else Image.COMPRESS_SOURCE_GENERIC)
+			_store(pc, see)
+	return _store(j["out"], img)
+
+
+## The .ctex layout of Godot 4.3 (CompressedTexture2D): keeps the imported header's flags, new size and data.
+func _store(to: String, img: Image) -> bool:
+	var old := FileAccess.get_file_as_bytes(to)
 	if old.size() < 52 or old.slice(0, 4).get_string_from_ascii() != "GST2" or old.decode_u32(4) != 1:
 		return false
 	var head := old.slice(0, 36)
 	head.encode_u32(8, img.get_width())
 	head.encode_u32(12, img.get_height())
-	var f := FileAccess.open(j["out"], FileAccess.WRITE)
+	var f := FileAccess.open(to, FileAccess.WRITE)
 	f.store_buffer(head)
 	f.store_32(0)   # raw image data
 	f.store_16(img.get_width())

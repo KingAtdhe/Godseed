@@ -28,6 +28,9 @@ uniform float tile_c = 3.4;
 uniform float amount_b = 0.3;
 uniform float amount_c = 0.12;
 uniform float lane = 0.5;            // how trodden the ground between the armies is
+uniform float pools = 0.0;           // marsh: the deepest of the bare ground stands under water
+uniform vec3 pool_sky : source_color = vec3(0.50, 0.60, 0.62);
+uniform float track = 0.0;           // how worn the track down the field is
 uniform float normal_strength = 1.0;
 uniform float gloss = 0.0;           // wet mud, ice
 uniform vec2 shift = vec2(0.0);      // each battle on another piece of the land
@@ -75,6 +78,10 @@ void fragment() {
 	vec2 q = vec2(p.x * 0.055, (p.y + 2.0) * 0.045);
 	float trod = lane * (1.0 - smoothstep(0.25, 1.15, length(q)));
 	float bare = m.g * 0.62 + m2.g * 0.38 + (m2.b - 0.5) * 0.18 + trod * 0.42 - (1.0 - amount_c);
+	// the old track the armies came by: it winds down the field, two ruts with a grassy back between them
+	float tx = p.x - 3.4 * sin(p.y * 0.085 + shift.x) - 1.3 * sin(p.y * 0.21 + shift.y);
+	float rut = 1.0 - smoothstep(0.22, 0.95, abs(abs(tx) - 0.85));
+	bare += track * (0.30 * rut + 0.16 * (1.0 - smoothstep(0.6, 2.6, abs(tx))));
 	bare += (0.35 - luma(raw)) * 0.12;                      // tall bright blades hang over the border
 	float wc = smoothstep(0.0, 0.055, bare);
 	vec3 soil = texture(tex_c, p / tile_c).rgb * tint_c;
@@ -83,6 +90,16 @@ void fragment() {
 	c *= 1.0 + 0.10 * smoothstep(-0.10, -0.01, bare) * (1.0 - wc) - 0.22 * smoothstep(-0.02, 0.0, bare) * (1.0 - wc);
 	c = mix(c, soil, wc);
 	c *= 0.80 + 0.40 * m.a;
+	float wet = 0.0;
+	if (pools > 0.0) {
+		float deep = bare + (m.r - 0.5) * 0.10;
+		wet = smoothstep(0.115, 0.135, deep) * pools;
+		c *= 1.0 - 0.45 * smoothstep(0.04, 0.12, deep) * pools;      // the mud round it is soaked
+		c = mix(c, vec3(0.020, 0.030, 0.026), wet * 0.88);
+		float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+		float ripple = texture(mask, p / 5.0 + vec2(TIME * 0.012, TIME * 0.008)).b;
+		EMISSION += pool_sky * wet * (0.10 + 0.55 * f) * (0.7 + 0.6 * ripple);
+	}
 	ALBEDO = c;
 	ROUGHNESS = mix(0.95, 0.95 - gloss, clamp(wc + 0.3, 0.0, 1.0));
 	SPECULAR = 0.25;
@@ -90,7 +107,7 @@ void fragment() {
 	vec3 n1 = texture(nrm_a, mix(ua, ua2, step(0.5, turn))).rgb;
 	if (turn >= 0.5) { n1.xy = (transpose(ROT) * (n1.xy * 2.0 - 1.0)) * 0.5 + 0.5; }
 	NORMAL_MAP = mix(n1, texture(nrm_c, p / tile_c).rgb, wc);
-	NORMAL_MAP_DEPTH = normal_strength;
+	NORMAL_MAP_DEPTH = normal_strength * (1.0 - wet);
 #endif
 	if (emit > 0.0) {
 		float crack = smoothstep(0.16, 0.42, raw.r - raw.b) * (1.0 - wb) * (1.0 - wc);

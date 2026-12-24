@@ -22,11 +22,4 @@ for m in re.finditer(r'^(\S+)\.mobile=(\S+)$', open(sys.argv[1]).read(), re.M):
 print("[rendering]\n" + "\n".join("%s=%s" % k for k in mob.items()))
 P
 cd "$DST"
-ONLY="$ONLY" "${GODOT:-godot}" --headless --path . -s tools/slim_import.gd | tail -4
-python3 - <<'P'
-import glob, os, shutil
-for f in glob.glob('.godot/imported/*.etc2.ctex'):
-    pc = f.replace('.etc2.ctex', '.s3tc.ctex')
-    if os.path.exists(pc) and open(f, 'rb').read(64) != open(pc, 'rb').read(64):
-        shutil.copyfile(f, pc)
-P
+SLIM_VIEW=1 ONLY="$ONLY" "${GODOT:-godot}" --headless --path . -s tools/slim_import.gd | tail -4

@@ -54,12 +54,12 @@ void fragment() {
 	float red = smoothstep(0.66, 0.84, (c.r - mx) / max(c.r, 0.02)) * smoothstep(0.02, 0.06, c.r);
 	float fold = c.r;
 	vec3 dyed = cloth.rgb * (0.18 + 1.9 * fold) + vec3(0.12) * smoothstep(0.45, 0.9, fold);
-	c = mix(c, mix(vec3(luma(c)), c, 0.86) * 0.84, red);       // the painted red shouts: a tone down
+	c = mix(c, c * vec3(0.80, 0.52, 0.50), red);       // the painted red shouts, its lights are pink: down to a deep crimson
 	c = mix(c, dyed, red * cloth.a);
 	// each man his own tone
 	c *= 1.0 + vary.x * 0.13;
-	c *= mix(vec3(1.0), vec3(1.06, 1.0, 0.92), vary.y);
-	c = mix(vec3(luma(c)), c, 1.0 + vary.z * 0.10);
+	c *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), vary.y);
+	c = mix(vec3(luma(c)), c, 0.94 + vary.z * 0.06);
 
 	float ground = smoothstep(-0.05, 0.75, wpos.y - foot);
 	float shade = mix(0.42, 1.0, ground);
@@ -90,9 +90,9 @@ void fragment() {
 	// rim: strongest where the surface looks up or away, never at the feet
 	float rim = pow(1.0 - ndv, 3.0) * smoothstep(-0.35, 0.6, wn.y) * ground * ao;
 	e += rim_col * rim * rim_amount * (0.05 + 0.55 * mix(c, vec3(luma(c)), 0.35)) ;
-	e += vec3(1.0, 0.86, 0.66) * flash * (0.03 + 0.8 * pow(1.0 - ndv, 4.0));
+	e += vec3(1.0, 0.86, 0.66) * flash * 0.6 * pow(1.0 - ndv, 4.0) + c * flash * 0.7;     // his own colours light up, his rim burns
 #else
-	e += vec3(1.0, 0.86, 0.66) * flash * 0.3 + c * metal * 0.35;
+	e += c * (flash * 1.1 + metal * 0.35);
 #endif
 	ALBEDO = c * (1.0 - 0.72 * metal);
 	EMISSION = e;

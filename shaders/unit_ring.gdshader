@@ -20,7 +20,7 @@ void fragment() {
 	float gap = smoothstep(0.12, 0.17, abs(sin(a * 2.0 + 0.7854 * 2.0)) );
 	line *= mix(1.0, gap, enemy);
 	float back = 0.62 + 0.38 * smoothstep(0.6, -0.8, p.y);     // brightest ahead
-	float glow = (1.0 - smoothstep(0.0, 0.42, abs(d - 1.0))) * step(d, 1.0) * 0.30 * chosen;
+	float glow = (1.0 - smoothstep(0.0, 0.42, abs(d - 1.0))) * step(d, 1.0) * 0.13 * chosen;
 	float mark = clamp(line * mix(back, 1.0, chosen) + glow, 0.0, 1.0) * colour.a;
 	float edge = (1.0 - smoothstep(half_w, half_w + px * 2.0 + 0.03, abs(d - 1.0))) * 0.28 * colour.a;   // a dark seat, so it reads on any ground
 	float s = pow(1.0 - smoothstep(0.0, 1.02, d), 0.8) * shadow;

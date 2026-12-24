@@ -34,6 +34,7 @@ var shift := Vector2.ZERO
 var bank := 2.0
 var amount_c := 0.12
 var lane := 0.5
+var track := 0.9
 var rng := RandomNumberGenerator.new()
 
 
@@ -71,6 +72,9 @@ func _ready() -> void:
 	var m := GroundMat.battle(land, shift)
 	amount_c = float(m.get_shader_parameter("amount_c"))
 	lane = float(m.get_shader_parameter("lane"))
+	if kind in ["caravan", "vault"]:
+		track = 0.0      # (a paved road of its own; no road in a cave)
+	m.set_shader_parameter("track", track)
 	if _mask == null:
 		_mask = GroundMat.tex("T_FieldMask").get_image()
 		if _mask.is_compressed():
@@ -135,8 +139,10 @@ func _m(p: Vector2, ch: int) -> float:
 ## How bare the earth is here, as in battle_ground.gdshader: > 0 soil, just below 0 the turf's border.
 func bare(p: Vector2) -> float:
 	var q := Vector2(p.x * 0.055, (p.y + 2.0) * 0.045)
+	var tx := p.x - 3.4 * sin(p.y * 0.085 + shift.x) - 1.3 * sin(p.y * 0.21 + shift.y)
 	var trod := lane * (1.0 - smoothstep(0.25, 1.15, q.length()))
-	return _m(p, 1) * 0.62 + _px((Vector2(p.y, p.x) - shift) / 9.5, 1) * 0.38 + trod * 0.42 - (1.0 - amount_c)
+	return _m(p, 1) * 0.62 + _px((Vector2(p.y, p.x) - shift) / 9.5, 1) * 0.38 + trod * 0.42 - (1.0 - amount_c) \
+			+ track * (0.30 * (1.0 - smoothstep(0.22, 0.95, absf(absf(tx) - 0.85))) + 0.16 * (1.0 - smoothstep(0.6, 2.6, absf(tx))))
 
 
 # -------------------------------------------------------------------------------------------------- what grows
@@ -157,8 +163,8 @@ func _plants() -> void:
 			continue
 		var tuft := _px((p + shift * 0.5) / 13.0, 0)          # they grow in drifts, thickest along the bare earth
 		var want := clampf(tuft * 1.5 - 0.42, 0.04, 1.0)
-		if b > -0.10:
-			want = maxf(want, 0.8)
+		if b > -0.07:
+			want = maxf(want, 0.85)
 		var off := clampf(maxf((absf(p.x) - 15.0) / 9.0, (absf(p.y) - 22.0) / 9.0), 0.0, 1.0)
 		if rng.randf() > want:
 			continue
@@ -434,10 +440,11 @@ func _works() -> void:
 		if side == 1 and (hollow or kind == "siege" or kind == "night"):
 			continue
 		for x0 in [-15.0, 15.0]:
-			for i in 7:
-				var p := Vector3(x0 + (i - 3) * 0.62 + rng.randf_range(-0.12, 0.12), 0, z0 + rng.randf_range(-0.35, 0.35))
-				logs.append([Transform3D(Basis.from_euler(Vector3(fwd * rng.randf_range(0.65, 0.9), rng.randf_range(-0.25, 0.25), 0))
-						.scaled(Vector3(1, rng.randf_range(0.85, 1.15), 1)), p), Color(1, 1, 1) * rng.randf_range(0.8, 1.1)])
+			for i in 8:      # crossed in pairs over a beam
+				var p := Vector3(x0 + (i / 2 - 1.5) * 1.05 + rng.randf_range(-0.08, 0.08), 0.75, z0)
+				logs.append([Transform3D(Basis.from_euler(Vector3((0.78 if i % 2 == 0 else -0.78) + rng.randf_range(-0.08, 0.08),
+						rng.randf_range(-0.12, 0.12), 0)).scaled(Vector3(1, rng.randf_range(0.82, 1.0), 1)), p), Color.WHITE])
+			poles.append([Transform3D(Basis(Vector3.FORWARD, PI * 0.5).scaled(Vector3(1.5, 0.5, 1.5)), Vector3(x0, 0.86, z0)), Color.WHITE])
 		for x in [-11.5, 11.5, -17.5, 17.5]:
 			var at := Vector3(x + rng.randf_range(-0.6, 0.6), 0, z0 - fwd * rng.randf_range(4.0, 6.0))
 			var lean := Basis.from_euler(Vector3(rng.randf_range(-0.05, 0.05), 0.0, rng.randf_range(-0.06, 0.06)))
@@ -446,7 +453,7 @@ func _works() -> void:
 	var wood := MapProps.tmat("T_Timber", 1.1, Color(0.72, 0.60, 0.50))
 	var stake := CylinderMesh.new()
 	stake.top_radius = 0.0
-	stake.bottom_radius = 0.17
+	stake.bottom_radius = 0.12
 	stake.height = 2.9
 	stake.radial_segments = 6
 	stake.rings = 1

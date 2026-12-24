@@ -394,7 +394,7 @@ func _update_ring() -> void:
 		c = Color.from_hsv(c.h, 1.0, 0.62)
 	if selected:
 		c = Color(0.62, 1.0, 0.72) if not ring_deep else Color(0.0, 0.42, 0.10)
-	c.a = 0.0 if not alive else (1.0 if selected else (0.85 if ring_deep else 0.60))
+	c.a = 0.0 if not alive else (1.0 if selected else (0.80 if ring_deep else 0.52))
 	_ring.scale = Vector3(1.12, 1, 1.12) * radius
 	_ring.set_instance_shader_parameter("colour", c)
 	_ring.set_instance_shader_parameter("enemy", float(team))

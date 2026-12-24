@@ -15,7 +15,11 @@ Without --out the GLB is changed in place. --paint: how much light, cavity and e
 import argparse, json, struct, sys, os
 import numpy as np, cv2, xatlas
 from numba import njit
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.ndimage import distance_transform_edt, gaussian_filter
+
+MIX = 1.0      # how far the Hollow's look replaces the model's own colours (--mix)
 
 CT = {5120: 'i1', 5121: 'u1', 5122: 'i2', 5123: 'u2', 5125: 'u4', 5126: 'f4'}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
@@ -243,7 +247,9 @@ def paint(bc, orm, wn, wp, tid, mask, S, k, kind, box, glow):
     bc = bc * (1 - 0.55 * edge[..., None]) + tgt * 0.55 * edge[..., None]
     orm[..., 1] = np.clip(orm[..., 1] - 0.22 * edge * (metal > 0.4) + 0.15 * concave * k, 0.12, 1)
     if kind == 'hollow':
-        bc, orm, glow = hollow(bc, orm, glow, convex, concave, ao, h, up, wp, mask, k, box)
+        b2, orm, g2 = hollow(bc, orm, glow, convex, concave, ao, h, up, wp, mask, k, box)
+        bc = bc * (1 - MIX) + b2 * MIX
+        glow = g2 if glow is None else np.maximum(glow, g2 * MIX)
     return np.clip(bc, 0, 1), np.clip(orm, 0, 1), glow
 
 
@@ -326,6 +332,9 @@ def one(path, j, b, pr, size, k, kind, sheet, pad, cost, views, new):
     src = max(max(m[1].shape[:2]) for m in maps.values())
     size = min(size or src, src * 2)
     cuv, charts, use = lay_out(pos, nrm, uv, tri, size, pad, cost)
+    had = connected_components(coo_matrix((np.ones(len(tri) * 2), (np.r_[tri[:, 0], tri[:, 1]], np.r_[tri[:, 1], tri[:, 2]])), (len(pos), len(pos))), False)[0]
+    if had <= charts and uv.min() >= 0 and uv.max() <= 1:      # a hand-made unwrap is better: keep it, only paint
+        cuv, charts = uv[tri], had
 
     S = size * 2       # drawn at twice the size, then averaged
     tid, bar = raster(cuv.astype('f8'), S, 1.5)
@@ -418,10 +427,12 @@ if __name__ == '__main__':
     ap.add_argument('--size', type=int, default=0)
     ap.add_argument('--paint', type=float, default=0.0)
     ap.add_argument('--hollow', action='store_true')
+    ap.add_argument('--mix', type=float, default=1.0, help='with --hollow: 1 all of it, 0.6 keeps some of its own colours')
     ap.add_argument('--out'); ap.add_argument('--sheet')
     ap.add_argument('--pad', type=int, default=4)
     ap.add_argument('--cost', type=float, default=6.0)
     ap.add_argument('glb', nargs='+')
     a = ap.parse_args()
+    MIX = a.mix
     for g in a.glb:
         run(g, a.out or g, a.size, a.paint, 'hollow' if a.hollow else '', a.sheet, a.pad, a.cost)
