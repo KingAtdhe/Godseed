@@ -23,6 +23,7 @@ audio/**/*.import
 !art/textures/*_N.png.import
 !art/textures/T_GroundNoise.png.import
 !art/textures/T_FieldMask.png.import
+!art/textures/T_Field_*.png.import
 
 # Extracted textures of the Tripo-exported villager (rebuilt on import)
 art/city/villager/*_model_*.jpg

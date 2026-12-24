@@ -7,6 +7,8 @@ uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 cover : source_color = vec3(0.24, 0.34, 0.12);
 uniform float cover_amount = 0.5;
+uniform float tile = 2.6;
+uniform vec4 glow : source_color = vec4(0.0);      // light from the lava at its foot (a = how high, metres)
 uniform vec3 soil : source_color = vec3(0.16, 0.12, 0.08);
 
 varying vec3 wp;
@@ -19,8 +21,8 @@ void vertex() {
 
 void fragment() {
 	vec3 n = normalize(wn);
-	vec3 side = texture(tex, (abs(n.x) > abs(n.z) ? wp.zy : wp.xy) / 2.6).rgb;
-	vec3 top = texture(tex, wp.xz / 2.6).rgb;
+	vec3 side = texture(tex, (abs(n.x) > abs(n.z) ? wp.zy : wp.xy) / tile).rgb;
+	vec3 top = texture(tex, wp.xz / tile).rgb;
 	vec3 c = mix(side, top, smoothstep(0.45, 0.75, abs(n.y))) * tint * COLOR.rgb;
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	float cov = smoothstep(0.55, 0.85, n.y + (l - 0.3) * 0.5) * cover_amount;
@@ -28,6 +30,7 @@ void fragment() {
 	float foot = smoothstep(0.0, 0.45, wp.y);
 	c *= mix(vec3(0.5) + soil, vec3(1.0), foot);
 	ALBEDO = c * (0.85 + 0.3 * n.y);
+	EMISSION = c * glow.rgb * smoothstep(glow.a, 0.0, wp.y) * (1.0 - 0.6 * n.y) * step(0.01, glow.a);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.3;
 }

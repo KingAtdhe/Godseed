@@ -151,12 +151,12 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 ## Each land its own hour: [sun colour, energy, height of the sun in degrees, horizon of the ambient sky, haze, its share,
 ## contrast, saturation].
 const BATTLE_LIGHT := {
-	"grass": [Color(1.0, 0.89, 0.72), 1.95, 52.0, Color(0.72, 0.80, 0.86), Color(0.52, 0.66, 0.72), 0.55, 1.06, 1.02],
-	"steppe": [Color(1.0, 0.87, 0.68), 1.9, 46.0, Color(0.86, 0.78, 0.68), Color(0.80, 0.66, 0.48), 0.60, 1.08, 1.0],
-	"snow": [Color(1.0, 0.91, 0.80), 1.6, 42.0, Color(0.74, 0.79, 0.88), Color(0.66, 0.73, 0.83), 0.70, 1.10, 0.92],
-	"marsh": [Color(0.96, 0.92, 0.72), 1.7, 46.0, Color(0.62, 0.72, 0.68), Color(0.40, 0.50, 0.44), 0.75, 1.12, 1.02],
-	"ember": [Color(1.0, 0.80, 0.62), 2.4, 46.0, Color(0.72, 0.62, 0.62), Color(0.30, 0.17, 0.13), 0.7, 1.06, 1.02],
-	"cave": [Color(0.86, 0.93, 1.0), 1.7, 58.0, Color(0.42, 0.54, 0.72), Color(0.03, 0.05, 0.09), 0.9, 1.10, 1.05]}
+	"grass": [Color(1.0, 0.89, 0.72), 2.05, 50.0, Color(0.74, 0.82, 0.88), Color(0.56, 0.69, 0.74), 0.72, 1.06, 1.04],
+	"steppe": [Color(1.0, 0.86, 0.66), 2.0, 44.0, Color(0.88, 0.80, 0.70), Color(0.86, 0.71, 0.52), 0.78, 1.08, 1.02],
+	"snow": [Color(1.0, 0.90, 0.78), 1.65, 40.0, Color(0.74, 0.80, 0.90), Color(0.68, 0.76, 0.87), 0.85, 1.10, 0.96],
+	"marsh": [Color(1.0, 0.92, 0.68), 2.1, 44.0, Color(0.76, 0.82, 0.70), Color(0.58, 0.66, 0.50), 0.80, 1.06, 1.04],
+	"ember": [Color(1.0, 0.84, 0.70), 2.3, 44.0, Color(0.80, 0.70, 0.70), Color(0.42, 0.20, 0.14), 0.80, 1.06, 1.05],
+	"cave": [Color(0.86, 0.93, 1.0), 1.9, 58.0, Color(0.46, 0.60, 0.80), Color(0.04, 0.09, 0.15), 0.9, 1.08, 1.06]}
 
 
 static func battle_sun(sun: DirectionalLight3D, land: String) -> void:
@@ -225,6 +225,15 @@ static var cloth := [Color(0.7, 0.1, 0.08, 0.0), Color(0.7, 0.1, 0.08, 0.0)]
 ## Cloth colours by domain: DOMAIN_MAIN is for roofs, on a man of 90 pixels it has to be clearer.
 const CLOTH := {"ember": Color(0.72, 0.10, 0.06), "tide": Color(0.05, 0.42, 0.50), "verdant": Color(0.20, 0.42, 0.10),
 		"umbra": Color(0.24, 0.12, 0.38), "aurum": Color(0.08, 0.17, 0.42)}
+
+
+## The alliances' cloth on the field: the Iron Covenant black iron under a rusty sign, the Drowned Moon pale silver, the Thornbound
+## bramble green. None of them is any god's colour; against Verdant the Thornbound wear their autumn.
+static func foe_cloth(rival: int, domain: String) -> Color:
+	var c: Color = [Color(0.10, 0.105, 0.125), Color(0.66, 0.66, 0.80), Color(0.30, 0.40, 0.06)][clampi(rival, 0, 2)]
+	if rival == 2 and domain == "verdant":
+		c = Color(0.62, 0.36, 0.05)
+	return Color(c, 1.0)
 
 
 static func _unit_shader(two_sided: bool, low: bool) -> Shader:

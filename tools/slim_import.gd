@@ -27,6 +27,7 @@ const SIZES := [
 	["art/terrain/*", 0, 0, 0, 0, "plain"],
 	["art/textures/T_GroundNoise.png", 0, 0, 0, 0, "plain"],
 	["art/textures/T_FieldMask.png", 0, 0, 0, 0, "plain"],
+	["art/textures/T_Field_*", 0, 0, 0, 0, "plain"],
 	["art/textures/T_Grass*", 1024, 512, 512, 512, "fine"],
 	["art/textures/T_Steppe*", 1024, 512, 512, 512, "fine"],
 	["art/textures/T_Snow*", 1024, 512, 512, 512, "fine"],

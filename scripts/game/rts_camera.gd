@@ -5,6 +5,8 @@ extends Camera3D
 ## for a pinch or the mouse wheel. Focus is kept inside `bounds`; zoom eases toward its target.
 
 @export var pitch_deg: float = 52.0
+## Pitch near (at 10 m) and far (at 40 m): close up the camera comes down to the men. (0, 0) = `pitch_deg` at every zoom.
+@export var pitch_range: Vector2 = Vector2.ZERO
 @export var yaw_deg: float = 0.0
 @export var distance: float = 22.0
 @export var min_distance: float = 8.0
@@ -61,6 +63,8 @@ func _apply() -> void:
 	focus.x = clampf(focus.x, bounds.position.x, bounds.end.x)
 	focus.z = clampf(focus.z, bounds.position.y, bounds.end.y)
 	focus.y = 0.0
+	if pitch_range != Vector2.ZERO:
+		pitch_deg = lerpf(pitch_range.x, pitch_range.y, smoothstep(10.0, 40.0, distance))
 	var pitch := deg_to_rad(pitch_deg)
 	var yaw := deg_to_rad(yaw_deg)
 	# yaw 0: the camera sits on the +Z side looking toward -Z (the player's army faces -Z, away from the camera)
