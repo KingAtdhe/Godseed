@@ -109,46 +109,31 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------------------------------------------ the world
 
 func _build_world() -> void:
+	var biome: String = camp.get("biome", "steppe")
+	var kind := SagaScene.kind(camp)
+	var cave := kind == "vault"   # underground: stone all round, nothing that grows
+	var land := "cave" if cave else biome
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.42, 0.5, 0.56)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.6, 0.6, 0.65)
-	e.ambient_light_energy = 0.55
-	Look.sky_ambient(e, 0.7)
-	Look.grade(e, 1.1, 1.0)  # contrast, saturation, glow on lava cracks / fire crown / fire burst
-	e.fog_enabled = true
-	# each land has its own air; thin, so the troops keep their colours (a grey 0.006 washed out every field)
-	e.fog_light_color = {"snow": Color(0.66, 0.74, 0.86), "marsh": Color(0.42, 0.5, 0.42), "ember": Color(0.42, 0.24, 0.17),
-			"steppe": Color(0.74, 0.66, 0.5)}.get(camp.get("biome", "steppe"), Color(0.56, 0.66, 0.66))
-	e.fog_density = 0.0028
+	Look.battle_grade(e, land)
 	env.environment = e
 	add_child(env)
-	Look.vignette(self)
+	_env = e
+	Look.vignette(self, 0.32)
 
+	# a low key light from the side and a little behind the enemy: every body gets a lit and a shaded half and its shadow
+	# lies beside it, not hidden under it (from the front, as before, everything was evenly lit and flat)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, 30, 0)
-	sun.light_energy = 1.3
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # two passes instead of four
+	Look.battle_sun(sun, land)
 	add_child(sun)
 
-	# ground: three of the biome's tiles blended by large noise patches (GroundMat, shaders/ground.gdshader)
-	var ground := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(160, 160)
-	var biome: String = camp.get("biome", "steppe")
-	pm.material = GroundMat.make(biome)
-	Unit.ring_deep = biome == "snow" and SagaScene.kind(camp) != "vault"   # rings paled into the snow
-	ground.mesh = pm
-	add_child(ground)
+	Unit.ring_deep = biome == "snow" and not cave
+	Look.cloth = [_cloth_of(0), _cloth_of(1)]
 	Life.weather(self, biome, Vector3(0, 0, 2), 60.0)   # pollen, dust, snow, mist or embers drifting over the field
-	var cave := SagaScene.kind(camp) == "vault"   # underground: stone all round, nothing that grows
-	_edges("cave" if cave else biome)
-
-	_dress("cave" if cave else biome)
+	_ground = BattleGround.build(camp, kind, land)
+	add_child(_ground)
+	_edges(land)
 	SagaScene.mood(camp, self, e, sun)
 
 	cam = RTSCamera.new()
@@ -156,40 +141,21 @@ func _build_world() -> void:
 	add_child(cam)
 
 
-## Rocks for scale and a sense of motion while panning, and tufts, reeds and flowers thickening toward the edges; the
-## battle lane stays clear. A few MultiMeshes (MapProps.dressing).
-func _dress(biome: String) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var lists := [[[], []], [[], []], [[], []]]
-	var rock: Color = {"ember": Color(0.11, 0.09, 0.085), "snow": Color(1.25, 1.32, 1.45), "steppe": Color(1.0, 0.9, 0.74),
-			"cave": Color(0.34, 0.36, 0.42)}.get(biome, Color(0.82, 0.84, 0.78))
-	var blade: Color = {"steppe": Color(0.5, 0.37, 0.13), "marsh": Color(0.24, 0.27, 0.1)}.get(biome, Color(0.14, 0.26, 0.06))
-	for i in 620:
-		var p := Vector3(rng.randf_range(-48, 48), 0, rng.randf_range(-48, 48))
-		# 0 on the lane, 1 at the edge
-		var out := clampf(maxf((absf(p.x) - 13.0) / 12.0, (absf(p.z) - 22.0) / 10.0), 0.0, 1.0)
-		if out <= 0.0 or rng.randf() > 0.25 + out * 0.75:
-			continue
-		if i < 110:   # an outcrop: one big stone and its chips
-			var big := rng.randf_range(0.4, 1.5) * (0.6 + 0.6 * out)
-			for q in rng.randi_range(1, 4):
-				var r := big * (1.0 if q == 0 else rng.randf_range(0.2, 0.45))
-				var at := p + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * big * (0.0 if q == 0 else 1.5)
-				lists[2][0].append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.25, 0.25), rng.randf() * TAU, 0)).scaled(
-						Vector3(r, r * rng.randf_range(0.5, 0.85), r * rng.randf_range(0.7, 1.3))), at))
-				lists[2][1].append(rock * rng.randf_range(0.8, 1.1))
-		elif not biome in ["snow", "ember", "cave"]:
-			var bloom := biome == "grass" and rng.randf() < 0.16
-			var petal: Color = [Color(0.85, 0.82, 0.7), Color(0.85, 0.62, 0.12), Color(0.5, 0.35, 0.75)][rng.randi() % 3]
-			for q in rng.randi_range(2, 6):
-				var s := rng.randf_range(0.7, 1.15)
-				var at := p + Vector3(rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-1.5, 1.5))
-				var k := 1 if bloom else 0
-				lists[k][0].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(
-						Vector3(s, s * (1.5 if biome == "marsh" else 1.0), s)), at))
-				lists[k][1].append(petal if bloom else blade * rng.randf_range(0.8, 1.3))
-	add_child(MapProps.dressing(lists))
+var _env: Environment
+var _haze := 62.0     # metres until the air is at its thickest
+var _ground: BattleGround
+
+
+## The colour of a side's cloth: yours after your god, a rival lord's after his alliance; a stranger's near black.
+func _cloth_of(team: int) -> Color:
+	if team == 0:
+		var c: Color = Look.CLOTH.get(Game.domain, Look.CLOTH["ember"])
+		return Color(c, 0.0 if Game.domain == "ember" else 1.0)     # (the troops are painted in Ember's red)
+	var foe := Color(0.115, 0.10, 0.13)
+	for i in Season.RIVALS.size():
+		if Season.RIVALS[i]["name"] == String(camp.get("name", "")):
+			foe = [Color(0.38, 0.17, 0.07), Color(0.40, 0.38, 0.52), Color(0.16, 0.30, 0.08)][i]
+	return Color(foe, 1.0)
 
 
 ## Dressed field edges (art direction step 5): trees by biome round the battlefield, the fighting area left clear.
@@ -202,23 +168,29 @@ func _edges(biome: String) -> void:
 	var cols := PackedColorArray()
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
-	var count: int = {"steppe": 26, "ember": 34, "cave": 40}.get(biome, 60)
+	var count: int = {"steppe": 34, "ember": 40, "cave": 44, "marsh": 60}.get(biome, 72)
 	var tries := 0
-	while xf.size() < count and tries < 3000:
+	while xf.size() < count and tries < 4000:
 		tries += 1
-		var p := Vector3(rng.randf_range(-62, 62), 0, rng.randf_range(-62, 66))
-		if absf(p.x) < 22.0 and absf(p.z - 2.0) < 30.0:
+		var p := Vector3(rng.randf_range(-58, 58), 0, rng.randf_range(-60, 62))
+		if absf(p.x) < 21.0 + 3.0 * sin(p.z * 0.31) and absf(p.z - 2.0) < 34.0:
 			continue  # the field
-		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.4, 3.6)), p))
+		if p.z > 26.0 and absf(p.x) < 34.0:
+			continue  # between the camera and the army
+		if fposmod(sin(p.x * 0.13 + 1.7) * cos(p.z * 0.11) + 1.0, 1.0) < 0.30 and rng.randf() < 0.75:
+			continue  # they stand in groves, with gaps of light between
+		p.y = _ground.height(p.x, p.z) - 0.1
+		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.5, 2.5)), p))
+		var tone := rng.randf_range(0.82, 1.12)
 		match biome:
 			"snow":
-				kinds.append(0); snow.append(0.8); cols.append(Color(0.62, 0.7, 0.66))
+				kinds.append(0); snow.append(rng.randf_range(0.6, 0.95)); cols.append(Color(0.52, 0.62, 0.62) * tone)
 			"steppe":
-				kinds.append(1); snow.append(0.0); cols.append(Color(0.7, 0.66, 0.42))
+				kinds.append(1); snow.append(0.0); cols.append(Color(0.80, 0.66, 0.34) * tone)
 			"marsh":
-				kinds.append(0 if rng.randf() < 0.6 else 1); snow.append(0.0); cols.append(Color(0.5, 0.58, 0.44))
+				kinds.append(0 if rng.randf() < 0.6 else 1); snow.append(0.0); cols.append(Color(0.44, 0.50, 0.36) * tone)
 			_:
-				kinds.append(0 if rng.randf() < 0.35 else 1); snow.append(0.0); cols.append(Color(0.5, 0.58, 0.42))
+				kinds.append(0 if rng.randf() < 0.4 else 1); snow.append(0.0); cols.append(Color(0.50, 0.56, 0.36) * tone)
 	if biome in ["ember", "cave"]:
 		for i in xf.size():
 			xf[i] = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(rng.randf_range(0.8, 1.6),
@@ -643,6 +615,8 @@ func _end_art(won: bool) -> void:
 # ------------------------------------------------------------------------------------------------------ game loop
 
 func _process(delta: float) -> void:
+	_env.fog_depth_begin = cam.distance * 1.02 + 1.0     # the haze begins behind the army, at every zoom
+	_env.fog_depth_end = _env.fog_depth_begin + _haze
 	time += delta
 	_divine_tick(delta)
 	if camp.is_empty():

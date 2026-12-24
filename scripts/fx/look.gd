@@ -147,6 +147,171 @@ static func rim(n: Node, amount: float = 0.35) -> void:
 			m3.set_surface_override_material(s, _rim_cache[key])
 
 
+# ---------------------------------------------------------------------------------------------- the battle's light
+## Each land its own hour: [sun colour, energy, height of the sun in degrees, horizon of the ambient sky, haze, its share,
+## contrast, saturation].
+const BATTLE_LIGHT := {
+	"grass": [Color(1.0, 0.89, 0.72), 1.95, 52.0, Color(0.72, 0.80, 0.86), Color(0.52, 0.66, 0.72), 0.55, 1.06, 1.02],
+	"steppe": [Color(1.0, 0.82, 0.56), 2.0, 42.0, Color(0.86, 0.78, 0.68), Color(0.80, 0.66, 0.48), 0.60, 1.12, 1.05],
+	"snow": [Color(1.0, 0.90, 0.78), 1.6, 40.0, Color(0.66, 0.76, 0.92), Color(0.62, 0.72, 0.88), 0.70, 1.12, 1.05],
+	"marsh": [Color(0.96, 0.92, 0.72), 1.7, 46.0, Color(0.62, 0.72, 0.68), Color(0.40, 0.50, 0.44), 0.75, 1.12, 1.02],
+	"ember": [Color(1.0, 0.70, 0.48), 2.0, 44.0, Color(0.74, 0.54, 0.50), Color(0.36, 0.17, 0.12), 0.75, 1.10, 1.06],
+	"cave": [Color(0.66, 0.84, 1.0), 1.4, 58.0, Color(0.42, 0.54, 0.72), Color(0.03, 0.05, 0.09), 0.9, 1.10, 1.05]}
+
+
+static func battle_sun(sun: DirectionalLight3D, land: String) -> void:
+	var d: Array = BATTLE_LIGHT.get(land, BATTLE_LIGHT["grass"])
+	sun.light_color = d[0]
+	sun.light_energy = d[1]
+	sun.rotation_degrees = Vector3(-float(d[2]), -112.0, 0)     # from the left, a little behind the enemy
+	sun.shadow_enabled = true
+	sun.shadow_opacity = 0.92
+	sun.shadow_blur = 1.0
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.directional_shadow_max_distance = 62.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS     # two passes instead of four
+	sun.directional_shadow_split_1 = 0.45
+	unit_air(Color(0.40, 0.55, 0.82).lerp(d[3], 0.25), (d[0] as Color).lerp(Color.WHITE, 0.3) * 1.15, Color(0.15, 0.12, 0.09), d[0])
+
+
+## The battle's picture: film curve with a real black, warm lights over cool shades (one small curve texture, no extra
+## pass), and air that thickens with the distance from the camera's own place, so the back of the field recedes.
+static func battle_grade(e: Environment, land: String) -> void:
+	var d: Array = BATTLE_LIGHT.get(land, BATTLE_LIGHT["grass"])
+	sky_ambient(e, 0.75, d[3])
+	grade(e, float(d[6]), float(d[7]), 1.0, 1.0)
+	e.adjustment_color_correction = _curve()
+	e.background_color = d[4]
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_light_color = d[4]
+	e.fog_light_energy = 1.0
+	e.fog_density = float(d[5])
+	e.fog_depth_curve = 1.0
+	e.fog_depth_begin = 30.0
+	e.fog_depth_end = 100.0
+	e.fog_sky_affect = 0.0
+
+
+static var _curve_tex: GradientTexture1D
+
+
+## Split toning: shades lean to blue, lights to gold; black stays black and white white.
+static func _curve() -> GradientTexture1D:
+	if _curve_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.12, 0.35, 0.65, 0.88, 1.0])
+		g.colors = PackedColorArray([Color(0.004, 0.006, 0.014), Color(0.104, 0.112, 0.142), Color(0.348, 0.348, 0.358),
+				Color(0.668, 0.652, 0.626), Color(0.905, 0.880, 0.835), Color(1.0, 0.99, 0.965)])
+		_curve_tex = GradientTexture1D.new()
+		_curve_tex.gradient = g
+		_curve_tex.width = 256
+	return _curve_tex
+
+
+# --------------------------------------------------------------------------------------- the bodies on the battlefield
+## shaders/unit.gdshader for everything that fights: see its head for what it does. Materials are shared by all units of
+## a model; what differs from man to man (cloth, tone, the hit's flash) are instance uniforms, which cost nothing.
+
+const UNIT_SHADER := preload("res://shaders/unit.gdshader")
+static var _unit_shaders := {}
+static var _unit_mats := {}       # source material -> its unit material
+static var _air: Array = [Color(0.42, 0.56, 0.8), Color(1.0, 0.95, 0.84), Color(0.16, 0.13, 0.1), Color(1.0, 0.9, 0.74)]
+## The cloth of each side: the player's in his god's colour, a rival lord's in his alliance's (Battlefield sets both).
+static var cloth := [Color(0.7, 0.1, 0.08, 0.0), Color(0.7, 0.1, 0.08, 0.0)]
+## Cloth colours by domain: DOMAIN_MAIN is for roofs, on a man of 90 pixels it has to be clearer.
+const CLOTH := {"ember": Color(0.72, 0.10, 0.06), "tide": Color(0.05, 0.42, 0.50), "verdant": Color(0.20, 0.42, 0.10),
+		"umbra": Color(0.34, 0.16, 0.56), "aurum": Color(0.10, 0.25, 0.68)}
+
+
+static func _unit_shader(two_sided: bool, low: bool) -> Shader:
+	var key := "%s%s" % [two_sided, low]
+	if not _unit_shaders.has(key):
+		var s := UNIT_SHADER
+		if two_sided or low:
+			s = Shader.new()
+			var t := UNIT_SHADER.code
+			if two_sided:
+				t = t.replace("render_mode cull_back;", "render_mode cull_disabled;")
+			if low:
+				t = t.replace("shader_type spatial;", "shader_type spatial;\n#define LOW")
+			s.code = t
+		_unit_shaders[key] = s
+	return _unit_shaders[key]
+
+
+## What the steel mirrors and the colour of the rims: open sky by default; a cave, a night or a red dusk differ.
+static func unit_air(sky: Color, horizon: Color, earth: Color, rim_light: Color) -> void:
+	_air = [sky, horizon, earth, rim_light]
+	for k in _unit_mats:
+		_breathe(_unit_mats[k])
+
+
+static func _breathe(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("gs_sky", _air[0])
+	m.set_shader_parameter("gs_horizon", _air[1])
+	m.set_shader_parameter("gs_earth", _air[2])
+	if not m.get_meta("own_rim", false):
+		m.set_shader_parameter("rim_col", _air[3])
+
+
+## Dresses every lit, opaque mesh under `n` in the unit shader. hollow: a cold rim and a light that breathes.
+static func unit(n: Node, hollow: bool = false) -> void:
+	var low := GameSettings.quality != "high"
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null or m3.material_override != null:
+			continue
+		for s in m3.mesh.get_surface_count():
+			var src := m3.get_active_material(s) as StandardMaterial3D
+			if src == null or src.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+					or src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var key := "%d|%s|%s" % [src.get_instance_id(), hollow, low]
+			if not _unit_mats.has(key):
+				_forget()
+				_unit_mats[key] = _unit_mat(src, hollow, low)
+			m3.set_surface_override_material(s, _unit_mats[key])
+
+
+static func _forget() -> void:   # models freed with the last battle: their materials (and textures) go too
+	for k: String in _unit_mats.keys():
+		if not is_instance_id_valid(int(k.get_slice("|", 0))):
+			_unit_mats.erase(k)
+
+
+static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _unit_shader(src.cull_mode == BaseMaterial3D.CULL_DISABLED, low)
+	m.set_shader_parameter("albedo_tex", src.albedo_texture)
+	m.set_shader_parameter("albedo_col", src.albedo_color)
+	m.set_shader_parameter("orm_tex", src.roughness_texture)
+	if src.normal_texture and not low:
+		m.set_shader_parameter("normal_tex", src.normal_texture)
+	if src.roughness_texture == null:
+		m.set_shader_parameter("metal_scale", src.metallic)
+		m.set_shader_parameter("rough_add", src.roughness - 1.0)
+	if src.emission_enabled:
+		m.set_shader_parameter("emission_tex", src.emission_texture)
+		m.set_shader_parameter("emission_energy", minf(src.emission_energy_multiplier, 1.7 if hollow else 3.0))
+		m.set_shader_parameter("emission_col", src.emission if src.emission != Color.BLACK else Color.WHITE)
+	if hollow:
+		m.set_meta("own_rim", true)
+		m.set_shader_parameter("rim_col", Color(0.45, 0.8, 1.0))
+		m.set_shader_parameter("rim_amount", 1.7)
+		m.set_shader_parameter("pulse", 1.0)
+	_breathe(m)
+	return m
+
+
+## Sets one of the unit shader's instance uniforms (cloth, vary, flash) on every mesh under `n`.
+static func unit_set(n: Node, what: StringName, v: Variant) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		if (mi as MeshInstance3D).material_override == null:
+			(mi as MeshInstance3D).set_instance_shader_parameter(what, v)
+
+
 ## Soft dark shade on the ground round the foot of a building (fake ambient occlusion), `size` metres across.
 static func corner_shade(parent: Node3D, size: float, y: float = 0.025) -> MeshInstance3D:
 	if _shade_mat == null:
