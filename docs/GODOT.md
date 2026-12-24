@@ -2360,3 +2360,10 @@ assets. Sheet: `docs/godot_shots/look49_world.jpg` (round 48 left, now right; th
   Needs `pip install embreex numba scipy pillow`. `paint_world.py` takes 3 minutes and 3 GB.
 - `slim_import.gd` needs no new line (`T_PropArray_N` is under `art/world/nature/*`). Not used by the game any more: `art/world/cottage`,
   `townhouse`, `tree_oak`, `tree_pine` (only `artdir_mock.gd` loads them).
+- **Measured** (`perf_probe.gd` with the HUD, 1600x900, High, the phone's textures; round 48's "after" -> now): whole island 313 -> 291 draws,
+  0.49 -> 0.42M triangles; home 264 -> 225, 0.45 -> 0.39M; Godwell 301 -> 264, 0.71 -> 0.60M; city overview 171 draws, 0.43M; close 134, 0.43M.
+  Without the HUD: city far 218 -> 199, near 134 -> 142 (0.55 -> 0.48M). Texture memory on the map 275 -> 168 MB (buffers 36 -> 70 MB),
+  city 173. Low, no HUD (before round 48 -> now): home 62 -> 37, whole 186 -> 146, Godwell 43 -> 41, city far 121 -> 108, near 64 -> 51.
+  The models' GLBs: 286 -> 63 MB in the repository.
+- **Checked**: check_scripts, world, city, tour, hold, saga_look, missions_ui, oldsave, world_props_shots, perf_probe. `world_props_shots` covers most
+  of its pictures with the Age's first card: use `look48_world.gd` for places. **Not checked**: a phone, frame times.

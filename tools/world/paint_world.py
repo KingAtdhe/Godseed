@@ -359,6 +359,7 @@ TREES = [0]
 
 
 def tree(x, z, kind="oak", s=.8, blk=None):
+    if kind == "oak" and at(MASK, x, z) > .30: return
     s = s * R.uniform(.86, 1.16); c = leaf(x, z); sn = float(np.clip((at(SNOW, x, z) - .25) * 1.4, 0, .72)) * R.uniform(.6, 1); fl = R.random()
     if kind == "pine": c = np.array([.33, .52, .32]) * R.uniform(.74, 1.16) * (1 + .5 * (float(at(n25, x, z)) - .5) * np.array([.9, .4, -.6])) * (1 - .3 * at(STEPPE, x, z) * np.array([0, .2, 1])); g = "pine%d" % (fl < .4)
     elif kind == "cypress": c = np.array([.24, .38, .17]) * R.uniform(.9, 1.1); g = "cypress"
@@ -655,12 +656,12 @@ for i, j in cand[:140000]:
     if nt.get(g, 0) > {"tuft": 21000, "tall": 13000, "fern": 3500}.get(g, 3600): continue
     put(g, x, z, s, col=col, y=hat(x, z) - .03, cust=(float(np.clip(AO[i, j], .4, 1)), 0, 0, 0)); nt[g] = nt.get(g, 0) + 1
 # reeds and lilies round the pools, reeds on the river banks
-rim = np.argwhere(((np.abs(poolm - .015) < .05) & (MARSH > .3) & (DR > 2.6) & (SITE_D > .5)) | ((np.abs(SD - .2) < .9) & (DRIV < 9) & (SD > -1) & (DR > 3))); R.shuffle(rim); k = 0; reedn = noise(9, 91, 2)
+rim = np.argwhere(((np.abs(poolm - .015) < .05) & (SD > 7) & (MARSH > .3) & (DR > 2.6) & (SITE_D > .5)) | ((np.abs(SD - .2) < .9) & (DRIV < 9) & (SD > -1) & (DR > 3))); R.shuffle(rim); k = 0; reedn = noise(9, 91, 2)
 for i, j in rim:
     if k > 2600: break
     if reedn[i, j] < .36 or R.random() > .55: continue
     x, z = X[i, j], Z[i, j]; put("reed", x, z, R.uniform(.50, .85), col=np.array([.62, .80, .40]) * R.uniform(.85, 1.15), y=max(hat(x, z), 0 if DRIV[i, j] < 9 and MARSH[i, j] < .3 else .5) - .05); k += 1
-wat = np.argwhere((poolm > .05)); R.shuffle(wat); k = 0
+wat = np.argwhere((poolm > .05) & (SD > 7)); R.shuffle(wat); k = 0
 for i, j in wat:
     if k > 420: break
     if reedn[i, j] < .4: continue

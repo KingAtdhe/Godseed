@@ -1087,8 +1087,9 @@ def heart():
     for a in (0.0, np.radians(83), np.radians(-83), np.radians(17), np.radians(-17)): p = V(np.cos(a) * 5.6, .85, np.sin(a) * 5.6); m.cb((.9, 1.0, .9), p, "ashlar", S, PI / 2 - a, .07, 2.0); (statue(m, p + [0, 1.0, 0], 1.25, "gold", WHITE, True, PI / 2 - a) if abs(a) > 1 or a == 0 else m.brazier(p + [0, 1.0, 0], .1, 1.0, "gold", stem=False))
     # the flights, from the floor to the lava's edge (4.6 / 1.4 = 3.3 down)
     for a in st:
-        u = V(np.cos(a), 0, np.sin(a)); ry = PI / 2 - a; n = 16; F = m.frame((0, 0, 0), ry)
+        u = V(np.cos(a), 0, np.sin(a)); ry = PI / 2 - a; n = 16; F = m.frame((0, 0, 0), ry); m.cut = .55
         for k in range(n): t = (k + 1) / n; top = .86 - 3.9 * t; m.cb((2.3, .5, .42), F(0, top - .5, 5.4 + k * .36), "ashlar", np.array(S) * m.r.uniform(.94, 1.06), ry, .04, 2.0)
+        m.cut = 2.0
         for s in (1, -1):
             m.beam(F(s * 1.4, .28, 5.3), F(s * 1.4, -3.55, 11.35), .5, "basalt", D, 1.5, tile=2.0); m.beam(F(s * 1.4, 1.08, 5.35), F(s * 1.4, -2.75, 11.4), .62, "ashlar", S, .16, tile=2.0)   # one sloping wall: steps of it threw a saw's shadow
             m.brazier(F(s * 1.4, 1.05, 5.75), .1, .8, "gold", stem=False)
