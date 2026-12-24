@@ -167,9 +167,18 @@ func _qa_cards() -> void:
 	current_scene._open_site(current_scene.gen.site(at))
 	await _wait(3)
 	_ok("wandering" in Lang.en(_texts(current_scene._panel_box)), "the wanderer's panel")
+	var mine := {}   # what the player has picked: 2 of each kind at home, without the god
+	for t in current_scene._send_counts:
+		current_scene._send_counts[t] = mini(2, int(game.army[t]))
+		mine[t] = current_scene._send_counts[t]
+	current_scene._send_hero = false
 	game.saga["wander"] = {}
 	await _secs(1.4)
 	_ok(not "wandering" in Lang.en(_texts(current_scene._panel_box)), "it goes: the open panel does not offer it any more")
+	_ok(mine.values().max() == 2 and current_scene._send_counts == mine and not current_scene._send_hero, "  and the troops picked stay picked: %s" % [current_scene._send_counts])
+	current_scene._open_site(current_scene.gen.site(at))
+	await _wait(3)
+	_ok(current_scene._send_counts != mine, "  a panel opened by hand fills the march again")
 
 	# ---- Go to a Behemoth in every state
 	for state in ["up", "down", "wander", "both"]:

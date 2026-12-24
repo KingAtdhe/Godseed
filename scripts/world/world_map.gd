@@ -37,6 +37,8 @@ var _toast_tween: Tween
 var _blockers: Array[Control] = []
 var _send_counts := {}
 var _send_hero := false
+var _send_kind := ""
+var _keep := {}   # the march picked in a panel that opens anew by itself (_process): kind, units, hero
 var _leaving := false
 
 
@@ -550,7 +552,9 @@ func _process(_delta: float) -> void:
 		if _panel.visible and _panel_key != "" and _panel_site == _panel_key.get_slice("|", 0):   # the place changed under its panel
 			var ps := gen.site(_panel_site)
 			if _site_key(ps) != _panel_key:
+				_keep = {"kind": _send_kind, "units": _send_counts.duplicate(), "hero": _send_hero}
 				_open_site(ps)
+				_keep = {}
 	# a toast shown just before a panel, card or modal opened (a new Codex page as a site opens): off to the lane, so
 	# it never lies on the panel's header; back to the middle when they close
 	if _toast and _toast.modulate.a > 0.01 and (_toast_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):
@@ -1713,6 +1717,7 @@ func _open_site(s: Dictionary) -> void:
 	_clear_panel()
 	_panel_site = s["id"]
 	_panel_key = _site_key(s)
+	_send_kind = ""
 	selected_march = -1
 	_send_event = {}
 	if _saga_site(s):
@@ -2396,6 +2401,7 @@ func _relief_line(s: Dictionary) -> String:
 ## Troop pickers + Send for a field (gather) or a camp (attack).
 func _send_rows(kind: String, s: Dictionary) -> void:
 	_send_counts.clear()
+	_send_kind = kind
 	_send_hero = kind == "attack" and Game.hero_home
 	var need := int(Game.site_state(s["id"])["amount"])
 	var cap := 0
@@ -2416,6 +2422,12 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			cap += n * Game.CARRY[t]
 			budget -= n
 		_send_counts[t] = n
+	if _keep.get("kind", "") == kind:   # the panel followed a change of the place: what you had picked stays
+		room = Game.march_cap()
+		for t in order:
+			_send_counts[t] = mini(mini(int(_keep["units"].get(t, 0)), int(Game.army[t])), room)
+			room -= int(_send_counts[t])
+		_send_hero = _send_hero and bool(_keep["hero"])
 	# what goes, and the button, on top: no scrolling to send a march
 	var go := _row(14)
 	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
