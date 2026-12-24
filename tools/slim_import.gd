@@ -19,7 +19,8 @@ const STAMP := "res://.godot/slim.json"
 ## Worked out from the closest zoom (1080 pixels high): a unit in battle gets about 190 pixels per metre; with the new
 ## atlases (tools/textures/reatlas.py, 24 Dec 2026) a 1024 px map holds about 450 per metre of a man, 512 about 230.
 ## Formats: "fine" = ASTC 4x4 (8 bits a pixel) for the battlefield's ground and the trees. "good" = ETC2
-## (4 bits): every body. (Gods in "fine" with 1024 px normals would be 19 MB more in the app.) "plain" = ASTC 8x8 (2 bits) for weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
+## (4 bits): every body. (Gods in "fine" with 1024 px normals would be 19 MB more in the app.) "plain" = ASTC 8x8
+## (2 bits): weapons and what is seen from far off. Normal maps are always EAC RG11 (8 bits, two exact
 ## channels): ASTC 8x8 broke them into flat squares, every plate and fold went to clay. Glow maps keep 1024: thin
 ## bright lines suffer first, and a mostly black map packs to little.
 const SIZES := [

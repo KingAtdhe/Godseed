@@ -12,9 +12,9 @@ const MASK_M := 62.0      # metres per repeat of T_FieldMask (as in the shader)
 ## Per land: grass clumps a square metre, their colours (from .. to), height; the share of tall plants and flowers;
 ## the stones' tint, what covers them; how many stones; the banks' height.
 const LANDS := {
-	"grass": {"turf": 1.7, "c0": Color(0.13, 0.27, 0.05), "c1": Color(0.30, 0.42, 0.10), "h": 1.0, "tall": 0.10, "bloom": 0.05,
+	"grass": {"turf": 1.45, "c0": Color(0.13, 0.27, 0.05), "c1": Color(0.30, 0.42, 0.10), "h": 1.0, "tall": 0.10, "bloom": 0.05,
 			"tc": Color(0.36, 0.40, 0.14), "rock": Color(0.86, 0.85, 0.80), "cover": Color(0.22, 0.34, 0.09), "cov": 0.75, "stones": 46, "bank": 2.6},
-	"steppe": {"turf": 1.3, "c0": Color(0.46, 0.32, 0.09), "c1": Color(0.68, 0.53, 0.22), "h": 1.15, "tall": 0.22, "bloom": 0.0,
+	"steppe": {"turf": 1.0, "c0": Color(0.46, 0.32, 0.09), "c1": Color(0.68, 0.53, 0.22), "h": 1.15, "tall": 0.22, "bloom": 0.0,
 			"tc": Color(0.72, 0.58, 0.28), "rock": Color(0.98, 0.82, 0.62), "cover": Color(0.62, 0.48, 0.25), "cov": 0.35, "stones": 60, "bank": 2.0},
 	"snow": {"turf": 0.16, "c0": Color(0.34, 0.31, 0.24), "c1": Color(0.56, 0.53, 0.46), "h": 0.9, "tall": 0.1, "bloom": 0.0,
 			"tc": Color(0.46, 0.42, 0.34), "rock": Color(0.66, 0.72, 0.84), "cover": Color(0.82, 0.88, 0.97), "cov": 1.0, "stones": 64, "bank": 3.2},
@@ -151,8 +151,9 @@ func _plants() -> void:
 	var d: Dictionary = LANDS[land]
 	if float(d["turf"]) <= 0.0:
 		return
-	var hq := GameSettings.quality == "high"
-	var per := float(d["turf"]) * (1.0 if hq else 0.22)
+	if GameSettings.quality != "high":
+		return      # Low: the painting has to do
+	var per := float(d["turf"])
 	var put := {"turf": [], "tall": [], "bloom": []}
 	var half := Vector2(37.0, 40.0)
 	var n := int(per * half.x * half.y * 4.0)
@@ -359,7 +360,8 @@ func _stones() -> void:
 	var put := {"rock0": [], "rock1": [], "pebble": []}
 	var tries := 0
 	var made := 0
-	while made < int(d["stones"]) and tries < 900:
+	var stones := int(d["stones"]) if GameSettings.quality == "high" else int(d["stones"]) / 2
+	while made < stones and tries < 900:
 		tries += 1
 		var p := Vector2(rng.randf_range(-46, 46), rng.randf_range(-42, 46))
 		var out := maxf((absf(p.x) - 14.0) / 12.0, (absf(p.y) - 24.0) / 10.0)
@@ -375,7 +377,7 @@ func _stones() -> void:
 					rng.randf_range(-0.2, 0.2))).scaled(Vector3(r, r * rng.randf_range(0.6, 1.05), r * rng.randf_range(0.7, 1.2))),
 					Vector3(at.x, height(at.x, at.y) + r * 0.12, at.y)), Color(tone, tone, tone)])
 	# pebbles in the bare earth, the size of a fist and up
-	var pebbles := 420 if GameSettings.quality == "high" else 90
+	var pebbles := 420 if GameSettings.quality == "high" else 0
 	for i in pebbles * 3:
 		if put["pebble"].size() >= pebbles:
 			break
@@ -396,6 +398,8 @@ func _stones() -> void:
 
 ## Spears left standing in the ground, shields that lie where they fell: round the field, never on it.
 func _litter() -> void:
+	if GameSettings.quality != "high":
+		return
 	var list := {"res://art/troops/troop_spearmen_spear/SM_SpearmenSpear.glb": 6, "res://art/troops/troop_spearmen_shield/SM_SpearmenShield.glb": 3}
 	for path in list:
 		var inst: Node3D = (load(path) as PackedScene).instantiate()

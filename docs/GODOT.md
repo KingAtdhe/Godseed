@@ -2249,3 +2249,46 @@ march, `GODSEED_NO_PACK=1` for the stand-ins). `balance_probe` takes `REPEAT=40 
 - **Probe fault, mended**: `ux2_43` counted the training chime before the chime queue (by the clock) had let it out in a fast headless run.
 - **Not looked at**: a phone; nobody listened. Marches of Saplings other than Ember's (they never march).
 - **Known, not new**: "!is_inside_tree" in the log after a scene change (a tween left behind; the same on 2612440).
+
+## Look round 48: characters, battles, the phone's textures (24 Dec 2026)
+Asked for because the installed game looked bad on a phone. Three causes, none visible in the pictures judged before:
+- **The models' pictures were cut into scraps.** Tripo's low-poly models had 1,000-5,600 loose UV pieces covering 3-20% of
+  the map, each a few texels wide: every ASTC block and every mipmap mixed neighbours that have nothing to do with each
+  other, so steel, cloth and skin turned to the same clay. `tools/textures/reatlas.py` lays each model out again (xatlas,
+  a few hundred charts, 45-60% covered), same mesh, rig and clips; colour, normal, ORM and glow carried over texel by
+  texel, normals turned into the new tangent space. `--paint` adds cavity shade, worn edges, light from above and more
+  value between materials; `--hollow [--mix]` is the Hollow's look (ash body, bone ridges, cold glowing cracks). A model
+  whose own unwrap is better keeps it. **Run it on every new Tripo model** (`pip install xatlas numba opencv-python scipy`).
+- **Normal maps were ASTC 8x8** (flat squares). They are EAC RG11 now. `tools/slim_import.gd` has a format column:
+  "fine" ASTC 4x4 (gods, the Hollow, the battle's ground), "good" ETC2 (troops, champions, bosses), "plain" ASTC 8x8.
+- **Godot turns quality down on Android by itself** (`*.mobile` settings: shadow map 2048, unfiltered shadows).
+  `project.godot` now sets those `.mobile` keys. Look in a phone copy before believing a picture:
+  `tools/phone_view.sh <dir> [part of a path]` makes one (the phone's textures and settings; ETC2 / EAC shown by their
+  twins BC1 / BC5, since the software Vulkan cannot unpack them), then run any picture probe in `<dir>`.
+
+**In the game**
+- `shaders/unit.gdshader` through `Look.unit(node, hollow)` on every `Unit` (body, mount, weapons): steel mirrors a painted
+  sky, horizon and earth (`Look.unit_air`), a clear light and dark side, rim, shade toward the feet, breathing Hollow light.
+  Instance uniforms: `cloth` (the painted red becomes the side's colour, `Look.CLOTH`, set in `Battlefield._cloth_of`),
+  `vary` (each man's tone), `flash` (a hit; no overlay pass any more). `#define LOW` drops normal map, mirror and rim.
+- `BattleGround` (`scripts/fx/battle_ground.gd`) is the land: `battle_ground.gdshader` (tiles of 3-7 m instead of 20, bare
+  earth with a turf lip, a winding track, marsh pools, ember's hot cracks), blades (`battle_grass`), cut stones and spires
+  (`battle_rock`), pebbles, old spears and shields, crossed stakes, standards, low banks, and `scar()` marks where blows
+  and fire land. Looks per land: `LANDS` there and `GroundMat.FIELDS`. `BattleGround.bare()` repeats the shader's masks on
+  the CPU: change both. `GroundMat.make` (city, plots) is untouched.
+- Light: `Look.battle_sun`, `battle_grade`, `BATTLE_LIGHT` per land: a low side key, cool shades, split toning by a
+  gradient, haze that starts behind the army at every zoom. One tight shadow pass that follows the zoom instead of two splits.
+- `unit_ring.gdshader`: team mark and contact shadow in one quad. Yours is a whole line, an enemy's four arcs. Health bars
+  (`HPOverlay`) are thin, a hairline while whole; an enemy's lean.
+- High: MSAA 4x, mipmap bias -0.35. Low: MSAA 2x at 75%.
+- **Pictures**: `tests/probes/look48.gd` (`SET=units|battle`, see its head; `CENSUS=1` prices each part). Sheet:
+  `docs/godot_shots/look48_battle.jpg`. Grass clumps next to an OmniLight3D crash this machine's stock lavapipe:
+  `export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json VK_DRIVER_FILES=/opt/lavapipe/lvp_icd.json`.
+**Measured** (`tests/probes/perf_battle.gd`, 1600x900, the sandbox battle at the play view, before -> after): High 273 -> 305 draws,
+432k -> 538k triangles, texture memory with the phone's textures 131 -> 233 MB; Low 174 -> 160 draws, 205k -> 179k, 90 -> 137 MB. Download,
+worked out from the deflated files, not from a built APK: app 109 -> about 164 MB, extra pack 71 -> about 120 MB. `battle_probe`
+gives the same numbers as before to the frame.
+**Pictures of the models to make again** (the shape, not the texture): Elderwood and Rootbreaker (a tangle without a face),
+Rotroot, the Bone Bell (legs), the Drowned Choir (no readable head), Tempest (hair like wax), the Longbows' bow, the Militia's
+shield boss (a hole), Titan Engine (solid smoke spirals). The Sunknight's leg cuts through his cape in some poses.
+**Not checked**: a phone; frame times.

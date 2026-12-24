@@ -175,6 +175,8 @@ func _edges(biome: String) -> void:
 	var kinds := PackedByteArray()
 	var snow := PackedFloat32Array()
 	var count: int = {"steppe": 34, "ember": 40, "cave": 44, "marsh": 54}.get(biome, 62)
+	if GameSettings.quality != "high":
+		count = count * 2 / 3
 	var tries := 0
 	while xf.size() < count and tries < 4000:
 		tries += 1

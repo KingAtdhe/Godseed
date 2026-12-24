@@ -82,6 +82,7 @@ static func apply() -> void:
 	var hq := quality == "high"
 	tree.root.scaling_3d_scale = 1.0 if hq else 0.75
 	tree.root.msaa_3d = Viewport.MSAA_4X if hq else Viewport.MSAA_2X      # (phones resolve MSAA in their tile memory)
+	tree.root.mesh_lod_threshold = 3.5 if hq else 8.0
 	tree.root.texture_mipmap_bias = -0.35 if hq else 0.0      # a crisper mipmap: MSAA and the new atlases can take it
 	tree.root.content_scale_factor = 1.15 if big_text else 1.0
 	Engine.max_fps = 30 if battery_saver else 60
