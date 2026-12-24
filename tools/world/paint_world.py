@@ -101,6 +101,10 @@ bluff = noise(46, 21, 2); bluff = np.where((MARSH > .4), bluff * .55, bluff); CO
 CLIFF = ss(.47, .55, bluff) * ss(8, 11, DRIV) * (1 - ss(13, 10, np.abs(X - home0[0])) * (Z > 140)) * ss(3, 5, DR)
 inland = ni.maximum_filter(ni.gaussian_filter(np.where(land, H, 0), 1.0 / PX)[::4, ::4], int(6.5 / PX / 4) * 2 + 1); inland = ni.gaussian_filter(ni.zoom(inland, 4, order=1), 1.5 / PX)
 HD = H + np.clip(np.clip(inland, 1.9, 3.6) + (n8 - .5) * .7 - H, 0, 4) * CLIFF * ss(.5, 1.3, SD) * ss(9, 5, SD) * COAST
+# the marsh pools: round-edged by the painted map, the ground drawn below them so no facet cuts the shore
+HP = ni.gaussian_filter(H, 1.5 / PX); poolm = np.where(MARSH > .3, MARSH_POOL - HP + .10 - (n3 - .5) * .07 - (n8 - .5) * .16, -.4)
+poolm = np.minimum(poolm, (DR - 2.6) * .15); poolm = np.minimum(poolm, SITE_D * .15); poolm = ni.gaussian_filter(np.clip(poolm, -.4, .5), .5 / PX)
+HD = HD - np.clip(HD - (MARSH_POOL - .30), 0, 2) * ss(-.09, -.01, poolm)
 calm = ss(5.5, 9, DR) * ss(2, 6, SITE_D)
 rib = 1 - np.abs(noise(17, 72, 4, .55) * 2 - 1); rib = (rib - rib.mean())
 snowhill = np.clip((H - 5) / 4, 0, 1) * SNOW
@@ -111,13 +115,14 @@ for s in SITES:
 HD = HD - VEIL * np.maximum(WALL, 0) * np.clip(H - 4.5, 0, 9) * .55 * ss(5.5, 9, DR)
 calm = calm * (1 - .8 * VEIL)
 HD = HD + calm * np.maximum(WALL, snowhill) * (rib * 9.0 + (noise(7, 75, 3) - .5) * 3.2)
+HD = np.where((MARSH > .2) & (LAND > .05) & (DRIV > 9), np.maximum(HD, .26), HD)   # the sea must not show through
 q = (np.arange(NX) * STEP) / PX - .5; HV = ni.map_coordinates(HD, np.meshgrid(q, q, indexing="ij"), order=1, mode="nearest").astype(np.float32)
 H0 = H; H = up(HV)
 # --------------------------------------------------------------------------------------------------- placement
 print("placement")
 OCC = np.zeros((N, N), bool)   # taken ground
 OCC |= (DR < 2.1) | (H < .45) | (SITE_D < .6)
-POOL = (H < MARSH_POOL + .02) & (MARSH > .35)
+POOL = poolm > -.02
 inst = {}     # group -> list of [x, y, z, basis(9), col(3), custom(4)]
 props = []    # [name, x, y, z, ry, scale, tint]
 canopy = np.zeros((N, N), np.float32)     # height of what stands there, for the painted shadows
@@ -579,7 +584,7 @@ tint = np.clip(tint, 0, 2); Image.fromarray(np.dstack([T8(tint[..., k] / 2) for 
 Image.fromarray(np.dstack([T8(enc(sx)), T8(enc(sz)), T8(AO), T8(SUN)])).save(NAT + "T_IslandForm.png")
 isl = np.zeros((N, N), bool)
 for x, z, s in ISLETS: stamp(isl, x, z, s * 1.15, 1, mode="bool")
-l2 = land | isl; SD2 = np.where(l2, edt(~l2), -edt(l2)); pool = np.where((MARSH > .3) & (np.abs(X) < 185), MARSH_POOL - H - .02 - n3 * .11 - (n8 - .5) * .10, -.4); pool = ni.gaussian_filter(np.clip(pool, -.4, .5), .35 / PX)
+l2 = land | isl; SD2 = np.where(l2, edt(~l2), -edt(l2)); pool = poolm
 SD2 = ni.gaussian_filter(np.clip(SD2, -20, 20), 2.2)
 Image.fromarray(np.dstack([T8(small(SD2) / 32 + .5), T8(small(pool) * 1.0 + .5), T8(small(ni.gaussian_filter(river.astype(np.float32), 5 / PX) * 30))])).save(NAT + "T_IslandShore.png")
 
@@ -614,12 +619,12 @@ for i, j in cand[:140000]:
     if nt.get(g, 0) > {"tuft": 21000, "tall": 13000, "fern": 3500}.get(g, 3600): continue
     put(g, x, z, s, col=col, y=hat(x, z) - .03, cust=(float(np.clip(AO[i, j], .4, 1)), 0, 0, 0)); nt[g] = nt.get(g, 0) + 1
 # reeds and lilies round the pools, reeds on the river banks
-rim = np.argwhere(((np.abs(H - .60) < .13) & (MARSH > .4) & (DR > 2.6) & (SITE_D > .5)) | ((np.abs(SD - .2) < .9) & (DRIV < 9) & (SD > -1) & (DR > 3))); R.shuffle(rim); k = 0; reedn = noise(9, 91, 2)
+rim = np.argwhere(((np.abs(poolm - .015) < .05) & (MARSH > .3) & (DR > 2.6) & (SITE_D > .5)) | ((np.abs(SD - .2) < .9) & (DRIV < 9) & (SD > -1) & (DR > 3))); R.shuffle(rim); k = 0; reedn = noise(9, 91, 2)
 for i, j in rim:
     if k > 2600: break
-    if reedn[i, j] < .5 or R.random() > .32: continue
-    x, z = X[i, j], Z[i, j]; put("reed", x, z, R.uniform(.50, .85), col=np.array([.62, .80, .40]) * R.uniform(.85, 1.15), y=max(hat(x, z), 0 if DRIV[i, j] < 9 else .4) - .05); k += 1
-wat = np.argwhere(WATER & (H < .45) & (MARSH > .5)); R.shuffle(wat); k = 0
+    if reedn[i, j] < .36 or R.random() > .55: continue
+    x, z = X[i, j], Z[i, j]; put("reed", x, z, R.uniform(.50, .85), col=np.array([.62, .80, .40]) * R.uniform(.85, 1.15), y=max(hat(x, z), 0 if DRIV[i, j] < 9 and MARSH[i, j] < .3 else .5) - .05); k += 1
+wat = np.argwhere((poolm > .05)); R.shuffle(wat); k = 0
 for i, j in wat:
     if k > 420: break
     if reedn[i, j] < .4: continue
@@ -631,7 +636,7 @@ print("write")
 import pack_common as PC
 open(OUT + "/heights.bin", "wb").write(HV.astype(np.float32).tobytes())
 PC.write(OUT, "world", inst, props, K, {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 64.0, "bush": 64.0}, 48.0, kits=(K.KIT_FOL, K.KIT_ROCK, K.KIT_PROP),
-         whole=(("oak0", .80), ("pine0", .80), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)), extra={"version": D["version"], "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS})
+         whole=(("oak0", .62), ("pine0", .62), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)), extra={"version": D["version"], "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS})
 # a picture of the land for a quick look
 pic = GC * AO[..., None] * (.45 + .55 * SUN[..., None]); pic = np.where(land[..., None], pic, [.03, .14, .22]); road = trod[..., None]; pic = pic * (1 - road) + MEAN[8] * tint * road * AO[..., None] * (.5 + .5 * SUN[..., None])
 Image.fromarray((np.clip(pic * 1.5, 0, 1) ** (1 / 2.2) * 255).astype("u1")).save(OUT + "/land.png")

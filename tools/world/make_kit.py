@@ -189,20 +189,21 @@ def crop_row(kind):
 
 
 # ------------------------------------------------------------------------------------------------- rock
-def crag(seed, kind):
+def crag(seed, kind, far=False):
     """Stylised rock: a few tall cut blocks leaning together. peak = a mountain's tooth, cliff = a flat-topped wall
     block, slab = a leaning shelf."""
     g = np.random.default_rng(seed); m = Mesh()
 
     def block(x, z, r, h, lean=(0, 0), top=.55, n=6, flat_top=0.0, y0=-.6):
         P = []; ph = g.random() * 6
-        for lv, (y, s) in enumerate(((y0, 1.0), (h * g.uniform(.24, .36), g.uniform(.90, 1.0)), (h * g.uniform(.55, .68), g.uniform(.72, .84) if not flat_top else .95), (h * g.uniform(.88, .96), top))):
+        for lv, (y, s) in enumerate((((y0, 1.0), (h * g.uniform(.45, .60), .95), (h * g.uniform(.88, .96), top)) if flat_top else ((y0, 1.22), (h * g.uniform(.26, .38), g.uniform(.66, .80)), (h * g.uniform(.64, .76), top * 1.05)))):
             for k in range(n):
                 a = ph + k * 2 * np.pi / n + g.normal() * .16; q = r * s * g.uniform(.86, 1.12)
                 yy = y if lv == 0 else y + g.normal() * h * (.05 if not flat_top or lv == 1 else .012)
                 P.append([x + np.cos(a) * q + lean[0] * y, yy, z + np.sin(a) * q + lean[1] * y])
-        if not flat_top:
-            P.append([x + lean[0] * h + g.normal() * r * .15, h * 1.04, z + lean[1] * h + g.normal() * r * .15])
+        if not flat_top:   # a broken ridge, not a point
+            a = g.random() * 6.28; q = r * .20
+            for e, k in ((1, 1.05), (-1, g.uniform(.84, .97))): P.append([x + lean[0] * h + np.cos(a) * q * e, h * k, z + lean[1] * h + np.sin(a) * q * e])
         return np.array(P)
     B = []
     if kind == "peak":
@@ -215,6 +216,7 @@ def crag(seed, kind):
     elif kind == "slab":
         B.append(block(0, 0, .8, 1.1, (.25, 0), .75, 6, 1)); B.append(block(.7, .3, .5, .7, (.2, .1), .6, 5)); B.append(block(-.6, .35, .36, .45, (.1, .1), .6, 5))
     y1 = max(b[:, 1].max() for b in B)
+    if far: B = [B[0], np.concatenate(B[1:])] if kind == "cliff" else [B[0]] + ([B[1]] if len(B) > 1 else [])
     for b in B: m.hull(b, "rock", WHITE, 2.0, lo=.50, y0=-.1, y1=y1 * .8, vary=g)
     return m
 
@@ -504,10 +506,10 @@ KIT_FOL = {"oak0": oak(1, [(0, 2.75, 0, 1.05), (.95, 2.25, .2, .82), (-.85, 2.3,
            "oak1": oak(2, [(0, 2.9, 0, 1.0), (.75, 2.35, -.5, .82), (-.75, 2.55, -.1, .85), (.1, 2.2, .8, .82)], 7, 1.42),
            "oak_far": oak(1, [(0, 2.75, 0, 1.15), (.75, 2.25, .35, .95), (-.75, 2.3, .0, .95)], 3, 1.75, far=True),
            "pine0": pine(3, 5, 6, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.42, far=True),
-           "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
+           "pine_speck": cypress(4, True), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
            "tuft": cards(4, 3, 1.05, .62, .30), "tall": cards(5, 3, 1.15, .82, .22), "reed": cards(6, 3, 1.25, 1.75, .10), "flower": cards(8, 2, .95, .72, .25), "flower2": cards(12, 2, .95, .72, .25),
            "lily": flat(10, 1.7), "wheat": crop_row("wheat"), "cabbage": crop_row("cabbage"), "twig": cards(13, 2, 1.3, 1.0, .1)}
-KIT_ROCK = {"peak0": crag(1, "peak"), "peak1": crag(2, "peak"), "peak2": crag(7, "peak"), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}
+KIT_ROCK = {"peak0": crag(1, "peak"), "peak1": crag(2, "peak"), "peak2": crag(7, "peak"), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "peak0_far": crag(1, "peak", True), "peak1_far": crag(2, "peak", True), "cliff0_far": crag(3, "cliff", True), "slab_far": crag(5, "slab", True), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}
 R1, R2, R3 = (1, .96, .92), (.82, .80, .84), (1.05, .86, .70)
 KIT_PROP = {"cottage0": house(3.4, 4.4, 2.3, 2.2, 1, "thatch", (1, .98, .94), sag=.16), "cottage1": house(3.6, 5.0, 2.4, 2.3, 1, "roof", R1, lean_to=True), "house0": house(3.8, 5.2, 2.4, 2.5, 2, "roof", R1, jetty=.22, dormer=False),
             "house1": house(4.2, 5.6, 2.5, 2.7, 2, "roof", R2, pcol=(.98, .92, .82), jetty=.18, dormer=True, porch=True), "house_far": house(3.8, 5.0, 3.6, 2.5, 1, "roof", R1, timber=False, detail=0, chimney=0),

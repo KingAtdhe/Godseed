@@ -232,7 +232,7 @@ for i, j in wild[:60000]:
     if nc > 9000: break
     if R.random() > .15 + .9 * ss(.4, .7, n5[i, j]): continue
     x, z = X[i, j], Z[i, j]; g = "tuft" if R.random() < .93 else ("flower" if n40[i, j] > .5 else "flower2"); k = R.uniform(.75, 1.25)
-    put(g, x, z, R.uniform(.7, 1.15), col=np.array([1.0, 1.02, .78]) * k if g == "tuft" else (.95, .97, .62), cust=(.95, 0, 0, 0)); nc += 1
+    put(g, x, z, R.uniform(.55, .95), col=np.array([.46, .58, .36]) * k if g == "tuft" else (.95, .97, .62), cust=(.95, 0, 0, 0)); nc += 1
 
 # ---- maps
 COB = np.clip(ss(.30, -.12, DS + (n2 - .5) * .75), 0, 1); COB = np.maximum(COB, ni.gaussian_filter(PAVE, 1.6) * ss(.25, .6, n2 + .35))

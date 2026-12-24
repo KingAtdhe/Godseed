@@ -269,8 +269,9 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	var floor_y := 0.73 - 0.35   # the walls' paved floor, after sinking the model 0.35 m
 	_model(root, "city_walls", "CityWalls", Vector3(0, -0.35, 0))
-	Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
-	Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
+	if GameSettings.quality == "high":
+		Life.smoke(root, Vector3(-3.0, 4.0, -2.0), 1.6).visibility_range_end = SMOKE_FAR
+		Life.smoke(root, Vector3(3.5, 4.0, 1.5), 1.6).visibility_range_end = SMOKE_FAR
 	# the great hall at the back of the square, facing the gate
 	_model(root, "great_hall", "GreatHall", Vector3(0, floor_y, -5.6), 1.15)
 	# houses between the square and the wall, keeping the street from the gate clear and facing the square
@@ -310,6 +311,8 @@ static func city(team: int, rng_seed: int) -> Node3D:
 	out_there.mesh = far_town.commit()
 	out_there.material_override = nat_mat("prop")
 	out_there.visibility_range_begin = 150.0
+	if GameSettings.quality != "high":   # Low: far out the walls and roofs read as a town
+		out_there.visibility_range_end = 190.0
 	out_there.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(out_there)
 	var homes := MeshInstance3D.new()   # the whole town's houses in one draw
@@ -571,6 +574,18 @@ static func _multi(mesh: Mesh, b: PackedByteArray, n: int) -> MultiMesh:
 	return mm
 
 
+## The same pieces with another mesh (a far one).
+static func _remesh(mm: MultiMesh, mesh: Mesh) -> MultiMesh:
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	m.use_colors = true
+	m.use_custom_data = true
+	m.mesh = mesh
+	m.instance_count = mm.instance_count
+	m.buffer = mm.buffer
+	return m
+
+
 static func _put_multi(root: Node3D, mm: MultiMesh, at: Vector3, m: Material, from: float, to: float, shadow: bool) -> MultiMeshInstance3D:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
@@ -583,8 +598,11 @@ static func _put_multi(root: Node3D, mm: MultiMesh, at: Vector3, m: Material, fr
 	return mmi
 
 
-const TREE_FAR_AT := 72.0      # metres from the chunk where the trees switch to their far meshes
+const TREE_FAR_AT := 60.0      # metres from the chunk where the trees switch to their far meshes
 const FAR_TREES := {"oak0": "oak_far", "pine0": "pine_far", "cypress": "", "dead": ""}
+const FAR_ROCKS := {"peak0": "peak0_far", "peak1": "peak1_far", "cliff0": "cliff0_far", "slab": "slab_far"}
+const ROCK_FAR_AT := 88.0
+const LOW_TREES := 0.5         # Low plants this share of the trees, all as their far meshes
 const COVER_FAR := 92.0        # tufts sink into the ground at 60-78 m (tuft.gdshader); the chunk goes after them
 
 
@@ -605,34 +623,50 @@ static func plant(r: Resource, prop_far: float = 105.0) -> Node3D:
 		var at := Vector3(c["at"].x, 0.0, c["at"].y)
 		if c["k"] == "whole":
 			var tree := FAR_TREES.has(g)
-			_put_multi(whole, _multi(kit(FAR_TREES[g] if tree else g), c["b"], c["n"]), at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
+			if not hq and (tree or g == "slab"):
+				continue   # Low: from that far the painted ground shows the woods
+			var wm := _multi(kit({"oak0": "oak_far", "pine0": "pine_speck"}[g] if tree else FAR_ROCKS[g]), c["b"], c["n"])
+			_put_multi(whole, wm, at, nat_mat("tree" if tree else "rock"), 0.0, 0.0, false)
 			continue
 		match String(c["k"]):
 			"tree":
 				var far: String = FAR_TREES[g]
+				if not hq:   # few, light, and no live shadows to throw
+					if far == "":
+						continue
+					var lm := _multi(kit(far), c["b"], c["n"])
+					lm.visible_instance_count = ceili(lm.instance_count * LOW_TREES)
+					_put_multi(near, lm, at, nat_mat("tree"), 0.0, 0.0, false)
+					continue
 				var mm := _multi(kit(g), c["b"], c["n"])
 				_put_multi(near, mm, at, nat_mat("tree"), 0.0, TREE_FAR_AT if far != "" else 150.0, far == "")
 				if far != "":
-					var fm := MultiMesh.new()
-					fm.transform_format = MultiMesh.TRANSFORM_3D
-					fm.use_colors = true
-					fm.use_custom_data = true
-					fm.mesh = kit(far)
-					fm.instance_count = mm.instance_count
-					fm.buffer = mm.buffer
+					var fm := _remesh(mm, kit(far))
 					_put_multi(near, fm, at, nat_mat("tree"), TREE_FAR_AT, 0.0, false)
-					if hq:   # the light far mesh throws the near one's shadow
-						_put_multi(near, fm, at, nat_mat("tree"), 0.0, TREE_FAR_AT, true).cast_shadow = \
-								GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+					# the light far mesh throws the near one's shadow
+					_put_multi(near, fm, at, nat_mat("tree"), 0.0, TREE_FAR_AT, true).cast_shadow = \
+							GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			"bush":
-				_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 150.0 if hq else 70.0, false)
+				if hq:
+					_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 130.0, false)
 			"rock":
-				var small := g in ["boulder0", "stones"]
-				_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, (150.0 if hq else 80.0) if small else 0.0, not small)
+				if not FAR_ROCKS.has(g) or (g == "slab" and not hq):
+					if hq:
+						_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, 130.0, false)
+					continue
+				var rm := _multi(kit(g if hq else FAR_ROCKS[g]), c["b"], c["n"])
+				_put_multi(near, rm, at, nat_mat("rock"), 0.0, ROCK_FAR_AT if hq else 0.0, false)
+				if hq:
+					var rf := _remesh(rm, kit(FAR_ROCKS[g]))
+					_put_multi(near, rf, at, nat_mat("rock"), ROCK_FAR_AT, 0.0, false)
+					_put_multi(near, rf, at, nat_mat("rock"), 0.0, 150.0, true).cast_shadow = \
+							GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			"cover", "lily", "crop":
-				if hq or c["k"] == "crop":
+				if hq:
 					_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("cover"), 0.0, {"crop": 240.0, "lily": 130.0}.get(c["k"], COVER_FAR), false)
 	root.add_child(whole)
+	if not hq:
+		prop_far *= 0.45
 	for p in r.get_meta("props"):
 		var mi := MeshInstance3D.new()
 		mi.mesh = kit(p["m"], r)
@@ -643,7 +677,7 @@ static func plant(r: Resource, prop_far: float = 105.0) -> Node3D:
 		else:
 			mi.visibility_range_begin = prop_far
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
+		(root if hq else near).add_child(mi)   # Low drops the hamlets from the picture of the whole island
 	return root
 
 
@@ -659,9 +693,9 @@ static func painted_world() -> Node3D:
 		s.position = Vector3(w[0], w[1], w[2]) + Vector3(sin(0.5) * 2.2, 6.6, cos(0.5) * 2.2) * 0.8
 		s.rotation.y = 0.5
 		s.scale = Vector3.ONE * 0.8
-		s.visibility_range_end = 220.0
+		s.visibility_range_end = 220.0 if GameSettings.quality == "high" else 110.0
 		root.add_child(s)
-	for kind in ["boat", "rowboat"]:
+	for kind in (["boat", "rowboat"] if GameSettings.quality == "high" else []):
 		var mine: Array = r.get_meta("boats").filter(func(b): return b[0] == kind)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

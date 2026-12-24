@@ -44,9 +44,11 @@ void fragment() {
 		float d = (sm.g - 0.5);
 		float k = smoothstep(0.0, 0.16, d);
 		c = mix(vec3(0.075, 0.075, 0.035), vec3(0.030, 0.085, 0.060), k);
-		a = smoothstep(-0.01, 0.05, d) * mix(0.72, 0.95, k);
+		a = smoothstep(-0.005, 0.025, d) * mix(0.80, 0.96, k);
 		n *= 0.35;
-		foam = 0.0;
+		// what stands round the pool darkens it from its rim, a broken band of sky lies in its middle
+		float sky = smoothstep(0.05, 0.24, d + slow * 0.10 + n.y * 0.05);
+		c = mix(c * 0.75, c + vec3(0.10, 0.155, 0.17), sky * 0.8);
 	} else {
 		float river = clamp(sm.b * 2.0, 0.0, 1.0);
 		float d = off + slow * 1.6 * smoothstep(1.0, 5.0, off);
@@ -69,7 +71,7 @@ void fragment() {
 	}
 	vec3 nrm = normalize(vec3(n.x * 0.5, 1.0, n.y * 0.5));
 	float fres = pow(1.0 - clamp(dot(v, nrm), 0.0, 1.0), 4.0);
-	c = mix(c, sky_col * (pool ? 0.55 : 0.8), clamp(fres * 0.75 + (pool ? 0.13 + 0.25 * max(slow, 0.0) : 0.0) + n.x * 0.05, 0.0, 0.7));
+	c = mix(c, sky_col * (pool ? 0.55 : 0.8), clamp(fres * 0.75 + 0.0 + n.x * 0.05, 0.0, 0.7));
 	if (high_quality) {
 		vec3 hv = normalize(v + normalize(sun_dir));
 		vec3 gl = normalize(vec3((n.x + fine.x) * 0.95, 1.0, (n.y + fine.y) * 0.95));

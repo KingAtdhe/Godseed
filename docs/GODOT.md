@@ -2249,3 +2249,43 @@ march, `GODSEED_NO_PACK=1` for the stand-ins). `balance_probe` takes `REPEAT=40 
 - **Probe fault, mended**: `ux2_43` counted the training chime before the chime queue (by the clock) had let it out in a fast headless run.
 - **Not looked at**: a phone; nobody listened. Marches of Saplings other than Ember's (they never march).
 - **Known, not new**: "!is_inside_tree" in the log after a scene change (a tween left behind; the same on 2612440).
+
+## Look round 48: the world and the city (24 Dec 2026)
+The map and the city composed and painted anew; no generator, no credits, no third-party assets: everything is made by
+code from the textures already in the project. Sheet: `docs/godot_shots/look48_world.jpg` (before left, after right).
+- **Composed offline, loaded ready** (`tools/world/`, Python with numpy, scipy, Pillow): `make_textures.py` paints the
+  leaf atlas, the prop tiles, the water ripples and the ground array (now with heights in its alpha); `make_kit.py` builds
+  the low-poly kit (trees, crags, boulders, cottages, windmill, fences, stalls, carts, boats...); `paint_world.py` places
+  everything on the island and paints its maps; `paint_city.py` does the same for the city; `pack_world.gd` packs the
+  result into `art/world/nature/Nature.res` and `City.res`. Order: `dump_world.gd` (only when `WorldGen.VERSION`
+  moves) -> `make_textures.py <project>` -> `make_kit.py <out>` -> `paint_world.py <project> <dump.json> x <out>` ->
+  `paint_city.py <project> <out>` -> `IN=<out> pack_world.gd` -> import. Keep the dump outside `<out>` (it writes `world.json`).
+- **Painted maps** (`T_IslandTint`, `T_IslandForm`, 2048 px, 19 cm a pixel): roads with ruts and verges, yards, ploughland,
+  colour drift, wet sand, blight round lairs; relief slopes, shade at the foot of things, and the sun's long shadows, which
+  take over where the live shadow map ends (on Low: everywhere). `WorldMap.SUN` and the angles in `paint_world.py` belong
+  together. Roads are no longer a vertex layer.
+- **Drawn heights** (`WorldGen.drawn_heights`): the mesh has bluffs at the coast and ribs on the mountains where nobody
+  walks; walking, sites, saves and the terrain cache use `heights` as before (`VERSION` did not move). Rock just south of
+  a place stays low, so nothing hides it from the camera.
+- **Drawing** (`MapProps.plant`): one MultiMesh per kind and chunk, made straight from half floats; near and far meshes for
+  trees and crags, the light far mesh throws the shadow; zoomed out past 235 m the woods and crags of the island are six
+  draws ("Whole"). `MapProps.kit(name)`, `nat_mat(kind)` and `kit_group(...)` give any scene the kit. `forest` and
+  `dressing` keep their signatures and now use the kit's trees and tufts (battle too).
+- **Shaders**: `terrain` (height-blended layers, painted maps), `tree` (leaf cards that turn to the camera), `tuft` (cards
+  in the colour of the ground under them), `rock`, `prop`, `water` (shore distance map: shallows, surf, glints; the marsh
+  pools are its `pool` variant), `city_ground`, `building` (lays real roof tiles, stone and wood over the generated
+  buildings' soft bakes, by colour and the way a face looks).
+- **City**: streets, 23 cottages, gardens, stalls, hedges, trees, fields and woods outside; the villagers walk the new
+  streets. A plaza with a sunburst, gilt bands and low walls. Yards hold their trade's things; an empty lot shows a laid-out
+  footing, timber and a cart. The orange cast is gone (`_update_mood` no longer uses `Look.stage_mood`).
+- **Phone textures**: everything in `art/world/nature/` must keep its size: `tools/slim_import.gd` SIZES needs
+  `["art/world/nature/*", 0, 0, 0, 0]` before the `art/world/*` line (which would halve the 2048 px maps).
+- **Look at it with** `tests/probes/look48.gd` (few frames a view; `VIEWS=`, `SET=city`, `STAGE=`, `HUD=1`, `QUALITY=low`,
+  `SPOT=x,z,distance`).
+- **Measured** (`perf_probe.gd` with the HUD, 1600x900, High, before -> after): whole island 264 -> 313 draws, 0.32 -> 0.49M
+  triangles; home 272 -> 264, 0.39 -> 0.45M; Godwell 339 -> 301, 0.76 -> 0.71M. The probe used to measure each view at the
+  distance of the view before it; it is corrected, so older "home" and "whole" figures do not compare. Without the HUD
+  (`look48.gd`): city far 196 -> 218 draws, 0.75 -> 0.65M; near 139 -> 134, 0.76 -> 0.55M. Low: home 62 -> 63 draws, whole
+  186 -> 188, Godwell 43 -> 55, city far 121 -> 129, near 64 -> 55. Video memory on the map 199 -> 275 MB (PC textures).
+  Making the woods 396 -> about 70 ms.
+- **Not done**: no phone measured, and the slimmed (ASTC) textures were not looked at; Low is not cheaper in every view.
