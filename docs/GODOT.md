@@ -2334,3 +2334,34 @@ code from the textures already in the project. Sheet: `docs/godot_shots/look48_w
   186 -> 188, Godwell 43 -> 55, city far 121 -> 129, near 64 -> 55. Video memory on the map 199 -> 275 MB (PC textures).
   Making the woods 396 -> about 70 ms.
 - **Not done**: no phone measured, and the slimmed (ASTC) textures were not looked at; Low is not cheaper in every view.
+
+## Look round 49: battles (24 Dec 2026)
+Sheet `docs/godot_shots/look49_battle.jpg` (before left, after right; the last two rows: repaired models, Behemoths, Fire Burst). 0 credits, no third-party assets.
+- **The land has a drawn plan** (`tools/battle/paint_fields.py` -> `art/textures/T_Field_<land>.png`, lossless, no mipmaps): distances to the
+  borders of road, bare ground and water, and the slope of ruts, lips, dunes, drifts. So edges are clean curves at every zoom. Each battle
+  mirrors and moves the plan (`BattleGround.plan`); `BattleGround.spot(p)` reads it on the CPU. `GroundMat.FIELDS` says what stands in the hollows:
+  `WATER` (brook, marsh pools with reeds and lilies, a cave's glowing pools), `ICE`, `LAVA`; the marsh's mist lies in the ground shader.
+  Ember is ash dunes, basalt and lava rivers, the marsh green-gold.
+- **A battle kit** (`tools/battle/make_battle_kit.py` -> `art/battle/SM_BattleKit.glb`, 19 pieces: stakes on an earth bank, palisade, mantlet, tents, wagon,
+  goods, rack, brazier, tower, trebuchet, ribs, basalt pipes, columns, arch, pole). `BattleGround.props([[piece, position, turn, scale]], cloth)`: all of
+  one cloth colour become one draw; world kit names work too. `SagaScene.decor` stages caravan, vault, siege and Last Night, `SagaScene.dress` lairs,
+  shrines, Passes, cities and defences; `Battlefield._edges` closes the top edge with woods and crags.
+- **Sides**: `Look.foe_cloth` (Covenant black iron, Drowned Moon silver, Thornbound bramble; against Verdant they wear autumn) and signs on the
+  standards (`battle_banner.gdshader`, `emblem`; one per god and alliance, chevrons for strangers).
+- **Camera**: 48 degrees wide, 22.5 m (26.5 with engines), pitch 27 near to 37 far (`RTSCamera.pitch_range`); it stops before the enemy's walls.
+- **Hollow**: `reatlas.py --hollow` makes large quiet shapes; light only where the model itself glows. Run it from the models before round 48.
+- **Bodies**: `tools/blender/widen_stance.py` turns upper arms and thighs of all clips out toward the model's own rest pose (the clips were made for a
+  slim man: arms and legs sank into broad bodies) and keeps the feet flat on the ground. `repair_models.py`: longbow, spear, Militia boss, Sunknight's
+  cape (its two skins crossed: the inner one is gone), Titan Engine's stone smoke (real smoke now), Tempest's hair, faces of Elderwood and
+  Rootbreaker. `tools/textures/calm_edges.py` takes back round 48's white edge lines. **All three change the GLB in place and are meant to run once:**
+  after rebuilding a model run reatlas, calm_edges, widen_stance (slash, shoot, cast, death keep their arms on men), then its repair.
+- **Effects**: `FxLayer` (`puff`, `sparks`, `shock`, `lamp`, `power`, `fire`, `shake`); `ImpactFX.spawn` keeps its kinds and has "fall", "hollow", "great" for
+  deaths. Champion and god skills break out in their domain's matter; victory opens the god's circle, defeat drains the colours.
+- **Pictures**: `look48.gd` has `SET=fx` and `VIEWS=north`; `perf_battle.gd` with `CENSUS=20` lists the textures and what they weigh on a phone.
+**Measured** (`perf_battle.gd`, 1600x900, phone copies, round 48 -> 49): High 303 -> 302 draws, 445k -> 476k triangles; Low 160 -> 162, 149k -> 162k.
+Texture memory as Godot counts it here 231 -> 211 MB High, 136 -> 131 Low. This computer unpacks ASTC to 32 bits; with the sizes of the phone's files
+instead, about 155 -> 136 and 59 -> 56 MB (worked out, not read on a phone; at 1600x900: larger screens add buffers). The saving is the shadow map,
+2048 px in battle (Godot rounds to powers of two). Staged scenes in `look48.gd`: start views -5% to +5% draws, up to 13% more triangles;
+**close views at the same distance 14-31% more draws**, because the wider camera shows more men.
+**Still weak**: Bone Bell and Drowned Choir (the shape: need new models), Rotroot better but busy, Elderwood's and Rootbreaker's faces vanish at play
+distance, Umbra champions' faces are nearly black, the Tidelord has no readable face. Not checked: a phone, frame times.

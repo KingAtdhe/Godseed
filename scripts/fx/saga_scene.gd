@@ -109,11 +109,11 @@ static func mood(camp: Dictionary, parent: Node3D, e: Environment, sun: Directio
 			e.background_color = Color(0.03, 0.04, 0.09)
 			e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 			e.ambient_light_color = Color(0.28, 0.36, 0.62)
-			e.ambient_light_energy = 0.95   # dark enough for night, light enough to tell the troops apart
+			e.ambient_light_energy = 1.25   # dark enough for night, light enough to tell the troops apart
 			e.fog_light_color = Color(0.05, 0.07, 0.15)
-			e.fog_density = 0.8
+			e.fog_density = 0.6
 			sun.light_color = Color(0.58, 0.72, 1.0)   # the moon
-			sun.light_energy = 1.5
+			sun.light_energy = 2.2
 			sun.rotation_degrees.x = -40.0
 			e.adjustment_saturation = 0.80
 			Look.unit_air(Color(0.16, 0.24, 0.46), Color(0.72, 0.84, 1.0), Color(0.05, 0.05, 0.08), Color(0.62, 0.76, 1.0))
