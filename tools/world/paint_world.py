@@ -232,7 +232,7 @@ cand = np.argwhere((H > 2.2) & (H < 5.2) & (SLOPE > .35) & (WALL > .05)); R.shuf
 for i, j in cand[:5200]:
     x, z = X[i, j], Z[i, j]
     if DR[i, j] < 3.2 or SITE_D[i, j] < 1.5 or not sparse(x, z, 2.3): continue
-    s = R.gamma(3, .22) + .25; put("boulder%d" % R.integers(2) if R.random() < .72 else "stones", x, z, (s, s * R.uniform(.7, 1.2), s), y=H[i, j] - s * .12, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.25, wide=s, shade=.5, tall=s * .6)
+    s = R.gamma(3, .22) + .25; put("boulder%d" % R.integers(2) if R.random() < .72 else "stones", x, z, (s, s * R.uniform(.7, 1.2), s), y=H[i, j] - s * .12, col=rockcol(x, z), cust=(lambda q: (min(q[0], .42), *q[1:]))(snowmoss(x, z)), tilt=.25, wide=s, shade=.5, tall=s * .6)
     if s > .7: block(x, z, s * .8)
 # the coast: bluffs where the noise says so, beaches between them
 home = P(by["city"][0])
@@ -390,7 +390,7 @@ for s in by["node"]:
         around(c, r - .2, r + 7, 26, lambda x, z, a: prop("stump", x, z, ry=a, s=R.uniform(.6, .9), wide=.4), .4); around(c, r, r + 4, 5, lambda x, z, a: prop("logs", x, z, ry=a, s=.62, wide=1.0), .9)
     elif s["res"] in ("stone", "ore"):
         dk = np.array([1, 1, 1]) if s["res"] == "stone" else np.array([.72, .64, .60])
-        around(c, r - .3, r + 6, 30, lambda x, z, a: put(["boulder0", "boulder1", "stones"][R.integers(3)], x, z, R.gamma(3, .16) + .2, col=rockcol(x, z) * dk, cust=snowmoss(x, z), tilt=.2, wide=.6, shade=.5), .35)
+        around(c, r - .3, r + 6, 30, lambda x, z, a: put(["boulder0", "boulder1", "stones"][R.integers(3)], x, z, R.gamma(3, .16) + .2, col=rockcol(x, z) * dk, cust=(lambda q: (min(q[0], .42), *q[1:]))(snowmoss(x, z)), tilt=.2, wide=.6, shade=.5), .35)
         around(c, r, r + 4, 3, lambda x, z, a: prop(["cart", "crate", "barrel"][R.integers(3)], x, z, ry=a, s=.6, wide=.6), .7)
     elif s["res"] == "grain":
         around(c, r, r + 5, 4, lambda x, z, a: prop(["hay", "hay", "cart"][R.integers(3)], x, z, ry=a, s=.62, wide=.7), .7)

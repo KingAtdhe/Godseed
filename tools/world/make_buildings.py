@@ -61,7 +61,7 @@ def dormer(m, at, ry, w=1.0, h=.8, sl="roof", col=RED, wall="plaster"):
 @bld("Academy", "academy")
 def academy(g):
     m = A(11); L = 8.8
-    base(m, L + .5, 5.0, .45, (0, 0, -.6)); body(m, L, 3.5, 4.4, (0, .4, -.6), "ashlar", CREAM, tile=1.9); m.roof(4.4, L, 2.5, (0, 3.9, -.6), PI / 2, "roof", RED, .22, wall="ashlar", wcol=CREAM, trim=MARB, tsl="marble", barge=.24, finial=(.55,))
+    base(m, L + .5, 5.0, .45, (0, 0, -.6)); body(m, L, 3.5, 4.4, (0, .4, -.6), "ashlar", CREAM, tile=1.9); m.roof(4.4, L, 2.5, (0, 3.9, -.6), PI / 2, "slate", (1.05, 1.02, 1.0), .22, wall="ashlar", wcol=CREAM, trim=MARB, tsl="marble", barge=.24, finial=(.55,))
     for k in range(5):
         x = -3.3 + k * 1.65
         if k == 2: continue
@@ -72,8 +72,8 @@ def academy(g):
             m.cb((.42, 2.5, .62), (x, 0, z + s * .16), "ashlar", CREAM, b=.05, tile=1.7); m.cb((.34, 1.1, .36), (x, 2.5, z + s * .06), "ashlar", CREAM, b=.05, tile=1.7)
             if g or s > 0: m.finial((x, 3.55, z + s * .06), .42, MARB, "marble")
     # the porch
-    m.box((2.4, 3.9, 1.3), (0, 0, 2.0), "ashlar", CREAM, tile=1.9, skip="bt", foot=.8); m.roof(2.4, 1.6, 1.7, (0, 3.9, 1.95), 0, "roof", RED, .16, wall="ashlar", wcol=CREAM, trim=MARB, tsl="marble", seg=1, finial=(.6,), barge=.24); m.arch((0, .42, 2.66), 0, 1.25, 1.55, CREAM, key="gold"); m.stairs(2.3, 3, (0, 0, 3.75), 0, .15, .32); m.lancet((0, 3.55, 2.66), 0, .55, 1.15); m.hang((-.95, 3.7, 2.66), 0, .42, 1.7); m.hang((.95, 3.7, 2.66), 0, .42, 1.7)
-    for x in (-3.0, 3.0): dormer(m, (x, 4.5, .55), 0)
+    m.box((2.4, 3.9, 1.3), (0, 0, 2.0), "ashlar", CREAM, tile=1.9, skip="bt", foot=.8); m.roof(2.4, 1.6, 1.7, (0, 3.9, 1.95), 0, "slate", (1.05, 1.02, 1.0), .16, wall="ashlar", wcol=CREAM, trim=MARB, tsl="marble", seg=1, finial=(.6,), barge=.24); m.arch((0, .42, 2.66), 0, 1.25, 1.55, CREAM, key="gold"); m.stairs(2.3, 3, (0, 0, 3.75), 0, .15, .32); m.lancet((0, 3.55, 2.66), 0, .55, 1.15); m.hang((-.95, 3.7, 2.66), 0, .42, 1.7); m.hang((.95, 3.7, 2.66), 0, .42, 1.7)
+    for x in (-3.0, 3.0): dormer(m, (x, 4.5, .55), 0, sl="slate", col=(1.05, 1.02, 1.0))
     # the observatory
     tx, tz = (3.9, 1.1) if not g else (4.4, .8); r = 1.55; H = 6.0 if not g else 7.0
     m.cyl(r * 1.15, r * 1.05, .6, (tx, 0, tz), "ashlar", GREY, 16, tile=1.7, cap=None); m.cyl(r, r * .97, H - .6, (tx, .6, tz), "ashlar", CREAM, 16, tile=1.9, cap=None); m.ring(r * .9, r * 1.12, H * .55, .22, (tx, 0, tz), "marble", MARB, 16); m.ring(.01, r * 1.18, H, .3, (tx, 0, tz), "marble", MARB, 16)
@@ -106,7 +106,7 @@ def target(m, at, ry=0., s=1.):
 @bld("ArcheryRange", "archeryrange")
 def archery(g):
     m = A(12)
-    m.box((10, .10, 7.0), (0, 0, 1.6), "leaf", (.82, 1.05, .52), tile=1.6); zf = 5.15
+    m.box((10, .10, 7.0), (0, 0, 1.6), "leaf", (.80, .92, .62), tile=2.4); zf = 5.15
     for a, b in (((-5.1, -1.8), (-5.1, zf)), ((5.1, zf), (5.1, -1.8)), ((-5.1, zf), (-1.1, zf)), ((1.1, zf), (5.1, zf))): m.fence(a, b, 1.0)
     for x in (-1.1, 1.1): m.post((x, 0, zf), 1.7, .22); m.flag((x, 1.6, zf), 1.5, .7, .4)
     if not g:
@@ -262,7 +262,7 @@ def forge(g):
     for s in (1, -1): m.box((.5, 2.7, D - 2.2), (s * (W / 2 - .25), .2, z - .8), "stone", STONE, tile=1.6, skip="b", foot=.7); m.cb((.85, 1.3, .85), (s * (W / 2 - .3), .2, zf - .4), "stone", STONE, tile=1.4); m.post((s * (W / 2 - .3), 1.5, zf - .4), 1.6, .38, OAK, False); m.bm((s * (W / 2 - .3), 3.05, zf + .1), (s * (W / 2 - .3), 3.05, z - D / 2), .36)
     m.box((W, 2.8, .5), (0, .2, z - D / 2 + .25), "stone", STONE, tile=1.6, skip="b"); h = 2.7
     for zz in (zf - .35, z + .4): m.bm((-W / 2, 3.1, zz), (W / 2, 3.1, zz), .34, DARK); m.bm((0, 3.1, zz), (0, 3.0 + h, zz), .24); [m.bm((s * W / 2, 3.1, zz), (0, 3.05 + h, zz), .26) for s in (1, -1)]; [m.bm((s * W / 4, 3.1, zz), (s * W / 4, 3.1 + h / 2, zz), .18) for s in (1, -1)]
-    m.roof(W, D, h, (0, 3.2, z), 0, "roof", col, .55, trim=DARK, finial=(.55,), seg=3)
+    m.roof(W, D, h, (0, 3.2, z), 0, "slate", (.92, .88, .88) if not g else (1.1, 1.05, 1.0), .55, trim=DARK, finial=(.55,), seg=3)
     zz = z - 1.4; m.cb((3.0, 1.0, 2.2), (0, .25, zz), "stone", STONE, tile=1.4); m.cb((2.3, .16, 1.5), (0, 1.2, zz + .2), "magma", (1.5, 1.2, .9, .5)); m.arch((0, 1.3, zz - .8), 0, 1.7, .5, STONE, "stone", "fire", step=False); m.cyl(1.5, .55, 1.3, (0, 2.6, zz - .1), "iron", (.8, .72, .66), 8, cap=None)
     for k in range(6): m.flame((-.85 + k * .34, 1.32, zz + .3 + .22 * (k % 2)), .55 + .18 * (k % 3))
     for s in ((1,) if not g else (1, -1)):
@@ -677,7 +677,7 @@ def siege(g):
     for zz in (z - D / 2 + .3, z, z + D / 2 - .3):
         m.bm((-W / 2, 3.55, zz), (W / 2, 3.55, zz), .34); m.bm((0, 3.6, zz), (0, 3.6 + h - .2, zz), .28)
         for s in (1, -1): m.bm((s * W / 2, 3.6, zz), (0, 3.6 + h - .1, zz), .30); m.bm((0, 4.0, zz), (s * W / 4, 3.6 + h / 2 - .1, zz), .2); m.bm((s * W / 4, 3.6, zz), (s * W / 4, 3.6 + h / 2, zz), .18)
-    m.roof(W, D, h, (0, 3.75, z), 0, "roof", col, .6, trim=OAK, finial=(.6,), seg=3); m.box((W - .4, 3.1, .15), (0, .15, z - D / 2 + .25), "planks", (.95, .8, .65), tile=1.5, foot=.7)
+    m.roof(W, D, h, (0, 3.75, z), 0, "shingle" if not g else "roof", (.86, .72, .60) if not g else col, .6, trim=OAK, finial=(.6,), seg=3); m.box((W - .4, 3.1, .15), (0, .15, z - D / 2 + .25), "planks", (.95, .8, .65), tile=1.5, foot=.7)
     if g:
         for s in (1, -1): m.box((.5, 2.4, D - 1.5), (s * (W / 2 - .1), .1, z - .4), "stone", STONE, tile=1.6, skip="b"); m.win((s * (W / 2 + .17), 1.0, z - .4), s * PI / 2, .7, .8)
         m.roof(2.2, D - 1.6, 1.3, (-W / 2 - .4, 2.2, z - .4), 0, "roof", col, .1, one=-1, ridge=False, barge=.12); m.hang((-1.8, 4.6, z + D / 2 + .1), 0, .7, 2.2); m.hang((1.8, 4.6, z + D / 2 + .1), 0, .7, 2.2)
@@ -699,12 +699,12 @@ def siege(g):
 @bld("Stables", "stables")
 def stables(g):
     m = A(28); W = 11.4; z = -2.7; col = RED if not g else ORANGE
-    base(m, W + .3, 4.0, .4, (0, 0, z)); body(m, W, 2.5, 3.7, (0, .3, z), "planks" if not g else "plaster", (1.0, .86, .70) if not g else PLAS, OAK, bool(g), bays=(6, 2), brace=False); m.roof(3.7, W + .1, 2.3, (0, 2.8, z), PI / 2, "roof", col, .6, wall="planks", wcol=(1.0, .86, .70), sag=.04)
+    base(m, W + .3, 4.0, .4, (0, 0, z)); body(m, W, 2.5, 3.7, (0, .3, z), "planks" if not g else "plaster", (1.0, .86, .70) if not g else PLAS, OAK, bool(g), bays=(6, 2), brace=False); m.roof(3.7, W + .1, 2.3, (0, 2.8, z), PI / 2, "thatch" if not g else "roof", (1.0, .93, .84) if not g else col, .6, wall="planks", wcol=(1.0, .86, .70), sag=.04)
     for k in range(6):
         x = -4.7 + k * 1.88
         m.face([V(x - .68, .4, z + 1.95), V(x + .68, .4, z + 1.95), V(x + .68, 2.3, z + 1.95), V(x - .68, 2.3, z + 1.95)], "planks", (.12, .09, .07)); m.cb((1.4, 1.0, .12), (x, .35, z + 2.0), "planks", (1.12, .84, .58), b=.03, tile=1.); m.bm((x - .62, .42, z + 2.08), (x + .62, 1.28, z + 2.08), .10); m.bm((x - .68, 1.32, z + 2.06), (x + .68, 1.32, z + 2.06), .10)
         if k in (1, 4): horse_head(m, (x, 1.5, z + 1.9), [(.46, .24, .13), (.86, .80, .72)][k == 4])
-    dormer(m, (0, 3.5, z + 1.1), 0, 1.6, 1.0, col=col, wall="planks"); m.lump((0, 3.75, z + 1.5), .5, "hay", PINE, 14, (1.2, .7, .7)); m.bm((0, 5.0, z + 1.0), (0, 5.0, z + 2.6), .14)
+    dormer(m, (0, 3.5, z + 1.1), 0, 1.6, 1.0, sl="thatch" if not g else "roof", col=(1.0, .93, .84) if not g else col, wall="planks"); m.lump((0, 3.75, z + 1.5), .5, "hay", PINE, 14, (1.2, .7, .7)); m.bm((0, 5.0, z + 1.0), (0, 5.0, z + 2.6), .14)
     if g: m.cb((1.6, 1.4, 1.6), (0, 4.8, z), "ashlar", CREAM); m.hip(1.8, 1.8, 1.6, (0, 6.2, z), 0, "roof", col, .15, finial=(.6,)); [m.arch((0, 5.0, z + .82), 0, .6, .5, CREAM, fill="dark", step=False, d=.14, t=.14)]; [dormer(m, (x, 3.5, z + 1.1), 0, col=col) for x in (-3.4, 3.4)]; [m.hang((x, 2.6, z + 1.95), 0, .5, 1.6) for x in (-1.9, 1.9)]; chimney(m, (4.4, 4.0, z - .5), 1.5)
     m.box((11.2, .08, 6.0), (0, 0, 2.4), "soil", (1.75, 1.50, 1.12), tile=2.4)
     for a, b in (((-5.6, -.6), (-5.6, 5.5)), ((5.6, 5.5), (5.6, -.6)), ((-5.6, 5.5), (-1.1, 5.5)), ((1.1, 5.5), (5.6, 5.5))): m.fence(a, b, 1.05, PINE if False else OAK)

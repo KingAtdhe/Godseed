@@ -240,6 +240,7 @@ func _build_world() -> void:
 	cam.bounds = Rect2(-170, -170, 340, 340)
 	add_child(cam)
 	cam.far = 1600.0
+	add_child(WorldAir.new().setup(cam, gen, e))
 
 
 func _build_sites() -> void:

@@ -556,8 +556,8 @@ func _plaza(root: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var gold := SurfaceTool.new()
 	gold.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pale := Color(0.92, 0.88, 0.80)
-	var warm := Color(0.90, 0.74, 0.54)
+	var pale := Color(0.84, 0.80, 0.72)
+	var warm := Color(0.74, 0.44, 0.30)
 	var slate := Color(0.52, 0.50, 0.54)
 	# [from, to, height, slice (3 stone, 10 cobble), colours of the two alternating segments, segments]
 	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 19, pale * 0.98, pale * 0.90, 48)
@@ -565,7 +565,9 @@ func _plaza(root: Node3D) -> void:
 	_riser(st, PLAZA_R - 1.6, 0.30, 0.58, pale * 0.75)
 	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 19, slate, slate * 0.9, 64)
 	_annulus(gold, 16.12, 16.3, 0.59, 0, Color.WHITE, Color.WHITE, 64)
-	_annulus(st, 10.4, 16.12, 0.58, 16, pale, warm, 32)
+	_annulus(st, 14.2, 16.12, 0.58, 16, pale, pale * 0.94, 32)
+	_annulus(gold, 14.06, 14.2, 0.59, 0, Color.WHITE, Color.WHITE, 64)
+	_annulus(st, 10.4, 14.06, 0.58, 16, pale, warm, 32)
 	_annulus(gold, 10.22, 10.4, 0.59, 0, Color.WHITE, Color.WHITE, 64)
 	_annulus(st, 0.0, 10.22, 0.58, 16, pale, pale * 0.95, 32)
 	for i in 16:   # gilt lozenges on the slate band
@@ -740,7 +742,7 @@ func _life(root: Node3D) -> void:
 		var ways := []
 		for pts in _paths:
 			ways.append(_even(pts))
-		MapProps.road_life(root, ways, 66, 5, 150.0, 1.0)
+		MapProps.road_life(root, ways, 84, 5, 150.0, 1.12)
 	if not ResourceLoader.exists(VILLAGER_GLB) or _paths.is_empty():
 		return
 	var ps: PackedScene = MapProps.scene(VILLAGER_GLB)

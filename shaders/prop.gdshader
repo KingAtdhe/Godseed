@@ -5,7 +5,7 @@ shader_type spatial;
 uniform sampler2DArray albedo_arr : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_arr : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform bool high_quality = true;
-uniform float window_glow = 1.0;
+uniform float window_glow = 1.7;
 uniform vec3 house : source_color = vec3(0.70, 0.13, 0.09);
 uniform float spin = 0.0;   // turns round the local Z (a windmill's sails), radians a second
 uniform float bob = 0.0;    // rocks on the water (boats)
