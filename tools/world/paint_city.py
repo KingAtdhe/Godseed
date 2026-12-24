@@ -213,9 +213,9 @@ for t in range(500):
     for sg in (1, -1):
         for k in range(int(w)): qq = c + v * sg * (h + .7) + u * ((k + .5) / int(w) * 2 - 1) * w; put("bush", *qq, R.uniform(1.0, 1.3), col=leaf(*qq) * .92, shade=.5, wide=1.)
 for t in range(400):
-    a = R.uniform(-2.7, -.45); p = pol(a, R.uniform(96, 118)); s = R.uniform(4, 8)
+    a = R.uniform(-2.9, -.25); p = pol(a, R.uniform(98, 122)); s = R.uniform(6, 11) * (.6 + .4 * np.sin(-a))
     if np.abs(p).max() > HALF + 12 or any(np.hypot(*(p - q_)) < 6.5 for q_, _ in [(k_, 0) for k_ in getattr(put, "crag", [])]): continue
-    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s, s * R.uniform(.8, 1.4), s), y=-.8, col=np.array([.98, .93, .86]) * R.uniform(.84, 1.08), cust=(0, .7, 0, 0), tilt=.08, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
+    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s * 1.25, s * R.uniform(.50, .72), s * 1.1), y=-.8, col=np.array([1.62, 1.55, 1.46]) * R.uniform(.88, 1.08), cust=(max(0, .42 * np.sin(-a) + .10 * R.normal()), .7, 0, 0), tilt=.03, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
 wood = noise(30, 9, 3); nt = 0
 for t in range(60000):
     if nt > 1700: break
@@ -252,6 +252,8 @@ tint = np.ones((N, N, 3), np.float32)
 def mul(m, c): global tint; m = m[..., None]; tint = tint * (1 - m) + tint * np.array(c, np.float32) * m
 mul(ss(.52, .85, n40 * .6 + n14 * .4), (1.20, 1.05, .70)); mul(ss(.55, .9, 1 - n40 * .5 - n14 * .5), (.76, .92, .80)); mul(ss(.6, .9, n5) * .6, (1.14, 1.06, .82)); mul(ss(2.4, .4, DSL) * .55, (1.18, 1.03, .74)); mul(ss(.55, .9, 1 - n5) * .4, (.82, .90, .84))
 mul(np.clip(COB, 0, 1) * ss(.45, .8, n14) * .5, (.84, .86, .92)); mul(EARTH * ss(.4, .8, n5) * .5, (.84, .82, .80))
+for c, u, w, h, kd in FIELDS:   # a field keeps its crop's colour from afar
+    d = obb(c, u, w, h); m_ = ss(.10, -.15, d + (n2 - .5) * .4)[..., None]; v = np.array([-u[1], u[0]]); rw = np.cos(((X - c[0]) * v[0] + (Z - c[1]) * v[1]) / .95 * 2 * np.pi)[..., None]; k_ = {"wheat": (1.9, 1.62, .78), "cabbage": (.62, 1.02, .46), "soil": (.86, .80, .78)}[kd]; tint[...] = tint * (1 - m_) + np.array(k_, np.float32) * (1 + .20 * rw + (n5[..., None] - .5) * .3) * m_
 Image.fromarray(np.dstack([T8(ni.zoom(tint[..., k], .5, order=1) / 2) for k in range(3)])).save(NAT + "T_CityTint.png")
 
 # ---- write (same packing as the island)

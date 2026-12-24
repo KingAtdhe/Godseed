@@ -139,12 +139,11 @@ func _build_world() -> void:
 
 
 ## Stone walls with towers and a gatehouse to the south; taller with the Walls' level (rebuilt when it changes).
-## Wall sections, towers and the gatehouse are Tripo models (art/city/wall, tower, gatehouse); until a model
-## exists its place falls back to simple textured shapes.
+## Wall sections, towers and the gatehouse are kit models (art/city/wall, tower, gatehouse).
 const WALL_GLB := "res://art/city/wall/SM_CityWall.glb"        # 10.8 m long (local Z), 3.6 m tall, origin on the floor
 const TOWER_GLB := "res://art/city/tower/SM_CityTower.glb"
 const GATE_GLB := "res://art/city/gatehouse/SM_CityGatehouse.glb"
-const TOWER_R := 2.6
+const TOWER_R := 2.35
 
 
 func _walls() -> void:
@@ -171,8 +170,32 @@ func _walls() -> void:
 			_gatehouse(root, p0, p1, h, mid)
 			continue
 		_wall_run(root, p0, p1, h)
-	Look.rim(root, 0.25)
-	Batch.merge(root)
+	MapProps.wear(root)
+	_wall_batch(root)
+
+
+## The ring as one mesh to look at and one, plainer, to throw the shadow.
+func _wall_batch(root: Node3D) -> void:
+	var seen := SurfaceTool.new()
+	seen.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shade := SurfaceTool.new()
+	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hq := GameSettings.quality == "high"
+	for piece in root.get_children():
+		var far: Mesh = MapProps.far_mesh_of(String(piece.scene_file_path).replace(".glb", "_far.glb"))
+		for x in piece.find_children("*", "MeshInstance3D", true, false):
+			var mi := x as MeshInstance3D
+			var xf: Transform3D = piece.transform * (piece as Node3D).global_transform.affine_inverse() * mi.global_transform
+			seen.append_from(mi.mesh if hq or far == null else far, 0, xf)
+			if far != null:
+				shade.append_from(far, 0, xf)
+		piece.queue_free()
+	for q in [seen, shade]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = (q as SurfaceTool).commit()
+		mi.material_override = MapProps.nat_mat("prop")
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if q == shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
 
 
 ## The wall between two towers: as many model sections as fit, stretched a little to close the gap.
@@ -236,7 +259,7 @@ func _tower(root: Node3D, p: Vector3, h: float) -> void:
 		var t: Node3D = MapProps.scene(TOWER_GLB).instantiate()
 		root.add_child(t)
 		var box := _bounds(t)
-		var k := (h + 4.5) / maxf(box.size.y, 0.1)
+		var k := (h + 4.5) / 8.0
 		t.scale = Vector3.ONE * k
 		t.position = p - Vector3(0, box.position.y * k, 0)
 		t.rotation.y = atan2(p.x, p.z)  # door faces out of the city
@@ -396,9 +419,12 @@ func _make_plot(id: String) -> void:
 	var root := Node3D.new()
 	var pos: Vector2 = p["pos"]
 	root.position = Vector3(pos.x, 0, pos.y)
-	# face the Sanctum
+	# front to the Sanctum in the north, to the street in the south: the player always sees a face, never a back
 	if pos.length() > 1.0:
-		root.rotation.y = atan2(-pos.x, -pos.y)
+		var yaw := atan2(-pos.x, -pos.y)
+		if absf(yaw) > PI * 0.58:
+			yaw = wrapf(yaw + PI, -PI, PI)
+		root.rotation.y = yaw * 0.72
 	add_child(root)
 	p["node"] = root
 	var lv := Game.level(id)
@@ -411,16 +437,23 @@ func _make_plot(id: String) -> void:
 	if id != "sanctum":
 		_yard(root, id, foot * YARD_K, lv > 0)
 	if lv > 0 and d["model"] != "" and not (id == "sanctum" and Game.tut == Tutorial.PLANT):
-		var m: Node3D = MapProps.scene(Buildings.C + Buildings.model_at(id, lv)).instantiate()
+		var path: String = Buildings.C + Buildings.model_at(id, lv)
+		var m: Node3D = MapProps.scene(path).instantiate()
 		root.add_child(m)
-		_cut_smoke(m, String(Buildings.model_at(id, lv)).get_file())
-		_fit(m, foot * (1.12 + 0.15 * minf(lv, 25.0) / 25.0))
-		if id == "sanctum":
-			m.position.y += 0.6  # stands on its plaza
-		elif lv >= 10:
-			m.position.y += 0.62  # stands on its plinth (_tier_trim)
-		MapProps.detail(m, 0.0 if id in ["archeryrange", "warcamp", "barracks", "market"] else 0.85)
-		Look.corner_shade(root, foot * 1.25)
+		var k := (1.12 + 0.15 * minf(lv, 25.0) / 25.0)
+		if MapProps.wear(m):   # the kit's buildings are drawn to one scale, 12 m to the plot (the Sanctum 14)
+			m.scale = Vector3.ONE * k * (foot / 14.0 if id == "sanctum" else foot / 12.0)
+			if GameSettings.quality == "high":
+				MapProps._add_far_lod(m, path.replace(".glb", "_far.glb"), 118.0, true)
+			else:
+				MapProps.plain(m, path.replace(".glb", "_far.glb"))   # Low: the light model, all of them in one draw (Batch)
+			m.position.y = 0.58 if id == "sanctum" else 0.03
+			_smokes(m, String(path).get_file())
+		else:   # the Grove of Beasts keeps its sculpted trees
+			_fit(m, foot * k)
+			MapProps.detail(m, 0.0)
+		if id != "sanctum":
+			Look.corner_shade(root, foot * 1.45)
 		if id != "sanctum":
 			_tier_trim(root, foot, lv)
 	elif lv <= 0:
@@ -526,18 +559,20 @@ func _plaza(root: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var gold := SurfaceTool.new()
 	gold.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pale := Color(1.22, 1.08, 0.86)
-	var warm := Color(1.02, 0.66, 0.40)
-	var slate := Color(0.62, 0.60, 0.62)
+	var pale := Color(0.84, 0.80, 0.72)
+	var warm := Color(0.74, 0.44, 0.30)
+	var slate := Color(0.52, 0.50, 0.54)
 	# [from, to, height, slice (3 stone, 10 cobble), colours of the two alternating segments, segments]
-	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 3, pale * 0.92, pale * 0.84, 48)
+	_annulus(st, PLAZA_R - 1.6, PLAZA_R, 0.30, 19, pale * 0.98, pale * 0.90, 48)
 	_riser(st, PLAZA_R, 0.0, 0.30, pale * 0.7)
 	_riser(st, PLAZA_R - 1.6, 0.30, 0.58, pale * 0.75)
-	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 3, slate, slate * 0.9, 64)
+	_annulus(st, 16.3, PLAZA_R - 1.6, 0.58, 19, slate, slate * 0.9, 64)
 	_annulus(gold, 16.12, 16.3, 0.59, 0, Color.WHITE, Color.WHITE, 64)
-	_annulus(st, 10.4, 16.12, 0.58, 3, pale, warm, 32)
+	_annulus(st, 14.2, 16.12, 0.58, 16, pale, pale * 0.94, 32)
+	_annulus(gold, 14.06, 14.2, 0.59, 0, Color.WHITE, Color.WHITE, 64)
+	_annulus(st, 10.4, 14.06, 0.58, 16, pale, warm, 32)
 	_annulus(gold, 10.22, 10.4, 0.59, 0, Color.WHITE, Color.WHITE, 64)
-	_annulus(st, 0.0, 10.22, 0.58, 3, pale, pale * 0.95, 32)
+	_annulus(st, 0.0, 10.22, 0.58, 16, pale, pale * 0.95, 32)
 	for i in 16:   # gilt lozenges on the slate band
 		var a := TAU * (i + 0.5) / 16.0
 		var c := Vector3(cos(a), 0, sin(a)) * 16.95 + Vector3(0, 0.592, 0)
@@ -636,6 +671,25 @@ func _block(st: SurfaceTool, at: Vector3, size: Vector3, turn: float, c: Color) 
 			st.add_vertex(at + b * p + Vector3(0, size.y * 0.5, 0))
 
 
+## A street as 64 even points for the crowd (road_life.gdshader).
+func _even(pts: Array[Vector2]) -> Dictionary:
+	var length := 0.0
+	for i in range(1, pts.size()):
+		length += pts[i - 1].distance_to(pts[i])
+	var out := []
+	var i := 1
+	var done := 0.0
+	for k in 64:
+		var want := length * k / 63.0
+		while i < pts.size() - 1 and done + pts[i - 1].distance_to(pts[i]) < want:
+			done += pts[i - 1].distance_to(pts[i])
+			i += 1
+		var seg := maxf(pts[i - 1].distance_to(pts[i]), 0.001)
+		var p := pts[i - 1].lerp(pts[i], clampf((want - done) / seg, 0.0, 1.0))
+		out.append([p.x, 0.02, p.y])
+	return {"len": length, "pts": out}
+
+
 ## Streets, houses, gardens, trees and the land outside the walls: composed once on a computer
 ## (tools/world/paint_city.py -> City.res). The villagers walk its streets.
 func _streets() -> void:
@@ -662,22 +716,42 @@ func _streets() -> void:
 	_life(root)
 
 
+## A standard in one of three cuts (0 gonfalon with tails, 1 swallow-tailed flag, 2 long pennant), the domain's sign on it.
+func _standard(parent: Node3D, at: Vector3, colour: Color, h: float, cut := 0) -> void:
+	var b := Life.banner(parent, at, colour, h)
+	var cloth := b.get_child(1) as MeshInstance3D
+	var size: Vector2 = [Vector2(h * 0.25, h * 0.52), Vector2(h * 0.38, h * 0.26), Vector2(h * 0.52, h * 0.17)][cut]
+	var pm := cloth.mesh as PlaneMesh
+	pm.size = size
+	cloth.position = Vector3(size.x * 0.5 + 0.05, h - size.y * 0.5 - 0.1, 0)
+	var m := cloth.material_override as ShaderMaterial
+	m.set_shader_parameter("width", size.x)
+	m.set_shader_parameter("cut", cut)
+	m.set_shader_parameter("sign_of", ["ember", "tide", "verdant", "umbra", "aurum"].find(Game.domain))
+	m.set_shader_parameter("wind", 0.0 if GameSettings.reduce_motion else 1.0)
+
+
 ## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum,
 ## villagers walking the streets (when their model is there).
 func _life(root: Node3D) -> void:
 	var main: Color = Game.banner_colour()
 	for k in 6:
 		var a := TAU * k / 6.0  # none due south, where the Seed stands
-		Life.banner(root, Vector3(cos(a), 0, sin(a)) * 17.2 + Vector3(0, 0.6, 0), main, 5.0)  # all blow the same way
-	Life.banner(root, Vector3(-4.5, 0, WALL_R - 9.0), main, 4.5)
-	Life.banner(root, Vector3(4.5, 0, WALL_R - 9.0), main, 4.5)
+		_standard(root, Vector3(cos(a), 0, sin(a)) * 17.2 + Vector3(0, 0.6, 0), main, 6.2, k % 3)  # all blow the same way
+	_standard(root, Vector3(-4.5, 0, WALL_R - 9.0), main, 5.0, 1)
+	_standard(root, Vector3(4.5, 0, WALL_R - 9.0), main, 5.0, 1)
 	Life.birds(root, Vector3.ZERO, 22.0, 24.0, 8)
+	if GameSettings.quality == "high" and not GameSettings.reduce_motion and not _paths.is_empty():   # the crowd: four draws, no script
+		var ways := []
+		for pts in _paths:
+			ways.append(_even(pts))
+		MapProps.road_life(root, ways, 84, 5, 150.0, 1.12)
 	if not ResourceLoader.exists(VILLAGER_GLB) or _paths.is_empty():
 		return
 	var ps: PackedScene = MapProps.scene(VILLAGER_GLB)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	var n := 12 if GameSettings.quality == "high" else 6
+	var n := 8 if GameSettings.quality == "high" else 5
 	for i in n:
 		var v := Villager.new()
 		v.name = "Villager%d" % i
@@ -691,43 +765,21 @@ func _life(root: Node3D) -> void:
 		Look.blob_shadow(v, 1.0)
 
 
-## Buildings look richer as they grow (art direction: "three looks by level"): from level 10 a raised stone plinth
-## and a pair of banners in the domain colour at the front; from level 20 also two lit braziers and a gold rim
+## Buildings look richer as they grow (art direction: "three looks by level"): from level 10
+## a pair of standards in the domain colour at the front; from level 20 also two lit braziers and a gold rim
 ## of light round the plinth. The plot root's +Z faces the Sanctum.
 func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
 	if lv < 10:
 		return
 	var main: Color = Game.banner_colour()
-	var r := foot * 0.6
-	# a raised dressed-stone plinth with a darker edge course: reads as a step up from the yard
-	var edge := MeshInstance3D.new()
-	var ce := CylinderMesh.new()
-	ce.top_radius = r
-	ce.bottom_radius = r + 0.25
-	ce.height = 0.6
-	ce.radial_segments = 32
-	edge.mesh = ce
-	edge.position.y = 0.3
-	edge.material_override = MapProps.tmat("T_StoneWall", 1.5, Color(0.62, 0.58, 0.54))
-	root.add_child(edge)
-	var top := MeshInstance3D.new()
-	var ct := CylinderMesh.new()
-	ct.top_radius = r - 0.35
-	ct.bottom_radius = r - 0.35
-	ct.height = 0.04
-	ct.radial_segments = 32
-	top.mesh = ct
-	top.position.y = 0.62
-	top.material_override = MapProps.tmat("T_Cobblestone", 2.0, Color(0.95, 0.9, 0.82))
-	root.add_child(top)
 	for side in [-1.0, 1.0]:
-		Life.banner(root, Vector3(side * foot * 0.4, 0.6, foot * 0.62), main, 4.6 if lv < 20 else 6.0)
+		_standard(root, Vector3(side * foot * 0.52, 0.0, foot * 0.60), main, 5.0 if lv < 20 else 6.4)
 	if lv < 20:
 		return
 	# level 20+: two big lit braziers at the front and a pool of the god's light on the yard
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	for side in [-1.0, 1.0]:
-		var at := Vector3(side * foot * 0.2, 0.6, foot * 0.66)
+		var at := Vector3(side * foot * 0.26, 0.0, foot * 0.66)
 		MapProps._begin()
 		MapProps._cyl(root, 0.5, 0.32, 1.6, MapProps.tmat("T_StoneWall", 1.0, Color(0.7, 0.66, 0.62)), at + Vector3(0, 0.8, 0), 8)
 		MapProps._cyl(root, 0.72, 0.45, 0.4, MapProps.tmat("T_Basalt", 1.0, Color(0.6, 0.55, 0.52)), at + Vector3(0, 1.8, 0), 8)
@@ -739,75 +791,20 @@ func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
 		fire.light_energy = 1.6
 		fire.position = at + Vector3(0, 2.0, 0)
 		root.add_child(fire)
-	Look.divine_pool(root, Vector3(0, 0.62, foot * 0.55), dl, foot * 1.1, 1.2)
+	Look.divine_pool(root, Vector3(0, 0.08, foot * 0.55), dl, foot * 1.1, 1.2)
 
 
-## The forges came from the generator with their smoke as solid stone: grey funnels on the chimneys. Everything over this
-## height is drawn in to the chimney under it and pressed flat; the game's own smoke rises instead.
-## (a height for the whole model, or per chimney [x, z, how far its smoke spreads, height])
-const SOLID_SMOKE := {"SM_CityForge.glb": 7.75, "SM_CityForgeGrand.glb": [[0.86, -3.4, 2.4, 6.55], [-1.25, 2.87, 1.2, 6.35]], "SM_CityGreatForgeGrand.glb": 6.9}
-static var _smokeless := {}   # model file -> [mesh, chimneys]
+## Where a building smokes: the tops of its chimneys in the model's own metres (tools/world/make_buildings.py).
+const SMOKES := {"SM_CityForge.glb": [Vector3(3.65, 7.8, -2.9), 0.8], "SM_CityForgeGrand.glb": [Vector3(3.95, 7.8, -2.9), 0.9],
+		"SM_CityGreatForge.glb": [Vector3(0, 9.9, -2.9), 1.1], "SM_CityGreatForgeGrand.glb": [Vector3(0, 9.9, -2.9), 1.3],
+		"SM_CityMine.glb": [Vector3(4.0, 5.0, 2.1), 0.6], "SM_CityMineGrand.glb": [Vector3(4.0, 5.0, 2.1), 0.7],
+		"SM_CityFarm.glb": [Vector3(-3.7, 6.6, -3.1), 0.5], "SM_CityFarmGrand.glb": [Vector3(-3.7, 6.6, -3.1), 0.5],
+		"SM_CityHospital.glb": [Vector3(3.9, 6.2, -3.1), 0.5], "SM_CityStablesGrand.glb": [Vector3(4.4, 5.8, -3.2), 0.5]}
 
 
-func _cut_smoke(m: Node3D, file: String) -> void:
-	if not SOLID_SMOKE.has(file):
-		return
-	var mi := m.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	if not _smokeless.has(file):
-		var spec: Variant = SOLID_SMOKE[file]
-		var vents: Array = spec if spec is Array else []
-		var out := ArrayMesh.new()
-		for s in mi.mesh.get_surface_count():
-			var arr := mi.mesh.surface_get_arrays(s)
-			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-			if not spec is Array:   # find the chimneys: groups of points just under the cut
-				var groups := []
-				for v in vs:
-					if v.y > spec or v.y < float(spec) - 0.45:
-						continue
-					var home := -1
-					for g in groups.size():
-						if Vector2(v.x - groups[g][0].x, v.z - groups[g][0].z).length() < 0.9:
-							home = g
-							break
-					if home < 0:
-						groups.append([v])
-					else:
-						groups[home].append(v)
-				for g in groups:
-					var c := Vector3.ZERO
-					for v in g:
-						c += v / g.size()
-					vents.append([c.x, c.z, INF, spec])
-			var wide := []   # each chimney's own radius at its top
-			for t in vents:
-				var r := 0.0
-				var n := 0
-				for v in vs:
-					var d := Vector2(v.x - t[0], v.z - t[1]).length()
-					if v.y <= t[3] and v.y > float(t[3]) - 0.45 and d < 0.9:
-						r += d
-						n += 1
-				wide.append(r / maxi(n, 1))
-			for i in vs.size():
-				var best := -1
-				var near := INF
-				for t in vents.size():
-					var d := Vector2(vs[i].x - vents[t][0], vs[i].z - vents[t][1]).length()
-					if vs[i].y > vents[t][3] and d < minf(near, vents[t][2]):
-						best = t
-						near = d
-				if best >= 0:
-					var off := Vector2(vs[i].x - vents[best][0], vs[i].z - vents[best][1]).limit_length(wide[best])
-					vs[i] = Vector3(vents[best][0] + off.x, vents[best][3], vents[best][1] + off.y)
-			arr[Mesh.ARRAY_VERTEX] = vs
-			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-			out.surface_set_material(s, mi.mesh.surface_get_material(s))
-		_smokeless[file] = [out, vents]
-	mi.mesh = _smokeless[file][0]
-	if not _smokeless[file][1].is_empty():   # one plume is enough: smoke is not free on a phone
-		var t: Array = _smokeless[file][1][0]
-		Life.smoke(mi, Vector3(t[0], t[3], t[1]), 0.5)
+func _smokes(m: Node3D, file: String) -> void:
+	if SMOKES.has(file):
+		Life.smoke(m, SMOKES[file][0], SMOKES[file][1])
 
 
 ## Scales and lifts an imported model so its footprint is `size` m wide and it stands on the ground.

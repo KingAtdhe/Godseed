@@ -28,6 +28,7 @@ uniform vec3 glow_color : source_color = vec3(1.0, 0.32, 0.05);
 uniform float glow_energy = 1.5;
 uniform float seam_glow = 2.6;
 uniform float cloud_shadow = 0.34;
+uniform float cap_from = 10.0;       // metres: the mountains' snow begins here, in patches
 uniform vec2 cloud_wind = vec2(2.2, 0.9);   // metres a second
 uniform float cloud_scale = 230.0;
 uniform vec2 baked_from = vec2(85.0, 125.0);  // metres from the camera where the painted sun shadows take over
@@ -61,6 +62,11 @@ void fragment() {
 	vec3 slope = vec3(0.0);
 	float n_up = clamp(v_nrm.y, 0.0, 1.0);
 
+	// snow on the high rock, where it is not too steep, blown into the lee
+	float cap = w[6] * smoothstep(0.0, 4.6, v_pos.y - cap_from + (texture(macro_noise, p / 23.0).g - 0.5) * 7.0 + (form.b - 0.8) * -3.0) * smoothstep(0.36, 0.60, n_up);
+	w[4] += cap;
+	w[6] -= cap;
+
 	// pass one: each layer's colour and height
 	float best = 0.0;
 	vec3 alb = vec3(0.0);
@@ -79,6 +85,8 @@ void fragment() {
 			vec2 su = (t3.x > t3.z ? v_pos.zy : v_pos.xy) / tile[6];
 			float sk = smoothstep(0.35, 0.65, max(t3.x, t3.z) / (max(t3.x, t3.z) + t3.y));
 			a = mix(texture(albedo_arr, vec3(uv, 6.0)), texture(albedo_arr, vec3(su, 6.0)), sk);
+			float band = sin(v_pos.y * 3.1 + sin(p.x * 0.31) * 1.3 + sin(p.y * 0.27) * 1.3);   // beds of stone, level round the hill
+			a.rgb *= 1.0 + 0.16 * band * (1.0 - smoothstep(0.55, 0.9, n_up));
 		} else {
 			a = texture(albedo_arr, vec3(uv, float(i)));
 			if (high_quality && i != 9 && i != 8 && far_k > 0.01) {

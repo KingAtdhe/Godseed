@@ -5,6 +5,8 @@ colour = painted shade. Prop meshes: UV in metres, UV2.x = slice of T_PropArray,
 import sys
 import numpy as np
 from meshkit import Mesh, rot, SL
+import arch
+from arch import A, bake
 
 WHITE = (1, 1, 1)
 
@@ -122,6 +124,15 @@ def cypress(seed, far=False):
     return m
 
 
+def speck(puffs, cel, foot=False):
+    """A tree for the view of the whole island: a few clouds, no trunk."""
+    m = Mesh(); top = max(p[1] for p in puffs)
+    if foot:   # Low quality looks at these from near too: a flat trunk
+        uv = cell(14); m.verts([[0, 0, 0]] * 4, np.tile([0, .6, .8], (4, 1)), uv, [(-.16, 0), (.16, 0), (.12, 1.7), (-.12, 1.7)], [[.6, .6, .6, 1]] * 4, [0, 1, 2, 0, 2, 3])
+    for i, (x, y, z, s) in enumerate(puffs): puff(m, [x, y, z], s, cel if cel else i % 2, np.array([0, y - .8, 0]), .55 + .5 * (y / top) ** 1.5, flip=i % 2 == 0, asp=.9 if cel else 1.)
+    return m
+
+
 def birch(seed):
     m = oak(seed, [(0, 3.0, 0, .85), (.35, 2.3, .2, .7), (-.35, 2.45, -.2, .7), (0, 3.7, .05, .55)], 5, 1.25); return m
 
@@ -235,82 +246,119 @@ def stones(seed):
     return m
 
 
+def peak(seed, far=False, n=15, ring=6, tall=2.5):
+    """A crag like a small mountain: ridges run down from a broken top, gullies between them, scree at the foot. Vertex alpha = how
+    high (0 foot .. 1 top), for the snow. Normals half smooth: rock, not foil."""
+    g = np.random.default_rng(seed); n, ring = (9, 3) if far else (n, ring); k = 5; ph = g.random() * 6.28; am = g.uniform(.6, 1.2, k); off = np.sort(g.uniform(0, 1, k)) * .5 + np.arange(k); lean = g.normal(size=2) * .16; P = np.zeros((ring + 1, n, 3)); L = np.zeros((ring + 1, n))
+    for j in range(ring + 1):
+        t = j / ring
+        for i in range(n):
+            a = i * 2 * np.pi / n; u = (a + ph) / 6.2832 * k % k; dd = np.min([min(abs(u - o), k - abs(u - o)) for o in off]); w = am[int(np.argmin([min(abs(u - o), k - abs(u - o)) for o in off]))]; ridge = np.clip(1 - dd * 1.7, -.2, 1) * w
+            r = (1.18 * (1 - t) ** 1.45 + .10 * (1 - t)) * (1 + .46 * (ridge - .35) * (1 - .35 * t)) + .045; r *= 1 + (g.normal() * .05 if j else 0); y = tall * (t ** .92) * (1 + .16 * (ridge - .4) * np.sin(np.pi * t)) + (g.normal() * .05 * tall if 0 < j < ring else 0) - (.6 if j == 0 else 0)
+            P[j, i] = [np.cos(a) * r + lean[0] * t * t * 1.4, y, np.sin(a) * r + lean[1] * t * t * 1.4]; L[j, i] = .52 + .30 * np.clip(ridge, 0, 1) + .26 * t
+    P[ring, :, 1] += g.normal(size=n) * .10; m = Mesh(); N = np.zeros_like(P); F = []
+    for j in range(ring):
+        for i in range(n):
+            q = (i + 1) % n; A_, B_, C_, D_ = (j, i), (j, q), (j + 1, q), (j + 1, i)
+            for t_ in (((B_, A_, D_), (B_, D_, C_)) if (i + j) % 2 else ((B_, A_, C_), (A_, D_, C_))):
+                nn = np.cross(P[t_[1]] - P[t_[0]], P[t_[2]] - P[t_[0]]); F.append((t_, nn))
+                for c in t_: N[c] += nn
+    for i in range(1, n - 1): t_ = ((ring, i + 1), (ring, i), (ring, 0)); F.append((t_, np.cross(P[t_[1]] - P[t_[0]], P[t_[2]] - P[t_[0]])))
+    N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9; hi = P[..., 1].max()
+    for t_, nn in F:
+        nn = nn / (np.linalg.norm(nn) + 1e-9); v = g.uniform(.93, 1.05); pts = np.array([P[c] for c in t_]); no = np.array([N[c] * .62 + nn * .38 for c in t_]); no /= np.linalg.norm(no, axis=1, keepdims=True); c = np.ones((3, 4)); c[:, :3] = np.array([L[q] for q in t_])[:, None] * v; c[:, 3] = np.clip(pts[:, 1] / hi, 0, 1); m.verts(pts, no, pts[:, [0, 2]] / 2, np.tile([SL["rock"], 0.], (3, 1)), c, [0, 1, 2])
+    return m
+
+
+def crest(seed, far=False, tall=2.5):
+    """A peak with its shoulders."""
+    g = np.random.default_rng(seed + 50); m = peak(seed, far, tall=tall)
+    for i in range(1 if far else 2): a = g.random() * 6.28 + i * 2.6; m.add(peak(seed + 10 + i, True if far else False, 10, 4, tall * g.uniform(.72, .95)), (np.cos(a) * .72, -.1, np.sin(a) * .72), ry=a, s=g.uniform(.50, .66))
+    return m
+
+
+# ------------------------------------------------------------------------------------------------- folk and beasts
+def folk(seed=1, woman=False):
+    """Someone on the road, 1.75 m: tunic, legs or skirt, arms, hood or hat, a bundle. White cloth takes the instance's colour; UV2.y
+    = -1, 1 marks the legs and arms that swing (road_life.gdshader)."""
+    m = A(seed); sk = (.95, .72, .55); W_ = (1, 1, 1); br = (.42, .30, .22)
+    def T(p, r, c, sl="plaster", n=6, sw=0.):
+        k = len(m.u2); m.tube(p, r, sl, c, n, 1.4)
+        for q in m.u2[k:]: q[:, 1] = sw
+    if woman: T([(0, .08, 0), (0, .55, 0), (0, .98, 0)], [.25, .20, .13], W_, n=8)
+    else:
+        for x, w in ((.09, .35), (-.09, -.35)): T([(x, .92, 0), (x, .48, 0), (x, .06, .03)], [.085, .07, .065], br, n=5, sw=w); T([(x, .05, -.04), (x, .05, .13)], [.05, .045], (.25, .17, .12), n=4, sw=w)
+    T([(0, .72, 0), (0, .96, 0), (0, 1.28, 0), (0, 1.42, 0)], [(.20, .16) if not woman else (.16, .13), (.16, .12), (.20, .14), (.09, .08)], W_, n=8); T([(0, .93, 0), (0, .97, 0)], [.18, .18], br, n=8)
+    for x, w in ((.22, -.3), (-.22, .3)): T([(x, 1.32, 0), (x * 1.15, 1.08, .02), (x * 1.05, .86, .10)], [.065, .055, .045], W_, n=5, sw=w); m.lump((x * 1.05, .83, .11), .05, "plaster", sk, 6)
+    m.lump((0, 1.57, .01), .125, "plaster", sk, 10, (.92, 1.1, 1)); m.lump((0, 1.63, -.02), .14, "plaster", (.35, .22, .14) if seed % 2 else (.8, .6, .3), 8, (1, .82, 1))
+    if seed % 3 == 0: m.cyl(.24, .22, .03, (0, 1.68, 0), "hay", (1, .85, .6), 9, cap="hay", foot=1); m.cyl(.13, .09, .13, (0, 1.70, 0), "hay", (1, .85, .6), 8, cap="hay", foot=1)
+    if seed % 3 == 1: m.lump((0, 1.16, -.24), .20, "cloth", (.85, .66, .45), 9, (1, 1.15, .7))
+    return m
+
+
+def beast(kind, col=(.46, .24, .13)):
+    import make_buildings as MB
+    m = A(3); MB.horse(m, (0, 0, 0), 0, col, 1., kind=kind); return m
+
+
+def oxcart():
+    """A loaded cart behind its ox, 4.6 m from nose to tail, facing +z."""
+    import make_buildings as MB
+    m = A(5); MB.wagon(m, (0, 0, -1.6), -np.pi / 2, False); m.sacks((-.2, .9, -1.9), 5); m.barrel((.25, .85, -1.0), .8); MB.horse(m, (0, 0, 1.0), 0, (.50, .32, .20), .95, kind="cow"); return bake(m, 24, 1.6, .5)
+
+
 # ------------------------------------------------------------------------------------------------- houses
 OAK = (.56, .42, .32); DARK = (.40, .30, .24); PLAS = (1.0, .97, .90)
 
 
 def house(w=3.6, d=4.6, h=2.5, rh=2.3, floors=1, roof="roof", rcol=(1, 1, 1), pcol=PLAS, chimney=1, stone=.7, timber=True, sag=.10, dormer=False,
-          porch=False, jetty=.0, lean_to=False, detail=1):
-    """A timber-framed house, door toward +z. Real metres (a storey 2.4)."""
-    m = Mesh(); W, D = w / 2, d / 2
-    m.box((w + .22, stone, d + .22), (0, -.12, 0), "stone", (.92, .9, .86), tile=1.6, foot=.55, skip="b")
-    y = stone - .12; tw = .17
+          porch=False, jetty=.0, lean_to=False, detail=1, seed=1, shut=(.62, .78, .72), door=0):
+    """A timber-framed house, door toward +z, with real courses on its roof. Metres (a storey 2.4)."""
+    m = A(seed); m.cut = None if not detail else 2.6; W, D = w / 2, d / 2; O = (.78, .60, .45); r = m.r
+    if not detail: m.box((w, h * floors + stone, d), (0, -.1, 0), "plaster", np.array(pcol) * .95, tile=2.6, foot=.6, skip="bt"); m.gable(w, d, rh, (0, h * floors + stone - .1, 0), roof, rcol, over=.42, thick=.17, tile=1.6, seg=1, wall="plaster", wallcol=pcol, edgecol=DARK); return m
+    m.cb((w + .24, stone, d + .24), (0, -.12, 0), "stone", (.92, .88, .82), b=.06, tile=1.6, foot=.7); y = stone - .12
     for f in range(floors):
-        j = jetty * f; WW, DD = W + j, D + j; hh = h if f == 0 else h * .92
-        m.box((WW * 2, hh, DD * 2), (0, y, 0), "plaster", np.array(pcol), tile=2.6, foot=.80 if f == 0 else .72, skip="bt")
+        j = jetty * f; WW, DD = W + j, D + j; hh = h if f == 0 else h * .92; m.box((WW * 2, hh, DD * 2), (0, y, 0), "plaster" if timber != "plank" else "planks", np.array(pcol), tile=2.4, foot=.82, skip="bt")
         if timber:
-            c = OAK
-            for sx in (1, -1):
-                for sz in (1, -1): m.box((tw, hh, tw), (sx * (WW - .02), y, sz * (DD - .02)), "beam", c, foot=.8, skip="bt", grain=(0, 1, 0))
-            for yy in (y - .02, y + hh - .15):
-                for sz in (1, -1): m.box((WW * 2 + .1, .17, .1), (0, yy, sz * (DD + .02)), "beam", c, foot=.8, skip="kf"[sz < 0:][0:1] if False else "", grain=(1, 0, 0))
-                for sx in (1, -1): m.box((.1, .17, DD * 2 + .1), (sx * (WW + .02), yy, 0), "beam", c, foot=.8, skip="", grain=(0, 0, 1))
-            if detail:   # braces: the saltires and struts that say "timber frame" from afar
-                for sx in (1, -1):
-                    n = max(2, int(round(d / 1.7)))
-                    for k in range(1, n):
-                        z = -DD + k * 2 * DD / n; m.box((.07, hh, .13), (sx * (WW + .02), y, z), "beam", c, foot=.85, skip="bt" + ("l" if sx > 0 else "r"), grain=(0, 1, 0))
-                    for k in (0, n - 1):
-                        z0, z1 = -DD + (k + .1) * 2 * DD / n, -DD + (k + .9) * 2 * DD / n
-                        m.beam((sx * (WW + .015), y + .1, z0 if k else z1), (sx * (WW + .015), y + hh - .1, z1 if k else z0), .10, col=c, h=.05)
-                for sz in (1, -1):
-                    for x in (-WW * .42, WW * .42): m.box((.13, hh, .07), (x, y, sz * (DD + .02)), "beam", c, foot=.85, skip="bt" + ("k" if sz > 0 else "f"), grain=(0, 1, 0))
-        # windows
+            if j: [m.bm((sx * (WW - .1), y - .02, -DD), (sx * (WW - .1), y - .02, DD), .22, DARK2) for sx in (1, -1)]
+            for ax, L, s_, n in (("x", 2 * WW, 1, 2 + (w > 3.9)), ("x", 2 * WW, -1, 2), ("z", 2 * DD, 1, 3), ("z", 2 * DD, -1, 3)):
+                P = (lambda u, v, e=0.: np.array([u, y + v, s_ * (DD + .04 + e)])) if ax == "x" else (lambda u, v, e=0.: np.array([s_ * (WW + .04 + e), y + v, u])); c = lambda: np.array(O) * r.uniform(.9, 1.08)
+                for v in (.08, hh - .10): m.beam(P(-L / 2 - .02, v, .02), P(L / 2 + .02, v, .02), .19, "beam", c(), .13, tile=.9)
+                for k in range(n + 1): u = -L / 2 + L * k / n; m.beam(P(u, .1), P(u, hh - .1), .20 if k in (0, n) else .15, "beam", c(), .11, tile=.9)
+                if ax == "z" or f:
+                    for k in ((0, n - 1) if n > 2 else (0,)): u0, u1 = -L / 2 + L * (k + .1) / n, -L / 2 + L * (k + .9) / n; m.beam(P(u0 if k else u1, hh * .93), P(u1 if k else u0, .18), .11, "beam", c(), .09, tile=.9)
+        zz = (-D * .52, 0., D * .55) if d > 4.5 else (-D * .5, D * .5)
         for sx in (1, -1):
-            for z in ((-D * .33, D * .36) if d > 4 else (0,)):
-                x = sx * (WW + .05); m.face([(x, y + hh * .36, z + sx * .36), (x, y + hh * .36, z - sx * .36), (x, y + hh * .78, z - sx * .36), (x, y + hh * .78, z + sx * .36)], "window", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-                if detail:
-                    for e in (1, -1): m.box((.05, hh * .42, .27), (x, y + hh * .36, z + e * .52), "planks", (.62, .78, .74), skip="b", tile=.8)
-        for x in ((-WW * .68, WW * .68) if f else (WW * .68,)):
-            z = DD + .05; m.face([(x - .33, y + hh * .36, z), (x + .33, y + hh * .36, z), (x + .33, y + hh * .78, z), (x - .33, y + hh * .78, z)], "window", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+            for z in zz[:: 1 if f else 2]: m.win((sx * (WW + .03), y + hh * .34, z), sx * np.pi / 2, .62, .82, O, shut if f == 0 or floors == 1 else None, box=(f == 0 and sx > 0))
+        for x in ((-WW * .5, WW * .5) if f else (WW * .56,)): m.win((x, y + hh * .34, DD + .03), 0, .62, .82, O, shut if f else None, box=bool(f) or seed % 2 == 0)
+        m.win((0, y + hh * .34, -DD - .03), np.pi, .62, .82, O)
         if f == 0:
-            z = DD + .07; x = -WW * .02; m.face([(x - .48, y - .3, z), (x + .48, y - .3, z), (x + .48, y + 1.85, z), (x - .48, y + 1.85, z)], "door", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-            m.box((1.3, .16, .14), (x, y + 1.85, z - .03), "beam", c if timber else OAK, foot=.9, skip="", grain=(1, 0, 0))
-            m.box((1.4, .22, .6), (x, -.02, DD + .38), "stone", (.95, .92, .88), tile=1.2, foot=.6)
+            x = -WW * .30; m.arch((x, y - .32, DD + .04), 0, .92, 1.35, (.98, .92, .82) if door == 0 else (1.05, .8, .6), "ashlar" if door == 0 else "beam", d=.24, t=.17, n=5, step=False); m.cb((1.5, .20, .62), (x, -.02, DD + .42), "stone", (.95, .92, .88), b=.04, tile=1.2); m.lamp((x + .85, 0, DD + .55), 1.9) if seed % 3 == 0 else None
         y += hh
-    WW, DD = W + jetty * (floors - 1), D + jetty * (floors - 1)
-    m.gable(WW * 2, DD * 2, rh, (0, y - .02, 0), roof, rcol, over=.42, thick=.17, tile=1.55 if roof == "roof" else 1.9, sag=sag, seg=2, edge="beam", edgecol=DARK, wall="plaster", wallcol=np.array(pcol) * .96, wtile=2.6, kick=.25)
-    m.beam((0, y + rh + .12, -DD - .5), (0, y + rh + .12, DD + .5), .2, sl="roof" if roof == "roof" else "beam", col=np.array(rcol) * (.8 if roof == "roof" else .9) if roof == "roof" else DARK)
-    if timber and detail:
-        for sz in (1, -1):
-            z = sz * (DD + .04); m.beam((0, y, z), (0, y + rh * .86, z), .13, col=OAK, h=.06); m.beam((-WW * .5, y + .04, z), (0, y + rh * .5, z), .11, col=OAK, h=.05); m.beam((WW * .5, y + .04, z), (0, y + rh * .5, z), .11, col=OAK, h=.05)
-            m.face([(sz * -.26, y + .32, z + sz * .02), (sz * .26, y + .32, z + sz * .02), (sz * .26, y + .92, z + sz * .02), (sz * -.26, y + .92, z + sz * .02)], "window", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-    if chimney:
-        x, z = -WW * .46, -DD * .45; top = y + rh + .75
-        m.box((.72, top - 1.0, .72), (x, 1.0, z), "stone", (.9, .84, .78), tile=1.1, foot=.7, skip="b"); m.box((.92, .18, .92), (x, top - .05, z), "stone", (.78, .74, .70), tile=1.1, foot=.8, skip=""); m.box((.3, .3, .3), (x, top + .1, z), "roof", (.8, .7, .66), foot=.8)
+    WW, DD = W + jetty * (floors - 1), D + jetty * (floors - 1); th = roof == "thatch"
+    m.roof(WW * 2, DD * 2, rh, (0, y - .02, 0), 0, roof, rcol, .42, .58 if not th else .72, 1.75 if not th else 2.0, .075 if not th else .12, sag, .16, "plaster" if timber != "plank" else "planks", np.array(pcol) * .97, 2.4, O, seg=2, finial=None, thick=.15 if not th else .24)
+    for sz in (1, -1): z = sz * (DD + .05); m.beam((0, y, z), (0, y + rh * .82, z), .15, "beam", O, .09); [m.beam((s_ * WW * .52, y + .04, z), (0, y + rh * .52, z), .12, "beam", O, .08) for s_ in (1, -1)]; m.win((0, y + rh * .16, z + sz * .02), 0 if sz > 0 else np.pi, .46, .56, O)
+    if chimney: x, z = -WW * .46, -DD * .42; m.cb((.66, y + rh * .62 + 1.35, .66), (x, 0, z), "stone", (.92, .82, .74), b=.05, tile=1.1); t = y + rh * .62 + 1.35; m.cb((.86, .16, .86), (x, t, z), "stone", (.80, .74, .68), b=.05, tile=1.1, under=True); m.cyl(.14, .12, .30, (x, t + .15, z), "roof", (.8, .7, .66), 7, cap="planks", capcol=(.1, .1, .1))
     if dormer:
-        for s in (1, -1):
-            x = s * WW * .52; R = rot("y", s * np.pi / 2); a = Mesh(); a.box((1.1, .95, 1.5), (0, 0, 0), "plaster", pcol, tile=2.6, skip="bt"); a.gable(1.1, 1.5, .75, (0, .95, 0), roof, rcol, over=.2, thick=.12, tile=1.55, seg=1, edgecol=DARK, wall="plaster", wallcol=pcol)
-            a.face([(-.33, .16, .77), (.33, .16, .77), (.33, .82, .77), (-.33, .82, .77)], "window", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-            m.add(a, (x, y + rh * .22, DD * .1), M=R)
+        for s_ in (1, -1): a = A(5); a.cut = None; a.box((1.0, .8, 1.5), (0, 0, -.5), "plaster", pcol, tile=2.4, skip="btk"); a.roof(1.0, 1.6, .65, (0, .8, -.5), 0, roof, rcol, .2, .42, 1.75, wall="plaster", wcol=pcol, seg=1, barge=.12); a.win((0, .12, .27), 0, .48, .54, O); m.put(a, (s_ * WW * .50, y + rh * .22, DD * .1), s_ * np.pi / 2)
     if lean_to:
-        x = W + .85; m.box((1.7, 1.5, d * .62), (x, 0, -D * .25), "planks", (.86, .76, .66), tile=1.4, foot=.6, skip="btl")
-        z0, z1 = -D * .25 - d * .31 - .2, -D * .25 + d * .31 + .2; m.face([(W + 1.95, 1.42, z1), (W + 1.95, 1.42, z0), (W - .02, 2.45, z0), (W - .02, 2.45, z1)], roof, np.array(rcol) * .94, tile=1.55, shade=[1, 1, .8, .8])
+        x = W + .85; m.box((1.7, 1.45, d * .6), (x, 0, -D * .25), "planks", (1.0, .84, .70), tile=1.4, foot=.6, skip="btl"); z0, z1 = -D * .25 - d * .30 - .2, -D * .25 + d * .30 + .2
+        for c in range(3):
+            f = lambda t, l=0.: (W + 1.98 - 1.98 * t, 1.42 + 1.0 * t + l); (xa, ya), (xb, yb) = f(c / 3, .08), f((c + 1) / 3); m.strip((xa, ya, z1), (xa, ya, z0), (xb, yb, z0), (xb, yb, z1), roof, rcol, c, 1.75, np.array([0, .10, 0]))
     if porch:
-        for x in (-1.0, 1.0): m.box((.15, 2.2, .15), (x, 0, DD + 1.35), "beam", OAK, foot=.7, skip="b", grain=(0, 1, 0))
-        m.face([(-1.35, 2.15, DD + 1.6), (1.35, 2.15, DD + 1.6), (1.35, 2.75, DD), (-1.35, 2.75, DD)], roof, rcol, tile=1.55, shade=[1, 1, .8, .8])
-    return m
+        for x in (-1.6, .5): m.post((x, 0, DD + 1.35), 2.15, .16, O)
+        a = A(6); a.cut = None; a.roof(1.5, 2.6, .6, (0, 0, 0), np.pi / 2, roof, rcol, .2, .42, 1.75, one=-1 if False else 0, seg=1, barge=.12); m.put(a, (-.55, 2.2, DD + .72))
+    return bake(m, 40, 2.8, .42)
+
+
+DARK2 = (.55, .42, .33)
 
 
 def windmill():
-    m = Mesh(); m.cyl(2.3, 1.55, 6.2, (0, -.2, 0), "plaster", (1, .96, .88), 10, tile=2.6, foot=.72, cap=None); m.cyl(2.5, 2.3, 1.1, (0, -.3, 0), "stone", (.92, .88, .82), 10, tile=1.6, foot=.6)
-    for a, y in ((.0, 0), (2.1, 2.4), (4.2, 3.6)):
-        d = np.array([np.sin(a), 0, np.cos(a)]); s = np.array([d[2], 0, -d[0]]); r = 2.3 - (.75 / 6.2) * (y + 1.4) + .04
-        if y == 0: m.face([d * 2.52 - s * .5, d * 2.52 + s * .5, d * 2.12 + s * .5 + [0, 2.1, 0], d * 2.12 - s * .5 + [0, 2.1, 0]], "door", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-        else: m.face([d * r - s * .34 + [0, y, 0], d * r + s * .34 + [0, y, 0], d * (r - .05) + s * .34 + [0, y + .9, 0], d * (r - .05) - s * .34 + [0, y + .9, 0]], "window", WHITE, uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
-    m.cone(2.05, 2.2, (0, 5.9, 0), "roof", (1, 1, 1), 10, tile=1.55); m.beam((0, 6.6, 0), (0, 6.6, 2.5), .26, col=DARK)
-    m.cyl(.3, .3, .3, (0, 6.45, 2.4), "beam", DARK, 6)
-    return m
+    m = A(7); m.cyl(2.5, 2.35, 1.1, (0, -.3, 0), "stone", (.95, .90, .82), 14, tile=1.6, foot=.65, cap=None); m.cyl(2.25, 1.55, 5.4, (0, .8, 0), "plaster", (1.05, .99, .89), 14, tile=2.6, foot=.85, cap=None); m.ring(1.2, 2.55, 2.5, .16, (0, 0, 0), "planks", (1.05, .88, .66), 14, 1.3)
+    for k in range(10): a = k * np.pi / 5; d = np.array([np.cos(a), 0, np.sin(a)]); e = np.array([np.cos(a + np.pi / 5), 0, np.sin(a + np.pi / 5)]); m.bm(d * 2.42 + [0, 2.6, 0], d * 2.42 + [0, 3.4, 0], .10); m.bm(d * 2.42 + [0, 3.35, 0], e * 2.42 + [0, 3.35, 0], .09); m.bm(d * 1.95 + [0, 1.6, 0], d * 2.45 + [0, 2.5, 0], .12)
+    m.ring(1.2, 1.85, 6.0, .22, (0, 0, 0), "planks", (.8, .6, .45), 14); m.rcone(2.05, 2.3, (0, 6.15, 0), "roof", (.80, .68, .66), 14, .55, 1.8, .07, finial=(.6,)); m.arch((0, .05, 2.28), 0, 1.05, 1.35, (.98, .92, .82), d=.4, key=None); m.win((0, 4.0, 1.86), 0, .6, .8); m.win((1.95, 3.3, 0), np.pi / 2, .6, .8); m.win((-1.95, 3.3, 0), -np.pi / 2, .6, .8)
+    m.beam((0, 6.6, 0), (0, 6.6, 2.5), .28, col=DARK); m.cyl(.32, .32, .3, (0, 6.45, 2.4), "beam", DARK, 6); m.sacks((1.9, 0, 2.2), 4); return bake(m, 40, 3.0, .42)
 
 
 def sails():
@@ -340,36 +388,24 @@ def wall_run():
 
 
 def hay():
-    m = Mesh(); a = np.arange(9) * 2 * np.pi / 8
-    for (r0, y0, r1, y1, s0, s1) in ((.78, 0, .95, .62, .6, .9), (.95, .62, .62, 1.35, .95, 1.05), (.62, 1.35, .05, 1.85, 1.05, 1.1)):
-        for k in range(8):
-            f = lambda q, r, y: (np.cos(a[q]) * r, y, np.sin(a[q]) * r); m.face([f(k + 1, r0, y0), f(k, r0, y0), f(k, r1, y1), f(k + 1, r1, y1)], "hay", (1, .94, .8), tile=1.2, shade=[s0, s0, s1, s1])
-    m.beam((0, 1.6, 0), (0, 2.15, 0), .07, col=DARK); return m
+    m = A(8); m.lump((0, .62, 0), .95, "hay", (1.08, .95, .72), 16, (1, .95, 1), 1.1, .6); m.lump((0, 1.35, 0), .52, "hay", (1.15, 1.0, .75), 12, (1, 1.0, 1), 1.1, .8); m.beam((0, 1.7, 0), (0, 2.15, 0), .07, col=DARK); return m
 
 
 def bale():
     m = Mesh(); R = rot("z", np.pi / 2); m.cyl(.55, .55, 1.0, (.5, .5, 0), "hay", (1, .94, .82), 10, M=R, cap="hay", foot=1.0); return m
 
 
-def logs():
-    m = Mesh(); R = rot("z", np.pi / 2)
-    for r, n in enumerate((3, 2, 1)):
-        for k in range(n): m.cyl(.25, .23, 2.6, (1.3 + .06 * (k % 2), .24 + r * .43, (k - (n - 1) / 2) * .5), "bark", (.95, .85, .75), 7, M=R, foot=1.0)
-    for z in (-.85, .85):
-        for x in (-.8, .8): m.box((.12, .9, .12), (x, 0, z), "beam", DARK, foot=.7)
-    return m
+def logs(): m = A(9); m.logs((0, 0, 0), 0, 3, 2.6, .24); return bake(m, 32, 1.6, .5)
 
 
 def stump():
     m = Mesh(); m.cyl(.36, .27, .42, (0, -.05, 0), "bark", (.95, .85, .75), 7, foot=.6); return m
 
 
-def crate():
-    m = Mesh(); m.box((.8, .78, .8), (0, 0, 0), "planks", (.95, .84, .7), tile=.8, foot=.65); return m
+def crate(): m = A(10); m.crate((0, 0, 0), .8); return bake(m, 24, 1.0, .6)
 
 
-def barrel():
-    m = Mesh(); m.cyl(.30, .38, .45, (0, 0, 0), "planks", (.85, .7, .55), 8, tile=.8, foot=.6, cap=None); m.cyl(.38, .31, .45, (0, .45, 0), "planks", (.85, .7, .55), 8, tile=.8, foot=1, cap="logend"); return m
+def barrel(): m = A(11); m.barrel((0, 0, 0), 1.08); return bake(m, 24, 1.0, .6)
 
 
 def wheel(m, at, r=.45, axis="z"):
@@ -383,47 +419,26 @@ def wheel(m, at, r=.45, axis="z"):
 
 
 def cart(load="hay", cover=None):
-    m = Mesh(); c = (.9, .76, .6); m.box((2.4, .12, 1.2), (0, .55, 0), "planks", c, tile=1.2, skip="", foot=.8)
-    for z in (.6, -.6): m.box((2.4, .42, .07), (0, .62, z), "planks", c, tile=1.2, foot=.8)
-    for x in (1.2, -1.2): m.box((.07, .42, 1.2), (x, .62, 0), "planks", c, tile=1.2, foot=.8)
-    for z in (.72, -.72): wheel(m, (-.35, .48, z), .5)
-    for z in (.4, -.4): m.beam((1.2, .62, z), (2.7, .42, z * .9), .08, col=OAK)
-    if load == "hay": m.add(hay(), (-.05, .62, 0), s=(1.15, .62, .68))
-    else:
-        for i, (x, z) in enumerate(((-.7, .2), (0, -.2), (.65, .15))): m.add(barrel() if i % 2 else crate(), (x, .66, z), ry=i, s=.8)
-    return m
+    import make_buildings as MB
+    m = A(12)
+    if load == "hay": MB.wagon(m, (0, 0, 0), 0, False); m.lump((0, 1.25, 0), .85, "hay", (1.1, .97, .74), 16, (1.55, .62, .85), 1.1, .65)
+    else: MB.wagon(m, (0, 0, 0), 0, True)
+    o = Mesh(); o.add(m, s=.86); return bake(o, 32, 1.6, .5)
 
 
 def stall(col=(.8, .3, .25), goods=0):
-    m = Mesh(); c = OAK
-    for x in (-1.2, 1.2):
-        for z, h in ((-.8, 2.5), (.8, 2.1)): m.box((.12, h, .12), (x, 0, z), "beam", c, foot=.7, grain=(0, 1, 0))
-    m.box((2.6, .85, .8), (0, 0, .45), "planks", (.95, .82, .66), tile=1.2, foot=.55); m.box((2.8, .08, 1.0), (0, .85, .45), "planks", (1, .9, .74), tile=1.2, foot=1)
-    n = 8   # striped awning, sagging, with a scalloped front
-    for k in range(n):
-        x0, x1 = -1.5 + 3.0 * k / n, -1.5 + 3.0 * (k + 1) / n; cc = col if k % 2 == 0 else (.98, .95, .88)
-        P = [(x0, 2.02, 1.35), (x1, 2.02, 1.35), (x1, 2.25, .3), (x0, 2.25, .3)]; Q = [(x0, 2.25, .3), (x1, 2.25, .3), (x1, 2.62, -1.0), (x0, 2.62, -1.0)]
-        m.face(P, "cloth", cc, tile=1.2, shade=[1, 1, .96, .96]); m.face(Q, "cloth", cc, tile=1.2, shade=[.96, .96, 1.05, 1.05])
-        m.face([((x0 + x1) / 2, 1.76, 1.38), (x1, 1.88, 1.37), (x1, 2.03, 1.36), (x0, 2.03, 1.36), (x0, 1.88, 1.37)], "cloth", np.array(cc) * .92, tile=1.2)
-    g = np.random.default_rng(goods); pal = [[(.82, .24, .16), (.92, .62, .18), (.5, .62, .22)], [(.86, .72, .5), (.72, .5, .3), (.95, .9, .78)], [(.36, .45, .75), (.75, .32, .5), (.9, .78, .4)]][goods % 3]
-    for k in range(3):
-        x = -.85 + k * .85; m.box((.7, .16, .62), (x, .93, .45), "planks", (.8, .66, .5), tile=.8, foot=.8)
-        for i in range(6): p = g.normal(size=(8, 3)); p = p / np.linalg.norm(p, axis=1, keepdims=True) * .13; m.hull(p + [x - .2 + (i % 3) * .2, 1.13, .3 + (i // 3) * .28], "plaster", pal[k], lo=.7, y0=1.0, y1=1.25)
-    return m
+    import make_buildings as MB
+    m = A(13 + goods); MB.stall(m, (0, 0, 0), 0, col, goods, 2.7); m.barrel((1.75, 0, .5), .9); m.crate((-1.75, 0, .4), .6, .3); return bake(m, 36, 2.0, .45)
 
 
 def tent(col=(.86, .30, .22)):
-    m = Mesh(); n = 8; a = np.arange(n + 1) * 2 * np.pi / n
-    for k in range(n):
-        cc = col if k % 2 == 0 else (.95, .90, .80); f = lambda q, r, y: (np.cos(a[q]) * r, y, np.sin(a[q]) * r)
-        m.face([f(k + 1, 1.6, 0), f(k, 1.6, 0), f(k, 1.7, 1.5), f(k + 1, 1.7, 1.5)], "cloth", cc, tile=1.2, shade=[.6, .6, 1, 1]); m.face([f(k + 1, 1.85, 1.45), f(k, 1.85, 1.45), f(k, .5, 2.6), f(k + 1, .5, 2.6)], "cloth", cc, tile=1.2, shade=[1, 1, .9, .9]); m.face([f(k + 1, .5, 2.6), f(k, .5, 2.6), (0, 3.6, 0)], "cloth", cc, tile=1.2, shade=[.9, .9, 1.05])
-    m.beam((0, 3.4, 0), (0, 4.3, 0), .08, col=DARK); return m
+    import make_buildings as MB
+    m = A(17); MB.pavilion(m, (0, 0, 0), 1.7, 1.7); return bake(m, 36, 2.4, .5)
 
 
 def well():
-    m = Mesh(); m.cyl(.85, .82, .8, (0, 0, 0), "stone", (.92, .9, .86), 10, tile=1.0, foot=.6, cap="stone", capcol=(.95, .92, .88)); m.cyl(.62, .62, .02, (0, .805, 0), "rock", (.10, .16, .22), 10, cap="rock", capcol=(.12, .2, .28))
-    for x in (-.78, .78): m.box((.14, 2.1, .14), (x, 0, 0), "beam", OAK, foot=.7, grain=(0, 1, 0))
-    m.beam((-.8, 1.75, 0), (.8, 1.75, 0), .13, col=DARK); m.gable(1.5, 1.7, .75, (0, 2.0, 0), "roof", WHITE, ry=np.pi / 2, over=.18, thick=.1, tile=1.3, seg=1, edgecol=DARK); m.add(barrel(), (0, 1.15, 0), s=.42); return m
+    import make_buildings as MB
+    m = A(18); MB.well(m, (0, 0, 0)); return bake(m, 36, 1.8, .45)
 
 
 def laundry():
@@ -495,10 +510,10 @@ def cone_volcano():
         for k in range(n): q = (k + 1) % n; v = g.uniform(.85, 1.12); m.face([a[q], a[k], b[k], b[q]], "rock", np.array((.25, .20, .20)) * v, tile=2.2, shade=[s, s, s * 1.15, s * 1.15])
         for k in (3, 9):   # streams down two gullies
             o = lambda P, w: [P[k] * 1.035 + (P[(k + 1) % n] - P[k]) * w, P[k] * 1.035 + (P[(k - 1) % n] - P[k]) * w]; w0, w1 = (.42, .30, .24, .20, .22)[i], (.42, .30, .24, .20, .22)[i + 1]
-            A, B = o(a, w0), o(b, w1); m.face([A[0] + [0, .08, 0], A[1] + [0, .08, 0], B[1] + [0, .08, 0], B[0] + [0, .08, 0]], "rock", (1, .36, .06), tile=2); m.c[-1][:, 3] = 0
+            A, B = o(a, w0), o(b, w1); m.face([A[0] + [0, .08, 0], A[1] + [0, .08, 0], B[1] + [0, .08, 0], B[0] + [0, .08, 0]], "magma", (1.5, 1.2, .9), tile=1.6); m.c[-1][:, 3] = .5
     top = R[-1]; c = np.array([0, 3.9, 0])
     for k in range(n): m.face([top[(k + 1) % n], top[k], top[k] * [.62, 1, .62] - [0, .55, 0], top[(k + 1) % n] * [.62, 1, .62] - [0, .55, 0]], "rock", (.24, .16, .14), tile=2)
-    m.face([(p_ * [.7, 0, .7]) + [0, 4.25, 0] for p_ in top][::-1], "rock", (1, .42, .08), tile=2); m.c[-1][:, 3] = 0
+    m.face([(p_ * [.7, 0, .7]) + [0, 4.25, 0] for p_ in top][::-1], "magma", (1.6, 1.3, .9), tile=1.2); m.c[-1][:, 3] = .5
     return m
 
 
@@ -506,16 +521,32 @@ KIT_FOL = {"oak0": oak(1, [(0, 2.75, 0, 1.05), (.95, 2.25, .2, .82), (-.85, 2.3,
            "oak1": oak(2, [(0, 2.9, 0, 1.0), (.75, 2.35, -.5, .82), (-.75, 2.55, -.1, .85), (.1, 2.2, .8, .82)], 7, 1.42),
            "oak_far": oak(1, [(0, 2.75, 0, 1.15), (.75, 2.25, .35, .95), (-.75, 2.3, .0, .95)], 3, 1.75, far=True),
            "pine0": pine(3, 5, 6, 4.6, 1.30), "pine1": pine(4, 5, 6, 3.8, 1.2), "pine_far": pine(3, 4, 5, 4.6, 1.42, far=True),
-           "pine_speck": cypress(4, True), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
+           "pine_speck": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3), "pine_lo": speck([(0, 1.3, 0, 2.3), (.1, 2.6, 0, 1.7), (0, 3.7, 0, 1.1)], 3, True), "oak_lo": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0, True), "oak_speck": speck([(0, 2.9, 0, 2.3), (.8, 2.2, .4, 2.0), (-.8, 2.3, .1, 2.1), (.1, 2.0, -.8, 1.9)], 0), "cypress": cypress(3), "dead": dead(3), "cover": cards3(), "bush": bush(3), "bush2": bush(5, 0, 5, .7), "fern": cards(9, 3, 1.15, .62, .5, (.55, 1.0)),
            "tuft": cards(4, 3, 1.05, .62, .30), "tall": cards(5, 3, 1.15, .82, .22), "reed": cards(6, 3, 1.25, 1.75, .10), "flower": cards(8, 2, .95, .72, .25), "flower2": cards(12, 2, .95, .72, .25),
            "lily": flat(10, 1.7), "wheat": crop_row("wheat"), "cabbage": crop_row("cabbage"), "twig": cards(13, 2, 1.3, 1.0, .1)}
-KIT_ROCK = {"peak0": crag(1, "peak"), "peak1": crag(2, "peak"), "peak2": crag(7, "peak"), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "peak0_far": crag(1, "peak", True), "peak1_far": crag(2, "peak", True), "cliff0_far": crag(3, "cliff", True), "slab_far": crag(5, "slab", True), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}
-R1, R2, R3 = (1, .96, .92), (.82, .80, .84), (1.05, .86, .70)
-KIT_PROP = {"cottage0": house(3.4, 4.4, 2.3, 2.2, 1, "thatch", (1, .98, .94), sag=.16), "cottage1": house(3.6, 5.0, 2.4, 2.3, 1, "roof", R1, lean_to=True), "house0": house(3.8, 5.2, 2.4, 2.5, 2, "roof", R1, jetty=.22, dormer=False),
-            "house1": house(4.2, 5.6, 2.5, 2.7, 2, "roof", R2, pcol=(.98, .92, .82), jetty=.18, dormer=True, porch=True), "house_far": house(3.8, 5.0, 3.6, 2.5, 1, "roof", R1, timber=False, detail=0, chimney=0),
-            "barn": house(5.0, 7.0, 3.2, 3.0, 1, "thatch", (.95, .9, .84), pcol=(.70, .44, .32), chimney=0, sag=.18), "windmill": windmill(), "sails": sails(), "fence": fence(), "wall": wall_run(), "hay": hay(), "bale": bale(), "logs": logs(), "stump": stump(),
+KIT_ROCK = {"peak0": crest(1), "peak1": crest(2, tall=2.1), "peak2": crest(7), "cliff0": crag(3, "cliff"), "cliff1": crag(4, "cliff"), "slab": crag(5, "slab"), "peak0_far": crest(1, True), "peak1_far": crest(2, True, 2.1), "cliff0_far": crag(3, "cliff", True), "slab_far": crag(5, "slab", True), "boulder0": boulder(1), "boulder1": boulder(2), "stones": stones(3)}
+R1, R2, R3 = (.86, .72, .68), (.82, .80, .84), (1.05, .86, .70)
+for q_ in KIT_ROCK.values():   # how high in the rock: the snow lies by it
+    y_ = np.concatenate(q_.p)[:, 1]; lo_, hi_ = max(y_.min(), 0.), y_.max()
+    for p_, c_ in zip(q_.p, q_.c): c_[:, 3] = np.clip((p_[:, 1] - lo_) / (hi_ - lo_), 0, 1)
+KIT_PROP = {"cottage0": house(3.6, 4.6, 2.2, 2.6, 1, "thatch", (1, .96, .90), sag=.14, seed=2, shut=(.36, .52, .72)), "cottage1": house(3.7, 5.0, 2.3, 2.6, 1, "roof", R1, lean_to=True, seed=3, shut=(.62, .78, .52)), "house0": house(3.9, 5.2, 2.4, 2.8, 2, "roof", R1, jetty=.22, seed=4, shut=(.72, .30, .24)),
+            "house1": house(4.3, 5.6, 2.5, 3.0, 2, "slate", (1.05, 1.02, 1.0), pcol=(1.02, .95, .82), jetty=.18, dormer=True, porch=True, seed=5), "house_far": house(3.8, 5.0, 3.6, 2.5, 1, "roof", R1, timber=False, detail=0, chimney=0),
+            "barn": house(5.0, 7.0, 3.0, 3.2, 1, "thatch", (.95, .88, .80), pcol=(1.05, .50, .36), chimney=0, timber="plank", sag=.14, seed=6, shut=(1.05, 1.0, .92)), "windmill": windmill(), "sails": sails(), "fence": fence(), "wall": wall_run(), "hay": hay(), "bale": bale(), "logs": logs(), "stump": stump(),
             "crate": crate(), "barrel": barrel(), "cart": cart(), "wagon": cart("goods"), "stall0": stall((.80, .28, .22), 0), "stall1": stall((.28, .46, .66), 1), "stall2": stall((.90, .66, .24), 2), "tent": tent(), "well": well(), "laundry": laundry(),
             "waystone": waystone(), "sign": signpost(), "shrinelet": shrinelet(), "jetty": jetty(), "boat": boat(True), "rowboat": boat(False), "pillar": pillar(), "pillar_b": pillar(1), "volcano": cone_volcano()}
+
+HOUSES = {k: None for k in ("cottage0", "cottage1", "house0", "house1", "barn")}
+def firebowl(): m = A(21); m.cb((.9, .5, .9), (0, 0, 0), "ashlar", (.95, .88, .80), b=.06); m.cyl(.30, .22, 1.3, (0, .5, 0), "basalt", (1.1, 1.0, .95), 8, cap=None); m.brazier((0, 1.8, 0), .1, 1.0, "gold", stem=False); return bake(m, 24, 1.6, .5)
+def menhir():
+    m = A(22); m.tube([(0, -.3, 0), (0, .9, .05), (.08, 1.9, .05), (.12, 2.5, 0)], [(.52, .34), (.50, .32), (.40, .26), (.20, .16)], "rock", (.98, .95, .90), 7, 2.2, under=.75); k = 0
+    for x0, y0, x1, y1 in ((0, .9, 0, 1.7), (0, 1.25, .18, 1.5), (0, 1.25, -.18, 1.5)): m.beam((x0 + .04, y0, .39), (x1 + .06, y1, .34), .06, "gold", (1.6, 1.3, .9), .05); m.c[-1][:, 3] = .5
+    for i in range(4): a = i * 1.57 + .4; m.lump((np.cos(a) * .5, .0, np.sin(a) * .42), .18, "leaf", (.60, .85, .42), 8)
+    return bake(m, 24, 1.6, .5)
+KIT_PROP.update({"firebowl": firebowl(), "menhir": menhir(), "folk0": folk(1), "folk1": folk(3), "folk2": folk(2, True), "sheep": beast("sheep"), "cow": beast("cow", (.55, .33, .20)), "horse": beast("horse"), "oxcart": oxcart()})
+arch.LOD = 1
+KIT_PROP.update({"cottage0_f": house(3.6, 4.6, 2.2, 2.6, 1, "thatch", (1, .96, .90), seed=2), "cottage1_f": house(3.7, 5.0, 2.3, 2.6, 1, "roof", R1, lean_to=True, seed=3), "house0_f": house(3.9, 5.2, 2.4, 2.8, 2, "roof", R1, jetty=.22, seed=4),
+                 "house1_f": house(4.3, 5.6, 2.5, 3.0, 2, "slate", (1.05, 1.02, 1.0), pcol=(1.02, .95, .82), jetty=.18, seed=5), "barn_f": house(5.0, 7.0, 3.0, 3.2, 1, "thatch", (.95, .88, .80), pcol=(1.05, .50, .36), chimney=0, timber="plank", seed=6), "windmill_f": windmill()})
+arch.LOD = 0
 
 if __name__ == "__main__":
     out = {}

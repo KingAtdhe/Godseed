@@ -73,22 +73,18 @@ def bleed(a):
 LO, MI, HI = (74, 92, 66), (150, 172, 118), (236, 242, 178)
 
 
-def clump(rng, n, L, w, rad=.40, wide=1.0, lo=LO, mi=MI, hi=HI, tilt=0.0, scal=1.0):
-    """A cloud of leaves lit from above-left: dark ones first and deep inside, bright small ones last on the lit side."""
-    c = Cell()
+def clump(rng, n, L, w, rad=.40, wide=1.0, lo=(38, 58, 44), mi=(116, 146, 92), hi=(238, 246, 170), lobes=5):
+    """A bough of a crown: a round mass of leaves lit from above-left, near black under it, its rim cut in soft lobes. The mass is filled
+    first, so no sky shows through its middle."""
+    c = Cell(); k = C * S; ph = rng.random() * 6
+    rim = lambda a: rad * (1 + .11 * np.abs(np.sin(a * lobes / 2 + ph)) - .05 + .03 * np.sin(a * 9 + ph))
+    for q in range(26, 0, -1):   # the body: rings from dark rim to lit heart, the light's side offset
+        f = q / 26; pts = [(.5 + np.cos(a) * rim(a) * wide * f * .93 - .10 * (1 - f) * rad, .5 + np.sin(a) * rim(a) * f * .93 - .20 * (1 - f) * rad) for a in np.linspace(0, 6.283, 60)]
+        c.d.polygon([(x * k, y * k) for x, y in pts], fill=mix(lo, mi, (1 - f) * .8) + (255,))
     for i in range(n):
-        t = i / n
-        r = rad * np.sqrt(rng.random()) * (1.0 if t < .55 else .9); a = rng.random() * 2 * np.pi
-        x, y = .5 + np.cos(a) * r * wide, .5 + np.sin(a) * r
-        # lobed outline
-        lob = 1 + .10 * np.sin(a * 5 + 1.3) + .05 * np.sin(a * 9)
-        x, y = .5 + (x - .5) * lob, .5 + (y - .5) * lob
-        lit = np.clip(.5 - (y - .5) * 1.25 - (x - .5) * .55, 0, 1)
-        v = np.clip(.15 + t * .55 + (lit - .5) * .75 + rng.normal() * .07, 0, 1)
-        col = mix(lo, mi, v * 2) if v < .5 else mix(mi, hi, v * 2 - 1)
-        out = np.arctan2(y - .5, x - .5) + rng.normal() * .8 + tilt
-        l = L * rng.uniform(.75, 1.2) * (1.15 - .4 * t)
-        c.leaf(x - np.cos(out) * l * .4, y - np.sin(out) * l * .4, out, l, w * rng.uniform(.8, 1.2) * l / L, col, mix(col, hi, .22), curl=rng.normal() * .4)
+        t = i / n; a = rng.random() * 6.283; r = np.sqrt(rng.random()) * rim(a) * (1.0 if t < .6 else .92); x, y = .5 + np.cos(a) * r * wide, .5 + np.sin(a) * r; ny, nx = (y - .5) / rad, (x - .5) / rad
+        l = np.clip(.44 - ny * .60 - nx * .26 + .10 * np.sin(a * lobes + ph) + rng.normal() * .06, 0, 1); v = np.clip(l * (.55 + .55 * t), 0, 1); col = mix(lo, mi, v * 2) if v < .5 else mix(mi, hi, v * 2 - 1)
+        out = np.arctan2(y - .5 + .10, x - .5) + rng.normal() * .55; ll = L * rng.uniform(.8, 1.2) * (1.12 - .35 * t); c.leaf(x - np.cos(out) * ll * .45, y - np.sin(out) * ll * .45, out, ll, w * rng.uniform(.85, 1.2) * ll / L, col, mix(col, hi, .20 * v), curl=rng.normal() * .4)
     return c
 
 
@@ -200,7 +196,7 @@ def twigs(rng):
 
 def foliage():
     r = np.random.default_rng
-    cells = [clump(r(1), 420, .105, .032, rad=.36), clump(r(2), 360, .12, .038, rad=.35, wide=1.05), bough(r(3)), clump(r(4), 520, .075, .027, rad=.38),
+    cells = [clump(r(1), 330, .135, .046, rad=.375), clump(r(2), 300, .145, .050, rad=.365, wide=1.05, lobes=7), bough(r(3)), clump(r(4), 460, .095, .034, rad=.385, lobes=7),
              tuft(r(5), 34, .72, .017, (86, 104, 56), (226, 236, 156)), tuft(r(6), 40, .92, .011, (108, 98, 62), (250, 232, 172), .42, .75),
              tuft(r(7), 24, .95, .013, (84, 98, 56), (208, 214, 130), .30, .55, (.55, ear_reed)), tuft(r(8), 34, .84, .009, (150, 112, 50), (240, 206, 110), .22, .5, (1, ear_wheat)),
              flowers(r(9), [(246, 244, 232), (250, 214, 96)]), fern(r(10)), lily(r(11)), crop(r(12)),
@@ -306,6 +302,119 @@ def whole_rows(a, axis=0, n=512):
     return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype("u1")).resize((n, n), Image.LANCZOS)).astype(float)
 
 
+def rnd_cells(n, pts, seed=0):
+    """Tiling Worley cells: (index of the nearest seed, distance to the border between the two nearest)."""
+    y, x = np.mgrid[0:n, 0:n] / n; d = np.full((2, n, n), 9.); idx = np.zeros((n, n), int)
+    for k, q in enumerate(pts):
+        e = np.hypot((x - q[0] + .5) % 1 - .5, (y - q[1] + .5) % 1 - .5); new = e < d[0]; idx = np.where(new, k, idx)
+        d[1] = np.where(new, d[0], np.minimum(d[1], e)); d[0] = np.minimum(d[0], e)
+    return idx, d[1] - d[0]
+
+
+def lit(col, h, st=5.0, ao=.35, hi=(255, 246, 224)):
+    """Paints a height field: light from above left on its slopes, dark in its low places, a bright worn edge."""
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * st; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * st
+    l = np.clip(gx * .55 + gy * .8, -1, 1); lo = ni.gaussian_filter(h, 7, mode="wrap"); cav = np.clip((lo - h) * 1.6, 0, 1); edge = np.clip((h - lo) * 1.5, 0, 1)
+    a = col * (1 - ao * cav)[..., None] * (1 + .34 * np.clip(l, -1, 0) + .18 * np.clip(l, 0, 1))[..., None]
+    k = (np.clip(l, 0, 1) * .40 + edge * .16)[..., None]; return np.clip(a * (1 - k) + np.array(hi, float) * k, 0, 255)
+
+
+def bricks(n, rows, per, seed, joint=.035, round_=.03, jit=.22):
+    """Tiling courses of blocks. -> height, index, one random number per block."""
+    r = np.random.default_rng(seed); H = np.zeros((n, n)); ID = np.zeros((n, n), int); y, x = np.mgrid[0:n, 0:n] / n; nid = 0; RND = []
+    for q in range(rows):
+        w = r.uniform(1 - jit, 1 + jit, per); e = np.concatenate([[0], np.cumsum(w / w.sum())]); off = r.random(); m = (y >= q / rows) & (y < (q + 1) / rows); xx = (x + off) % 1
+        for k in range(per):
+            c = m & (xx >= e[k]) & (xx < e[k + 1]); dx = np.minimum(xx - e[k], e[k + 1] - xx); dy = np.minimum(y * rows - q, q + 1 - y * rows) / rows
+            d = np.minimum(dx, dy); d = np.where((dx < round_) & (dy < round_), round_ - np.hypot(round_ - dx, round_ - dy), d)
+            H = np.where(c, np.clip((d - joint * .32) / (joint * .5), 0, 1), H); ID = np.where(c, nid, ID); RND.append(r.random()); nid += 1
+    return H, ID, np.array(RND)
+
+
+def marble(n=512):
+    H, ID, q = bricks(n, 3, 2, 21, .016, .012, .12); v = fbm(n, 22, 3, 6); w = fbm(n, 23, 2, 5); vein = np.exp(-(np.abs(v - .5 + (w - .5) * .5) / .018) ** 1.2); vein2 = np.exp(-(np.abs(w - .43) / .010) ** 1.1)
+    c = np.array([236, 226, 208.])[None, None] * (.93 + .10 * fbm(n, 24, 4, 4) + (q[ID] - .5) * .055)[..., None]; c = c * (1 - .20 * vein * (.4 + .6 * w))[..., None] + np.array([196, 160, 104.]) * (.10 * vein2)[..., None]
+    h = ni.gaussian_filter(H, 1.0, mode="wrap") * .5; a = lit(c, h, 3.0, .45); return a, h
+
+
+def slate(n=512, rows=4, per=6, seed=31, base=((66, 74, 92), (112, 120, 140)), butt=.0):
+    """Flat roofing tiles, each course over the next; a broken corner here and there."""
+    r = np.random.default_rng(seed); y, x = np.mgrid[0:n, 0:n] / n; f = (y * rows) % 1; R_ = (y * rows).astype(int); H = np.zeros((n, n)); C = np.zeros((n, n, 3))
+    for q in range(rows):
+        for k in range(per):
+            xx = (x * per + .5 * (q % 2) - k) % per; c = (R_ == q) & (xx < 1); t = r.random(); drop = r.uniform(0, .10); cut = np.where((xx < .22) & (r.random() < .25), .10, 0); end = 1 - drop - cut * (1 - xx / .22)
+            dx = np.minimum(xx, 1 - xx); face = np.clip(dx / .05, 0, 1) * np.clip((end - f) / .05, 0, 1)
+            H = np.where(c, face * (.35 + .55 * f) + (f > end) * .02, H); g = np.array(mix(base[0], base[1], t), float) * (.86 + .24 * f)[..., None]; g = np.where((f > end)[..., None], g * .42, g); C = np.where(c[..., None], g, C)
+    C = C * (.86 + .28 * fbm(n, seed + 1, 5, 6))[..., None]; h = ni.gaussian_filter(H, .8, mode="wrap"); return lit(C, h, 3.4, .55, (214, 220, 232)), h
+
+
+def shingle(n=512):
+    r = np.random.default_rng(41); a, h = slate(n, 4, 7, 42, ((104, 74, 48), (176, 134, 88))); g = fbm(n, 43, 4, 3); y, x = np.mgrid[0:n, 0:n] / n; st = ni.gaussian_filter1d(r.random((n, n)), 26, 0, mode="wrap"); st = (st - st.mean()) / st.std()
+    return np.clip(a * (1 + .09 * st)[..., None], 0, 255), h
+
+
+def gold(n=512):
+    H, ID, q = bricks(n, 2, 2, 51, .010, .008, .02); b = fbm(n, 52, 3, 5); c = np.array([222, 168, 66.])[None, None] * (.80 + .36 * b)[..., None]; h = ni.gaussian_filter(H, 1.2, mode="wrap") * .5 + .10 * fbm(n, 53, 10, 4); return lit(c, h, 3.2, .5, (255, 240, 176)), h
+
+
+def ashlar(n=512):
+    H, ID, q = bricks(n, 4, 3, 61, .030, .022, .26); k = fbm(n, 62, 8, 5); c = np.stack([np.interp(q[ID], [0, .5, 1], v) for v in ((168, 190, 206), (154, 172, 184), (134, 148, 154))], 2) * (.90 + .20 * k)[..., None]
+    h = ni.gaussian_filter(H, 1.6, mode="wrap") * (.8 + .2 * q[ID]) + .10 * k; a = lit(c, h, 3.4, .7); m = ni.gaussian_filter(H, 1, mode="wrap")[..., None]; return a * (.52 + .48 * m), h
+
+
+def iron(n=512):
+    H, ID, q = bricks(n, 2, 2, 71, .014, .02, .05); y, x = np.mgrid[0:n, 0:n] / n; h = ni.gaussian_filter(H, 1, mode="wrap") * .5 + .16 * fbm(n, 72, 14, 3)
+    for a in (.06, .44, .56, .94):
+        for b in (.06, .28, .5, .72, .94): h = np.maximum(h, .95 * np.clip(1 - (np.hypot(x - b, y - a) / .022) ** 2, 0, 1) ** .5)
+    c = np.array([92, 94, 104.])[None, None] * (.84 + .30 * fbm(n, 73, 4, 5))[..., None]; rust = ss_(.60, .80, fbm(n, 74, 5, 5))[..., None]; return lit(c * (1 - rust * .35) + np.array([134, 78, 46.]) * rust * .35, h, 4, .6, (206, 214, 228)), h
+
+
+def ss_(a, b, v): t = np.clip((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def flag(n=512):
+    """Paving of big fitted slabs."""
+    r = np.random.default_rng(81); pts = [((i + .5 * (j % 2) + r.uniform(-.22, .22)) / 4, (j + .5 + r.uniform(-.22, .22)) / 4) for j in range(4) for i in range(4)]; i, d = rnd_cells(n, pts); q = r.random(16)
+    H = np.clip((d - .008) / .022, 0, 1); k = fbm(n, 82, 7, 5); c = np.stack([np.interp(q[i], [0, .5, 1], v) for v in ((178, 196, 208), (164, 180, 190), (144, 156, 164))], 2) * (.90 + .20 * k)[..., None]
+    h = ni.gaussian_filter(H, 1.6, mode="wrap") * (.85 + .15 * q[i]) + .08 * k; m = ni.gaussian_filter(H, 1, mode="wrap")[..., None]; g = np.array([104, 96, 74.]) * (.7 + .5 * k)[..., None]; a = lit(c, h, 3.2, .6); return a * m + g * (1 - m), h
+
+
+def magma(n=512):
+    """Black crust over fire: the cracks glow (the shader lights what is bright and red)."""
+    r = np.random.default_rng(91); pts = r.random((26, 2)); i, d = rnd_cells(n, pts); d = d + .025 * (fbm(n, 92, 12, 4) - .5); k = fbm(n, 93, 6, 5); hot = 1 - ss_(.0, .022, d); hot2 = 1 - ss_(.01, .09, d)
+    c = np.array([52, 42, 42.])[None, None] * (.7 + .6 * k)[..., None]; h = ni.gaussian_filter(np.clip(d / .06, 0, 1), 1, mode="wrap"); a = lit(c, h, 3, .5, (150, 120, 110)); a = a + np.array([190, 40, 4.]) * (hot2 * .55)[..., None]; return np.clip(a * (1 - hot[..., None]) + np.array([255, 176, 58.]) * hot[..., None], 0, 255), h
+
+
+def lancet(n=512):
+    """A tall pointed window: stone frame, tracery, coloured panes."""
+    y, x = np.mgrid[0:n, 0:n] / n; r = np.random.default_rng(95); u = x - .5
+    def arch(w, top, bot): c = top + w * 1.55; R = w * 2.0; ins = (np.hypot(u - w, (y - c)) < R) & (np.hypot(u + w, (y - c)) < R) & (y < c) | (np.abs(u) < w) & (y >= c); return ins & (y < bot)
+    out, inn = arch(.46, .02, .99), arch(.36, .10, .93); a = np.array([196, 188, 172.])[None, None] * (.86 + .24 * fbm(n, 96, 8, 5))[..., None]; H = np.where(out & ~inn, .9, .55)
+    pi, pd = rnd_cells(n, r.random((70, 2))); pal = np.array([(255, 196, 92), (240, 150, 62), (92, 132, 190), (255, 224, 150), (200, 82, 60), (120, 170, 190)], float); g = pal[r.integers(6, size=70)][pi] * (.74 + .4 * (1 - y))[..., None]; g = np.where((pd < .010)[..., None], 34., g)
+    bar = (np.abs(u) < .014) | (np.abs((y * 5) % 1 - .5) > .485) & (y > .35); g = np.where(bar[..., None], 50., g); a = np.where(inn[..., None], g, a); H = np.where(inn, np.where(bar, .45, .2), H); h = ni.gaussian_filter(H, 1.4); return lit(a, h, 3, .4), h
+
+
+def basalt(n=512):
+    H, ID, q = bricks(n, 4, 3, 101, .030, .020, .3); k = fbm(n, 102, 8, 5); c = np.stack([np.interp(q[ID], [0, .5, 1], v) for v in ((62, 78, 92), (56, 68, 82), (62, 72, 88))], 2) * (.86 + .30 * k)[..., None]; h = ni.gaussian_filter(H, 1.6, mode="wrap") + .14 * k; a = lit(c, h, 3.4, .7, (176, 170, 190)); m = ni.gaussian_filter(H, 1, mode="wrap")[..., None]; return a * (.42 + .58 * m), h
+
+
+def copper(n=512):
+    a, h = slate(n, 5, 8, 111, ((38, 122, 128), (84, 178, 172))); p = ss_(.55, .8, fbm(n, 112, 5, 5))[..., None]; return a * (1 - p * .4) + np.array([150, 200, 176.]) * p * .4, h
+
+
+def frieze(n=512):
+    """A gilt running pattern on a dark ground: one band in the middle rows, mouldings above and below."""
+    y, x = np.mgrid[0:n, 0:n] / n; u = (x * 4) % 1; v = (y * 1); H = np.zeros((n, n))
+    band = (np.abs(v - .5) < .30); q = np.abs(u - .5) * 1.7 + np.abs((v - .5) / .30) * .9; H = np.where(band & (np.abs(q - .80) < .085), 1., H); H = np.where(band & (q < .34), 1., H)
+    dot = np.hypot((u + .5) % 1 - .5, (v - .5) / 1.0 * 1.0) < .07; H = np.where(band & dot, 1., H)
+    for c, w in ((.12, .045), (.88, .045)): H = np.maximum(H, np.clip(1.2 - (np.abs(v - c) / w) ** 2, 0, 1))
+    for c in (.02, .98): H = np.maximum(H, (np.abs(v - c) < .03) * .8)
+    h = ni.gaussian_filter(H, 2.0, mode="wrap"); m = np.clip(h * 1.6 - .2, 0, 1)[..., None]; g = np.array([226, 172, 72.]) * (.86 + .25 * fbm(n, 121, 6, 4))[..., None]; d = np.array([112, 40, 34.]) * (.8 + .35 * fbm(n, 122, 6, 4))[..., None]; return lit(d * (1 - m) + g * m, h, 4, .5, (255, 240, 180)), h
+
+
+NEW = [marble, slate, gold, ashlar, iron, shingle, flag, magma, lancet, basalt, copper, frieze]     # slices 16..27, meshkit.SL has their names
+
+
 def props():
     t = tex("T_Timber"); beam = np.asarray(Image.fromarray(t[130:382, 160:356].astype("u1")).resize((512, 512), Image.LANCZOS)).astype(float)
     pl = tex("T_WoodPlanks")
@@ -317,8 +426,17 @@ def props():
     L = [norm_lum(pl, (150, 112, 78)), norm_lum(bm, (134, 98, 70)), tex("T_Bark") * 1.25, norm_lum(tex("T_StoneWall"), (166, 162, 156)),
          norm_lum(whole_rows(tex("T_RoofTiles")), (168, 86, 60)), thatch(), plaster(), norm_lum(tex("T_Cloth"), (215, 208, 198)), hay, norm_lum(logend, (190, 146, 96)),
          norm_lum(tex("T_Cobblestone"), (150, 146, 138)), norm_lum(tex("T_Rock"), (150, 146, 140)), window(), door(), norm_lum(tex("T_Soil"), (112, 80, 56)), moss]
+    hs = []
+    for x in L:   # the older tiles: their light and dark is their height
+        l = np.clip(x, 0, 255) @ [.3, .59, .11]; l = l - ni.gaussian_filter(l, 34, mode="wrap"); hs.append(np.clip(l / 95 + .5, 0, 1))
+    for f in NEW: a, h = f(); L.append(a); hs.append(h)
     A = np.concatenate([np.clip(x, 0, 255) for x in L], 0).astype("u1")
     Image.fromarray(A).save(OUT + "T_PropArray.png")
+    N = []; m = 256; st = {7: 1.0, 8: 1.6, 12: 1.0, 13: 1.8, 15: 1.2, 5: 2.2}
+    for i, h in enumerate(hs):
+        h = np.asarray(Image.fromarray((ni.gaussian_filter(h, .8, mode="wrap") * 255).astype("f4")).resize((m, m), Image.BOX)) / 255; k = st.get(i, 2.6)
+        gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; v = np.dstack([-gx, gy, np.ones_like(h)]); v /= np.linalg.norm(v, axis=2, keepdims=True); N.append((v * .5 + .5) * 255)
+    Image.fromarray(np.concatenate(N, 0).astype("u1")).save(OUT + "T_PropArray_N.png")
 
 
 # ------------------------------------------------------------------------------------------------------- ground
@@ -377,7 +495,7 @@ def ground():
     marsh = grade(flat(ref("marsh"), .3), (84, 92, 56), .8, .95)
     steppe = grade(flat(ref("steppe"), .25), (170, 146, 86), .70, .85)
     snow = grade(flat(ref("snow"), .3), (188, 200, 222), .85, 1.0)
-    rock = grade(flat(ref("rock"), .3), (132, 124, 114), .8, .85)
+    rock = grade(flat(T("T_Rock") * .8 + ref("rock") * .2, .25), (134, 126, 116), .55, 1.0)
     basalt = grade(flat(ref("basalt"), .5), (66, 46, 40), 1.0, 1.0)
     paving = grade(flat(ref("paving"), .3), (142, 134, 120), .9, 1.0)
     L = [grass, forest, marsh, steppe, snow, sand_tile(), rock, basalt, road_tile(), paving]

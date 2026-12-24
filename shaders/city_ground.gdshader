@@ -42,7 +42,7 @@ void fragment() {
 	vec3 alb = g.rgb * tint * vec3(0.92, 0.94, 0.90);
 	alb = mix(alb, e.rgb * mix(vec3(1.0), tint, 0.35) * vec3(0.90, 0.88, 0.86), we);
 	alb = mix(alb, co * mix(vec3(1.0), tint, 0.5) * vec3(1.06, 0.98, 0.88), wc);
-	alb = mix(alb, e.rgb * vec3(0.55, 0.45, 0.40), ws);
+	alb = mix(alb, e.rgb * vec3(0.62, 0.52, 0.46) * mix(vec3(1.0), tint, step(68.0, length(p))), ws);
 	float ao = m.b / 0.87;
 	float sun = 1.0;
 	if (high_quality) {

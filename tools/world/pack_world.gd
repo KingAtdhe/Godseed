@@ -54,7 +54,7 @@ func _pack(what: String, out: String) -> void:
 	r.set_meta("chunks", chunks)
 	if what == "world":
 		r.set_meta("heights", FileAccess.get_file_as_bytes(dir + "/heights.bin").to_float32_array())
-	for k in ["props", "mills", "boats", "streets"]:
+	for k in ["props", "mills", "boats", "streets", "ways"]:
 		if w.has(k):
 			r.set_meta(k, w[k])
 	var err := ResourceSaver.save(r, out, ResourceSaver.FLAG_COMPRESS)
