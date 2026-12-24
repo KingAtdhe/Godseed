@@ -104,6 +104,12 @@ HD = H + np.clip(np.clip(inland, 1.9, 3.6) + (n8 - .5) * .7 - H, 0, 4) * CLIFF *
 calm = ss(5.5, 9, DR) * ss(2, 6, SITE_D)
 rib = 1 - np.abs(noise(17, 72, 4, .55) * 2 - 1); rib = (rib - rib.mean())
 snowhill = np.clip((H - 5) / 4, 0, 1) * SNOW
+# the camera looks north: rock standing just south of a place would hide it, so it stays low there
+VEIL = np.zeros((N, N), np.float32)
+for s in SITES:
+    if s["kind"] != "gate": VEIL = np.maximum(VEIL, ss(s["r"] + 9, s["r"] + 1, np.abs(X - s["pos"][0])) * ss(s["r"] + 24, s["r"] + 13, Z - s["pos"][1]) * (Z > s["pos"][1]))
+HD = HD - VEIL * np.maximum(WALL, 0) * np.clip(H - 4.5, 0, 9) * .55 * ss(5.5, 9, DR)
+calm = calm * (1 - .8 * VEIL)
 HD = HD + calm * np.maximum(WALL, snowhill) * (rib * 9.0 + (noise(7, 75, 3) - .5) * 3.2)
 q = (np.arange(NX) * STEP) / PX - .5; HV = ni.map_coordinates(HD, np.meshgrid(q, q, indexing="ij"), order=1, mode="nearest").astype(np.float32)
 H0 = H; H = up(HV)
@@ -196,10 +202,11 @@ for i, j in cand[:26000]:
     if min(np.hypot(*(np.array([x, z]) - p)) for p, _ in passes) < (12.5 if big else 10.5) or DR[i, j] < 5.5 or SITE_D[i, j] < 3: continue
     if not sparse(x, z, d * 1.12): continue
     a = np.arctan2(z, x)
+    if VEIL[i, j] > .35: big = False
     if big:
         s = R.uniform(2.5, 3.7); hh = R.uniform(1.0, 1.5); put("peak%d" % R.integers(3), x, z, (s, s * hh, s * R.uniform(.7, 1.0)), y=h - s * .9, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.09, tall=s * hh * 2.0 - 1, wide=s * 1.25, shade=.3)
     else:
-        s = R.uniform(1.3, 2.4); g = "slab" if R.random() < .25 else "peak%d" % R.integers(3)
+        s = R.uniform(1.3, 2.4) * (1 - .4 * VEIL[i, j]); g = "slab" if R.random() < .25 else "peak%d" % R.integers(3)
         put(g, x, z, (s, s * R.uniform(.9, 1.5), s), y=h - s * .55, ry=np.pi / 2 - np.arctan2(-gz[i, j], -gx[i, j]) + R.normal() * .4, col=rockcol(x, z), cust=snowmoss(x, z), tilt=.10, tall=s * 1.4, wide=s * 1.1, shade=.35)
     block(x, z, s * .9)
 # the snow country's own peaks
@@ -521,7 +528,9 @@ mul(SNOW * ss(.55, .9, noise(12, 61)) * (1 - rockm), (.84, .92, 1.06)); mul(SNOW
 sandy = up(LAYERS[5]); mul(ss(2.0, .3, SD) * ss(-6, -1, SD), (.62, .60, .60)); mul(np.clip(ss(14, 12, RAD) * ss(6.2, 7.4, RAD), 0, 1), (.34, .27, .27)); mul(sandy * ss(2.4, 4.5, SD) * ss(.5, .8, n8) * .6, (1.10, 1.06, .96))
 # verges: trodden, dusty, a little greener just beside
 mul(ss(3.2, 1.5, DR + (n3 - .5) * 1.4) * veg * .7, (1.18, 1.02, .76))
-# round the sites
+# round the sites; ash and blight about the Hollow's
+for s in by["lair"] + by["behemoth"]:
+    d_ = np.hypot(X - s["pos"][0], Z - s["pos"][1]) - s["r"] + (n8 - .5) * 5 + (n3 - .5) * 2; m_ = ss(5.5, 0, d_)[..., None] * .8; g_ = np.array([.58, .47, .50], np.float32); tint[...] = tint * (1 - m_) + g_ * m_
 mul(ss(2.8, -.5, SITE_D + (n3 - .5) * 2) * .5, (1.12, .98, .80))
 pad = np.zeros((N, N), np.float32)
 for s in SITES:

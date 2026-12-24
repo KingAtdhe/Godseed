@@ -486,6 +486,8 @@ static func kit(n: String, from: Resource = null) -> ArrayMesh:
 ## (houses, fences, carts) and "sails" (props that turn round their local Z).
 static func nat_mat(k: String) -> ShaderMaterial:
 	if _nat_mats.has(k):
+		if k == "rock":
+			_nat_mats[k].set_shader_parameter("high_quality", GameSettings.quality == "high")
 		return _nat_mats[k]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % {"tree": "tree", "cover": "tuft", "rock": "rock", "prop": "prop", "sails": "prop",
@@ -495,6 +497,7 @@ static func nat_mat(k: String) -> ShaderMaterial:
 			m.set_shader_parameter("albedo_tex", load(NAT + "T_Foliage.png"))
 		"rock":
 			m.set_shader_parameter("albedo_arr", load("res://art/terrain/T_GroundArray_BC.png"))
+			m.set_shader_parameter("high_quality", GameSettings.quality == "high")
 		_:
 			m.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
 			m.set_shader_parameter("spin", 0.5 if k == "sails" else 0.0)

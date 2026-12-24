@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes the island's shape for tools/world/paint_world.py (heights, sector weights, roads, rivers, sites):
-##   OUT=/tmp/world.json godot --headless --path . -s tools/world/dump_world.gd
+##   OUT=/tmp/island.json godot --headless --path . -s tools/world/dump_world.gd
 ## Run it again, and paint_world.py after it, whenever WorldGen.VERSION moves.
 func _initialize() -> void:
 	var g := WorldGen.new()
