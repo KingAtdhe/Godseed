@@ -148,6 +148,8 @@ func _run() -> void:
 		await _units()
 	elif _env("SET", "battle") == "fx":
 		await _effects()
+	elif _env("SET", "battle") == "faces":
+		await _faces()
 	else:
 		await _battles()
 	quit()
@@ -235,6 +237,64 @@ func _units() -> void:
 		n += 1
 		for u in made:
 			u.free()
+
+
+## One body a picture with a camera of its own, level with it: CLOSE=1 the head and shoulders, else the whole of it.
+## YAW=degrees he turns away. ANIM=clip,seconds. Use a tall window: --resolution 540x810.
+func _faces() -> void:
+	var land := _env("BIOME", "grass")
+	var b := _camp(land)
+	b["player"] = {"Militia": 1}
+	b["enemy"] = {"Husk": 1}
+	b["hero"] = false
+	b["champion"] = ""
+	await _open(b)
+	var bf := current_scene
+	bf.set_physics_process(false)
+	bf.set_process(false)
+	for u in bf._units(0) + bf._units(1):
+		u.free()
+	var hollow: Array = UnitDefs.HOLLOW.keys()
+	var cam := Camera3D.new()
+	cam.fov = 28.0
+	bf.add_child(cam)
+	cam.make_current()
+	var ids: Array = []
+	for s in _env("IDS", "champs").split(","):
+		ids += GROUPS[s] if GROUPS.has(s) else (UnitDefs.CHAMPION_ORDER if s == "champs" else [s])
+	for id in ids:
+		var u := UnitDefs.make(id) as Unit
+		if u == null:
+			print("NO UNIT ", id)
+			continue
+		bf.add_child(u)
+		u.setup_battle(1 if id in hollow else 0)
+		u.ai_enabled = false
+		u.set_physics_process(false)
+		u.rotation.y = PI + deg_to_rad(float(_env("YAW", "20")))
+		await _frames(14)
+		var top := 0.0
+		for sk in u.find_children("*", "Skeleton3D", true, false):
+			var k := sk as Skeleton3D
+			for i in k.get_bone_count():
+				top = maxf(top, (k.global_transform * k.get_bone_global_pose(i)).origin.y)
+		if top < 0.3:
+			top = 2.0
+		if OS.get_environment("CLOSE") != "":
+			var h := Vector3(0, top * 0.93, 0)
+			for sk in u.find_children("*", "Skeleton3D", true, false):
+				var k := sk as Skeleton3D
+				for i in k.get_bone_count():
+					if String(k.get_bone_name(i)).to_lower().ends_with("head"):
+						h = (k.global_transform * k.get_bone_global_pose(i)).origin
+			var d := top * float(_env("NEAR", "0.95"))
+			cam.position = h + Vector3(0, top * 0.10, d)
+			cam.look_at(h + Vector3(0, top * 0.01, 0))
+		else:
+			cam.position = Vector3(0, top * 1.05, top * 2.75)
+			cam.look_at(Vector3(0, top * 0.52, 0))
+		await _shot("f_%s" % id)
+		u.free()
 
 
 func _battles() -> void:

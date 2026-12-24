@@ -77,8 +77,12 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.95, 0.17, 0.015) * (0.45 + 1.3 * t.g) * (0.9 + 0.2 * sin(TIME * 1.7));
 	} else if (code < 0.40) {   // cold light
-		ALBEDO = c * 0.75;
-		EMISSION = c * c * (0.62 + 0.16 * sin(TIME * 1.3 + UV.x) * wind);
+		// glass with a light in it: a bright core facing you, flaws that slide under the surface, a pale rim
+		vec2 q = UV * 2.6 + VIEW.xy * 0.45;
+		float core = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		float flaw = smoothstep(0.35, 1.0, sin(q.x * 9.0 + sin(q.y * 7.0) * 1.6) * sin(q.y * 6.0 - q.x * 4.0));
+		ALBEDO = c * 0.42;
+		EMISSION = c * c * (0.16 + 0.42 * core * core + 0.55 * flaw + 0.10 * sin(TIME * 1.3 + UV.x) * wind) + (c * 0.5 + 0.25) * pow(1.0 - core, 3.0) * 0.55;
 	} else if (code < 0.56) {   // fire, lamps, molten channels
 		float hot = smoothstep(0.10, 0.45, t.r - t.b);
 		EMISSION = c * c * hot * (2.1 + 0.35 * sin(TIME * 6.0 + UV.x * 3.0) * wind);

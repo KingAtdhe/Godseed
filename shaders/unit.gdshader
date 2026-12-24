@@ -23,6 +23,9 @@ uniform float pulse = 0.0;            // the Hollow's light breathes
 uniform float rim_amount = 1.0;
 uniform vec3 rim_col : source_color = vec3(1.0, 0.9, 0.74);
 
+uniform float fill = 0.12;            // light that comes from where you look: the sun stands behind the enemy, faces would drown in shade
+uniform vec3 fill_col : source_color = vec3(1.0, 0.93, 0.84);
+
 // the painted world steel mirrors (Look.unit_air sets them for a cave or a night)
 uniform vec3 gs_sky : source_color = vec3(0.42, 0.56, 0.80);
 uniform vec3 gs_horizon : source_color = vec3(1.0, 0.95, 0.84);
@@ -70,6 +73,7 @@ void fragment() {
 	METALLIC = 0.0;     // steel is mixed by hand below: with no reflections a metallic surface is just black
 
 	vec3 e = texture(emission_tex, UV).rgb * emission_col * emission_energy;
+	vec3 fill_dir = normalize(VIEW + vec3(-0.30, 0.42, 0.0));
 	e *= 1.0 + pulse * 0.35 * sin(TIME * 1.9 + vary.w * 6.28);
 #ifndef LOW
 	vec3 nm = texture(normal_tex, UV).rgb;
@@ -84,6 +88,8 @@ void fragment() {
 	float soft = 0.08 + rough * 0.5;
 	vec3 env = mix(gs_earth, gs_horizon, smoothstep(-soft - 0.05, soft * 0.5, r.y));
 	env = mix(env, gs_sky, smoothstep(0.1, 0.35 + soft, r.y));
+	float fl = clamp(dot(n, fill_dir) * 0.75 + 0.25, 0.0, 1.0);
+	e += c * fill_col * (fill * fl * fl * (1.0 - 0.6 * metal) * mix(0.55, 1.0, ao) * mix(0.35, 1.0, ground));
 	float fres = pow(1.0 - ndv, 4.0);
 	vec3 tone = c * (1.45 - 0.55 * smoothstep(0.25, 0.8, luma(c))) + 0.055;     // black steel still shows its form, a worn white edge does not shout
 	vec3 steel = env * mix(tone, vec3(1.0), fres * 0.6);
@@ -93,7 +99,7 @@ void fragment() {
 	e += rim_col * rim * rim_amount * (0.05 + 0.55 * mix(c, vec3(luma(c)), 0.35)) ;
 	e += vec3(1.0, 0.86, 0.66) * flash * 0.6 * pow(1.0 - ndv, 4.0) + c * flash * 0.7;     // his own colours light up, his rim burns
 #else
-	e += c * (flash * 1.1 + metal * 0.35);
+	e += c * (flash * 1.1 + metal * 0.35 + fill * 0.8 * clamp(dot(NORMAL, fill_dir), 0.0, 1.0) * ground);
 #endif
 	ALBEDO = c * (1.0 - 0.72 * metal);
 	EMISSION = e;

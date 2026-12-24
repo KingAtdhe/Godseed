@@ -277,34 +277,11 @@ def crest(seed, far=False, tall=2.5):
     return m
 
 
-# ------------------------------------------------------------------------------------------------- folk and beasts
-def folk(seed=1, woman=False):
-    """Someone on the road, 1.75 m: tunic, legs or skirt, arms, hood or hat, a bundle. White cloth takes the instance's colour; UV2.y
-    = -1, 1 marks the legs and arms that swing (road_life.gdshader)."""
-    m = A(seed); sk = (.95, .72, .55); W_ = (1, 1, 1); br = (.42, .30, .22)
-    def T(p, r, c, sl="plaster", n=6, sw=0.):
-        k = len(m.u2); m.tube(p, r, sl, c, n, 1.4)
-        for q in m.u2[k:]: q[:, 1] = sw
-    if woman: T([(0, .08, 0), (0, .55, 0), (0, .98, 0)], [.25, .20, .13], W_, n=8)
-    else:
-        for x, w in ((.09, .35), (-.09, -.35)): T([(x, .92, 0), (x, .48, 0), (x, .06, .03)], [.085, .07, .065], br, n=5, sw=w); T([(x, .05, -.04), (x, .05, .13)], [.05, .045], (.25, .17, .12), n=4, sw=w)
-    T([(0, .72, 0), (0, .96, 0), (0, 1.28, 0), (0, 1.42, 0)], [(.20, .16) if not woman else (.16, .13), (.16, .12), (.20, .14), (.09, .08)], W_, n=8); T([(0, .93, 0), (0, .97, 0)], [.18, .18], br, n=8)
-    for x, w in ((.22, -.3), (-.22, .3)): T([(x, 1.32, 0), (x * 1.15, 1.08, .02), (x * 1.05, .86, .10)], [.065, .055, .045], W_, n=5, sw=w); m.lump((x * 1.05, .83, .11), .05, "plaster", sk, 6)
-    m.lump((0, 1.57, .01), .125, "plaster", sk, 10, (.92, 1.1, 1)); m.lump((0, 1.63, -.02), .14, "plaster", (.35, .22, .14) if seed % 2 else (.8, .6, .3), 8, (1, .82, 1))
-    if seed % 3 == 0: m.cyl(.24, .22, .03, (0, 1.68, 0), "hay", (1, .85, .6), 9, cap="hay", foot=1); m.cyl(.13, .09, .13, (0, 1.70, 0), "hay", (1, .85, .6), 8, cap="hay", foot=1)
-    if seed % 3 == 1: m.lump((0, 1.16, -.24), .20, "cloth", (.85, .66, .45), 9, (1, 1.15, .7))
-    return m
-
-
-def beast(kind, col=(.46, .24, .13)):
-    import make_buildings as MB
-    m = A(3); MB.horse(m, (0, 0, 0), 0, col, 1., kind=kind); return m
-
-
+# ------------------------------------------------------------------------------------------------- folk and beasts: make_folk.py
 def oxcart():
-    """A loaded cart behind its ox, 4.6 m from nose to tail, facing +z."""
+    """A loaded cart, its shafts toward +z; the ox between them is folk (MapProps.road_life)."""
     import make_buildings as MB
-    m = A(5); MB.wagon(m, (0, 0, -1.6), -np.pi / 2, False); m.sacks((-.2, .9, -1.9), 5); m.barrel((.25, .85, -1.0), .8); MB.horse(m, (0, 0, 1.0), 0, (.50, .32, .20), .95, kind="cow"); return bake(m, 24, 1.6, .5)
+    m = A(5); MB.wagon(m, (0, 0, -1.6), -np.pi / 2, False); m.sacks((-.2, .9, -1.9), 5); m.barrel((.25, .85, -1.0), .8); [m.bm((x, .78, -.3), (x, .95, 1.55), .09, (.72, .55, .40)) for x in (.42, -.42)]; return bake(m, 24, 1.6, .5)
 
 
 # ------------------------------------------------------------------------------------------------- houses
@@ -542,7 +519,7 @@ def menhir():
     for x0, y0, x1, y1 in ((0, .9, 0, 1.7), (0, 1.25, .18, 1.5), (0, 1.25, -.18, 1.5)): m.beam((x0 + .04, y0, .39), (x1 + .06, y1, .34), .06, "gold", (1.6, 1.3, .9), .05); m.c[-1][:, 3] = .5
     for i in range(4): a = i * 1.57 + .4; m.lump((np.cos(a) * .5, .0, np.sin(a) * .42), .18, "leaf", (.60, .85, .42), 8)
     return bake(m, 24, 1.6, .5)
-KIT_PROP.update({"firebowl": firebowl(), "menhir": menhir(), "folk0": folk(1), "folk1": folk(3), "folk2": folk(2, True), "sheep": beast("sheep"), "cow": beast("cow", (.55, .33, .20)), "horse": beast("horse"), "oxcart": oxcart()})
+KIT_PROP.update({"firebowl": firebowl(), "menhir": menhir(), "oxcart": oxcart()})
 arch.LOD = 1
 KIT_PROP.update({"cottage0_f": house(3.6, 4.6, 2.2, 2.6, 1, "thatch", (1, .96, .90), seed=2), "cottage1_f": house(3.7, 5.0, 2.3, 2.6, 1, "roof", R1, lean_to=True, seed=3), "house0_f": house(3.9, 5.2, 2.4, 2.8, 2, "roof", R1, jetty=.22, seed=4),
                  "house1_f": house(4.3, 5.6, 2.5, 3.0, 2, "slate", (1.05, 1.02, 1.0), pcol=(1.02, .95, .82), jetty=.18, seed=5), "barn_f": house(5.0, 7.0, 3.0, 3.2, 1, "thatch", (.95, .88, .80), pcol=(1.05, .50, .36), chimney=0, timber="plank", seed=6), "windmill_f": windmill()})

@@ -778,53 +778,187 @@ static func painted_world() -> Node3D:
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, b[3]).scaled(Vector3.ONE * float(b[4])), Vector3(b[1], 0.0, b[2])))
 		_put_multi(root, mm, Vector3.ZERO, nat_mat("boat"), 0.0, 0.0, false)
 	if GameSettings.quality == "high" and not GameSettings.reduce_motion:
-		road_life(root, r.get_meta("ways"), 46, 14)
+		road_life(root, r.get_meta("ways"), 14)
+	folk(root, r.get_meta("ways") if not GameSettings.reduce_motion else [], ROAD_FOLK, _herds(r))
 	return root
 
 
-## Life on the roads (road_life.gdshader): `folk` walkers and `carts` ox carts going to and fro, four draws, no script.
-## ways = [{len, pts: 64 x [x, y, z]}, ...]; near = metres to where they are drawn; big = people a little larger than life.
-static func road_life(parent: Node3D, ways: Array, folk: int, carts: int, near: float = 100.0, big: float = 0.62) -> void:
-	if ways.is_empty():
-		return
+# ------------------------------------------------------------------------------------------------- people and beasts
+## Who walks the island's roads, and how many of each (tools/world/make_folk.py has the models).
+const ROAD_FOLK := {"peasant": 14, "trader": 10, "woman": 10, "guard": 8, "child": 4, "priest": 4}
+const FOLK_GLB := "res://art/world/folk/SM_Folk.glb"
+const FOLK_CLOTH := [Color(0.52, 0.17, 0.10), Color(0.17, 0.27, 0.42), Color(0.36, 0.36, 0.15), Color(0.62, 0.45, 0.22), Color(0.20, 0.33, 0.22), Color(0.40, 0.20, 0.32)]
+const FOLK_CLOTH_2 := [Color(0.24, 0.20, 0.17), Color(0.33, 0.27, 0.20), Color(0.19, 0.23, 0.30), Color(0.42, 0.34, 0.24), Color(0.30, 0.15, 0.11), Color(0.23, 0.27, 0.19)]
+const FOLK_HAIR := [Color(0.16, 0.09, 0.05), Color(0.30, 0.16, 0.07), Color(0.52, 0.33, 0.14), Color(0.06, 0.045, 0.04), Color(0.48, 0.18, 0.06), Color(0.55, 0.52, 0.48)]
+const FOLK_SKIN := [Color(0.80, 0.52, 0.37), Color(0.66, 0.40, 0.26), Color(0.86, 0.60, 0.46), Color(0.42, 0.24, 0.15)]
+## A beast's joints (y and z of shoulder, elbow, hip, knee; neck; tail), its step in metres, how far its legs swing and its
+## head goes down, and its coats (the last list: mane, ears, tail tips).
+const BEASTS := {
+	"horse": [Vector4(1.22, 0.46, 0.70, 0.485), Vector4(1.25, -0.56, 0.72, -0.64), Vector2(1.30, 0.60), Vector2(1.48, 0.0), 1.9, 0.36, 0.95,
+			[Color(0.30, 0.13, 0.055), Color(0.17, 0.085, 0.045), Color(0.52, 0.29, 0.12), Color(0.72, 0.66, 0.57), Color(0.075, 0.058, 0.055), Color(0.42, 0.20, 0.09)],
+			[Color(0.035, 0.026, 0.022), Color(0.05, 0.03, 0.02), Color(0.70, 0.58, 0.38), Color(0.58, 0.54, 0.48), Color(0.03, 0.025, 0.025), Color(0.10, 0.05, 0.03)]],
+	"cow": [Vector4(1.00, 0.46, 0.58, 0.47), Vector4(1.00, -0.60, 0.58, -0.67), Vector2(1.12, 0.66), Vector2(1.36, 0.0), 1.4, 0.26, 0.85,
+			[Color(0.36, 0.17, 0.08), Color(0.25, 0.12, 0.06), Color(0.52, 0.33, 0.16), Color(0.10, 0.08, 0.075), Color(0.44, 0.22, 0.10), Color(0.62, 0.50, 0.36)],
+			[Color(0.12, 0.07, 0.04), Color(0.12, 0.07, 0.04), Color(0.35, 0.22, 0.12), Color(0.05, 0.04, 0.04), Color(0.16, 0.09, 0.05), Color(0.5, 0.4, 0.3)]],
+	"sheep": [Vector4(0.52, 0.24, 0.31, 0.245), Vector4(0.52, -0.30, 0.31, -0.295), Vector2(0.72, 0.34), Vector2(0.70, 0.0), 0.62, 0.30, 0.80,
+			[Color(1.0, 1.0, 1.0), Color(0.92, 0.90, 0.86), Color(1.04, 1.0, 0.92), Color(0.42, 0.34, 0.28), Color(0.97, 0.95, 0.90), Color(1.0, 0.97, 0.90)], []],
+	"chicken": [Vector4(0.20, 0.0, 0.1, 0.0), Vector4(0.14, 0.01, 0.07, 0.01), Vector2(0.24, 0.07), Vector2(0.26, 0.0), 0.16, 0.45, 1.25,
+			[Color(0.90, 0.84, 0.72), Color(0.46, 0.20, 0.08), Color(0.24, 0.20, 0.18), Color(0.62, 0.36, 0.14), Color(0.88, 0.80, 0.66), Color(0.40, 0.17, 0.08)], []],
+	"dog": [Vector4(0.44, 0.16, 0.27, 0.16), Vector4(0.44, -0.24, 0.27, -0.28), Vector2(0.55, 0.24), Vector2(0.60, 0.0), 0.75, 0.50, 0.70,
+			[Color(0.45, 0.27, 0.13), Color(0.12, 0.10, 0.09), Color(0.60, 0.48, 0.34), Color(0.32, 0.19, 0.10), Color(0.72, 0.65, 0.55), Color(0.28, 0.25, 0.23)],
+			[Color(0.16, 0.09, 0.05), Color(0.06, 0.05, 0.045), Color(0.30, 0.20, 0.12), Color(0.12, 0.07, 0.04), Color(0.38, 0.28, 0.20), Color(0.12, 0.10, 0.09)]]}
+
+
+static var _folk_mesh := {}
+
+
+static func folk_mesh(k: String) -> Mesh:
+	if _folk_mesh.is_empty():
+		var n: Node = scene(FOLK_GLB).instantiate()
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			_folk_mesh[String(mi.name).to_lower()] = (mi as MeshInstance3D).mesh
+		n.free()
+	return _folk_mesh[k]
+
+
+static func _pal(from: Array, n: int) -> PackedColorArray:
+	var out := PackedColorArray()
+	for i in n:
+		out.append((from[i % from.size()] as Color) if not from.is_empty() else Color.WHITE)
+	return out
+
+
+static func folk_mat(kind: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/folk.gdshader")
+	var b: Array = BEASTS.get("cow" if kind == "ox" else kind, [])
+	m.set_shader_parameter("pal_a", _pal(b[7] if not b.is_empty() else FOLK_CLOTH, 6))
+	m.set_shader_parameter("pal_b", _pal(FOLK_CLOTH_2, 6))
+	m.set_shader_parameter("pal_hair", _pal(b[8] if not b.is_empty() else FOLK_HAIR, 6))
+	m.set_shader_parameter("pal_skin", _pal(FOLK_SKIN, 4))
+	m.set_shader_parameter("house", Game.banner_colour())
+	m.set_shader_parameter("still", 1.0 if GameSettings.reduce_motion else 0.0)
+	if not b.is_empty():
+		m.set_shader_parameter("beast", true)
+		for i in 7:
+			m.set_shader_parameter(["fore", "hind", "neck", "tail", "cycle", "amp", "graze"][i], b[i])
+	elif kind == "child":
+		m.set_shader_parameter("fore", Vector4(0.82, 0.0, 0.67, 0.0))
+		m.set_shader_parameter("hind", Vector4(0.57, 0.0, 0.30, 0.0))
+		m.set_shader_parameter("neck", Vector2(0.88, 0.0))
+		m.set_shader_parameter("cycle", 0.95)
+	return m
+
+
+## A crowd: walkers = {kind: how many} on `ways` (see road_life), placed = {kind: [[position, turn, what he does (folk.gdshader),
+## size], ...]}. One draw a kind, two with shadows. big = people a little larger than life beside the map's small towns.
+static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dictionary = {}, near: float = 100.0, big: float = 0.62,
+		shadow: bool = false) -> void:
+	var tex: ImageTexture = null
+	var weight := []
+	var reach := 60.0
+	if not ways.is_empty():
+		var w := _ways_tex(ways)
+		tex = w[0]
+		weight = w[1]
+		reach = w[2]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 88
+	var few := 1.0 if GameSettings.quality == "high" else 0.4
+	var kinds := walkers.keys()
+	for k in placed:
+		if not k in kinds:
+			kinds.append(k)
+	for kind: String in kinds:
+		var go: int = ceili(int(walkers.get(kind, 0)) * few) if tex != null else 0
+		var stand: Array = placed.get(kind, [])
+		if go + stand.size() == 0:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = folk_mesh(kind)
+		mm.instance_count = go + stand.size()
+		for i in go:
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * big * rng.randf_range(0.94, 1.07)), Vector3.ZERO))
+			mm.set_instance_custom_data(i, Color(weight[rng.randi() % weight.size()], rng.randf(), rng.randf_range(0.85, 1.15) * big * (1.25 if kind != "child" else 1.05),
+					rng.randf_range(0.25, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0)))
+		for i in stand.size():
+			var q: Array = stand[i]
+			var at: Vector3 = q[0]
+			reach = maxf(reach, maxf(absf(at.x), absf(at.z)))
+			mm.set_instance_transform(go + i, Transform3D(Basis(Vector3.UP, float(q[1])).scaled(Vector3.ONE * float(q[3])), at))
+			mm.set_instance_custom_data(go + i, Color(-1.0 - float(q[2]), fposmod(i * 0.618 + at.x * 0.13, 1.0), 0.0, 0.0))
+		var mat := folk_mat(kind)
+		if tex != null:
+			mat.set_shader_parameter("ways", tex)
+			mat.set_shader_parameter("rows", float(ways.size()))
+		mat.set_shader_parameter("hide_from", near * 0.85)
+		mat.set_shader_parameter("hide_to", near)
+		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 0.0, shadow and GameSettings.quality == "high")
+		mmi.name = "Folk_" + kind
+		mmi.custom_aabb = AABB(Vector3(-reach, -2, -reach), Vector3(reach * 2.0, 40, reach * 2.0))
+
+
+## Beasts at grass on the island (paint_world.py): {kind: [[place, turn, grazing, size]]}.
+static func _herds(r: Resource) -> Dictionary:
+	var out := {}
+	for h: Array in (r.get_meta("herds") if r.has_meta("herds") else []):
+		if not out.has(h[0]):
+			out[h[0]] = []
+		out[h[0]].append([Vector3(h[1], h[2], h[3]), h[4], 3, h[5]])
+	return out
+
+
+## [the texture of the ways, one entry a stretch of 14 m, how far they reach]
+static func _ways_tex(ways: Array) -> Array:
 	var img := Image.create(64, ways.size(), false, Image.FORMAT_RGBAF)
 	var reach := 0.0
+	var weight := []
 	for j in ways.size():
 		for i in 64:
 			var p: Array = ways[j]["pts"][i]
 			img.set_pixel(i, j, Color(p[0], p[1], p[2], ways[j]["len"]))
 			reach = maxf(reach, maxf(absf(p[0]), absf(p[2])))
-	var tex := ImageTexture.create_from_image(img)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 88
-	var weight := []
-	for j in ways.size():
 		for q in maxi(1, int(float(ways[j]["len"]) / 14.0)):
 			weight.append(j)
-	const CLOTH := [Color(0.62, 0.30, 0.22), Color(0.28, 0.42, 0.62), Color(0.55, 0.52, 0.30), Color(0.72, 0.62, 0.44), Color(0.36, 0.48, 0.34),
-			Color(0.60, 0.44, 0.60), Color(0.85, 0.78, 0.66)]
-	for kind in [["folk0", folk / 3.0, 1.15], ["folk1", folk / 3.0, 1.0], ["folk2", folk / 3.0, 1.05], ["oxcart", carts, 0.8]]:
+	return [ImageTexture.create_from_image(img), weight, reach]
+
+
+## Ox carts on the roads (road_life.gdshader) going to and fro, two draws, no script.
+## ways = [{len, pts: 64 x [x, y, z]}, ...]; near = metres to where they are drawn; big = people a little larger than life.
+static func road_life(parent: Node3D, ways: Array, carts: int, near: float = 100.0, big: float = 0.62) -> void:
+	if ways.is_empty() or carts == 0:
+		return
+	var w := _ways_tex(ways)
+	var reach: float = w[2]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 88
+	for kind in ["oxcart", "ox"]:
+		rng.seed = 88
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
+		mm.use_colors = kind == "oxcart"
 		mm.use_custom_data = true
-		mm.mesh = kit(kind[0])
-		mm.instance_count = ceili(kind[1])
-		if mm.instance_count == 0:
-			continue
-		var cart: bool = kind[0] == "oxcart"
-		for i in mm.instance_count:
-			var c: Color = Color.WHITE if cart else (CLOTH[rng.randi() % CLOTH.size()] as Color).lightened(rng.randf() * 0.25)
-			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * big * (rng.randf_range(0.94, 1.08) if not cart else 0.95)), Vector3.ZERO))
-			mm.set_instance_color(i, c)
-			mm.set_instance_custom_data(i, Color(weight[rng.randi() % weight.size()], rng.randf(), rng.randf_range(0.85, 1.15) * float(kind[2]) * big / 0.9,
-					rng.randf_range(0.25, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0) * (0.35 if cart else 1.0)))
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/road_life.gdshader")
-		mat.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
-		mat.set_shader_parameter("ways", tex)
+		mm.mesh = kit("oxcart") if kind == "oxcart" else folk_mesh("ox")
+		mm.instance_count = carts
+		for i in carts:
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * big * 0.95), Vector3.ZERO))
+			if kind == "oxcart":
+				mm.set_instance_color(i, Color.WHITE)
+			mm.set_instance_custom_data(i, Color(w[1][rng.randi() % w[1].size()], rng.randf(), rng.randf_range(0.85, 1.15) * 0.8 * big / 0.9,
+					rng.randf_range(0.25, 0.85) * (1.0 if rng.randf() < 0.5 else -1.0) * 0.35))
+		var mat: ShaderMaterial
+		if kind == "ox":
+			mat = folk_mat("ox")
+			mat.set_shader_parameter("ahead", 1.0)
+		else:
+			mat = ShaderMaterial.new()
+			mat.shader = load("res://shaders/road_life.gdshader")
+			mat.set_shader_parameter("albedo_arr", load(NAT + "T_PropArray.png"))
+			mat.set_shader_parameter("stride", 0.0)
+		mat.set_shader_parameter("ways", w[0])
 		mat.set_shader_parameter("rows", float(ways.size()))
-		mat.set_shader_parameter("stride", 0.0 if cart else 1.25 / big)
 		mat.set_shader_parameter("hide_from", near * 0.85)
 		mat.set_shader_parameter("hide_to", near)
 		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 300.0, false)
@@ -985,8 +1119,7 @@ static var _crystal_mat: ShaderMaterial
 static var _crystal_mesh: ArrayMesh
 
 
-## Hollow crystal growths: six-sided prisms with cut tips, leaning out of one root, dark at the foot and bright at the
-## tip. One mesh; scale it to its height in metres.
+## Hollow crystal growths: uneven prisms with cut tips, leaning out of one root, dark at the foot, a light inside. One mesh; scale it to its height in metres.
 static func _crystals(parent: Node3D, pos: Vector3, h: float, rot_y: float, lean: Vector2 = Vector2.ZERO) -> void:
 	if _crystal_mat == null:
 		_crystal_mat = ShaderMaterial.new()
@@ -997,33 +1130,42 @@ static func _crystals(parent: Node3D, pos: Vector3, h: float, rot_y: float, lean
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		st.set_smooth_group(-1)
-		for i in 6:
-			var tall := 1.0 if i == 0 else rng.randf_range(0.34, 0.72)
-			var rad := tall * (0.15 if i == 0 else rng.randf_range(0.13, 0.19))
-			var a := TAU * i / 5.0 + rng.randf_range(-0.3, 0.3)
-			var up := (Vector3.UP + Vector3(cos(a), 0, sin(a)) * (0.08 if i == 0 else rng.randf_range(0.35, 0.75))).normalized()
-			var foot := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else 0.1) - up * 0.12
+		for i in 9:      # a great one, its young round it, splinters at the foot
+			var tall := 1.0 if i == 0 else (rng.randf_range(0.42, 0.74) if i < 6 else rng.randf_range(0.16, 0.28))
+			var rad := tall * (0.13 if i == 0 else rng.randf_range(0.11, 0.17))
+			var a := TAU * i / 5.0 + rng.randf_range(-0.3, 0.3) + (0.5 if i > 5 else 0.0)
+			var up := (Vector3.UP + Vector3(cos(a), 0, sin(a)) * (0.07 if i == 0 else rng.randf_range(0.30, 0.72) * (1.0 if i < 6 else 1.6))).normalized()
+			var foot := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else (0.09 if i < 6 else 0.20)) - up * 0.10
 			var sx := up.cross(Vector3.FORWARD).normalized()
 			var sz := sx.cross(up)
+			var sides := 6 if i < 6 else 5
+			var wide := []      # no regular prism: broad and narrow facets
+			var turn := 0.0
+			for q in sides:
+				wide.append(turn)
+				turn += rng.randf_range(0.6, 1.4)
 			var rings := []
-			for lv in 2:
+			for lv in 3:
 				var ring := []
-				for q in 6:
-					var b := TAU * q / 6.0
-					var rr: float = rad * ([0.8, 1.0][lv] as float)
+				for q in sides:
+					var b: float = TAU * float(wide[q]) / turn
+					var rr: float = rad * ([0.72, 1.0, 0.90][lv] as float)
 					# the shoulder is cut at a slant, so no two tips match
-					var y: float = 0.0 if lv == 0 else tall * (0.74 + 0.1 * cos(b + i))
+					var y: float = [0.0, tall * 0.42, tall * (0.72 + 0.12 * cos(b + i * 2.0))][lv]
 					ring.append(foot + up * y + (sx * cos(b) + sz * sin(b)) * rr)
 				rings.append(ring)
-			var tip := foot + up * tall + sx * rad * 0.3
-			var dark := Color(0, 0, 0)
-			var mid := Color(0.55, 0.55, 0.55)
-			var lit := Color(1, 1, 1)
-			for q in 6:
-				var n := (q + 1) % 6
-				for v in [[rings[0][q], dark], [rings[1][q], mid], [rings[1][n], mid], [rings[0][q], dark], [rings[1][n], mid],
-						[rings[0][n], dark], [rings[1][q], mid], [tip, lit], [rings[1][n], mid]]:
-					st.set_color(v[1])
+			var tip := foot + up * tall + (sx * cos(i * 2.2) + sz * sin(i * 2.2)) * rad * 0.34
+			var light := [Color(0, 0, 0), Color(0.45, 0, 0), Color(0.75, 0, 0), Color(1, 0, 0)]
+			for q in sides:
+				var n := (q + 1) % sides
+				for lv in 2:
+					for v in [[lv, q, 0.0], [lv + 1, q, 0.0], [lv + 1, n, 1.0], [lv, q, 0.0], [lv + 1, n, 1.0], [lv, n, 1.0]]:
+						st.set_color(light[v[0]])
+						st.set_uv(Vector2(v[2], 0))
+						st.add_vertex(rings[v[0]][v[1]])
+				for v in [[rings[2][q], 2, 0.0], [tip, 3, 0.5], [rings[2][n], 2, 1.0]]:
+					st.set_color(light[v[1]])
+					st.set_uv(Vector2(v[2], 0))
 					st.add_vertex(v[0])
 		st.generate_normals()
 		_crystal_mesh = st.commit()
@@ -1100,7 +1242,8 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	_model(root, "hollow_lair", "HollowLair", Vector3.ZERO, 1.0, [0.0, 0.6, -0.6, 0.3, -0.3][rng.randi() % 5])
+	# four kinds of lair: a crown of slabs, ribs over a pit, a drowned temple, a nest of thorns
+	_model(root, "hollow_lair", "HollowLair" + ["", "B", "C", "D"][posmod(rng_seed, 4)], Vector3.ZERO, 1.0, [0.0, 0.6, -0.6, 0.3, -0.3][rng.randi() % 5])
 	if level > 2 and GameSettings.quality == "high":
 		_begin()
 		for i in mini(level - 2, 6):

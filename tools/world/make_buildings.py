@@ -276,6 +276,7 @@ def forge(g):
 
 @bld("GreatForge", "greatforge")
 def greatforge(g):
+    if g: return greatforge_grand()
     m = A(17); BA = (1.05, 1.0, 1.0); GO = (1.0, .82, .6)
     m.cb((11.6, .8, 10.6), (0, 0, 0), "basalt", BA, b=.14, tile=1.8); m.cb((9.4, 1.3, 7.2), (0, .8, -1.2), "basalt", BA, b=.14, tile=1.8); m.cb((7.0, 2.4, 4.4), (0, 2.1, -2.0), "basalt", BA, b=.16, tile=1.8); m.cb((4.4, 1.6, 3.2), (0, 4.5, -2.2), "basalt", BA, b=.16, tile=1.8)
     for y, w, d, z in ((.48, 11.72, 10.72, 0), (1.76, 9.52, 7.32, -1.2), (4.1, 7.12, 4.52, -2.0)): m.cb((w, .14, d), (0, y, z), "gold", GO, b=.03, tile=1.6)
@@ -298,8 +299,59 @@ def greatforge(g):
     return m
 
 
+def lava(m, pts, w=.8):
+    """A channel of molten metal along points; it falls where they go straight down."""
+    for a, b in zip(pts, pts[1:]): k = len(m.c); m.beam(a, b, w, "magma", (1.5, 1.2, .9), .10, tile=1.2); [c.__setitem__((slice(None), 3), .5) for c in m.c[k:]]
+
+
+def greatforge_grand():
+    """The Grand forge: a mountain of basalt with a furnace for a heart. One great stack banded with gold, a mouth two storeys high under a
+    crossed pair of hammers, lava falling down three terraces into basins, colossal smiths of gold beside the stairs."""
+    m = A(17); BA = (1.05, 1.0, 1.0); GO = (1.0, .82, .6); D2 = (.80, .74, .76)
+    for (w, h, d), y, z in (((12.0, .8, 11.0), 0, 0), ((10.4, 1.5, 7.8), .8, -1.3), ((8.6, 2.9, 5.4), 2.3, -2.1), ((6.0, 2.6, 4.2), 5.2, -2.3)): m.cb((w, h, d), (0, y, z), "basalt", BA, b=.16, tile=1.8); m.cb((w + .14, .16, d + .14), (0, y + h - .30, z), "gold", GO, b=.03, tile=1.6)
+    # the great stack, windows of fire round it, four lesser ones
+    m.cyl(2.05, 1.55, 3.6, (0, 7.8, -2.4), "basalt", BA, 14, tile=1.8, cap=None); m.cyl(1.55, 1.75, 1.2, (0, 11.4, -2.4), "basalt", BA, 14, tile=1.8, cap=None)
+    for y, r, h in ((8.0, 2.16, .30), (9.9, 1.92, .30), (12.4, 1.96, .34)): m.ring(.9, r, y, h, (0, 0, -2.4), "gold", GO, 14)
+    m.cb((2.3, .12, 2.3), (0, 12.62, -2.4), "magma", (1.5, 1.2, 1, .5)); [m.flame((np.cos(k * 1.26) * .7, 12.65, -2.4 + np.sin(k * 1.26) * .7), 1.5) for k in range(5)]
+    for k in range(8): a = k * PI / 4 + PI / 8; m.arch((np.cos(a) * 1.86, 8.5, -2.4 + np.sin(a) * 1.86), PI / 2 - a, .62, .7, GO, "gold", "fire", d=.22, n=5, t=.13, step=False)
+    for x, h, z in ((-2.55, 3.4, -3.3), (2.55, 3.4, -3.3), (-3.9, 3.0, -3.6), (3.9, 3.0, -3.6)):
+        y = 7.8 if abs(x) < 3 else 5.2; m.cyl(.62, .48, h, (x, y, z), "basalt", BA, 9, tile=1.6, cap=None); m.ring(.3, .70, y + h - .1, .3, (x, 0, z), "gold", GO, 9); m.ring(.3, .70, y + h * .4, .2, (x, 0, z), "iron", WHITE, 9); m.cb((.62, .1, .62), (x, y + h + .1, z), "magma", (1.5, 1.2, 1, .5))
+    # buttresses like the ribs of a bellows
+    for s in (1, -1):
+        for z in (-3.4, -1.9, -.4):
+            for (a, b, w) in (((s * 5.0, .8, z), (s * 4.3, 5.4, z), .62), ((s * 4.3, 5.4, z), (s * 3.0, 7.5, z), .50)): m.bm(a, b, w, BA, sl="basalt")
+            m.cb((.8, .3, .8), (s * 4.35, 5.3, z), "gold", GO, b=.05)
+    # the mouth
+    m.arch((0, 2.3, .72), 0, 3.4, 2.5, BA, "basalt", "fire", d=.9, n=11, t=.62, step=False, key="gold"); m.arch((0, 2.3, .98), 0, 3.2, 2.35, GO, "gold", None, d=.24, n=11, t=.16, step=False) if False else None
+    for x, z, h in ((-1.0, 1.0, 1.7), (.0, 1.1, 2.3), (.95, 1.0, 1.8), (-.45, 1.4, 1.2), (.5, 1.4, 1.3)): m.flame((x, 2.4, z), h)
+    # crossed hammers over it
+    for s in (1, -1): m.bm((s * 1.75, 5.7, 1.0), (-s * 1.25, 8.6, .55), .26, OAK); m.bm((-s * 1.62, 8.30, .60), (-s * .72, 9.10, .50), .80, (1.3, 1.3, 1.4), sl="iron"); m.bm((-s * 1.68, 8.24, .61), (-s * 1.50, 8.40, .59), .88, GO, sl="gold"); m.bm((-s * .84, 9.0, .51), (-s * .66, 9.16, .49), .88, GO, sl="gold")
+    m.lump((0, 7.25, .85), .55, "gold", GO, 18, (1, 1, .45)); shield(m, (0, 7.25, 1.02), 0, .48)
+    for s in (1, -1):
+        lava(m, [(s * 1.2, 2.34, 1.5), (s * 3.2, 2.34, 1.9), (s * 3.2, 2.34, 2.72), (s * 3.2, .84, 2.76), (s * 3.2, .84, 4.3)], .95); lava(m, [(s * 3.35, 5.24, -.35), (s * 3.35, 5.24, .72), (s * 3.35, 2.34, .76), (s * 3.35, 2.34, 1.7)], .7)
+        m.ring(.75, 1.25, .8, .45, (s * 3.2, 0, 4.5), "basalt", BA, 12); m.ring(0, .80, .8, .30, (s * 3.2, 0, 4.5), "magma", (1.5, 1.2, .9, .5), 12); m.ring(1.15, 1.32, 1.16, .12, (s * 3.2, 0, 4.5), "gold", GO, 12)
+        # the smiths
+        m.cb((1.5, 1.5, 1.5), (s * 5.05, .8, 4.0), "basalt", BA, tile=1.6); m.cb((1.62, .14, 1.62), (s * 5.05, 2.16, 4.0), "gold", GO, b=.03); smith(m, (s * 5.05, 2.3, 4.0), 1.55, s)
+        m.hang((s * 2.62, 4.9, .64), 0, .85, 2.3); m.hang((s * 4.2, 2.2, 2.64), 0, .9, 1.35); m.cb((.45, 1.0, .45), (s * 1.75, .8, 5.0), "basalt", BA); m.brazier((s * 1.75, 1.8, 5.0), .1, .9, stem=False); m.brazier((s * 4.7, 2.3, 1.9), .7, 1.0)
+        m.cb((1.5, 5.6, 1.5), (s * 5.1, .0, -4.3), "basalt", BA, tile=1.8); m.cb((1.7, .2, 1.7), (s * 5.1, 5.3, -4.3), "gold", GO, b=.03); m.rcone(1.15, 1.9, (s * 5.1, 5.6, -4.3), "slate", (.8, .5, .45), 8)
+    m.stairs(2.6, 5, (0, 0, 6.15), 0, .16, .3, "basalt", BA); m.stairs(2.4, 9, (0, .8, 4.75), 0, .166, .23, "basalt", BA, .3, "basalt")
+    m.cb((2.1, .5, 1.3), (0, 2.3, 2.2), "basalt", BA, tile=1.6); anvil(m, (0, 2.5, 2.2), 0, 2.1); m.lump((.1, 4.1, 2.2), .24, "magma", (1.6, 1.3, .9, .5), 10, (2, .5, 1))
+    return m
+
+
+def smith(m, at, s=1., side=1, col=(1.0, .82, .6)):
+    """A colossus of bronze leaning on his hammer: broad, bare-armed, an apron, a beard."""
+    Q = m.frame(at, 0); q = lambda *p: Q(*(np.array(p, float) * s)); T = lambda P, R, sl="gold", c=col, n=8: m.tube([q(*p) for p in P], [np.array(r) * s if np.ndim(r) else r * s for r in R], sl, c, n)
+    for x in (.17, -.17): T([(x, 0, .04), (x, .45, .02), (x * .9, .85, 0)], [.13, .12, .16]); T([(x, .06, .0), (x, .06, .2)], [.10, .08])
+    T([(0, .78, 0), (0, 1.1, 0), (0, 1.45, 0), (0, 1.62, 0)], [(.27, .19), (.25, .18), (.37, .22), (.20, .15)]); T([(0, .38, .17), (0, 1.0, .20), (0, 1.35, .22)], [(.22, .03), (.21, .04), (.13, .03)], "iron", (.8, .7, .62), 6)
+    m.lump(q(0, 1.78, .03), .155 * s, "gold", np.array(col) * 1.08, 14, (.9, 1.12, 1)); m.lump(q(0, 1.68, .12), .11 * s, "gold", np.array(col) * .8, 10, (1, 1.2, .7))
+    for k in (1, -1): T([(k * .36, 1.50, 0), (k * .48, 1.22, .10), (k * .14, 1.05, .42)], [.14, .12, .09])
+    T([(0, .05, .45), (0, 1.12, .45)], [.045, .045], "beam", OAK, 6); m.cb((.52 * s, .26 * s, .28 * s), q(0, 0, .45), "iron", (1.35, 1.35, 1.45), 0, .03); return m
+
+
 @bld("HallOfLaw", "hall_of_law")
 def hall_of_law(g):
+    if g: return hall_grand()
     m = A(18); W, D = 8.4, 6.2; z = -1.3
     for k in range(4): m.cb((W + 3.0 - k * .5, .24, D + 4.4 - k * .55), (0, k * .24, .3), "marble", MARB, tile=2.2)
     y = .96; body(m, W, 4.2, D, (0, y, z), "marble", MARB, tile=2.2, q=False); m.cb((W + .4, .35, D + .4), (0, y + 4.2, z), "marble", MARB, tile=2.2, under=True); m.box((W + .2, .5, D + .2), (0, y + 3.7, z), "frieze", (.95, .95, .95), tile=.5, foot=1); m.cb((W + .1, .55, D + .1), (0, y + 4.5, z), "marble", MARB, tile=2.2)
@@ -318,6 +370,43 @@ def hall_of_law(g):
         if g: m.cb((1.0, 2.2, 1.0), (s * 3.1, 0, 5.3), "marble", MARB, tile=2.); statue(m, (s * 3.1, 2.2, 5.3)); m.hang((s * 2.1, y + 4.0, z + D / 2 + .05), 0, .7, 2.6)
     m.arch((0, y, z + D / 2 + .05), 0, 1.6, 2.0, MARB, "marble", key="gold", step=False); m.stairs(6.4, 5, (0, 0, 5.95), 0, .19, .30, "marble", MARB)
     return m
+
+
+def hall_grand():
+    """The Grand hall: a court between two colonnades, the scales of Solenne twice a man's height on the pediment, and a dome on a ring of
+    columns between four small ones."""
+    m = A(18); W, D = 7.4, 5.4; z = -2.4; AU = WHITE; H = 5.2
+    for k in range(4): m.cb((12.2 - k * .5, .24, 11.4 - k * .55), (0, k * .24, .0), "marble", MARB, tile=2.2)
+    m.box((3.0, .02, 6.6), (0, .965, 1.4), "flag", (1.0, .92, .80), tile=1.6); y = .96
+    body(m, W, H, D, (0, y, z), "marble", MARB, tile=2.2, q=False); m.box((W + .2, .5, D + .2), (0, y + H - .5, z), "frieze", (.95, .95, .95), tile=.5, foot=1); m.cb((W + .5, .35, D + .5), (0, y + H, z), "marble", MARB, tile=2.2, under=True); m.cb((W + .1, .55, D + .1), (0, y + H + .3, z), "marble", MARB, tile=2.2)
+    zp = z + D / 2 + 1.0
+    for k in range(6): x = -3.0 + k * 1.2; m.column((x, y, zp + .4), H, .30, "marble", MARB, 12, gild=True)
+    m.cb((W + .3, .5, 2.4), (0, y + H, zp - .3), "marble", MARB, tile=2.2, under=True); m.box((W, .34, .05), (0, y + H + .08, zp + .92), "frieze", WHITE, tile=.34); m.roof(W + .3, 2.6, 1.9, (0, y + H + .5, zp - .3), 0, "marble", MARB, .15, wall="marble", wcol=MARB, trim=(1, 1, 1), tsl="gold", seg=1, barge=.2, ridge=False, finial=None)
+    # the scales over the pediment: a figure that holds them
+    b = y + H + 2.35; statue(m, (0, b, zp + .55), 1.35, sword=False); m.beam((0, b + 1.6, zp + .75), (0, b + 3.3, zp + .75), .10, "gold", WHITE); m.beam((-1.5, b + 3.1, zp + .75), (1.5, b + 3.1, zp + .75), .13, "gold", WHITE); m.lump((0, b + 3.4, zp + .75), .18, "gold", WHITE, 12)
+    for s in (1, -1):
+        for q in (-.38, .38): m.beam((s * 1.45, b + 3.05, zp + .75), (s * 1.45 + q, b + 2.0, zp + .75), .035, "gold", WHITE)
+        m.dome(.48, -.24, (s * 1.45, b + 2.02, zp + .75), "gold", WHITE, 12, 3, 1.6) if False else m.cyl(.16, .50, .22, (s * 1.45, b + 1.82, zp + .75), "gold", WHITE, 12, cap="gold")
+    for k in range(12): a = k * PI / 6; c = V(0, y + H + 1.22, zp + 1.06); m.face([c + V(np.cos(a - .12) * .30, np.sin(a - .12) * .30, 0), c + V(np.cos(a + .12) * .30, np.sin(a + .12) * .30, 0), c + V(np.cos(a) * .70, np.sin(a) * .70, 0)], "gold", WHITE)
+    m.lump((0, y + H + 1.22, zp + 1.05), .30, "gold", WHITE, 16, (1, 1, .4))
+    # the dome on its ring of columns, four small domes
+    Y = y + H + .8; m.cb((5.4, .5, 5.0), (0, Y, z), "marble", MARB, tile=2.2); m.cyl(1.95, 1.9, 2.6, (0, Y + .5, z), "marble", MARB, 16, tile=2.2, cap=None)
+    for k in range(12): a = k * PI / 6 + PI / 12; m.column((np.cos(a) * 2.35, Y + .5, z + np.sin(a) * 2.35), 2.3, .16, "marble", MARB, 8, base=False)
+    for k in range(6): a = k * PI / 3 + PI / 6; m.lancet((np.cos(a) * 1.93, Y + .8, np.sin(a) * 1.93 + z), PI / 2 - a, .6, 1.6)
+    m.ring(.01, 2.72, Y + 2.8, .32, (0, 0, z), "marble", MARB, 18); m.ring(2.2, 2.60, Y + 3.1, .16, (0, 0, z), "gold", AU, 18); m.dome(2.35, 2.55, (0, Y + 3.2, z), "gold", WHITE, 20, 7, 1.6, 10); m.cyl(.44, .38, .75, (0, Y + 5.6, z), "marble", MARB, 8, cap=None); m.dome(.46, .5, (0, Y + 6.35, z), "gold", WHITE, 8, 3, 1.6); m.finial((0, Y + 6.8, z), .9)
+    for sx in (1, -1):
+        for sz in (1, -1): c = (sx * 2.75, 0, z + sz * 2.05); m.cyl(.72, .70, .9, (c[0], Y, c[2]), "marble", MARB, 10, cap=None); m.dome(.76, .9, (c[0], Y + .9, c[2]), "gold", WHITE, 10, 4, 1.6); m.finial((c[0], Y + 1.75, c[2]), .4)
+        # the wings: six columns a side under a flat roof with urns, banners between
+        X = sx * 5.0; m.cb((1.7, .30, 8.8), (X, y - .1, .3), "marble", MARB, tile=2.2)
+        for k in range(6): m.column((X - sx * .45, y + .2, -3.6 + k * 1.56), 3.2, .22, "marble", MARB, 9, gild=True)
+        m.box((.35, 3.2, 8.4), (X + sx * .55, y + .2, .3), "marble", np.array(MARB) * .95, tile=2.2, skip="b"); m.cb((1.75, .45, 8.9), (X, y + 3.4, .3), "marble", MARB, tile=2.2, under=True); m.box((.05, .30, 8.6), (X - sx * .90, y + 3.48, .3), "frieze", WHITE, tile=.34, skip="")
+        for k in range(5): m.hang((X + sx * .34, y + 2.9, -2.8 + k * 1.56), -sx * PI / 2, .55, 1.9)
+        for zz in (-3.6, .3, 4.2): m.lump((X, y + 4.15, zz), .26, "gold", WHITE, 12, (1, 1.2, 1))
+        m.cb((1.9, 1.5, 1.7), (X, y, 4.7), "marble", MARB, tile=2.2) if False else None
+        m.cb((1.5, 2.6, 1.5), (sx * 4.95, 0, 5.35), "marble", MARB, tile=2.); m.cb((1.65, .2, 1.65), (sx * 4.95, 2.6, 5.35), "gold", WHITE, b=.04); statue(m, (sx * 4.95, 2.8, 5.35), 1.75)
+        m.cb((1.5, .35, 3.6), (sx * 2.7, y, 2.6), "marble", MARB, tile=2.2); m.box((1.15, .02, 3.25), (sx * 2.7, y + .36, 2.6), "plaster", (.16, .42, .52)); m.brazier((sx * 1.9, y, 5.0), .9, 1.0, "gold")
+        m.hang((sx * 1.9, y + 4.6, z + D / 2 + .05), 0, .8, 3.0)
+    m.arch((0, y, z + D / 2 + .05), 0, 1.9, 2.5, MARB, "marble", key="gold", step=False); m.stairs(5.4, 5, (0, 0, 6.1), 0, .19, .30, "marble", MARB); return m
 
 
 def statue(m, at, s=1., sl="gold", col=WHITE, sword=True, ry=0.):
@@ -664,6 +753,7 @@ def fix_frieze(m, h):
 
 @bld("SiegeWorkshop", "siegeworkshop")
 def siege(g):
+    if g: return siege_grand()
     m = A(27); col = RED if not g else ORANGE; W, D = 8.4, 7.0; z = -1.4
     m.cb((W + .6, .2, D + .4), (0, 0, z), "planks", PINE, tile=1.5)
     xs = (-W / 2 + .3, -W / 6, W / 6, W / 2 - .3)
@@ -696,6 +786,40 @@ def siege(g):
     return m
 
 
+def siege_grand():
+    """The Grand workshop: a stone arsenal with a gate a siege tower can roll through, two crowned towers, and the tower itself waiting outside
+    with a trebuchet, wound and ready."""
+    m = A(27); col = ORANGE; W, D = 7.0, 6.4; z = -2.2; zf = z + D / 2; H = 4.6
+    m.cb((12.0, .24, 11.4), (0, 0, 0), "flag", CREAM, tile=2.0); base(m, W + .5, D + .5, .6, (0, .2, z)); body(m, W, H, D, (0, .7, z), "stone", STONE, tile=1.7)
+    m.roof(W, D, 3.0, (0, .7 + H, z), 0, "roof", col, .5, wall="planks", wcol=OAK, trim=OAK, finial=(.7,), seg=3)
+    m.cb((2.0, 1.5, 2.0), (0, 7.4, z - .3), "planks", OAK, tile=1.2); m.hip(2.2, 2.2, 1.7, (0, 8.9, z - .3), 0, "roof", col, .25, finial=(.8,)); [m.arch((0, 7.75, z - .3 + 1.03), 0, .8, .5, OAK, "beam", "dark", step=False, d=.12, t=.14)]
+    m.arch((0, .3, zf + .12), 0, 3.0, 2.6, CREAM, "ashlar", "dark", d=.6, n=11, t=.52, key="gold", step=False)
+    for s in (1, -1):   # the gate leaves stand open
+        m.cb((1.35, 3.1, .16), (s * 2.25, .3, zf + 1.05), "planks", PINE, -s * .95, .03, tile=1.1); [m.bm((s * 1.72, .3 + h, zf + .42), (s * 2.78, .3 + h, zf + 1.78), .12, IRON, sl="iron") for h in (.6, 2.3)]
+        m.tower(1.45, 7.0, (s * 4.15, .2, zf - .35), "ashlar", CREAM, 14, ("roof", col, 1.35), bat=True, win=3); m.hang((s * 4.15, 5.7, zf + 1.12), 0, .9, 2.8)
+        m.box((1.5, 2.6, 3.6), (s * (W / 2 + .7), .2, z - .8), "stone", STONE, tile=1.6, skip="b"); m.roof(1.7, 3.8, 1.2, (s * (W / 2 + .7), 2.8, z - .8), 0, "roof", col, .15, one=s, ridge=False, barge=.12); [m.win((s * (W / 2 + 1.47), 1.1, z - .8 + q), s * PI / 2, .7, .8) for q in (-1.0, 1.0)]
+    chimney(m, (W / 2 - .7, 4.2, z - 1.8), 4.4, .9)
+    # the siege tower: three storeys on wheels, hides on its face, a drawbridge
+    c = V(-3.4, .24, 3.7); w = 1.0
+    for a in (-1, 1):
+        for b in (-1, 1): m.bm(c + [a * w, .3, b * w], c + [a * w * .82, 6.0, b * w * .82], .24, OAK)
+        for q in (-.75, .75): m.wheel(c + [a * 1.28, .48, q], .50, PI / 2, .18)
+    for k, h in enumerate((.55, 2.2, 3.9, 5.6)):
+        e = w * (1 - .03 * h) + .12; m.cb((e * 2, .16, e * 2), c + [0, h, 0], "planks", PINE, tile=1.1, under=True)
+        if k < 3: m.box((e * 1.9, 1.3, .10), c + [0, h + .18, e * .92], "planks", (.95, .74, .56), tile=1.0, skip="", foot=.8); [m.box((.10, 1.3, e * 1.8), c + [a * e * .92, h + .18, 0], "planks", (.88, .70, .54), tile=1.0, skip="", foot=.8) for a in (1, -1)]; m.hang(c + [0, h + 1.35, e * .92 + .08], 0, .62, 1.15, pole=False)
+    m.cb((1.5, 1.7, .12), c + [0, 5.7, .92], "planks", OAK, tile=1.); [m.cb((.42, .5, .14), c + [q, 7.4, .92], "planks", OAK, tile=1.) for q in (-.54, 0, .54)]; m.flag(c + [0, 7.4, -.3], 1.7, 1.2)
+    # the trebuchet, its arm drawn down
+    t = V(2.9, .24, 3.5)
+    for s in (1, -1): m.bm(t + [s * .95, .2, -1.9], t + [s * .95, .2, 1.9], .28); m.bm(t + [s * .95, .3, -1.3], t + [s * .7, 3.6, 0], .24); m.bm(t + [s * .95, .3, 1.3], t + [s * .7, 3.6, 0], .24); [m.wheel(t + [s * 1.22, .44, q], .50, PI / 2, .16) for q in (-1.5, 1.5)]
+    for q in (-1.8, 0, 1.8): m.bm(t + [-1, .25, q], t + [1, .25, q], .22)
+    m.bm(t + [-.95, 3.6, 0], t + [.95, 3.6, 0], .24, DARK); m.bm(t + [0, 5.1, -1.5], t + [0, .9, 2.7], .28, PINE); m.cb((1.3, 1.2, 1.0), t + [0, 3.6, -1.7], "iron", IRON); m.bm(t + [0, 5.0, -1.5], t + [0, 4.6, -1.7], .2, DARK); m.lump(t + [0, .55, 1.4], .34, "stone", np.array(GREY), 18)
+    n = 0
+    for lv in range(3):
+        for i in range(3 - lv):
+            for j in range(3 - lv): m.lump((5.2 + (i + lv * .5) * .46 - .5, .5 + lv * .38, 5.0 - (j + lv * .5) * .46), .25, "stone", np.array(GREY) * m.r.uniform(.8, 1.05), 18, tile=1.2)
+    m.logs((-.2, .24, 5.0), PI / 2 + .1, 2, 2.2, .2); m.wheel((-1.35, .8, 2.3), .60, .5, .14); m.barrel((1.0, .24, 2.6)); m.crate((.6, .24, 4.4), .7, .4); anvil(m, (-1.0, .24, 3.3), .3); return m
+
+
 @bld("Stables", "stables")
 def stables(g):
     m = A(28); W = 11.4; z = -2.7; col = RED if not g else ORANGE
@@ -710,7 +834,6 @@ def stables(g):
     for a, b in (((-5.6, -.6), (-5.6, 5.5)), ((5.6, 5.5), (5.6, -.6)), ((-5.6, 5.5), (-1.1, 5.5)), ((1.1, 5.5), (5.6, 5.5))): m.fence(a, b, 1.05, PINE if False else OAK)
     m.bm((-1.1, .9, 5.5), (1.1, .9, 5.5), .12, PINE)
     m.cb((2.2, .6, .9), (-4.0, 0, 1.6), "stone", STONE, tile=1.3); m.box((1.9, .02, .62), (-4.0, .60, 1.6), "plaster", (.16, .42, .52)); m.cb((2.0, .5, .8), (3.8, 0, 1.0), "planks", OAK); m.lump((3.8, .55, 1.0), .45, "hay", PINE, 14, (1.8, .5, .7))
-    horse(m, (1.2, 0, 2.6), .5, (.46, .24, .13)); horse(m, (-1.6, 0, 3.8), 2.4, (.86, .80, .72)); horse(m, (3.4, 0, 4.0), -.9, (.17, .12, .10))
     for x in (4.9, -5.0): m.cyl(.5, .5, .8, (x + .4, .5, -.2), "hay", PINE, 10, M=rot("z", PI / 2), cap="hay", foot=1.)
     return m
 
@@ -1103,7 +1226,7 @@ def hollow_lair():
     m.ring(0, 5.0, -.5, .62, (0, 0, 0), "rock", (.42, .42, .52), 18, 3.0, top="rock")
     # the floor's plates, light between them
     m.face([V(np.cos(a) * 4.7, .13, -np.sin(a) * 4.7) for a in np.arange(18) * PI / 9], "plaster", CO, tile=2.)
-    for ringr, n, r in ((0, 1, .95), (2.2, 9, 1.0), (4.0, 13, 1.1)) if arch.LOD else ((0, 1, .95), (1.65, 6, .90), (3.05, 11, .90), (4.3, 15, .90)):
+    for ringr, n, r in ((0, 1, .95), (2.2, 9, 1.0), (4.0, 13, 1.1)) if arch.LOD else ((0, 1, 1.02), (1.65, 6, 1.0), (3.05, 11, 1.0), (4.3, 15, 1.0)):
         for k in range(n):
             a = k * 2 * PI / n + ringr; c = V(np.cos(a) * ringr, .10, np.sin(a) * ringr); q = 6; b = np.sort(g.uniform(0, 1, q)) * .7 + np.arange(q); top = .10 + g.uniform(0, .10); P = [c + V(np.cos(x * 2 * PI / q) * r * g.uniform(.82, 1.02), 0, -np.sin(x * 2 * PI / q) * r * g.uniform(.82, 1.02)) for x in b]; v = g.uniform(.8, 1.2); m.face([p + [0, top, 0] for p in P], "rock", np.array(RK) * v, tile=2.6); [m.face([P[i], P[(i + 1) % q], P[(i + 1) % q] + [0, top, 0], P[i] + [0, top, 0]], "rock", np.array(RK) * v * .6, tile=2.6) for i in range(q)]
     # the crown of slabs, leaning out, the tallest at the back
@@ -1130,6 +1253,99 @@ def hollow_lair():
         for s in (1, -1): m.tube([(2.4 + s * .15, .15, z), (2.4 + s * r * .85, .5, z), (2.4 + s * r * .8, 1.15, z), (2.4 + s * r * .35, 1.5 - .1 * k, z)], [.09, .08, .07, .03], "plaster", BO, 5)
     m.tube([(2.4, .28, .5), (2.4, .32, 1.7), (2.4, .22, 3.0)], [.13, .14, .08], "plaster", BO, 6); m.lump((2.4, .42, 3.35), .36, "plaster", BO, 14, (.8, .8, 1.15)); m.column((-2.5, .15, 1.9), 2.2, .34, "stone", (.42, .41, .50), 9, cap="stone", ccol=(.42, .41, .50)); m.column((-3.3, .15, -.9), 1.1, .34, "stone", (.42, .41, .50), 9, cap="stone", ccol=(.42, .41, .50)); m.cyl(.32, .3, 1.5, (-1.2, .42, 3.0), "stone", (.62, .60, .70), 9, M=rot("z", PI / 2), cap="stone")
     return m
+
+
+def lair_floor(m, g, r=4.7, hole=0.):
+    """The cracked black floor all lairs share: plates of rock, cold light between them."""
+    RK = (.34, .34, .43); CO = (.12, .62, .80, .3)
+    m.ring(0, r + .3, -.5, .62, (0, 0, 0), "rock", (.42, .42, .52), 18, 3.0, top="rock"); m.face([V(np.cos(a) * r, .13, -np.sin(a) * r) for a in np.arange(18) * PI / 9], "plaster", CO, tile=2.)
+    for ringr, n, q_ in ((0, 1, .95), (2.2, 9, 1.0), (4.0, 13, 1.1)) if arch.LOD else ((0, 1, 1.02), (1.65, 6, 1.0), (3.05, 11, 1.0), (4.3, 15, 1.0)):
+        if ringr < hole: continue
+        for k in range(n):
+            a = k * 2 * PI / n + ringr; c = V(np.cos(a) * ringr, .10, np.sin(a) * ringr); q = 6; b = np.sort(g.uniform(0, 1, q)) * .7 + np.arange(q); top = .10 + g.uniform(0, .10); P = [c + V(np.cos(x * 2 * PI / q) * q_ * g.uniform(.82, 1.02), 0, -np.sin(x * 2 * PI / q) * q_ * g.uniform(.82, 1.02)) for x in b]; v = g.uniform(.8, 1.2)
+            m.face([p + [0, top, 0] for p in P], "rock", np.array(RK) * v, tile=2.6); [m.face([P[i], P[(i + 1) % q], P[(i + 1) % q] + [0, top, 0], P[i] + [0, top, 0]], "rock", np.array(RK) * v * .6, tile=2.6) for i in range(q)]
+
+
+def cry(m, p, h, r, lean=(0, 0)):
+    """One cut crystal, dark at its root."""
+    p = V(*p); q = 6; ax = V(lean[0], 1, lean[1]); ax /= np.linalg.norm(ax); u = np.cross(ax, [0, 0, 1.]); u /= np.linalg.norm(u); w = np.cross(u, ax); ring = lambda k, y, rr: [p + ax * (y + k * .05 * h * np.cos(i * 1.7)) + (u * np.cos(i * PI / 3) + w * np.sin(i * PI / 3)) * rr for i in range(q)]
+    A0, A1 = ring(0, -.2, r * .8), ring(1, h * .74, r); t = p + ax * h
+    for i in range(q):
+        j = (i + 1) % q; v = [.55, .8, 1.15, 1.3, .95, .65][i]
+        for f, c, sh in (([A0[i], A0[j], A1[j], A1[i]], (.30, .92, 1.12), [.45, .45, 1.1, 1.1]), ([A1[i], A1[j], t], (.55, 1.15, 1.3), [.9, .9, 1.3])):
+            mid = sum(f) / len(f); f = f if np.cross(f[1] - f[0], f[2] - f[0]).dot(mid - p - ax * ax.dot(mid - p)) > 0 else ([f[1], f[0], f[3], f[2]] if len(f) == 4 else [f[1], f[0], f[2]]); m.face(f, "plaster", (*[x * v for x in c], .3), tile=3, shade=sh)
+
+
+@bld("HollowLairB", "hollow_lair", True)
+def lair_maw():
+    """Something enormous died here and the Hollow moved in: its ribs arch over a lit pit, its skull lies on the way in."""
+    m = A(48); g = np.random.default_rng(48); BO = (.90, .85, .74); BD = (.62, .57, .50); T = lambda P, R, c=BO, n=7: m.tube(P, R, "plaster", c, n, 1.8, under=.5)
+    lair_floor(m, g)
+    T([(0, .55, 3.0), (0, 3.6, 1.9), (0, 4.6, .2), (0, 4.3, -1.7), (0, 2.9, -3.3), (0, .9, -4.6), (0, .2, -6.0)], [.22, .30, .34, .33, .28, .22, .08], BD, 8)       # the backbone
+    if not arch.LOD:
+        for t in np.linspace(.12, .86, 11): P = [V(0, .55, 3.0), V(0, 3.6, 1.9), V(0, 4.6, .2), V(0, 4.3, -1.7), V(0, 2.9, -3.3), V(0, .9, -4.6)]; k = int(t * 5); f = t * 5 - k; c = P[k] * (1 - f) + P[k + 1] * f; d = P[k + 1] - P[k]; d /= np.linalg.norm(d); up = V(0, d[2], -d[1]) * -np.sign(d[2]); m.hull(np.array([c + up * .15 + d * .22, c + up * .15 - d * .22, c + up * .85 - d * .10, c + V(.24, 0, 0) + d * .2, c + V(-.24, 0, 0) + d * .2, c + V(.24, 0, 0) - d * .2, c + V(-.24, 0, 0) - d * .2]), "plaster", BO, 1.8, .7)
+    for k, (z, y, w) in enumerate(((2.0, 3.45, 2.7), (1.2, 4.05, 3.4), (.3, 4.55, 3.9), (-.7, 4.5, 4.05), (-1.7, 4.2, 3.8), (-2.6, 3.5, 3.2))):
+        for s in (1, -1):
+            br = (k, s) in ((1, -1), (4, 1)); P = [(s * .15, y, z), (s * w * .55, y * 1.02, z + .1), (s * w * .97, y * .66, z + .22), (s * w, y * .30, z + .34), (s * w * .80, -.1, z + .42)]; R = [.20, .23, .22, .19, .13]
+            T(P[:3] if br else P, R[:3] if br else R, np.array(BO) * g.uniform(.86, 1.08))
+    # the skull: a brow, a long upper jaw, eye pits with light in them, teeth, horns
+    o = V(.3, .15, 4.2); Q = m.frame(o, .22); q = lambda *p: Q(*p); C = lambda P, c=BO, lo=.55: m.hull(np.array([q(*p) for p in P]), "plaster", c, 1.8, lo)
+    C([(-.95, .45, -1.0), (.95, .45, -1.0), (-.85, 1.55, -1.05), (.85, 1.55, -1.05), (0, 1.80, -.6), (-1.05, 1.0, -.2), (1.05, 1.0, -.2), (-.80, 1.45, .1), (.80, 1.45, .1), (-.62, .45, .2), (.62, .45, .2)])
+    C([(-.60, .55, 0), (.60, .55, 0), (-.55, 1.35, 0), (.55, 1.35, 0), (-.42, .50, 1.5), (.42, .50, 1.5), (-.30, .85, 1.55), (.30, .85, 1.55), (0, 1.45, .1), (0, 1.02, 1.3)])
+    for s in (1, -1):
+        m.lump(q(s * .68, 1.10, .10), .30, "plaster", (.05, .05, .07), 12, (1, .8, .8)); m.lump(q(s * .70, 1.08, .22), .15, "plaster", (.45, 1.5, 1.8, .3), 10); m.lump(q(s * .16, .92, 1.50), .09, "plaster", (.05, .05, .07), 8, (1, 1.6, 1))
+        C([(s * .72, .02, -.8), (s * .98, .10, -.8), (s * .98, .50, -.7), (s * .40, .0, 1.5), (s * .22, .02, 1.6), (s * .38, .22, 1.55), (s * .72, .32, .2)], np.array(BO) * .85)
+        T([q(s * .8, 1.5, -.7), q(s * 1.45, 2.0, -.9), q(s * 1.95, 1.9, -.2), q(s * 2.05, 1.55, .7), q(s * 1.8, 1.45, 1.35)], [.26, .24, .19, .12, .03], BD, 7)
+        for k in range(0 if arch.LOD else 5): z = .15 + k * .30; h = .34 - .02 * k + (.16 if k == 4 else 0); x = s * (.56 - .055 * k); m.cyl(.075, .005, h, q(x, .52, z), "plaster", (1.0, .96, .86), 5, M=rot("x", PI), cap=None); m.cyl(.06, .005, h * .7, q(x * .96, .20, z + .1), "plaster", (1.0, .96, .86), 5, cap=None)
+    cry(m, (0, .1, -.9), 2.9, .5)
+    for k in range(7): a = k * .9 + .2; cry(m, (np.cos(a) * .8, .1, -.9 + np.sin(a) * .75), g.uniform(.9, 1.9), g.uniform(.18, .30), (np.cos(a) * .5, np.sin(a) * .5))
+    for a in (.4, 1.0, 2.2, 2.8, 3.6, 4.4, 5.2, 5.9): r = g.uniform(4.6, 5.3); m.lump((np.cos(a) * r, .1, np.sin(a) * r), g.uniform(.4, .8), "rock", np.array((.34, .34, .43)) * g.uniform(.8, 1.2), 11, (1, .8, 1))
+    return m
+
+
+@bld("HollowLairC", "hollow_lair", True)
+def lair_temple():
+    """A drowned sanctum of the old gods: black needles with cold runes in a broken ring, and a great shard they keep chained over the altar."""
+    m = A(49); g = np.random.default_rng(49); BA = (.52, .52, .64); lair_floor(m, g)
+    for k in range(3): m.ring(0, 2.6 - k * .55, .1 + k * .34, .36, (0, 0, -.4), "basalt", np.array(BA) * (1 + .08 * k), 8, 1.8, top="basalt")
+    for k in range(9):
+        a = k * 2 * PI / 9 + PI / 2 + PI / 9; c = V(np.cos(a) * 4.45, 0, np.sin(a) * 4.45); h = (5.4, 4.4, 1.7, 5.0, 6.0, 5.6, 2.3, 4.8, 5.2)[k]; br = h < 3; ry = np.arctan2(-c[0], -c[2]); L = rot("y", ry) @ rot("x", -.05 if k % 2 else .07) @ rot("z", (.05, -.09, .02, -.04, .06, .0, .1, -.05, .03)[k])
+        m.box((1.35, .6, 1.35), c, "basalt", np.array(BA) * .85, ry, tile=1.6); w0, w1 = .50, .30
+        n0 = [L @ V(x * w0, .5, z * w0) + c for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]; n1 = [L @ V(x * w1, h + (g.uniform(-.4, .4) if br else 0), z * w1) + c for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]; tip = L @ V(0, h + .9, 0) + c
+        for i in range(4):
+            j = (i + 1) % 4; v = g.uniform(.9, 1.1); m.face([n0[i], n0[j], n1[j], n1[i]], "basalt", np.array(BA) * v, tile=1.7, shade=[.7, .7, 1.1, 1.1])
+            if not br: m.face([n1[i], n1[j], tip], "basalt", np.array(BA) * 1.25 * v, tile=1.7)
+        if br: m.face(n1, "rock", np.array(BA) * 1.1, tile=1.6); m.hull(np.array([c + [g.uniform(-.5, .5) + 1.0 * np.cos(a), g.uniform(0, .75), g.uniform(-.9, .9) + 1.0 * np.sin(a)] for _ in range(9)]), "basalt", BA, 1.7)
+        else:
+            for u in range(1 if arch.LOD else 3): rune(m, L @ V(0, 1.2 + u * 1.15, w0 - (w0 - w1) * (1.2 + u * 1.15) / h + .03) + c, ry, .62, k * 3 + u, (.45, 1.15, 1.35), .3)
+            if k in (0, 1, 3, 4, 5, 7, 8) and not arch.LOD:      # the chain
+                e = c + L @ V(0, h * .80, .34); t = V(0, 3.9, -.4) + V(np.cos(a), .1, np.sin(a)) * .62; n = 9
+                for i in range(n): f0, f1 = i / n, (i + .82) / n; p = lambda f: e * (1 - f) + t * f - V(0, np.sin(f * PI) * .55, 0); m.bm(p(f0), p(f1), .10 if i % 2 else .07, (.75, .72, .72), .05 if i % 2 else .13, sl="iron")
+    # the shard: two pyramids, hanging
+    q = 6; c = V(0, 3.7, -.4); R = [c + V(np.cos(i * PI / 3) * .95, .25 * np.cos(i * 2.1), np.sin(i * PI / 3) * .95) for i in range(q)]
+    for i in range(q): j = (i + 1) % q; v = [.55, .8, 1.15, 1.3, .95, .65][i]; m.face([R[j], R[i], c + [0, 2.0, 0]], "plaster", (.50 * v, 1.15 * v, 1.3 * v, .3), tile=3, shade=[.8, .8, 1.3]); m.face([R[i], R[j], c - [0, 2.4, 0]], "plaster", (.30 * v, .92 * v, 1.12 * v, .3), tile=3, shade=[1, 1, .5])
+    for k in range(4): a = k * PI / 2 + PI / 4; m.lump((np.cos(a) * 1.35, 1.25, -.4 + np.sin(a) * 1.35), .16, "plaster", (.35, 1.2, 1.5, .3), 8, (1, 1.7, 1)); m.cb((.42, .5, .42), (np.cos(a) * 1.35, .75, -.4 + np.sin(a) * 1.35), "basalt", BA, tile=1.6)
+    for a, h in ((.9, 1.3), (2.6, 1.0), (4.9, 1.5), (5.8, .9)): cry(m, (np.cos(a) * 3.3, .1, np.sin(a) * 3.3), h, .22, (.2, .1)); cry(m, (np.cos(a) * 3.3 + .3, .1, np.sin(a) * 3.3 + .2), h * .6, .15, (.5, .2))
+    m.stairs(1.5, 4, (0, .1, 2.75), 0, .24, .32, "basalt", BA); return m
+
+
+@bld("HollowLairD", "hollow_lair", True)
+def lair_nest():
+    """A nest: dead black thorns as thick as trunks close like a hand over a clutch of glowing eggs."""
+    m = A(50); g = np.random.default_rng(50); TH = (.25, .28, .38); lair_floor(m, g, hole=1.)
+    n = 9
+    for k in range(n):
+        a = PI / 2 + .52 + k * (2 * PI - 1.04) / (n - 1); d = V(np.cos(a), 0, np.sin(a)); s = V(-d[2], 0, d[0]); h = g.uniform(3.8, 5.6) * (1.08 if d[2] < 0 else .82); tw = g.uniform(-1, 1) * .9; c = np.array(TH) * g.uniform(.85, 1.2)
+        P = [d * 6.1 - V(0, .35, 0), d * 5.0 + V(0, .5, 0), d * 4.9 + s * tw * .3 + V(0, h * .45, 0), d * 3.9 + s * tw * .7 + V(0, h * .82, 0), d * 2.5 + s * tw + V(0, h, 0), d * 1.35 + s * tw * 1.2 + V(0, h * .93, 0)]; R = [.30, .55, .46, .34, .20, .02]
+        m.tube(P, R, "bark", c, 7, 1.4, under=.45)
+        if not arch.LOD:
+            m.tube([d * 5.6 + s * .5 - V(0, .3, 0), d * 5.05 + s * .35 + V(0, .5, 0), d * 5.1 - s * .25 + V(0, h * .34, 0), d * 4.6 - s * .1 + V(0, h * .62, 0)], [.16, .22, .17, .03], "bark", c * 1.15, 6, 1.2, under=.45)     # one winds round it
+            for f, sg in ((.35, 1), (.52, -1), (.70, 1), (.84, -1)):
+                x = f * 5; i = int(x); p = P[i] * (1 - x + i) + P[i + 1] * (x - i); t = (s * sg + d * .7 + V(0, .5, 0)); t /= np.linalg.norm(t); m.tube([p, p + t * .45 + V(0, .05, 0), p + t * .95 + V(0, .32, 0)], [.13, .09, .01], "plaster", (.62, .55, .52), 5, 1.4, caps=False)
+    m.mound((0, 0, -.2), 2.5, .9, 14, "soil", (.48, .42, .50), 2.0, 5, .3, 4, .12)
+    for x, z, y, r in ((0, -.3, 1.25, .62), (.95, .15, .95, .50), (-.95, .0, .95, .52), (.35, .95, .85, .46), (-.45, .95, .82, .44), (.55, -1.05, .95, .46), (-.65, -1.0, .95, .46), (1.55, -.75, .55, .36), (-1.6, .85, .55, .36), (1.45, 1.15, .5, .34)): m.lump((x, y, z - .2), r, "plaster", (.24, .95, 1.10, .3), 14, (.86, 1.25, .86)); m.lump((x, y - r * .62, z - .2), r * .92, "bark", np.array(TH) * .8, 10, (1, .55, 1))
+    for a, h in ((.5, 1.5), (2.7, 1.8), (3.9, 1.3), (5.4, 2.0)): cry(m, (np.cos(a) * 3.4, .1, np.sin(a) * 3.4), h, .26, (np.cos(a) * .3, np.sin(a) * .3)); cry(m, (np.cos(a) * 3.4 + .4, .1, np.sin(a) * 3.4), h * .6, .17, (.5, .2)); cry(m, (np.cos(a) * 3.4 - .3, .1, np.sin(a) * 3.4 + .3), h * .45, .14, (-.4, .4))
+    BO = (.90, .85, .74); m.lump((.9, .38, 3.6), .30, "plaster", BO, 14, (.85, .85, 1.1)); m.tube([(.3, .2, 3.2), (-.5, .24, 3.7)], [.08, .06], "plaster", BO, 5); m.tube([(-1.2, .2, 3.0), (-1.0, .22, 4.0)], [.07, .07], "plaster", BO, 5); return m
 
 
 @bld("Ruins", "ruins", True)
