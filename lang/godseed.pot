@@ -18,10 +18,6 @@ msgid "Shieldwarden"
 msgstr ""
 
 #: one
-msgid "Templar"
-msgstr ""
-
-#: one
 msgid "Lancer"
 msgstr ""
 
@@ -106,6 +102,18 @@ msgid "Sunguard Phalanxes"
 msgstr ""
 
 #: scripts/city/city_view.gd
+msgid "Speed up"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Speed up research"
+msgstr ""
+
+#: scripts/city/city_view.gd
+msgid "Research"
+msgstr ""
+
+#: scripts/city/city_view.gd
 msgid "The Godseed takes root."
 msgstr ""
 
@@ -163,10 +171,6 @@ msgstr ""
 
 #: scripts/city/city_view.gd
 msgid "Wounded %d"
-msgstr ""
-
-#: scripts/city/city_view.gd
-msgid "Research"
 msgstr ""
 
 #: scripts/city/city_view.gd
@@ -242,10 +246,6 @@ msgid "Collect"
 msgstr ""
 
 #: scripts/city/city_view.gd
-msgid "Speed up"
-msgstr ""
-
-#: scripts/city/city_view.gd
 msgid "Level %d"
 msgstr ""
 
@@ -263,10 +263,6 @@ msgstr ""
 
 #: scripts/city/city_view.gd
 msgid "Healing: %s"
-msgstr ""
-
-#: scripts/city/city_view.gd
-msgid "Speed up research"
 msgstr ""
 
 #: scripts/city/city_view.gd
@@ -8313,6 +8309,502 @@ msgstr ""
 msgid "Crushing Blow"
 msgstr ""
 
+#: scripts/net/online_rules.gd
+msgid "Initiate"
+msgstr ""
+
+#: scripts/net/online_rules.gd
+msgid "Acolyte"
+msgstr ""
+
+#: scripts/net/online_rules.gd
+msgid "Templar"
+msgstr ""
+
+#: scripts/net/online_rules.gd
+msgid "Hierophant"
+msgstr ""
+
+#: scripts/net/online_rules.gd
+msgid "High Keeper"
+msgstr ""
+
+#: scripts/net/online_rules.gd
+msgid "%s stage"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The world did not understand that."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This world does not know that order. Is the app up to date?"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Slow down a little, Keeper."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The world cannot save at the moment. Try again soon."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Something went wrong in the world. Try again."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This world does not know the account on this phone."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Signing in again."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The app is too old for this world."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This account is locked."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You have no city yet."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You have a city already."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "It is not there any more."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That name is not allowed."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Somebody has this name, or one that looks like it."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This is not open yet."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Everybody is at work already."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "There is no room left."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "These troops are not at home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That is more than a march can hold."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "All your marches are out."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "There is no open way there. A Pass is closed."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That city is under a newcomer's shield."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That city's god is too far below yours."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That is an ally."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Only for allies."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That is your own city."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Nothing is there until it comes back."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "That is not possible at the moment."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A city cannot stand there."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your rank in the alliance is too low."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Too soon. Try again in a while."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You may not write at the moment."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "No ground is left for a city in this world."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "No connection. Your order was not sent."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The world does not answer."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This phone could not save the account. Is its storage full?"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The account is deleted."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The world is starting again."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This troop is not open yet."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The training yards hold ten orders at most."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The Academy is at work already."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This research is not open yet."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your god is not at home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your god leads marches from Awakened on."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Their city has no room for so many troops."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Scouts need 50 Grain."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "It is on its way home already."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Call your marches home first, and wait until no attack is on its way."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Only newcomers can move their city."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Leave your alliance first."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "An alliance costs 500 Grain and 500 Timber."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "This alliance is full."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The alliance is full."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You have asked already."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You are in no alliance."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your god is chosen for good from Sapling on."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "One sign between two letters is enough."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Only letters, digits, spaces and - . ' _"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Letters of one alphabet only."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "At least %d letters."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "At most %d letters."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your march found nothing there and comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The city is gone. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The city is under a shield. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "They are your allies now. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "They are no allies of yours. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Their god is too far below yours. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Their city had no room. Your march comes home."
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Grain field"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Timber forest"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Stone quarry"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Ore mine"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Hollow lair"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Shrine"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Outer Pass"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Inner Pass"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Gate of the Godwell"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Shrine ring"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Heartlands"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Outer Wilds"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Unknown"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Place"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%s Lv %d"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Gather"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Hunt"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Scout"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Attack"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Reinforce"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Gathering at %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Back from %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Hunt at %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Scouting %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Scout back from %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Attack on %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Help for %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Standing with %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A handful of troops"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A small army"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A big army"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A host"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "just now"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%d min ago"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%d h ago"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%d [day|days] ago"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "a Keeper who is gone"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Victory at %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Beaten at %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You sacked the city of %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your attack on %s failed"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "You beat off %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%s sacked your city"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Your troops held the city of %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "The city of %s fell with your troops in it"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "Scouts back from %s"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "the field"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "%s scouted your city"
+msgstr ""
+
+#: scripts/net/online_words.gd
+msgid "A letter"
+msgstr ""
+
 #: scripts/ui/about_card.gd
 msgid "About GODSEED"
 msgstr ""
@@ -8766,10 +9258,6 @@ msgid "Gatherers"
 msgstr ""
 
 #: scripts/ui/details.gd
-msgid "Scout"
-msgstr ""
-
-#: scripts/ui/details.gd
 msgid "March"
 msgstr ""
 
@@ -8823,10 +9311,6 @@ msgstr ""
 
 #: scripts/ui/details.gd
 msgid "Ember only"
-msgstr ""
-
-#: scripts/ui/details.gd
-msgid "%s stage"
 msgstr ""
 
 #: scripts/ui/details.gd
@@ -9441,6 +9925,1182 @@ msgstr ""
 msgid "Reward"
 msgstr ""
 
+#: scripts/ui/online/online_account_card.gd
+msgid "Online account"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Signing in ..."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "This phone has no online account."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Account %d"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "This phone holds the key to your account, and nobody can show it to you again. If the app or its data is deleted, the city is lost."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Save my data"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Asking the world ..."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "That did not work. Try again in a minute."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Blocked players"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete my account"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Saved as %s, and copied."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Copied. Paste it into a note or a message to yourself."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "You have blocked nobody."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete my account?"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Your city, your troops, your letters, your chat lines and your name are deleted for good, on the world's server and on this phone. Nobody can bring them back."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Your one-player realm and anything you bought stay."
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Yes, delete everything"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete for ever"
+msgstr ""
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Keep my city"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Alliance"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "About us"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "At the door"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Join one"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Found one"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%d [member|members]  ·  you are %s"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Help all: %d"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nobody needs help"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You helped with %d [timer|timers]."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "online"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Who is that?"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Raise to %s"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Lower to %s"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand over the lead"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand over the lead?"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%s becomes High Keeper and you step down to Hierophant."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand it over"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Send away"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Send away?"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%s leaves the alliance at once. Troops you lent each other go home."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nobody is waiting at the door."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Let in"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Our words"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nothing is written here yet."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Everybody may join."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Who wants to join has to ask."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "A few words about you ..."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Saved."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Everybody may join without asking"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Troops you lent your allies come home, and theirs leave your city."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Leave the alliance"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Leave the alliance?"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You can join another one at once."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Name or tag"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "No alliance goes by that name."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "There is no alliance yet. Found the first one!"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Ask to join"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You belong to %s now."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "They have to let you in. You will hear from them."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "An alliance is up to 50 Keepers who help each other's builders, stand in each other's cities and see through each other's eyes."
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Name (3 to 24 letters)"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Tag (3 or 4)"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "A few words about you (optional)"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Found the alliance"
+msgstr ""
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Your alliance stands."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Send them"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "To the hunt"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Send scouts"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Send help"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Scouts ride alone and fast. They look at the place and bring a letter home."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Scouts count the army, the walls and the stocks. A Watchtower higher than yours blurs the numbers, and they will know that you looked."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "God leads"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "An attack ends your own newcomer's shield the moment it leaves."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "No troops are at home."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "A march holds %d troops (War Camp %d)."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "about %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Sending %d / %d troops"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "They can load %d. The field holds %d."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hollow are far stronger. Nobody dies on a hunt, but many come home wounded."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hollow are a little stronger than this march."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "This march is stronger than the Hollow."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "An easy hunt for this march."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Your siege opens their walls."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Without siege their walls stand: one engine in ten troops opens them."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "They can carry %d home."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "They stay in your ally's city and fight for it until you call them home."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Give up your shield?"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody can attack you while the newcomer's shield stands. The moment this attack leaves, it is gone for good."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Keep the shield"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Training"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Guests and wounded"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is in training."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Training: %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "all in %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Each god has troops of his own. The elites come when yours is Ascendant."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Here in %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Your marches  %d / %d"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is on the road. Tap a field, a lair or a city on the map to send a march."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "%d [troop|troops]"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "There in %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Loaded in %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Home in %s"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Wounded  %d / %d beds"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is wounded."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Without Grain nobody heals and nobody trains."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hospital heals them one by one. The next in %s."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Allies in your city  %d / %d"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "No ally's troops stand with you. The Embassy makes more room for them."
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Send home"
+msgstr ""
+
+#: scripts/ui/online/online_army.gd
+msgid "Wounded"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Insults or hate"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Threats"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Spam"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Cheating"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "A bad name"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Something else"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Chat"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "World"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "You are in no alliance yet."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Find an alliance"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Write to everybody ..."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Write to your alliance ..."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Nobody has spoken yet. Say hello."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Answer"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Block"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Report"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "You hear %s again."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Block this player?"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "You will not see what %s writes any more. They are not told. The settings of your account list everybody you blocked."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "%s is blocked."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Report %s"
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "What is wrong? The people who run this world read every report."
+msgstr ""
+
+#: scripts/ui/online/online_chat.gd
+msgid "Thank you. Your report is on its way."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Room for the troops of allies who stand with you: 30, and 40 more a level."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Trade with allies. It does nothing in this version of the online world."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Marches together with allies. It does nothing in this version of the online world."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Forges champion gear. Champions do not march in this version of the online world."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Umbra only. Hides your army from scouts."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Aurum only. It does nothing in this version of the online world."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Beds for the wounded (15 a level). It heals them one by one for a quarter of their training cost, faster with each level. Without a bed the wounded of a battle die."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege opens a city's walls."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Helped %d times"
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Ask for help"
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Your allies can help now. Each one takes a minute or more off."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Help from allies"
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "Every ally can take 1% off a timer once, at least a minute, ten times in all."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "You need an alliance for it."
+msgstr ""
+
+#: scripts/ui/online/online_city.gd
+msgid "room for %d of your allies' troops"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your account signed in on another phone."
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "The world looks for free ground."
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "The online world"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your city is being founded"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found a new city"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Play here"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Try again"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "To the title"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found a new city?"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "The key to the old account is deleted from this phone. If that account still lives in another world, it is lost."
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Keep the key"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found your city"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "One world for everybody. Your neighbours are real Keepers: they see your name, your city and what you write."
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your name"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found my city"
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "3 to 16 letters. The name stays for the season."
+msgstr ""
+
+#: scripts/ui/online/online_gate.gd
+msgid "A good name."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "%s also needs the Sanctum at level %d. Yours is at %d."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "Faith comes from the Temple and from hunting the Hollow. All that you ever earn counts."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "How he is"
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "He is at home and fights for your city."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "Wounded: your city was sacked. Until he heals he earns half the Faith. %s left."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "He leads one of your marches."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "He was beaten in the field and rests for %s."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "From Awakened on he can lead your hunts and attacks: 15% more strength."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "He is at home. Let him lead a hunt or an attack: 15% more strength."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "His own"
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "His elite troops, open when he is Ascendant."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "His elite troops."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "The building only his city has, open when he is Awakened."
+msgstr ""
+
+#: scripts/ui/online/online_god.gd
+msgid "The building only his city has."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "The shared map is not in this build."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Power"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "What your buildings, research and troops are worth together. Every Keeper sees yours, and you see theirs."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "My city"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "To my city"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Whole world"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Army"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "%d [march|marches] out"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "%s to level %d"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Newcomer's shield"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "%d more"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Talk to the other Keepers"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "The line to the world is down."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Next try in %d s."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Trying now ..."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Playing on another phone"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Your account signed in on another phone. One city, one phone at a time."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "A new version is needed"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "The world has moved on. Update the app to play online again. Your city waits for you."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "This account is locked"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "It may play again from %s on."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "The account is deleted"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Your city and everything the world knew about you are gone."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Not signed in"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "March home. %s"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Nothing gained."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Help has arrived: %s stands with you."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "%s let you in."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "You are no longer in %s."
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "A word from the world"
+msgstr ""
+
+#: scripts/ui/online/online_hud.gd
+msgid "Thank you"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "No letters yet. Reports of hunts, scouts and battles come here."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "New"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Older letters"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Read all"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Delete read"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Tap a letter to read it."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "They bring home"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your defenders"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "The troops of %s"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "They lost %d."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "%s helped the defence: %d sent, %d lost."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your god is wounded and lost %d Faith."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "%s attacked."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your troops there"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their scouts counted your army, your walls and your stocks. An attack may follow. A higher Watchtower than theirs blurs what they see."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Show on the map"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Nobody."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Nobody fell."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d wounded"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d dead"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Our strength %d"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Theirs %d"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Walls %d"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d allied [troop|troops]"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their Watchtower is higher than yours: these numbers are guesses."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "An Ossuary hides their army. Nobody can tell how strong it is."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their army"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Strength %d"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "In their stores"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "The Storehouse keeps %d of each safe."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Cleared. The Hollow return in %s"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "The Hollow are back."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Empty. Grown back in %s"
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "Grown back."
+msgstr ""
+
+#: scripts/ui/online/online_mail.gd
+msgid "The field holds %d."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Find a player"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Leave the online world"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Season %d  ·  day %d of %d"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Days %d to %d"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "The Outer Passes open for everybody on day %d, the inner ones on day %d, the Godwell's Gates in Ascension."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "The next day begins in %s."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Every Keeper of this world lives in the same season."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "It is over."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Nobody can attack your city while it stands. It ends when its time is over, or the moment you attack another Keeper. Fields, lairs and scouts do not end it."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "The name, or how it begins"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Write at least two letters."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Whom are you looking for?"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Nobody in this world goes by that name."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "%d [tile|tiles] away"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "In the stores"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Made in an hour"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Eaten in an hour"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "Safe from plunder"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "The Grain is gone: nobody trains and nobody heals."
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "On the road"
+msgstr ""
+
+#: scripts/ui/online/online_menu.gd
+msgid "A march holds %d troops. The War Camp makes it bigger, your god's stages allow more marches."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "a city"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "a place"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "The land is still on its way."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Grown back in %s"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "The way is open for everybody."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Closed. It opens for everybody on day %d."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "The way into the Godwell is open."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Closed. The Gates open in Ascension."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "A shrine of the old gods. It cannot be taken yet."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Here the last war ends. It cannot be taken yet."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Another Keeper"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Shield %s"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "No shield"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Played by the world"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Talk"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Enter city"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "That march is out of sight."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Your troops stand in your ally's city until you call them."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "They carry"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Recall"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "On its way"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "At work in a field"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "On its way home"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Their god leads it."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Your march turns for home."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "They are here."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "%d [troop stands|troops stand] at home behind walls of level %d. Marches you call back in time fight beside them."
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "Tell the alliance"
+msgstr ""
+
+#: scripts/ui/online/online_places.gd
+msgid "%s attacks my city! Help!"
+msgstr ""
+
 #: scripts/ui/shop_screen.gd
 msgid "Offers"
 msgstr ""
@@ -9678,6 +11338,26 @@ msgid "Test build %s"
 msgstr ""
 
 #: scripts/ui/title.gd
+msgid "Online world"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Online world: not open yet"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Address"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Test world"
+msgstr ""
+
+#: scripts/ui/title.gd
+msgid "Only in test builds: the address of the world server, for example ws://192.168.1.20:7400. Empty: none."
+msgstr ""
+
+#: scripts/ui/title.gd
 msgid "Waking your realm…"
 msgstr ""
 
@@ -9766,23 +11446,7 @@ msgid "Finish now"
 msgstr ""
 
 #: scripts/ui/ui_kit.gd
-msgid "Attack"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
-msgid "Gather"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
-msgid "Enter city"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
 msgid "Welcome"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
-msgid "Thank you"
 msgstr ""
 
 #: scripts/ui/ui_kit.gd
@@ -9866,34 +11530,6 @@ msgid "Lady Wren"
 msgstr ""
 
 #: scripts/world/world_gen.gd
-msgid "Outer Wilds"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Heartlands"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Shrine ring"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Gate of the Godwell"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Outer Pass"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Inner Pass"
-msgstr ""
-
-#: scripts/world/world_gen.gd
-msgid "Shrine"
-msgstr ""
-
-#: scripts/world/world_gen.gd
 msgid "Behemoth"
 msgstr ""
 
@@ -9902,31 +11538,11 @@ msgid "Ruins"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Grain field"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Timber forest"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Stone quarry"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Ore mine"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "Pass captured!"
 msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Shrine captured!"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "%s Lv %d"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10318,14 +11934,6 @@ msgid "Today's Behemoth is already slain: your march turns back. The next one ri
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "March home. %s"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Nothing gained."
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "Left"
 msgstr ""
 
@@ -10383,10 +11991,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city."
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Army"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10554,19 +12158,11 @@ msgid "Marching to %s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Gathering at %s"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "Returning from %s"
 msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Recall"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10587,10 +12183,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Grain your troops eat in an hour."
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Training"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10646,15 +12238,7 @@ msgid "Sending %d / %d   carries %d of %d"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Sending %d / %d troops"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "%s leads"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "A march holds %d troops (War Camp %d)."
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -10750,10 +12334,6 @@ msgid "%d Dominion"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "My city"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "Whole map"
 msgstr ""
 
@@ -10819,10 +12399,6 @@ msgstr ""
 
 #: scripts/world/world_map.gd
 msgid "Cast"
-msgstr ""
-
-#: scripts/world/world_map.gd
-msgid "Wounded"
 msgstr ""
 
 #: scripts/world/world_map.gd
@@ -11367,4 +12943,52 @@ msgstr ""
 
 #: words.txt
 msgid "Licences"
+msgstr ""
+
+#: words.txt
+msgid "Members"
+msgstr ""
+
+#: words.txt
+msgid "Others"
+msgstr ""
+
+#: words.txt
+msgid "Asked"
+msgstr ""
+
+#: words.txt
+msgid "Join"
+msgstr ""
+
+#: words.txt
+msgid "Unblock"
+msgstr ""
+
+#: words.txt
+msgid "Search"
+msgstr ""
+
+#: words.txt
+msgid "Best"
+msgstr ""
+
+#: words.txt
+msgid "Nobody"
+msgstr ""
+
+#: words.txt
+msgid "Leave"
+msgstr ""
+
+#: words.txt
+msgid "Delete"
+msgstr ""
+
+#: words.txt
+msgid "Yes"
+msgstr ""
+
+#: words.txt
+msgid "No"
 msgstr ""

@@ -18,10 +18,6 @@ msgid "Shieldwarden"
 msgstr "Guarda de escudo"
 
 #: one
-msgid "Templar"
-msgstr "Templário"
-
-#: one
 msgid "Lancer"
 msgstr "Lanceiro"
 
@@ -106,6 +102,18 @@ msgid "Sunguard Phalanxes"
 msgstr "Falanges solares"
 
 #: scripts/city/city_view.gd
+msgid "Speed up"
+msgstr "Acelerar"
+
+#: scripts/city/city_view.gd
+msgid "Speed up research"
+msgstr "Acelerar pesquisa"
+
+#: scripts/city/city_view.gd
+msgid "Research"
+msgstr "Pesquisa"
+
+#: scripts/city/city_view.gd
 msgid "The Godseed takes root."
 msgstr "A Semente divina cria raízes."
 
@@ -164,10 +172,6 @@ msgstr "Pesquisa: %s %d  %s"
 #: scripts/city/city_view.gd
 msgid "Wounded %d"
 msgstr "Feridos %d"
-
-#: scripts/city/city_view.gd
-msgid "Research"
-msgstr "Pesquisa"
 
 #: scripts/city/city_view.gd
 msgid "Collect all"
@@ -242,10 +246,6 @@ msgid "Collect"
 msgstr "Recolher"
 
 #: scripts/city/city_view.gd
-msgid "Speed up"
-msgstr "Acelerar"
-
-#: scripts/city/city_view.gd
 msgid "Level %d"
 msgstr "Nível %d"
 
@@ -264,10 +264,6 @@ msgstr "Treinar"
 #: scripts/city/city_view.gd
 msgid "Healing: %s"
 msgstr "Em cura: %s"
-
-#: scripts/city/city_view.gd
-msgid "Speed up research"
-msgstr "Acelerar pesquisa"
 
 #: scripts/city/city_view.gd
 msgid "researching level %d"
@@ -8313,6 +8309,502 @@ msgstr "o Tirano Dourado"
 msgid "Crushing Blow"
 msgstr "Golpe esmagador"
 
+#: scripts/net/online_rules.gd
+msgid "Initiate"
+msgstr "Iniciado"
+
+#: scripts/net/online_rules.gd
+msgid "Acolyte"
+msgstr "Acólito"
+
+#: scripts/net/online_rules.gd
+msgid "Templar"
+msgstr "Templário"
+
+#: scripts/net/online_rules.gd
+msgid "Hierophant"
+msgstr "Hierofante"
+
+#: scripts/net/online_rules.gd
+msgid "High Keeper"
+msgstr "Alto Guardião"
+
+#: scripts/net/online_rules.gd
+msgid "%s stage"
+msgstr "Estágio %s"
+
+#: scripts/net/online_words.gd
+msgid "The world did not understand that."
+msgstr "O mundo não entendeu."
+
+#: scripts/net/online_words.gd
+msgid "This world does not know that order. Is the app up to date?"
+msgstr "Este mundo não conhece essa ordem. O app está atualizado?"
+
+#: scripts/net/online_words.gd
+msgid "Slow down a little, Keeper."
+msgstr "Um pouco mais devagar, Guardião."
+
+#: scripts/net/online_words.gd
+msgid "The world cannot save at the moment. Try again soon."
+msgstr "O mundo não consegue salvar agora. Tente de novo em breve."
+
+#: scripts/net/online_words.gd
+msgid "Something went wrong in the world. Try again."
+msgstr "Algo deu errado no mundo. Tente de novo."
+
+#: scripts/net/online_words.gd
+msgid "This world does not know the account on this phone."
+msgstr "Este mundo não conhece a conta deste celular."
+
+#: scripts/net/online_words.gd
+msgid "Signing in again."
+msgstr "Entrando de novo."
+
+#: scripts/net/online_words.gd
+msgid "The app is too old for this world."
+msgstr "O app é antigo demais para este mundo."
+
+#: scripts/net/online_words.gd
+msgid "This account is locked."
+msgstr "Esta conta está bloqueada."
+
+#: scripts/net/online_words.gd
+msgid "You have no city yet."
+msgstr "Você ainda não tem cidade."
+
+#: scripts/net/online_words.gd
+msgid "You have a city already."
+msgstr "Você já tem uma cidade."
+
+#: scripts/net/online_words.gd
+msgid "It is not there any more."
+msgstr "Não está mais lá."
+
+#: scripts/net/online_words.gd
+msgid "That name is not allowed."
+msgstr "Esse nome não é permitido."
+
+#: scripts/net/online_words.gd
+msgid "Somebody has this name, or one that looks like it."
+msgstr "Alguém tem esse nome, ou um parecido."
+
+#: scripts/net/online_words.gd
+msgid "This is not open yet."
+msgstr "Ainda não está aberto."
+
+#: scripts/net/online_words.gd
+msgid "Everybody is at work already."
+msgstr "Todos já estão trabalhando."
+
+#: scripts/net/online_words.gd
+msgid "There is no room left."
+msgstr "Não há mais espaço."
+
+#: scripts/net/online_words.gd
+msgid "These troops are not at home."
+msgstr "Essas tropas não estão em casa."
+
+#: scripts/net/online_words.gd
+msgid "That is more than a march can hold."
+msgstr "É mais do que cabe numa marcha."
+
+#: scripts/net/online_words.gd
+msgid "All your marches are out."
+msgstr "Todas as suas marchas estão fora."
+
+#: scripts/net/online_words.gd
+msgid "There is no open way there. A Pass is closed."
+msgstr "Não há caminho aberto até lá. Uma Passagem está fechada."
+
+#: scripts/net/online_words.gd
+msgid "That city is under a newcomer's shield."
+msgstr "Essa cidade está sob o escudo dos recém-chegados."
+
+#: scripts/net/online_words.gd
+msgid "That city's god is too far below yours."
+msgstr "O deus dessa cidade está muito abaixo do seu."
+
+#: scripts/net/online_words.gd
+msgid "That is an ally."
+msgstr "É um aliado."
+
+#: scripts/net/online_words.gd
+msgid "Only for allies."
+msgstr "Só para aliados."
+
+#: scripts/net/online_words.gd
+msgid "That is your own city."
+msgstr "É a sua própria cidade."
+
+#: scripts/net/online_words.gd
+msgid "Nothing is there until it comes back."
+msgstr "Não há nada lá até voltar."
+
+#: scripts/net/online_words.gd
+msgid "That is not possible at the moment."
+msgstr "Isso não é possível agora."
+
+#: scripts/net/online_words.gd
+msgid "A city cannot stand there."
+msgstr "Uma cidade não pode ficar ali."
+
+#: scripts/net/online_words.gd
+msgid "Your rank in the alliance is too low."
+msgstr "Seu posto na aliança é baixo demais."
+
+#: scripts/net/online_words.gd
+msgid "Too soon. Try again in a while."
+msgstr "Cedo demais. Tente de novo daqui a pouco."
+
+#: scripts/net/online_words.gd
+msgid "You may not write at the moment."
+msgstr "Você não pode escrever no momento."
+
+#: scripts/net/online_words.gd
+msgid "No ground is left for a city in this world."
+msgstr "Não resta terra para uma cidade neste mundo."
+
+#: scripts/net/online_words.gd
+msgid "No connection. Your order was not sent."
+msgstr "Sem conexão. Sua ordem não foi enviada."
+
+#: scripts/net/online_words.gd
+msgid "The world does not answer."
+msgstr "O mundo não responde."
+
+#: scripts/net/online_words.gd
+msgid "This phone could not save the account. Is its storage full?"
+msgstr "Este celular não conseguiu guardar a conta. A memória está cheia?"
+
+#: scripts/net/online_words.gd
+msgid "The account is deleted."
+msgstr "A conta foi apagada."
+
+#: scripts/net/online_words.gd
+msgid "The world is starting again."
+msgstr "O mundo está reiniciando."
+
+#: scripts/net/online_words.gd
+msgid "This troop is not open yet."
+msgstr "Esta tropa ainda não está disponível."
+
+#: scripts/net/online_words.gd
+msgid "The training yards hold ten orders at most."
+msgstr "Os pátios aceitam no máximo dez ordens."
+
+#: scripts/net/online_words.gd
+msgid "The Academy is at work already."
+msgstr "A Academia já está trabalhando."
+
+#: scripts/net/online_words.gd
+msgid "This research is not open yet."
+msgstr "Esta pesquisa ainda não está disponível."
+
+#: scripts/net/online_words.gd
+msgid "Your god is not at home."
+msgstr "Seu deus não está em casa."
+
+#: scripts/net/online_words.gd
+msgid "Your god leads marches from Awakened on."
+msgstr "Seu deus lidera marchas a partir de Desperto."
+
+#: scripts/net/online_words.gd
+msgid "Their city has no room for so many troops."
+msgstr "A cidade deles não tem espaço para tantas tropas."
+
+#: scripts/net/online_words.gd
+msgid "Scouts need 50 Grain."
+msgstr "Batedores precisam de 50 grãos."
+
+#: scripts/net/online_words.gd
+msgid "It is on its way home already."
+msgstr "Já está voltando para casa."
+
+#: scripts/net/online_words.gd
+msgid "Call your marches home first, and wait until no attack is on its way."
+msgstr "Chame suas marchas de volta e espere até que nenhum ataque esteja a caminho."
+
+#: scripts/net/online_words.gd
+msgid "Only newcomers can move their city."
+msgstr "Só recém-chegados podem mudar a cidade de lugar."
+
+#: scripts/net/online_words.gd
+msgid "Leave your alliance first."
+msgstr "Saia antes da sua aliança."
+
+#: scripts/net/online_words.gd
+msgid "An alliance costs 500 Grain and 500 Timber."
+msgstr "Uma aliança custa 500 grãos e 500 madeira."
+
+#: scripts/net/online_words.gd
+msgid "This alliance is full."
+msgstr "Esta aliança está cheia."
+
+#: scripts/net/online_words.gd
+msgid "The alliance is full."
+msgstr "A aliança está cheia."
+
+#: scripts/net/online_words.gd
+msgid "You have asked already."
+msgstr "Você já pediu."
+
+#: scripts/net/online_words.gd
+msgid "You are in no alliance."
+msgstr "Você não está em nenhuma aliança."
+
+#: scripts/net/online_words.gd
+msgid "Your god is chosen for good from Sapling on."
+msgstr "A partir de Broto, seu deus está escolhido de vez."
+
+#: scripts/net/online_words.gd
+msgid "One sign between two letters is enough."
+msgstr "Basta um sinal entre duas letras."
+
+#: scripts/net/online_words.gd
+msgid "Only letters, digits, spaces and - . ' _"
+msgstr "Só letras, números, espaços e - . ' _"
+
+#: scripts/net/online_words.gd
+msgid "Letters of one alphabet only."
+msgstr "Letras de um só alfabeto."
+
+#: scripts/net/online_words.gd
+msgid "At least %d letters."
+msgstr "Pelo menos %d letras."
+
+#: scripts/net/online_words.gd
+msgid "At most %d letters."
+msgstr "No máximo %d letras."
+
+#: scripts/net/online_words.gd
+msgid "Your march found nothing there and comes home."
+msgstr "Sua marcha não achou nada lá e volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "The city is gone. Your march comes home."
+msgstr "A cidade sumiu. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "The city is under a shield. Your march comes home."
+msgstr "A cidade está sob um escudo. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "They are your allies now. Your march comes home."
+msgstr "Agora são seus aliados. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "They are no allies of yours. Your march comes home."
+msgstr "Eles não são seus aliados. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "Their god is too far below yours. Your march comes home."
+msgstr "O deus deles está muito abaixo do seu. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "Your march comes home."
+msgstr "Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "Their city had no room. Your march comes home."
+msgstr "A cidade deles não tinha espaço. Sua marcha volta para casa."
+
+#: scripts/net/online_words.gd
+msgid "Grain field"
+msgstr "Campo de grãos"
+
+#: scripts/net/online_words.gd
+msgid "Timber forest"
+msgstr "Floresta"
+
+#: scripts/net/online_words.gd
+msgid "Stone quarry"
+msgstr "Pedreira"
+
+#: scripts/net/online_words.gd
+msgid "Ore mine"
+msgstr "Mina de minério"
+
+#: scripts/net/online_words.gd
+msgid "Hollow lair"
+msgstr "Covil dos Vazios"
+
+#: scripts/net/online_words.gd
+msgid "Shrine"
+msgstr "Santuário"
+
+#: scripts/net/online_words.gd
+msgid "Outer Pass"
+msgstr "Passagem externa"
+
+#: scripts/net/online_words.gd
+msgid "Inner Pass"
+msgstr "Passagem interna"
+
+#: scripts/net/online_words.gd
+msgid "Gate of the Godwell"
+msgstr "Portão do Poço dos Deuses"
+
+#: scripts/net/online_words.gd
+msgid "Shrine ring"
+msgstr "Anel dos santuários"
+
+#: scripts/net/online_words.gd
+msgid "Heartlands"
+msgstr "Terras do Coração"
+
+#: scripts/net/online_words.gd
+msgid "Outer Wilds"
+msgstr "Terras selvagens"
+
+#: scripts/net/online_words.gd
+msgid "Unknown"
+msgstr "Desconhecido"
+
+#: scripts/net/online_words.gd
+msgid "Place"
+msgstr "Lugar"
+
+#: scripts/net/online_words.gd
+msgid "%s Lv %d"
+msgstr "%s nv. %d"
+
+#: scripts/net/online_words.gd
+msgid "Gather"
+msgstr "Coletar"
+
+#: scripts/net/online_words.gd
+msgid "Hunt"
+msgstr "Caçada"
+
+#: scripts/net/online_words.gd
+msgid "Scout"
+msgstr "Batedor"
+
+#: scripts/net/online_words.gd
+msgid "Attack"
+msgstr "Ataque"
+
+#: scripts/net/online_words.gd
+msgid "Reinforce"
+msgstr "Reforçar"
+
+#: scripts/net/online_words.gd
+msgid "Gathering at %s"
+msgstr "Coletando em %s:art"
+
+#: scripts/net/online_words.gd
+msgid "Back from %s"
+msgstr "Volta de %s:art"
+
+#: scripts/net/online_words.gd
+msgid "Hunt at %s"
+msgstr "Caçada: %s"
+
+#: scripts/net/online_words.gd
+msgid "Scouting %s"
+msgstr "Explorando %s:art"
+
+#: scripts/net/online_words.gd
+msgid "Scout back from %s"
+msgstr "Batedor de volta de %s:art"
+
+#: scripts/net/online_words.gd
+msgid "Attack on %s"
+msgstr "Ataque a %s:art"
+
+#: scripts/net/online_words.gd
+msgid "Help for %s"
+msgstr "Ajuda para %s"
+
+#: scripts/net/online_words.gd
+msgid "Standing with %s"
+msgstr "Ao lado de %s"
+
+#: scripts/net/online_words.gd
+msgid "A handful of troops"
+msgstr "Um punhado de tropas"
+
+#: scripts/net/online_words.gd
+msgid "A small army"
+msgstr "Um exército pequeno"
+
+#: scripts/net/online_words.gd
+msgid "A big army"
+msgstr "Um exército grande"
+
+#: scripts/net/online_words.gd
+msgid "A host"
+msgstr "Uma hoste"
+
+#: scripts/net/online_words.gd
+msgid "just now"
+msgstr "agora mesmo"
+
+#: scripts/net/online_words.gd
+msgid "%d min ago"
+msgstr "há %d min"
+
+#: scripts/net/online_words.gd
+msgid "%d h ago"
+msgstr "há %d h"
+
+#: scripts/net/online_words.gd
+msgid "%d [day|days] ago"
+msgstr "há %d [dia|dias]"
+
+#: scripts/net/online_words.gd
+msgid "a Keeper who is gone"
+msgstr "um Guardião que se foi"
+
+#: scripts/net/online_words.gd
+msgid "Victory at %s"
+msgstr "Vitória: %s"
+
+#: scripts/net/online_words.gd
+msgid "Beaten at %s"
+msgstr "Derrota: %s"
+
+#: scripts/net/online_words.gd
+msgid "You sacked the city of %s"
+msgstr "Você saqueou a cidade de %s"
+
+#: scripts/net/online_words.gd
+msgid "Your attack on %s failed"
+msgstr "Seu ataque a %s falhou"
+
+#: scripts/net/online_words.gd
+msgid "You beat off %s"
+msgstr "Você repeliu %s"
+
+#: scripts/net/online_words.gd
+msgid "%s sacked your city"
+msgstr "%s saqueou sua cidade"
+
+#: scripts/net/online_words.gd
+msgid "Your troops held the city of %s"
+msgstr "Suas tropas seguraram a cidade de %s"
+
+#: scripts/net/online_words.gd
+msgid "The city of %s fell with your troops in it"
+msgstr "A cidade de %s caiu com suas tropas dentro"
+
+#: scripts/net/online_words.gd
+msgid "Scouts back from %s"
+msgstr "Batedores de volta de %s:art"
+
+#: scripts/net/online_words.gd
+msgid "the field"
+msgstr "o campo"
+
+#: scripts/net/online_words.gd
+msgid "%s scouted your city"
+msgstr "%s espionou sua cidade"
+
+#: scripts/net/online_words.gd
+msgid "A letter"
+msgstr "Uma carta"
+
 #: scripts/ui/about_card.gd
 msgid "About GODSEED"
 msgstr "Sobre GODSEED"
@@ -8766,10 +9258,6 @@ msgid "Gatherers"
 msgstr "Coletores"
 
 #: scripts/ui/details.gd
-msgid "Scout"
-msgstr "Batedor"
-
-#: scripts/ui/details.gd
 msgid "March"
 msgstr "Marcha"
 
@@ -8824,10 +9312,6 @@ msgstr "%s, Ascendente"
 #: scripts/ui/details.gd
 msgid "Ember only"
 msgstr "Só Brasa"
-
-#: scripts/ui/details.gd
-msgid "%s stage"
-msgstr "Estágio %s"
 
 #: scripts/ui/details.gd
 msgid "%s (%d%% more damage)"
@@ -9441,6 +9925,1182 @@ msgstr "Recompensa e dons do capítulo"
 msgid "Reward"
 msgstr "Recompensa"
 
+#: scripts/ui/online/online_account_card.gd
+msgid "Online account"
+msgstr "Conta online"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Signing in ..."
+msgstr "Entrando ..."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "This phone has no online account."
+msgstr "Este celular não tem conta online."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Account %d"
+msgstr "Conta %d"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "This phone holds the key to your account, and nobody can show it to you again. If the app or its data is deleted, the city is lost."
+msgstr "Este celular guarda a chave da sua conta, e ninguém pode mostrá-la de novo. Se o app ou os dados dele forem apagados, a cidade se perde."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Save my data"
+msgstr "Salvar meus dados"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Asking the world ..."
+msgstr "Perguntando ao mundo ..."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "That did not work. Try again in a minute."
+msgstr "Não deu certo. Tente de novo em um minuto."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Blocked players"
+msgstr "Jogadores bloqueados"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete my account"
+msgstr "Apagar minha conta"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Saved as %s, and copied."
+msgstr "Salvo como %s e copiado."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Copied. Paste it into a note or a message to yourself."
+msgstr "Copiado. Cole numa nota ou numa mensagem para você."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "You have blocked nobody."
+msgstr "Você não bloqueou ninguém."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete my account?"
+msgstr "Apagar minha conta?"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Your city, your troops, your letters, your chat lines and your name are deleted for good, on the world's server and on this phone. Nobody can bring them back."
+msgstr "Sua cidade, suas tropas, suas cartas, suas mensagens e seu nome são apagados de vez, no servidor do mundo e neste celular. Ninguém pode trazê-los de volta."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Your one-player realm and anything you bought stay."
+msgstr "Seu reino solo e o que você comprou ficam."
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Yes, delete everything"
+msgstr "Sim, apagar tudo"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Delete for ever"
+msgstr "Apagar para sempre"
+
+#: scripts/ui/online/online_account_card.gd
+msgid "Keep my city"
+msgstr "Manter minha cidade"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Alliance"
+msgstr "Aliança"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "About us"
+msgstr "Sobre nós"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "At the door"
+msgstr "À porta"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Join one"
+msgstr "Entrar em uma"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Found one"
+msgstr "Fundar uma"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%d [member|members]  ·  you are %s"
+msgstr "%d [membro|membros]  ·  seu posto: %s"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Help all: %d"
+msgstr "Ajudar todos: %d"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nobody needs help"
+msgstr "Ninguém precisa de ajuda"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You helped with %d [timer|timers]."
+msgstr "Você ajudou em %d [obra|obras]."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "online"
+msgstr "online"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Who is that?"
+msgstr "Quem é?"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Raise to %s"
+msgstr "Promover: %s"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Lower to %s"
+msgstr "Rebaixar: %s"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand over the lead"
+msgstr "Passar a liderança"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand over the lead?"
+msgstr "Passar a liderança?"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%s becomes High Keeper and you step down to Hierophant."
+msgstr "%s vira Alto Guardião e você passa a Hierofante."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Hand it over"
+msgstr "Passar"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Send away"
+msgstr "Mandar embora"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Send away?"
+msgstr "Mandar embora?"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "%s leaves the alliance at once. Troops you lent each other go home."
+msgstr "%s sai da aliança na hora. As tropas emprestadas voltam para casa."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nobody is waiting at the door."
+msgstr "Ninguém espera à porta."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Let in"
+msgstr "Deixar entrar"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Our words"
+msgstr "Nossas palavras"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Nothing is written here yet."
+msgstr "Nada foi escrito aqui ainda."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Everybody may join."
+msgstr "Qualquer um pode entrar."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Who wants to join has to ask."
+msgstr "Quem quer entrar precisa pedir."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "A few words about you ..."
+msgstr "Algumas palavras sobre vocês ..."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Saved."
+msgstr "Salvo."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Everybody may join without asking"
+msgstr "Qualquer um entra sem pedir"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Troops you lent your allies come home, and theirs leave your city."
+msgstr "As tropas que você emprestou voltam, e as deles deixam sua cidade."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Leave the alliance"
+msgstr "Sair da aliança"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Leave the alliance?"
+msgstr "Sair da aliança?"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You can join another one at once."
+msgstr "Você pode entrar em outra na hora."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Name or tag"
+msgstr "Nome ou sigla"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "No alliance goes by that name."
+msgstr "Nenhuma aliança tem esse nome."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "There is no alliance yet. Found the first one!"
+msgstr "Ainda não há nenhuma aliança. Funde a primeira!"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Ask to join"
+msgstr "Pedir"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "You belong to %s now."
+msgstr "Agora você pertence a %s."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "They have to let you in. You will hear from them."
+msgstr "Eles precisam deixar você entrar. Você terá notícias."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "An alliance is up to 50 Keepers who help each other's builders, stand in each other's cities and see through each other's eyes."
+msgstr "Uma aliança são até 50 Guardiões que ajudam os construtores uns dos outros, defendem as cidades uns dos outros e veem com os olhos de todos."
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Name (3 to 24 letters)"
+msgstr "Nome (3 a 24 letras)"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Tag (3 or 4)"
+msgstr "Sigla (3 ou 4)"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "A few words about you (optional)"
+msgstr "Algumas palavras sobre vocês (opcional)"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Found the alliance"
+msgstr "Fundar a aliança"
+
+#: scripts/ui/online/online_alliance.gd
+msgid "Your alliance stands."
+msgstr "Sua aliança está de pé."
+
+#: scripts/ui/online/online_army.gd
+msgid "Send them"
+msgstr "Enviar"
+
+#: scripts/ui/online/online_army.gd
+msgid "To the hunt"
+msgstr "À caça"
+
+#: scripts/ui/online/online_army.gd
+msgid "Send scouts"
+msgstr "Enviar batedores"
+
+#: scripts/ui/online/online_army.gd
+msgid "Send help"
+msgstr "Enviar ajuda"
+
+#: scripts/ui/online/online_army.gd
+msgid "Scouts ride alone and fast. They look at the place and bring a letter home."
+msgstr "Batedores cavalgam sozinhos e rápido. Olham o lugar e trazem uma carta."
+
+#: scripts/ui/online/online_army.gd
+msgid "Scouts count the army, the walls and the stocks. A Watchtower higher than yours blurs the numbers, and they will know that you looked."
+msgstr "Batedores contam o exército, as muralhas e os estoques. Uma Torre de vigia mais alta que a sua embaralha os números, e eles saberão que você olhou."
+
+#: scripts/ui/online/online_army.gd
+msgid "God leads"
+msgstr "Deus lidera"
+
+#: scripts/ui/online/online_army.gd
+msgid "An attack ends your own newcomer's shield the moment it leaves."
+msgstr "Um ataque acaba com seu escudo de recém-chegado assim que parte."
+
+#: scripts/ui/online/online_army.gd
+msgid "No troops are at home."
+msgstr "Não há tropas em casa."
+
+#: scripts/ui/online/online_army.gd
+msgid "A march holds %d troops (War Camp %d)."
+msgstr "Uma marcha leva %d tropas (acampamento de guerra %d)."
+
+#: scripts/ui/online/online_army.gd
+msgid "about %s"
+msgstr "cerca de %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Sending %d / %d troops"
+msgstr "Enviando %d / %d tropas"
+
+#: scripts/ui/online/online_army.gd
+msgid "They can load %d. The field holds %d."
+msgstr "Elas podem carregar %d. O campo tem %d."
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hollow are far stronger. Nobody dies on a hunt, but many come home wounded."
+msgstr "Os Vazios são bem mais fortes. Ninguém morre numa caçada, mas muitos voltam feridos."
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hollow are a little stronger than this march."
+msgstr "Os Vazios são um pouco mais fortes que esta marcha."
+
+#: scripts/ui/online/online_army.gd
+msgid "This march is stronger than the Hollow."
+msgstr "Esta marcha é mais forte que os Vazios."
+
+#: scripts/ui/online/online_army.gd
+msgid "An easy hunt for this march."
+msgstr "Uma caçada fácil para esta marcha."
+
+#: scripts/ui/online/online_army.gd
+msgid "Your siege opens their walls."
+msgstr "Suas máquinas de cerco abrem as muralhas deles."
+
+#: scripts/ui/online/online_army.gd
+msgid "Without siege their walls stand: one engine in ten troops opens them."
+msgstr "Sem máquinas de cerco as muralhas resistem: uma a cada dez tropas as abre."
+
+#: scripts/ui/online/online_army.gd
+msgid "They can carry %d home."
+msgstr "Elas podem trazer %d."
+
+#: scripts/ui/online/online_army.gd
+msgid "They stay in your ally's city and fight for it until you call them home."
+msgstr "Elas ficam na cidade do seu aliado e lutam por ela até você chamá-las de volta."
+
+#: scripts/ui/online/online_army.gd
+msgid "Give up your shield?"
+msgstr "Abrir mão do escudo?"
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody can attack you while the newcomer's shield stands. The moment this attack leaves, it is gone for good."
+msgstr "Ninguém pode atacar você enquanto durar o escudo dos recém-chegados. Assim que este ataque partir, ele some de vez."
+
+#: scripts/ui/online/online_army.gd
+msgid "Keep the shield"
+msgstr "Manter o escudo"
+
+#: scripts/ui/online/online_army.gd
+msgid "Training"
+msgstr "Treino"
+
+#: scripts/ui/online/online_army.gd
+msgid "Guests and wounded"
+msgstr "Hóspedes e feridos"
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is in training."
+msgstr "Ninguém está treinando."
+
+#: scripts/ui/online/online_army.gd
+msgid "Training: %s"
+msgstr "Treino: %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "all in %s"
+msgstr "todas em %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Each god has troops of his own. The elites come when yours is Ascendant."
+msgstr "Cada deus tem tropas próprias. A elite chega quando o seu é Ascendente."
+
+#: scripts/ui/online/online_army.gd
+msgid "Here in %s"
+msgstr "Aqui em %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Your marches  %d / %d"
+msgstr "Suas marchas  %d / %d"
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is on the road. Tap a field, a lair or a city on the map to send a march."
+msgstr "Ninguém está na estrada. Toque num campo, covil ou cidade no mapa para enviar uma marcha."
+
+#: scripts/ui/online/online_army.gd
+msgid "%d [troop|troops]"
+msgstr "%d [tropa|tropas]"
+
+#: scripts/ui/online/online_army.gd
+msgid "There in %s"
+msgstr "Lá em %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Loaded in %s"
+msgstr "Carregado em %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Home in %s"
+msgstr "Em casa em %s"
+
+#: scripts/ui/online/online_army.gd
+msgid "Wounded  %d / %d beds"
+msgstr "Feridos  %d / %d leitos"
+
+#: scripts/ui/online/online_army.gd
+msgid "Nobody is wounded."
+msgstr "Ninguém está ferido."
+
+#: scripts/ui/online/online_army.gd
+msgid "Without Grain nobody heals and nobody trains."
+msgstr "Sem grãos ninguém se cura nem treina."
+
+#: scripts/ui/online/online_army.gd
+msgid "The Hospital heals them one by one. The next in %s."
+msgstr "O Hospital cura um por um. O próximo em %s."
+
+#: scripts/ui/online/online_army.gd
+msgid "Allies in your city  %d / %d"
+msgstr "Aliados na sua cidade  %d / %d"
+
+#: scripts/ui/online/online_army.gd
+msgid "No ally's troops stand with you. The Embassy makes more room for them."
+msgstr "Nenhuma tropa aliada está com você. A Embaixada abre mais espaço para elas."
+
+#: scripts/ui/online/online_army.gd
+msgid "Send home"
+msgstr "Mandar para casa"
+
+#: scripts/ui/online/online_army.gd
+msgid "Wounded"
+msgstr "Ferido"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Insults or hate"
+msgstr "Insultos ou ódio"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Threats"
+msgstr "Ameaças"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Spam"
+msgstr "Spam"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Cheating"
+msgstr "Trapaça"
+
+#: scripts/ui/online/online_chat.gd
+msgid "A bad name"
+msgstr "Um nome ofensivo"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Something else"
+msgstr "Outra coisa"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Chat"
+msgstr "Chat"
+
+#: scripts/ui/online/online_chat.gd
+msgid "World"
+msgstr "Mundo"
+
+#: scripts/ui/online/online_chat.gd
+msgid "You are in no alliance yet."
+msgstr "Você ainda não está em nenhuma aliança."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Find an alliance"
+msgstr "Achar uma aliança"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Write to everybody ..."
+msgstr "Escreva para todos ..."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Write to your alliance ..."
+msgstr "Escreva para sua aliança ..."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Nobody has spoken yet. Say hello."
+msgstr "Ninguém falou ainda. Diga olá."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Answer"
+msgstr "Responder"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Block"
+msgstr "Bloquear"
+
+#: scripts/ui/online/online_chat.gd
+msgid "Report"
+msgstr "Denunciar"
+
+#: scripts/ui/online/online_chat.gd
+msgid "You hear %s again."
+msgstr "Você ouve %s de novo."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Block this player?"
+msgstr "Bloquear este jogador?"
+
+#: scripts/ui/online/online_chat.gd
+msgid "You will not see what %s writes any more. They are not told. The settings of your account list everybody you blocked."
+msgstr "Você não verá mais o que %s escrever. A pessoa não é avisada. Os ajustes da sua conta listam todos que você bloqueou."
+
+#: scripts/ui/online/online_chat.gd
+msgid "%s is blocked."
+msgstr "%s: bloqueado."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Report %s"
+msgstr "Denunciar %s"
+
+#: scripts/ui/online/online_chat.gd
+msgid "What is wrong? The people who run this world read every report."
+msgstr "O que há de errado? Quem cuida deste mundo lê cada denúncia."
+
+#: scripts/ui/online/online_chat.gd
+msgid "Thank you. Your report is on its way."
+msgstr "Obrigado. Sua denúncia está a caminho."
+
+#: scripts/ui/online/online_city.gd
+msgid "Room for the troops of allies who stand with you: 30, and 40 more a level."
+msgstr "Espaço para as tropas de aliados que ficam com você: 30, e mais 40 por nível."
+
+#: scripts/ui/online/online_city.gd
+msgid "Trade with allies. It does nothing in this version of the online world."
+msgstr "Comércio com aliados. Não faz nada nesta versão do mundo online."
+
+#: scripts/ui/online/online_city.gd
+msgid "Marches together with allies. It does nothing in this version of the online world."
+msgstr "Marchas junto com aliados. Não faz nada nesta versão do mundo online."
+
+#: scripts/ui/online/online_city.gd
+msgid "Forges champion gear. Champions do not march in this version of the online world."
+msgstr "Forja equipamento de campeões. Nesta versão do mundo online os campeões não marcham."
+
+#: scripts/ui/online/online_city.gd
+msgid "Umbra only. Hides your army from scouts."
+msgstr "Só Umbra. Esconde seu exército dos batedores."
+
+#: scripts/ui/online/online_city.gd
+msgid "Aurum only. It does nothing in this version of the online world."
+msgstr "Só Aurum. Não faz nada nesta versão do mundo online."
+
+#: scripts/ui/online/online_city.gd
+msgid "Beds for the wounded (15 a level). It heals them one by one for a quarter of their training cost, faster with each level. Without a bed the wounded of a battle die."
+msgstr "Leitos para os feridos (15 por nível). Cura um por um por um quarto do custo de treino, mais rápido a cada nível. Sem leito, os feridos de uma batalha morrem."
+
+#: scripts/ui/online/online_city.gd
+msgid "Trains siege, 4% faster with each level after the first. A march with a tenth of its strength in siege opens a city's walls."
+msgstr "Constrói máquinas de cerco, 4% mais rápido a cada nível após o primeiro. Uma marcha com um décimo da força em máquinas de cerco abre as muralhas de uma cidade."
+
+#: scripts/ui/online/online_city.gd
+msgid "Helped %d times"
+msgstr "Ajudas: %d"
+
+#: scripts/ui/online/online_city.gd
+msgid "Ask for help"
+msgstr "Pedir ajuda"
+
+#: scripts/ui/online/online_city.gd
+msgid "Your allies can help now. Each one takes a minute or more off."
+msgstr "Seus aliados já podem ajudar. Cada um tira um minuto ou mais."
+
+#: scripts/ui/online/online_city.gd
+msgid "Help from allies"
+msgstr "Ajuda de aliados"
+
+#: scripts/ui/online/online_city.gd
+msgid "Every ally can take 1% off a timer once, at least a minute, ten times in all."
+msgstr "Cada aliado pode tirar 1% de um tempo uma vez, pelo menos um minuto, dez vezes ao todo."
+
+#: scripts/ui/online/online_city.gd
+msgid "You need an alliance for it."
+msgstr "Você precisa de uma aliança para isso."
+
+#: scripts/ui/online/online_city.gd
+msgid "room for %d of your allies' troops"
+msgstr "espaço para %d tropas dos seus aliados"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your account signed in on another phone."
+msgstr "Sua conta entrou em outro celular."
+
+#: scripts/ui/online/online_gate.gd
+msgid "The world looks for free ground."
+msgstr "O mundo procura terra livre."
+
+#: scripts/ui/online/online_gate.gd
+msgid "The online world"
+msgstr "O mundo online"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your city is being founded"
+msgstr "Sua cidade está sendo fundada"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found a new city"
+msgstr "Fundar nova cidade"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Play here"
+msgstr "Jogar aqui"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Try again"
+msgstr "Tentar de novo"
+
+#: scripts/ui/online/online_gate.gd
+msgid "To the title"
+msgstr "Ao título"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found a new city?"
+msgstr "Fundar uma nova cidade?"
+
+#: scripts/ui/online/online_gate.gd
+msgid "The key to the old account is deleted from this phone. If that account still lives in another world, it is lost."
+msgstr "A chave da conta antiga é apagada deste celular. Se essa conta ainda vive em outro mundo, ela se perde."
+
+#: scripts/ui/online/online_gate.gd
+msgid "Keep the key"
+msgstr "Manter a chave"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found your city"
+msgstr "Funde sua cidade"
+
+#: scripts/ui/online/online_gate.gd
+msgid "One world for everybody. Your neighbours are real Keepers: they see your name, your city and what you write."
+msgstr "Um só mundo para todos. Seus vizinhos são Guardiões de verdade: eles veem seu nome, sua cidade e o que você escreve."
+
+#: scripts/ui/online/online_gate.gd
+msgid "Your name"
+msgstr "Seu nome"
+
+#: scripts/ui/online/online_gate.gd
+msgid "Found my city"
+msgstr "Fundar minha cidade"
+
+#: scripts/ui/online/online_gate.gd
+msgid "3 to 16 letters. The name stays for the season."
+msgstr "De 3 a 16 letras. O nome fica por toda a temporada."
+
+#: scripts/ui/online/online_gate.gd
+msgid "A good name."
+msgstr "Um bom nome."
+
+#: scripts/ui/online/online_god.gd
+msgid "%s also needs the Sanctum at level %d. Yours is at %d."
+msgstr "%s também pede o Sacrário no nível %d. O seu está no %d."
+
+#: scripts/ui/online/online_god.gd
+msgid "Faith comes from the Temple and from hunting the Hollow. All that you ever earn counts."
+msgstr "A fé vem do Templo e da caça aos Vazios. Tudo o que você ganhar conta."
+
+#: scripts/ui/online/online_god.gd
+msgid "How he is"
+msgstr "Como ele está"
+
+#: scripts/ui/online/online_god.gd
+msgid "He is at home and fights for your city."
+msgstr "Está em casa e luta pela sua cidade."
+
+#: scripts/ui/online/online_god.gd
+msgid "Wounded: your city was sacked. Until he heals he earns half the Faith. %s left."
+msgstr "Ferido: sua cidade foi saqueada. Até sarar, ganha metade da fé. Faltam %s."
+
+#: scripts/ui/online/online_god.gd
+msgid "He leads one of your marches."
+msgstr "Ele lidera uma das suas marchas."
+
+#: scripts/ui/online/online_god.gd
+msgid "He was beaten in the field and rests for %s."
+msgstr "Foi vencido em campo e descansa por %s."
+
+#: scripts/ui/online/online_god.gd
+msgid "From Awakened on he can lead your hunts and attacks: 15% more strength."
+msgstr "A partir de Desperto ele pode liderar caçadas e ataques: 15% mais força."
+
+#: scripts/ui/online/online_god.gd
+msgid "He is at home. Let him lead a hunt or an attack: 15% more strength."
+msgstr "Está em casa. Deixe-o liderar uma caçada ou um ataque: 15% mais força."
+
+#: scripts/ui/online/online_god.gd
+msgid "His own"
+msgstr "Só dele"
+
+#: scripts/ui/online/online_god.gd
+msgid "His elite troops, open when he is Ascendant."
+msgstr "A elite dele, aberta quando for Ascendente."
+
+#: scripts/ui/online/online_god.gd
+msgid "His elite troops."
+msgstr "A elite dele."
+
+#: scripts/ui/online/online_god.gd
+msgid "The building only his city has, open when he is Awakened."
+msgstr "O edifício que só a cidade dele tem, aberto quando for Desperto."
+
+#: scripts/ui/online/online_god.gd
+msgid "The building only his city has."
+msgstr "O edifício que só a cidade dele tem."
+
+#: scripts/ui/online/online_hud.gd
+msgid "The shared map is not in this build."
+msgstr "O mapa comum não está nesta versão."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Power"
+msgstr "Poder"
+
+#: scripts/ui/online/online_hud.gd
+msgid "What your buildings, research and troops are worth together. Every Keeper sees yours, and you see theirs."
+msgstr "Quanto valem juntos seus edifícios, pesquisas e tropas. Todo Guardião vê o seu, e você vê o deles."
+
+#: scripts/ui/online/online_hud.gd
+msgid "My city"
+msgstr "Minha cidade"
+
+#: scripts/ui/online/online_hud.gd
+msgid "To my city"
+msgstr "À minha cidade"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Whole world"
+msgstr "Mundo inteiro"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Army"
+msgstr "Exército"
+
+#: scripts/ui/online/online_hud.gd
+msgid "%d [march|marches] out"
+msgstr "%d [marcha|marchas] fora"
+
+#: scripts/ui/online/online_hud.gd
+msgid "%s to level %d"
+msgstr "%s para o nível %d"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Newcomer's shield"
+msgstr "Escudo de recém-chegado"
+
+#: scripts/ui/online/online_hud.gd
+msgid "%d more"
+msgstr "mais %d"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Talk to the other Keepers"
+msgstr "Fale com os outros Guardiões"
+
+#: scripts/ui/online/online_hud.gd
+msgid "The line to the world is down."
+msgstr "A ligação com o mundo caiu."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Next try in %d s."
+msgstr "Próxima tentativa em %d s."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Trying now ..."
+msgstr "Tentando agora ..."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Playing on another phone"
+msgstr "Jogando em outro celular"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Your account signed in on another phone. One city, one phone at a time."
+msgstr "Sua conta entrou em outro celular. Uma cidade, um celular por vez."
+
+#: scripts/ui/online/online_hud.gd
+msgid "A new version is needed"
+msgstr "É preciso uma versão nova"
+
+#: scripts/ui/online/online_hud.gd
+msgid "The world has moved on. Update the app to play online again. Your city waits for you."
+msgstr "O mundo seguiu em frente. Atualize o app para jogar online de novo. Sua cidade espera por você."
+
+#: scripts/ui/online/online_hud.gd
+msgid "This account is locked"
+msgstr "Esta conta está bloqueada"
+
+#: scripts/ui/online/online_hud.gd
+msgid "It may play again from %s on."
+msgstr "Ela pode jogar de novo a partir de %s."
+
+#: scripts/ui/online/online_hud.gd
+msgid "The account is deleted"
+msgstr "A conta foi apagada"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Your city and everything the world knew about you are gone."
+msgstr "Sua cidade e tudo o que o mundo sabia de você se foram."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Not signed in"
+msgstr "Sem conexão à conta"
+
+#: scripts/ui/online/online_hud.gd
+msgid "March home. %s"
+msgstr "Marcha em casa. %s"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Nothing gained."
+msgstr "Nada ganho."
+
+#: scripts/ui/online/online_hud.gd
+msgid "Help has arrived: %s stands with you."
+msgstr "A ajuda chegou: %s está com você."
+
+#: scripts/ui/online/online_hud.gd
+msgid "%s let you in."
+msgstr "%s deixou você entrar."
+
+#: scripts/ui/online/online_hud.gd
+msgid "You are no longer in %s."
+msgstr "Você não está mais em %s."
+
+#: scripts/ui/online/online_hud.gd
+msgid "A word from the world"
+msgstr "Um recado do mundo"
+
+#: scripts/ui/online/online_hud.gd
+msgid "Thank you"
+msgstr "Obrigado"
+
+#: scripts/ui/online/online_mail.gd
+msgid "No letters yet. Reports of hunts, scouts and battles come here."
+msgstr "Nenhuma carta ainda. Relatos de caçadas, batedores e batalhas chegam aqui."
+
+#: scripts/ui/online/online_mail.gd
+msgid "New"
+msgstr "Nova"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Older letters"
+msgstr "Cartas mais antigas"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Read all"
+msgstr "Marcar lidas"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Delete read"
+msgstr "Apagar lidas"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Tap a letter to read it."
+msgstr "Toque numa carta para ler."
+
+#: scripts/ui/online/online_mail.gd
+msgid "They bring home"
+msgstr "Trazem para casa"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your defenders"
+msgstr "Seus defensores"
+
+#: scripts/ui/online/online_mail.gd
+msgid "The troops of %s"
+msgstr "As tropas de %s"
+
+#: scripts/ui/online/online_mail.gd
+msgid "They lost %d."
+msgstr "Perderam %d."
+
+#: scripts/ui/online/online_mail.gd
+msgid "%s helped the defence: %d sent, %d lost."
+msgstr "%s ajudou na defesa: %d enviadas, %d perdidas."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your god is wounded and lost %d Faith."
+msgstr "Seu deus está ferido e perdeu %d de fé."
+
+#: scripts/ui/online/online_mail.gd
+msgid "%s attacked."
+msgstr "%s atacou."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Your troops there"
+msgstr "Suas tropas lá"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their scouts counted your army, your walls and your stocks. An attack may follow. A higher Watchtower than theirs blurs what they see."
+msgstr "Os batedores deles contaram seu exército, suas muralhas e seus estoques. Um ataque pode vir. Uma Torre de vigia mais alta que a deles embaralha o que veem."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Show on the map"
+msgstr "Ver no mapa"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Nobody."
+msgstr "Ninguém."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Nobody fell."
+msgstr "Ninguém caiu."
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d wounded"
+msgstr "%d [ferido|feridos]"
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d dead"
+msgstr "%d [morto|mortos]"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Our strength %d"
+msgstr "Nossa força %d"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Theirs %d"
+msgstr "A deles %d"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Walls %d"
+msgstr "Muralhas %d"
+
+#: scripts/ui/online/online_mail.gd
+msgid "%d allied [troop|troops]"
+msgstr "%d [tropa aliada|tropas aliadas]"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their Watchtower is higher than yours: these numbers are guesses."
+msgstr "A Torre de vigia deles é mais alta que a sua: estes números são estimativas."
+
+#: scripts/ui/online/online_mail.gd
+msgid "An Ossuary hides their army. Nobody can tell how strong it is."
+msgstr "Um Ossuário esconde o exército deles. Ninguém sabe quão forte é."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Their army"
+msgstr "O exército deles"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Strength %d"
+msgstr "Força %d"
+
+#: scripts/ui/online/online_mail.gd
+msgid "In their stores"
+msgstr "Nos armazéns deles"
+
+#: scripts/ui/online/online_mail.gd
+msgid "The Storehouse keeps %d of each safe."
+msgstr "O Armazém protege %d de cada."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Cleared. The Hollow return in %s"
+msgstr "Limpo. Os Vazios voltam em %s"
+
+#: scripts/ui/online/online_mail.gd
+msgid "The Hollow are back."
+msgstr "Os Vazios voltaram."
+
+#: scripts/ui/online/online_mail.gd
+msgid "Empty. Grown back in %s"
+msgstr "Vazio. Volta a crescer em %s"
+
+#: scripts/ui/online/online_mail.gd
+msgid "Grown back."
+msgstr "Cresceu de novo."
+
+#: scripts/ui/online/online_mail.gd
+msgid "The field holds %d."
+msgstr "O campo tem %d."
+
+#: scripts/ui/online/online_menu.gd
+msgid "Find a player"
+msgstr "Achar jogador"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Leave the online world"
+msgstr "Sair do mundo online"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Season %d  ·  day %d of %d"
+msgstr "Temporada %d  ·  dia %d de %d"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Days %d to %d"
+msgstr "Dias %d a %d"
+
+#: scripts/ui/online/online_menu.gd
+msgid "The Outer Passes open for everybody on day %d, the inner ones on day %d, the Godwell's Gates in Ascension."
+msgstr "As Passagens externas abrem para todos no dia %d, as internas no dia %d, os Portões do Poço dos Deuses na Ascensão."
+
+#: scripts/ui/online/online_menu.gd
+msgid "The next day begins in %s."
+msgstr "O próximo dia começa em %s."
+
+#: scripts/ui/online/online_menu.gd
+msgid "Every Keeper of this world lives in the same season."
+msgstr "Todos os Guardiões deste mundo vivem a mesma temporada."
+
+#: scripts/ui/online/online_menu.gd
+msgid "It is over."
+msgstr "Acabou."
+
+#: scripts/ui/online/online_menu.gd
+msgid "Nobody can attack your city while it stands. It ends when its time is over, or the moment you attack another Keeper. Fields, lairs and scouts do not end it."
+msgstr "Ninguém pode atacar sua cidade enquanto ele durar. Ele acaba quando o tempo termina ou assim que você atacar outro Guardião. Campos, covis e batedores não o encerram."
+
+#: scripts/ui/online/online_menu.gd
+msgid "The name, or how it begins"
+msgstr "O nome, ou como começa"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Write at least two letters."
+msgstr "Escreva pelo menos duas letras."
+
+#: scripts/ui/online/online_menu.gd
+msgid "Whom are you looking for?"
+msgstr "Quem você procura?"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Nobody in this world goes by that name."
+msgstr "Ninguém neste mundo tem esse nome."
+
+#: scripts/ui/online/online_menu.gd
+msgid "%d [tile|tiles] away"
+msgstr "a %d [casa|casas]"
+
+#: scripts/ui/online/online_menu.gd
+msgid "In the stores"
+msgstr "Nos armazéns"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Made in an hour"
+msgstr "Produzido por hora"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Eaten in an hour"
+msgstr "Consumido por hora"
+
+#: scripts/ui/online/online_menu.gd
+msgid "Safe from plunder"
+msgstr "A salvo do saque"
+
+#: scripts/ui/online/online_menu.gd
+msgid "The Grain is gone: nobody trains and nobody heals."
+msgstr "Acabaram os grãos: ninguém treina e ninguém se cura."
+
+#: scripts/ui/online/online_menu.gd
+msgid "On the road"
+msgstr "Na estrada"
+
+#: scripts/ui/online/online_menu.gd
+msgid "A march holds %d troops. The War Camp makes it bigger, your god's stages allow more marches."
+msgstr "Numa marcha cabem %d tropas. O Acampamento de guerra a aumenta, os estágios do seu deus permitem mais marchas."
+
+#: scripts/ui/online/online_places.gd
+msgid "a city"
+msgstr "uma cidade"
+
+#: scripts/ui/online/online_places.gd
+msgid "a place"
+msgstr "um lugar"
+
+#: scripts/ui/online/online_places.gd
+msgid "The land is still on its way."
+msgstr "O terreno ainda está a caminho."
+
+#: scripts/ui/online/online_places.gd
+msgid "Grown back in %s"
+msgstr "Volta a crescer em %s"
+
+#: scripts/ui/online/online_places.gd
+msgid "The way is open for everybody."
+msgstr "O caminho está aberto para todos."
+
+#: scripts/ui/online/online_places.gd
+msgid "Closed. It opens for everybody on day %d."
+msgstr "Fechada. Abre para todos no dia %d."
+
+#: scripts/ui/online/online_places.gd
+msgid "The way into the Godwell is open."
+msgstr "O caminho ao Poço dos Deuses está aberto."
+
+#: scripts/ui/online/online_places.gd
+msgid "Closed. The Gates open in Ascension."
+msgstr "Fechado. Os Portões abrem na Ascensão."
+
+#: scripts/ui/online/online_places.gd
+msgid "A shrine of the old gods. It cannot be taken yet."
+msgstr "Um santuário dos deuses antigos. Ainda não pode ser tomado."
+
+#: scripts/ui/online/online_places.gd
+msgid "Here the last war ends. It cannot be taken yet."
+msgstr "Aqui termina a última guerra. Ainda não pode ser tomado."
+
+#: scripts/ui/online/online_places.gd
+msgid "Another Keeper"
+msgstr "Outro Guardião"
+
+#: scripts/ui/online/online_places.gd
+msgid "Shield %s"
+msgstr "Escudo %s"
+
+#: scripts/ui/online/online_places.gd
+msgid "No shield"
+msgstr "Sem escudo"
+
+#: scripts/ui/online/online_places.gd
+msgid "Played by the world"
+msgstr "Jogado pelo mundo"
+
+#: scripts/ui/online/online_places.gd
+msgid "Talk"
+msgstr "Falar"
+
+#: scripts/ui/online/online_places.gd
+msgid "Enter city"
+msgstr "Entrar na cidade"
+
+#: scripts/ui/online/online_places.gd
+msgid "That march is out of sight."
+msgstr "Essa marcha está fora de vista."
+
+#: scripts/ui/online/online_places.gd
+msgid "Your troops stand in your ally's city until you call them."
+msgstr "Suas tropas ficam na cidade do seu aliado até você chamá-las."
+
+#: scripts/ui/online/online_places.gd
+msgid "They carry"
+msgstr "Carregam"
+
+#: scripts/ui/online/online_places.gd
+msgid "Recall"
+msgstr "Chamar de volta"
+
+#: scripts/ui/online/online_places.gd
+msgid "On its way"
+msgstr "A caminho"
+
+#: scripts/ui/online/online_places.gd
+msgid "At work in a field"
+msgstr "Trabalhando num campo"
+
+#: scripts/ui/online/online_places.gd
+msgid "On its way home"
+msgstr "Voltando para casa"
+
+#: scripts/ui/online/online_places.gd
+msgid "Their god leads it."
+msgstr "O deus deles a lidera."
+
+#: scripts/ui/online/online_places.gd
+msgid "Your march turns for home."
+msgstr "Sua marcha dá meia-volta."
+
+#: scripts/ui/online/online_places.gd
+msgid "They are here."
+msgstr "Eles chegaram."
+
+#: scripts/ui/online/online_places.gd
+msgid "%d [troop stands|troops stand] at home behind walls of level %d. Marches you call back in time fight beside them."
+msgstr "%d [tropa está|tropas estão] em casa atrás de muralhas de nível %d. As marchas chamadas a tempo lutam ao lado delas."
+
+#: scripts/ui/online/online_places.gd
+msgid "Tell the alliance"
+msgstr "Avisar a aliança"
+
+#: scripts/ui/online/online_places.gd
+msgid "%s attacks my city! Help!"
+msgstr "%s está atacando minha cidade! Socorro!"
+
 #: scripts/ui/shop_screen.gd
 msgid "Offers"
 msgstr "Ofertas"
@@ -9678,6 +11338,26 @@ msgid "Test build %s"
 msgstr "Versão de teste %s"
 
 #: scripts/ui/title.gd
+msgid "Online world"
+msgstr "Mundo online"
+
+#: scripts/ui/title.gd
+msgid "Online world: not open yet"
+msgstr "Mundo online: ainda fechado"
+
+#: scripts/ui/title.gd
+msgid "Address"
+msgstr "Endereço"
+
+#: scripts/ui/title.gd
+msgid "Test world"
+msgstr "Mundo de teste"
+
+#: scripts/ui/title.gd
+msgid "Only in test builds: the address of the world server, for example ws://192.168.1.20:7400. Empty: none."
+msgstr "Só em versões de teste: o endereço do servidor do mundo, por exemplo ws://192.168.1.20:7400. Vazio: nenhum."
+
+#: scripts/ui/title.gd
 msgid "Waking your realm…"
 msgstr "Seu reino desperta…"
 
@@ -9766,24 +11446,8 @@ msgid "Finish now"
 msgstr "Concluir agora"
 
 #: scripts/ui/ui_kit.gd
-msgid "Attack"
-msgstr "Ataque"
-
-#: scripts/ui/ui_kit.gd
-msgid "Gather"
-msgstr "Coletar"
-
-#: scripts/ui/ui_kit.gd
-msgid "Enter city"
-msgstr "Entrar na cidade"
-
-#: scripts/ui/ui_kit.gd
 msgid "Welcome"
 msgstr "Boas-vindas"
-
-#: scripts/ui/ui_kit.gd
-msgid "Thank you"
-msgstr "Obrigado"
 
 #: scripts/ui/ui_kit.gd
 msgid "See the Daily Rites"
@@ -9866,34 +11530,6 @@ msgid "Lady Wren"
 msgstr "Lady Wren"
 
 #: scripts/world/world_gen.gd
-msgid "Outer Wilds"
-msgstr "Terras selvagens"
-
-#: scripts/world/world_gen.gd
-msgid "Heartlands"
-msgstr "Terras do Coração"
-
-#: scripts/world/world_gen.gd
-msgid "Shrine ring"
-msgstr "Anel dos santuários"
-
-#: scripts/world/world_gen.gd
-msgid "Gate of the Godwell"
-msgstr "Portão do Poço dos Deuses"
-
-#: scripts/world/world_gen.gd
-msgid "Outer Pass"
-msgstr "Passagem externa"
-
-#: scripts/world/world_gen.gd
-msgid "Inner Pass"
-msgstr "Passagem interna"
-
-#: scripts/world/world_gen.gd
-msgid "Shrine"
-msgstr "Santuário"
-
-#: scripts/world/world_gen.gd
 msgid "Behemoth"
 msgstr "Behemoth"
 
@@ -9902,32 +11538,12 @@ msgid "Ruins"
 msgstr "Ruínas"
 
 #: scripts/world/world_map.gd
-msgid "Grain field"
-msgstr "Campo de grãos"
-
-#: scripts/world/world_map.gd
-msgid "Timber forest"
-msgstr "Floresta"
-
-#: scripts/world/world_map.gd
-msgid "Stone quarry"
-msgstr "Pedreira"
-
-#: scripts/world/world_map.gd
-msgid "Ore mine"
-msgstr "Mina de minério"
-
-#: scripts/world/world_map.gd
 msgid "Pass captured!"
 msgstr "Passagem capturada!"
 
 #: scripts/world/world_map.gd
 msgid "Shrine captured!"
 msgstr "Santuário capturado!"
-
-#: scripts/world/world_map.gd
-msgid "%s Lv %d"
-msgstr "%s nv. %d"
 
 #: scripts/world/world_map.gd
 msgid "Hollow lair Lv %d"
@@ -10318,14 +11934,6 @@ msgid "Today's Behemoth is already slain: your march turns back. The next one ri
 msgstr "O Behemoth de hoje já foi abatido: sua marcha dá meia-volta. O próximo se ergue amanhã, em %s."
 
 #: scripts/world/world_map.gd
-msgid "March home. %s"
-msgstr "Marcha em casa. %s"
-
-#: scripts/world/world_map.gd
-msgid "Nothing gained."
-msgstr "Nada ganho."
-
-#: scripts/world/world_map.gd
 msgid "Left"
 msgstr "Restam"
 
@@ -10384,10 +11992,6 @@ msgstr "Vencido. Em reconstrução: %s, volta em %s."
 #: scripts/world/world_map.gd
 msgid "A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city."
 msgstr "Um senhor rival com cidade e exército próprios. Vença o exército no portão e saqueie a cidade."
-
-#: scripts/world/world_map.gd
-msgid "Army"
-msgstr "Exército"
 
 #: scripts/world/world_map.gd
 msgid "The Heart of the Godwell"
@@ -10554,20 +12158,12 @@ msgid "Marching to %s"
 msgstr "Marchando para %s:art"
 
 #: scripts/world/world_map.gd
-msgid "Gathering at %s"
-msgstr "Coletando em %s:art"
-
-#: scripts/world/world_map.gd
 msgid "Returning from %s"
 msgstr "Volta de %s:art"
 
 #: scripts/world/world_map.gd
 msgid "Fighting at %s"
 msgstr "Lutando em %s:art"
-
-#: scripts/world/world_map.gd
-msgid "Recall"
-msgstr "Chamar de volta"
 
 #: scripts/world/world_map.gd
 msgid "Follow"
@@ -10588,10 +12184,6 @@ msgstr "Tropas em casa"
 #: scripts/world/world_map.gd
 msgid "Grain your troops eat in an hour."
 msgstr "Os grãos que suas tropas comem em uma hora."
-
-#: scripts/world/world_map.gd
-msgid "Training"
-msgstr "Treino"
 
 #: scripts/world/world_map.gd
 msgid "Training: idle"
@@ -10646,16 +12238,8 @@ msgid "Sending %d / %d   carries %d of %d"
 msgstr "Enviando %d / %d   carregam %d de %d"
 
 #: scripts/world/world_map.gd
-msgid "Sending %d / %d troops"
-msgstr "Enviando %d / %d tropas"
-
-#: scripts/world/world_map.gd
 msgid "%s leads"
 msgstr "%s lidera"
-
-#: scripts/world/world_map.gd
-msgid "A march holds %d troops (War Camp %d)."
-msgstr "Uma marcha leva %d tropas (acampamento de guerra %d)."
 
 #: scripts/world/world_map.gd
 msgid "Save a march"
@@ -10750,10 +12334,6 @@ msgid "%d Dominion"
 msgstr "%d de Supremacia"
 
 #: scripts/world/world_map.gd
-msgid "My city"
-msgstr "Minha cidade"
-
-#: scripts/world/world_map.gd
 msgid "Whole map"
 msgstr "Mapa inteiro"
 
@@ -10820,10 +12400,6 @@ msgstr "(Alvo: um campo de recursos.)"
 #: scripts/world/world_map.gd
 msgid "Cast"
 msgstr "Lançar"
-
-#: scripts/world/world_map.gd
-msgid "Wounded"
-msgstr "Ferido"
 
 #: scripts/world/world_map.gd
 msgid "Active"
@@ -11368,6 +12944,54 @@ msgstr "Privacidade"
 #: words.txt
 msgid "Licences"
 msgstr "Licenças"
+
+#: words.txt
+msgid "Members"
+msgstr "Membros"
+
+#: words.txt
+msgid "Others"
+msgstr "Outras"
+
+#: words.txt
+msgid "Asked"
+msgstr "Pedido"
+
+#: words.txt
+msgid "Join"
+msgstr "Entrar"
+
+#: words.txt
+msgid "Unblock"
+msgstr "Desbloquear"
+
+#: words.txt
+msgid "Search"
+msgstr "Buscar"
+
+#: words.txt
+msgid "Best"
+msgstr "Melhores"
+
+#: words.txt
+msgid "Nobody"
+msgstr "Ninguém"
+
+#: words.txt
+msgid "Leave"
+msgstr "Sair"
+
+#: words.txt
+msgid "Delete"
+msgstr "Apagar"
+
+#: words.txt
+msgid "Yes"
+msgstr "Sim"
+
+#: words.txt
+msgid "No"
+msgstr "Não"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 
