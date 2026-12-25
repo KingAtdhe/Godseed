@@ -42,6 +42,8 @@ func _process(_d: float) -> bool:
 			_ok(g.load_game() and not g.season_result.is_empty(), "closed at the end of the Age: the results wait")
 			kept = {"ichor": g.ichor, "champs": var_to_str(g.champs), "titles": g.titles.duplicate(), "pantheon": g.pantheon.size(),
 					"keeper": g.keeper_xp, "mail": g.mail.size()}
+			for o in g.pass_open():      # steps of the Season Pass climbed and not taken are paid as the Age ends
+				kept["ichor"] += int(SeasonPass.gift(o[0], o[1]).get("ichor", 0))
 			kept.merge(kept_saga)
 			change_scene_to_file("res://scenes/world/WorldMap.tscn")
 		60:

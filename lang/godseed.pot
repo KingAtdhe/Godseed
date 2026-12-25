@@ -150,6 +150,10 @@ msgid "Weekly event"
 msgstr ""
 
 #: scripts/city/city_view.gd
+msgid "Shop"
+msgstr ""
+
+#: scripts/city/city_view.gd
 msgid "Builders %d/%d"
 msgstr ""
 
@@ -6369,12 +6373,92 @@ msgstr ""
 msgid "The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink."
 msgstr ""
 
+#: scripts/game/season_pass.gd
+msgid "Pilgrim of the Age"
+msgstr ""
+
 #: scripts/game/sfx.gd
 msgid "Music"
 msgstr ""
 
 #: scripts/game/sfx.gd
 msgid "Battle"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Starter Pact"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Temple Tithe"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Season Pass"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "All five looks"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Rose gold"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Obsidian"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Ivory"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Founder's copper"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Pilgrim's sun"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Vigil blue"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "This offer is not open."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Yours already"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Google Play does not answer. Try again later."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Under 18, the shop closes at 50 euros a month."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "One purchase at a time."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "The Temple Tithe"
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "The temple has sent %d Ichor. It is in your stock already."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "Your card is being checked. What you bought comes as soon as it is paid."
+msgstr ""
+
+#: scripts/game/store.gd
+msgid "The purchase did not go through. Nothing was charged."
 msgstr ""
 
 #: scripts/game/tidings.gd
@@ -9313,6 +9397,182 @@ msgstr ""
 msgid "Reward"
 msgstr ""
 
+#: scripts/ui/shop_screen.gd
+msgid "Offers"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Gods' looks"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%s: yours now. Thank you!"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "How old are you?"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "The shop asks once. For players under 18 it closes at 50 euros a month. Your answer stays on this phone."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Under 18"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "18 or older"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Test build: nothing is charged."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Paid through Google Play. No sale gives troops, resources, Faith or powers."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Restore purchases"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Closed"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Once for every Keeper."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder for 7 more days"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "The banner Founder's copper"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "30 days. It ends by itself and never renews."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "100 Ichor every day, also for days you miss"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder all the while"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Your city's output is collected for you while you play"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "For this Age. Steps already climbed are paid at once."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "1120 Ichor and 24 hours of speed-ups over 30 steps"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Two banners and the trail Starlight"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "The title Pilgrim of the Age"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [day|days] left"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "See the steps"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "1 Ichor finishes 1 minute of building, research or training, up to %d hours a week. It also buys banners, trails and a fresh start for talents."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%s Ichor"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Take off"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Put on"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "All five looks. Each dresses the god from Seed to Ascendant: both bodies, on the map, in the city and in battle. Looks only, no power."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Trails behind your marches"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Banners over your city and marches"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Use"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Starter Pact"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Season Pass"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor, worth about %s. It is yours for good, in every Age."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Buy"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor and a title"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [Relic|Relics]"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Step %d of %d"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "A Daily Rite gives %d points, all five of a day %d more, a milestone of the weekly event %d. A new Age starts anew."
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Claim all (%d)"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "Nothing to claim"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "For everyone"
+msgstr ""
+
+#: scripts/ui/shop_screen.gd
+msgid "With the Pass"
+msgstr ""
+
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"
 msgstr ""
@@ -9323,10 +9583,6 @@ msgstr ""
 
 #: scripts/ui/speedup_modal.gd
 msgid "%s speed-up   x%d"
-msgstr ""
-
-#: scripts/ui/speedup_modal.gd
-msgid "Use"
 msgstr ""
 
 #: scripts/ui/speedup_modal.gd
@@ -10442,10 +10698,6 @@ msgid "Marching to %s\n%s"
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "%d [Relic|Relics]"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "%d Dominion"
 msgstr ""
 
@@ -10995,4 +11247,68 @@ msgstr ""
 
 #: words.txt
 msgid "Showcase"
+msgstr ""
+
+#: words.txt
+msgid "Blue Flame"
+msgstr ""
+
+#: words.txt
+msgid "Blood Tide"
+msgstr ""
+
+#: words.txt
+msgid "Autumn Court"
+msgstr ""
+
+#: words.txt
+msgid "Ghostlight"
+msgstr ""
+
+#: words.txt
+msgid "Moonsilver"
+msgstr ""
+
+#: words.txt
+msgid "Kharzul burns so hot that his fire has turned blue."
+msgstr ""
+
+#: words.txt
+msgid "Merrowen as the drowned remember the sea: deep crimson."
+msgstr ""
+
+#: words.txt
+msgid "Sylvara in the gold and copper of the last warm days."
+msgstr ""
+
+#: words.txt
+msgid "Nocthis lit by the green lamps of the dead."
+msgstr ""
+
+#: words.txt
+msgid "Solenne by night: her gold turned to silver."
+msgstr ""
+
+#: words.txt
+msgid "Embers"
+msgstr ""
+
+#: words.txt
+msgid "Petals"
+msgstr ""
+
+#: words.txt
+msgid "Frost"
+msgstr ""
+
+#: words.txt
+msgid "Starlight"
+msgstr ""
+
+#: words.txt
+msgid "500 Ichor"
+msgstr ""
+
+#: words.txt
+msgid "Banners & trails"
 msgstr ""

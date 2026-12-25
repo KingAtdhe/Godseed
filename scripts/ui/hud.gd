@@ -255,7 +255,7 @@ class Row:
 
 ## The top of the screen: the god's plate, the stocks, the day, the menu. Returns {bar, god, row, chips, troops, marches, day, menu}.
 ## `on_god`, `on_day`, `on_menu`: what a tap does.
-static func top(ui: Node, on_god: Callable, on_day: Callable, on_menu: Callable) -> Dictionary:
+static func top(ui: Node, on_god: Callable, on_day: Callable, on_menu: Callable, on_shop := Callable()) -> Dictionary:
 	var out := {}
 	var shade := TextureRect.new()      # no bar: the map goes on under a dark fall
 	shade.texture = UiSkin.tex("shade_top")
@@ -305,6 +305,18 @@ static func top(ui: Node, on_god: Callable, on_day: Callable, on_menu: Callable)
 	for r in Game.RES:
 		chips[r] = row.chip(Icons.res(r), Details.resource.bind(r))
 	out["ichor"] = row.chip(Icons.res("ichor"), Details.ichor, Color(0.90, 0.78, 1.0))
+	if on_shop.is_valid():
+		var tap := Button.new()      # a tap opens the shop, a long press still tells what Ichor is
+		tap.name = "ShopTap"
+		tap.set_meta("bare", true)
+		tap.focus_mode = Control.FOCUS_NONE
+		for s in ["normal", "hover", "pressed", "disabled", "focus"]:
+			tap.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		tap.set_anchors_preset(Control.PRESET_FULL_RECT)
+		out["ichor"].add_child(tap)
+		HoldCard.on(tap, Details.ichor)
+		tap.pressed.connect(func(): SfxBus.play("click"))
+		tap.pressed.connect(on_shop)
 	out["troops"] = row.chip(Icons.res("class_infantry"), Details.realm)
 	out["marches"] = row.chip(Icons.res("ui_march"), Details.realm)
 	out["chips"] = chips
@@ -354,6 +366,9 @@ static func round_portrait(parent: Node, pic: Texture2D, d: float, domain: Strin
 	p.custom_minimum_size = Vector2(d, d)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.material = round_material(UnitDefs.DOMAINS.get(domain, {}).get("col", Color(0.5, 0.35, 0.2)))
+	var god := Skins.domain_of(pic.resource_path.get_file().get_basename()) if pic else ""
+	if god != "":
+		Skins.round_on(p.material, god)
 	parent.add_child(p)
 	return p
 
@@ -441,13 +456,14 @@ class GodPlate:
 		_state.add_theme_color_override("font_color", col)
 		var from := float(UnitDefs.STAGE_FAITH[st])
 		_arc.value = 1000.0 if st >= 4 else 1000.0 * clampf((float(Game.faith_total) - from) / (float(UnitDefs.STAGE_FAITH[st + 1]) - from), 0.0, 1.0)
-		var key := "%s %s" % [Hud.god_picture(), Game.domain]
+		var key := "%s %s %s" % [Hud.god_picture(), Game.domain, Skins.on.get(Game.domain, false)]
 		if key != _shown:
 			_shown = key
 			var c: Color = UnitDefs.DOMAINS[Game.domain]["col"]
 			_arc.tint_progress = c.lightened(0.15)
 			_pic.texture = Icons.portrait(Hud.god_picture())
-			(_pic.material as ShaderMaterial).set_shader_parameter("back", c)
+			_pic.material = Hud.round_material(c)
+			Skins.round_on(_pic.material, Game.domain)
 		_pic.modulate = Color(0.62, 0.62, 0.70) if not Game.hero_home or Game.is_wounded() else Color.WHITE
 
 

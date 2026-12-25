@@ -41,6 +41,7 @@ static func stand(parent: Node, id: String, domain: String, size: Vector2, frame
 		hall.position = Vector2(4, 4)
 		hall.size = size - Vector2(8, 8)
 		hall.modulate = Color(0.5, 0.5, 0.56) if dim else Color.WHITE
+		hall.material = Skins.picture(Skins.domain_of(id))
 		t = null
 	if t:
 		var pic := TextureRect.new()
@@ -54,6 +55,7 @@ static func stand(parent: Node, id: String, domain: String, size: Vector2, frame
 		pic.size = ts * k
 		pic.position = Vector2((size.x - pic.size.x) * 0.5, maxf(18.0, (size.y - 84.0 - pic.size.y)))
 		pic.modulate = Color(0.5, 0.5, 0.56) if dim else Color.WHITE
+		pic.material = Skins.picture(Skins.domain_of(id))
 		win.add_child(pic)
 		if not GameSettings.reduce_motion:   # it steps in, then breathes
 			pic.pivot_offset = Vector2(pic.size.x * 0.5, pic.size.y)

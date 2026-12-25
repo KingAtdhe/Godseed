@@ -83,6 +83,7 @@ func _ready() -> void:
 	Game.mail_came.connect(_on_mail)   # a method: a lambda without `self` stays connected after the map is freed
 	Game.raid_arrived.connect(_on_raid_arrived)
 	Game.defence_ui = true
+	Store.realm_open()
 	_go_home()
 	_listen()
 	_refresh_hud()
@@ -879,8 +880,9 @@ func _season_panel() -> void:
 		HoldCard.on(b, Details.banner.bind(bn))
 		if Game.banner == bn[0]:
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	for sb in Saga.BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS + Missions.BANNERS:   # banners won with Deeds, second sagas and vows
-		if not Saga.banner_won(Game, sb[0]):
+	var bought: Array = Store.BANNERS.keys().filter(func(b): return Store.has("banner:" + b)).map(func(b): return [b, Store.BANNERS[b][0]])
+	for sb in Saga.BANNERS + SagaTwo.BANNERS + SagaMore.BANNERS + Missions.BANNERS + bought:   # banners won with Deeds, second sagas and vows, or from the shop
+		if not bought.has(sb) and not Saga.banner_won(Game, sb[0]):
 			continue
 		var b2 := _button(brow, sb[1], func():
 			Game.banner = sb[0]
@@ -1349,6 +1351,7 @@ var _missions_btn: Button
 var _top := {}
 var _powers_btn: Button
 var _event_btn: Button
+var _shop_btn: Button
 var _mail_btn: Button
 var _story_t := 2.0
 var _raid_label: Label
@@ -2453,7 +2456,7 @@ func _build_hud() -> void:
 	ui.add_child(ov)
 
 	# the top: the god's plate, the stocks, the day, the menu (Hud)
-	_top = Hud.top(ui, _god_panel, _season_panel, _open_menu)
+	_top = Hud.top(ui, _god_panel, _season_panel, _open_menu, open_shop)
 	_res_labels = _top["chips"]
 	_army_label = _top["troops"]
 	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
@@ -2474,6 +2477,7 @@ func _build_hud() -> void:
 	nav.offset_top = -6
 	ui.add_child(nav)
 	_blockers.append(nav)
+	_shop_btn = Hud.medal(nav, "Shop", Icons.res("ichor"), open_shop, 88.0, "medal", 144.0)
 	_event_btn = Hud.medal(nav, "Weekly event", Icons.res("ui_event"), _event_panel, 88.0, "medal", 144.0)
 	_mail_btn = Hud.medal(nav, "Mail", Icons.res("ui_mail"), _mail_panel, 88.0, "medal", 144.0)
 	_rites_btn = Hud.medal(nav, "Daily Rites", Icons.res("ui_rites"), _rites_panel, 88.0, "medal", 144.0)
@@ -2577,6 +2581,12 @@ func _city_button() -> void:
 	_go_home()
 
 
+## The shop, once the tutorial is over (GDD: nothing for sale before).
+func open_shop() -> void:
+	if Game.tut < 0:
+		ShopScreen.open(self)
+
+
 func _refresh_hud() -> void:
 	Hud.refresh_top(_top)
 	if _panel.visible and _panel_site == "home":
@@ -2595,6 +2605,9 @@ func _refresh_hud() -> void:
 	var ke := Game.event_ready()      # the week's event stands here only while it pays; else it is in the menu
 	Hud.badge(_event_btn, str(ke) if ke > 0 else "", true)
 	_event_btn.visible = on and ke > 0
+	var ks := Game.pass_open().size()
+	Hud.badge(_shop_btn, str(ks) if ks > 0 else "", true)
+	_shop_btn.visible = on and (ke == 0 or get_viewport().get_visible_rect().size.y > 1000.0)   # a low screen: the week's event first, the shop is in the menu
 	if _panel.visible and _panel_site == "event" and _event_shown != int(Game.event_points) * 10 + Game.event_claimed.size():
 		_event_panel()
 	Hud.badge(_powers_btn, "!" if on and _aspect_waits() else "", true)
@@ -2790,6 +2803,8 @@ func _open_menu() -> void:
 	var on := Game.tut < 0
 	var ke := Game.event_ready()
 	var places := [["Weekly event", Icons.res("ui_event"), _event_panel, str(ke) if ke > 0 else "", true]] if on else []
+	if on:
+		places.append(["Shop", Icons.res("ichor"), open_shop])
 	places += [["Season", Icons.res("ui_season"), _season_panel],
 			["Codex", Icons.res("ui_codex"), _codex_panel.bind("")],
 			["Godwell", Icons.res("ui_godwell"), func(): cam.look_at_point(Vector3(0, 0, 0))],

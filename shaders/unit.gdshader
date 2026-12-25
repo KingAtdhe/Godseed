@@ -43,10 +43,32 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+#ifdef SKIN
+// An alternate look (Skins): the domain's own hue turned to another; skin and leather and stone keep theirs.
+uniform vec4 skin_hue = vec4(0.0);     // from, half its width, to, how much of the spread stays
+uniform vec4 skin_tone = vec4(1.0, 1.0, 1.0, 0.0);    // saturation, value, the least saturation that counts, on
+vec3 skin_shift(vec3 c) {
+	float mx = max(c.r, max(c.g, c.b));
+	float d = mx - min(c.r, min(c.g, c.b));
+	float e = 0.000001;
+	float h = mx == c.r ? mod((c.g - c.b) / (d + e), 6.0) : (mx == c.g ? (c.b - c.r) / (d + e) + 2.0 : (c.r - c.g) / (d + e) + 4.0);
+	h /= 6.0;
+	float s = d / (mx + e);
+	float off = fract(h - skin_hue.x + 0.5) - 0.5;
+	float m = (1.0 - smoothstep(skin_hue.y, skin_hue.y + 0.035, abs(off))) * smoothstep(skin_tone.z, skin_tone.z + 0.18, s);
+	vec3 k = clamp(abs(fract(vec3(skin_hue.z + off * skin_hue.w) + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+	return mix(c, mx * skin_tone.y * mix(vec3(1.0), k, min(1.0, s * skin_tone.x)), m);
+}
+vec3 skin_linear(vec3 c) { return pow(skin_shift(pow(max(c, vec3(0.0)), vec3(0.4545))), vec3(2.2)); }
+#endif
+
 float luma(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb * albedo_col.rgb;
+#ifdef SKIN
+	c = skin_linear(c);
+#endif
 	vec3 orm = texture(orm_tex, UV).rgb;
 	float ao = orm.r;
 	metal = clamp(orm.b * metal_scale, 0.0, 1.0);
@@ -73,7 +95,11 @@ void fragment() {
 	METALLIC = 0.0;     // steel is mixed by hand below: with no reflections a metallic surface is just black
 
 #ifndef DARK
-	vec3 e = texture(emission_tex, UV).rgb * emission_col * emission_energy;
+	vec3 e = texture(emission_tex, UV).rgb * emission_col;
+#ifdef SKIN
+	e = skin_linear(min(e, vec3(1.0)));
+#endif
+	e *= emission_energy;
 #else      // nothing on him glows: one picture less to read, four troops in five
 	vec3 e = vec3(0.0);
 #endif

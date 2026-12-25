@@ -76,9 +76,9 @@ jobs:
           echo -n 4.3.stable > android/.build_version
           touch android/build/.gdignore
           chmod +x android/build/gradlew
-      - name: Build the notification plugin
+      - name: Build the Android plugins (notifications, Google Play)
         if: github.event_name == 'push' || inputs.gradle
-        run: tools/build_notification_plugin.sh
+        run: tools/build_android_plugins.sh
       - name: Plain export (no Gradle, no plugin)
         if: github.event_name != 'push' && !inputs.gradle
         run: sed -i 's/use_gradle_build=true/use_gradle_build=false/' export_presets.cfg
@@ -124,7 +124,7 @@ jobs:
           echo "== the APK"
           python3 tools/apk_report.py build/godseed.apk --top 20 --warn-above 150
           echo "SIZES: APK $(( $(stat -c %s build/godseed.apk) / 1000000 )) MB, $MORE" | tee -a $GITHUB_STEP_SUMMARY
-      - name: Check that the plugin is in the APK
+      - name: Check that the plugins are in the APK
         if: github.event_name == 'push' || inputs.gradle
         run: |
           T=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
@@ -132,9 +132,13 @@ jobs:
           grep -q 'org.godotengine.plugin.v2.LocalNotification' manifest.txt
           grep -q 'com.kingatdhe.godseed.notify.Receiver' manifest.txt
           grep -q 'android.permission.POST_NOTIFICATIONS' manifest.txt
+          grep -q 'org.godotengine.plugin.v2.PlayStore' manifest.txt
+          grep -q 'com.android.vending.BILLING' manifest.txt
           "$T/aapt2" dump badging build/godseed.apk | grep -E "^package|dkVersion|native-code"
           mkdir dex && unzip -q build/godseed.apk 'classes*.dex' -d dex
           grep -l 'Lcom/kingatdhe/godseed/notify/LocalNotificationPlugin;' dex/*.dex
+          grep -l 'Lcom/kingatdhe/godseed/store/PlayStorePlugin;' dex/*.dex
+          grep -l 'Lcom/android/billingclient/api/BillingClient;' dex/*.dex
           "$T/apksigner" verify build/godseed.apk
       # No upload-artifact step: the APK goes to the test-apk release below. A 480 MB artifact per push filled the
       # account's artifact storage quota and failed every build from 13 Dec 2026 evening.

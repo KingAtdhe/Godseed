@@ -16,6 +16,7 @@ config/quit_on_go_back=false
 
 Game="*res://scripts/game/game_state.gd"
 Sfx="*res://scripts/game/sfx.gd"
+Store="*res://scripts/game/store.gd"
 
 [display]
 
@@ -43,7 +44,7 @@ pointing/emulate_touch_from_mouse=true
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/local_notification/plugin.cfg")
+enabled=PackedStringArray("res://addons/local_notification/plugin.cfg", "res://addons/play_store/plugin.cfg")
 
 [filesystem]
 

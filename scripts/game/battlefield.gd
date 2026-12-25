@@ -314,6 +314,7 @@ func _grow_god(u: Unit) -> void:
 	u.scale *= GodLook.battle_scale(Game.stage())
 	u.bar_height = u.bar_height * GodLook.battle_scale(Game.stage()) + 0.25   # clear of hoods and crowns
 	GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
+	Skins.dress(u, Game.domain)
 	if Game.ascended.has(Game.god_body):
 		GodLook.gild(u)
 
@@ -742,6 +743,7 @@ func _end_art(won: bool) -> void:
 		p.texture = fig
 		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.material = Skins.picture(Skins.domain_of(who))
 		var k := 620.0 / fig.get_size().y
 		p.size = fig.get_size() * k
 		p.position = Vector2(300.0 - p.size.x * 0.5, 40.0)

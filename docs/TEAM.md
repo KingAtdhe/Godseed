@@ -89,6 +89,7 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 - technical-artist: people, faces, bosses, Automatic graphics (item 50). Merged.
 
 - all: test round on round 50, Rotroot and the Tidelord rigged (item 51). Merged.
+- all: the shop, Season Pass, looks, Google Play plugin (item 52). Merged.
 
 ## Next jobs (from 24 Dec 2026)
 | Role | Job |

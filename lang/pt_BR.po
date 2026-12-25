@@ -150,6 +150,10 @@ msgid "Weekly event"
 msgstr "Evento semanal"
 
 #: scripts/city/city_view.gd
+msgid "Shop"
+msgstr "Loja"
+
+#: scripts/city/city_view.gd
 msgid "Builders %d/%d"
 msgstr "Construtores %d/%d"
 
@@ -6369,6 +6373,10 @@ msgstr "O Poço dos Deuses chama para a maior caçada de todas: seis Portões e 
 msgid "The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink."
 msgstr "A caçada acabou. Os troféus estão contados, as fogueiras baixam, e um deus sobe ao Poço dos Deuses para beber."
 
+#: scripts/game/season_pass.gd
+msgid "Pilgrim of the Age"
+msgstr "Peregrino da Era"
+
 #: scripts/game/sfx.gd
 msgid "Music"
 msgstr "Música"
@@ -6376,6 +6384,82 @@ msgstr "Música"
 #: scripts/game/sfx.gd
 msgid "Battle"
 msgstr "Batalha"
+
+#: scripts/game/store.gd
+msgid "Starter Pact"
+msgstr "Pacto inicial"
+
+#: scripts/game/store.gd
+msgid "Temple Tithe"
+msgstr "Dízimo do templo"
+
+#: scripts/game/store.gd
+msgid "Season Pass"
+msgstr "Passe de temporada"
+
+#: scripts/game/store.gd
+msgid "All five looks"
+msgstr "Os cinco visuais"
+
+#: scripts/game/store.gd
+msgid "Rose gold"
+msgstr "Ouro rosa"
+
+#: scripts/game/store.gd
+msgid "Obsidian"
+msgstr "Obsidiana"
+
+#: scripts/game/store.gd
+msgid "Ivory"
+msgstr "Marfim"
+
+#: scripts/game/store.gd
+msgid "Founder's copper"
+msgstr "Cobre do fundador"
+
+#: scripts/game/store.gd
+msgid "Pilgrim's sun"
+msgstr "Sol do peregrino"
+
+#: scripts/game/store.gd
+msgid "Vigil blue"
+msgstr "Azul da vigília"
+
+#: scripts/game/store.gd
+msgid "This offer is not open."
+msgstr "Esta oferta não está aberta."
+
+#: scripts/game/store.gd
+msgid "Yours already"
+msgstr "Já é seu"
+
+#: scripts/game/store.gd
+msgid "Google Play does not answer. Try again later."
+msgstr "O Google Play não responde. Tente mais tarde."
+
+#: scripts/game/store.gd
+msgid "Under 18, the shop closes at 50 euros a month."
+msgstr "Para menores de 18, a loja fecha em 50 euros por mês."
+
+#: scripts/game/store.gd
+msgid "One purchase at a time."
+msgstr "Uma compra por vez."
+
+#: scripts/game/store.gd
+msgid "The Temple Tithe"
+msgstr "O dízimo do templo"
+
+#: scripts/game/store.gd
+msgid "The temple has sent %d Ichor. It is in your stock already."
+msgstr "O templo enviou %d Icor. Já está no seu estoque."
+
+#: scripts/game/store.gd
+msgid "Your card is being checked. What you bought comes as soon as it is paid."
+msgstr "Seu pagamento está em análise. A compra chega assim que for concluído."
+
+#: scripts/game/store.gd
+msgid "The purchase did not go through. Nothing was charged."
+msgstr "A compra não foi concluída. Nada foi cobrado."
 
 #: scripts/game/tidings.gd
 msgid "A merchant from the far coast"
@@ -9313,6 +9397,182 @@ msgstr "Recompensa e dons do capítulo"
 msgid "Reward"
 msgstr "Recompensa"
 
+#: scripts/ui/shop_screen.gd
+msgid "Offers"
+msgstr "Ofertas"
+
+#: scripts/ui/shop_screen.gd
+msgid "Gods' looks"
+msgstr "Visuais"
+
+#: scripts/ui/shop_screen.gd
+msgid "%s: yours now. Thank you!"
+msgstr "%s: agora é seu. Obrigado!"
+
+#: scripts/ui/shop_screen.gd
+msgid "How old are you?"
+msgstr "Quantos anos você tem?"
+
+#: scripts/ui/shop_screen.gd
+msgid "The shop asks once. For players under 18 it closes at 50 euros a month. Your answer stays on this phone."
+msgstr "A loja pergunta só uma vez. Para menores de 18, ela fecha em 50 euros por mês. Sua resposta fica neste celular."
+
+#: scripts/ui/shop_screen.gd
+msgid "Under 18"
+msgstr "Menos de 18"
+
+#: scripts/ui/shop_screen.gd
+msgid "18 or older"
+msgstr "18 ou mais"
+
+#: scripts/ui/shop_screen.gd
+msgid "Test build: nothing is charged."
+msgstr "Versão de teste: nada é cobrado."
+
+#: scripts/ui/shop_screen.gd
+msgid "Paid through Google Play. No sale gives troops, resources, Faith or powers."
+msgstr "Pago pelo Google Play. Nenhuma compra dá tropas, recursos, Fé ou poderes."
+
+#: scripts/ui/shop_screen.gd
+msgid "Restore purchases"
+msgstr "Restaurar compras"
+
+#: scripts/ui/shop_screen.gd
+msgid "Closed"
+msgstr "Fechado"
+
+#: scripts/ui/shop_screen.gd
+msgid "Once for every Keeper."
+msgstr "Uma vez por Guardião."
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder for 7 more days"
+msgstr "Um segundo construtor por mais 7 dias"
+
+#: scripts/ui/shop_screen.gd
+msgid "The banner Founder's copper"
+msgstr "O estandarte Cobre do fundador"
+
+#: scripts/ui/shop_screen.gd
+msgid "30 days. It ends by itself and never renews."
+msgstr "30 dias. Termina sozinho e nunca se renova."
+
+#: scripts/ui/shop_screen.gd
+msgid "100 Ichor every day, also for days you miss"
+msgstr "100 Icor por dia, mesmo nos dias perdidos"
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder all the while"
+msgstr "Um segundo construtor o tempo todo"
+
+#: scripts/ui/shop_screen.gd
+msgid "Your city's output is collected for you while you play"
+msgstr "A produção da cidade é coletada para você enquanto joga"
+
+#: scripts/ui/shop_screen.gd
+msgid "For this Age. Steps already climbed are paid at once."
+msgstr "Para esta Era. Os degraus já subidos são pagos na hora."
+
+#: scripts/ui/shop_screen.gd
+msgid "1120 Ichor and 24 hours of speed-ups over 30 steps"
+msgstr "1120 Icor e 24 horas de aceleração em 30 degraus"
+
+#: scripts/ui/shop_screen.gd
+msgid "Two banners and the trail Starlight"
+msgstr "Dois estandartes e o rastro Luz das estrelas"
+
+#: scripts/ui/shop_screen.gd
+msgid "The title Pilgrim of the Age"
+msgstr "O título Peregrino da Era"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [day|days] left"
+msgstr "%d [dia restante|dias restantes]"
+
+#: scripts/ui/shop_screen.gd
+msgid "See the steps"
+msgstr "Ver os degraus"
+
+#: scripts/ui/shop_screen.gd
+msgid "1 Ichor finishes 1 minute of building, research or training, up to %d hours a week. It also buys banners, trails and a fresh start for talents."
+msgstr "1 Icor conclui 1 minuto de construção, pesquisa ou treino, até %d horas por semana. Também paga estandartes, rastros e zerar talentos."
+
+#: scripts/ui/shop_screen.gd
+msgid "%s Ichor"
+msgstr "%s Icor"
+
+#: scripts/ui/shop_screen.gd
+msgid "Take off"
+msgstr "Tirar"
+
+#: scripts/ui/shop_screen.gd
+msgid "Put on"
+msgstr "Usar"
+
+#: scripts/ui/shop_screen.gd
+msgid "All five looks. Each dresses the god from Seed to Ascendant: both bodies, on the map, in the city and in battle. Looks only, no power."
+msgstr "Os cinco visuais. Cada um veste o deus de Semente a Ascendente: os dois corpos, no mapa, na cidade e na batalha. Só aparência, nenhum poder."
+
+#: scripts/ui/shop_screen.gd
+msgid "Trails behind your marches"
+msgstr "Rastros atrás das suas marchas"
+
+#: scripts/ui/shop_screen.gd
+msgid "Banners over your city and marches"
+msgstr "Estandartes da cidade e das marchas"
+
+#: scripts/ui/shop_screen.gd
+msgid "Use"
+msgstr "Usar"
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Starter Pact"
+msgstr "No Pacto inicial"
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Season Pass"
+msgstr "No Passe de temporada"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor, worth about %s. It is yours for good, in every Age."
+msgstr "%d Icor, cerca de %s. É seu para sempre, em toda Era."
+
+#: scripts/ui/shop_screen.gd
+msgid "Buy"
+msgstr "Comprar"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor and a title"
+msgstr "%d Icor e um título"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [Relic|Relics]"
+msgstr "%d [relíquia|relíquias]"
+
+#: scripts/ui/shop_screen.gd
+msgid "Step %d of %d"
+msgstr "Degrau %d de %d"
+
+#: scripts/ui/shop_screen.gd
+msgid "A Daily Rite gives %d points, all five of a day %d more, a milestone of the weekly event %d. A new Age starts anew."
+msgstr "Um Rito diário dá %d pontos, os cinco de um dia mais %d, um marco do evento semanal %d. Uma nova Era recomeça do zero."
+
+#: scripts/ui/shop_screen.gd
+msgid "Claim all (%d)"
+msgstr "Receber tudo (%d)"
+
+#: scripts/ui/shop_screen.gd
+msgid "Nothing to claim"
+msgstr "Nada a receber"
+
+#: scripts/ui/shop_screen.gd
+msgid "For everyone"
+msgstr "Para todos"
+
+#: scripts/ui/shop_screen.gd
+msgid "With the Pass"
+msgstr "Com o Passe"
+
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"
 msgstr "Acelerar: %s"
@@ -9324,10 +9584,6 @@ msgstr "restam %s   ·   você tem %d de Icor"
 #: scripts/ui/speedup_modal.gd
 msgid "%s speed-up   x%d"
 msgstr "Aceleração %s   x%d"
-
-#: scripts/ui/speedup_modal.gd
-msgid "Use"
-msgstr "Usar"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Finish now: %d Ichor"
@@ -10442,10 +10698,6 @@ msgid "Marching to %s\n%s"
 msgstr "Marchando para %s:art\n%s"
 
 #: scripts/world/world_map.gd
-msgid "%d [Relic|Relics]"
-msgstr "%d [relíquia|relíquias]"
-
-#: scripts/world/world_map.gd
 msgid "%d Dominion"
 msgstr "%d de Supremacia"
 
@@ -10996,6 +11248,70 @@ msgstr "Temporada"
 #: words.txt
 msgid "Showcase"
 msgstr "Vitrine"
+
+#: words.txt
+msgid "Blue Flame"
+msgstr "Chama azul"
+
+#: words.txt
+msgid "Blood Tide"
+msgstr "Maré de sangue"
+
+#: words.txt
+msgid "Autumn Court"
+msgstr "Corte de outono"
+
+#: words.txt
+msgid "Ghostlight"
+msgstr "Luz espectral"
+
+#: words.txt
+msgid "Moonsilver"
+msgstr "Prata lunar"
+
+#: words.txt
+msgid "Kharzul burns so hot that his fire has turned blue."
+msgstr "Kharzul arde tanto que seu fogo ficou azul."
+
+#: words.txt
+msgid "Merrowen as the drowned remember the sea: deep crimson."
+msgstr "Merrowen como os afogados lembram o mar: carmesim profundo."
+
+#: words.txt
+msgid "Sylvara in the gold and copper of the last warm days."
+msgstr "Sylvara no ouro e no cobre dos últimos dias quentes."
+
+#: words.txt
+msgid "Nocthis lit by the green lamps of the dead."
+msgstr "Nocthis à luz das lâmpadas verdes dos mortos."
+
+#: words.txt
+msgid "Solenne by night: her gold turned to silver."
+msgstr "Solenne à noite: seu ouro virou prata."
+
+#: words.txt
+msgid "Embers"
+msgstr "Brasas"
+
+#: words.txt
+msgid "Petals"
+msgstr "Pétalas"
+
+#: words.txt
+msgid "Frost"
+msgstr "Geada"
+
+#: words.txt
+msgid "Starlight"
+msgstr "Luz das estrelas"
+
+#: words.txt
+msgid "500 Ichor"
+msgstr "500 Icor"
+
+#: words.txt
+msgid "Banners & trails"
+msgstr "Estandartes e rastros"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

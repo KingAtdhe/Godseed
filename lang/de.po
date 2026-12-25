@@ -150,6 +150,10 @@ msgid "Weekly event"
 msgstr "Wochenereignis"
 
 #: scripts/city/city_view.gd
+msgid "Shop"
+msgstr "Laden"
+
+#: scripts/city/city_view.gd
 msgid "Builders %d/%d"
 msgstr "Baumeister %d/%d"
 
@@ -6369,6 +6373,10 @@ msgstr "Der Götterquell ruft zur größten Jagd von allen: sechs Tore und das H
 msgid "The hunt is over. The trophies are counted, the fires burn low, and one god goes up to the Godwell to drink."
 msgstr "Die Jagd ist vorbei. Die Trophäen sind gezählt, die Feuer brennen nieder, und ein Gott steigt hinauf zum Götterquell, um zu trinken."
 
+#: scripts/game/season_pass.gd
+msgid "Pilgrim of the Age"
+msgstr "Pilger des Zeitalters"
+
 #: scripts/game/sfx.gd
 msgid "Music"
 msgstr "Musik"
@@ -6376,6 +6384,82 @@ msgstr "Musik"
 #: scripts/game/sfx.gd
 msgid "Battle"
 msgstr "Schlacht"
+
+#: scripts/game/store.gd
+msgid "Starter Pact"
+msgstr "Startpakt"
+
+#: scripts/game/store.gd
+msgid "Temple Tithe"
+msgstr "Tempelzehnt"
+
+#: scripts/game/store.gd
+msgid "Season Pass"
+msgstr "Saisonpass"
+
+#: scripts/game/store.gd
+msgid "All five looks"
+msgstr "Alle fünf Gewänder"
+
+#: scripts/game/store.gd
+msgid "Rose gold"
+msgstr "Roségold"
+
+#: scripts/game/store.gd
+msgid "Obsidian"
+msgstr "Obsidian"
+
+#: scripts/game/store.gd
+msgid "Ivory"
+msgstr "Elfenbein"
+
+#: scripts/game/store.gd
+msgid "Founder's copper"
+msgstr "Gründerkupfer"
+
+#: scripts/game/store.gd
+msgid "Pilgrim's sun"
+msgstr "Pilgersonne"
+
+#: scripts/game/store.gd
+msgid "Vigil blue"
+msgstr "Wachtblau"
+
+#: scripts/game/store.gd
+msgid "This offer is not open."
+msgstr "Dieses Angebot ist nicht offen."
+
+#: scripts/game/store.gd
+msgid "Yours already"
+msgstr "Gehört dir"
+
+#: scripts/game/store.gd
+msgid "Google Play does not answer. Try again later."
+msgstr "Google Play antwortet nicht. Versuche es später noch einmal."
+
+#: scripts/game/store.gd
+msgid "Under 18, the shop closes at 50 euros a month."
+msgstr "Unter 18 schließt der Laden bei 50 Euro im Monat."
+
+#: scripts/game/store.gd
+msgid "One purchase at a time."
+msgstr "Ein Kauf nach dem anderen."
+
+#: scripts/game/store.gd
+msgid "The Temple Tithe"
+msgstr "Der Tempelzehnt"
+
+#: scripts/game/store.gd
+msgid "The temple has sent %d Ichor. It is in your stock already."
+msgstr "Der Tempel hat %d Ichor geschickt. Es liegt schon in deinem Vorrat."
+
+#: scripts/game/store.gd
+msgid "Your card is being checked. What you bought comes as soon as it is paid."
+msgstr "Deine Zahlung wird geprüft. Dein Kauf kommt, sobald sie durch ist."
+
+#: scripts/game/store.gd
+msgid "The purchase did not go through. Nothing was charged."
+msgstr "Der Kauf hat nicht geklappt. Es wurde nichts abgebucht."
 
 #: scripts/game/tidings.gd
 msgid "A merchant from the far coast"
@@ -9313,6 +9397,182 @@ msgstr "Belohnung und die Gaben des Kapitels"
 msgid "Reward"
 msgstr "Belohnung"
 
+#: scripts/ui/shop_screen.gd
+msgid "Offers"
+msgstr "Angebote"
+
+#: scripts/ui/shop_screen.gd
+msgid "Gods' looks"
+msgstr "Göttergewänder"
+
+#: scripts/ui/shop_screen.gd
+msgid "%s: yours now. Thank you!"
+msgstr "%s: Gehört jetzt dir. Danke!"
+
+#: scripts/ui/shop_screen.gd
+msgid "How old are you?"
+msgstr "Wie alt bist du?"
+
+#: scripts/ui/shop_screen.gd
+msgid "The shop asks once. For players under 18 it closes at 50 euros a month. Your answer stays on this phone."
+msgstr "Der Laden fragt nur einmal. Für Spieler unter 18 schließt er bei 50 Euro im Monat. Deine Antwort bleibt auf diesem Handy."
+
+#: scripts/ui/shop_screen.gd
+msgid "Under 18"
+msgstr "Unter 18"
+
+#: scripts/ui/shop_screen.gd
+msgid "18 or older"
+msgstr "18 oder älter"
+
+#: scripts/ui/shop_screen.gd
+msgid "Test build: nothing is charged."
+msgstr "Testversion: Es wird nichts berechnet."
+
+#: scripts/ui/shop_screen.gd
+msgid "Paid through Google Play. No sale gives troops, resources, Faith or powers."
+msgstr "Bezahlt über Google Play. Kein Kauf bringt Truppen, Rohstoffe, Glauben oder Kräfte."
+
+#: scripts/ui/shop_screen.gd
+msgid "Restore purchases"
+msgstr "Käufe holen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Closed"
+msgstr "Geschlossen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Once for every Keeper."
+msgstr "Einmal für jeden Hüter."
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder for 7 more days"
+msgstr "Ein zweiter Baumeister für 7 weitere Tage"
+
+#: scripts/ui/shop_screen.gd
+msgid "The banner Founder's copper"
+msgstr "Das Banner Gründerkupfer"
+
+#: scripts/ui/shop_screen.gd
+msgid "30 days. It ends by itself and never renews."
+msgstr "30 Tage. Endet von selbst und verlängert sich nie."
+
+#: scripts/ui/shop_screen.gd
+msgid "100 Ichor every day, also for days you miss"
+msgstr "100 Ichor jeden Tag, auch für verpasste Tage"
+
+#: scripts/ui/shop_screen.gd
+msgid "A second builder all the while"
+msgstr "Ein zweiter Baumeister die ganze Zeit"
+
+#: scripts/ui/shop_screen.gd
+msgid "Your city's output is collected for you while you play"
+msgstr "Die Erträge deiner Stadt werden beim Spielen für dich eingesammelt"
+
+#: scripts/ui/shop_screen.gd
+msgid "For this Age. Steps already climbed are paid at once."
+msgstr "Für dieses Zeitalter. Schon erreichte Stufen zählen sofort."
+
+#: scripts/ui/shop_screen.gd
+msgid "1120 Ichor and 24 hours of speed-ups over 30 steps"
+msgstr "1120 Ichor und 24 Stunden Beschleunigung auf 30 Stufen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Two banners and the trail Starlight"
+msgstr "Zwei Banner und die Spur Sternenlicht"
+
+#: scripts/ui/shop_screen.gd
+msgid "The title Pilgrim of the Age"
+msgstr "Der Titel Pilger des Zeitalters"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [day|days] left"
+msgstr "noch %d [Tag|Tage]"
+
+#: scripts/ui/shop_screen.gd
+msgid "See the steps"
+msgstr "Stufen ansehen"
+
+#: scripts/ui/shop_screen.gd
+msgid "1 Ichor finishes 1 minute of building, research or training, up to %d hours a week. It also buys banners, trails and a fresh start for talents."
+msgstr "1 Ichor vollendet 1 Minute Bau, Forschung oder Ausbildung, bis zu %d Stunden je Woche. Damit gibt es auch Banner, Spuren und neu verteilte Talente."
+
+#: scripts/ui/shop_screen.gd
+msgid "%s Ichor"
+msgstr "%s Ichor"
+
+#: scripts/ui/shop_screen.gd
+msgid "Take off"
+msgstr "Ablegen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Put on"
+msgstr "Anlegen"
+
+#: scripts/ui/shop_screen.gd
+msgid "All five looks. Each dresses the god from Seed to Ascendant: both bodies, on the map, in the city and in battle. Looks only, no power."
+msgstr "Alle fünf Gewänder. Jedes kleidet den Gott vom Samen bis zum Aufgestiegenen: beide Körper, auf der Karte, in der Stadt und im Kampf. Nur Aussehen, keine Macht."
+
+#: scripts/ui/shop_screen.gd
+msgid "Trails behind your marches"
+msgstr "Spuren hinter deinen Märschen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Banners over your city and marches"
+msgstr "Banner über Stadt und Märschen"
+
+#: scripts/ui/shop_screen.gd
+msgid "Use"
+msgstr "Nutzen"
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Starter Pact"
+msgstr "Im Startpakt"
+
+#: scripts/ui/shop_screen.gd
+msgid "In the Season Pass"
+msgstr "Im Saisonpass"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor, worth about %s. It is yours for good, in every Age."
+msgstr "%d Ichor, etwa %s wert. Es bleibt für immer deins, in jedem Zeitalter."
+
+#: scripts/ui/shop_screen.gd
+msgid "Buy"
+msgstr "Kaufen"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d Ichor and a title"
+msgstr "%d Ichor und ein Titel"
+
+#: scripts/ui/shop_screen.gd
+msgid "%d [Relic|Relics]"
+msgstr "%d [Relikt|Relikte]"
+
+#: scripts/ui/shop_screen.gd
+msgid "Step %d of %d"
+msgstr "Stufe %d von %d"
+
+#: scripts/ui/shop_screen.gd
+msgid "A Daily Rite gives %d points, all five of a day %d more, a milestone of the weekly event %d. A new Age starts anew."
+msgstr "Ein Tagesritus gibt %d Punkte, alle fünf eines Tages %d mehr, ein Meilenstein des Wochenereignisses %d. Ein neues Zeitalter beginnt von vorn."
+
+#: scripts/ui/shop_screen.gd
+msgid "Claim all (%d)"
+msgstr "Alles abholen (%d)"
+
+#: scripts/ui/shop_screen.gd
+msgid "Nothing to claim"
+msgstr "Nichts abzuholen"
+
+#: scripts/ui/shop_screen.gd
+msgid "For everyone"
+msgstr "Für alle"
+
+#: scripts/ui/shop_screen.gd
+msgid "With the Pass"
+msgstr "Mit dem Pass"
+
 #: scripts/ui/speedup_modal.gd
 msgid "Speed up: %s"
 msgstr "Beschleunigen: %s"
@@ -9324,10 +9584,6 @@ msgstr "noch %s   ·   du hast %d Ichor"
 #: scripts/ui/speedup_modal.gd
 msgid "%s speed-up   x%d"
 msgstr "Beschleunigung %s   x%d"
-
-#: scripts/ui/speedup_modal.gd
-msgid "Use"
-msgstr "Nutzen"
 
 #: scripts/ui/speedup_modal.gd
 msgid "Finish now: %d Ichor"
@@ -10442,10 +10698,6 @@ msgid "Marching to %s\n%s"
 msgstr "Marsch zu %s:dat\n%s"
 
 #: scripts/world/world_map.gd
-msgid "%d [Relic|Relics]"
-msgstr "%d [Relikt|Relikte]"
-
-#: scripts/world/world_map.gd
 msgid "%d Dominion"
 msgstr "%d Herrschaft"
 
@@ -10996,6 +11248,70 @@ msgstr "Saison"
 #: words.txt
 msgid "Showcase"
 msgstr "Schaukasten"
+
+#: words.txt
+msgid "Blue Flame"
+msgstr "Blaue Flamme"
+
+#: words.txt
+msgid "Blood Tide"
+msgstr "Blutflut"
+
+#: words.txt
+msgid "Autumn Court"
+msgstr "Herbsthof"
+
+#: words.txt
+msgid "Ghostlight"
+msgstr "Geisterlicht"
+
+#: words.txt
+msgid "Moonsilver"
+msgstr "Mondsilber"
+
+#: words.txt
+msgid "Kharzul burns so hot that his fire has turned blue."
+msgstr "Kharzul brennt so heiß, dass sein Feuer blau geworden ist."
+
+#: words.txt
+msgid "Merrowen as the drowned remember the sea: deep crimson."
+msgstr "Merrowen, wie die Ertrunkenen das Meer erinnern: tiefrot."
+
+#: words.txt
+msgid "Sylvara in the gold and copper of the last warm days."
+msgstr "Sylvara in Gold und Kupfer der letzten warmen Tage."
+
+#: words.txt
+msgid "Nocthis lit by the green lamps of the dead."
+msgstr "Nocthis im grünen Lampenschein der Toten."
+
+#: words.txt
+msgid "Solenne by night: her gold turned to silver."
+msgstr "Solenne bei Nacht: ihr Gold ward zu Silber."
+
+#: words.txt
+msgid "Embers"
+msgstr "Glutfunken"
+
+#: words.txt
+msgid "Petals"
+msgstr "Blütenblätter"
+
+#: words.txt
+msgid "Frost"
+msgstr "Frost"
+
+#: words.txt
+msgid "Starlight"
+msgstr "Sternenlicht"
+
+#: words.txt
+msgid "500 Ichor"
+msgstr "500 Ichor"
+
+#: words.txt
+msgid "Banners & trails"
+msgstr "Banner & Spuren"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

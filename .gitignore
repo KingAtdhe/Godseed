@@ -31,7 +31,7 @@ art/city/villager/*_model_*.jpg.import
 
 # Android build: Godot's Gradle template (installed by the workflow) and what Gradle builds
 /android/
-addons/local_notification/bin/
-addons/local_notification/android/.gradle/
-addons/local_notification/android/build/
+addons/*/bin/
+addons/*/android/.gradle/
+addons/*/android/build/
 pack_version.txt

@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 ## Adds the LocalNotification Android library to Gradle builds. The library is built from ./android by
-## tools/build_notification_plugin.sh into ./bin (not committed). Without it the export works as before (turn
+## tools/build_android_plugins.sh into ./bin (not committed). Without it the export works as before (turn
 ## gradle_build/use_gradle_build off) and Notify finds no singleton, so nothing is shown.
 
 const AAR := "local_notification/bin/LocalNotification.aar"   # relative to res://addons

@@ -25,6 +25,7 @@ var _res_labels := {}
 var _status: Label
 var _top := {}
 var _collect_btn: Button
+var _shop_btn: Button
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _panel_id := ""
@@ -206,7 +207,7 @@ func _wall_batch(root: Node3D) -> void:
 func _update_god() -> void:
 	if _god_root == null:
 		return
-	var sig := "%d|%s|%s|%s" % [Game.stage(), Game.god_body, str(Game.aspects), Game.ascended.has(Game.god_body)]
+	var sig := "%d|%s|%s|%s|%s" % [Game.stage(), Game.god_body, str(Game.aspects), Game.ascended.has(Game.god_body), Skins.on.get(Game.domain, false)]
 	if sig == _god_sig:
 		return
 	_god_sig = sig
@@ -214,6 +215,7 @@ func _update_god() -> void:
 		_god.queue_free()
 	_god = GodLook.city_god(_god_root, Vector3(0, 0.6, 13.0), Game.domain, Game.stage(), Game.god_body, Game.aspects,
 			Game.ascended.has(Game.god_body))
+	Skins.dress(_god, Game.domain)
 
 
 ## Gold and warmth follow the Godseed stage (Look.stage_mood).
@@ -1107,7 +1109,14 @@ func _open_menu() -> void:
 			["Mail", Icons.res("ui_mail"), _to_world.bind("mail"), str(km) if km > 0 else ""],
 			["Weekly event", Icons.res("ui_event"), _to_world.bind("event"), str(ke) if ke > 0 else "", true],
 			["Powers & Aspects", Icons.res("ui_powers"), _to_world.bind("powers")],
-			["God & champion", Icons.res("ui_god"), _to_world.bind("heroes")]] if on else [])
+			["God & champion", Icons.res("ui_god"), _to_world.bind("heroes")],
+			["Shop", Icons.res("ichor"), open_shop]] if on else [])
+
+
+## The shop, once the tutorial is over (GDD: nothing for sale before).
+func open_shop() -> void:
+	if Game.tut < 0:
+		ShopScreen.open(self)
 
 
 func _update_status() -> void:
@@ -1117,6 +1126,9 @@ func _update_status() -> void:
 		if Buildings.storage(id, Game.level(id)) > 0.0 and Game.ready_output(id) >= Buildings.storage(id, Game.level(id)) * 0.25:
 			ready += 1
 	Hud.badge(_collect_btn, str(ready) if ready > 0 else "", true)
+	var ks := Game.pass_open().size()
+	Hud.badge(_shop_btn, str(ks) if ks > 0 else "", true)
+	_shop_btn.visible = Game.tut < 0
 	var parts := PackedStringArray()
 	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
@@ -1286,7 +1298,7 @@ func _build_hud() -> void:
 	names.blockers = _blockers   # the same list: what is added to it later counts too
 	_ui.add_child(names)
 	Veil.sign = Game.domain
-	_top = Hud.top(_ui, func(): _to_world("god"), func(): _to_world("season"), _open_menu)
+	_top = Hud.top(_ui, func(): _to_world("god"), func(): _to_world("season"), _open_menu, open_shop)
 	_res_labels = _top["chips"]
 	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
 	_missions_btn = MissionCard.tracker(_ui, self)
@@ -1317,6 +1329,7 @@ func _build_hud() -> void:
 	nav.offset_top = -6
 	_ui.add_child(nav)
 	_blockers.append(nav)
+	_shop_btn = Hud.medal(nav, "Shop", Icons.res("ichor"), open_shop, 88.0, "medal", 144.0)
 	Hud.medal(nav, "Research", Icons.res("ui_codex"), func(): _open("academy"), 88.0, "medal", 144.0)
 	_collect_btn = Hud.medal(nav, "Collect all", Icons.res("ui_gather"), func():
 		var got := Game.collect_all()

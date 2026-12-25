@@ -11,6 +11,7 @@ var gen: WorldGen
 var squad: Array[Unit] = []
 var _route: MeshInstance3D
 var _banner: Node3D
+var _trail: CPUParticles3D
 var _phase := ""
 var _players: Array[AnimationPlayer] = []
 var _pace := 1        # 1: animated every frame, FAR_STEP: every third one, 0: not at all
@@ -53,6 +54,7 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 		if k == Game.god_body and m["hero"]:
 			u.scale *= GodLook.battle_scale(Game.stage())
 			GodLook.dress(u, Game.domain, Game.stage(), Game.aspects)
+			Skins.dress(u, Game.domain)
 		for ap in u.find_children("*", "AnimationPlayer", true, false):
 			_players.append(ap)
 	_make_room()
@@ -72,9 +74,16 @@ func setup(m: Dictionary, g: WorldGen) -> void:
 	var b := BoxMesh.new()
 	b.size = Vector3(0.05, 1.2, 0.9)
 	flag.mesh = b
-	flag.material_override = MapProps.tmat("T_Cloth", 0.5, MapProps.BLUE.lightened(0.12))
+	flag.material_override = MapProps.tmat("T_Cloth", 0.5, Game.banner_colour().lightened(0.08))
 	flag.position = Vector3(0, 3.5, 0.48)
 	_banner.add_child(flag)
+	_trail = Trails.make(self, Store.trail_on)
+	Store.changed.connect(func():      # another banner or trail put on while they are out
+		if is_instance_valid(flag):
+			flag.material_override = MapProps.tmat("T_Cloth", 0.5, Game.banner_colour().lightened(0.08))
+		if is_instance_valid(_trail):
+			_trail.queue_free()
+		_trail = Trails.make(self, Store.trail_on))
 	_build_route(m)
 
 
@@ -279,6 +288,9 @@ func _process(delta: float) -> void:
 	if not squad.is_empty():
 		var lead := squad[0].global_position
 		_banner.global_position = lead - fwd3 * 1.0 + side * 0.9
+		if _trail:
+			_trail.global_position = lead - fwd3 * (_back[-1] * 0.6 if not _back.is_empty() else 1.0) + Vector3.UP * 0.5
+			_trail.emitting = moving and _pace == 1
 	_phase = phase
 	_spare(delta)
 

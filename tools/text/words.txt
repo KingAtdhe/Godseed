@@ -169,3 +169,23 @@ Restart
 Retreat
 Season
 Showcase
+-look:
+-trail:
+-banner:
+-season pass
+Blue Flame
+Blood Tide
+Autumn Court
+Ghostlight
+Moonsilver
+Kharzul burns so hot that his fire has turned blue.
+Merrowen as the drowned remember the sea: deep crimson.
+Sylvara in the gold and copper of the last warm days.
+Nocthis lit by the green lamps of the dead.
+Solenne by night: her gold turned to silver.
+Embers
+Petals
+Frost
+Starlight
+500 Ichor
+Banners & trails

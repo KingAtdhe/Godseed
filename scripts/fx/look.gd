@@ -254,6 +254,21 @@ static func _unit_shader(two_sided: bool, low: bool, dark := false) -> Shader:
 	return _unit_shaders[key]
 
 
+## The unit shader `s` with an alternate look's turn of hue in it (Skins).
+static func skinned(s: Shader) -> Shader:
+	var key := "skin%d" % s.get_instance_id()
+	if not _unit_shaders.has(key):
+		var k := Shader.new()
+		k.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define SKIN")
+		_unit_shaders[key] = k
+	return _unit_shaders[key]
+
+
+## A unit material of its own for a model's plain one (a god's crown in an alternate look).
+static func unit_material(src: StandardMaterial3D) -> ShaderMaterial:
+	return _unit_mat(src, false, GameSettings.quality != "high")
+
+
 ## What the steel mirrors and the colour of the rims: open sky by default; a cave, a night or a red dusk differ.
 static func unit_air(sky: Color, horizon: Color, earth: Color, rim_light: Color) -> void:
 	_air = [sky, horizon, earth, rim_light]

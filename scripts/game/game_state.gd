@@ -205,6 +205,8 @@ var ichor := 0
 var speedups := {"m5": 0, "h1": 0, "h8": 0}
 var ichor_week := 0               # the week (day / 7) ichor_week_mins counts for
 var ichor_week_mins := 0
+var pass_points := 0              # the Season Pass (SeasonPass): climbed by Rites and the weekly event, new every Age
+var pass_got := []                # its gifts taken: "f3" for everyone, "p3" with the Pass
 var champs := {}                  # owned champions: id -> Champions.new_entry() (level, XP, stars, gear)
 var sigils := 0                   # recruit champions and raise their stars
 var relics := 0                   # forge champion gear
@@ -279,7 +281,7 @@ const SAVED := ["resources", "army", "faith_total", "domain", "god_body", "champ
 		"raid", "_raid_next", "defence_result", "codex",
 		"second", "second_home", "scouted", "_upkeep_t", "keeper_xp", "banner", "ascended", "mail", "_mail_id",
 		"story_seen", "away_owed", "long_build_done", "god_wounded", "rebirths",
-		"body_picked", "presets", "saga", "missions"]
+		"body_picked", "presets", "saga", "missions", "pass_points", "pass_got"]
 
 
 func _init() -> void:
@@ -345,6 +347,8 @@ func _reset() -> void:
 	speedups = {"m5": 0, "h1": 0, "h8": 0}
 	ichor_week = 0
 	ichor_week_mins = 0
+	pass_points = 0
+	pass_got = []
 	champs = {champion: Champions.new_entry()}
 	sigils = 0
 	relics = 0
@@ -577,9 +581,29 @@ func claim_event(i: int) -> Dictionary:
 	if event_claimed.has(i) or event_points < float(Events.MILESTONES[i]["points"]):
 		return {}
 	event_claimed.append(i)
+	pass_points += SeasonPass.EVENT
 	var got: Dictionary = Events.MILESTONES[i]["reward"]
 	add(got, "events")
 	return got
+
+
+## The Season Pass gifts that wait: [[step, bought side], ...].
+func pass_open() -> Array:
+	return SeasonPass.open(pass_points, pass_got, not Store.season_pass.is_empty())
+
+
+## Takes one. What it gave ({} when it was not open).
+func take_pass(n: int, paid: bool) -> Dictionary:
+	if not pass_open().has([n, paid]):
+		return {}
+	pass_got.append(SeasonPass.key(n, paid))
+	var g := SeasonPass.gift(n, paid)
+	if g.has("own"):
+		Store.own(g["own"])
+	if g.has("title") and not titles.has(g["title"]):
+		titles.append(g["title"])
+	add(g, "season pass")
+	return g
 
 
 func rites_ready() -> int:
@@ -597,6 +621,7 @@ func claim_rite(i: int) -> Dictionary:
 	if r["claimed"] or int(r["n"]) < int(r["goal"]):
 		return {}
 	r["claimed"] = true
+	pass_points += SeasonPass.RITE
 	var got := Rites.reward(stage(), level("sanctum"))
 	add(got, "rites")
 	note("rite")
@@ -607,6 +632,7 @@ func claim_rites_bonus() -> Dictionary:
 	if rites_bonus or not rites_today().all(func(r): return r["claimed"]):
 		return {}
 	rites_bonus = true
+	pass_points += SeasonPass.RITES
 	var got := Rites.bonus(stage(), level("sanctum"))
 	add(got, "rites")
 	return got
@@ -720,6 +746,8 @@ func banner_colour() -> Color:
 		return SagaTwo.BANNER_COL[banner]
 	if SagaMore.BANNER_COL.has(banner):
 		return SagaMore.BANNER_COL[banner]
+	if Store.BANNER_COL.has(banner):
+		return Store.BANNER_COL[banner]
 	if Missions.BANNER_COL.has(banner):
 		return Missions.BANNER_COL[banner]
 	return BANNER_COL.get(banner, Look.DOMAIN_MAIN.get(domain, Look.DOMAIN_MAIN["ember"]))
@@ -1118,6 +1146,9 @@ func _end_season() -> void:
 ## The next Age (GDD "What carries over"): champions, Ichor, speed-ups, titles and the Pantheon stay; the city,
 ## troops, research and the Godseed start again. The player chooses a god again.
 func new_season() -> void:
+	while not pass_open().is_empty():      # gifts climbed to and not taken
+		take_pass(pass_open()[0][0], pass_open()[0][1])
+	Store.end_pass()
 	Missions.settle(self)   # a mission done and not claimed is paid with the old Age (Ichor, a champion, the banner)
 	var keep := {"champs": champs, "ichor": ichor, "speedups": speedups, "pantheon": pantheon, "titles": titles,
 			"champion": champion, "season": season + 1, "codex": codex, "keeper_xp": keeper_xp, "banner": banner,
@@ -1182,6 +1213,7 @@ func reset_talents(id: String, cost := 50) -> String:
 	if ichor < cost:
 		return Lang.f("Needs %d Ichor.", cost)
 	ichor -= cost
+	Store.spent()
 	c["talents"] = {}
 	changed.emit()
 	return ""
@@ -1320,6 +1352,7 @@ func finish_with_ichor(target: String) -> String:
 		ichor_week = day / 7
 		ichor_week_mins = 0
 	ichor -= cost
+	Store.spent()
 	ichor_week_mins += cost
 	_cut(target, left + 1.0)
 	return ""
@@ -2025,6 +2058,7 @@ func settle_away() -> void:
 
 func new_game() -> void:
 	_reset()
+	ichor = Store.bought_ichor      # what was paid for and not spent yet is not lost with the old realm
 	buildings = Buildings.TUTORIAL_START.duplicate()   # the tutorial builds the Farm and Barracks
 	champion = Tutorial.first_champion(domain)
 	champs = {champion: Champions.new_entry()}
@@ -2413,7 +2447,7 @@ const NOVICE_SECS := 3600.0
 func builders() -> int:
 	if clock < NOVICE_SECS and int(season) <= 1:
 		return 3
-	return 2 if day <= 7 else 1
+	return 2 if day <= 7 or Store.extra_builder() else 1
 
 
 func class_speed(t: String) -> float:
