@@ -9137,6 +9137,10 @@ msgstr "Pas assez de ressources."
 msgid "Locked."
 msgstr "Verrouillé."
 
+#: scripts/ui/gallery.gd
+msgid "The Hollow grow with the level of the place."
+msgstr "Les Creux grandissent avec le niveau du lieu."
+
 #: scripts/ui/game_menu.gd
 msgid "Menu"
 msgstr "Menu"

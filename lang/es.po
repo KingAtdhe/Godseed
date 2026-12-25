@@ -9137,6 +9137,10 @@ msgstr "No hay recursos suficientes."
 msgid "Locked."
 msgstr "Bloqueado."
 
+#: scripts/ui/gallery.gd
+msgid "The Hollow grow with the level of the place."
+msgstr "Los Huecos crecen con el nivel del lugar."
+
 #: scripts/ui/game_menu.gd
 msgid "Menu"
 msgstr "Menú"

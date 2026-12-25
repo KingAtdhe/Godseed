@@ -399,13 +399,13 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	if over_bar:
 		UiSkin.backed(t, 32.0, 9.0)
 		pad = t.get_theme_stylebox("normal").get_minimum_size()
-		while fs > 17 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0 > view.x - 40.0 - pad.x:
+		while fs > 16 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0 > view.x - BAR_ENDS - pad.x:
 			fs -= 1
 		t.add_theme_font_size_override("font_size", fs)
-		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - 40.0 - pad.x)
+		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - BAR_ENDS - pad.x)
 		var sub := bar_subtitle(t)
 		if sub.has_area():   # the god speaks up there too: the toast left of the words, in one or two lines
-			var beside := sub.position.x - 16.0 - pad.x
+			var beside := sub.position.x - 352.0 - 8.0 - pad.x
 			fs = 22
 			while fs > 13 and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, beside, fs).y > 62.0 - pad.y:
 				fs -= 1
@@ -420,9 +420,9 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.grow_vertical = Control.GROW_DIRECTION_END
 	var at := Vector2((view.x - w - pad.x) * 0.5, y)
 	if over_bar:
-		at.y = 4.0
+		at = Vector2(352.0 + (view.x - BAR_ENDS - w - pad.x) * 0.5, 4.0)
 		if bar_subtitle(t).has_area():
-			at = Vector2(8.0, 2.0)
+			at = Vector2(352.0, 2.0)
 	elif lane:
 		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
 		at.y = minf(at.y, view.y - 8.0 - h)
@@ -451,6 +451,7 @@ static func on_subtitle(t: Control) -> bool:
 
 
 const LANE_MAX := 520.0
+const BAR_ENDS := 690.0     # the god's plate and the day's, at the ends of the top row: a toast over the row keeps between them
 
 
 ## The room left of whatever is open (`panel`, and every card over the screen), from the screen's edge: the toast's lane.
@@ -507,6 +508,11 @@ static func chip(l: Label, width: float, fs: int, lane_fs: int, left: float = 0.
 	l.reset_size()
 
 
+## How tall what a panel holds may be: it stays under the god's plate and the day's.
+static func panel_room(c: Control) -> float:
+	return c.get_viewport_rect().size.y - 152.0
+
+
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
 static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var sc := ScrollContainer.new()
@@ -530,7 +536,7 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 		if not is_instance_valid(sc) or not sc.is_inside_tree():
 			return
 		var need := box.get_combined_minimum_size()
-		var room := sc.get_viewport_rect().size.y - 130.0
+		var room := panel_room(sc)
 		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
 		if not sc.get_tree().process_frame.is_connected(settle):
 			sc.get_tree().process_frame.connect(settle, CONNECT_ONE_SHOT)

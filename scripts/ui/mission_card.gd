@@ -76,13 +76,17 @@ static func tracker(parent: Node, host: Node) -> Button:
 	go.text = "Go"
 	go.set_meta("bare", true)
 	go.set_meta("primary", true)
-	go.set_meta("fit_w", 80.0)
+	go.clip_text = true      # the plate keeps its size, the letters give way
 	go.focus_mode = Control.FOCUS_NONE
 	go.add_theme_font_size_override("font_size", 23)
 	go.custom_minimum_size = Vector2(76, 68)
 	go.position = Vector2(W - 84.0, 10)
 	go.size = Vector2(76, 68)
-	UiSkin.clear_ends(go, 0.0, true)
+	for st in [["normal", "button_primary"], ["hover", "button_primary"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
+		var pb := UiSkin.plate(st[1], 6.0, 8.0)      # the whole plate for the word
+		if pb is PlateBox:
+			(pb as PlateBox).always_tall = true
+		go.add_theme_stylebox_override(st[0], pb)
 	b.add_child(go)
 	go.pressed.connect(func():
 		var cur := Missions.current(Game)

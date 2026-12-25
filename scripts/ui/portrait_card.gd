@@ -56,6 +56,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	text = title
+	add_theme_font_size_override("font_size", 8)      # (never seen: the face writes it)
 	button_down.connect(_face.queue_redraw)
 	button_up.connect(_face.queue_redraw)
 

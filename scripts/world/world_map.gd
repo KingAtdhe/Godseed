@@ -1223,7 +1223,7 @@ func _loot(label: String, l: Dictionary) -> void:
 
 
 func _host(label: String, comp: Dictionary) -> void:
-	Gallery.host(_named_row(label), comp, true)
+	Gallery.host(_named_row(label), comp, true, 66.0 if not _tight else 56.0)
 
 
 ## A camp's army: portraits and numbers for weak camps or with a fresh scout report, else an estimate and a Scout button.
@@ -1240,7 +1240,7 @@ func _army_line(s: Dictionary, comp: Dictionary, label: String) -> void:
 	var lo := int(n * 0.7)
 	var row := _named_row(label)
 	for t in ["Husk", "HollowKnight"] if s["kind"] != "city" else ["Spearmen", "Bowmen"]:
-		var f := Gallery.face(row, t, "?", 62.0, Color(0.30, 0.34, 0.40))
+		var f := Gallery.face(row, t, "?", 62.0 if not _tight else 52.0, Color(0.30, 0.34, 0.40))
 		f.modulate = Color(0.62, 0.62, 0.68)
 	var l := UiKit.label(row, Lang.f("About %d to %d. Scout it to see exactly what is there.", [lo, int(ceil(n * 1.3))]), 23)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1868,8 +1868,8 @@ func _city_panel() -> void:
 	var eb := _button(er, "Enter city", func():
 		_leaving = true
 		Veil.go(get_tree(), CITY))
-	eb.custom_minimum_size = Vector2(270, 66)
-	eb.set_meta("fit_w", 300.0)
+	eb.custom_minimum_size = Vector2(250 if not _tight else 210, 64)
+	eb.set_meta("fit_w", 270.0 if not _tight else 220.0)
 	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_city_facts.clear()
 	for f in [["sanctum", "ui_city", "Sanctum", "The god's home. No building can rise above it."], ["builders", "ui_build", "Builders", "How many are at work, of how many you have."],
@@ -1882,8 +1882,8 @@ func _city_panel() -> void:
 	UiKit.fit(tl.get_child(0))
 	var sb := _button(er, "Speed up", func(): SpeedupModal.open(_hud, "training", "Training"))
 	sb.name = "TrainSpeed"
-	sb.custom_minimum_size = Vector2(190, 60)
-	sb.set_meta("fit_w", 210.0)
+	sb.custom_minimum_size = Vector2(180 if not _tight else 160, 60)
+	sb.set_meta("fit_w", 200.0 if not _tight else 170.0)
 	sb.add_theme_font_size_override("font_size", 21)
 	# class tabs
 	var tabs := _row(8)
@@ -1912,7 +1912,7 @@ func _city_panel() -> void:
 	var row := _row(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var cw := floorf((_w - 32.0) / 5.0)
-	var ch := clampf(_panel.get_viewport_rect().size.y - 130.0 - 92.0 - 66.0 - 60.0 - 176.0, 210.0, minf(cw * 1.28, 330.0))
+	var ch := clampf(_panel.get_viewport_rect().size.y - 152.0 - 92.0 - 66.0 - 60.0 - 176.0, 200.0, minf(cw * 1.28, 330.0))
 	for t in list:
 		_train_rows.append(Gallery.troop(self, row, t, cw, ch))
 	_city_key = ""
@@ -2292,7 +2292,9 @@ func _clear_panel() -> void:
 	# as wide as fits between the minimap and the navigation, so a panel covers neither
 	_w = clampf(_panel.get_viewport_rect().size.x - SIDE - Hud.SIDE_R - 78.0, 720.0, 1300.0)
 	_panel.set_meta("shift", (SIDE - Hud.SIDE_R) * 0.5)
-	_panel_box.add_theme_constant_override("separation", 10)
+	_tight = _panel.get_viewport_rect().size.y < 1000.0
+	Gallery.tight = _tight
+	_panel_box.add_theme_constant_override("separation", 6 if _tight else 10)
 	for c in _panel_box.get_children():
 		c.queue_free()
 		_panel_box.remove_child(c)
@@ -2312,6 +2314,7 @@ const MARCH_LINE := {
 const SIDE := 340.0      # the minimap's and the navigation's columns
 const CHIP_W := 322.0     # a march chip: the left column, clear of an open panel's frame
 const CHIP_ROOM := 244.0  # room for the text of a march chip (CHIP_W less the icon and margins)
+var _tight := false       # a low screen: rows closer, letters a step smaller
 var _w := 1200.0         # width of what is in the open panel
 
 
@@ -2344,7 +2347,7 @@ func _cell(parent: Control, width: float, gap: int = 10) -> HBoxContainer:
 ## A panel's title; `head` puts it on a painted strip (UiSkin.header).
 func _title(t: String, head: String = "") -> void:
 	if head != "":
-		var h := UiSkin.header(_panel_box, t, head)
+		var h := UiSkin.header(_panel_box, t, head, 36 if not _tight else 33, 92.0 if not _tight else 76.0)
 		UiKit.shrink(h, _w - 84.0 - 62.0)   # beside the X: a long title ("Zeitalter 1: ...") made the whole panel wider
 		UiKit.close_x(h, _close_panel)
 		return
@@ -2357,7 +2360,9 @@ func _title(t: String, head: String = "") -> void:
 	_panel_box.add_child(l)
 
 
-func _text(t: String, fs: int = 25) -> void:
+func _text(t: String, fs: int = 23) -> void:
+	if _tight and fs > 20:
+		fs = maxi(20, fs - 2)
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2446,8 +2451,9 @@ func _build_hud() -> void:
 	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
 
 	# under the right thumb: the city in the corner, over it what is opened most
-	var nav := Hud.Column.new()
+	var nav := VBoxContainer.new()
 	nav.name = "Nav"
+	nav.add_theme_constant_override("separation", 5)
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
 	nav.anchor_top = 1.0
@@ -2845,7 +2851,7 @@ func _powers_panel() -> void:
 		HoldCard.on(row.get_parent(), Details.power.bind(id))
 		var ic := TextureRect.new()
 		ic.texture = Icons.power(id)
-		ic.custom_minimum_size = Vector2(84, 84)
+		ic.custom_minimum_size = Vector2(84, 84) if not _tight else Vector2(66, 66)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(ic)
@@ -2858,7 +2864,7 @@ func _powers_panel() -> void:
 		var rk := Game.power_rank(id)
 		head.text = Lang.t(p["name"]) + ("  " + Lang.f("(rank %d)", rk) if rk > 1 else "") + "   " + \
 				Lang.f("lasts %s, recharges %s" if dur > 0.0 else "recharges %2$s", [WorldOverlay._clock(dur), WorldOverlay._clock(Game.power_recharge(id))])
-		head.add_theme_font_size_override("font_size", 28 if _w >= 1080.0 else 24)
+		head.add_theme_font_size_override("font_size", 27 if not _tight else 22)
 		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		head.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"].lightened(0.25) if st != "locked" \
 				else Color(0.6, 0.6, 0.6))
@@ -2867,7 +2873,7 @@ func _powers_panel() -> void:
 		tx.text = Divine.power_text(id, Game.pw(id)) + ("  " + Lang.t("(Target: a Hollow site.)") if p["target"] == "hollow" else \
 				("  " + Lang.t("(Target: a resource field.)") if p["target"] == "node" else ""))
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tx.add_theme_font_size_override("font_size", 23)
+		tx.add_theme_font_size_override("font_size", 22 if not _tight else 19)
 		col.add_child(tx)
 		var b := _button(row, "Cast", func(): _cast(id))
 		b.custom_minimum_size = Vector2(230, 70)
@@ -3052,7 +3058,7 @@ func _aspect_rows() -> void:
 					SfxBus.god(Game.domain, "aspect", a["id"])
 					_show_toast(Lang.f("%s chosen.", a["name"]))
 				_powers_panel())
-			b.custom_minimum_size = Vector2(0, 70)
+			b.custom_minimum_size = Vector2(0, 66 if not _tight else 60)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.add_theme_font_size_override("font_size", 22 if _w >= 1080.0 else 19)
 			HoldCard.on(b, Details.aspect.bind(st, pick))

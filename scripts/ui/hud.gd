@@ -4,7 +4,7 @@ extends RefCounted
 ## that fills toward his next stage, the row of stocks, the day's plate, round medal buttons with a badge, small round ones
 ## beside the map. Names Game, so only scenes may use it (like Details).
 
-const GOD_W := 344.0          # the god's plate, upper left
+const GOD_W := 332.0          # the god's plate, upper left
 const TOP_FOOT := 118.0       # where the left column begins under it
 const ROW_FOOT := 70.0        # the foot of the stocks
 const SIDE_R := 160.0         # the medals' column on the right
@@ -13,55 +13,53 @@ const SIDE_L := 340.0         # the left column: missions, marches, the small ma
 
 # ------------------------------------------------------------------------------------------------------ medals
 
-## A round button's face: the medal over the upper square, room for the name under it.
+## A round button's face: the medal over the upper square and the picture on it, room for the name under it.
 class MedalBox:
 	extends StyleBox
 	var tex: Texture2D
+	var icon: Texture2D
 	var d := 92.0
+	var ic := 60.0
 	var tint := Color.WHITE
+	var icon_tint := Color.WHITE
 
 	func _draw(ci: RID, r: Rect2) -> void:
-		if tex == null:
-			return
-		var g := d * 18.0 / 168.0      # the picture's own margin for its shadow
-		tex.draw_rect(ci, Rect2(r.position.x + (r.size.x - d) * 0.5 - g * 0.5, r.position.y - g * 0.5, d + g, d + g), false, tint)
+		var x := r.position.x + (r.size.x - d) * 0.5
+		if tex != null:
+			var g := d * 18.0 / 168.0      # the picture's own margin for its shadow
+			tex.draw_rect(ci, Rect2(x - g * 0.5, r.position.y - g * 0.5, d + g, d + g), false, tint)
+		if icon != null:
+			icon.draw_rect(ci, Rect2(x + (d - ic) * 0.5, r.position.y + (d - ic) * 0.5, ic, ic), false, icon_tint)
 
 
-static var _boxes := {}
-
-
-static func _medal_box(name: String, d: float, icon: float, tint: Color = Color.WHITE) -> MedalBox:
-	var k := "%s%d%d%s" % [name, int(d), int(icon), tint]
-	if not _boxes.has(k):
-		var b := MedalBox.new()
-		b.tex = UiSkin.tex(name)
-		b.d = d
-		b.tint = tint
-		b.content_margin_left = 0.0
-		b.content_margin_right = 0.0
-		b.content_margin_top = floorf((d - icon) * 0.5)
-		b.content_margin_bottom = 0.0
-		_boxes[k] = b
-	return _boxes[k]
+static func _medal_box(name: String, d: float, icon: Texture2D, ic: float, tint: Color, icon_tint: Color) -> MedalBox:
+	var b := MedalBox.new()
+	b.tex = UiSkin.tex(name)
+	b.icon = icon
+	b.d = d
+	b.ic = ic
+	b.tint = tint
+	b.icon_tint = icon_tint
+	b.content_margin_left = 0.0
+	b.content_margin_right = 0.0
+	b.content_margin_top = d - 5.0      # the name's first line lies on the lower rim
+	b.content_margin_bottom = 0.0
+	return b
 
 
 ## A round button: the picture on a medal, the name under it (none: only the medal). `text` is the English name: the tutorial's
 ## pointer and the probes find it by that.
-static func medal(parent: Node, text: String, icon: Texture2D, cb: Callable, d: float = 92.0, face: String = "medal", width: float = 0.0) -> Button:
+static func medal(parent: Node, text: String, icon: Texture2D, cb: Callable, d: float = 92.0, face: String = "medal", width: float = 0.0, icon_tint := Color.WHITE) -> Button:
 	var b := Button.new()
 	b.set_meta("bare", true)
 	b.set_meta("medal", d)
-	b.text = text
-	b.icon = icon
 	b.focus_mode = Control.FOCUS_NONE
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	var ic := roundf(d * (0.72 if face != "gem" else 0.60))
-	b.add_theme_constant_override("icon_max_width", int(ic))
-	b.add_theme_stylebox_override("normal", _medal_box(face, d, ic))
-	b.add_theme_stylebox_override("hover", _medal_box(face, d, ic, Color(1.1, 1.08, 1.04)))
-	b.add_theme_stylebox_override("pressed", _medal_box("medal_on" if face != "gem" else "gem", d, ic))
-	b.add_theme_stylebox_override("disabled", _medal_box("medal_off", d, ic))
+	b.add_theme_stylebox_override("normal", _medal_box(face, d, icon, ic, Color.WHITE, icon_tint))
+	b.add_theme_stylebox_override("hover", _medal_box(face, d, icon, ic, Color(1.1, 1.08, 1.04), icon_tint))
+	b.add_theme_stylebox_override("pressed", _medal_box("medal_on" if face != "gem" else "gem", d, icon, ic, Color.WHITE, icon_tint))
+	b.add_theme_stylebox_override("disabled", _medal_box("medal_off", d, icon, ic, Color.WHITE, Color(0.72, 0.72, 0.74, 0.85)))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.add_theme_color_override("font_color", Color(1.0, 0.92, 0.74))
 	b.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.95))
 	b.add_theme_constant_override("outline_size", 9)
@@ -76,54 +74,27 @@ static func name_medal(b: Button, text: String, width: float) -> void:
 	var d: float = b.get_meta("medal")
 	b.text = text
 	if text == "":
+		for s in ["normal", "hover", "pressed", "disabled"]:
+			b.get_theme_stylebox(s).content_margin_top = 0.0
 		b.custom_minimum_size = Vector2(d, d)
 		return
 	var f := b.get_theme_font("font")
 	var words := Lang.t(text)
 	var fs := 20
+	var one := 0.0
 	while fs > 14:
-		var one := f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		one = f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		if one <= width - 6.0:
 			break
 		var widest := 0.0
 		for w in words.split(" "):
 			widest = maxf(widest, f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
-		if widest <= width - 6.0 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, width - 4.0, fs).y < 2.5 * f.get_height(fs):
+		if widest <= width - 6.0 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, width, fs).y < 2.5 * f.get_height(fs):
 			break
 		fs -= 1
 	b.add_theme_font_size_override("font_size", fs)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width - 6.0 else TextServer.AUTOWRAP_OFF
-	var h := f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, width - 4.0, fs).y
-	var ic := float(b.get_theme_constant("icon_max_width"))
-	b.custom_minimum_size = Vector2(width, floorf((d - ic) * 0.5) + ic + h + 6.0)   # (the first line lies on the medal's lower rim)
-
-
-## Medals over one another, the last in the corner. (A Button counts its line twice under a picture: a box of rows left gaps.)
-class Column:
-	extends Container
-
-	func _init() -> void:
-		child_entered_tree.connect(func(c): if c is Control: c.minimum_size_changed.connect(queue_sort))
-
-	func _rows() -> Array:
-		return get_children().filter(func(c): return c is Control and c.visible)
-
-	static func _step(c: Control) -> float:
-		return c.get_combined_minimum_size().y - (20.0 if c is Button and c.autowrap_mode == TextServer.AUTOWRAP_OFF else 4.0)
-
-	func _get_minimum_size() -> Vector2:
-		var s := Vector2.ZERO
-		for c in _rows():
-			s = Vector2(maxf(s.x, c.get_combined_minimum_size().x), s.y + _step(c))
-		var rows := _rows()
-		return s if rows.is_empty() else s + Vector2(0.0, rows[-1].get_combined_minimum_size().y - _step(rows[-1]))   # the last one whole
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_SORT_CHILDREN:
-			var y := 0.0
-			for c in _rows():
-				fit_child_in_rect(c, Rect2(0, y, size.x, c.get_combined_minimum_size().y))
-				y += _step(c)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width - 1.0 else TextServer.AUTOWRAP_OFF
+	b.custom_minimum_size = Vector2(width, ceilf(d - 5.0 + f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, width, fs).y))
 
 
 ## The mark on a medal's upper right: a number, or "!" (something to claim: green). "" takes it away.

@@ -1250,8 +1250,9 @@ func _build_hud() -> void:
 	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)
 	_blockers.append(_status)
-	var nav := Hud.Column.new()
+	var nav := VBoxContainer.new()
 	nav.name = "Nav"
+	nav.add_theme_constant_override("separation", 5)
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
 	nav.anchor_top = 1.0

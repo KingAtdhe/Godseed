@@ -9137,6 +9137,10 @@ msgstr "Za mało surowców."
 msgid "Locked."
 msgstr "Zablokowane."
 
+#: scripts/ui/gallery.gd
+msgid "The Hollow grow with the level of the place."
+msgstr "Wydrążeni rosną wraz z poziomem miejsca."
+
 #: scripts/ui/game_menu.gd
 msgid "Menu"
 msgstr "Menu"

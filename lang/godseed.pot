@@ -9137,6 +9137,10 @@ msgstr ""
 msgid "Locked."
 msgstr ""
 
+#: scripts/ui/gallery.gd
+msgid "The Hollow grow with the level of the place."
+msgstr ""
+
 #: scripts/ui/game_menu.gd
 msgid "Menu"
 msgstr ""

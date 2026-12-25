@@ -136,6 +136,8 @@ func _layout(n: String) -> void:
 	for i in btns.size():
 		for j in range(i + 1, btns.size()):
 			var x: Rect2 = btns[i].get_global_rect().intersection(btns[j].get_global_rect())
+			if btns[i].is_ancestor_of(btns[j]) or btns[j].is_ancestor_of(btns[i]):   # Go stands in the mission tracker
+				continue
 			if x.size.x > 3.0 and x.size.y > 3.0:
 				_bad("OVER", n, "%s / %s" % [_said(btns[i]), _said(btns[j])], "%s" % x)
 	for name in ["_panel", "_card"]:

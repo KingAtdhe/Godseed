@@ -1252,7 +1252,7 @@ func _build_hud() -> void:
 	ui.add_child(left)
 	_hud_parts.append(left)
 	_medal(left, "Select all", Icons.res("ui_banner"), _select_all)
-	_medal(left, "Clear", Icons.res("ui_banner"), _clear_selection).add_theme_color_override("icon_normal_color", Color(0.30, 0.28, 0.30))
+	_medal(left, "Clear", Icons.res("ui_banner"), _clear_selection, Color(0.30, 0.28, 0.30))
 	_cards = HBoxContainer.new()
 	_cards.anchor_left = 0.5
 	_cards.anchor_right = 0.5
@@ -1346,8 +1346,8 @@ func _build_hud() -> void:
 	ui.add_child(_banner)
 
 
-func _medal(parent: Node, text: String, icon: Texture2D, cb: Callable) -> Button:
-	var b := Hud.medal(parent, text, icon, cb, 84.0, "medal", 128.0)
+func _medal(parent: Node, text: String, icon: Texture2D, cb: Callable, tint := Color.WHITE) -> Button:
+	var b := Hud.medal(parent, text, icon, cb, 84.0, "medal", 128.0, tint)
 	_buttons.append(b)
 	return b
 

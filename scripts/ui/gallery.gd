@@ -5,6 +5,7 @@ extends RefCounted
 ## Names Game, so only scenes may use it.
 
 const SIDE_W := 336.0
+static var tight := false        # a low screen (larger text at 16:9): rows closer together
 static var picked := ""          # the champion whose figure stands at the side of the gallery
 
 
@@ -163,7 +164,7 @@ static func section(parent: Node, text: String, fs: int = 24) -> Label:
 
 ## How tall the body of a panel may be under its title (and a row of tabs), so that the panel itself does not scroll.
 static func body_room(w: Node, above: float) -> float:
-	return clampf(w._panel.get_viewport_rect().size.y - 130.0 - 92.0 - above, 420.0, 760.0)
+	return clampf(UiKit.panel_room(w._panel) - (76.0 if w._tight else 92.0) - above - (6.0 if w._tight else 0.0), 380.0, 760.0)
 
 
 ## The tabs over the god's and the champions' pages.
@@ -320,6 +321,10 @@ static func _side(w: Node, parent: Node, room: float) -> void:
 				ob.set_item_metadata(ob.item_count - 1, cid)
 				if cid == Game.second:
 					ob.select(ob.item_count - 1)
+		var fs := 20
+		while fs > 13 and ob.get_theme_font("font").get_string_size(ob.atr(ob.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > SIDE_W - 96.0:
+			fs -= 1
+		ob.add_theme_font_size_override("font_size", fs)
 		ob.disabled = not Game.second_home or ob.item_count < 2
 		HoldCard.on(ob, {"title": "Second champion", "icon": Icons.res("ui_star"), "lines": [
 				Lang.t("Fights beside your lead champion with its own strength and skill."),
@@ -432,7 +437,7 @@ static func _wrap(parent: Node, t: String, fs: int, col: Color, width: float) ->
 ## A row of a list on its tray.
 static func tray(parent: Node, name := "row", gap := 12, tint := Color.WHITE) -> HBoxContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiSkin.tray(name, 12.0, 6.0, tint))
+	p.add_theme_stylebox_override("panel", UiSkin.tray(name, 12.0, 2.0 if tight else 6.0, tint))
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(p)
@@ -806,7 +811,7 @@ static func troop(w: Node, parent: Node, t: String, cw: float, ch: float) -> Arr
 				else:
 					SfxBus.play("train"), Vector2(floorf((cw - 20.0) * 0.5), 62), 21)
 			var fs := 21
-			while fs > 13 and UiKit.display_font_kept().get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (cw - 20.0) * 0.5 - 22.0:
+			while fs > 13 and UiKit.display_font_kept().get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (cw - 20.0) * 0.5 - 44.0:
 				fs -= 1
 			b.add_theme_font_size_override("font_size", fs)
 			b.clip_text = false
@@ -829,7 +834,7 @@ static func troop(w: Node, parent: Node, t: String, cw: float, ch: float) -> Arr
 		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		why.custom_minimum_size = Vector2(cw - 66.0, 0)
 		why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return [t, home, cost, btns, cw - 16.0]
+	return [t, home, cost, btns, cw - 34.0]
 
 
 # ------------------------------------------------------------------------------------------------------ pictures for sentences
@@ -879,8 +884,16 @@ static func host(parent: Node, comp: Dictionary, foe: bool, d: float = 66.0) -> 
 	var ids: Array = Game.TROOPS.filter(func(t): return int(comp.get(t, 0)) > 0) + comp.keys().filter(func(t): return UnitDefs.HOLLOW.has(t) and int(comp[t]) > 0)
 	for t in ids:
 		face(f, t, str(int(comp[t])), d, Color(0.35, 0.60, 0.72) if foe and UnitDefs.HOLLOW.has(t) else (Color(0.62, 0.20, 0.14) if foe else Color(0.16, 0.34, 0.66)),
-				Details.troop.bind(t) if UnitDefs.TROOPS.has(t) else {"title": UnitDefs.display_name(t), "icon": Icons.portrait(t)})
+				Details.troop.bind(t) if UnitDefs.TROOPS.has(t) else _foe.bind(t))
 	return f
+
+
+## The hold card of a kind of Hollow.
+static func _foe(t: String) -> Dictionary:
+	var d: Dictionary = UnitDefs.HOLLOW[t]
+	return {"title": Lang.cap(Lang.t(UnitDefs.display_name(t)).trim_prefix("the ")), "icon": Icons.portrait(t),
+			"stats": [["Health", int(d["hp"])], ["Damage", int(d["dmg"])], ["Defence", int(d["def"])], ["Speed", Lang.f("%.2f", d["speed"])]],
+			"lines": ["The Hollow grow with the level of the place."]}
 
 
 ## One portrait in a small frame with a number at its foot.
