@@ -126,7 +126,7 @@ static func _member(h: OnlineHud, m: Dictionary) -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 14)
 	b.add_child(grid)
-	var acts := [["Who is that?", func(): OnlinePlaces.city(h, id)], ["Reinforce", func(): OnlineArmy.compose(h, "reinforce", {"city": id})]]
+	var acts := [["Who is that?", func(): OnlineCards.city(h, id)], ["Reinforce", func(): OnlineArmy.compose(h, "reinforce", {"city": id})]]
 	if mine == 5:
 		if his < 4:
 			acts.append([Lang.f("Raise to %s", OnlineWords.rank(his + 1)), _rank.bind(h, id, his + 1)])

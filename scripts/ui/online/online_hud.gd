@@ -70,17 +70,17 @@ func _init(where := "map") -> void:
 
 static func open_city(id: int) -> void:
 	if is_instance_valid(current):
-		OnlinePlaces.city(current, id)
+		OnlineCards.city(current, id)
 
 
 static func open_site(id: int) -> void:
 	if is_instance_valid(current):
-		OnlinePlaces.site(current, id)
+		OnlineCards.site(current, id)
 
 
 static func open_march(id: int) -> void:
 	if is_instance_valid(current):
-		OnlinePlaces.march(current, id)
+		OnlineCards.march(current, id)
 
 
 ## `kind`: gather, hunt, scout, attack or reinforce. `target`: {"site": id} or {"city": id}; a plain number is a site for gather and hunt, a
@@ -503,7 +503,9 @@ func _place_toast() -> void:
 		_toast_lane = true
 		return
 	var v2 := _toast.get_viewport_rect().size
-	UiKit.place_toast(_toast, _toast_lane, 132.0, 340.0, _left.get_global_rect().end.y, v2.y - 20.0, UiKit.lane_free(panel) if _toast_lane else 0.0)
+	var corner := get_node_or_null("Corner") as Control      # the map's two medals: the lane ends over them
+	var foot := corner.get_global_rect().position.y - 10.0 if corner else v2.y - 20.0
+	UiKit.place_toast(_toast, _toast_lane, 132.0, 340.0, _left.get_global_rect().end.y, foot, UiKit.lane_free(panel) if _toast_lane else 0.0)
 
 
 # ------------------------------------------------------------------------------------------------------ keeping it true
@@ -558,9 +560,9 @@ func refresh() -> void:
 	_god.refresh()
 	_day.refresh()
 	for r in OnlineRules.RES:
-		_chips[r].text = UiKit.short(OnlineRules.have(m, r, now))
+		_chips[r].text = _short(OnlineRules.have(m, r, now))
 	_chips["grain"].col = OnlineKit.BAD if OnlineRules.part(m, "stock").get("starving", false) else Color.WHITE
-	_chips["power"].text = UiKit.short(int(m.get("power", 0)))
+	_chips["power"].text = _short(int(m.get("power", 0)))
 	_chips["troops"].text = UiKit.short(OnlineRules.count(OnlineRules.army(m, now)))
 	_chips["marches"].text = "%d/%d" % [OnlineRules.rows(m, "marches").size(), int(OnlineRules.part(m, "limits").get("slots", 0))]
 	var mail := int(OnlineRules.part(m, "mail").get("unread", 0))
@@ -578,17 +580,22 @@ func refresh() -> void:
 	_last_line()
 
 
+## Eight chips in the row, not seven: "120k" instead of "120.1k".
+static func _short(n: int) -> String:
+	return "%dk" % (n / 1000) if n >= 100000 and n < 1000000 else UiKit.short(n)
+
+
 # ------------------------------------------------------------------------------------------------------ what is under way (left)
 
 func _fill_left(m: Dictionary, now: int) -> void:
 	var list := []      # [key, icon, words, until (0 = no time), tone, what a tap does]
 	for a in OnlineRules.rows(m, "incoming"):
-		list.append(["in%d" % int(a["march"]), "ui_horn", Lang.f("%s attacks your city", String(a["name"])), a["end"], "alarm", OnlinePlaces.incoming.bind(self, a)])
+		list.append(["in%d" % int(a["march"]), "ui_horn", Lang.f("%s attacks your city", String(a["name"])), a["end"], "alarm", OnlineCards.incoming.bind(self, a)])
 	var mine := OnlineRules.rows(m, "marches")
 	var room := 5 if not tight else 4
 	if place == "map":
 		for x in mine:
-			list.append(["m%d%s" % [int(x["i"]), x["ph"]], OnlineWords.KIND_ICON.get(x["k"], "ui_march"), OnlineWords.march(x, OnlinePlaces.goal(x)),
+			list.append(["m%d%s" % [int(x["i"]), x["ph"]], OnlineWords.KIND_ICON.get(x["k"], "ui_march"), OnlineWords.march(x, OnlineCards.goal(x)),
 					x["e"] if x["ph"] != "camp" else 0, "", open_march.bind(int(x["i"]))])
 	elif not mine.is_empty():
 		var next := INF

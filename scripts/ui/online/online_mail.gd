@@ -191,7 +191,7 @@ static func _letter(p: OnlinePage, v: VBoxContainer, m: Dictionary, w: float) ->
 	if other > 0 and (m.get("names", {}) as Dictionary).has(str(other)):
 		OnlineKit.act(row, "Who is that?", func():
 			p.shut()
-			OnlinePlaces.city(p.hud, other), bw, true, "ui_god", 64.0, 22)
+			OnlineCards.city(p.hud, other), bw, true, "ui_god", 64.0, 22)
 	if has_at:
 		OnlineKit.act(row, "Show on the map", func(): p.hud.look_at_tile(at.x, at.y), bw, false, "ui_map", 64.0, 22)
 	OnlineKit.act(row, "Delete", func():

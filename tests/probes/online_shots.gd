@@ -247,7 +247,7 @@ func _all_pages() -> void:
 		Hu.open_march(int(on.me["marches"][0]["i"]))
 		await _pic("march")
 	if not (on.me["incoming"] as Array).is_empty():
-		L.call("places").incoming(hud, on.me["incoming"][0])
+		L.call("cards").incoming(hud, on.me["incoming"][0])
 		await _pic("incoming")
 	await _shut()
 	for t in ["train", "marches", "guests"]:
@@ -289,7 +289,7 @@ func _all_pages() -> void:
 	await _shut()
 	L.call("menu").find(hud)
 	hud.page.bag["name"] = "Va"
-	hud.page.bag["hits"] = [on.city_of(foe.account)] if not on.city_of(foe.account).is_empty() else []
+	hud.page.bag["hits"] = (await ask(on, "find", {"name": "Va"}))[1].get("cities", [])
 	hud.page.redo()
 	await _pic("find")
 	await _shut()

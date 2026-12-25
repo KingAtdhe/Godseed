@@ -2534,7 +2534,7 @@ the contract with the server, `scripts/net/online.gd` the one between this half 
 - **`OnlineLand`** (the land, kept as a file by its hash), **`OnlineRules`** (the game's own tables read against `me`: costs, times, why something is closed; for showing only), **`OnlineWords`** (a text for every error code, marches, letters,
   the rules of a name). None of them names an autoload.
 - **`scripts/ui/online/`**: `online_gate` (the door: sign in, or name and god), `online_hud` (`OnlineHud`, the layer over map and city), `online_page` (the big card with tabs; it is built again when a section of `me` it `cares` about
-  changes, never while somebody writes), `online_kit` (rows, buttons that fit, writing lines, `clock` and `timer` that follow the world), `online_places` (site, player card, march, incoming attack), `online_army` (composer, training,
+  changes, never while somebody writes), `online_kit` (rows, buttons that fit, writing lines, `clock` and `timer` that follow the world), `online_cards` (site, player card, march, incoming attack), `online_army` (composer, training,
   marches, guests and wounded), `online_god`, `online_mail`, `online_alliance`, `online_chat`, `online_menu` (menu, season, find a player, hold cards), `online_account_card` (save my data, blocked players, delete).
 - **Your city online** (`online_city.gd`, `scenes/city/OnlineCity.tscn`) extends `city_view.gd`: the same scene, plots, building cards and Academy. `city_view.gd` asks everything about its city through the small functions under "whose city"
   (`_lv`, `_stage`, `_have`, `_why_not`, `_try_build` ...): `Game` answers them in the one-player city, `Online.me` here. A new building card in `city_view.gd` must ask the same way.

@@ -109,6 +109,9 @@ static func _line(p: OnlinePage, x: Dictionary, w: float) -> void:
 	at.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var th := t.get_theme_font("font").get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, tw, 23).y
 	b.custom_minimum_size = Vector2(w, maxf(60.0, th + 16.0))
+	if th < 48.0:      # one line: in the middle of its row
+		for c: Control in [name_, t, at]:
+			c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.size = Vector2(w - 24.0, b.custom_minimum_size.y - 12.0)
 	if mine:
 		b.disabled = true
@@ -128,7 +131,7 @@ static func _about(h: OnlineHud, x: Dictionary) -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 14)
 	b.add_child(grid)
-	for a in [["Who is that?", func(): OnlinePlaces.city(h, who)], ["Answer", func(): open(h, "ally" if x.get("c") == "ally" else "world", "@%s " % n)],
+	for a in [["Who is that?", func(): OnlineCards.city(h, who)], ["Answer", func(): open(h, "ally" if x.get("c") == "ally" else "world", "@%s " % n)],
 			["Block", func(): block(h, who, n)], ["Report", func(): report(h, who, n, int(x["i"]))]]:
 		UiKit.button(grid, a[0], func():
 			UiKit.close_modal(b)

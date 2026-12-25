@@ -10365,6 +10365,138 @@ msgstr "Heimschicken"
 msgid "Wounded"
 msgstr "Verwundet"
 
+#: scripts/ui/online/online_cards.gd
+msgid "a city"
+msgstr "eine Stadt"
+
+#: scripts/ui/online/online_cards.gd
+msgid "a place"
+msgstr "ein Ort"
+
+#: scripts/ui/online/online_cards.gd
+msgid "%d [tile|tiles] away"
+msgstr "%d [Feld|Felder] entfernt"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Show on the map"
+msgstr "Auf der Karte zeigen"
+
+#: scripts/ui/online/online_cards.gd
+msgid "The land is still on its way."
+msgstr "Das Land ist noch unterwegs."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Grown back in %s"
+msgstr "Nachgewachsen in %s"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Cleared. The Hollow return in %s"
+msgstr "Geräumt. Die Hohlen kommen zurück in %s"
+
+#: scripts/ui/online/online_cards.gd
+msgid "The way is open for everybody."
+msgstr "Der Weg ist für alle offen."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Closed. It opens for everybody on day %d."
+msgstr "Geschlossen. Er öffnet sich für alle an Tag %d."
+
+#: scripts/ui/online/online_cards.gd
+msgid "The way into the Godwell is open."
+msgstr "Der Weg in den Götterquell ist offen."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Closed. The Gates open in Ascension."
+msgstr "Geschlossen. Die Tore öffnen sich im Aufstieg."
+
+#: scripts/ui/online/online_cards.gd
+msgid "A shrine of the old gods. It cannot be taken yet."
+msgstr "Ein Schrein der alten Götter. Er kann noch nicht eingenommen werden."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Here the last war ends. It cannot be taken yet."
+msgstr "Hier endet der letzte Krieg. Es kann noch nicht eingenommen werden."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Another Keeper"
+msgstr "Ein anderer Hüter"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Shield %s"
+msgstr "Schild %s"
+
+#: scripts/ui/online/online_cards.gd
+msgid "No shield"
+msgstr "Kein Schild"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Played by the world"
+msgstr "Von der Welt gespielt"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Talk"
+msgstr "Ansprechen"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Enter city"
+msgstr "Stadt betreten"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Army"
+msgstr "Heer"
+
+#: scripts/ui/online/online_cards.gd
+msgid "That march is out of sight."
+msgstr "Dieser Marsch ist außer Sicht."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Your troops stand in your ally's city until you call them."
+msgstr "Deine Truppen stehen in der Stadt deines Verbündeten, bis du sie rufst."
+
+#: scripts/ui/online/online_cards.gd
+msgid "They carry"
+msgstr "Sie tragen"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Recall"
+msgstr "Zurückrufen"
+
+#: scripts/ui/online/online_cards.gd
+msgid "On its way"
+msgstr "Unterwegs"
+
+#: scripts/ui/online/online_cards.gd
+msgid "At work in a field"
+msgstr "Bei der Arbeit auf einem Feld"
+
+#: scripts/ui/online/online_cards.gd
+msgid "On its way home"
+msgstr "Auf dem Heimweg"
+
+#: scripts/ui/online/online_cards.gd
+msgid "Their god leads it."
+msgstr "Ihr Gott führt ihn an."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Your march turns for home."
+msgstr "Dein Marsch kehrt um."
+
+#: scripts/ui/online/online_cards.gd
+msgid "They are here."
+msgstr "Sie sind da."
+
+#: scripts/ui/online/online_cards.gd
+msgid "%d [troop stands|troops stand] at home behind walls of level %d. Marches you call back in time fight beside them."
+msgstr "%d [Truppe steht|Truppen stehen] daheim hinter Mauern der Stufe %d. Märsche, die du rechtzeitig zurückrufst, kämpfen an ihrer Seite."
+
+#: scripts/ui/online/online_cards.gd
+msgid "Tell the alliance"
+msgstr "Bündnis rufen"
+
+#: scripts/ui/online/online_cards.gd
+msgid "%s attacks my city! Help!"
+msgstr "%s greift meine Stadt an! Hilfe!"
+
 #: scripts/ui/online/online_chat.gd
 msgid "Insults or hate"
 msgstr "Beleidigung oder Hass"
@@ -10666,10 +10798,6 @@ msgid "Whole world"
 msgstr "Ganze Welt"
 
 #: scripts/ui/online/online_hud.gd
-msgid "Army"
-msgstr "Heer"
-
-#: scripts/ui/online/online_hud.gd
 msgid "%d [march|marches] out"
 msgstr "%d [Marsch|Märsche] unterwegs"
 
@@ -10826,10 +10954,6 @@ msgid "Their scouts counted your army, your walls and your stocks. An attack may
 msgstr "Ihre Späher zählten dein Heer, deine Mauern und deine Vorräte. Ein Angriff kann folgen. Ein höherer Wachturm als ihrer verwischt, was sie sehen."
 
 #: scripts/ui/online/online_mail.gd
-msgid "Show on the map"
-msgstr "Auf der Karte zeigen"
-
-#: scripts/ui/online/online_mail.gd
 msgid "Nobody."
 msgstr "Niemand."
 
@@ -10884,10 +11008,6 @@ msgstr "In ihren Lagern"
 #: scripts/ui/online/online_mail.gd
 msgid "The Storehouse keeps %d of each safe."
 msgstr "Das Lagerhaus schützt je %d davon."
-
-#: scripts/ui/online/online_mail.gd
-msgid "Cleared. The Hollow return in %s"
-msgstr "Geräumt. Die Hohlen kommen zurück in %s"
 
 #: scripts/ui/online/online_mail.gd
 msgid "The Hollow are back."
@@ -10958,10 +11078,6 @@ msgid "Nobody in this world goes by that name."
 msgstr "Niemand in dieser Welt heißt so."
 
 #: scripts/ui/online/online_menu.gd
-msgid "%d [tile|tiles] away"
-msgstr "%d [Feld|Felder] entfernt"
-
-#: scripts/ui/online/online_menu.gd
 msgid "In the stores"
 msgstr "In den Lagern"
 
@@ -10988,122 +11104,6 @@ msgstr "Unterwegs"
 #: scripts/ui/online/online_menu.gd
 msgid "A march holds %d troops. The War Camp makes it bigger, your god's stages allow more marches."
 msgstr "Ein Marsch fasst %d Truppen. Das Kriegslager macht ihn größer, die Phasen deines Gottes erlauben mehr Märsche."
-
-#: scripts/ui/online/online_places.gd
-msgid "a city"
-msgstr "eine Stadt"
-
-#: scripts/ui/online/online_places.gd
-msgid "a place"
-msgstr "ein Ort"
-
-#: scripts/ui/online/online_places.gd
-msgid "The land is still on its way."
-msgstr "Das Land ist noch unterwegs."
-
-#: scripts/ui/online/online_places.gd
-msgid "Grown back in %s"
-msgstr "Nachgewachsen in %s"
-
-#: scripts/ui/online/online_places.gd
-msgid "The way is open for everybody."
-msgstr "Der Weg ist für alle offen."
-
-#: scripts/ui/online/online_places.gd
-msgid "Closed. It opens for everybody on day %d."
-msgstr "Geschlossen. Er öffnet sich für alle an Tag %d."
-
-#: scripts/ui/online/online_places.gd
-msgid "The way into the Godwell is open."
-msgstr "Der Weg in den Götterquell ist offen."
-
-#: scripts/ui/online/online_places.gd
-msgid "Closed. The Gates open in Ascension."
-msgstr "Geschlossen. Die Tore öffnen sich im Aufstieg."
-
-#: scripts/ui/online/online_places.gd
-msgid "A shrine of the old gods. It cannot be taken yet."
-msgstr "Ein Schrein der alten Götter. Er kann noch nicht eingenommen werden."
-
-#: scripts/ui/online/online_places.gd
-msgid "Here the last war ends. It cannot be taken yet."
-msgstr "Hier endet der letzte Krieg. Es kann noch nicht eingenommen werden."
-
-#: scripts/ui/online/online_places.gd
-msgid "Another Keeper"
-msgstr "Ein anderer Hüter"
-
-#: scripts/ui/online/online_places.gd
-msgid "Shield %s"
-msgstr "Schild %s"
-
-#: scripts/ui/online/online_places.gd
-msgid "No shield"
-msgstr "Kein Schild"
-
-#: scripts/ui/online/online_places.gd
-msgid "Played by the world"
-msgstr "Von der Welt gespielt"
-
-#: scripts/ui/online/online_places.gd
-msgid "Talk"
-msgstr "Ansprechen"
-
-#: scripts/ui/online/online_places.gd
-msgid "Enter city"
-msgstr "Stadt betreten"
-
-#: scripts/ui/online/online_places.gd
-msgid "That march is out of sight."
-msgstr "Dieser Marsch ist außer Sicht."
-
-#: scripts/ui/online/online_places.gd
-msgid "Your troops stand in your ally's city until you call them."
-msgstr "Deine Truppen stehen in der Stadt deines Verbündeten, bis du sie rufst."
-
-#: scripts/ui/online/online_places.gd
-msgid "They carry"
-msgstr "Sie tragen"
-
-#: scripts/ui/online/online_places.gd
-msgid "Recall"
-msgstr "Zurückrufen"
-
-#: scripts/ui/online/online_places.gd
-msgid "On its way"
-msgstr "Unterwegs"
-
-#: scripts/ui/online/online_places.gd
-msgid "At work in a field"
-msgstr "Bei der Arbeit auf einem Feld"
-
-#: scripts/ui/online/online_places.gd
-msgid "On its way home"
-msgstr "Auf dem Heimweg"
-
-#: scripts/ui/online/online_places.gd
-msgid "Their god leads it."
-msgstr "Ihr Gott führt ihn an."
-
-#: scripts/ui/online/online_places.gd
-msgid "Your march turns for home."
-msgstr "Dein Marsch kehrt um."
-
-#: scripts/ui/online/online_places.gd
-msgid "They are here."
-msgstr "Sie sind da."
-
-#: scripts/ui/online/online_places.gd
-msgid "%d [troop stands|troops stand] at home behind walls of level %d. Marches you call back in time fight beside them."
-msgstr "%d [Truppe steht|Truppen stehen] daheim hinter Mauern der Stufe %d. Märsche, die du rechtzeitig zurückrufst, kämpfen an ihrer Seite."
-
-#: scripts/ui/online/online_places.gd
-msgid "Tell the alliance"
-msgstr "Bündnis rufen"
-
-#: scripts/ui/online/online_places.gd
-msgid "%s attacks my city! Help!"
-msgstr "%s greift meine Stadt an! Hilfe!"
 
 #: scripts/ui/shop_screen.gd
 msgid "Offers"
@@ -12996,6 +12996,14 @@ msgstr "Ja"
 #: words.txt
 msgid "No"
 msgstr "Nein"
+
+#: words.txt
+msgid "Send"
+msgstr "Senden"
+
+#: words.txt
+msgid "Scouts"
+msgstr "Späher"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

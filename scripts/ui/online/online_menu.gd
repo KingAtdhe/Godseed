@@ -122,10 +122,10 @@ static func player_row(p: OnlinePage, col: Node, c: Dictionary, w: float) -> voi
 	var st := clampi(int(c.get("s", 0)), 0, 4)
 	var r := OnlineKit.row(col, w, 90.0, int(c["i"]) == Online.account, func():
 		p.shut()
-		OnlinePlaces.city(p.hud, int(c["i"]), c))
+		OnlineCards.city(p.hud, int(c["i"]), c))
 	OnlineKit.god_face(r, dm, st, 72.0)
 	OnlineKit.two(r, OnlineKit.tagged(c.get("t"), String(c["n"])), Lang.f("%s, %s", [UnitDefs.DOMAINS[dm]["name"], UnitDefs.STAGES[st]]), w - 480.0, Color(1.0, 0.90, 0.66), true)
-	Gallery.fact(r, Icons.res("ui_march"), Lang.f("%d [tile|tiles] away", OnlineLand.dist(OnlinePlaces.here(), Vector2i(int(c["q"]), int(c["r"])))))
+	Gallery.fact(r, Icons.res("ui_march"), Lang.f("%d [tile|tiles] away", OnlineLand.dist(OnlineCards.here(), Vector2i(int(c["q"]), int(c["r"])))))
 	Gallery.fact(r, Icons.res("ui_crown"), Lang.group(int(c.get("p", 0))), Color(1.0, 0.88, 0.62))
 
 

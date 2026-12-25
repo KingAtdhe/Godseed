@@ -1,4 +1,4 @@
-class_name OnlinePlaces
+class_name OnlineCards
 extends RefCounted
 ## The panels of the online map: a field or lair, another Keeper's city (the player card), a march, an attack on its way.
 ## Called by OnlineHud.open_site / open_city / open_march.

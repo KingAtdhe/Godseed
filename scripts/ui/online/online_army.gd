@@ -13,7 +13,7 @@ static var cls := "infantry"
 
 static func compose(h: OnlineHud, kind: String, to: Dictionary) -> void:
 	var bag := {"kind": kind, "to": to, "units": {}, "god": false, "way": 0.0}
-	var at := OnlinePlaces.here()
+	var at := OnlineCards.here()
 	if to.has("site"):
 		if Online.land == null:
 			return
@@ -41,7 +41,7 @@ static func compose(h: OnlineHud, kind: String, to: Dictionary) -> void:
 
 
 static func _way(to: Vector2i) -> float:
-	var from := OnlinePlaces.here()
+	var from := OnlineCards.here()
 	return Online.land.way(from, to) if Online.land != null else float(OnlineLand.dist(from, to))
 
 
@@ -441,7 +441,7 @@ static func _marches(p: OnlinePage) -> void:
 	var col := p.column()
 	var w := p.w - 14.0
 	for a in OnlineRules.rows(m, "incoming"):
-		var r := OnlineKit.row(col, w, 84.0, true, OnlinePlaces.incoming.bind(p.hud, a))
+		var r := OnlineKit.row(col, w, 84.0, true, OnlineCards.incoming.bind(p.hud, a))
 		OnlineKit.pic(r, Icons.res("ui_horn"))
 		OnlineKit.two(r, Lang.f("%s attacks your city", String(a["name"])), OnlineWords.SIZE[clampi(int(a.get("size", 0)), 0, 3)], w - 380.0, OnlineKit.BAD)
 		_time(r, a["end"], "Here in %s")
@@ -453,10 +453,10 @@ static func _marches(p: OnlinePage) -> void:
 	for x in list:
 		var r := OnlineKit.row(col, w, 90.0, false, func():
 			p.shut()
-			OnlinePlaces.march(p.hud, int(x["i"])))
+			OnlineCards.march(p.hud, int(x["i"])))
 		OnlineKit.pic(r, Icons.res(OnlineWords.KIND_ICON.get(x["k"], "ui_march")))
 		var n := OnlineRules.count(x.get("units", {}))
-		OnlineKit.two(r, OnlineWords.march(x, OnlinePlaces.goal(x)), Lang.f("%d [troop|troops]", n) if n > 0 else "Scouts", w - 620.0)
+		OnlineKit.two(r, OnlineWords.march(x, OnlineCards.goal(x)), Lang.f("%d [troop|troops]", n) if n > 0 else "Scouts", w - 620.0)
 		var carry: Dictionary = x.get("carry", {}) if x.get("carry") is Dictionary else {}
 		if not carry.is_empty():
 			var lt := Gallery.loot(r, carry, 20, 28.0)
@@ -465,7 +465,7 @@ static func _marches(p: OnlinePage) -> void:
 		if x["ph"] != "camp":
 			_time(r, x["e"], {"out": "There in %s", "work": "Loaded in %s", "back": "Home in %s"}.get(x["ph"], "%s"))
 		if x["ph"] != "back":
-			OnlineKit.act(r, "Recall", OnlinePlaces.recall.bind(p.hud, int(x["i"])), 170.0, false, "", 62.0, 22)
+			OnlineKit.act(r, "Recall", OnlineCards.recall.bind(p.hud, int(x["i"])), 170.0, false, "", 62.0, 22)
 
 
 static func _time(r: Node, at: Variant, words: String) -> void:
