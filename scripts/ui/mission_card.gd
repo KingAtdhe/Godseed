@@ -24,7 +24,7 @@ static var claims := 0     # probes
 ## The tracker under the god's plate (round 50; it was a button among eleven): the mission's name, its progress and Go or Claim.
 ## A tap on it opens the card, Go goes there at once. `host` is the scene.
 const W := 326.0
-const H := 88.0
+const H := 92.0
 
 static func tracker(parent: Node, host: Node) -> Button:
 	var b := Button.new()
@@ -79,9 +79,9 @@ static func tracker(parent: Node, host: Node) -> Button:
 	go.clip_text = true      # the plate keeps its size, the letters give way
 	go.focus_mode = Control.FOCUS_NONE
 	go.add_theme_font_size_override("font_size", 23)
-	go.custom_minimum_size = Vector2(76, 68)
+	go.custom_minimum_size = Vector2(76, 70)
 	go.position = Vector2(W - 84.0, 10)
-	go.size = Vector2(76, 68)
+	go.size = Vector2(76, 70)
 	UiKit.tight_plate(go, true)
 	b.add_child(go)
 	go.pressed.connect(func():
