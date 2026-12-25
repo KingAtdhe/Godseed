@@ -88,9 +88,13 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 - ux-engineer: the interface made anew (item 50). Merged.
 - technical-artist: people, faces, bosses, Automatic graphics (item 50). Merged.
 
+- all: test round on round 50, Rotroot and the Tidelord rigged (item 51). Merged.
+
 ## Next jobs (from 24 Dec 2026)
 | Role | Job |
 |---|---|
+| animator | Blows and deaths of their own for the Drowned Choir and the Bone Bell (sculpt_bosses.py, as Rotroot's) |
+| build-engineer | The APK under 150 MB again without losing the sharper ground |
 | build-engineer | If the repository goes private again: build the full APK (the split needs a public place for the 71 MB pack) |
 | gameplay-designer | The Crown decides most Ages (41 of 42 with it, 13 of 58 without): too much? (Saba decides) |
 | sound-designer | The six chapter lines left (about 360 credits, when Saba agrees) |

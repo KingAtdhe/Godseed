@@ -2479,3 +2479,15 @@ Load (`load_probe`): world 5.1 s first and 2.8 s again, city 3.1 / 2.3, battle 2
 the names it lists; the six languages of the new texts are machine-made.
 **Still weak**: the Drowned Choir's body is a plain ring, and the bosses' surfaces look modelled beside Tripo's; Rotroot and the Tidelord have no limbs that move; from the play distance champions' faces are a few pixels; Elderwood's
 face; Leviathan, Tempest and Huntmother stand as before; people are small and mostly seen from above, as the city camera is steep.
+
+## Round 51: bosses with skeletons, test round on round 50 (25 Dec 2026)
+- **Rotroot, the Tidelord** (`tools/blender/sculpt_bosses.py`): `SK_BehemothRotroot.glb` (16 bones, legs by IK, stride 1.46 m in 62% of 2.2 s) and `SK_HollowTidelord.glb` (14 bones: the wave and its foam
+  turn under him, the trident's shaft is told its own angle whatever the arm does, two bones of cloak). Clips `idle walk slash hurt cheer death`; the blow lands at 45% of `slash`, where RiggedUnit looks for it
+  (motion_probe: -0.01 and +0.04 s). They are plain RiggedUnits now (no `float`, no `beast`): pace in `RiggedUnit.STRIDE`, Rotroot's steps in `StepTimes`. The Tidelord sinks into the ground in his death: `_settle` leaves him alone.
+- **sculpt.py**: `clip` may be a list of (name, seconds, function[, True = keep him above the ground]); `--view out/%s.jpg` also writes `<name>_poses.jpg`, every clip in seven moments without an engine, and prints the lowest point of each.
+  `tests/probes/moves_film.gd` films the clips of any characters side by side for a preview; `battle_film.gd` takes `BOSS=1` and draws only the frames it keeps (about eight times faster).
+- **Panels draw themselves in** (`UiKit._draw_in`, both scenes): up to 170 units too tall, rows close up, letters lose a unit and plates go down to 56, six steps at most; anything taller is a list and scrolls.
+- **Mission tracker**: the letters are chosen before the words are set (the label had grown to three lines and stayed so), and two lines are compared with two rounded lines.
+- **Pictures**: all of `art/ui` but the skin is WebP (compress/mode 1). An import cut short had left R to W of cards and figures on the editor's default (ETC2). `grep -L "compress/mode=1" art/ui/{cards,figures,portraits,icons}/*.import` must list nothing.
+  Figures and cards at quality 0.8. The extra pack also carries the figures except the starters', the first bodies' and the seeds' (`Gallery.figure` asks `Packs.has`).
+- **Checked**: check_scripts, quality, units, motion, loop, pace, steps, silence, battle, troops, behemoth, world, city, hold, save, oldsave, missions, content, tidings, lang, centre, tour, monkey, pack (without the pack); every screen by eye. `rites_probe` (1) and `text_probe` (6) fail only on the six recordings of item 44.
