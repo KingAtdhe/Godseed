@@ -3669,6 +3669,14 @@ msgstr ""
 msgid "The rest of the world waits for a connection (tap to retry)"
 msgstr ""
 
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Medium for a smoother game."
+msgstr ""
+
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Low for a smoother game."
+msgstr ""
+
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
 msgstr ""
@@ -9242,14 +9250,6 @@ msgid "Graphics"
 msgstr ""
 
 #: scripts/ui/ui_kit.gd
-msgid "High"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
-msgid "Low"
-msgstr ""
-
-#: scripts/ui/ui_kit.gd
 msgid "Battery saver"
 msgstr ""
 
@@ -9282,7 +9282,7 @@ msgid "Less motion"
 msgstr ""
 
 #: scripts/ui/ui_kit.gd
-msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
+msgid "Automatic fits the graphics to your phone and lowers them if the game stays slow. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
 msgstr ""
 
 #: scripts/ui/ui_kit.gd
@@ -10699,6 +10699,22 @@ msgstr ""
 
 #: scripts/world/world_overlay.gd
 msgid "cursed"
+msgstr ""
+
+#: words.txt
+msgid "Automatic"
+msgstr ""
+
+#: words.txt
+msgid "High"
+msgstr ""
+
+#: words.txt
+msgid "Medium"
+msgstr ""
+
+#: words.txt
+msgid "Low"
 msgstr ""
 
 #: words.txt

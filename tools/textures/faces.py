@@ -30,9 +30,9 @@ def load(p):
 
 def frame(g, box=None):
     """The window on the head: centre x, top y, side, in metres. The face looks along +z or -z (found by the nose: the head's furthest point)."""
+    if box: return box
     hd = [k for k, n in enumerate(g["names"]) if n.lower().endswith("head") or "head_" in n.lower()]
     w = (np.isin(g["jo"], hd) * g["we"]).sum(1); p = g["pos"][w > .5]; c = np.median(p, 0)
-    if box: return box
     H = g["pos"][:, 1].max() - g["pos"][:, 1].min(); hb = [v for n, v in g["bone"].items() if n.endswith("Head")]; y = hb[0][1] if hb else c[1]
     return [c[0], y + H * .105, H * .165]
 
@@ -137,5 +137,8 @@ FACES = {
  "Iria": dict(eyes=E((33.6, 37.2, 5.6, 3.1, 7), (59.6, 38.4, 5.6, 3.1, -3)), iris=(.62, .34, .08), skin=[(.58, .33, .20), (46, 45), (27, 34), .30], lips=((46, 60), (9, 2.6), (.58, .22, .17)), lid=(.09, .05, .03), **{"not": [((46, 60), (9, 2.6)), ((34, 26), (11, 2.4)), ((61, 27), (11, 2.4))]}),
  "Aldric": dict(eyes=E((51, 46, 5.0, 2.7, 3), (77, 46, 5.0, 2.7, -3)), iris=(.18, .42, .70), skin=[(.86, .56, .40), (64, 42), (26, 20), .45], **{"not": [((52, 40), (10, 2.4)), ((77, 40), (10, 2.4)), ((64, 66), (24, 5))]}),
  "Benedikt": dict(eyes=E((41.3, 42.3, 4.4, 2.0, 5), (62.4, 42.3, 4.4, 2.0, -5)), iris=(.20, .36, .55), skin=[(.80, .54, .40), (51, 38), (22, 20), .50], **{"not": [((50, 62), (20, 5))]}),
+ "god_aurum_radiant": dict(skin=[(.92, .68, .50), (49, 67), (18, 24), .70], eyes=E((41.8, 60.6, 4.2, 2.2, 4), (56.2, 60.6, 4.2, 2.2, -4)), iris=(1.0, .78, .25), glow=1, lips=((48.5, 74), (4.6, 1.8), (.72, .28, .20)), lid=(.22, .10, .04), blush=[(40, 67, 5), (58, 67, 5)], **{"not": [((48.5, 74), (4.6, 1.8))]}),
+ "god_umbra_reaper": dict(eyes=E((39, 72, 5.4, 2.6, 10), (60.5, 72, 5.4, 2.6, -10)), iris=(.62, .20, 1.0), glow=1, lid=(.05, .02, .08), skin=[(.72, .70, .72), (50, 72), (18, 16), .25], lift=(.84, 1.25)),
+ "god_umbra_wraithlord": dict(eyes=E((41, 70.4, 5.6, 2.4, 8), (60, 70.4, 5.6, 2.4, -8)), iris=(.62, .20, 1.0), glow=1, lid=(.05, .02, .08), lift=(.84, 1.25)),
 }
 if __name__ == "__main__": main()

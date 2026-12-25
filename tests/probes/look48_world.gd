@@ -1,7 +1,7 @@
 extends SceneTree
 ## Quick pictures of the map and the city (not shipped): few frames per view, so it is usable on a software renderer.
 ## VIEWS=name,name (see _views; empty = all of SET) SET=world|city SHOT_DIR=out QUALITY=low HUD=1 STAGE=0..4 DAY=47
-## MOOD=war|tide|siege|lastnight  SPOT=x,z,distance;x,z,distance = free views.
+## MOOD=war|tide|siege|lastnight  SPOT=x,z,distance;x,z,distance = free views. DOMAIN=tide BODY=0|1
 ##   SHOT_DIR=out xvfb-run -a godot --path . --resolution 1280x720 --fixed-fps 30 -s tests/probes/look48_world.gd
 var game: Node
 var f := 0
@@ -73,6 +73,9 @@ func _start() -> void:
 	game.tut = -1
 	if OS.get_environment("QUALITY") == "low":
 		GameSettings.quality = "low"
+	if OS.get_environment("DOMAIN") != "":
+		game.domain = OS.get_environment("DOMAIN")
+		game.god_body = UnitDefs.DOMAINS[game.domain]["bodies"][int(OS.get_environment("BODY"))]
 	var st := int(OS.get_environment("STAGE")) if OS.get_environment("STAGE") != "" else 1
 	if city:
 		game.faith_total = [0, 2500, 25000, 130000, 460000][st]

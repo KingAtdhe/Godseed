@@ -69,6 +69,7 @@ static func city_god(parent: Node3D, pos: Vector3, domain: String, stage: int, b
 	holder.name = "God"
 	holder.position = pos
 	parent.add_child(holder)
+	GodStage.build(holder, domain, stage)
 	if stage <= 0 or body == "":
 		var seed := UnitDefs.make_seed(domain)
 		seed.scale = Vector3.ONE * 3.2
@@ -97,6 +98,7 @@ static func city_god(parent: Node3D, pos: Vector3, domain: String, stage: int, b
 	dress(u, domain, stage, aspects)
 	if ascended:
 		gild(u)
+	GodStage.live(u)
 	return holder
 
 

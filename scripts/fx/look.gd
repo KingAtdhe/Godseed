@@ -311,7 +311,7 @@ static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> Shade
 		m.set_shader_parameter("rough_add", src.roughness - 1.0)
 	# champions and gods carry a light of their own with them (nobody may lose his face in the shade), the men a little of it
 	var pic: String = src.albedo_texture.resource_path if src.albedo_texture else ""
-	m.set_shader_parameter("fill", 0.0 if hollow else (0.62 if "/champions/" in pic else (0.40 if "/gods/" in pic or "/flameborn/" in pic else 0.20)))
+	m.set_shader_parameter("fill", (0.26 if "Behemoth" in pic or "Tidelord" in pic or "PassGuardian" in pic else 0.13) if hollow else (0.62 if "/champions/" in pic else (0.40 if "/gods/" in pic or "/flameborn/" in pic else 0.20)))
 	var paragon := "Paragons" in src.resource_name     # manes and tails of light: half its picture glows
 	if src.emission_enabled:
 		m.set_shader_parameter("emission_tex", src.emission_texture)

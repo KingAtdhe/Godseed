@@ -727,7 +727,10 @@ static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 							GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			"cover", "lily", "crop":
 				if hq:
-					_put_multi(root, _multi(kit(g), c["b"], c["n"]), at, nat_mat("cover"), 0.0, {"crop": 240.0, "lily": 130.0}.get(c["k"], COVER_FAR), false)
+					var cm := _multi(kit(g), c["b"], c["n"])
+					if c["k"] == "cover":
+						cm.visible_instance_count = GameSettings.thin(cm.instance_count)
+					_put_multi(root, cm, at, nat_mat("cover"), 0.0, {"crop": 240.0, "lily": 130.0}.get(c["k"], COVER_FAR), false)
 	root.add_child(whole)
 	if not hq:
 		prop_far *= 0.45
@@ -864,7 +867,7 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 		reach = w[2]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 88
-	var few := 1.0 if GameSettings.quality == "high" else 0.4
+	var few := (0.6 if GameSettings.mid else 1.0) if GameSettings.quality == "high" else 0.4
 	var kinds := walkers.keys()
 	for k in placed:
 		if not k in kinds:

@@ -1,5 +1,9 @@
 # Texts that the code builds or reads from ids, so the scan can't see them. One a line.
 # "=text" is the same in every language (names, signs); "-text" is found by the scan but never shown.
+Automatic
+High
+Medium
+Low
 grain
 timber
 stone

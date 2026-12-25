@@ -11,12 +11,16 @@ uniform float wind = 1.0;
 uniform sampler2D weave : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
 
 varying float v_free;
+varying float v_fold;
 
 void vertex() {
 	float free = clamp((VERTEX.x + width * 0.5) / width, 0.0, 1.0);
 	v_free = free;
 	float t = TIME * 2.4 + NODE_POSITION_WORLD.x * 0.7 + NODE_POSITION_WORLD.z * 0.4;
-	VERTEX.z += sin(t + free * 4.0 + VERTEX.y * 1.5) * 0.14 * free * wind;
+	float q = t - free * 4.6 + VERTEX.y * 1.3;
+	float wave = 0.16 + width * 0.05;
+	VERTEX.z += (sin(q) * wave + sin(q * 1.9 + 1.0) * wave * 0.35) * free * wind;
+	v_fold = (cos(q) + 0.6 * cos(q * 1.9 + 1.0)) * free * wind;       // light and shade of the folds: they run out along the cloth
 	VERTEX.x -= (1.0 - cos(sin(t * 0.6) * 0.3)) * free * 0.3 * wind;
 }
 
@@ -71,7 +75,7 @@ void fragment() {
 	gold += sign_of >= 0 ? 0.0 : smoothstep(0.375, 0.39, e.y) * smoothstep(0.42, 0.405, e.y) * 0.8;
 	c = mix(c, vec3(1.0, 0.78, 0.38), clamp(gold, 0.0, 1.0) * 0.85);
 	c *= 0.45 + 0.8 * texture(weave, UV * vec2(2.0, 3.0)).g;
-	ALBEDO = c * (0.85 + 0.15 * v_free);
+	ALBEDO = c * (0.92 + 0.30 * v_fold * (0.4 + 0.6 * v_free));
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.35);
 }
