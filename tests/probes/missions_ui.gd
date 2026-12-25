@@ -83,6 +83,11 @@ func _main_text() -> String:
 	return Lang.en(b.text) if b else ""
 
 
+func _badged(b: Node) -> bool:
+	var m := b.get_node_or_null("Badge") as Control
+	return m != null and m.visible
+
+
 func _mbtn() -> Button:
 	return current_scene.get("_missions_btn") as Button
 
@@ -177,14 +182,14 @@ func _run() -> void:
 	# ---- the button on the world map: on screen, the column fits, the hold card
 	var b := _mbtn()
 	_ok(b != null and b.is_visible_in_tree() and _inside(b), "world: the Missions button is in the right-hand column, on screen")
-	var nav := b.get_parent() as Control
+	var nav := current_scene.find_child("Nav", true, false) as Control
 	var last := nav.get_child(nav.get_child_count() - 1) as Control
 	var vh := root.get_visible_rect().size.y
 	print("world column: %d buttons, foot at %d of %d" % [nav.get_child_count(), last.get_global_rect().end.y, vh])
 	_ok(last.get_global_rect().end.y <= vh - 4.0, "world: the whole column fits (foot %d, screen %d)" % [last.get_global_rect().end.y, vh])
 	var hd := HoldCard.data_of(b)
 	_ok(Lang.en(String(hd.get("title", ""))) == "Missions" and hd.get("lines", []).size() >= 2, "world: the button's hold card explains it")
-	_ok(not (b.get_node("Badge") as Control).visible and (b.get_node("Bar") as Control).visible, "no badge while the mission runs; the progress bar shows")
+	_ok(not _badged(b) and (b.get_node("Bar") as Control).visible, "no badge while the mission runs; the progress bar shows")
 	game.tut = 3   # during the tutorial the tab is hidden, like Rites and Mail
 	MC.refresh(b)
 	_ok(not b.visible, "hidden during the first lessons")
@@ -216,7 +221,7 @@ func _run() -> void:
 	# ---- in the city: the button, done, the toast and the badge, Claim, the next one
 	b = _mbtn()
 	_ok(b != null and b.is_visible_in_tree() and _inside(b), "city: the Missions button is in the right-hand column, on screen")
-	nav = b.get_parent() as Control
+	nav = current_scene.find_child("Nav", true, false) as Control
 	last = nav.get_child(nav.get_child_count() - 1) as Control
 	_ok(last.get_global_rect().end.y <= vh - 4.0, "city: the column fits (foot %d)" % last.get_global_rect().end.y)
 	current_scene._close()
@@ -224,7 +229,7 @@ func _run() -> void:
 	Missions.tick(game)
 	await _wait(40)
 	_ok(_toast_en().begins_with("Mission done"), "a toast when the mission is done (%s)" % _toast_en())
-	_ok((b.get_node("Badge") as Control).visible, "the badge shows a mission to claim")
+	_ok(_badged(b), "the badge shows a mission to claim")
 	await _shot("badge_city")
 	_ok(await _open_card(), "city: the card opens")
 	_ok(_main_text() == "Claim", "done: the button says Claim")
@@ -238,7 +243,7 @@ func _run() -> void:
 	t = _card_part("Title") as Label
 	_ok(cur["id"] == "r_collect" and t != null and t.text == cur["title"] and _main_text() == "Go", "the card shows the next mission at once: %s" % cur["title"])
 	_ok(_card_part("Got") != null and _toast_en().begins_with("Mission done"), "the reward is said on the card and in a toast")
-	_ok(not (b.get_node("Badge") as Control).visible, "the badge is gone after the claim")
+	_ok(not _badged(b), "the badge is gone after the claim")
 	await _shot("card_next")
 	current_scene.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(3)

@@ -98,6 +98,34 @@ static func name_medal(b: Button, text: String, width: float) -> void:
 	b.custom_minimum_size = Vector2(width, floorf((d - ic) * 0.5) + ic + h + 6.0)   # (the first line lies on the medal's lower rim)
 
 
+## Medals over one another, the last in the corner. (A Button counts its line twice under a picture: a box of rows left gaps.)
+class Column:
+	extends Container
+
+	func _init() -> void:
+		child_entered_tree.connect(func(c): if c is Control: c.minimum_size_changed.connect(queue_sort))
+
+	func _rows() -> Array:
+		return get_children().filter(func(c): return c is Control and c.visible)
+
+	static func _step(c: Control) -> float:
+		return c.get_combined_minimum_size().y - (20.0 if c is Button and c.autowrap_mode == TextServer.AUTOWRAP_OFF else 4.0)
+
+	func _get_minimum_size() -> Vector2:
+		var s := Vector2.ZERO
+		for c in _rows():
+			s = Vector2(maxf(s.x, c.get_combined_minimum_size().x), s.y + _step(c))
+		var rows := _rows()
+		return s if rows.is_empty() else s + Vector2(0.0, rows[-1].get_combined_minimum_size().y - _step(rows[-1]))   # the last one whole
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_SORT_CHILDREN:
+			var y := 0.0
+			for c in _rows():
+				fit_child_in_rect(c, Rect2(0, y, size.x, c.get_combined_minimum_size().y))
+				y += _step(c)
+
+
 ## The mark on a medal's upper right: a number, or "!" (something to claim: green). "" takes it away.
 static func badge(b: Control, text: String, claim: bool = false, at: Vector2 = Vector2.INF) -> void:
 	var m := b.get_node_or_null("Badge") as TextureRect

@@ -10478,16 +10478,16 @@ msgid "You were away %s."
 msgstr "La tua assenza è durata %s."
 
 #: scripts/world/world_map.gd
-msgid "Brought home: %s"
-msgstr "Portato a casa: %s"
+msgid "Brought home"
+msgstr "Portato a casa"
 
 #: scripts/world/world_map.gd
 msgid "Troops trained or back home: %s"
 msgstr "Truppe addestrate o tornate: %s"
 
 #: scripts/world/world_map.gd
-msgid "Waiting in your city: %s (Enter city to collect)"
-msgstr "Ti aspetta in città: %s (entra in città per raccogliere)"
+msgid "Waiting in your city"
+msgstr "Ti aspetta in città"
 
 #: scripts/world/world_map.gd
 msgid "Your realm kept watch. Nothing new."

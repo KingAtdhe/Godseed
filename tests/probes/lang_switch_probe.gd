@@ -64,7 +64,7 @@ func _physics_process(_d: float) -> bool:
 			change_scene_to_file("res://scenes/world/WorldMap.tscn")
 		110:
 			old = current_scene
-			_check("Truppen" in current_scene._army_label.text, "map in German: " + current_scene._army_label.text)
+			_check("Tag" in current_scene._top["day"]._day.text, "map in German: " + current_scene._top["day"]._day.text)
 			current_scene._open_menu()
 		115:
 			for b in root.find_children("*", "Button", true, false):
@@ -74,7 +74,7 @@ func _physics_process(_d: float) -> bool:
 		120: _pick("fr")
 		125: _done()
 		190:
-			_check(current_scene != old and current_scene.name == "WorldMap" and "Troupes" in current_scene._army_label.text, "map made again in French: " + current_scene._army_label.text)
+			_check(current_scene != old and current_scene.name == "WorldMap" and "Jour" in current_scene._top["day"]._day.text, "map made again in French: " + current_scene._top["day"]._day.text)
 			_check(int(g.army["Militia"]) == 77 and g.day == 3, "the realm is the same")
 			UiKit.settings_modal(current_scene._toast)
 		195: _done()

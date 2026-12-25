@@ -62,11 +62,13 @@ func _ready() -> void:
 	_menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_menu)
 	if Game.has_save() and Game.save_summary() != "":
-		UiKit.button(_menu, "Continue", _continue)
+		UiKit.button(_menu, "Continue", _continue).set_meta("primary", true)
 		var info := UiKit.label(_menu, Game.save_summary(), 24, Color(0.85, 0.82, 0.76))
 		info.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		info.add_theme_constant_override("outline_size", 6)
-	UiKit.button(_menu, "New realm", _ask_new)
+	var nr := UiKit.button(_menu, "New realm", _ask_new)
+	if _menu.get_child_count() == 1:   # nothing to go on with: this is the way in
+		nr.set_meta("primary", true)
 	UiKit.button(_menu, "Settings", func(): UiKit.settings_modal(self))
 	if OS.get_name() != "iOS":
 		UiKit.button(_menu, "Quit", func(): get_tree().quit())

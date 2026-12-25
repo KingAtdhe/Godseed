@@ -1113,15 +1113,48 @@ func _claim_row(words: String, have: float, goal: float, reward: Dictionary, cla
 	b.disabled = claimed or not done
 
 
+## The tabs under the title of the Rites panel.
+func _rites_tabs() -> void:
+	var tabs: Array = Saga.tabs(Game)
+	if not tabs.is_empty():
+		var tr := HFlowContainer.new()
+		tr.custom_minimum_size = Vector2(_w, 0)
+		tr.add_theme_constant_override("h_separation", 8)
+		tr.add_theme_constant_override("v_separation", 8)
+		_panel_box.add_child(tr)
+		for t in ["rites"] + tabs:
+			var tb := _button(tr, RITES_TABS[t], func():
+				_rites_tab = t
+				_rites_panel())
+			tb.custom_minimum_size = Vector2(0, 58)
+			tb.add_theme_font_size_override("font_size", 21)
+			if t == _rites_tab:
+				Gallery.choose(tb, true)
+		# all six tabs on one line where smaller letters (down to 17) make them fit: a second line of tabs pushed
+		# every Saga list into scrolling at 16:9 with larger text
+		var need := func(fs: int) -> float:
+			var w := 8.0 * (tr.get_child_count() - 1)
+			for tb in tr.get_children():
+				w += tb.get_theme_font("font").get_string_size(Lang.t(tb.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 72.0
+			return w
+		var fs := 21
+		while fs > 17 and need.call(fs) > _w:
+			fs -= 1
+		for tb in tr.get_children():
+			tb.add_theme_font_size_override("font_size", fs)
+
+
 ## A Saga tab of the Rites panel: War Orders, Labours, the god's saga, champions' oaths, Deeds.
 func _saga_tab(tab: String) -> void:
 	if tab == "saga":
 		var c: Dictionary = Saga.chain_def(Game)
 		_title(c.get("name", "Saga"), "rites")
+		_rites_tabs()
 		_text(Lang.f("Eight steps in %s's voice. Finished, it gives a title, a Codex page and a gift for every Age: %s. Each god has a saga; it waits for you in the Age you play that god again.",
 				[Game.god_name(), Lang.t(c.get("gift_text", ""))]))
 	else:
 		_title(RITES_TABS[tab], "rites")
+		_rites_tabs()
 		_text(SAGA_HEAD[tab])
 	if tab == "deeds":
 		var p := Saga.powers_text(Game)
@@ -1146,38 +1179,13 @@ func _rites_panel() -> void:
 	var tabs: Array = Saga.tabs(Game)
 	if not tabs.has(_rites_tab):
 		_rites_tab = "rites"
-	if not tabs.is_empty():
-		var tr := HFlowContainer.new()
-		tr.custom_minimum_size = Vector2(_w, 0)
-		tr.add_theme_constant_override("h_separation", 8)
-		tr.add_theme_constant_override("v_separation", 8)
-		_panel_box.add_child(tr)
-		for t in ["rites"] + tabs:
-			var tb := _button(tr, RITES_TABS[t], func():
-				_rites_tab = t
-				_rites_panel())
-			tb.custom_minimum_size = Vector2(0, 58)
-			tb.add_theme_font_size_override("font_size", 21)
-			if t == _rites_tab:
-				tb.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-		# all six tabs on one line where smaller letters (down to 17) make them fit: a second line of tabs pushed
-		# every Saga list into scrolling at 16:9 with larger text
-		var need := func(fs: int) -> float:
-			var w := 8.0 * (tr.get_child_count() - 1)
-			for tb in tr.get_children():
-				w += tb.get_theme_font("font").get_string_size(Lang.t(tb.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 72.0
-			return w
-		var fs := 21
-		while fs > 17 and need.call(fs) > _w:
-			fs -= 1
-		for tb in tr.get_children():
-			tb.add_theme_font_size_override("font_size", fs)
 	if _rites_tab != "rites":
 		_saga_tab(_rites_tab)
 		return
 	_title(Lang.f("Daily Rites  -  day %d", Game.day), "rites")
+	_rites_tabs()
 	_text(Lang.f("Five rites a day. Each pays Faith and resources; finish all five for the Rite of the Day. New rites at " +
-			"the next day (in %dh %02dm).", [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60]))
+			"the next day (in %dh %02dm).", [int(Game.DAY_LENGTH - Game._day_t) / 3600, (int(Game.DAY_LENGTH - Game._day_t) % 3600) / 60]), 21)
 	var list := Game.rites_today()
 	for i in list.size():
 		var r: Dictionary = list[i]
@@ -2438,7 +2446,7 @@ func _build_hud() -> void:
 	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
 
 	# under the right thumb: the city in the corner, over it what is opened most
-	var nav := VBoxContainer.new()
+	var nav := Hud.Column.new()
 	nav.name = "Nav"
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
@@ -2448,10 +2456,8 @@ func _build_hud() -> void:
 	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	nav.offset_right = -6
 	nav.offset_left = -6 - 144
-	nav.offset_bottom = -8
-	nav.offset_top = -8
-	nav.alignment = BoxContainer.ALIGNMENT_END
-	nav.add_theme_constant_override("separation", -18)   # (a Button counts its line twice under a picture)
+	nav.offset_bottom = -2
+	nav.offset_top = -2
 	ui.add_child(nav)
 	_blockers.append(nav)
 	_event_btn = Hud.medal(nav, "Weekly event", Icons.res("ui_event"), _event_panel, 88.0, "medal", 144.0)
@@ -2796,19 +2802,28 @@ func _away_panel(r: Dictionary) -> void:
 	var lines := PackedStringArray()
 	var res: Dictionary = r.get("resources", {})
 	if not res.is_empty():
-		lines.append(Lang.f("Brought home: %s", _loot_text(res)))
+		_paid(box, "Brought home", res)
 	var tr: Dictionary = r.get("troops", {})
 	if not tr.is_empty():
 		lines.append(Lang.f("Troops trained or back home: %s", _units_text(tr)))
 	var wt: Dictionary = r.get("waiting", {})
 	if not wt.is_empty():
-		lines.append(Lang.f("Waiting in your city: %s (Enter city to collect)", _loot_text(wt)))
-	if lines.is_empty():
+		_paid(box, "Waiting in your city", wt)
+	if lines.is_empty() and res.is_empty() and wt.is_empty():
 		lines.append(Lang.t("Your realm kept watch. Nothing new."))
-	_modal_text(box, "\n".join(lines), 26)
+	if not lines.is_empty():
+		_modal_text(box, "\n".join(lines), 26)
 	var c := CenterContainer.new()
 	box.add_child(c)
 	UiKit.button(c, "Continue", func(): UiKit.close_modal(box), 320, 80)
+
+
+## A row of a card: a name and what it brings, in pictures.
+func _paid(box: VBoxContainer, label: String, l: Dictionary) -> void:
+	var r := Gallery.tray(box, "row", 14)
+	var n := UiKit.label(r, label, 24, UiKit.GOLD)
+	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Gallery.loot(r, l, 25, 40.0)
 
 
 # ------------------------------------------------------------------------------------------- divine powers

@@ -210,9 +210,9 @@ func _run() -> void:
 	await _go(WORLD)
 	var w = current_scene
 	w._story_t = 1e9
-	var nav := (w._missions_btn as Button).get_parent()
-	for b in nav.get_children():
-		var t := Lang.en(b.text)
+	var nav: Array = (w._rites_btn as Button).get_parent().get_children().filter(func(x): return x.visible) + [w._missions_btn]
+	for b in nav:
+		var t := Lang.en(b.text) if b.text != "" else String(b.name)
 		var cam0: Vector3 = w.cam.global_position
 		await _tap(b)
 		await _wait(8)

@@ -71,10 +71,10 @@ func _paint() -> void:
 		var ps := pic.get_size()
 		var k := maxf(r.size.x / ps.x, r.size.y / ps.y)
 		var part := r.size / k      # covered, the head's end kept
-		_face.draw_texture_rect_region(pic, r, Rect2(Vector2((ps.x - part.x) * 0.5, 0.0), part), Color(0.42, 0.42, 0.48) if dim else Color.WHITE)
+		_face.draw_texture_rect_region(pic, r, Rect2(Vector2((ps.x - part.x) * 0.5, 0.0), part), Color(0.60, 0.60, 0.66) if dim else Color.WHITE)
 	else:
 		_face.draw_rect(r, Color(0.1, 0.07, 0.06))
-	var col := frame if not dim else frame.darkened(0.45)
+	var col := frame if not dim else frame.darkened(0.28)
 	if chosen:
 		_face.draw_texture_rect(UiSkin.tex("glow"), Rect2(-size * 0.10, size * 1.20), false, Color(frame, 0.35))
 		col = frame.lightened(0.35)

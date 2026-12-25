@@ -1250,7 +1250,7 @@ func _build_hud() -> void:
 	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)
 	_blockers.append(_status)
-	var nav := VBoxContainer.new()
+	var nav := Hud.Column.new()
 	nav.name = "Nav"
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
@@ -1260,10 +1260,8 @@ func _build_hud() -> void:
 	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	nav.offset_right = -6
 	nav.offset_left = -6 - 144
-	nav.offset_bottom = -8
-	nav.offset_top = -8
-	nav.alignment = BoxContainer.ALIGNMENT_END
-	nav.add_theme_constant_override("separation", -18)   # (a Button counts its line twice under a picture)
+	nav.offset_bottom = -2
+	nav.offset_top = -2
 	_ui.add_child(nav)
 	_blockers.append(nav)
 	Hud.medal(nav, "Research", Icons.res("ui_codex"), func(): _open("academy"), 88.0, "medal", 144.0)
