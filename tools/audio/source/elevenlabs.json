@@ -502,7 +502,7 @@
    "umbra": "N2lVS1w4EtoT3dr4eOWO",
    "aurum": "Qbw4VpyUrHEG7NigKzty"
   },
-  "credits": 2497,
+  "credits": 2856,
   "takes": {
    "ember_chapter1": "oyEJ5pvo5MfkbFLJXbfm",
    "ember_chapter2": "6cJGZqbTl7TBNl6eT6BW",
@@ -547,15 +547,14 @@
    "aurum_chapter6": "OHltdS9ngRRmq8KTV9lV",
    "aurum_chapter7": "i8l0eZ9QbRjGdsQUsUDZ",
    "aurum_chapter8": "zd0VQUfXsJwqQrsXwmWT",
-   "aurum_chapter9": "tkOnhhUK2Sfk20CuRLBv"
+   "aurum_chapter9": "tkOnhhUK2Sfk20CuRLBv",
+   "ember_chapter10": "3A7lfwCmH4RCrviEH6vN",
+   "tide_chapter10": "aTT37vPf9l4Do2s4ox0o",
+   "verdant_chapter9": "eLUpyQoNKWNm7xsCfwYh",
+   "verdant_chapter10": "dMPjEce9WeAigxvDOf4k",
+   "umbra_chapter10": "3TD6MS5NxW60xDeorSIo",
+   "aurum_chapter10": "x4epGGAkG68ZK7d5NO0x"
   },
-  "to_record": [
-   "ember_chapter10",
-   "tide_chapter10",
-   "verdant_chapter9",
-   "verdant_chapter10",
-   "umbra_chapter10",
-   "aurum_chapter10"
-  ]
+  "to_record": []
  }
 }
