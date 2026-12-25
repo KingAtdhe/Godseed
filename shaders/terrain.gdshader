@@ -76,7 +76,7 @@ void fragment() {
 	float road_h = 0.0;
 	for (int i = 0; i < 10; i++) {
 		float wi = i == 8 ? trod : w[i] * (1.0 - trod);
-		if (wi < 0.02) continue;
+		if (wi < mix(0.02, 0.09, far_k)) continue;      // (from far off a trace of a layer is only its price)
 		vec4 a;
 		vec2 uv = p / tile[i];
 		if (i == 6) {

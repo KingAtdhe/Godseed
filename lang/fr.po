@@ -3629,6 +3629,14 @@ msgstr "Téléchargement du reste du monde : %d %%"
 msgid "The rest of the world waits for a connection (tap to retry)"
 msgstr "Le reste du monde attend une connexion (touche pour réessayer)"
 
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Medium for a smoother game."
+msgstr "Qualité réglée sur « Moyenne » pour un jeu plus fluide."
+
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Low for a smoother game."
+msgstr "Qualité réglée sur « Basse » pour un jeu plus fluide."
+
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
 msgstr "Les alliances ont choisi. Le Pacte de fer te déclare la guerre : ses armées assiégeront ce que tu tiens. Brise les sièges et remplis les Ordres de guerre du jour."
@@ -9402,14 +9410,6 @@ msgid "Graphics"
 msgstr "Graphismes"
 
 #: scripts/ui/ui_kit.gd
-msgid "High"
-msgstr "Haute"
-
-#: scripts/ui/ui_kit.gd
-msgid "Low"
-msgstr "Basse"
-
-#: scripts/ui/ui_kit.gd
 msgid "Battery saver"
 msgstr "Éco. batterie"
 
@@ -9442,8 +9442,8 @@ msgid "Less motion"
 msgstr "Moins d'animations"
 
 #: scripts/ui/ui_kit.gd
-msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
-msgstr "La qualité basse dessine la 3D à 75 % de résolution sans ombres : plus fluide sur les vieux téléphones. Notifications : constructions finies, attaques en approche (3 par jour au plus, hors attaques)."
+msgid "Automatic fits the graphics to your phone and lowers them if the game stays slow. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
+msgstr "« Automatique » adapte la qualité à votre téléphone et la baisse si le jeu reste lent. Notifications : constructions finies, attaques en approche (3 par jour au plus, hors attaques)."
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -10616,6 +10616,22 @@ msgstr "Creux"
 #: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "maudit"
+
+#: words.txt
+msgid "Automatic"
+msgstr "Automatique"
+
+#: words.txt
+msgid "High"
+msgstr "Haute"
+
+#: words.txt
+msgid "Medium"
+msgstr "Moyenne"
+
+#: words.txt
+msgid "Low"
+msgstr "Basse"
 
 #: words.txt
 msgid "grain"

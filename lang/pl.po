@@ -3629,6 +3629,14 @@ msgstr "Pobieranie reszty świata: %d%%"
 msgid "The rest of the world waits for a connection (tap to retry)"
 msgstr "Reszta świata czeka na połączenie (dotknij, by ponowić)"
 
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Medium for a smoother game."
+msgstr "Ustawiono średnią grafikę, aby gra działała płynniej."
+
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Low for a smoother game."
+msgstr "Ustawiono niską grafikę, aby gra działała płynniej."
+
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
 msgstr "Sojusze wybrały. Żelazne Przymierze wypowiada ci wojnę: jego zastępy będą oblegać to, co trzymasz. Przerywaj oblężenia i wypełniaj Rozkazy wojenne dnia."
@@ -9402,14 +9410,6 @@ msgid "Graphics"
 msgstr "Grafika"
 
 #: scripts/ui/ui_kit.gd
-msgid "High"
-msgstr "Wysoka"
-
-#: scripts/ui/ui_kit.gd
-msgid "Low"
-msgstr "Niska"
-
-#: scripts/ui/ui_kit.gd
 msgid "Battery saver"
 msgstr "Oszczędzanie baterii"
 
@@ -9442,8 +9442,8 @@ msgid "Less motion"
 msgstr "Mniej ruchu"
 
 #: scripts/ui/ui_kit.gd
-msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
-msgstr "Niska grafika rysuje 3D w 75% rozdzielczości bez cieni: płynniej na starszych telefonach. Powiadomienia: koniec budowy, nadchodzące ataki (najwyżej 3 dziennie poza ostrzeżeniami o ataku)."
+msgid "Automatic fits the graphics to your phone and lowers them if the game stays slow. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
+msgstr "Automatyczna grafika dopasowuje się do telefonu i obniża jakość, gdy gra wciąż działa wolno. Powiadomienia: koniec budowy, nadchodzące ataki (najwyżej 3 dziennie poza ostrzeżeniami o ataku)."
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -10616,6 +10616,22 @@ msgstr "Wydrążeni"
 #: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "przeklęty"
+
+#: words.txt
+msgid "Automatic"
+msgstr "Automatyczna"
+
+#: words.txt
+msgid "High"
+msgstr "Wysoka"
+
+#: words.txt
+msgid "Medium"
+msgstr "Średnia"
+
+#: words.txt
+msgid "Low"
+msgstr "Niska"
 
 #: words.txt
 msgid "grain"

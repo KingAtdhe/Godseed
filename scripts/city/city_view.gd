@@ -499,7 +499,6 @@ func _make_plot(id: String) -> void:
 
 const YARD_K := 0.66            # yard (fence) radius = footprint x this
 var _paths: Array = []                # each street as its own point list (villagers walk them)
-const VILLAGER_GLB := "res://art/city/villager/SK_CityVillager.glb"
 var _env: Environment
 var _sun: DirectionalLight3D
 var _divine: OmniLight3D
@@ -713,6 +712,7 @@ func _streets() -> void:
 	_update_god()
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl.lerp(Color.WHITE, 0.35), 15.0, 0.8)
+	root.get_node("DivinePool").queue_free()      # (the ring of his element shines there now: GodStage)
 	_update_mood()
 	Batch.merge(root)
 	_life(root)
@@ -733,8 +733,7 @@ func _standard(parent: Node3D, at: Vector3, colour: Color, h: float, cut := 0) -
 	m.set_shader_parameter("wind", 0.0 if GameSettings.reduce_motion else 1.0)
 
 
-## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum,
-## villagers walking the streets (when their model is there).
+## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum, the city's people.
 func _life(root: Node3D) -> void:
 	var main: Color = Game.banner_colour()
 	for k in 6:
@@ -743,28 +742,80 @@ func _life(root: Node3D) -> void:
 	_standard(root, Vector3(-4.5, 0, WALL_R - 9.0), main, 5.0, 1)
 	_standard(root, Vector3(4.5, 0, WALL_R - 9.0), main, 5.0, 1)
 	Life.birds(root, Vector3.ZERO, 22.0, 24.0, 8)
-	if GameSettings.quality == "high" and not GameSettings.reduce_motion and not _paths.is_empty():   # the crowd: four draws, no script
-		var ways := []
-		for pts in _paths:
-			ways.append(_even(pts))
-		MapProps.road_life(root, ways, 84, 5, 150.0, 1.12)
-	if not ResourceLoader.exists(VILLAGER_GLB) or _paths.is_empty():
+	if GameSettings.quality == "high" and not GameSettings.reduce_motion and not _paths.is_empty():
+		MapProps.road_life(root, _ways(), 5, 150.0, 1.12)
+	_crowd()
+
+
+func _ways() -> Array:
+	var ways := []
+	for pts in _paths:
+		ways.append(_even(pts))
+	return ways
+
+
+## Who works where (MapProps.folk): [kind, place on the plot in the model's metres (+z = its front), turn in degrees, what he
+## does (folk.gdshader: 0 stands, 1 talks, 2 works, 3 grazes, 4 bows, 5 paws the ground)].
+const STAFF := {
+	"stables": [["horse", 1.4, 2.4, 28, 3], ["horse", -1.8, 3.6, 140, 0], ["horse", 3.6, 3.9, -60, 5], ["horse", -4.0, 3.1, 200, 3], ["peasant", 0.3, 4.4, 200, 2], ["dog", 0.0, 6.4, 20, 0]],
+	"farm": [["cow", 4.6, 5.0, 60, 3], ["cow", 2.8, 6.0, -100, 3], ["sheep", -4.2, 5.8, 30, 3], ["sheep", -5.3, 5.0, 160, 3], ["sheep", -3.4, 6.8, 250, 0], ["chicken", 0.7, 5.0, 10, 3], ["chicken", 1.3, 5.5, 120, 3],
+			["chicken", 0.2, 5.8, 220, 3], ["chicken", 1.0, 6.2, 300, 0], ["chicken", -0.5, 5.3, 80, 3], ["woman", -0.4, 6.4, 60, 0], ["peasant", -2.4, 4.4, 250, 2]],
+	"barracks": [["guard", -2.2, 5.9, 0, 0], ["guard", 2.2, 5.9, 0, 0], ["guard", -1.6, 3.4, 90, 2], ["guard", 1.7, 3.0, -100, 2], ["trader", 3.6, 6.2, 210, 1]],
+	"archeryrange": [["guard", 0.8, 5.6, 180, 0], ["peasant", -1.4, 5.8, 170, 1]],
+	"market": [["trader", -1.0, 1.6, 40, 1], ["woman", 0.4, 2.4, 220, 1], ["trader", 2.2, -0.2, 260, 1], ["woman", 1.2, 0.4, 70, 0], ["peasant", -2.1, 0.0, 100, 1], ["child", 0.0, 3.4, 30, 0], ["child", 0.7, 3.7, 260, 1], ["priest", -0.6, 4.6, 160, 0],
+			["guard", 1.6, 4.9, 200, 0]],      # (dogs, hens and cattle keep to one yard: out of the picture they cost nothing)
+	"forge": [["peasant", -0.6, 3.6, 120, 2], ["trader", 1.2, 4.6, 230, 1]],
+	"greatforge": [["peasant", -1.6, 5.4, 90, 2], ["peasant", 1.8, 5.6, 250, 2], ["guard", 0.0, 6.6, 0, 0]],
+	"siegeworkshop": [["peasant", 0.5, 5.4, 190, 2], ["peasant", 2.0, 4.9, 250, 2], ["trader", -1.6, 5.8, 80, 1]],
+	"lumbercamp": [["peasant", 0.4, 5.2, 60, 2], ["peasant", -2.6, 5.0, 300, 2]],
+	"quarry": [["peasant", 0.8, 5.2, 170, 2], ["peasant", -1.7, 5.4, 210, 2]],
+	"mine": [["peasant", 1.6, 5.4, 220, 2], ["peasant", -1.8, 5.2, 150, 2], ["trader", 0.2, 6.3, 30, 1]],
+	"hospital": [["woman", -1.0, 5.6, 40, 1], ["peasant", 0.2, 5.9, 230, 0], ["priest", 2.2, 5.6, 330, 0]],
+	"temple": [["priest", 0.0, 5.8, 180, 4], ["woman", -1.3, 6.5, 180, 4], ["peasant", 1.2, 6.6, 180, 4], ["child", 1.9, 6.4, 190, 0]],
+	"academy": [["priest", 0.8, 5.8, 320, 1], ["trader", -0.5, 6.3, 90, 1]],
+	"embassy": [["guard", -1.4, 5.8, 0, 0], ["guard", 1.4, 5.8, 0, 0], ["trader", 0.2, 6.6, 200, 1]],
+	"hall_of_law": [["guard", -1.6, 6.3, 0, 0], ["guard", 1.6, 6.3, 0, 0], ["priest", 0.2, 6.9, 200, 1]],
+	"rallyhall": [["guard", -1.8, 5.6, 0, 0], ["guard", 1.8, 5.6, 0, 0]],
+	"warcamp": [["guard", 0.6, 4.4, 250, 1], ["guard", -0.7, 4.8, 80, 1]],
+	"storehouse": [["trader", 0.6, 5.6, 300, 1], ["peasant", -0.8, 5.4, 200, 2]],
+	"watchtower": [["guard", 1.6, 4.6, 20, 0]],
+	"ossuary": [["priest", 0.0, 6.2, 180, 4], ["guard", 2.0, 6.0, 0, 0]],
+	"stormharbor": [["trader", 1.4, 6.6, 250, 1], ["peasant", -0.6, 6.7, 120, 0]],
+	"groveofbeasts": [["sheep", 2.6, 6.2, 40, 3], ["horse", -2.8, 6.2, 210, 3], ["woman", 0.0, 6.6, 150, 0]]}
+const CITY_FOLK := {"peasant": 20, "trader": 16, "woman": 20, "guard": 10, "child": 12, "priest": 6}
+
+
+## The city's people and beasts: those on the streets and those at work on the plots that are built. Made again when a plot changes.
+func _crowd() -> void:
+	var old := get_node_or_null("Crowd")
+	if old:
+		remove_child(old)
+		old.queue_free()
+	if _paths.is_empty():
 		return
-	var ps: PackedScene = MapProps.scene(VILLAGER_GLB)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 31
-	var n := 8 if GameSettings.quality == "high" else 5
-	for i in n:
-		var v := Villager.new()
-		v.name = "Villager%d" % i
-		v.speed = rng.randf_range(0.8, 1.15)
-		var m: Node3D = ps.instantiate()
-		m.scale = Vector3.ONE * 1.8 * rng.randf_range(0.95, 1.06)  # the export is 1 m tall
-		var pts: Array[Vector2] = _paths[(i * 5) % _paths.size()]
-		v.setup(m, pts, rng.randf(), rng.randf_range(-0.6, 0.6))
-		root.add_child(v)
-		Look.rim(m)
-		Look.blob_shadow(v, 1.0)
+	var at := {}
+	for id: String in plots:
+		var root := plots[id].get("node") as Node3D
+		if root == null or not is_instance_valid(root) or Game.level(id) <= 0:
+			continue
+		var k := 1.12 + 0.15 * minf(Game.level(id), 25.0) / 25.0
+		for q in STAFF.get(id, []):
+			if not at.has(q[0]):
+				at[q[0]] = []
+			at[q[0]].append([Vector3(root.position.x, 0.03, root.position.z) + Basis(Vector3.UP, root.rotation.y) * (Vector3(q[1], 0.0, q[2]) * k),
+					root.rotation.y + deg_to_rad(q[3]), q[4], 1.12])
+	# the gate's watch, and pilgrims at the foot of the plaza
+	var more := {"guard": [[Vector3(-3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(-5.4, 0.62, 16.0), 0.0, 0, 1.12], [Vector3(5.4, 0.62, 16.0), 0.0, 0, 1.12]],
+			"priest": [[Vector3(-7.4, 0.62, 13.6), 2.0, 4, 1.12]], "woman": [[Vector3(-1.9, 0.03, 21.8), PI, 4, 1.12], [Vector3(7.2, 0.62, 13.8), -2.0, 4, 1.12]],
+			"peasant": [[Vector3(1.4, 0.03, 22.2), PI, 4, 1.12]], "child": [[Vector3(-0.9, 0.03, 22.0), PI, 0, 1.12]]}
+	for kind: String in more:
+		if not at.has(kind):
+			at[kind] = []
+		at[kind].append_array(more[kind])
+	var crowd := Node3D.new()
+	crowd.name = "Crowd"
+	add_child(crowd)
+	MapProps.folk(crowd, [] if GameSettings.reduce_motion else _ways(), CITY_FOLK, at, 150.0, 1.12, Vector2(-_sun.basis.z.x, -_sun.basis.z.z))
 
 
 ## Buildings look richer as they grow (art direction: "three looks by level"): from level 10
@@ -884,6 +935,7 @@ func _on_built(id: String) -> void:
 	elif plots.has(id):
 		_make_plot(id)
 		_batch_plots()
+		_crowd()
 		at = plots[id]["node"].global_position
 	else:
 		return

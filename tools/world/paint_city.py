@@ -196,9 +196,23 @@ for k in range(16):
         p = pol(a, r)
         if at(YD, *p) > YARD - .6: tree(*p, "cypress", 1.25)
 scatter(46, 41, 63, 1.5, lambda x, z: tree(x, z, "oak", 1.35)); scatter(16, 58, 64, 1.0, lambda x, z: tree(x, z, "pine", 1.3)); scatter(130, 34, 63.5, .55, lambda x, z: (put("bush", x, z, R.uniform(.9, 1.35), col=leaf(x, z), shade=.5, wide=.9), stamp(OCC, x, z, .6, 1, "bool")))
-for k in range(270):   # hedges behind the inner yards
-    a = k * 2 * np.pi / 270; p = pol(a, 35.7)
-    if free(*p, .25): put("bush", *p, R.uniform(.80, .95), col=leaf(*p) * .9, shade=.5, wide=.8); stamp(OCC, *p, .2, 1, "bool")
+# behind the inner yards: every garden its own border (clipped hedge, roses, a low wall with ferns, a paling with sunflowers, loose bushes)
+for k in range(270):
+    a = k * 2 * np.pi / 270; p = pol(a, 35.7 + .35 * np.sin(a * 11)); own = (k // 9 * 7 + k // 27) % 5; in_ = k % 9
+    if not free(*p, .25): continue
+    if own == 0: put("bush", *p, R.uniform(.72, .80), col=leaf(*p) * .82, shade=.5, wide=.8, sy=.70)
+    elif own == 1:
+        put("bush2", *p, R.uniform(.70, .92), col=leaf(*p) * .95, shade=.5, wide=.8)
+        for t in range(2): q = pol(a + R.normal() * .012, 35.0 + t * 1.4); put("flower2" if in_ % 2 else "flower", *q, R.uniform(.8, 1.05), col=[(1.25, .55, .60), (1.2, .95, .55), (.95, .80, 1.25)][(k // 9) % 3])
+    elif own == 2:
+        if in_ % 3 == 1: prop("wall", *p, ry=np.pi / 2 - a, s=.92, wide=.8, shade=.4, blk=0)
+        put("fern", *pol(a, 36.5), R.uniform(.8, 1.1), col=leaf(*p) * .8)
+    elif own == 3:
+        if in_ % 3 == 1: prop("fence", *p, ry=np.pi / 2 - a, s=1.12, wide=.6, shade=.3, blk=0)
+        put("tall" if in_ % 2 else "flower", *pol(a, 36.3), R.uniform(.9, 1.3), col=(1.15, 1.02, .55)); 
+        if in_ == 4: tree(*pol(a, 36.9), "oak", .85)
+    elif R.random() < .55: put("bush" if R.random() < .5 else "bush2", *pol(a, 35.7 + R.normal() * .5), R.uniform(.6, 1.35), col=leaf(*p) * R.uniform(.8, 1.15), shade=.5, wide=.8)
+    stamp(OCC, *p, .2, 1, "bool")
 # ---- outside: the road, fields against the wall, woods all round, crags in the north
 RO = np.minimum(edt(raster(out_road)), 99); FIELDS = []
 for t in range(500):
@@ -211,11 +225,11 @@ for t in range(500):
         for r in range(nr):
             for k in range(nc): g = R.uniform(.92, 1.08); put(kd, *(c + v * ((r + .5) / nr * 2 - 1) * h + u * ((k + .5) / nc * 2 - 1) * w), 1.25, ry=ry, col=(g, g, g) if kd == "wheat" else (.6 * g, .84 * g, .46 * g))
     for sg in (1, -1):
-        for k in range(int(w)): qq = c + v * sg * (h + .7) + u * ((k + .5) / int(w) * 2 - 1) * w; put("bush", *qq, R.uniform(1.0, 1.3), col=leaf(*qq) * .92, shade=.5, wide=1.)
+        for k in range(int(w)): qq = c + v * sg * (h + .7) + u * ((k + .5) / int(w) * 2 - 1) * w; (put("bush" if R.random() < .6 else "bush2", *(qq + R.normal(size=2) * .3), R.uniform(.7, 1.45), col=leaf(*qq) * R.uniform(.75, 1.1), shade=.5, wide=1.) if R.random() < .8 else None)
 for t in range(400):
     a = R.uniform(-2.9, -.25); p = pol(a, R.uniform(98, 122)); s = R.uniform(6, 11) * (.6 + .4 * np.sin(-a))
     if np.abs(p).max() > HALF + 12 or any(np.hypot(*(p - q_)) < 6.5 for q_, _ in [(k_, 0) for k_ in getattr(put, "crag", [])]): continue
-    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s * 1.25, s * R.uniform(.50, .72), s * 1.1), y=-.8, col=np.array([1.62, 1.55, 1.46]) * R.uniform(.88, 1.08), cust=(max(0, .42 * np.sin(-a) + .10 * R.normal()), .7, 0, 0), tilt=.03, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
+    put.crag = getattr(put, "crag", []) + [p]; put("peak0" if R.random() < .5 else "peak1", *p, (s * 1.25, s * R.uniform(.50, .72), s * 1.1), y=-.8, col=np.array([2.45, 2.22, 1.95]) * R.uniform(.88, 1.08), cust=(max(0, .42 * np.sin(-a) + .10 * R.normal()), .7, 0, 0), tilt=.03, shade=.5, wide=s); stamp(OCC, *p, s * .9, 1, "bool")
 wood = noise(30, 9, 3); nt = 0
 for t in range(60000):
     if nt > 1700: break

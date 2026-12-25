@@ -255,23 +255,18 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 			s.drag_ended.connect(func(_c): SfxBus.play("collect"))
 		hb.add_child(s)
 	var q := HBoxContainer.new()
-	q.add_theme_constant_override("separation", 24)
+	q.add_theme_constant_override("separation", 12)
 	box.add_child(q)
 	label(q, "Graphics", 30).custom_minimum_size = Vector2(280, 0)
-	var hi: Button
-	var lo: Button
-	hi = toggle(q, "High", GameSettings.quality == "high", func():
-		GameSettings.quality = "high"
-		hi.button_pressed = true
-		lo.button_pressed = false
-		GameSettings.apply()
-		GameSettings.save())
-	lo = toggle(q, "Low", GameSettings.quality == "low", func():
-		GameSettings.quality = "low"
-		hi.button_pressed = false
-		lo.button_pressed = true
-		GameSettings.apply()
-		GameSettings.save())
+	var picks := {}
+	var now := func() -> String: return "auto" if GameSettings.auto else ["low", "medium", "high"][GameSettings.level()]
+	for g in [["auto", "Automatic"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]]:
+		var what: String = g[0]
+		picks[what] = toggle(q, g[1], now.call() == what, func():
+			GameSettings.pick(what)
+			for k in picks:
+				picks[k].button_pressed = k == what)
+		picks[what].custom_minimum_size.x = 150
 	var bs := HBoxContainer.new()
 	bs.add_theme_constant_override("separation", 24)
 	box.add_child(bs)
@@ -306,7 +301,7 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	_switch(acc, "Larger text", func(): return GameSettings.big_text, func(v): GameSettings.big_text = v)
 	_switch(acc, "Less motion", func(): return GameSettings.reduce_motion, func(v): GameSettings.reduce_motion = v)
 	_language_row(box, parent)
-	var note := label(box, "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. " +
+	var note := label(box, "Automatic fits the graphics to your phone and lowers them if the game stays slow. " +
 			"Notifications: builds done, attacks coming (at most 3 a day besides attack alerts).", 22,
 			Color(0.75, 0.72, 0.68))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -66,7 +66,7 @@ void fragment() {
 	vec3 a = texture(tex_a, ua).rgb;
 	float turn = 0.0;
 	vec2 ua2 = ua;
-#ifndef LOW
+#if !defined(LOW) && !defined(MID)      // Medium does without the second, turned copy of the cover: a fetch in eight
 	ua2 = (ROT * p) / (tile_a * 1.61) + 0.37;
 	turn = smoothstep(0.35, 0.65, m2.a * 0.6 + m.b * 0.4);
 	a = mix(a, texture(tex_a, ua2).rgb, turn);
@@ -89,13 +89,18 @@ void fragment() {
 	vec3 c = mix(a, b, wb * 0.88);
 
 	// trodden earth: tall bright blades hang over its border, its lip shades it, a paler crumbled rim outside
-	float edge = bare - la * 0.55 - (m2.b - 0.5) * 0.10;
-	float wc = smoothstep(0.0, 0.10, edge);
+	// (24 Dec, round 50: the patches had one clean line all round and read as stickers. Now the cover thins out over two metres: worn,
+	// yellowed turf first, then earth between clumps, their borders fretted at the scale of a stride)
+	float fret = (m2.r - 0.5) * 1.5 + (m2.g - 0.5) * 0.9;
+	float worn = smoothstep(-1.5, 0.35, bare + fret * 0.9) * (1.0 - keep);
+	c = mix(c, mix(vec3(luma(c)), c, 0.62) * vec3(1.16, 1.0, 0.76), worn * 0.62);
+	float edge = bare - la * 0.75 + fret * mix(0.55, 0.20, smoothstep(0.6, 1.6, bare)) - (m2.b - 0.5) * 0.10;
+	float wc = smoothstep(0.0, 0.16, edge) * mix(1.0, 0.72 + 0.28 * smoothstep(-0.25, 0.20, edge * 0.5 + fret - la * 0.8), 1.0 - keep);
 	vec3 soil = mix(textureLod(tex_c, p / tile_c, 7.0).rgb, texture(tex_c, p / tile_c).rgb, 0.66) * tint_c;     // (its straw and stones no louder than the men)
 	soil = mix(soil, a * 0.80, keep * (0.45 + 0.55 * m2.r));
 	soil *= 0.88 + 0.24 * m2.r;
-	soil *= mix(0.55, 1.0, smoothstep(0.02, 0.42, edge)) + 0.10 * smoothstep(0.6, 1.5, bare);
-	c *= 1.0 + 0.14 * smoothstep(-0.45, -0.04, edge) * (1.0 - smoothstep(-0.05, 0.0, edge)) * (1.0 - keep);
+	soil *= mix(0.70, 1.0, smoothstep(0.02, 0.42, edge)) + 0.10 * smoothstep(0.6, 1.5, bare);
+	c *= 1.0 + 0.06 * smoothstep(-0.45, -0.04, edge) * (1.0 - smoothstep(-0.05, 0.0, edge)) * (1.0 - keep);
 	c = mix(c, soil, wc);
 	c *= 0.82 + 0.36 * m.a;
 

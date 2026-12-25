@@ -236,17 +236,19 @@ static func foe_cloth(rival: int, domain: String) -> Color:
 	return Color(c, 1.0)
 
 
-static func _unit_shader(two_sided: bool, low: bool) -> Shader:
-	var key := "%s%s" % [two_sided, low]
+static func _unit_shader(two_sided: bool, low: bool, dark := false) -> Shader:
+	var key := "%s%s%s" % [two_sided, low, dark]
 	if not _unit_shaders.has(key):
 		var s := UNIT_SHADER
-		if two_sided or low:
+		if two_sided or low or dark:
 			s = Shader.new()
 			var t := UNIT_SHADER.code
 			if two_sided:
 				t = t.replace("render_mode cull_back;", "render_mode cull_disabled;")
 			if low:
 				t = t.replace("shader_type spatial;", "shader_type spatial;\n#define LOW")
+			if dark:
+				t = t.replace("shader_type spatial;", "shader_type spatial;\n#define DARK")
 			s.code = t
 		_unit_shaders[key] = s
 	return _unit_shaders[key]
@@ -294,7 +296,7 @@ static func _forget() -> void:   # models freed with the last battle: their mate
 
 static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = _unit_shader(src.cull_mode == BaseMaterial3D.CULL_DISABLED, low)
+	m.shader = _unit_shader(src.cull_mode == BaseMaterial3D.CULL_DISABLED, low, not src.emission_enabled)
 	m.set_shader_parameter("albedo_tex", src.albedo_texture)
 	m.set_shader_parameter("albedo_col", src.albedo_color)
 	m.set_shader_parameter("orm_tex", src.roughness_texture)
@@ -309,6 +311,9 @@ static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> Shade
 	if src.roughness_texture == null:
 		m.set_shader_parameter("metal_scale", src.metallic)
 		m.set_shader_parameter("rough_add", src.roughness - 1.0)
+	# champions and gods carry a light of their own with them (nobody may lose his face in the shade), the men a little of it
+	var pic: String = src.albedo_texture.resource_path if src.albedo_texture else ""
+	m.set_shader_parameter("fill", (0.26 if "Behemoth" in pic or "Tidelord" in pic or "PassGuardian" in pic else 0.13) if hollow else (0.62 if "/champions/" in pic else (0.40 if "/gods/" in pic or "/flameborn/" in pic else 0.20)))
 	var paragon := "Paragons" in src.resource_name     # manes and tails of light: half its picture glows
 	if src.emission_enabled:
 		m.set_shader_parameter("emission_tex", src.emission_texture)

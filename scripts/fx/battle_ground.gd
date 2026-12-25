@@ -170,7 +170,7 @@ func _plants() -> void:
 	var per := float(d["turf"])
 	var put := {"turf": [], "tall": [], "bloom": [], "reed": [], "lily": []}
 	var half := Vector2(37.0, 40.0)
-	var n := int(per * half.x * half.y * 4.0)
+	var n := GameSettings.thin(int(per * half.x * half.y * 4.0), 0.6)
 	for i in n:
 		var p := Vector2(rng.randf_range(-half.x, half.x), rng.randf_range(-half.y, half.y + 4.0))
 		var at := spot(p)

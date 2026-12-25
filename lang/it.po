@@ -3629,6 +3629,14 @@ msgstr "Scaricamento del resto del mondo: %d%%"
 msgid "The rest of the world waits for a connection (tap to retry)"
 msgstr "Il resto del mondo attende una connessione (tocca per riprovare)"
 
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Medium for a smoother game."
+msgstr "Grafica impostata su «Media» per un gioco più fluido."
+
+#: scripts/game/quality_guard.gd
+msgid "Graphics set to Low for a smoother game."
+msgstr "Grafica impostata su «Bassa» per un gioco più fluido."
+
 #: scripts/game/saga.gd
 msgid "The alliances have chosen. The Iron Covenant declares war on you: their hosts will besiege what you hold. Break the sieges, and fill the day's War Orders."
 msgstr "Le alleanze hanno scelto. Il Patto di Ferro ti dichiara guerra: le sue schiere assedieranno ciò che tieni. Spezza gli assedi e compi gli Ordini di guerra del giorno."
@@ -9402,14 +9410,6 @@ msgid "Graphics"
 msgstr "Grafica"
 
 #: scripts/ui/ui_kit.gd
-msgid "High"
-msgstr "Alta"
-
-#: scripts/ui/ui_kit.gd
-msgid "Low"
-msgstr "Bassa"
-
-#: scripts/ui/ui_kit.gd
 msgid "Battery saver"
 msgstr "Risparmio batteria"
 
@@ -9442,8 +9442,8 @@ msgid "Less motion"
 msgstr "Meno movimento"
 
 #: scripts/ui/ui_kit.gd
-msgid "Low graphics draws the 3D at 75% resolution without shadows: smoother on older phones. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
-msgstr "La grafica bassa disegna il 3D al 75% della risoluzione senza ombre: più fluida sui telefoni vecchi. Notifiche: costruzioni finite, attacchi in arrivo (al massimo 3 al giorno oltre agli attacchi)."
+msgid "Automatic fits the graphics to your phone and lowers them if the game stays slow. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
+msgstr "«Automatica» adatta la grafica al tuo telefono e la abbassa se il gioco resta lento. Notifiche: costruzioni finite, attacchi in arrivo (al massimo 3 al giorno oltre agli attacchi)."
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -10616,6 +10616,22 @@ msgstr "Vuoti"
 #: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "maledetto"
+
+#: words.txt
+msgid "Automatic"
+msgstr "Automatica"
+
+#: words.txt
+msgid "High"
+msgstr "Alta"
+
+#: words.txt
+msgid "Medium"
+msgstr "Media"
+
+#: words.txt
+msgid "Low"
+msgstr "Bassa"
 
 #: words.txt
 msgid "grain"

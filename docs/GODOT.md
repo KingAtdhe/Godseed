@@ -2439,3 +2439,43 @@ code, rendered from the game's own models or cut from art/ui.
 - **Languages**: a word built by code or used by a medal is not seen by the scan: it goes into `tools/text/words.txt` (Season, Godwell and
   Retreat had silently lost their translations when their old buttons went; put back from git).
 - Pictures of every screen: `tests/probes/ui50_shots.gd` (ONLY, BIG, EARLY, DOMAIN, GODSEED_LANG).
+
+## Look round 50 (25 Dec 2026)
+Third pass: everything alive, up close, and what a phone pays for it. Sheet `docs/godot_shots/look50.jpg`. 0 credits, no third-party assets: all made in code.
+- **People and beasts** (`tools/world/make_folk.py` -> `art/world/folk/SM_Folk.glb`, 440-1,390 triangles each): peasant, trader, guard, woman, child, priest; horse, cow,
+  ox, sheep, chicken, dog. No pictures and no skeletons: paint in the vertices, a bone number in UV2, clothes, hair, skin and coats from palettes in `folk.gdshader`,
+  so two of a kind seldom look alike. `MapProps.folk(parent, ways, walkers, placed)`: one draw a kind, plus one for all their shadows (`folk_shade`). INSTANCE_CUSTOM.r below 0 = he
+  stands and does something (0 stands, 1 talks, 2 works, 3 grazes, 4 bows, 5 paws). Who works where in the city: `STAFF` in `city_view.gd`; the island's herds come from
+  `paint_world.py`. The old villager model and script are gone from the game (the model is left out of the export).
+- **Faces** (`tools/textures/faces.py`): eyes, lids, lips and living skin painted on 24 champions (Pip had them), the Radiant, the Reaper and the Wraithlord, laid back from a
+  front view onto the texels; `lift` makes Umbra's cloth readable. It paints from the originals it keeps, so it can run again. The other half was light: the sun stands behind
+  the enemy, so `unit.gdshader` has `fill`, a soft light from the camera's side (champions most, gods, men, the Hollow least).
+- **Four bosses sculpted** (`tools/blender/sculpt.py`, a bench of soft forms: mesh, weights, clips and all pictures come from one list; `sculpt_bosses.py`): the Bone Bell (a bronze
+  bell with a skull's face, bone teeth and a glowing tongue), the Drowned Choir (a serpent of singing masks under a shell), Rotroot (a bark giant with a face), the Tidelord (a drowned
+  king under three crowns). **The two rigged ones have new rigs and clips** under the old names (`walk`, `march`): the old beasts faced +x and walked sideways. Rotroot and the Tidelord
+  stay unrigged, as before.
+- **City**: Grand Great Forge, Hall of Law and Siege Workshop are buildings of their own (9.6-9.9k triangles near, 1.1-2.7k far); borders behind the yards in five kinds
+  instead of one hedge; paler crags in the north.
+- **Lairs**: four kinds (crown of slabs, ribs over a pit, drowned temple, nest of thorns), by the site's id; the battle stands before the same one.
+- **The god's place** (`scripts/fx/god_stage.gd`): a ring of his element, a shaft of light behind him, embers / drops / leaves / night / motes, and `GodStage.live`, a
+  SkeletonModifier3D that opens the stance, breathes, shifts his weight and looks round. Leviathan, Tempest and Huntmother have other rigs: they keep their own idle.
+- **Battle**: bare ground thins out through worn turf instead of one clean line; crystals have a core, flaws and bright edges.
+- **Graphics choice** (`GameSettings`, `QualityGuard`): Automatic (default), High, Medium, Low. The first start guesses by chip and memory (`guess()`; Adreno 610-619, Mali-G57 /
+  G68 and the like start on Medium). While automatic, three windows of 5 s in a row slower than 40 pictures a second take a step down: 3D resolution twice, then the next level.
+  Never up again by itself, never when the player picked. Scripts still ask `quality == "high"`; what Medium thins asks `GameSettings.mid` / `thin()`. Settings from before: "low" stays
+  the player's pick, "high" counts as automatic. `tests/probes/quality_probe.gd`.
+  Medium: 3D at 77%, MSAA 2x, shadow map 2048, 60% of the crowd and battle grass, half the ground cover, no shaft, no vignette, no second ground copy.
+- **Rebuild**: `make_folk.py <project>`, `make_buildings.py <project> [names]`, `make_kit.py` -> `paint_world.py` -> `paint_city.py` -> `pack_world.gd`, `sculpt_bosses.py bell|choir|rotroot|tidelord`, then import.
+**Measured on this computer** (phone copies of round 49 and 50, the same probes, 1600x900, round 49 -> 50): `perf_probe` High draws: whole island 289 -> 283, home 223 -> 221, Godwell
+262 -> **265**, city overview 167 -> 152, city close 138 -> 137; triangles on the map +1.4 to +2.7%, in the city 0 to -4%; textures on the map 164-168 -> **168-171 MB**, buffers 66 -> 69, city 173 -> 171. Battle:
+302 draws, 476k triangles, 210 MB, as documented for round 49. `look48_world` High city views -9 to +1, Low city far 107 -> 102, near 52 -> 52, home 37 -> **38**.
+**What a picture costs** (`tests/probes/gpu_cost.gd`, software Vulkan at 1600x720: times are not a phone's; only shares and ratios say something, and small ones are noise): on High the largest shares are pixels: the ground (26-38%), the
+buildings (17-40%), men in battle (39%), leaf cards (24% on the map; overdraw up to 3 layers in the city, 2.5 on the map, an upper bound); 4x instead of 2x MSAA took 30-41% here (a tile-based phone pays
+much less), full instead of 77% resolution 22-31%, live shadows 9-16%, glow 0-8%. High : Medium : Low = about 1 : 0.35-0.45 : 0.15-0.28. Cut for it: relief only near the camera
+(`prop`, `city_ground`, one map a pixel instead of three), thin ground layers far off, no glow map read for men without one, one shadow quad a person instead of a second draw.
+Load (`load_probe`): world 5.1 s first and 2.8 s again, city 3.1 / 2.3, battle 2.9 / 2.0 on two shared cores; the process peaks at 1.35 GB here, with the renderer's own memory in it.
+**Checked**: check_scripts, quality, units, motion, loop, pace, steps, silence, battle, troops, world, city, tour, saga_look (with pictures), oldsave, save, lang, hold; `leak_probe` 20 minutes of `mix` and of `battles`: level.
+**Not checked**: a phone. Whether Medium is smooth on a 2022 middle-class one is reasoning (about 1.5 million pixels, 220-310 draws, 0.35-0.43M triangles), not a measurement. The guess by chip name knows
+the names it lists; the six languages of the new texts are machine-made.
+**Still weak**: the Drowned Choir's body is a plain ring, and the bosses' surfaces look modelled beside Tripo's; Rotroot and the Tidelord have no limbs that move; from the play distance champions' faces are a few pixels; Elderwood's
+face; Leviathan, Tempest and Huntmother stand as before; people are small and mostly seen from above, as the city camera is steep.

@@ -493,13 +493,14 @@ for k in range(12):
 around(np.zeros(2), 29, 52, 210, lambda x, z, a: put("flower" if at(n25, x, z) > .5 else "flower2", x, z, R.uniform(.75, 1.1), col=(.92, .95, .62)) if at(n8, x, z) > .52 else None, .3)
 around(np.zeros(2), 27.5, 33, 22, lambda x, z, a: tree(x, z, "dead", .8), .8)
 # ---- beasts at grass, herds on the steppe
-nh = 0; cand = np.argwhere((DR > 4) & (DR < 13) & (SLOPE < .16) & (H > 1.1) & (H < 4) & (CORE < .02) & (SNOW < .25) & (MARSH < .3) & (SITE_D > 3) & (SD > 7)); R.shuffle(cand); herds = []
+nh = 0; cand = np.argwhere((DR > 4) & (DR < 13) & (SLOPE < .16) & (H > 1.1) & (H < 4) & (CORE < .02) & (SNOW < .25) & (MARSH < .3) & (SITE_D > 3) & (SD > 7)); R.shuffle(cand); herds = []; HERDS = []
 for i, j in cand:
     if nh > 30: break
     x, z = X[i, j], Z[i, j]
     if RAD[i, j] < 30 or (herds and min(np.hypot(x - a, z - b) for a, b in herds) < 15) or not free(x, z, 2.2): continue
     kind = "horse" if STEPPE[i, j] > .5 else ("sheep" if R.random() < .6 else "cow"); herds.append((x, z)); nh += 1; f_ = R.random() * 6.28
-    around(np.array([x, z]), 0, 3.2, 7 if kind == "sheep" else 5, lambda a, b, c: prop(kind, a, b, ry=f_ + R.normal() * .9, s=.62 if kind != "sheep" else .60, tint=(1, 1, 1) if kind == "sheep" else [(1, 1, 1), (.55, .5, .5), (1.9, 2.4, 3.0)][R.integers(3)], wide=.5, blk=.55), .45)
+    for n_, (kd, r_) in enumerate(((kind, 3.2),) if kind != "sheep" else ((kind, 3.2), ("dog", 4.5))):
+        around(np.array([x, z]), 0 if not n_ else 3.6, r_, (7 if kind == "sheep" else 5) if not n_ else 1, lambda a, b, c: (HERDS.append([kd, round(a, 2), round(hat(a, b), 3), round(b, 2), round(f_ + R.normal() * .9, 2), round((.62 if kd != "sheep" else .66) * R.uniform(.9, 1.08), 2)]), stamp(contact, a, b, .75, .55), block(a, b, .55)), .45)
 # ---- woods
 for k in range(150):
     a = R.random() * 6.2832; r = R.uniform(8.6, 12.4)
@@ -650,7 +651,7 @@ for i, j in cand[:140000]:
     if m > .5: g = "tall" if R.random() < .35 else "tuft"; s *= 1.05
     elif st > .5: g = "tall" if R.random() < .7 else "tuft"; gc = gc * [1.04, 1.0, .84]
     elif sn > .4: g = "tall"; col = np.array([1.1, 1.0, .82]); s *= .8
-    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; gc = np.maximum(gc * 1.5, [.05, .075, .02])
+    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; gc = np.maximum(gc * (.95 if g == "fern" else 1.3), [.032, .052, .014])      # (paler, and the ferns under the trees shone)
     elif R.random() < .10 * ss(.5, .7, n25[i, j]) + .02: g = "flower" if n70[i, j] > .5 else "flower2"; col = np.array([.95, .97, .62]) * 1.0
     if col is None: col = np.clip(gc / FOLC[g], .05, 2.6)
     if nt.get(g, 0) > {"tuft": 21000, "tall": 13000, "fern": 3500}.get(g, 3600): continue
@@ -678,7 +679,7 @@ for r_ in roads:   # even steps along each road, with the drawn ground's height
 import pack_common as PC
 open(OUT + "/heights.bin", "wb").write(HV.astype(np.float32).tobytes())
 PC.write(OUT, "world", inst, props, K, {"tree": 64.0, "rock": 96.0, "cover": 40.0, "crop": 64.0, "lily": 64.0, "bush": 64.0}, 48.0, kits=(K.KIT_FOL, K.KIT_ROCK, K.KIT_PROP),
-         whole=(("oak0", .62), ("pine0", .62), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)), extra={"version": D["version"], "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS, "ways": WAYS})
+         whole=(("oak0", .62), ("pine0", .62), ("peak0", 1), ("peak1", 1), ("slab", 1), ("cliff0", 1)), extra={"version": D["version"], "mills": [[x, hat(x, z), z] for x, z in MILLS], "boats": BOATS, "ways": WAYS, "herds": HERDS})
 # a picture of the land for a quick look
 pic = GC * AO[..., None] * (.45 + .55 * SUN[..., None]); pic = np.where(land[..., None], pic, [.03, .14, .22]); road = trod[..., None]; pic = pic * (1 - road) + MEAN[8] * tint * road * AO[..., None] * (.5 + .5 * SUN[..., None])
 Image.fromarray((np.clip(pic * 1.5, 0, 1) ** (1 / 2.2) * 255).astype("u1")).save(OUT + "/land.png")

@@ -371,7 +371,7 @@ func _spawn_camp_battle() -> void:
 				decor.scale = Vector3.ONE * 1.4
 				decor.position = Vector3(0, 0, -25)
 			_:
-				decor = MapProps.lair(int(camp["level"]), 3)
+				decor = MapProps.lair(int(camp["level"]), hash(camp.get("camp", "")))      # the very lair that stands on the map
 				decor.position = Vector3(0, 0, -21)
 	add_child(decor)
 	var mine: Dictionary = camp["player"].duplicate()
