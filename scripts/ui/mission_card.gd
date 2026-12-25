@@ -139,7 +139,11 @@ static func refresh(b: Button) -> void:
 		title.size.x = W - title.position.x - gw - 12.0
 		var f := title.get_theme_font("font")
 		var fs := 22   # two lines, smaller letters for a long name
-		while fs > 15 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 2.0 * f.get_height(fs) + 1.0:
+		var longest := ""
+		for wd in words.split(" "):
+			longest = wd if wd.length() > longest.length() else longest
+		while fs > 14 and (f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 2.0 * f.get_height(fs) + 1.0 \
+				or f.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > title.size.x - 2.0):
 			fs -= 1
 		title.add_theme_font_size_override("font_size", fs)
 	var need := b.get_node("Need") as Label
