@@ -45,7 +45,7 @@ func Metrics(w *sim.World, g *gate.Gate, st *store.Store, desk *play.Desk) *metr
 	s.Vec("godseed_world", "gauge", "What is in the world.", "thing", func() map[string]int64 {
 		z := w.Sizes()
 		return map[string]int64{"accounts": int64(z.Accounts), "players": int64(z.Players), "marches": int64(z.Marches), "alliances": int64(z.Alliances),
-			"timers": int64(z.Timers), "mails": int64(z.Mails), "day": int64(z.Day), "battles": z.Stats.Battles, "marches_sent": z.Stats.Marches,
+			"timers": int64(z.Timers), "mails": int64(z.Mails), "day": int64(z.Day), "battles": z.Stats.Battles, "rallies": z.Stats.Rallies, "sieges": z.Stats.Sieges, "marches_sent": z.Stats.Marches,
 			"commands": z.Stats.Commands, "refused": z.Stats.Refused, "replayed": z.Stats.Replayed, "map_tick_max_us": z.Stats.MaxHold.Microseconds()}
 	})
 	s.Vec("godseed_stock", "gauge", "Goods in all cities together.", "goods", func() map[string]int64 {

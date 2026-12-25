@@ -5,27 +5,31 @@ second one refuses to start, and if it ever took over, the first one stops. More
 
 ## What was measured
 
-25 December 2026, version 1, on a shared virtual machine with **2 cores (Xeon 2.1 GHz) and 8 GB**, the world, PostgreSQL 16 and the
-simulated phones all on it. The world had first been played by the same 1,000 bots for six world days (91,000 troops, 20 alliances).
+25 December 2026, second version (rallies, held places, slower marches, shop), on a shared virtual machine with **2 cores (Xeon 2.1 GHz) and
+8 GB**, the world, PostgreSQL 16 and the simulated phones all on it. The world had first been played by the same 1,000 bots for twenty world days
+at high speed, with armies lent to them: 335,000 troops, 18 alliances holding 29 places.
 
-**1,000 phones connected and playing for 11 minutes at normal speed** (`bots -n 1000 -think 4s`), 135 commands a second:
+**1,000 phones connected and playing at normal speed, measured over 10 minutes** (`bots -n 1000 -think 4s`), 117 commands a second:
 
 | | |
 |---|---|
-| World service, processor | 29% of one core |
+| World service, processor | 31% of one core |
 | PostgreSQL, processor | 2% of one core |
-| World service, memory | 374 MB |
-| PostgreSQL, memory | about 260 MB (sum over its processes, shared pages counted more than once) |
-| Answer to a command, seen by the client | half within 0.9 ms, 99% within 16 ms, 99.9% within 32 ms (no network in between) |
-| Data to one phone | **41 KB a minute** in 129 messages; from the phone 0.5 KB a minute |
-| Data to all phones | 694 KB/s (5.7 Mbit/s); 953 KB/s before compression |
-| Journal, database | 63 KB/s and 320 rows/s; the database is 50 MB, the journal stays under 1 MB |
-| Lost connections | 340, all resumed without loading anything again |
+| World service, memory | 488 MB |
+| PostgreSQL, memory | 143 MB |
+| Answer to a command, seen by the client | half within 1.4 ms, 99% within 25 ms, 99.9% within 62 ms (no network in between) |
+| Data to one phone | **36 KB a minute** in 119 messages; from the phone 0.5 KB a minute |
+| Data to all phones | 615 KB/s (4.9 Mbit/s); 786 KB/s before compression |
+| Journal, database | 85 KB/s and 255 rows/s; the database is 71 MB, the journal was 4 MB at the end |
+| In these 10 minutes | 10,296 marches (2,344 on the map at the end), 2,030 battles, 14 rallies fought, 15 battles for places, 1,250 test purchases |
+| Lost connections | 277, all resumed without loading anything again |
 | Books after the test | no fault |
 
-Of the 41 KB, 58% are map changes, 16% world chat (one bot in five had it open), 16% the player's own city, 8% answers.
+Of the 36 KB, 58% are map changes, 17% world chat (one bot in five had it open), 16% the player's own city, 8% answers. Marches
+last four times as long as in the first version, so more of them are on the map at once; each is still sent only once.
+Rallies were few: with the slower marches most allies could not reach a rally that waits five minutes (2,210 refusals `too_late`).
 
-**2,500 phones** for 3 minutes (1,754 with a city, the others kept asking for one): 56% of a core, 624 MB, 99% of the answers within 40 ms.
+**2,500 phones** (first version, not repeated) for 3 minutes (1,754 with a city, the others kept asking for one): 56% of a core, 624 MB, 99% of the answers within 40 ms.
 The land has room for about 1,750 cities at the present distance of 7 tiles.
 
 Bots are not people: they never pause, but they also never open a panel. A first test with real phones should be measured again
