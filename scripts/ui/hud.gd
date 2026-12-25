@@ -56,7 +56,7 @@ static func medal(parent: Node, text: String, icon: Texture2D, cb: Callable, d: 
 	b.focus_mode = Control.FOCUS_NONE
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	var ic := roundf(d * (0.66 if face != "gem" else 0.60))
+	var ic := roundf(d * (0.72 if face != "gem" else 0.60))
 	b.add_theme_constant_override("icon_max_width", int(ic))
 	b.add_theme_stylebox_override("normal", _medal_box(face, d, ic))
 	b.add_theme_stylebox_override("hover", _medal_box(face, d, ic, Color(1.1, 1.08, 1.04)))
@@ -92,7 +92,7 @@ static func name_medal(b: Button, text: String, width: float) -> void:
 			break
 		fs -= 1
 	b.add_theme_font_size_override("font_size", fs)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width - 6.0 else TextServer.AUTOWRAP_OFF
 	var h := f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, width - 4.0, fs).y
 	var ic := float(b.get_theme_constant("icon_max_width"))
 	b.custom_minimum_size = Vector2(width, floorf((d - ic) * 0.5) + ic + h + 6.0)   # (the first line lies on the medal's lower rim)

@@ -547,6 +547,8 @@ func mission_go(go: Dictionary) -> void:
 					_powers_panel()
 				"heroes":
 					_heroes_panel()
+				"god":
+					_god_panel()
 				"mail":
 					_mail_panel()
 				"season":
@@ -685,14 +687,18 @@ func _mail_panel(open_id: int = -1) -> void:
 		if shown >= 8 or open_id >= 0:
 			break   # an open letter has the panel to itself
 		shown += 1
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		_panel_box.add_child(row)
-		var b := _button(row, Lang.f("Day %d  ·  %s", [int(m["day"]), m["title"]]), func(): _mail_panel(int(m["id"])))
-		if not (m["read"] and m["claimed"]):   # unread: the envelope; a gift waiting: the relic
-			b.icon = Icons.res("ui_mail" if m["claimed"] else "ui_relic")
-			b.add_theme_constant_override("icon_max_width", 36)
-		b.custom_minimum_size = Vector2(_w, 62)
+		var fresh: bool = not (m["read"] and m["claimed"])
+		var b := _button(_panel_box, Lang.f("Day %d  ·  %s", [int(m["day"]), m["title"]]), func(): _mail_panel(int(m["id"])))
+		b.set_meta("bare", true)
+		b.icon = Icons.res("ui_relic" if not m["claimed"] and not m["loot"].is_empty() else ("ui_horn" if mail_waits(m) else "ui_mail"))
+		b.add_theme_constant_override("icon_max_width", 40)
+		b.add_theme_constant_override("h_separation", 16)
+		for st in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(st, UiSkin.tray("row_gold" if fresh or st == "pressed" else "row", 16.0, 8.0))
+		b.add_theme_color_override("font_color", UiKit.GOLD if fresh else Color(0.80, 0.75, 0.67))
+		if not fresh:
+			b.add_theme_color_override("icon_normal_color", Color(0.72, 0.70, 0.68))
+		b.custom_minimum_size = Vector2(_w, 64)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -708,8 +714,8 @@ func _mail_panel(open_id: int = -1) -> void:
 			var row2 := HBoxContainer.new()
 			row2.add_theme_constant_override("separation", 12)
 			_panel_box.add_child(row2)
-			UiKit.label(row2, Lang.f("Attached: %s", _loot_text(m["loot"])), 23, Color(0.75, 1.0, 0.7)).size_flags_vertical = \
-					Control.SIZE_SHRINK_CENTER
+			UiKit.label(row2, "Attached", 23, UiKit.GOLD, true).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			Gallery.loot(row2, m["loot"], 24, 38.0)
 			var cb := _button(row2, "Claimed" if m["claimed"] else "Claim", func():
 				var got := Game.claim_mail(int(m["id"]))
 				if not got.is_empty():
@@ -772,33 +778,12 @@ func _event_panel() -> void:
 			Lang.t("Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Festival (Fri), War Rite and the Behemoth Raid (Sat-Sun)."))
 	for i in Events.MILESTONES.size():
 		var ms: Dictionary = Events.MILESTONES[i]
-		var row := _row(16)
-		var l := Label.new()
-		l.text = Lang.f("%d points:  %s", [ms["points"], _loot_text(ms["reward"])])
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 25)
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var done: bool = Game.event_points >= float(ms["points"])
-		var got: bool = Game.event_claimed.has(i)
-		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if got else (Color(0.75, 1.0, 0.7) if done else Color.WHITE))
-		row.add_child(l)
-		var bar := ProgressBar.new()
-		bar.custom_minimum_size = Vector2(180, 22)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.max_value = float(ms["points"])
-		bar.value = minf(Game.event_points, float(ms["points"]))
-		bar.show_percentage = false
-		row.add_child(bar)
-		var b := _button(row, "Claimed" if got else "Claim", func():
+		_claim_row(Lang.f("%d points", ms["points"]), Game.event_points, float(ms["points"]), ms["reward"], Game.event_claimed.has(i), func():
 			var r := Game.claim_event(i)
 			if not r.is_empty():
 				SfxBus.play("claim")
 				_show_toast(Lang.f("Event reward: %s", _loot_text(r)))
 			_event_panel())
-		b.custom_minimum_size = Vector2(190, 62)
-		b.disabled = got or not done
-		HoldCard.on(row, Details.reward.bind(Lang.f("%d points", ms["points"]), ms["reward"]))
 	_panel.visible = true
 
 
@@ -824,16 +809,32 @@ func _season_panel() -> void:
 	_title(Lang.f("Age %d: %s  ·  day %d of %d", [Game.season, Season.AGES[Game.age]["name"], Season.day_in_season(Game.day),
 			Season.LENGTH]), "season")
 	_text(Lang.f("This Age's rule: %s.", Season.AGES[Game.age]["text"]))
+	# the Age's road: one plate a phase, gold where we stand
+	var road := _row(6)
+	var pw0 := floorf((_w - 6.0 * (Season.PHASES.size() - 1)) / Season.PHASES.size())
 	for p in Season.PHASES:
-		var l := Label.new()
 		var now: bool = p["id"] == ph["id"]
-		l.text = (("» " if now else "   ") + Lang.f("Days %d-%d  %s: %s", [p["from"], p["to"], p["name"], Season.phase_text(p)])) \
-				if int(p["to"]) >= Season.day_in_season(Game.day) else "   " + Lang.f("Days %d-%d  %s (over)", [p["from"], p["to"], p["name"]])
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(_w, 0)
-		l.add_theme_font_size_override("font_size", 23 if now else 21)
-		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if now else Color(0.8, 0.78, 0.74))
-		_panel_box.add_child(l)
+		var gone: bool = int(p["to"]) < Season.day_in_season(Game.day)
+		var cell := Gallery.tray(road, "row_gold" if now else ("slot" if gone else "row"), 0)
+		(cell.get_parent() as Control).custom_minimum_size = Vector2(pw0, 0)
+		HoldCard.on(cell.get_parent(), {"title": p["name"], "icon": Icons.res("ui_season"), "sub": Lang.f("Days %d-%d", [p["from"], p["to"]]), "lines": [Season.phase_text(p)]})
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(v)
+		var pn := UiKit.label(v, p["name"], 19, UiKit.GOLD if now else (Color(0.62, 0.59, 0.54) if gone else Color(0.93, 0.88, 0.78)), true)
+		pn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UiKit.shrink(pn, pw0 - 26.0)
+		var pd := UiKit.label(v, Lang.f("Days %d-%d", [p["from"], p["to"]]), 18, Color(0.95, 0.90, 0.80) if now else Color(0.72, 0.68, 0.61))
+		pd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UiKit.shrink(pd, pw0 - 26.0)
+	_text(Lang.f("%s: %s", [ph["name"], Season.phase_text(ph)]), 23)
+	for p in Season.PHASES:   # and what comes next, in words
+		if int(p["from"]) > Season.day_in_season(Game.day):
+			_text(Lang.f("Days %d-%d  %s: %s", [p["from"], p["to"], p["name"], Season.phase_text(p)]), 21)
+			(_panel_box.get_child(-1) as Label).add_theme_color_override("font_color", Color(0.80, 0.75, 0.67))
+			break
+	UiSkin.rule(_panel_box)
 	if ph["id"] in ["ascension", "interregnum"]:
 		var rows := PackedStringArray([Lang.f("You: %d (Gates held %d)", [int(Game.dominion["you"]), Game.gates_held()])])
 		for i in Season.RIVALS.size():
@@ -1078,6 +1079,40 @@ const SAGA_HEAD := {
 }
 
 
+## A thing to do and what it pays: words and a bar, the pay in pictures, Claim. The same for rites, orders, deeds and the event.
+func _claim_row(words: String, have: float, goal: float, reward: Dictionary, claimed: bool, cb: Callable, locked := false) -> void:
+	var done := have >= goal and not locked
+	var r := Gallery.tray(_panel_box, "row_gold" if done and not claimed else ("slot" if claimed or locked else "row"), 14)
+	(r.get_parent() as Control).custom_minimum_size = Vector2(_w, 0)
+	HoldCard.on(r.get_parent(), Details.reward.bind(words, reward))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.add_theme_constant_override("separation", 3)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(v)
+	var l := UiKit.label(v, words, 23, Color(0.68, 0.65, 0.60) if claimed or locked else Color(1.0, 0.96, 0.88))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if locked:
+		r.add_child(UiKit.picture(Icons.res("ui_lock"), 36))
+		return
+	if goal > 1.0 and not claimed:
+		Gallery.bar(v, have, goal, "%s / %s" % [Lang.group(int(minf(have, goal))), Lang.group(int(goal))], 24.0, 18)
+	var pay := Gallery.loot(r, reward, 21, 32.0, Color(0.68, 0.65, 0.60) if claimed else Color.WHITE)
+	pay.size_flags_horizontal = Control.SIZE_SHRINK_END
+	pay.alignment = FlowContainer.ALIGNMENT_END
+	pay.custom_minimum_size = Vector2(minf(_w * 0.34, 400.0), 0)
+	if claimed:
+		pay.modulate.a = 0.55
+	var b := _button(r, "Claimed" if claimed else "Claim", cb)
+	b.custom_minimum_size = Vector2(180, 62)
+	b.set_meta("fit_w", 190.0)
+	b.add_theme_font_size_override("font_size", 22)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = claimed or not done
+
+
 ## A Saga tab of the Rites panel: War Orders, Labours, the god's saga, champions' oaths, Deeds.
 func _saga_tab(tab: String) -> void:
 	if tab == "saga":
@@ -1093,28 +1128,12 @@ func _saga_tab(tab: String) -> void:
 		if p != "":
 			_text(Lang.f("Powers you hold: %s", p))
 	for r in Saga.rows(Game, tab):
-		var row := _row(16)
-		var l := Label.new()
-		l.text = r["text"] if r.get("locked", false) else "%s   %d / %d" % [r["text"], mini(int(r["n"]), int(r["goal"])), int(r["goal"])]
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 23)
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var done := int(r["n"]) >= int(r["goal"])
-		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if r["claimed"] or r.get("locked", false) else \
-				(Color(0.75, 1.0, 0.7) if done else Color.WHITE))
-		row.add_child(l)
-		if r.get("locked", false):
-			continue
-		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
+		_claim_row(r["text"], float(r["n"]), float(r["goal"]), r.get("reward", {}), r["claimed"], func():
 			var got := Saga.claim(Game, r["key"])
 			if not got.is_empty():
 				SfxBus.soft("claim")   # a Deed, an oath kept or a saga's end has its own sound
 				_show_toast(Lang.f("Done: %s", _loot_text(got)))
-			_rites_panel())
-		b.custom_minimum_size = Vector2(190, 62)
-		b.disabled = r["claimed"] or not done
-		HoldCard.on(row, Details.reward.bind(r["text"], r["reward"]))
+			_rites_panel(), r.get("locked", false))
 	_panel.visible = true
 
 
@@ -1162,72 +1181,67 @@ func _rites_panel() -> void:
 	var list := Game.rites_today()
 	for i in list.size():
 		var r: Dictionary = list[i]
-		var row := _row(16)
-		var l := Label.new()
-		l.text = "%s   %d / %d" % [Rites.text(r), mini(int(r["n"]), int(r["goal"])), int(r["goal"])]   # (an eased old goal may be passed)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a long rite takes two lines; it pushed the panel wider
-		l.add_theme_font_size_override("font_size", 25)
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var done := int(r["n"]) >= int(r["goal"])
-		l.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6) if r["claimed"] else \
-				(Color(0.75, 1.0, 0.7) if done else Color.WHITE))
-		row.add_child(l)
-		var bar := ProgressBar.new()
-		bar.custom_minimum_size = Vector2(180, 22)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.max_value = int(r["goal"])
-		bar.value = int(r["n"])
-		bar.show_percentage = false
-		row.add_child(bar)
-		var b := _button(row, "Claimed" if r["claimed"] else "Claim", func():
+		_claim_row(Rites.text(r), float(r["n"]), float(r["goal"]), Rites.reward(Game.stage(), Game.level("sanctum")), r["claimed"], func():
 			var got := Game.claim_rite(i)
 			if not got.is_empty():
 				SfxBus.play("claim")
 				_show_toast(Lang.f("Rite done: %s", _loot_text(got)))
 			_rites_panel())
-		b.custom_minimum_size = Vector2(190, 62)
-		b.disabled = r["claimed"] or not done
-		HoldCard.on(row, Details.reward.bind(Rites.text(r), Rites.reward(Game.stage(), Game.level("sanctum"))))
-	var all_done := list.all(func(r): return r["claimed"])
-	var brow := _row(16)
-	var bl := Label.new()
-	bl.text = Lang.f("Rite of the Day (all five):  %s", _loot_text(Rites.bonus(Game.stage(), Game.level("sanctum"))))
-	bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bl.add_theme_font_size_override("font_size", 22)
-	bl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
-	bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	brow.add_child(bl)
-	var bb := _button(brow, "Claimed" if Game.rites_bonus else "Claim", func():
+	var paid := list.filter(func(r): return r["claimed"]).size()
+	_claim_row(Lang.t("Rite of the Day (all five)"), float(paid), float(list.size()), Rites.bonus(Game.stage(), Game.level("sanctum")), Game.rites_bonus, func():
 		var got := Game.claim_rites_bonus()
 		if not got.is_empty():
 			SfxBus.play("stage_up")
 			_show_toast(Lang.f("Rite of the Day: %s", _loot_text(got)))
 		_rites_panel())
-	bb.custom_minimum_size = Vector2(190, 62)
-	bb.disabled = Game.rites_bonus or not all_done
 	_panel.visible = true
 
 
-## A camp's army line: exact for weak camps or with a fresh scout report, else an estimate and a Scout button.
+## A row of a site's panel: its name in gold at the left, then what stands there.
+func _named_row(label: String, name := "row") -> HBoxContainer:
+	var r := Gallery.tray(_panel_box, name, 14)
+	(r.get_parent() as Control).custom_minimum_size = Vector2(_w, 0)
+	var l := UiKit.label(r, label, 23, UiKit.GOLD, true)
+	l.custom_minimum_size = Vector2(150, 0)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UiKit.shrink(l, 150.0)
+	return r
+
+
+func _loot(label: String, l: Dictionary) -> void:
+	var r := _named_row(label)
+	Gallery.loot(r, l, 24, 38.0)
+	HoldCard.on(r.get_parent(), {"title": label, "icon": Icons.res("ui_gather"), "lines": [_loot_text(l)]})
+
+
+func _host(label: String, comp: Dictionary) -> void:
+	Gallery.host(_named_row(label), comp, true)
+
+
+## A camp's army: portraits and numbers for weak camps or with a fresh scout report, else an estimate and a Scout button.
 func _army_line(s: Dictionary, comp: Dictionary, label: String) -> void:
 	var weak: bool = s["kind"] == "lair" and int(s.get("level", 1)) < 5
 	if weak or Game.scouted_now(s["id"]):
-		_text(Lang.f("%s: %s" if weak else "%s: %s  (scouted)", [label, _units_text(comp)]))
+		_host(label, comp)
+		if not weak:
+			(_panel_box.get_child(-1) as Control).tooltip_text = Lang.t("Scouted.")
 		return
 	var n := 0
 	for t in comp:
 		n += int(comp[t])
 	var lo := int(n * 0.7)
-	var row := _row(16)
-	var l := UiKit.label(row, Lang.f("%s: about %d-%d. Scout it to see exactly what is there.", [label, lo, int(ceil(n * 1.3))]), 25)
+	var row := _named_row(label)
+	for t in ["Husk", "HollowKnight"] if s["kind"] != "city" else ["Spearmen", "Bowmen"]:
+		var f := Gallery.face(row, t, "?", 62.0, Color(0.30, 0.34, 0.40))
+		f.modulate = Color(0.62, 0.62, 0.68)
+	var l := UiKit.label(row, Lang.f("About %d to %d. Scout it to see exactly what is there.", [lo, int(ceil(n * 1.3))]), 23)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var b := _button(row, Lang.f("Scout (%d Grain)", int(Game.SCOUT_COST["grain"])), func(): _scout(s))
-	b.add_theme_font_size_override("font_size", 23)
-	b.custom_minimum_size = Vector2(300, 62)
+	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size = Vector2(270, 62)
+	b.set_meta("fit_w", 290.0)
 
 
 func _scout(s: Dictionary) -> void:
@@ -1255,12 +1269,12 @@ func _champion_joins() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
-	var pic := TextureRect.new()
-	pic.texture = Icons.portrait(Game.champion)
-	pic.custom_minimum_size = Vector2(220, 220)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(pic)
+	var pic := PortraitCard.make(row, Game.champion, Game.champion, Vector2(264, 330), func(): pass)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.frame = PortraitCard.RARITY[c["rarity"]]
+	pic.emblem = Icons.domain(c["domain"])
+	pic.stars = 1
+	pic.name_size = 26
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)
@@ -1627,7 +1641,7 @@ func _open_site(s: Dictionary) -> void:
 				else:
 					_text("A rival lord with a city and an army of their own. Beat the army at the gate and plunder the city.")
 					_army_line(s, Game.lord_army(lv), "Army")
-					_text(Lang.f("Plunder: %s", _loot_text(Game.lord_loot(lv))))
+					_loot("Plunder", Game.lord_loot(lv))
 					_send_rows("attack", s)
 		"heart", "gate":
 			var heart: bool = s["kind"] == "heart"
@@ -1656,7 +1670,7 @@ func _open_site(s: Dictionary) -> void:
 				_text("What is left of the gods' old houses. A march led by your champion can search them for Sigils and " +
 						"Relics.")
 				_army_line(s, Game.guards(s["level"]), "Hollow")
-				_text(Lang.f("Loot: %s", _loot_text(Game.ruin_loot(s["level"]))))
+				_loot("Loot", Game.ruin_loot(s["level"]))
 				if Game.champion == "" or not Game.champion_home:
 					_text("Your champion is away. Ruins need a champion to lead the search.")
 				else:
@@ -1702,7 +1716,7 @@ func _open_site(s: Dictionary) -> void:
 				var kin := HollowKin.panel_line(Game, s["id"], lv3)   # today's brood and chief
 				if kin != "":
 					_text(kin)
-				_text(Lang.f("Loot: %s", _loot_text(Game.loot(lv3))))
+				_loot("Loot", Game.loot(lv3))
 				_send_rows("attack", s)
 		"behemoth":
 			_title(site_label(s), "lair")
@@ -1713,8 +1727,8 @@ func _open_site(s: Dictionary) -> void:
 				_text(Lang.t("The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god.") +
 						(" " + Lang.t("The weekend's Behemoth Raid: half as much loot again.") if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
-				_text(Lang.f("Hollow: %s", _units_text(Game.guards(s["level"], "behemoth"))) + "\n" +
-						Lang.f("Loot: %s", _loot_text(Game.behemoth_loot(int(s["level"])))))
+				_host("Hollow", Game.guards(s["level"], "behemoth"))
+				_loot("Loot", Game.behemoth_loot(int(s["level"])))
 				_send_rows("attack", s)
 		"node":
 			_title(site_label(s), "fields")
@@ -1747,7 +1761,7 @@ func _saga_site(s: Dictionary) -> bool:
 				_title(Lang.cap(Lang.f("%s, wandering", eb["name"])), "lair")   # ("the Drowned Choir" began small)
 				_text(Lang.f("A Behemoth has left its lair and rests here for %s. It is apart from the one you can beat once a day.",
 						WorldOverlay._clock(int(Game.saga["wander"]["until"]) - int(Game.clock))))
-				_text(Lang.f("Loot: %s", _loot_text(SagaMore.loot(Game, Game.saga["wander"], Saga.wander_loot(Game)))))
+				_loot("Loot", SagaMore.loot(Game, Game.saga["wander"], Saga.wander_loot(Game)))
 			"caravan":
 				var raid: bool = Game.saga["caravan"].get("raid", true)
 				_title(Lang.f("Caravan of %s", eb["name"]) if raid else Lang.t("A caravan in danger"), "fields")
@@ -1758,7 +1772,7 @@ func _saga_site(s: Dictionary) -> bool:
 				_title(Lang.f("Besieged by %s", eb["name"]), "war")
 				_text(Lang.f("Break the siege within %s, or the place falls to them. Broken in Ascension: %d Dominion for you, half of it taken from them.",
 						[WorldOverlay._clock(int(Game.saga["siege"]["ends"]) - int(Game.clock)), Saga.siege_prize(Game)]))
-		_text(Lang.f("%s: %s", [Lang.t("Enemy"), _units_text(eb["enemy"])]))
+		_host("Enemy", eb["enemy"])
 		_send_event = {"event": ev}
 		_send_rows("attack", s)
 		return true
@@ -1783,12 +1797,13 @@ func _saga_site(s: Dictionary) -> bool:
 		var lv := int(s["level"])
 		if _vault:
 			var eb2 := Saga.event_battle(Game, "vault", id, lv)
-			_text(Lang.f("Hollow: %s", _units_text(eb2["enemy"])) + "\n" + Lang.f("Loot: %s", _loot_text(Saga.vault_loot(Game, lv))) +
-					"\n" + Lang.t("and a Codex tablet while any are left."))
+			_host("Hollow", eb2["enemy"])
+			_loot("Loot", Saga.vault_loot(Game, lv))
+			_text("And a Codex tablet while any are left.", 21)
 			_send_event = {"event": "vault"}
 		else:
 			_army_line(s, Game.guards(lv), "Hollow")
-			_text(Lang.f("Loot: %s", _loot_text(Game.ruin_loot(lv))))
+			_loot("Loot", Game.ruin_loot(lv))
 		_send_rows("attack", s)
 		return true
 	if s["kind"] == "lair" and Game.site_state(id)["alive"] and Saga.level_up(Game, id) > 0:
@@ -1839,50 +1854,45 @@ var _train_class := "infantry"
 
 
 func _city_panel() -> void:
-	_title(Lang.f("Your city  -  %s stage", Game.stage_name()), "city")
-	var er := _row(16)
-	var eb := _button(er, "Enter city", func(): Veil.go(get_tree(), CITY))
-	eb.custom_minimum_size = Vector2(310, 72)
+	_title("Your city", "city")
+	# where to go and how it stands, in pictures and numbers
+	var er := _row(10)
+	var eb := _button(er, "Enter city", func():
+		_leaving = true
+		Veil.go(get_tree(), CITY))
+	eb.custom_minimum_size = Vector2(270, 66)
+	eb.set_meta("fit_w", 300.0)
 	eb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var facts := UiKit.label(er, "", 24, Color(0.9, 0.87, 0.8))
-	facts.name = "CityLine"
-	facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	HoldCard.on(er, Details.realm)
-	var trow := _row(14)
-	var tl := UiKit.label(trow, "", 25, Color(0.75, 0.95, 0.75))
-	tl.name = "TrainLine"
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var sb := _button(trow, "Speed up", func(): SpeedupModal.open(_hud, "training", "Training"))
+	_city_facts.clear()
+	for f in [["sanctum", "ui_city", "Sanctum", "The god's home. No building can rise above it."], ["builders", "ui_build", "Builders", "How many are at work, of how many you have."],
+			["troops", "class_infantry", "Troops at home", ""], ["eat", "grain", "Upkeep", "Grain your troops eat in an hour."]]:
+		_city_facts[f[0]] = Gallery.fact(er, Icons.res(f[1]), "", Color(1.0, 0.95, 0.85), {"title": f[2], "icon": Icons.res(f[1]), "lines": [f[3]]} if f[3] != "" else Details.realm)
+	var tl := Gallery.bar(er, 0.0, 1.0, " ", 40.0, 21)
+	tl.name = "TrainBar"
+	tl.get_child(0).name = "TrainLine"
+	(tl.get_child(0) as Label).clip_text = true
+	UiKit.fit(tl.get_child(0))
+	var sb := _button(er, "Speed up", func(): SpeedupModal.open(_hud, "training", "Training"))
 	sb.name = "TrainSpeed"
-	sb.custom_minimum_size = Vector2(220, 60)
-	sb.add_theme_font_size_override("font_size", 22)
+	sb.custom_minimum_size = Vector2(190, 60)
+	sb.set_meta("fit_w", 210.0)
+	sb.add_theme_font_size_override("font_size", 21)
 	# class tabs
 	var tabs := _row(8)
 	for c in ["infantry", "cavalry", "archers", "siege", "special"]:
 		var b := _button(tabs, c.capitalize(), func():
 			_train_class = c
 			_open_site(gen.site("home")))
-		b.custom_minimum_size = Vector2(0, 64)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 21)
-		if _w >= 1080.0:   # larger text at 16:9: the words need the room
-			b.icon = Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
-			b.expand_icon = true
-		var fs := 21   # "Belagerung" ran over the plate's ends
-		while fs > 15 and UiKit.display_font(700).get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (_w - 32.0) / 5.0 - (56.0 if _w < 1080.0 else 100.0):
-			fs -= 1
-		b.add_theme_font_size_override("font_size", fs)
-		if c == _train_class:
-			b.add_theme_stylebox_override("normal", UiSkin.plate("button_pressed", 12.0, 10.0))
-			b.add_theme_color_override("font_color", Color.WHITE)
-	# the class's five tiers, two columns where they fit
+		b.set_meta("tab", true)
+		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 60)
+		b.icon = Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
+		b.add_theme_constant_override("icon_max_width", 40)
+		b.set_meta("fit_w", b.custom_minimum_size.x)
+		b.add_theme_font_size_override("font_size", 22)
+		Gallery.choose(b, c == _train_class)
+	# the class's five tiers side by side
 	_train_rows.clear()
-	# (a second column only where a price of four resources still has room beside this language's Train buttons)
-	_train_bw = maxf(112.0, UiKit.display_font(700).get_string_size(Lang.f("Train %d", 5), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 42.0)
-	var cols := 2 if (_w - 14.0) * 0.5 - 106.0 - 2.0 * _train_bw >= 225.0 else 1
-	var grid := _grid(cols)
+	var list := []
 	for t in Game.TROOPS:
 		var d: Dictionary = UnitDefs.TROOPS[t]
 		var special: bool = d.has("elite") or d.get("special", false)
@@ -1890,59 +1900,19 @@ func _city_panel() -> void:
 			continue
 		if special and d.has("elite") and d["elite"] != Game.domain:
 			continue
-		_troop_row(grid, t, (_w - 14.0 * (cols - 1)) / cols)
+		list.append(t)
+	var row := _row(8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var cw := floorf((_w - 32.0) / 5.0)
+	var ch := clampf(_panel.get_viewport_rect().size.y - 130.0 - 92.0 - 66.0 - 60.0 - 176.0, 210.0, minf(cw * 1.28, 330.0))
+	for t in list:
+		_train_rows.append(Gallery.troop(self, row, t, cw, ch))
 	_city_key = ""
 	_update_training_line()
 
 
-var _train_bw := 112.0       # how wide a Train button is in this language
+var _city_facts := {}
 var _train_rows: Array = []      # [troop, its home-count label, its cost box, its Train buttons, the price's room]
-
-
-## One troop to train: portrait, name and how many are home, its price, Train 1 and 5 (or what opens it), always in
-## the same columns. Hold it for its numbers.
-func _troop_row(parent: Control, t: String, width: float) -> void:
-	var ok := Game.unlocked(t)
-	var row := _cell(parent, width)
-	HoldCard.on(row, Details.troop.bind(t))
-	var pic := UiKit.picture(Icons.troop(t), 76)
-	row.add_child(pic)
-	var home := UiKit.label(pic, "", 21, Color(1.0, 0.95, 0.75))   # how many are home, on the portrait's corner
-	home.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	home.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	home.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	home.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.01, 0.95))
-	home.add_theme_constant_override("outline_size", 9)
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 0)
-	row.add_child(col)
-	var nm := UiKit.label(col, Lang.f("T%d  %s", [int(UnitDefs.TROOPS[t]["tier"]), Game.TROOP_NAME[t]]), 24, Color(1.0, 0.95, 0.85) if ok else Color(0.68, 0.66, 0.62))
-	nm.clip_text = true
-	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UiKit.fit(nm)
-	var cost := HBoxContainer.new()
-	cost.add_theme_constant_override("separation", 4)
-	col.add_child(cost)
-	var btns := []
-	if ok:
-		for n in [1, 5]:
-			btns.append(UiKit.small_button(row, Lang.f("Train %d", n), func():
-				if Game.train(t, n) == 0:
-					SfxBus.play("error")
-					_show_toast("Not enough resources." if Game.unlocked(t) else "Locked.")
-				else:
-					SfxBus.play("train"), Vector2(112, 68), 21))
-	else:
-		pic.self_modulate = Color(0.45, 0.45, 0.5)
-		UiKit.label(cost, "Not yet open", 21, Color(0.62, 0.6, 0.57))
-		var lock := _cell(row, 234.0, 6)   # as wide as the two buttons
-		lock.add_child(UiKit.picture(Icons.res("ui_lock"), 40))
-		var why := UiKit.label(lock, Details.unlock_text(t), 21, Color(0.8, 0.74, 0.62))
-		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_train_rows.append([t, home, cost, btns, width - 106.0 - 2.0 * _train_bw])
 
 
 ## A price as icons and numbers, red where the stock is short.
@@ -1969,269 +1939,19 @@ static func _price(box: HBoxContainer, c: Dictionary, room: float = 0.0) -> void
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
-## The god (domain and Awakened body) and the champion who leads attacks.
+## The champions: who leads, who can be recruited (Gallery).
 func _heroes_panel() -> void:
-	_clear_panel()
-	_panel_site = ""
-	selected_march = -1
-	var choosing := Game.can_change_domain()   # stage 0: a row of the five gods too, so a lower header
-	if choosing:
-		UiKit.close_x(UiSkin.header(_panel_box, Lang.t("Your god and champion"), "gods", 34, 76.0), _close_panel)
-	else:
-		_title("Your god and champion", "gods")
-	# (back to 10 in _clear_panel); 4 with the gods' row: with larger text in fr, es, it, pt_BR and pl the paragraph
-	# takes three lines and the list scrolled by 5 px (QA 22 Dec 2026, 2400x1080)
-	_panel_box.add_theme_constant_override("separation", 4 if choosing else 6)
-	var dom := _row(8)
-	for dm in (UnitDefs.DOMAIN_ORDER if Game.can_change_domain() else []):
-		var b := _button(dom, UnitDefs.DOMAINS[dm]["name"], func():
-			Game.set_domain(dm)
-			_heroes_panel())
-		b.custom_minimum_size = Vector2(0, 62)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 20)
-		HoldCard.on(b, Details.domain.bind(dm))
-		b.disabled = dm != Game.domain and not Game.can_change_domain()
-		b.icon = Icons.domain(dm)
-		b.expand_icon = true
-		if dm == Game.domain:
-			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[dm]["col"])
-	var bodies := _row(10)
-	for body in UnitDefs.DOMAINS[Game.domain]["bodies"]:
-		var b := _button(bodies, Lang.f("Awakened: %s", UnitDefs.GODS[body]["name"]), func():
-			if not Game.set_god_body(body):
-				if body != Game.god_body:
-					_rebirth_modal(2, UnitDefs.GODS[body]["name"], _heroes_panel)
-				return
-			if Game.voice_body() != "":
-				SfxBus.voice("%s_greet_%s" % [Game.domain, body.to_lower()])
-			_heroes_panel())
-		b.custom_minimum_size = Vector2(0, 62)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 23 if Lang.code == "en" else 21)
-		HoldCard.on(b, Details.god_body.bind(body))
-		b.icon = Icons.portrait(body)
-		b.expand_icon = true
-		if body == Game.god_body:
-			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	# the god and the champions in one paragraph under the god's bodies, and the lead's line beside the buttons at the
-	# foot: the list fits at 16:9 with larger text (it scrolled, 930 against 809)
-	var about := Lang.f("%s, %s. Stage: %s (%d Faith earned%s).", [UnitDefs.DOMAINS[Game.domain]["god"], Game.god_name(),
-			Game.stage_name(), Game.faith_total, "" if Game.stage() >= 4 else Lang.f(", next at %d", UnitDefs.STAGE_FAITH[Game.stage() + 1])]) + ("" if choosing else " " + Lang.t("Chosen for this Age.")) + " " + \
-			Lang.f("Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d.", [Game.sigils, Game.relics])
-	var tap := about + " " + Lang.t("Tap yours to lead; tap another to recruit it with Sigils.")
-	# with the five gods' row, a fourth line would make the list scroll (German): the hint goes, the hold cards stay
-	var four: bool = ThemeDB.fallback_font.get_multiline_string_size(tap, HORIZONTAL_ALIGNMENT_LEFT, _w, 22).y > 3.5 * ThemeDB.fallback_font.get_height(22)
-	_text(about if choosing and four else tap, 22)
-	var grid := _grid(5, 8)
-	grid.add_theme_constant_override("v_separation", 2)   # 25 champions in five rows: close together
-	for c in UnitDefs.CHAMPION_ORDER:
-		var cd: Dictionary = UnitDefs.CHAMPIONS[c]
-		var b := Button.new()
-		var own: bool = Game.champs.has(c)
-		b.text = (Lang.f("%s\nLv %d", [c, int(Game.champs[c]["lv"])])) if own \
-				else Lang.f("%s\n%d Sigils", [c, Champions.RECRUIT[cd["rarity"]]])
-		if not own:
-			b.add_theme_color_override("icon_normal_color", Color(0.45, 0.45, 0.5))
-			b.add_theme_color_override("font_color", Color(0.74, 0.72, 0.68))
-		b.icon = Icons.portrait(c)
-		b.expand_icon = true
-		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), CHAMP_CELL_H)   # two lines of a name and a price
-		b.add_theme_font_size_override("font_size", 18)
-		if Lang.code != "en":   # "20 Pieczęci" beside the portrait: smaller letters rather than cut ones (larger text too)
-			var need := 0.0
-			for line in b.text.split("\n"):
-				need = maxf(need, ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
-			var room := b.custom_minimum_size.x - 82.0
-			if need > room:
-				b.add_theme_font_size_override("font_size", maxi(14, int(18.0 * room / need)))
-		b.focus_mode = Control.FOCUS_NONE
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		HoldCard.on(b, Details.champion.bind(c))
-		if c == Game.champion:
-			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-		elif cd["domain"] == Game.domain:
-			b.add_theme_color_override("font_color", UnitDefs.DOMAINS[Game.domain]["col"].lightened(0.35))
-		b.pressed.connect(func():
-			if Game.champs.has(c):
-				if Game.champion_home:
-					Game.champion = c
-					if Game.second == c and Game.second_home:
-						Game.second = ""
-				else:
-					_refuse("Your champion is away with a march.")
-				_heroes_panel()
-			else:
-				var why := Game.recruit(c)
-				if why != "":
-					SfxBus.play("error")
-					_show_toast(why)
-				else:
-					SfxBus.play("champion")
-					_show_toast(Lang.f("%s joins you.", cd["name"]))
-					_heroes_panel())
-		grid.add_child(b)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_panel_box.add_child(row)
-	var ob := OptionButton.new()
-	ob.add_theme_font_size_override("font_size", 22)
-	ob.custom_minimum_size = Vector2(330, 62)
-	ob.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE   # a hold shows its details, not the list
-	ob.add_item("No second champion")
-	ob.set_item_metadata(0, "")
-	for cid in UnitDefs.CHAMPION_ORDER:
-		if Game.champs.has(cid) and cid != Game.champion:
-			ob.add_item(Lang.f("Second: %s (Lv%d)", [cid, int(Game.champs[cid]["lv"])]))
-			ob.set_item_metadata(ob.item_count - 1, cid)
-			if cid == Game.second:
-				ob.select(ob.item_count - 1)
-	ob.disabled = not Game.second_home or ob.item_count < 2
-	HoldCard.on(ob, {"title": "Second champion", "icon": Icons.res("ui_star"), "lines": [
-			Lang.t("Fights beside your lead champion with its own strength and skill."),
-			Lang.t("The march's bonuses, talents and gear still come from the lead.")]})
-	ob.item_selected.connect(func(i):
-		var why := Game.set_second(ob.get_item_metadata(i))
-		if why != "":
-			_refuse(why)
-		_heroes_panel())
-	row.add_child(ob)
-	_button(row, "Train champion", func(): _champion_panel(Game.champion)).custom_minimum_size = Vector2(200, 62)
-	# the lead is the gold name in the list; its rarity, domain and skill are on its hold card and in Train champion
-	# (the line "Kael Ashbrand - Legendary, ..." under the list cost the room the list needed)
-	_panel.visible = true
+	Gallery.heroes(self)
 
 
-## Talents: one point a level from level 10; Field talents help the marches this champion leads, Garrison and
-## Gathering talents help your city while this is your lead champion.
-func _talent_rows(id: String) -> void:
-	var c: Dictionary = Game.champs[id]
-	_text(Lang.f("%d talent [point|points] to spend%s.", [
-			Champions.talent_points(c), "" if int(c["lv"]) >= Champions.TALENT_FROM else Lang.f(" (from level %d)", Champions.TALENT_FROM)]) + " " +
-			Lang.t("Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."))
-	for path in Champions.PATHS:
-		var row := _row(8)
-		var pl := Label.new()
-		pl.text = Champions.PATH_NAME[path]
-		pl.custom_minimum_size = Vector2(130, 0)
-		pl.add_theme_font_size_override("font_size", 23)
-		pl.add_theme_color_override("font_color", UiKit.GOLD)
-		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(pl)
-		for t in Champions.TALENTS:
-			var td: Dictionary = Champions.TALENTS[t]
-			if td["path"] != path:
-				continue
-			var rk := int(c.get("talents", {}).get(t, 0))
-			var b := _button(row, Lang.f("%s %d/%d\n%s", [td["name"], rk, Champions.TALENT_MAX, td["text"]]), func():
-				var why := Game.learn_talent(id, t)
-				SfxBus.play("error" if why != "" else "claim")
-				if why != "":
-					_show_toast(why)
-				_champion_panel(id, "talents"))
-			b.custom_minimum_size = Vector2(0, 112)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.set_meta("bare", true)
-			UiSkin.clear_ends(b, 0.0, true)
-			b.add_theme_font_override("font", ThemeDB.fallback_font)
-			b.add_theme_font_size_override("font_size", (20 if Lang.code == "en" else 18) if _w >= 1080.0 else (18 if Lang.code == "en" else 17))
-			UiKit.wrap_text(b, (_w - 130.0 - 32.0) / 4.0)
-			HoldCard.on(b, Details.talent.bind(id, t))
-			if rk > 0:
-				b.add_theme_color_override("font_color", Color(0.75, 1.0, 0.7))
-	var close := HBoxContainer.new()
-	close.add_theme_constant_override("separation", 12)
-	_panel_box.add_child(close)
-	var rb := _button(close, "Reset talents (50 Ichor)", func():
-		var why := Game.reset_talents(id)
-		SfxBus.play("error" if why != "" else "click")
-		if why != "":
-			_show_toast(why)
-		_champion_panel(id, "talents"))
-	rb.custom_minimum_size = Vector2(380, 60)
-	_button(close, "Back", _heroes_panel)
-	_panel.visible = true
+## The god: his stages, his domain, his body (Gallery).
+func _god_panel() -> void:
+	Gallery.god(self)
 
 
-## A champion's growth: level and XP, stars (Sigils) with the passives they unlock, gear (Forge, Relics).
+## A champion's growth: level and XP, stars (Sigils) with the passives they unlock, gear (Forge, Relics); or the talents.
 func _champion_panel(id: String, tab := "growth") -> void:
-	if not Game.champs.has(id):
-		return
-	_clear_panel()
-	_panel_site = ""
-	var cd: Dictionary = UnitDefs.CHAMPIONS[id]
-	var c: Dictionary = Game.champs[id]
-	_title(Lang.f("%s  ·  level %d  ·  stars %d of %d", [cd["name"], int(c["lv"]), int(c["stars"]), Champions.MAX_STARS]), "gods")
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 10)
-	_panel_box.add_child(tabs)
-	for tb in [["growth", "Level, stars, gear"], ["talents", Lang.f("Talents (%d)", Champions.talent_points(c))]]:
-		var b := _button(tabs, tb[1], func(): _champion_panel(id, tb[0]))
-		b.custom_minimum_size = Vector2(minf(360.0, (_w - 330.0) / 2.0), 62)   # the star-up button stands beside them
-		b.add_theme_font_size_override("font_size", 22)
-		b.set_meta("fit_w", b.custom_minimum_size.x)
-		if tb[0] == tab:
-			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	if tab == "talents":
-		_talent_rows(id)
-		return
-	var pw := Game.champ_power(id)
-	_text(Lang.f("%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d", [cd["rarity"],
-			UnitDefs.DOMAINS[cd["domain"]]["name"], cd["skill_name"], pw["hp"], pw["dmg"],
-			Lang.t(" (with Kinship)") if cd["domain"] == Game.domain else "", Game.sigils, Game.relics, Game.resources["ore"]]))
-	if int(c["lv"]) < Champions.MAX_LV:
-		_text(Lang.f("XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow).", [
-				int(c["xp"]), Champions.xp_need(int(c["lv"])), int(c["lv"]) + 1]))
-	var srow := _row(14)
-	var pas := PackedStringArray()
-	for st in Champions.PASSIVES:
-		pas.append(Lang.f("» %s (%d [star|stars]): %s" if int(c["stars"]) >= st else "• %s (%d [star|stars]): %s",
-				[Champions.PASSIVES[st]["name"], st, Champions.PASSIVES[st]["text"]]))
-	var pl := Label.new()
-	pl.text = "\n".join(pas)
-	pl.add_theme_font_size_override("font_size", 21)
-	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	srow.add_child(pl)
-	if int(c["stars"]) < Champions.MAX_STARS:
-		var sb := _button(tabs, Lang.f("Star up: %d Sigils", Champions.STAR_COST[int(c["stars"])]), func():   # beside the tabs: the passives get the whole width
-			var why := Game.star_up(id)
-			SfxBus.play("error" if why != "" else "stage_up")
-			if why != "":
-				_show_toast(why)
-			_champion_panel(id))
-		sb.custom_minimum_size = Vector2(300, 64)
-		sb.set_meta("fit_w", _w - 2.0 * minf(360.0, (_w - 330.0) / 2.0) - 20.0)   # what the tabs leave
-		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_text(Lang.f("Gear (forged at the Forge, Forge level %d):", Game.level("forge")))
-	for slot in Champions.SLOTS:
-		var t := int(c["gear"][slot])
-		var row := _row(14)
-		HoldCard.on(row, Details.gear.bind(id, slot))
-		var l := Label.new()
-		l.text = Lang.f("%s: %s   (%s)", [Champions.SLOT_NAME[slot], Lang.f("%s tier %d", [Champions.TIER_NAME[t], t]) if t > 0 else "none",
-				Champions.SLOT_TEXT[slot]])
-		l.add_theme_font_size_override("font_size", 22)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(l)
-		if t < 5:
-			var cost := Champions.gear_cost(t + 1)
-			var b := _button(row, Lang.f("Forge: %d Relics, %d Ore", [cost["relics"], cost["ore"]]), func():
-				var why := Game.forge_gear(id, slot)
-				SfxBus.play("error" if why != "" else "forge")
-				if why != "":
-					_show_toast(why)
-				_champion_panel(id))
-			b.custom_minimum_size = Vector2(380, 62)
-			b.add_theme_font_size_override("font_size", 21)
-	var close := HBoxContainer.new()
-	close.add_theme_constant_override("separation", 12)
-	_panel_box.add_child(close)
-	_button(close, "Back", _heroes_panel)
-	_panel.visible = true
+	Gallery.champion(self, id, tab)
 
 
 func _update_training_line() -> void:
@@ -2239,23 +1959,27 @@ func _update_training_line() -> void:
 	if tl == null:
 		return
 	var sp := _panel_box.find_child("TrainSpeed", true, false) as Button
+	var tb := tl.get_parent() as ProgressBar
 	sp.disabled = Game.training.is_empty()
 	if Game.training.is_empty():
 		tl.text = "Training: idle" if not Game.starving() else "OUT OF GRAIN: training and healing have stopped."
+		tb.value = 0.0
 	else:
 		var q: Dictionary = Game.training[0]
 		tl.text = Lang.f("Training: %s (%s)%s", [Game.TROOP_NAME[q["type"]], WorldOverlay._clock(q["left"]),
 				Lang.f("  +%d queued", (Game.training.size() - 1)) if Game.training.size() > 1 else ""])
-	tl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45) if Game.starving() else Color(0.75, 0.95, 0.75))
+		tb.step = 0.001
+		tb.max_value = 1.0
+		tb.value = 1.0 - clampf(float(q["left"]) / maxf(0.1, float(Game.COST[q["type"]]["time"])), 0.0, 1.0)
+	tl.add_theme_color_override("font_color", Color(1.0, 0.66, 0.55) if Game.starving() else Color(1.0, 0.96, 0.88))
 	var key := "%s %s %s" % [Game.resources, Game.army, Game.build_queue.size()]
 	if key == _city_key:
 		return
 	_city_key = key
-	(_panel_box.find_child("CityLine", true, false) as Label).text = \
-			Lang.f("Sanctum %d  ·  builders %d/%d busy", [Game.level("sanctum"), Game.build_queue.size(), Game.builders()]) + \
-			("  ·  " + Lang.t("output ready") if _city_output_ready() else "") + "\n" + \
-			Lang.f("%d [troop|troops] home, eating %d Grain an hour", [Game.army_size(), Game.upkeep()]) + "  ·  " + \
-			Lang.f("%s is home" if Game.hero_home else "%s is away", Game.god_name())
+	_city_facts["sanctum"].text = str(Game.level("sanctum"))
+	_city_facts["builders"].text = "%d/%d" % [Game.build_queue.size(), Game.builders()]
+	_city_facts["troops"].text = UiKit.short(Game.army_size())
+	_city_facts["eat"].text = Lang.f("-%d/h", Game.upkeep())
 	for r in _train_rows:
 		var home := int(Game.army.get(r[0], 0))
 		r[1].text = str(home) if home > 0 else ""
@@ -2320,26 +2044,28 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			room -= int(_send_counts[t])
 		_send_hero = _send_hero and bool(_keep["hero"])
 	# what goes, and the button, on top: no scrolling to send a march
-	var go := _row(14)
+	var go := _row(12)
 	if Game.army_size() == 0 and not (kind == "attack" and Game.hero_home):
 		_text("No troops at home. Train some in your city.")
 	_button(go, "Attack" if kind == "attack" else "Gather", func(): _send(kind, s)).custom_minimum_size = Vector2(240, 72)
-	(go.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER   # the text beside it can be 4 lines tall
-	var info := UiKit.label(go, "", 25, Color(0.8, 0.9, 1.0))
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	(go.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var faces := HBoxContainer.new()   # who leads: portraits
+	faces.add_theme_constant_override("separation", 6)
+	go.add_child(faces)
+	var load_bar := Gallery.bar(go, 0.0, 1.0, " ", 40.0, 22)
+	load_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	var info := load_bar.get_child(0) as Label
 	var wall_lv: int = Game.lord_level(WorldGen.ring_of(s["pos"])) if s["kind"] == "city" else int(s.get("level", 1))
 	var relief: bool = _send_event.get("event", "") == "siege"
 	# the walls (or, at your own place, the besiegers and the odds) on a line of their own under the button, the
 	# panel's whole width: beside the button it took a narrow column and four lines
-	var walls := UiKit.label(_panel_box, "", 23, Color(0.8, 0.9, 1.0))
+	var walls := UiKit.label(_panel_box, "", 22, Color(0.92, 0.88, 0.80))
 	walls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	walls.custom_minimum_size = Vector2(_w, 0)
 	walls.visible = false
 	if kind == "attack" and not relief:
 		HoldCard.on(walls, Details.walls.bind(s["kind"], wall_lv))
-		HoldCard.on(info, Details.walls.bind(s["kind"], wall_lv))
+		HoldCard.on(load_bar, Details.walls.bind(s["kind"], wall_lv))
 	var counts := {}   # type -> its count label
 	var hero_box := []
 	var clear_box := []
@@ -2356,21 +2082,28 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 			hero_box[0].set_pressed_no_signal(_send_hero)
 		if not clear_box.is_empty():
 			clear_box[0].text = "Clear" if total > 0 else "Fill"
+		load_bar.max_value = maxi(1, Game.march_cap())
+		load_bar.value = total
 		if kind == "gather":
 			info.text = Lang.f("Sending %d / %d   carries %d of %d", [total, Game.march_cap(), mini(c, need), need])
 		else:
 			var wl := Details.walls_line(s["kind"], wall_lv, Game.breach(_send_counts, _send_hero))
 			if relief:   # your own place: its walls are not against you; the besiegers' strength and the odds are
 				wl = _relief_line(s)
-			var leads := PackedStringArray()
+			var leads := []
 			if _send_hero:
-				leads.append(Lang.t(Game.god_name()))
+				leads.append([Hud.god_picture(), Details.god_body.bind(Game.god_body)])
 			if Game.champion != "" and Game.champion_home:
-				leads.append(Game.champion)
+				leads.append([Game.champion, Details.champion.bind(Game.champion)])
 				if Game.second != "" and Game.second_home:
-					leads.append(Game.second)
-			info.text = Lang.f("Sending %d / %d troops", [total, Game.march_cap()]) + \
-					("\n" + Lang.f("Led by %s", ", ".join(leads)) if not leads.is_empty() else "")
+					leads.append([Game.second, Details.champion.bind(Game.second)])
+			if faces.get_meta("who", "") != str(leads):
+				faces.set_meta("who", str(leads))
+				for f in faces.get_children():
+					f.queue_free()
+				for e in leads:
+					Gallery.face(faces, e[0], "", 70.0, UnitDefs.DOMAINS.get(UnitDefs.domain_of(e[0]) if not String(e[0]).begins_with("seed_") else Game.domain, {}).get("col", Color(0.5, 0.4, 0.3)), e[1])
+			info.text = Lang.f("Sending %d / %d troops", [total, Game.march_cap()])
 			walls.text = wl
 			walls.visible = wl != ""
 	if kind == "attack" and Game.hero_home:
@@ -2403,17 +2136,17 @@ func _send_rows(kind: String, s: Dictionary) -> void:
 				_send_counts[t] = 0 if none else mini(Game.army[t], left)
 				left -= int(_send_counts[t])
 			refresh.call(), Vector2(110, 62)))
-	var cols := clampi(int((_w + 14.0) / 390.0), 1, 4)
+	var cols := clampi(int((_w + 14.0) / 420.0), 1, 3)
 	var grid := _grid(cols)
-	grid.add_theme_constant_override("v_separation", 2)   # a long list: rows close together
+	grid.add_theme_constant_override("v_separation", 4)   # a long list: rows close together
 	for t in Game.TROOPS:
 		if Game.army[t] == 0:
 			continue
 		var by: int = maxi(1, int(Game.army[t]) / 20)   # big contingents move in bigger steps
-		var cell := _cell(grid, (_w - 14.0 * (cols - 1)) / cols)
-		HoldCard.on(cell, Details.troop.bind(t))
-		cell.add_theme_constant_override("separation", 8)
-		cell.add_child(UiKit.picture(Icons.troop(t), 52))
+		var cell := Gallery.tray(grid, "row", 8)
+		(cell.get_parent() as Control).custom_minimum_size = Vector2(floorf((_w - 14.0 * (cols - 1)) / cols), 0)
+		HoldCard.on(cell.get_parent(), Details.troop.bind(t))
+		cell.add_child(UiKit.picture(Icons.troop(t), 58))
 		# the name and the count on one line: a row as tall as its buttons, so a whole army scrolls less
 		var col := HBoxContainer.new()
 		col.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -2569,7 +2302,6 @@ const MARCH_LINE := {
 	"scout": {"out": "Scouting %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"},
 	"": {"out": "Marching to %s\n%s", "work": "Gathering at %s\n%s", "battle": "Fighting at %s", "back": "Back from %s\n%s"}}
 const SIDE := 340.0      # the minimap's and the navigation's columns
-const CHAMP_CELL_H := 62.0  # a champion in the Champions list: portrait, name and level or price (was 78)
 const CHIP_W := 322.0     # a march chip: the left column, clear of an open panel's frame
 const CHIP_ROOM := 244.0  # room for the text of a march chip (CHIP_W less the icon and margins)
 var _w := 1200.0         # width of what is in the open panel
@@ -2700,7 +2432,7 @@ func _build_hud() -> void:
 	ui.add_child(ov)
 
 	# the top: the god's plate, the stocks, the day, the menu (Hud)
-	_top = Hud.top(ui, _heroes_panel, _season_panel, _open_menu)
+	_top = Hud.top(ui, _god_panel, _season_panel, _open_menu)
 	_res_labels = _top["chips"]
 	_army_label = _top["troops"]
 	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
@@ -2719,7 +2451,7 @@ func _build_hud() -> void:
 	nav.offset_bottom = -8
 	nav.offset_top = -8
 	nav.alignment = BoxContainer.ALIGNMENT_END
-	nav.add_theme_constant_override("separation", 4)
+	nav.add_theme_constant_override("separation", -18)   # (a Button counts its line twice under a picture)
 	ui.add_child(nav)
 	_blockers.append(nav)
 	_event_btn = Hud.medal(nav, "Weekly event", Icons.res("ui_event"), _event_panel, 88.0, "medal", 144.0)
@@ -2784,9 +2516,9 @@ func _build_hud() -> void:
 	var eyes := VBoxContainer.new()
 	eyes.anchor_top = 1.0
 	eyes.anchor_bottom = 1.0
-	eyes.offset_left = 24 + Minimap.SIZE - 26.0
-	eyes.offset_top = -154
-	eyes.offset_bottom = -14
+	eyes.offset_left = 24 + Minimap.SIZE + 2.0
+	eyes.offset_top = -148
+	eyes.offset_bottom = -8
 	eyes.add_theme_constant_override("separation", 6)
 	ui.add_child(eyes)
 	for e in [["Whole map", "ui_map", func():
@@ -3093,11 +2825,12 @@ func _powers_panel() -> void:
 	_title("Divine powers", "powers")
 	for id in Divine.ORDER[dm]:
 		var p: Dictionary = Divine.POWERS[id]
-		var row := _row(16)
-		HoldCard.on(row, Details.power.bind(id))
+		var row := Gallery.tray(_panel_box, "row", 14)
+		(row.get_parent() as Control).custom_minimum_size = Vector2(_w, 0)
+		HoldCard.on(row.get_parent(), Details.power.bind(id))
 		var ic := TextureRect.new()
 		ic.texture = Icons.power(id)
-		ic.custom_minimum_size = Vector2(88, 88)
+		ic.custom_minimum_size = Vector2(84, 84)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(ic)
@@ -3122,7 +2855,10 @@ func _powers_panel() -> void:
 		tx.add_theme_font_size_override("font_size", 23)
 		col.add_child(tx)
 		var b := _button(row, "Cast", func(): _cast(id))
-		b.custom_minimum_size = Vector2(250, 76)
+		b.custom_minimum_size = Vector2(230, 70)
+		b.set_meta("fit_w", 240.0)
+		if st == "ready" or st == "":
+			b.set_meta("primary", true)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.add_theme_font_size_override("font_size", 23)
 		match st:

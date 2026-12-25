@@ -34,7 +34,6 @@ var _tap_start := Vector2.ZERO
 var _tap_time := 0.0
 var _pinch_d := 0.0
 
-var _info: Label
 var _sel_label: Label
 var _banner: Label
 var _cast_btn: Button
@@ -627,9 +626,13 @@ func _check_end() -> void:
 func _end(won: bool) -> void:
 	over = true
 	_won = won
-	if _return_btn:
-		_return_btn.text = "Return to map"
-		_return_btn.custom_minimum_size = Vector2(320, 96)
+	for c in _hud_parts:   # the fight's own controls go: the end has the screen
+		if is_instance_valid(c):
+			c.visible = false
+	_buttons.clear()
+	var paid := Game.spoils(camp) if won and not camp.is_empty() else {}
+	_return_btn = BattleHud.result(_banner.get_parent(), won, _fallen(), paid, _learned(won), _return_to_map)
+	_buttons.append(_return_btn)
 	_banner.text = "Victory" if won else "Defeat"   # (shown in capitals: the banner is uppercase)
 	_end_art(won)
 	SfxBus.music("")
@@ -643,6 +646,24 @@ func _end(won: bool) -> void:
 				u.play("Cheer")
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3) if won else Color(1.0, 0.35, 0.3))
 	_banner.visible = true
+
+
+## Who of the march is not standing at the end, by kind.
+func _fallen() -> Dictionary:
+	var out := {}
+	if camp.is_empty():
+		return out
+	var left: Dictionary = _state()["mine"]
+	for t in _sent:
+		var n := int(_sent[t]) - (int(left[t][0]) if left.has(t) else 0)
+		if n > 0:
+			out[t] = n
+	return out
+
+
+func _learned(won: bool) -> String:
+	var led := String(camp.get("champion", ""))
+	return Lang.f("%s learns: +%d XP", [led, Champions.battle_xp(int(camp.get("level", 1)), won)]) if led != "" else ""
 
 
 ## The field answers the end of the battle: won, the god's sign opens round your leader, light rises from those who stand and
@@ -681,8 +702,8 @@ func _end_art(won: bool) -> void:
 	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	band.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	band.anchor_right = 1.0
-	band.anchor_top = 0.5
-	band.anchor_bottom = 0.5
+	band.anchor_top = 0.24
+	band.anchor_bottom = 0.24
 	band.offset_top = -150
 	band.offset_bottom = 150
 	band.modulate = Color(0.85, 0.85, 0.85, 0.0)
@@ -720,25 +741,10 @@ func _process(delta: float) -> void:
 	_sun.directional_shadow_max_distance = cam.distance * 1.35 + 14.0
 	time += delta
 	_divine_tick(delta)
-	if camp.is_empty():
-		_info.text = Lang.f("Ember host %d   |   Rival warband %d   |   %s", [
-			_units(0, true).size(), _units(1, true).size(),
-			Lang.t("They march!") if time >= enemy_attack_at else Lang.f("They march in %ds", ceili(enemy_attack_at - time))])
-	else:
-		_info.text = Lang.f("%s   |   Your army %d   |   %s %d" if camp.get("site_kind", "") == "defend" else "%s   |   Your march %d   |   %s %d", [camp.get("name", "Hollow"),
-				_heads(0), {"city": "Defenders", "defend": "Attackers", "siege": "Besiegers", "caravan": "Guards"}.get(camp.get("site_kind", ""), "Hollow"),
-				_heads(1)])
-	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
-		var left: float = hero.get("cast_ready_in")
-		_cast_btn.disabled = not hero.call("can_cast")
-		_cast_btn.text = ("Aim: drag" if _aiming else "Fire Burst") if left <= 0.0 else Lang.f("Fire Burst %ds", ceili(left))
-	elif is_instance_valid(hero) and hero.alive and hero.skill != "":
-		var left2: float = maxf(0.0, hero._skill_t)
-		_cast_btn.disabled = left2 > 0.0
-		_cast_btn.text = hero.skill_name if left2 <= 0.0 else Lang.f("%s %ds", [hero.skill_name, ceili(left2)])
-	else:
-		_cast_btn.disabled = true
-		_cast_btn.text = "Fire Burst"
+	_hud_t -= delta
+	if _hud_t <= 0.0 and not over:
+		_hud_t = 0.2
+		_update_hud()
 	if _seed_bar and _seed_bar.visible:
 		for b in _seed_bar.get_children():
 			if b is Button:
@@ -1151,8 +1157,10 @@ func _on_unit_damaged(u: Unit, amount: float) -> void:
 func _update_sel_label() -> void:
 	if _sel_label == null:
 		return
+	_hud_t = 0.0      # the cards light up with the selection
 	if selection.is_empty():
 		_sel_label.text = "Tap a unit to select it"
+		_sel_label.visible = time < 12.0 and not over      # a word at the start, then the field is free
 		return
 	var counts := {}
 	for s in selection:
@@ -1161,9 +1169,16 @@ func _update_sel_label() -> void:
 	for k in counts:
 		parts.append(Lang.count(counts[k], k))
 	_sel_label.text = Lang.f("Selected: %s", ", ".join(parts))
+	_sel_label.visible = not over
 
 
 # ------------------------------------------------------------------------------------------------------ HUD
+
+var _versus: BattleHud.Versus
+var _cards: HBoxContainer
+var _hud_parts: Array = []     # what goes when the battle is over
+var _hud_t := 0.0
+
 
 func _build_hud() -> void:
 	var ui := CanvasLayer.new()
@@ -1173,53 +1188,79 @@ func _build_hud() -> void:
 	bars.cam = cam
 	ui.add_child(bars)
 
-	_info = Label.new()
-	_info.position = Vector2(24, 16)
-	_info.add_theme_font_size_override("font_size", 28)
-	_info.add_theme_color_override("font_outline_color", Color.BLACK)
-	_info.add_theme_constant_override("outline_size", 6)
-	UiSkin.backed(_info, 30.0, 8.0)
-	ui.add_child(_info)
+	_versus = BattleHud.Versus.new()
+	ui.add_child(_versus)
+	_versus.pics = [Icons.portrait(Hud.god_picture() if camp.get("hero", true) else String(camp.get("champion", ""))), Icons.res("ui_defend")]
+	_hud_parts.append(_versus)
+
+	# upper right: the way out
+	var way := HBoxContainer.new()
+	way.anchor_left = 1.0
+	way.anchor_right = 1.0
+	way.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	way.offset_right = -10
+	way.offset_top = 10
+	way.add_theme_constant_override("separation", 4)
+	ui.add_child(way)
+	_hud_parts.append(way)
+	if camp.is_empty():
+		_medal(way, "Restart", Icons.res("speedup"), func(): get_tree().reload_current_scene())
+		_medal(way, "World map", Icons.res("ui_map"), func(): Veil.go(get_tree(), WORLD))
+	else:
+		_return_btn = _medal(way, "Retreat", Icons.res("ui_march"), _return_to_map)
+
+	# lower left: everybody, nobody; the middle: a card for each kind; lower right: the god
+	var left := HBoxContainer.new()
+	left.anchor_top = 1.0
+	left.anchor_bottom = 1.0
+	left.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	left.offset_left = 10
+	left.offset_bottom = -10
+	left.offset_top = -10
+	left.add_theme_constant_override("separation", 4)
+	ui.add_child(left)
+	_hud_parts.append(left)
+	_medal(left, "Select all", Icons.res("ui_banner"), _select_all)
+	_medal(left, "Clear", Icons.res("ui_wait"), _clear_selection)
+	_cards = HBoxContainer.new()
+	_cards.anchor_left = 0.5
+	_cards.anchor_right = 0.5
+	_cards.anchor_top = 1.0
+	_cards.anchor_bottom = 1.0
+	_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cards.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cards.offset_bottom = -14
+	_cards.offset_top = -14
+	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cards.add_theme_constant_override("separation", 6)
+	ui.add_child(_cards)
+	_hud_parts.append(_cards)
+	_cast_btn = BattleHud.power(ui, Game.domain, _cast)
+	_buttons.append(_cast_btn)
+	_hud_parts.append(_cast_btn)
+	HoldCard.on(_cast_btn, _power_card)
 
 	_sel_label = Label.new()
-	_sel_label.position = Vector2(24, 74)
-	_sel_label.add_theme_font_size_override("font_size", 26)
-	_sel_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
-	_sel_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_sel_label.add_theme_constant_override("outline_size", 6)
-	UiSkin.backed(_sel_label, 30.0, 8.0)
+	_sel_label.anchor_left = 0.5
+	_sel_label.anchor_right = 0.5
+	_sel_label.anchor_top = 1.0
+	_sel_label.anchor_bottom = 1.0
+	_sel_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_sel_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_sel_label.offset_bottom = -138
+	_sel_label.offset_top = -138
+	_sel_label.add_theme_font_size_override("font_size", 23)
+	_sel_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+	UiSkin.backed(_sel_label, 34.0, 6.0)
 	ui.add_child(_sel_label)
+	_hud_parts.append(_sel_label)
 	_update_sel_label()
-
-	var bar := HBoxContainer.new()
-	bar.anchor_left = 0.0
-	bar.anchor_right = 1.0
-	bar.anchor_top = 1.0
-	bar.anchor_bottom = 1.0
-	bar.offset_left = 24
-	bar.offset_right = -24
-	bar.offset_top = -124
-	bar.offset_bottom = -24
-	bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_theme_constant_override("separation", 18)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(bar)
-	_add_button(bar, "Select all", _select_all)
-	_add_button(bar, "Clear", _clear_selection)
-	_cast_btn = _add_button(bar, "Fire Burst", _cast)
-	_cast_btn.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
-	HoldCard.on(_cast_btn, _power_card)
 	_sel_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	HoldCard.on(_sel_label, _selection_card)
-	if camp.is_empty():
-		_add_button(bar, "Restart", func(): get_tree().reload_current_scene())
-		_add_button(bar, "World map", func(): get_tree().change_scene_to_file(WORLD))
-	else:
-		_return_btn = _add_button(bar, "Retreat", _return_to_map)
-		if Game.tut == Tutorial.MARCHING:   # the first battle: a word from your god, nothing to do
-			var g := Guide.new()
-			ui.add_child(g)
-			g.show_line("Your army fights on its own. Your god's power button helps when it is ready.")
+	if not camp.is_empty() and Game.tut == Tutorial.MARCHING:   # the first battle: a word from your god, nothing to do
+		var g := Guide.new()
+		ui.add_child(g)
+		g.show_line("Your army fights on its own. Your god's power button helps when it is ready.")
 
 	if camp.is_empty():
 		_seed_bar = HFlowContainer.new()   # every unlocked troop: wraps to as many rows as it needs
@@ -1228,7 +1269,7 @@ func _build_hud() -> void:
 		_seed_bar.anchor_bottom = 1.0
 		_seed_bar.offset_left = 24
 		_seed_bar.offset_right = -24
-		_seed_bar.offset_bottom = -140
+		_seed_bar.offset_bottom = -190
 		_seed_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_seed_bar.alignment = FlowContainer.ALIGNMENT_CENTER
 		_seed_bar.add_theme_constant_override("h_separation", 10)
@@ -1256,7 +1297,11 @@ func _build_hud() -> void:
 			_buttons.append(b)
 
 	_banner = Label.new()
-	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_banner.anchor_right = 1.0
+	_banner.anchor_top = 0.24
+	_banner.anchor_bottom = 0.24
+	_banner.offset_top = -150
+	_banner.offset_bottom = 150
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.add_theme_font_size_override("font_size", 120)
@@ -1268,6 +1313,101 @@ func _build_hud() -> void:
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
 	ui.add_child(_banner)
+
+
+func _medal(parent: Node, text: String, icon: Texture2D, cb: Callable) -> Button:
+	var b := Hud.medal(parent, text, icon, cb, 84.0, "medal", 128.0)
+	_buttons.append(b)
+	return b
+
+
+## Five times a second: both hosts, the cards, the god's power.
+func _update_hud() -> void:
+	var view := _versus.get_viewport_rect().size.x
+	var w := clampf(view - 2.0 * (300.0 if camp.is_empty() else 190.0), 700.0, 1160.0)
+	_versus.offset_left = -w * 0.5
+	_versus.offset_right = w * 0.5
+	for i in 2:
+		if _start_hp[i] <= 0.0 or _health(i) > _start_hp[i]:
+			_start_hp[i] = _health(i)
+	var part := [_health(0) / maxf(1.0, _start_hp[0]), _health(1) / maxf(1.0, _start_hp[1])]
+	if camp.is_empty():
+		var say := Lang.t("They march!") if time >= enemy_attack_at else Lang.f("They march in %ds", ceili(enemy_attack_at - time))
+		_versus.set_state(say, [Lang.t("Your army"), Lang.t("Rival warband")], [_units(0, true).size(), _units(1, true).size()], part)
+	else:
+		var kind := String(camp.get("site_kind", ""))
+		_versus.set_state(String(camp.get("name", "Hollow")), [Lang.t("Your army" if kind == "defend" else "Your march"),
+				Lang.t({"city": "Defenders", "defend": "Attackers", "siege": "Besiegers", "caravan": "Guards"}.get(kind, "Hollow"))], [_heads(0), _heads(1)], part)
+	if _versus.pics[1] == null or _versus.pics[1] == Icons.res("ui_defend"):   # their leader, or the first of them
+		var big: Unit = null
+		for u in _units(1, true):
+			if big == null or u.max_hp > big.max_hp:
+				big = u
+		if big != null and Icons.troop(String(big.get_meta("type", ""))) != null:
+			_versus.pics[1] = Icons.troop(String(big.get_meta("type", "")))
+			_versus.queue_redraw()
+	# the cards
+	var kinds := {}
+	for u in _units(0, true):
+		var id := String(u.get_meta("type", ""))
+		if not UnitDefs.TROOPS.has(id):
+			continue
+		if not kinds.has(id):
+			kinds[id] = [0, 0.0, 0.0, 0]
+		kinds[id][0] += 1
+		kinds[id][1] += u.hp
+		kinds[id][2] += u.max_hp
+		kinds[id][3] += 1 if u.selected else 0
+	var left: Dictionary = {} if camp.is_empty() else _state()["mine"]
+	for id in kinds:
+		if _cards.get_node_or_null(id) == null:
+			var c := BattleHud.UnitCard.new()
+			c.name = id
+			c.id = id
+			c.pic = Icons.troop(id)
+			c.pressed.connect(_pick_kind.bind(id))
+			HoldCard.on(c, Details.troop.bind(id))
+			_cards.add_child(c)
+			_buttons.append(c)
+	var room := view - 290.0 - 250.0
+	var cw := clampf(room / maxf(1.0, _cards.get_child_count()) - 6.0, 62.0, 96.0)
+	for c in _cards.get_children():
+		c.custom_minimum_size = Vector2(cw, 112)
+		if kinds.has(String(c.name)):
+			var k: Array = kinds[String(c.name)]
+			c.set_state(int(left[String(c.name)][0]) if left.has(String(c.name)) else int(k[0]), k[1] / maxf(1.0, k[2]), k[3] > 0)
+		else:
+			c.set_state(0, 0.0, false)
+	if _sel_label.visible and selection.is_empty() and time >= 12.0:
+		_sel_label.visible = false
+	# the god
+	if is_instance_valid(hero) and hero.alive and hero.has_method("can_cast"):
+		var wait: float = hero.get("cast_ready_in")
+		BattleHud.set_power(_cast_btn, "Aim: drag" if _aiming and wait <= 0.0 else "Fire Burst", wait, float(hero.get("cast_cooldown")), hero.call("can_cast"))
+	elif is_instance_valid(hero) and hero.alive and hero.skill != "":
+		var wait2: float = maxf(0.0, hero._skill_t)
+		_cast_whole = maxf(_cast_whole, wait2)
+		BattleHud.set_power(_cast_btn, hero.skill_name, wait2, _cast_whole, wait2 <= 0.0)
+	else:
+		BattleHud.set_power(_cast_btn, "Fire Burst" if Game.domain == "ember" else "Divine Blow", 0.0, 1.0, false)
+
+
+var _cast_whole := 1.0
+
+
+## A card: all of that kind (again: nobody).
+func _pick_kind(id: String) -> void:
+	var all_on := true
+	var who: Array = []
+	for u in _units(0, true):
+		if String(u.get_meta("type", "")) == id:
+			who.append(u)
+			all_on = all_on and u.selected
+	_clear_selection()
+	if not all_on:
+		for u in who:
+			_set_selected(u, true)
+	_update_sel_label()
 
 
 static func _short_cost(c: Dictionary) -> String:
@@ -1306,20 +1446,6 @@ func _selection_card() -> Dictionary:
 			return Details.champion(id)
 	return {"title": Lang.t("Orders"), "icon": Icons.res("ui_banner"), "lines": [Lang.t("Tap a unit to select it, again for all of its kind."),
 			Lang.t("Then tap the ground to move there, or an enemy to attack it."), Lang.t("Without orders your troops fight on their own.")]}
-
-
-func _add_button(parent: Control, text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(200, 96)  # thumb-sized
-	b.add_theme_font_size_override("font_size", 30 if Lang.code == "en" else 26)
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(func(): SfxBus.play("click"))
-	b.pressed.connect(cb)
-	parent.add_child(b)
-	_buttons.append(b)
-	return b
-
 
 
 # ------------------------------------------------------------------------------------------- divine powers
@@ -1466,9 +1592,9 @@ func _banner_note(t: String) -> void:
 	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	l.add_theme_constant_override("outline_size", 6)
-	l.position = Vector2(24, 132)
+	l.position = Vector2(16, 116)
 	UiSkin.backed(l, 30.0, 8.0)
-	_info.get_parent().add_child(l)
+	_banner.get_parent().add_child(l)
 	var tw := create_tween()
 	tw.tween_interval(6.0)
 	tw.tween_property(l, "modulate:a", 0.0, 1.0)

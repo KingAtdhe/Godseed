@@ -120,7 +120,7 @@ static func bar(parent: Node, have: float, need: float, words: String, h: float 
 	parent.add_child(b)
 	if words != "":
 		var l := UiKit.label(b, words, fs)
-		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
@@ -414,6 +414,10 @@ static func champion(w: Node, id: String, tab: String) -> void:
 		_talents(w, col, id, cw)
 	else:
 		_growth(w, col, id, cw)
+		var bio := String(SagaText.BIO.get(id, ""))
+		if room > 700.0 and bio != "":      # his story, where there is room for it
+			UiSkin.rule(col)
+			_wrap(col, bio, 22, Color(0.86, 0.79, 0.67), cw)
 	w._panel.visible = true
 
 
@@ -538,6 +542,37 @@ static func _growth(w: Node, col: VBoxContainer, id: String, cw: float) -> void:
 			b.custom_minimum_size = Vector2(150, 60)
 			b.set_meta("fit_w", 160.0)
 			b.add_theme_font_size_override("font_size", 21)
+
+
+## The three powers of the god: ready, waiting or still to come. A tap goes to where they are cast.
+static func _god_powers(w: Node, col: VBoxContainer, cw: float) -> void:
+	section(col, "Powers")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	var n: int = Divine.ORDER[Game.domain].size()
+	for id in Divine.ORDER[Game.domain]:
+		var p: Dictionary = Divine.POWERS[id]
+		var st := Game.power_state(id)
+		var pw := floorf((cw - 10.0 * (n - 1)) / n)
+		var b: Button = w._button(row, p["name"], w._powers_panel)
+		b.set_meta("bare", true)
+		b.icon = Icons.power(id)
+		b.add_theme_constant_override("icon_max_width", 62)
+		b.add_theme_constant_override("h_separation", 12)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(pw, 82)
+		for s in ["normal", "hover", "disabled"]:
+			b.add_theme_stylebox_override(s, UiSkin.tray("row_gold" if st == "ready" else ("row" if st == "wait" else "slot"), 10.0, 8.0))
+		b.add_theme_stylebox_override("pressed", UiSkin.tray("row_gold", 10.0, 8.0))
+		b.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72) if st == "ready" else Color(0.78, 0.74, 0.68))
+		if st == "locked":
+			b.add_theme_color_override("icon_normal_color", Color(0.42, 0.42, 0.46))
+		var fs := 21
+		while fs > 13 and UiKit.display_font_kept().get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > pw - 100.0:
+			fs -= 1
+		b.add_theme_font_size_override("font_size", fs)
+		HoldCard.on(b, Details.power.bind(id))
 
 
 ## Talents: one point a level from level 10; Field talents help the marches this champion leads, Garrison and
@@ -704,6 +739,8 @@ static func god(w: Node) -> void:
 		b.set_meta("fit_w", bw - 172.0)
 		b.add_theme_font_size_override("font_size", 22)
 		b.disabled = on
+	if room > 560.0 and not Game.can_change_domain():
+		_god_powers(w, col, cw)
 	w._panel.visible = true
 
 
@@ -793,3 +830,79 @@ static func troop(w: Node, parent: Node, t: String, cw: float, ch: float) -> Arr
 		why.custom_minimum_size = Vector2(cw - 66.0, 0)
 		why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return [t, home, cost, btns, cw - 16.0]
+
+
+# ------------------------------------------------------------------------------------------------------ pictures for sentences
+
+## What something pays, as pictures and numbers (the same order as the sentence in world_map._loot_text).
+static func loot_items(l: Dictionary) -> Array:
+	var out := []
+	for r in Game.RES:
+		if int(l.get(r, 0)) > 0:
+			out.append([Icons.res(r), UiKit.short(int(l[r])), Color(1.0, 0.95, 0.85)])
+	for e in [["ichor", "ichor", Color(0.92, 0.80, 1.0)], ["sigils", "ui_sigil", Color(0.92, 0.80, 1.0)], ["relics", "ui_relic", Color(1.0, 0.90, 0.66)], ["dominion", "ui_crown", UiKit.GOLD]]:
+		if int(l.get(e[0], 0)) > 0:
+			out.append([Icons.res(e[1]), Lang.group(int(l[e[0]])), e[2]])
+	for k in Game.SPEEDUPS:
+		if int(l.get(k, 0)) > 0:
+			out.append([Icons.res("speedup"), Lang.f("%d x %s", [int(l[k]), Lang.t(Missions.SPEEDUP_NAME.get(k, Game.SPEEDUP_NAME[k]))]), Color(1.0, 0.92, 0.75)])
+	return out
+
+
+static func loot(parent: Node, l: Dictionary, fs: int = 22, pic: float = 34.0, col: Color = Color.WHITE) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 14)
+	f.add_theme_constant_override("v_separation", 2)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	f.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(f)
+	for e in loot_items(l):
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 4)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.add_child(h)
+		h.add_child(UiKit.picture(e[0], pic))
+		UiKit.label(h, e[1], fs, e[2] if col == Color.WHITE else col).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return f
+
+
+## Who stands there: a small portrait for each kind and how many of them.
+static func host(parent: Node, comp: Dictionary, foe: bool, d: float = 66.0) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 8)
+	f.add_theme_constant_override("v_separation", 6)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	f.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(f)
+	var ids: Array = Game.TROOPS.filter(func(t): return int(comp.get(t, 0)) > 0) + comp.keys().filter(func(t): return UnitDefs.HOLLOW.has(t) and int(comp[t]) > 0)
+	for t in ids:
+		face(f, t, str(int(comp[t])), d, Color(0.35, 0.60, 0.72) if foe and UnitDefs.HOLLOW.has(t) else (Color(0.62, 0.20, 0.14) if foe else Color(0.16, 0.34, 0.66)),
+				Details.troop.bind(t) if UnitDefs.TROOPS.has(t) else {"title": UnitDefs.display_name(t), "icon": Icons.portrait(t)})
+	return f
+
+
+## One portrait in a small frame with a number at its foot.
+static func face(parent: Node, id: String, n: String, d: float, field: Color, hold: Variant = null) -> Control:
+	var c := Panel.new()
+	c.custom_minimum_size = Vector2(d, d)
+	c.add_theme_stylebox_override("panel", UiSkin.tray("slot", 0.0, 0.0, field.lightened(0.55)))
+	if hold != null:
+		HoldCard.on(c, hold)
+	parent.add_child(c)
+	var p := UiKit.picture(Icons.troop(id), d - 6.0)
+	p.position = Vector2(3, 3)
+	p.size = Vector2(d - 6.0, d - 6.0)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(p)
+	if n != "":
+		var l := UiKit.label(c, n, 21, Color(1.0, 0.96, 0.84))
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.offset_right = -5
+		l.offset_bottom = 1
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		l.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.01, 0.95))
+		l.add_theme_constant_override("outline_size", 9)
+	return c

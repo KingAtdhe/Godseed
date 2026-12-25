@@ -1759,6 +1759,44 @@ func _settle_losses(lost: Dictionary, kind: String) -> Dictionary:
 
 
 ## Called by the battle when it ends. survivors: troops of ours still alive by type.
+## What a won battle pays, for the victory card: the same numbers finish_battle gives (it changes nothing). {} where the
+## prize is settled elsewhere (a defence, the Saga's events).
+func spoils(pb: Dictionary) -> Dictionary:
+	if pb.get("defend", false) or pb.has("event"):
+		return {}
+	var kind: String = pb.get("site_kind", "lair")
+	var lv := int(pb.get("level", 1))
+	var out := {}
+	match kind:
+		"pass", "shrine", "gate", "heart":
+			out = {"faith": 20 + 5 * lv, "sigils": 2 + lv / 4, "relics": 4}
+		"ruin":
+			return ruin_loot(lv)
+		"city":
+			return lord_loot(lv)
+		_:
+			out = behemoth_loot(lv) if kind == "behemoth" else loot(lv, kind)
+			if kind == "behemoth" and Events.behemoth_raid(event_clock if event_clock >= 0.0 else Time.get_unix_time_from_system()):
+				for r in out:
+					out[r] = int(int(out[r]) * Events.BEHEMOTH_RAID)
+	if has_aspect("ashcaller"):
+		out["faith"] = int(out["faith"] * (1.0 + av("ashcaller")))
+	if kind in ["pass", "shrine", "gate", "heart"]:
+		return out
+	if pb.get("brood", "") != "":
+		for r in out:
+			out[r] = int(int(out[r]) * float(HollowKin.BROODS[pb["brood"]]["loot"]))
+	if not pb.get("chief", {}).is_empty():
+		for r in HollowKin.CHIEF_LOOT:
+			out[r] = int(out.get(r, 0)) + int(HollowKin.CHIEF_LOOT[r])
+	var m := march_by_id(pb.get("march_id", -1))
+	var lk := Saga.bonus(self, "loot") * (Saga.wave_loot(self, m["target"]) if not m.is_empty() else 1.0)
+	if lk != 1.0:
+		for r in out:
+			out[r] = int(int(out[r]) * lk)
+	return out
+
+
 func finish_battle(victory: bool, survivors: Dictionary, hero_alive: bool) -> void:
 	if pending_battle.get("defend", false):
 		_finish_defence(victory, survivors, hero_alive)

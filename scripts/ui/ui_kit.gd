@@ -546,7 +546,7 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 static func short(n: int) -> String:
 	if absi(n) < 10000:
 		return str(n)
-	return Lang.num("%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0))
+	return Lang.num(("%.1fk" % (n / 1000.0)).replace(".0k", "k") if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0))
 
 
 ## A slider's groove or its filled part.

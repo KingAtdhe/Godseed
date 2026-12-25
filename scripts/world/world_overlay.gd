@@ -1,6 +1,6 @@
 class_name WorldOverlay
 extends Control
-## 2D labels over the world map: city names, camp levels, what a field holds and how much is left, respawn
+## The world map's tags (MapTags): a picture of the kind, the name or what a field still holds, the level; respawn
 ## timers, and a marker over each march (troop count, and a progress bar while it gathers).
 
 var world: Node        # world_map.gd
@@ -30,9 +30,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if cam == null or world == null:
 		return
-	var zoom_k := clampf(70.0 / maxf(10.0, cam.global_position.distance_to(cam.get("focus"))), 0.6, 1.4)
-	var far: bool = cam.global_position.distance_to(cam.get("focus")) > 140.0
-	_batch = QuadBatch.new(get_canvas_item())
+	var dist: float = cam.global_position.distance_to(cam.get("focus"))
+	var far := dist > 140.0
+	var tags := MapTags.new()
+	tags.fs = int(clampf(20.0 * 70.0 / maxf(10.0, dist), 16.0, 21.0))
+	var blue := Color(0.13, 0.30, 0.66)
+	var teal := Color(0.08, 0.30, 0.36)
+	var wood := Color(0.20, 0.15, 0.12)
+	var white := Color(1.0, 0.97, 0.90)
+	var view := get_viewport_rect()
 	for s in world.gen.sites:
 		var kind: String = s["kind"]
 		# zoomed far out, only the landmarks keep their labels
@@ -43,71 +49,105 @@ func _draw() -> void:
 		if cam.is_position_behind(top):
 			continue
 		var p := cam.unproject_position(top)
-		if not get_viewport_rect().grow(80).has_point(p):
+		if not view.grow(20).has_point(p):
 			continue
 		var st := Game.site_state(s["id"])
+		var held := Game.held(s["id"])
 		var text := ""
-		var col := Color.WHITE
-		var bg := Color(0, 0, 0, 0.55)
+		var level := ""
+		var icon: Texture2D = null
+		var col := white
+		var bg := wood
+		var prio := 1
+		var faded := false
 		match kind:
 			"city":
 				text = Lang.t(s["name"])
-				bg = Color(0.1, 0.25, 0.6, 0.8) if s["team"] == 0 else Color(0.45, 0.08, 0.06, 0.75)
+				icon = Icons.res("ui_city" if s["team"] == 0 else "ui_crown")
+				bg = blue if s["team"] == 0 else Color(0.50, 0.10, 0.07)
+				prio = 9 if s["team"] == 0 else 6
+				if s["team"] != 0:
+					level = str(Game.lord_level(WorldGen.ring_of(s["pos"])))
 			"heart":
 				text = Lang.t("The Heart")
-				col = Color(1.0, 0.8, 0.4)
+				icon = Icons.res("ui_godwell")
+				col = Color(1.0, 0.86, 0.5)
+				prio = 8
 			"gate":
 				text = Lang.t("Gate")
-				col = Color(1.0, 0.75, 0.45)
+				icon = Icons.res("ui_godwell")
+				prio = 5
 			"ruin":
-				text = Lang.t("Ruins")
-				col = Color(0.85, 0.85, 0.8)
+				text = Lang.t("Ruins") if not far else ""
+				icon = Icons.res("ui_relic")
+				level = str(int(s.get("level", 3)))
+				faded = not st["alive"]
 			"pass":
+				icon = Icons.res("ui_tower")
+				prio = 5
+				text = Lang.t(s["name"])
 				if Saga.collapsed(s["id"]):   # a heap of rocks: its name only, on grey
-					text = Lang.t(s["name"])
-					bg = Color(0.25, 0.23, 0.22, 0.85)
-					col = Color(0.8, 0.78, 0.75)
-				elif Game.held(s["id"]):
-					text = Lang.f("%s  (yours)", s["name"])
-					bg = Color(0.1, 0.25, 0.6, 0.8)
+					bg = Color(0.25, 0.23, 0.22)
+					faded = true
+				elif held:
+					bg = blue
 				else:
-					text = Lang.f("%s  Guardian Lv %d", [s["name"], s["level"]])
-					bg = Color(0.08, 0.3, 0.36, 0.8)
+					level = str(int(s["level"]))
+					bg = teal
 			"shrine":
-				text = Lang.t("Shrine  (yours)" if Game.held(s["id"]) else "Shrine")
-				bg = Color(0.1, 0.25, 0.6, 0.8) if Game.held(s["id"]) else Color(0.4, 0.32, 0.08, 0.8)
+				text = Lang.t("Shrine")
+				icon = Icons.res("faith")
+				prio = 5
+				bg = blue if held else Color(0.42, 0.32, 0.08)
 			"lair":
+				icon = Icons.portrait("Husk")
+				bg = teal
+				prio = 3
 				if st["alive"]:
-					text = Lang.f("Hollow  Lv %d", s["level"])
-					bg = Color(0.08, 0.3, 0.36, 0.8)
+					text = Lang.t("Hollow")
+					level = str(Saga.lair_level(Game, s["id"], int(s["level"])))
 				else:
-					text = Lang.f("Cleared  %s", _clock(st["respawn"]))
-					col = Color(0.8, 0.8, 0.8)
+					text = _clock(st["respawn"])
+					faded = true
+					prio = 0
 			"behemoth":
+				icon = Icons.portrait(UnitDefs.behemoth_today())
+				bg = Color(0.44, 0.10, 0.36)
+				prio = 7
 				if st["alive"]:
-					text = world.site_label(s)
-					bg = Color(0.45, 0.1, 0.35, 0.85)
-					col = Color(1.0, 0.85, 1.0)
+					text = Lang.cap(Lang.t(UnitDefs.display_name(UnitDefs.behemoth_today())).trim_prefix("the "))
 				else:
-					text = Lang.f("Behemoth slain, back in %s", clock_nb(st["respawn"]))
-					col = Color(0.8, 0.8, 0.8)
+					text = clock_nb(st["respawn"])
+					faded = true
 			"node":
+				icon = Icons.res(s["res"])
+				prio = 2
 				if st["alive"]:
-					text = Lang.f("%s Lv%d  %d", [Lang.cap(s["res"]), s["level"], int(st["amount"])])
-					col = Game.RES_COL[s["res"]].lightened(0.35)
+					text = UiKit.short(int(st["amount"]))
+					level = str(int(s["level"]))
 				else:
-					text = Lang.f("Depleted  %s", _clock(st["respawn"]))
-					col = Color(0.75, 0.75, 0.75)
-		if kind in Divine.HOLLOW_KINDS and st["alive"] and not Game.held(s["id"]):
+					text = _clock(st["respawn"])
+					faded = true
+					prio = 0
+		if kind in Divine.HOLLOW_KINDS and st["alive"] and not held:
 			var m := Game.site_mod(s["id"])
 			if m["def"] < 1.0 or m["hp"] < 1.0 or m["dmg"] < 1.0 or m["speed"] < 1.0 or m["knockout"] > 0.0:
 				text += "  · " + Lang.t("cursed")
 				col = Color(1.0, 0.75, 0.45)
 		if ev == "siege":   # the besieger's colour
-			bg = Color(SagaLook.ALLY_COL[clampi(int(Game.saga["siege"]["r"]), 0, 2)].darkened(0.35), 0.88)
+			bg = SagaLook.ALLY_COL[clampi(int(Game.saga["siege"]["r"]), 0, 2)].darkened(0.35)
+			icon = Icons.res("ui_attack")
+			prio = 9
 		elif ev == "wander":
-			bg = Color(0.4, 0.12, 0.5, 0.88)
-		_label(p, text, col, bg, int(22 * zoom_k))
+			bg = Color(0.4, 0.12, 0.5)
+			prio = 8
+		elif ev != "":
+			prio = 8
+		if world.selected_march < 0 and world._panel.visible and world._panel_site == s["id"]:
+			prio = 20
+		tags.add(p, icon, text, level, col, bg, prio, faded)
+	tags.draw(get_canvas_item(), view, world._blockers)
+	_batch = QuadBatch.new(get_canvas_item())
 	for id in world.march_views:
 		var v: MarchView = world.march_views[id]
 		var m := Game.march_by_id(id)
@@ -146,10 +186,6 @@ func _draw() -> void:
 			_batch.rect(UiSkin.fx("ring_select"), Rect2(p - Vector2.ONE * (r + 26.0), Vector2.ONE * (r + 26.0) * 2.0),
 					Color(0.6, 1.0, 0.6))
 	_batch.flush()
-
-
-func _label(p: Vector2, text: String, col: Color, bg: Color, fs: int) -> void:
-	UiSkin.plaque(_batch, font, p, text, col, bg, fs)
 
 
 ## A time that stays on one line where the text round it is broken ("2 h | 30 min" read badly).

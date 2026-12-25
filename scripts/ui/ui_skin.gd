@@ -49,7 +49,6 @@ static func panel(name: String = "panel", pad: float = 26.0, rim_only: bool = fa
 	s.content_margin_right = pad + 6.0
 	s.content_margin_top = pad
 	s.content_margin_bottom = pad
-	s.modulate_color = Color(1, 1, 1, 0.97)
 	return s
 
 

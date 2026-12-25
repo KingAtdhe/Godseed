@@ -11,12 +11,10 @@ static func open(host: Node, st: int) -> VBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
-	var pic := TextureRect.new()
-	pic.texture = Icons.portrait(Game.god_body)
-	pic.custom_minimum_size = Vector2(240, 240)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(pic)
+	var pic := PortraitCard.make(row, Hud.god_picture(), Game.god_name(), Vector2(264, 330), func(): pass)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.frame = (dm["col"] as Color).lightened(0.2)
+	pic.name_size = 26
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 14)
