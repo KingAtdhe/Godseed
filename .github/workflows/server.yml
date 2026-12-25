@@ -1,0 +1,65 @@
+name: World server
+# The online world's server (server/): its tests with a real PostgreSQL, then the container image built and started as
+# DEPLOY.md says, with 50 simulated players for a minute. Nothing is published and nothing is deployed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/godseed-assets]
+    paths: ["server/**", ".github/workflows/server.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: server
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: server
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.27"
+          cache-dependency-path: server/go.sum
+      - name: Vendored modules are the published ones
+        working-directory: server
+        run: go mod verify && go mod vendor && git diff --stat --exit-code -- vendor go.sum
+      - name: Tests
+        working-directory: server
+        env:
+          GODSEED_TEST_DB: postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable
+        run: go vet ./... && go test -short ./...
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: server
+      - name: Build and start as DEPLOY.md says
+        working-directory: server
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nGODSEED_SESSION_KEY=%s\nGODSEED_ADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > .env
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:7400/v1/info; echo
+          curl -fsS http://127.0.0.1:7400/healthz; echo
+      - name: Fifty players for a minute, then stop and start again
+        working-directory: server
+        run: |
+          timeout 75 docker compose --profile bots run --rm -T bots || true
+          docker compose restart world
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:7400/healthz && break; sleep 2; done; echo
+          curl -fsS http://127.0.0.1:7400/v1/info | tee info.json; echo
+      - name: Log
+        if: always()
+        working-directory: server
+        run: docker compose logs --tail 60 world; docker images | head -5

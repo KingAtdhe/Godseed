@@ -87,7 +87,7 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 			}
 		}
 	case 45:
-		b.try(p, "rally", obj{"site": near(worldmap.Behemoth), "units": some(), "minutes": 5})
+		b.try(p, "rally", obj{"site": near(worldmap.Behemoth), "units": some(), "minutes": 15})
 	case 36, 37:
 		ids := rules.R.Gods.Order[p.Domain]
 		in := obj{"id": ids[r.IntN(3)]}
@@ -136,7 +136,7 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 			}
 		}
 		if r.IntN(2) == 0 {
-			b.try(p, "rally", obj{"site": site, "units": u, "minutes": 5})
+			b.try(p, "rally", obj{"site": site, "units": u, "minutes": 15})
 		} else {
 			b.try(p, "march", obj{"kind": "attack", "site": site, "units": u, "god": r.IntN(2) == 0})
 		}
@@ -152,9 +152,9 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 	case 26, 27: // rallies
 		u := some()
 		if r.IntN(3) == 0 {
-			b.try(p, "rally", obj{"site": near(worldmap.SLair), "units": u, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+			b.try(p, "rally", obj{"site": near(worldmap.SLair), "units": u, "minutes": []int{15, 30, 60}[r.IntN(3)]})
 		} else {
-			b.try(p, "rally", obj{"city": o.ID, "units": u, "god": r.IntN(2) == 0, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+			b.try(p, "rally", obj{"city": o.ID, "units": u, "god": r.IntN(2) == 0, "minutes": []int{15, 30, 60}[r.IntN(3)]})
 		}
 	case 28, 29:
 		for _, m := range b.rallies {

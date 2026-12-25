@@ -219,7 +219,7 @@ subscribe there.
 | `domain` | `id` | {} | `locked` (from Sapling on) |
 | `march` *key* | `kind`, `site` or `city`, `units`, `god`, `champion` | `{march, end}` | see below |
 | `recall` | `march` | `{end}` | `not_found wrong_state` |
-| `rally` *key* | `site` or `city`, `units`, `god`, `champion`, `minutes` (5, 15, 60) | `{rally, leaves, room}` | see below |
+| `rally` *key* | `site` or `city`, `units`, `god`, `champion`, `minutes` (15, 30, 60) | `{rally, leaves, room}` | see below |
 | `rally_join` *key* | `rally`, `units` | `{march, end}` | `not_found own_city not_ally wrong_state full too_late`, and as `march` |
 | `rally_cancel` | `rally` | {} | `not_found wrong_state` (it has left: `recall` it) |
 | `send_home` | `march` (a guest's) | {} | `not_found` |

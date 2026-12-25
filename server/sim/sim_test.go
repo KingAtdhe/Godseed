@@ -583,7 +583,7 @@ func TestRally(t *testing.T) {
 	}
 	b.gift(d, goods(90000), units("Spearmen", 220))
 	b.refused(f[0], EBad, "rally", obj{"city": d.ID, "units": obj{"Spearmen": 100}, "minutes": 7})
-	b.refused(d, ELocked, "rally", obj{"city": f[0].ID, "units": obj{"Militia": 3}, "minutes": 5})
+	b.refused(d, ELocked, "rally", obj{"city": f[0].ID, "units": obj{"Militia": 3}, "minutes": 15})
 	b.refused(f[0], EBad, "march", obj{"kind": "rally", "city": d.ID, "units": obj{"Spearmen": 100}})
 	out := b.do(f[0], "rally", obj{"city": d.ID, "units": obj{"Spearmen": 200}, "minutes": 60})
 	id := int64(out["rally"].(float64))
@@ -654,7 +654,7 @@ func TestRallyOnALairCancelAndLeave(t *testing.T) {
 			lair, bd = i, dd
 		}
 	}
-	b.refused(f[0], EBad, "rally", obj{"site": small, "units": obj{"Spearmen": 10}, "minutes": 5})
+	b.refused(f[0], EBad, "rally", obj{"site": small, "units": obj{"Spearmen": 10}, "minutes": 15})
 	id := int64(b.do(f[0], "rally", obj{"site": lair, "units": obj{"Spearmen": 10}, "minutes": 60})["rally"].(float64))
 	b.do(f[1], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 5}})
 	b.do(f[2], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 5}})

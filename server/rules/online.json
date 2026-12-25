@@ -4,7 +4,7 @@
 	"sack_shield_hours": 8,
 	"plunder_again": [1.0, 0.5, 0.25],
 	"plunder_again_hours": 24,
-	"rally_minutes": [5, 15, 60],
+	"rally_minutes": [15, 30, 60],
 	"rally_base": 100,
 	"rally_per_level": 60,
 	"rally_lair_level": 4,

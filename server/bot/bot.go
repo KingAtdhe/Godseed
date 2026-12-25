@@ -577,7 +577,7 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 	if n < 10 {
 		return
 	}
-	in := obj{"units": u, "champion": leader(m), "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
+	in := obj{"units": u, "champion": leader(m), "minutes": []int{15, 15, 30}[b.r.IntN(3)]}
 	if float64(b.Think)*b.C.Welcome.Speed > float64(time.Minute) { // a fast world: give the others a chance to come
 		in["minutes"] = 60
 	}

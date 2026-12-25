@@ -175,7 +175,7 @@ func cRally(w *World, p *Player, in *struct {
 	Mins  int    `json:"minutes"`
 }) (any, error) {
 	if !slices.Contains(rules.O.RallyMins, in.Mins) {
-		return nil, no(EBad, "a rally gathers for 5, 15 or 60 minutes")
+		return nil, no(EBad, "a rally gathers for 15, 30 or 60 minutes")
 	}
 	if p.B["rallyhall"] == 0 {
 		return nil, no(ELocked, "build the Rally Hall")
