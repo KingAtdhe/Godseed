@@ -379,7 +379,12 @@ func (g *Gate) ws(w http.ResponseWriter, r *http.Request) {
 	g.mu.Unlock()
 	g.M.Online.Add(1)
 	go c.write()
-	c.read()
+	if c.read() { // an answer and a farewell are still on their way out
+		select {
+		case <-c.quit:
+		case <-time.After(3 * time.Second):
+		}
+	}
 	c.close(websocket.CloseNormalClosure, "")
 	g.M.Online.Add(-1)
 	g.mu.Lock()
@@ -431,7 +436,8 @@ func (c *conn) write() {
 	}
 }
 
-func (c *conn) read() {
+// read takes messages until the connection ends. true = we ended it and have said why.
+func (c *conn) read() (farewell bool) {
 	c.ws.SetReadLimit(proto.MaxIn)
 	c.ws.SetReadDeadline(time.Now().Add(helloTime))
 	c.ws.SetPongHandler(func(string) error {
@@ -443,7 +449,7 @@ func (c *conn) read() {
 	for {
 		t, b, err := c.ws.ReadMessage()
 		if err != nil {
-			return
+			return false
 		}
 		at := time.Now()
 		c.g.M.In.Add(int64(len(b)))
@@ -454,13 +460,13 @@ func (c *conn) read() {
 			c.refuse(r.ID, sim.EBad, err.Error())
 			if !c.odd.take(at, 0.1, 5) {
 				c.closeSoon(closeFlood, "too many bad messages")
-				return
+				return true
 			}
 			continue
 		}
 		if c.acc == 0 {
 			if !c.hello(r) {
-				return
+				return true
 			}
 			continue
 		}
@@ -470,7 +476,7 @@ func (c *conn) read() {
 			c.refuse(r.ID, "rate_limited", "slow down")
 			if !c.odd.take(at, 1, 60) {
 				c.closeSoon(closeFlood, "too many messages")
-				return
+				return true
 			}
 			continue
 		}
@@ -684,7 +690,7 @@ func (c *conn) hello(r proto.Request) bool {
 		if s.conn != nil && s.conn != c {
 			s.conn.close(closeReplaced, "signed in again")
 		}
-		s.conn, s.ring, s.bytes = c, nil, 0
+		s.conn, s.ring, s.bytes, s.seq = c, nil, 0, 0
 		s.mu.Unlock()
 		g.M.Restarted.Add(1)
 		g.w.Rewatch(s.w, true)

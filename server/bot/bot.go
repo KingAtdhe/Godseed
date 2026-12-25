@@ -294,7 +294,7 @@ func (b *Bot) study(ctx context.Context, m client.Me) {
 }
 
 func (b *Bot) train(ctx context.Context, m client.Me) {
-	if len(m.Train) > 2 {
+	if len(m.Train) > 2 || b.Seed%5 == 1 && m.Army.Total() > 12 { // every fifth one is a farmer with hardly any army
 		return
 	}
 	var can []*rules.Troop
@@ -399,7 +399,7 @@ func (b *Bot) ally(ctx context.Context, m client.Me) {
 		}
 		return
 	}
-	if !b.once("ally", 20*time.Second) {
+	if b.Seed%3 == 0 || !b.once("ally", 20*time.Second) { // every third one stays alone, so that there are enemies
 		return
 	}
 	d, err := b.call(ctx, "alliance_list", false, obj{})

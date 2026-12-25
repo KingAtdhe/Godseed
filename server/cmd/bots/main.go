@@ -54,7 +54,11 @@ func main() {
 	var mu sync.Mutex
 	done, refused := map[string]int{}, map[string]int{}
 	var calls, broken atomic.Int64
+	var over func() bool
 	log := func(cmd string, took time.Duration, err error) {
+		if over() && client.Code(err) == "" && err != nil {
+			return // cut off by the end of the test itself
+		}
 		calls.Add(1)
 		lat.Observe(took)
 		mu.Lock()
@@ -77,6 +81,7 @@ func main() {
 		play, cancel = context.WithTimeout(ctx, *length+*ramp)
 		defer cancel()
 	}
+	over = func() bool { return play.Err() != nil }
 	for i := range bots {
 		r := rand.New(rand.NewPCG(*seed, uint64(i)))
 		o := bot.Options{URL: *url, Land: land, Seed: *seed<<20 + uint64(i), Think: *think, Name: bot.Name(r), Domain: rules.R.Domains[r.IntN(len(rules.R.Domains))], Drop: *drop, Log: log}

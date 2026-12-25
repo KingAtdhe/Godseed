@@ -16,8 +16,8 @@ func put(kind string, id int64, sub, js string) Put {
 	return Put{Key{kind, id, sub}, json.RawMessage(js)}
 }
 
-func open(t *testing.T, dsn, dir string) (*Store, State) {
-	s, st, err := Open(context.Background(), dsn, dir, func(error) {})
+func open(t *testing.T, dsn, dir string, every ...time.Duration) (*Store, State) {
+	s, st, err := Open(context.Background(), dsn, dir, append(every, 2*time.Second)[0], func(error) {})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,8 +26,7 @@ func open(t *testing.T, dsn, dir string) (*Store, State) {
 
 func TestCrashKeepsWholeBatches(t *testing.T) {
 	dsn, dir := testdb.New(t), t.TempDir()
-	s, _ := open(t, dsn, dir)
-	s.Every = time.Hour
+	s, _ := open(t, dsn, dir, time.Hour)
 	for i := 1; i <= 50; i++ { // a sum that moves between two rows: each batch keeps it at 100
 		if err := s.Append(&Batch{Puts: []Put{
 			put("players", 1, "", fmt.Sprintf(`{"name":"a","n":%d}`, 100-i)), put("players", 2, "", fmt.Sprintf(`{"name":"b","n":%d}`, i)),
@@ -119,8 +118,7 @@ func TestSecondProcessIsFenced(t *testing.T) {
 
 func TestDatabaseOutage(t *testing.T) {
 	dsn := testdb.New(t)
-	s, _ := open(t, dsn, t.TempDir())
-	s.Every = time.Hour
+	s, _ := open(t, dsn, t.TempDir(), time.Hour)
 	s.db.Exec("ALTER TABLE players RENAME TO away")
 	s.Append(&Batch{Puts: []Put{put("players", 1, "", `{"name":"a","n":1}`), put("players", 2, "", `{"name":"b"}`)}})
 	if s.flushDB(context.Background()) == nil {

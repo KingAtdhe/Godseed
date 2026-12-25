@@ -98,7 +98,7 @@ type Store struct {
 	stop    context.CancelFunc
 	fatal   func(error)
 
-	Every time.Duration // how often PostgreSQL is written
+	every time.Duration
 
 	JournalBytes, JournalWrites, DBRows, DBErrors atomic.Int64
 	LastDB                                        atomic.Int64 // unix ms of the last good write
@@ -106,14 +106,15 @@ type Store struct {
 }
 
 // Open connects, brings the tables up to date, takes the world for this process and loads its state.
-func Open(ctx context.Context, dsn, journalDir string, fatal func(error)) (*Store, State, error) {
+// every is how often PostgreSQL is written.
+func Open(ctx context.Context, dsn, journalDir string, every time.Duration, fatal func(error)) (*Store, State, error) {
 	db, err := sql.Open("postgres", dsn)
 	if err != nil {
 		return nil, nil, err
 	}
 	db.SetMaxOpenConns(4)
 	s := &Store{db: db, pending: map[Key]json.RawMessage{}, gone: map[Key]bool{}, kick: make(chan struct{}, 1),
-		done: make(chan struct{}), Every: 2 * time.Second, fatal: fatal}
+		done: make(chan struct{}), every: every, fatal: fatal}
 	for i := 0; ; i++ {
 		if err = db.PingContext(ctx); err == nil {
 			break
@@ -283,7 +284,7 @@ func (s *Store) wake() {
 
 func (s *Store) writer(ctx context.Context) {
 	defer close(s.done)
-	t := time.NewTicker(s.Every)
+	t := time.NewTicker(s.every)
 	defer t.Stop()
 	for {
 		select {

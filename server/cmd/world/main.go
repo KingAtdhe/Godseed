@@ -90,7 +90,7 @@ func run(listen, admin, journal string, seed uint64, speed float64, flush time.D
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	fatal := make(chan error, 3)
-	st, state, err := store.Open(ctx, dsn, journal, func(err error) { fatal <- err })
+	st, state, err := store.Open(ctx, dsn, journal, 2*time.Second, func(err error) { fatal <- err })
 	if err != nil {
 		return err
 	}

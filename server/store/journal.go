@@ -28,13 +28,13 @@ const (
 var castagnoli = crc32.MakeTable(crc32.Castagnoli)
 
 type journal struct {
-	dir    string
-	f      *os.File
-	size   int64
-	born   time.Time
-	first  uint64 // of the open file
-	segs   []seg  // closed files, oldest first
-	lock   *os.File
+	dir   string
+	f     *os.File
+	size  int64
+	born  time.Time
+	first uint64 // of the open file
+	segs  []seg  // closed files, oldest first
+	lock  *os.File
 }
 
 type seg struct {

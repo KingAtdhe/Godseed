@@ -154,16 +154,17 @@ type Client struct {
 
 	In, Out, MsgIn atomic.Int64 // bytes on the wire (payload of frames), messages
 
-	ws   *websocket.Conn
-	wmu  sync.Mutex
-	mu   sync.Mutex
-	id   int64
-	wait map[int64]chan proto.Response
-	done chan struct{}
-	err  error
-	seq  uint64
-	last int64 // world time of the newest message
-	at   time.Time
+	ws    *websocket.Conn
+	wmu   sync.Mutex
+	mu    sync.Mutex
+	id    int64
+	hello int64
+	wait  map[int64]chan proto.Response
+	done  chan struct{}
+	err   error
+	seq   uint64
+	last  int64 // world time of the newest message
+	at    time.Time
 
 	me     Me
 	cities map[int64]City
@@ -217,6 +218,14 @@ func (c *Client) read() {
 			c.last, c.at = f.TS, time.Now()
 		}
 		if f.T == "" {
+			if f.ID == c.hello && f.OK { // a session that starts afresh counts from one again
+				var x struct {
+					Resumed bool `json:"resumed"`
+				}
+				if json.Unmarshal(f.D, &x); !x.Resumed {
+					c.seq, c.me, c.cities, c.ver, c.seen = 0, Me{}, map[int64]City{}, map[int]int64{}, map[int64]March{}
+				}
+			}
 			ch := c.wait[f.ID]
 			delete(c.wait, f.ID)
 			c.mu.Unlock()
@@ -340,6 +349,9 @@ func (c *Client) Call(ctx context.Context, cmd, key string, d any) (Answer, erro
 	c.id++
 	id := c.id
 	c.wait[id] = ch
+	if cmd == "hello" {
+		c.hello = id
+	}
 	c.mu.Unlock()
 	b, _ := json.Marshal(proto.Request{ID: id, T: cmd, K: key, D: raw})
 	if err := c.Raw(b); err != nil {
