@@ -142,8 +142,9 @@ old one whole.**
 | `train` | list of `{type, n, next, unit, end}`: one troop at `next`, then one every `unit` ms, the last at `end`. The army is not pushed for every troop: count them yourself, the server corrects it every 15 s and at the end of each batch. |
 | `marches` | your marches, section 6, with `units, carry, god, to {q, r, site, city}` as well |
 | `guests` | allies' troops in your city: `{march, by, name, units}` |
-| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}` |
-| `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `sanctum` (highest level now) |
+| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves` |
+| `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `rally` (troops your own rally holds, 0 = no Rally Hall), `sanctum` (highest level now) |
+| `rallies` | the alliance's rallies: `{id, by, name, ph (call, out), leaves, end, room, target, to, parts: [{march, by, name, n, ph, end}]}`. `room` = troops that still fit. |
 | `ally` | `{id, name, tag, rank, size, help, asks}` or null. `help` = timers you can help with now, `asks` = people waiting (rank 4 and 5) |
 | `mail` | `unread`, `last` (id of the newest) |
 
@@ -168,8 +169,9 @@ phone still holds from before; what is still right is not sent again.
   nothing is sent when it runs out. The power others see is refreshed when it changed by 3%.
 - **Site state** `[id, left, back]`: only for fields and lairs that are not whole. `back > 0`: empty or cleared until then.
   `[id, full amount, 0]` (a lair: `[id, 0, 0]`) = whole again. In a `full` chunk every site that is not named is whole.
-- **March:** `i` id, `o n d a t` owner's id, name, domain, alliance, tag, `k` kind (`gather hunt scout attack reinforce`), `ph` phase
-  (`out`, `work` = gathering at the end of the path, `back`; in your own list also `camp` = stationed with an ally), `s e` start and
+- **March:** `i` id, `o n d a t` owner's id, name, domain, alliance, tag, `k` kind (`gather hunt scout attack reinforce rally join`), `ph` phase
+  (`out`, `work` = gathering at the end of the path, `back`; in your own list also `camp` = stationed with an ally, `call` = your rally gathers,
+  `wait` = arrived at a rally, `ride` = on its way as part of the rally), `s e` start and
   end of this phase, `z` size (0 under 25 troops, 1 under 100, 2 under 250, 3 more), `g` 1 = a god leads it, `p` path.
 - **Path:** `[q, r, c, q, r, c, ...]`: corners and the cost up to each. The march is at cost `C * (now - s) / (e - s)` where `C`
   is the last `c`; find the leg with that cost and go straight between its two corners. That is exactly where the server has it.
@@ -202,6 +204,9 @@ subscribe there.
 | `domain` | `id` | {} | `locked` (from Sapling on) |
 | `march` *key* | `kind`, `site` or `city`, `units`, `god` | `{march, end}` | see below |
 | `recall` | `march` | `{end}` | `not_found wrong_state` |
+| `rally` *key* | `site` or `city`, `units`, `god`, `minutes` (5, 15, 60) | `{rally, leaves, room}` | see below |
+| `rally_join` *key* | `rally`, `units` | `{march, end}` | `not_found own_city not_ally wrong_state full too_late`, and as `march` |
+| `rally_cancel` | `rally` | {} | `not_found wrong_state` (it has left: `recall` it) |
 | `send_home` | `march` (a guest's) | {} | `not_found` |
 | `teleport` *key* | `q`, `r` | `{q, r}` | `locked wait wrong_state bad_spot` |
 | `sub` | `chunks`, `have` | {} | `too_many` |
@@ -236,9 +241,16 @@ subscribe there.
 - It fails with `no_slot`, `no_troops` (not at home), `too_many` (more than `limits.march`), `no_path` (a Pass is closed),
   `empty` (nothing there until it comes back), `not_enough`, `locked`, `wrong_state` (the god is away), `own_city`, `not_found`; an attack also
   with `shielded`, `is_ally`, `stage_gap` (two or more stages below yours); a reinforcement with `not_ally`, `full`.
-- **An attack ends your own newcomer shield** the moment it leaves. Warn the player.
+- **An attack ends your own shield** the moment it leaves (a rally: when the rally leaves, for everybody in it). Warn the player.
 - Everything is checked again on arrival. When it is no longer allowed, the march turns around and push `march` says why.
 - A gathering march that is called home brings what it loaded so far.
+- **Rallies.** `rally` calls one on a city or on a lair of level 4 or more. It needs a Rally Hall (`locked`) and an alliance; the troops are
+  set aside at once. Allies send theirs with `rally_join` to the caller's city; they must arrive before it leaves (`too_late`). When the time
+  is up whoever is there leaves as one march at the pace of the slowest troops, under the caller's god. One battle is fought; losses hit
+  everybody alike, plunder and loot are divided by the troops sent, and everybody walks home on their own. Capacity: 100 + 60 a Rally Hall
+  level, the caller's troops included. Before it leaves a member can `recall` their march and the caller can cancel; on the way only the
+  caller can `recall` it, for all.
+- **After a sack** the city is protected for 8 hours. Plundering the same city again within 24 hours pays 100, 50, 25 % and then nothing.
 - Alliance ranks: 1 Initiate, 2 Acolyte, 3 Templar, 4 Hierophant, 5 High Keeper.
 
 **Limits:** 12 messages a second over time, 40 at once; `march` 1 a second (8 at once), `chat` one in 2 s (5), `find`, `city`, `chat_world` and
@@ -252,7 +264,8 @@ message costs nothing but patience: a client that does not stop is disconnected 
 | `done` | `{build, to}`, `{research, to}` or `{train}`: something is finished |
 | `stage` | `{stage}`: your god has grown |
 | `home` | `{march, got}`: a march is home, with these goods |
-| `march` | `{march, why}`: it turned around: `empty gone shielded is_ally not_ally stage_gap own_city full` |
+| `march` | `{march, why}`: it turned around: `empty gone shielded is_ally not_ally stage_gap own_city full cancelled too_late no_path` |
+| `rally` | `{rally, by, name, leaves}`: an ally calls a rally |
 | `relief` | `{march, by}`: an ally's troops have arrived in your city |
 | `mail` | a new report, as in `mail_list` |
 | `chat` | `{i, c, f, n, tag, at, t}`: id, channel, from id, name, alliance tag, unix seconds, text. Blocked players' lines do not come. |
@@ -266,6 +279,7 @@ message costs nothing but patience: a client that does not stop is disconnected 
 - `hunt`: `won site level foes sent wounded loot ours theirs`
 - `attack` (you attacked), `defence` (you were attacked): `won foe at sent wounded dead foe_sent foe_lost helpers [{id, sent, lost}] loot odds {ours, theirs}`, and
   `faith` (lost when sacked) in a defence. `won` is always from the reader's side.
+- A report of a rally also has `rally: {by, with [ids], troops}`; `sent wounded dead loot` are then your own part.
 - `relief`: your troops fought in an ally's city: `won host foe sent wounded dead`
 - `scout`: a lair `site kind level foes strength back`, a field `site kind level left back`, a city `city at exact stage stock hidden walls army guests strength`.
   `exact: false` = rounded guesses, because their Watchtower is higher than yours. `veiled: true` = an Ossuary hides the army.
@@ -311,6 +325,7 @@ Then send again, with their old keys, the commands that never got an answer.
 | `bad_spot` | a city cannot stand there |
 | `no_right` | your rank in the alliance is too low |
 | `wait` | a cooldown |
+| `too_late` | the rally leaves before your troops could be there |
 | `muted` | you may not write |
 | `world_full` | no ground left for a city |
 
@@ -333,6 +348,6 @@ Costs, times and limits are the game's own and in the same tables (`Buildings`, 
 
 - A newcomer has a shield for 72 hours, and can move the city for free (`teleport`, every 10 minutes) while a Seed or during
   the first 5 days, with no march out and no attack on its way. Cities keep 7 tiles apart.
-- Marches walk 1 tile a second x the slowest troop's class speed x bonuses. Forest is 20% slower.
+- Marches walk 0.25 tiles a second x the slowest troop's class speed x bonuses (scouts 2.5 times as fast). Forest is 20% slower.
 - Battles are the game's automatic ones. The attacker's siege opens the walls (a tenth of the army is enough for all of them).
 - The Passes open for everybody on day 5 and 15 in this version, the Gates in Ascension; nothing in there can be captured yet.

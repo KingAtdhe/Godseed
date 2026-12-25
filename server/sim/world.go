@@ -55,6 +55,7 @@ type World struct {
 	names    map[string]int64 // folded name -> player
 	marches  map[int64]*March
 	byOwner  map[int64]map[int64]*March
+	rallies  map[int64]*March // Kind Rally, from the call to the way back
 	sites    map[int]*SiteState
 	allies   map[int64]*Alliance
 	tags     map[string]int64 // folded tag or name -> alliance
@@ -87,8 +88,8 @@ type World struct {
 
 // Stats are plain numbers read under the lock.
 type Stats struct {
-	Battles, Marches, Timers, Commands, Refused, Replayed int64
-	MaxHold                                               time.Duration
+	Battles, Rallies, Marches, Timers, Commands, Refused, Replayed int64
+	MaxHold                                                        time.Duration
 }
 
 type timer struct {
@@ -141,7 +142,7 @@ func New(cfg Config, st store.State) (*World, error) {
 		cfg.Clock = time.Now
 	}
 	w := &World{cfg: cfg, accounts: map[int64]*Account{}, byKey: map[string]int64{}, players: map[int64]*Player{},
-		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, sites: map[int]*SiteState{},
+		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, rallies: map[int64]*March{}, sites: map[int]*SiteState{},
 		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{},
 		cityAt: map[Hex]int64{}, watch: map[int64]*Watcher{}, meDue: map[int64]bool{}, extra: map[store.Key]any{}, dirty: map[store.Key]bool{}, gone: map[store.Key]bool{}}
 	real := cfg.Clock()
@@ -288,6 +289,15 @@ func (w *World) load(st store.State) error {
 	if err != nil {
 		return err
 	}
+	for _, m := range w.marches { // whoever is in a rally
+		if m.Rally != 0 {
+			if r := w.rallies[m.Rally]; r != nil {
+				r.crew[m.ID] = m
+			} else {
+				return fmt.Errorf("march %d belongs to rally %d, which is not there", m.ID, m.Rally)
+			}
+		}
+	}
 	for _, c := range w.chats {
 		sort.Slice(c, func(i, j int) bool { return c[i].ID < c[j].ID })
 	}
@@ -416,7 +426,7 @@ func (w *World) play(to int64) {
 				w.touch(p)
 			}
 		case tMarch:
-			if m := w.marches[t.id]; m != nil && m.End == t.at && m.Phase != Camped {
+			if m := w.marches[t.id]; m != nil && m.End == t.at && m.timed() {
 				w.marchDue(m)
 			}
 		case tSite:

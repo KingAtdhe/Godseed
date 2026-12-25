@@ -63,6 +63,7 @@ const (
 	EBanned      = "banned"
 	EWorldFull   = "world_full"
 	EUnavailable = "unavailable"
+	ELate        = "too_late"
 )
 
 // Account is who signs in. A player has the same id.
@@ -136,7 +137,9 @@ type Player struct {
 	Ally    int64            `json:"ally,omitempty"`
 	Block   []int64          `json:"block,omitempty"`
 	TeleAt  int64            `json:"tele,omitempty"`
-	Rev     int64            `json:"rev"` // rises with every change
+	Raids   []Raid           `json:"raids,omitempty"`  // cities plundered lately
+	Sacked  bool             `json:"sacked,omitempty"` // the shield is the one after a sack, not the newcomer's
+	Rev     int64            `json:"rev"`              // rises with every change
 
 	// The books: Stock = In - Out, always. Troops: Made = Army + Hurt + on marches + Dead.
 	In      Stock `json:"in"`
@@ -168,11 +171,16 @@ const (
 	Scout     = "scout"
 	Attack    = "attack"
 	Reinforce = "reinforce"
+	Rally     = "rally" // several players' troops as one march; its owner called it
+	Join      = "join"  // a march to somebody else's rally, and in it
 
 	Outward = "out"
 	Working = "work" // gathering
 	Camped  = "camp" // stationed in an ally's city
 	Homward = "back"
+	Calling = "call" // a rally that gathers in its owner's city; End = when it leaves
+	Waiting = "wait" // a Join that has reached that city
+	Riding  = "ride" // a Join on its way as part of the rally
 )
 
 // March is an army on the map.
@@ -195,6 +203,18 @@ type March struct {
 	Loot   Stock         `json:"loot"` // carried: gathered or hunted
 	Spoil  Stock         `json:"spoil"`
 	Ver    uint32        `json:"v"`
+
+	Rally int64 `json:"rl,omitempty"`  // of a Join: the rally it belongs to
+	Foot  int32 `json:"ft,omitempty"`  // of a Riding one: cost of its way to the rally's city, the start of its Path
+	Eta   int64 `json:"eta,omitempty"` // of a Calling one: when it will be there, more or less
+
+	crew map[int64]*March // of a Rally: the marches in it
+}
+
+// Raid is one time somebody plundered a city.
+type Raid struct {
+	City int64 `json:"c"`
+	At   int64 `json:"at"`
 }
 
 // Mail is a report in a player's mailbox. It names others by id only.

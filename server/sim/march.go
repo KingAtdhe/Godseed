@@ -10,18 +10,39 @@ import (
 func (w *World) addMarch(m *March) {
 	w.marches[m.ID] = m
 	w.byOwner[m.Owner][m.ID] = m
+	if m.Kind == Rally {
+		m.crew = map[int64]*March{}
+		if m.Phase == Calling || m.Phase == Outward {
+			w.rallies[m.ID] = m
+		}
+	}
 	if m.Phase == Camped {
 		if h := w.players[m.Player]; h != nil {
 			h.guard[m.ID] = m
 		}
-		return
 	}
-	w.at(m.End, tMarch, m.ID)
-	if m.Kind == Attack && m.Phase == Outward {
+	if m.timed() {
+		w.at(m.End, tMarch, m.ID)
+	}
+	if at, ok := m.strikes(); ok {
 		if h := w.players[m.Player]; h != nil {
-			w.at(max(w.now, m.End-warning(h)), tWarn, m.ID)
+			w.at(max(w.now, at-warning(h)), tWarn, m.ID)
 		}
 	}
+}
+
+// timed: something happens to the march at its End.
+func (m *March) timed() bool { return m.Phase != Camped && m.Phase != Waiting && m.Phase != Riding }
+
+// strikes is when a march will attack somebody; ok is false when it will not.
+func (m *March) strikes() (at int64, ok bool) {
+	switch {
+	case m.Phase == Calling:
+		return m.Eta, true
+	case m.Phase == Outward && (m.Kind == Attack || m.Kind == Rally):
+		return m.End, true
+	}
+	return 0, false
 }
 
 func warning(p *Player) int64 { return int64(rules.R.City.Warning[p.B["watchtower"]] * 1000) }
@@ -37,6 +58,10 @@ func (w *World) dropMarch(m *March) {
 		}
 		w.meDue[h.ID] = true
 	}
+	delete(w.rallies, m.ID)
+	if r := w.marches[m.Rally]; r != nil {
+		delete(r.crew, m.ID)
+	}
 	w.drop("marches", m.ID, "")
 }
 
@@ -49,11 +74,11 @@ func (w *World) keepMarch(m *March) {
 	}
 }
 
-// pace is how many ms a march needs for one unit of path cost: the game's march speed, the slowest troop's class
-// speed, the player's bonuses. The game's world has 6 m to a tile and marches walk 6 m a second.
+// pace is how many ms a march needs for one unit of path cost: the online world's march speed, the slowest troop's
+// class speed, the player's bonuses.
 func (w *World) pace(p *Player, kind string, u *Units) float64 {
 	r := rules.R.World
-	tiles := r.MarchSpeed / r.Tile * w.marchSpeed(p)
+	tiles := rules.O.MarchSpeed * w.marchSpeed(p)
 	if kind == Scout {
 		tiles *= r.ScoutSpeed * (1 + r.ScoutTower*float64(p.B["watchtower"]))
 	} else {
@@ -74,14 +99,22 @@ func (w *World) pace(p *Player, kind string, u *Units) float64 {
 // cost of the way walked so far.
 func (m *March) walked(now int64) float64 {
 	c := float64(worldmap.Cost(m.Path))
-	if m.End <= m.Start || now >= m.End || m.Phase == Working || m.Phase == Camped {
+	if m.End <= m.Start || now >= m.End || m.Phase == Working || m.Phase == Camped || m.Phase == Waiting {
 		return c
 	}
 	return c * float64(max(0, now-m.Start)) / float64(m.End-m.Start)
 }
 
-// pos is the tile a march stands on.
-func (m *March) pos(now int64) (q, r float64) { return worldmap.Pos(m.Path, m.walked(now)) }
+// walked of any march, also of one that rides in a rally: its way to the rally's city and what the rally has done.
+func (w *World) walked(m *March) float64 {
+	if r := w.marches[m.Rally]; m.Phase == Riding && r != nil {
+		return float64(m.Foot) + r.walked(w.now)
+	}
+	return m.walked(w.now)
+}
+
+// pos is where a march stands.
+func (w *World) pos(m *March) (q, r float64) { return worldmap.Pos(m.Path, w.walked(m)) }
 
 // sendHome turns a march around where it is. wait delays the start (never negative).
 func (w *World) sendHome(m *March, wait int64) {
@@ -92,7 +125,12 @@ func (w *World) sendHome(m *March, wait int64) {
 		delete(h.guard, m.ID)
 		w.meDue[h.ID] = true
 	}
-	back := worldmap.Back(m.Path, m.walked(w.now))
+	back := worldmap.Back(m.Path, w.walked(m))
+	if r := w.marches[m.Rally]; r != nil {
+		delete(r.crew, m.ID)
+	}
+	m.Rally, m.Foot, m.Eta = 0, 0, 0
+	delete(w.rallies, m.ID)
 	m.Path, m.Phase = back, Homward
 	m.Start = w.now + wait
 	m.End = m.Start + msRound(float64(worldmap.Cost(back))*m.Pace)
@@ -103,6 +141,11 @@ func (w *World) sendHome(m *March, wait int64) {
 // send starts a march; everything about the target has been checked.
 func (w *World) send(p *Player, kind string, u Units, god bool, target int64, site int, to Hex) (*March, error) {
 	r := rules.R
+	for _, n := range u {
+		if n < 0 || n > 1_000_000 {
+			return nil, no(EBad, "a number of troops out of range")
+		}
+	}
 	if len(w.byOwner[p.ID]) >= marchSlots(p) {
 		return nil, no(ESlots, "all %d march slots are in use", marchSlots(p))
 	}
@@ -124,7 +167,7 @@ func (w *World) send(p *Player, kind string, u Units, god bool, target int64, si
 		if stage(p) < 2 {
 			return nil, no(ELocked, "the god leads marches from Awakened on")
 		}
-		if kind != Hunt && kind != Attack {
+		if kind != Hunt && kind != Attack && kind != Rally {
 			return nil, no(EBad, "the god leads hunts and attacks only")
 		}
 		if p.GodOut != 0 || p.GodRest > w.now {
@@ -175,7 +218,17 @@ func (w *World) marchDue(m *March) {
 			w.attackAt(p, m)
 		case Reinforce:
 			w.campAt(p, m)
+		case Join:
+			w.joinAt(p, m)
+		case Rally:
+			if m.Player != 0 {
+				w.attackAt(p, m)
+			} else {
+				w.huntAt(p, m)
+			}
 		}
+	case Calling:
+		w.rallyLeaves(p, m)
 	}
 	w.touch(p)
 }
@@ -222,8 +275,7 @@ func (w *World) gatherAt(p *Player, m *March) {
 	st := w.siteState(m.Site)
 	n := min(int64(float64(carry(&m.Units))*w.gatherBonus(p)), st.Left)
 	if st.Back > 0 || n <= 0 {
-		w.push(p.ID, "march", map[string]any{"march": m.ID, "why": "empty"})
-		w.sendHome(m, 0)
+		w.turnBack(m, EEmpty)
 		return
 	}
 	st.Left -= n
@@ -269,33 +321,36 @@ func (w *World) lairLevel(id int) int {
 func (w *World) huntAt(p *Player, m *March) {
 	st := w.siteState(m.Site)
 	if st.Back > 0 {
-		w.push(p.ID, "march", map[string]any{"march": m.ID, "why": "empty"})
-		w.sendHome(m, 0)
+		w.turnBack(m, EEmpty)
 		return
 	}
 	w.Stats.Battles++
 	lv := w.lairLevel(m.Site)
 	lair := rules.R.Lairs[lv]
-	ours := Strength(&m.Units) * Lead{God: m.God, Stage: stage(p), Attack: w.attack(p), Defence: w.defence(p)}.factor(1)
+	army := w.force(m)
+	ours := w.mustered(army, 1)
 	res := Fight(ours, lair.Strength)
-	sent := m.Units
-	lost := Fallen(&m.Units, res.AttLoses)
-	m.Units.Sub(&lost)
-	hurt, _ := fall(p, &lost, fightHunt)
 	won := !res.Won
+	part := w.bleed(army, res.AttLoses, fightHunt)
 	if won {
-		m.Loot.Add(&lair.Loot)
 		k := w.age().Respawn
 		if rules.R.PhaseOf(w.day()) == "tide" {
-			k *= 0.4 // Season.TIDE_RESPAWN
+			k *= rules.R.Season.TideBack
 		}
 		w.setSite(m.Site, SiteState{Back: w.now + msRound(rules.R.World.LairRespawn*k*1000)})
 	} else {
 		w.godFell(p, m)
 	}
-	w.mail(p, "hunt", nil, map[string]any{"won": won, "site": m.Site, "level": lv, "foes": lair.Garrison, "sent": sent, "wounded": hurt,
-		"loot": m.Loot, "ours": int64(ours * 10), "theirs": int64(lair.Strength * 10)})
-	w.sendHome(m, 0)
+	loot := split(lair.Loot, part)
+	for i, x := range part {
+		if won {
+			x.m.Loot.Add(&loot[i])
+		}
+		d := map[string]any{"won": won, "site": m.Site, "level": lv, "foes": lair.Garrison, "sent": x.sent, "wounded": x.hurt,
+			"loot": x.m.Loot, "ours": int64(ours * 10), "theirs": int64(lair.Strength * 10)}
+		w.mail(x.p, "hunt", w.rallyNote(d, m, part), d)
+	}
+	w.allHome(army)
 }
 
 // godFell: beaten in the field, the god walks no further and rests.
@@ -317,7 +372,7 @@ func (w *World) mayAttack(p, t *Player) error {
 	case p.Ally != 0 && p.Ally == t.Ally:
 		return no(EAlly, "that is an ally")
 	case t.Shield > w.now:
-		return no(EShield, "the city is under a newcomer shield")
+		return no(EShield, "the city is under a shield")
 	case stage(p)-stage(t) >= rules.O.StageGap:
 		return no(EStageGap, "the city is %d stages below yours", stage(p)-stage(t))
 	}
@@ -327,78 +382,116 @@ func (w *World) mayAttack(p, t *Player) error {
 func (w *World) attackAt(p *Player, m *March) {
 	t := w.players[m.Player]
 	if t == nil || t.Pos != m.To {
-		w.push(p.ID, "march", map[string]any{"march": m.ID, "why": "gone"})
-		w.sendHome(m, 0)
+		w.turnBack(m, "gone")
 		return
 	}
 	w.settle(t, w.now)
-	if err := w.mayAttack(p, t); err != nil {
-		w.push(p.ID, "march", map[string]any{"march": m.ID, "why": err.(*Err).Code})
-		w.sendHome(m, 0)
-		return
+	army := w.force(m)
+	for _, a := range army {
+		if err := w.mayAttack(w.players[a.Owner], t); err != nil {
+			if a == m {
+				w.turnBack(m, err.(*Err).Code)
+				return
+			}
+			w.push(a.Owner, "march", map[string]any{"march": a.ID, "why": err.(*Err).Code}) // this one alone may not
+			w.sendHome(a, 0)
+		}
 	}
+	army = w.force(m)
 	w.Stats.Battles++
 	mult := 1.0
 	if p.B["greatforge"] > 0 {
 		mult = rules.R.City.ForgeBreach
 	}
+	all := together(army)
 	wall := rules.R.City.WallGuard[t.B["walls"]]
-	wall = 1 - (1-wall)*(1-Breach(&m.Units, mult)) // siege opens the walls, as in the game's fought battles
-	att := Strength(&m.Units) * Lead{God: m.God, Stage: stage(p), Attack: w.attack(p), Defence: w.defence(p)}.factor(1)
+	wall = 1 - (1-wall)*(1-Breach(&all, mult)) // siege opens the walls, as in the game's fought battles
+	att := w.mustered(army, 1)
 	godHome := t.GodOut == 0 && t.GodRest <= w.now
 	def := Strength(&t.Army) * Lead{God: godHome, Stage: stage(t), Attack: w.attack(t), Defence: w.defence(t)}.factor(wall)
-	for _, g := range w.guards(t) {
+	guards := w.guards(t)
+	for _, g := range guards {
 		o := w.players[g.Owner]
 		def += Strength(&g.Units) * Lead{Attack: w.attack(o), Defence: w.defence(o)}.factor(wall)
 	}
 	res := Fight(att, def)
 
-	attSent, defHome := m.Units, t.Army
-	attLost := Fallen(&m.Units, res.AttLoses)
-	m.Units.Sub(&attLost)
-	attHurt, attDead := fall(p, &attLost, fightField)
+	part := w.bleed(army, res.AttLoses, fightField)
+	defHome := t.Army
 	defLost := Fallen(&t.Army, res.DefLoses)
 	t.Army.Sub(&defLost)
 	defHurt, defDead := fall(t, &defLost, fightHome)
 
 	var helpers []map[string]any
-	for _, g := range w.guards(t) {
-		o := w.players[g.Owner]
-		w.settle(o, w.now)
-		sent := g.Units
-		lost := Fallen(&g.Units, res.DefLoses)
-		g.Units.Sub(&lost)
-		hurt, dead := fall(o, &lost, fightField)
-		w.mail(o, "relief", []int64{t.ID, p.ID}, map[string]any{"won": res.Won, "host": t.ID, "foe": p.ID, "sent": sent, "wounded": hurt, "dead": dead})
-		helpers = append(helpers, map[string]any{"id": o.ID, "sent": sent, "lost": lost})
-		if g.Units.Total() == 0 {
-			w.sendHome(g, 0)
+	for _, x := range w.bleed(guards, res.DefLoses, fightField) {
+		w.mail(x.p, "relief", []int64{t.ID, p.ID}, map[string]any{"won": res.Won, "host": t.ID, "foe": p.ID, "sent": x.sent, "wounded": x.hurt, "dead": x.dead})
+		helpers = append(helpers, map[string]any{"id": x.p.ID, "sent": x.sent, "lost": x.lost})
+		if x.m.Units.Total() == 0 {
+			w.sendHome(x.m, 0)
 		} else {
-			w.keepMarch(g)
+			w.keepMarch(x.m)
 		}
-		w.touch(o)
+		w.touch(x.p)
 	}
 	var faith int64
+	var taken Stock
 	if !res.Won {
-		m.Spoil = plunder(t, carry(&m.Units))
-		t.Stock.Sub(&m.Spoil)
-		t.Out.Add(&m.Spoil)
-		t.LootOut.Add(&m.Spoil)
+		left := together(army)
+		share := split(plunder(t, carry(&left)), part)
+		for i, x := range part {
+			k := w.again(x.p, t.ID)
+			for r := range share[i] {
+				x.m.Spoil[r] = int64(float64(share[i][r]) * k)
+			}
+			taken.Add(&x.m.Spoil)
+			if x.m.Spoil.Sum() > 0 {
+				x.p.Raids = append(x.p.Raids, Raid{t.ID, w.now})
+			}
+		}
+		t.Stock.Sub(&taken)
+		t.Out.Add(&taken)
+		t.LootOut.Add(&taken)
 		before := stage(t)
 		faith = w.sack(t)
 		w.staged(t, before)
+		t.Shield, t.Sacked = w.now+int64(rules.O.SackShield*hour), true // time to get up again
 	} else {
 		w.godFell(p, m)
 	}
 	odds := map[string]any{"ours": int64(att * 10), "theirs": int64(def * 10)}
-	w.mail(p, "attack", []int64{t.ID}, map[string]any{"won": !res.Won, "foe": t.ID, "at": t.Pos, "sent": attSent, "wounded": attHurt, "dead": attDead,
-		"foe_sent": defHome, "foe_lost": defLost, "helpers": helpers, "loot": m.Spoil, "odds": odds})
-	w.mail(t, "defence", []int64{p.ID}, map[string]any{"won": res.Won, "foe": p.ID, "at": p.Pos, "sent": defHome, "wounded": defHurt, "dead": defDead,
-		"foe_sent": attSent, "foe_lost": attLost, "helpers": helpers, "loot": m.Spoil, "faith": faith,
-		"odds": map[string]any{"ours": int64(def * 10), "theirs": int64(att * 10)}})
-	w.sendHome(m, 0)
+	var fell Units
+	for _, x := range part {
+		fell.Add(&x.lost)
+		d := map[string]any{"won": !res.Won, "foe": t.ID, "at": t.Pos, "sent": x.sent, "wounded": x.hurt, "dead": x.dead,
+			"foe_sent": defHome, "foe_lost": defLost, "helpers": helpers, "loot": x.m.Spoil, "odds": odds}
+		w.mail(x.p, "attack", append(w.rallyNote(d, m, part), t.ID), d)
+	}
+	d := map[string]any{"won": res.Won, "foe": p.ID, "at": p.Pos, "sent": defHome, "wounded": defHurt, "dead": defDead,
+		"foe_sent": all, "foe_lost": fell, "helpers": helpers, "loot": taken, "faith": faith,
+		"odds": map[string]any{"ours": int64(def * 10), "theirs": int64(att * 10)}}
+	w.mail(t, "defence", append(w.rallyNote(d, m, part), p.ID), d)
+	w.allHome(army)
 	w.cityChanged(t)
 	w.touch(t)
+}
+
+// again is what a city still yields to somebody who plundered it before: all, half, a quarter, nothing within a day.
+func (w *World) again(p *Player, city int64) float64 {
+	n := 0
+	keep := p.Raids[:0]
+	for _, r := range p.Raids {
+		if w.now-r.At < int64(rules.O.PlunderHours)*hour {
+			keep = append(keep, r)
+			if r.City == city {
+				n++
+			}
+		}
+	}
+	p.Raids = keep
+	if n >= len(rules.O.PlunderAgain) {
+		return 0
+	}
+	return rules.O.PlunderAgain[n]
 }
 
 // guards of a city, always in the same order.

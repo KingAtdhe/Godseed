@@ -53,7 +53,19 @@ func (w *World) Check() (Totals, []string) {
 		if m.Phase == Camped && (w.players[m.Player] == nil || w.players[m.Player].guard[m.ID] != m) {
 			no("march %d camps nowhere", m.ID)
 		}
-		if m.Phase != Camped && m.End < w.now {
+		if m.Rally != 0 {
+			if r := w.marches[m.Rally]; r == nil || r.crew[m.ID] != m || m.Phase == Riding && r.Phase != Outward {
+				no("march %d (%s) is in a rally that does not know it", m.ID, m.Phase)
+			}
+		} else if m.Phase == Riding || m.Phase == Waiting {
+			no("march %d is %s without a rally", m.ID, m.Phase)
+		}
+		for id := range m.crew {
+			if x := w.marches[id]; x == nil || x.Rally != m.ID {
+				no("rally %d has a march %d that is not in it", m.ID, id)
+			}
+		}
+		if m.timed() && m.End < w.now {
 			no("march %d was due %d ms ago", m.ID, w.now-m.End)
 		}
 	}

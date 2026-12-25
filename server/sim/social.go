@@ -92,9 +92,12 @@ func (w *World) leave(a *Alliance, p *Player) {
 	for _, m := range w.guards(p) {
 		w.sendHome(m, 0)
 	}
-	for _, m := range w.byOwner[p.ID] {
-		if m.Kind == Reinforce && m.Phase == Camped {
+	for _, m := range w.owned(p) {
+		switch {
+		case m.Kind == Reinforce && m.Phase == Camped, m.Kind == Join && (m.Phase == Outward || m.Phase == Waiting):
 			w.sendHome(m, 0)
+		case m.Kind == Rally && m.Phase == Calling:
+			w.turnBack(m, "cancelled")
 		}
 	}
 	for _, j := range append(slices.Clone(p.Build), p.Study) {

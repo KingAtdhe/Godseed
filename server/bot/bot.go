@@ -197,7 +197,7 @@ func (b *Bot) once(what string, every time.Duration) bool {
 }
 
 var want = []string{"sanctum", "farm", "lumbercamp", "warcamp", "barracks", "academy", "hospital", "temple", "quarry", "storehouse", "archeryrange", "walls",
-	"watchtower", "stables", "embassy", "mine", "siegeworkshop"}
+	"watchtower", "stables", "rallyhall", "embassy", "mine", "siegeworkshop"}
 
 // act does one thing a player might do now.
 func (b *Bot) act(ctx context.Context) {
@@ -232,8 +232,10 @@ func (b *Bot) act(ctx context.Context) {
 		b.march(ctx, m)
 	case k < 80:
 		b.study(ctx, m)
-	case k < 88:
+	case k < 85:
 		b.ally(ctx, m)
+	case k < 88:
+		b.rally(ctx, m)
 	case k < 91:
 		if b.once("chat", 40*time.Second) {
 			to := "world"
@@ -392,6 +394,51 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 			}
 		}
 	}
+}
+
+// rally joins one of the alliance's rallies, or calls one on a neighbour or a strong lair.
+func (b *Bot) rally(ctx context.Context, m client.Me) {
+	if m.Ally == nil || len(m.Marches) >= m.Limits.Slots {
+		return
+	}
+	for _, r := range m.Rallies {
+		in := r.By == m.Who.ID
+		for _, x := range r.Parts {
+			in = in || x.By == m.Who.ID
+		}
+		if !in && r.Phase == "call" && r.Room > 0 {
+			if u, n := some(m, min(r.Room, m.Limits.March), true); n > 0 {
+				b.call(ctx, "rally_join", true, obj{"rally": r.ID, "units": u})
+				return
+			}
+		}
+	}
+	if m.Limits.Rally == 0 || len(m.Rallies) > 3 {
+		return
+	}
+	u, n := some(m, m.Limits.March, true)
+	if n < 10 {
+		return
+	}
+	in := obj{"units": u, "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
+	if l := b.C.Cities(); b.r.IntN(2) == 0 && len(l) > 0 {
+		t := l[b.r.IntN(len(l))]
+		if t.ID == m.Who.ID || t.Ally == m.Ally.ID || t.Shield > b.C.Now() || m.Who.Shield > b.C.Now() {
+			return
+		}
+		in["city"] = t.ID
+	} else {
+		for _, i := range b.sites(m.Who.Q, m.Who.R) {
+			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && x.Level >= rules.O.RallyLair && !b.C.Empty(i) {
+				in["site"] = i
+				break
+			}
+		}
+		if in["site"] == nil {
+			return
+		}
+	}
+	b.call(ctx, "rally", true, in)
 }
 
 func (b *Bot) ally(ctx context.Context, m client.Me) {

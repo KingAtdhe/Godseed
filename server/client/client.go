@@ -78,7 +78,18 @@ type Me struct {
 		March    int64 `json:"march"`
 		Builders int   `json:"builders"`
 		Sanctum  int   `json:"sanctum"`
+		Rally    int64 `json:"rally"`
 	} `json:"limits"`
+	Rallies []struct {
+		ID     int64  `json:"id"`
+		By     int64  `json:"by"`
+		Phase  string `json:"ph"`
+		Leaves int64  `json:"leaves"`
+		Room   int64  `json:"room"`
+		Parts  []struct {
+			By int64 `json:"by"`
+		} `json:"parts"`
+	} `json:"rallies"`
 	Ally *struct {
 		ID   int64  `json:"id"`
 		Tag  string `json:"tag"`
@@ -284,6 +295,8 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.me.Build = nil
 			case "train":
 				c.me.Train = nil
+			case "rallies":
+				c.me.Rallies = nil
 			case "ally":
 				c.me.Ally = nil
 			case "study":

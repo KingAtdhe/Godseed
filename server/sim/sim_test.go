@@ -149,6 +149,9 @@ func (b *bench) nearest(p *Player, kind, maxLevel int) int {
 func TestBattleIsTheGames(t *testing.T) {
 	won := 0
 	for i, g := range rules.R.Golden {
+		if g.ChampionHome || len(g.Aspects) > 0 {
+			continue
+		}
 		p := &Player{Domain: "ember", Army: g.Home, B: g.Levels, Tech: g.Research, Faith: g.Faith, Stock: g.Resources, In: g.Resources}
 		w := &World{m: meta{Season: 1}, now: 1}
 		def := Strength(&g.Home) * Lead{God: g.GodHome, Stage: stage(p), Attack: w.attack(p), Defence: w.defence(p)}.factor(rules.R.City.WallGuard[p.B["walls"]])
@@ -410,6 +413,12 @@ func TestAttackPlunderAndShields(t *testing.T) {
 		t.Fatal("an attack must end the attacker's shield")
 	}
 	m := b.owned(a)[0]
+	if m.End-b.now > warning(d) {
+		if len(b.incoming(d)) != 0 {
+			t.Fatal("the Watchtower sees too far")
+		}
+		b.pass(time.Duration(m.End-b.now-warning(d)+1) * time.Millisecond)
+	}
 	if len(b.incoming(d)) != 1 {
 		t.Fatal("the Watchtower did not see it coming")
 	}
@@ -430,13 +439,14 @@ func TestAttackPlunderAndShields(t *testing.T) {
 		t.Fatal("no reports")
 	}
 	b.sound()
-	b.pass(20 * time.Minute)
+	b.pass(2 * time.Hour)
 	if a.LootIn != d.LootOut || a.LootIn.Sum() == 0 {
 		t.Fatal("the plunder did not come home")
 	}
 	b.sound()
 	// a god two stages up may not
 	b.raise(a, 2, nil)
+	d.Shield = 0
 	b.refused(a, EStageGap, "march", obj{"kind": "attack", "city": d.ID, "units": obj{"Spearmen": 50}})
 }
 
@@ -539,6 +549,164 @@ func contains(s, sub string) bool {
 		}
 	}
 	return false
+}
+
+// friends makes an alliance of n players, big enough to call rallies.
+func (b *bench) friends(n int, tag string) []*Player {
+	var out []*Player
+	for i := range n {
+		p := b.player(fmt.Sprintf("%s member %c", tag, 'A'+rune(i)), "ember")
+		b.raise(p, 1, obj2{"warcamp": 20, "rallyhall": 5, "hospital": 10})
+		b.gift(p, goods(1000), units("Spearmen", 200))
+		if i == 0 {
+			b.do(p, "alliance_new", obj{"name": "House " + tag, "tag": tag})
+		} else {
+			b.do(p, "alliance_join", obj{"alliance": out[0].Ally})
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+func TestRally(t *testing.T) {
+	b := newBench(t)
+	f := b.friends(3, "RAL")
+	d := b.player("Defender", "tide")
+	b.pass(73 * time.Hour)
+	for _, p := range f {
+		b.gift(p, goods(50000), Units{})
+	}
+	b.gift(d, goods(90000), units("Spearmen", 300))
+	b.refused(f[0], EBad, "rally", obj{"city": d.ID, "units": obj{"Spearmen": 100}, "minutes": 7})
+	b.refused(d, ELocked, "rally", obj{"city": f[0].ID, "units": obj{"Militia": 3}, "minutes": 5})
+	b.refused(f[0], EBad, "march", obj{"kind": "rally", "city": d.ID, "units": obj{"Spearmen": 100}})
+	out := b.do(f[0], "rally", obj{"city": d.ID, "units": obj{"Spearmen": 200}, "minutes": 60})
+	id := int64(out["rally"].(float64))
+	r := b.marches[id]
+	b.refused(f[0], ESelf, "rally_join", obj{"rally": id, "units": obj{"Spearmen": 1}})
+	b.refused(d, ENotAlly, "rally_join", obj{"rally": id, "units": obj{"Militia": 1}})
+	b.do(f[1], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 100}})
+	b.refused(f[2], EFull, "rally_join", obj{"rally": id, "units": obj{"Spearmen": 101}}) // 100 + 5 x 60 = 400
+	b.do(f[2], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 100}})
+	b.refused(f[1], EState, "rally_join", obj{"rally": id, "units": obj{"Spearmen": 1}})
+	b.sound()
+	if v := b.rallyViews(f[1]); len(v) != 1 || len(v[0].(map[string]any)["parts"].([]any)) != 3 {
+		t.Fatalf("%v", v)
+	}
+	b.raise(d, 0, obj2{"watchtower": 25}) // sees more than two hours ahead
+	b.pass(50 * time.Minute)
+	if in := b.incoming(d); len(in) != 1 || in[0].(map[string]any)["rally"] != true {
+		t.Fatalf("the Watchtower does not see the rally gather: %v", in)
+	}
+	// a restart while it gathers
+	db := store.State{}
+	store.Apply(db, b.Batch())
+	w, err := New(Config{Clock: func() time.Time { return b.real }}, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.World = w
+	for i := range f {
+		f[i] = w.players[f[i].ID]
+	}
+	d, r = w.players[d.ID], w.marches[id]
+	b.sound()
+	b.pass(10*time.Minute + time.Second)
+	if r.Phase != Outward || len(w.force(r)) != 3 || rallySize(r) != 400 {
+		t.Fatalf("it did not leave as one: %s, %d", r.Phase, rallySize(r))
+	}
+	b.refused(f[1], EState, "recall", obj{"march": b.owned(f[1])[0].ID})
+	b.sound()
+	b.pass(time.Duration(r.End-b.now) * time.Millisecond)
+	if d.Wound == 0 || r.Phase != Homward {
+		t.Fatal("the city was not taken")
+	}
+	b.sound()
+	b.pass(3 * time.Hour)
+	b.sound()
+	a, c := f[0].LootIn.Sum(), f[1].LootIn.Sum()
+	if c == 0 || a < 2*c-8 || a > 2*c+8 || f[0].LootIn.Sum()+f[1].LootIn.Sum()+f[2].LootIn.Sum() != d.LootOut.Sum() {
+		t.Fatalf("shares %d and %d of %d", a, c, d.LootOut.Sum())
+	}
+	if m := f[1].mails[len(f[1].mails)-1]; m.Kind != "attack" || !contains(string(m.Data), `"rally"`) {
+		t.Fatalf("report: %s %s", m.Kind, m.Data)
+	}
+	// protected for eight hours, until it attacks itself
+	b.refused(f[2], EShield, "march", obj{"kind": "attack", "city": d.ID, "units": obj{"Spearmen": 1}})
+	b.do(d, "march", obj{"kind": "attack", "city": f[0].ID, "units": obj{"Militia": 1}})
+	if d.Shield != 0 {
+		t.Fatal("an attack must end the protection")
+	}
+}
+
+func TestRallyOnALairCancelAndLeave(t *testing.T) {
+	b := newBench(t)
+	f := b.friends(3, "LAI")
+	lair, small := -1, b.nearest(f[0], worldmap.SLair, 2)
+	bd := 999
+	for i, s := range b.Map.Sites {
+		if dd := worldmap.Dist(s.Pos, f[0].Pos); s.Kind == worldmap.SLair && s.Level == 4 && dd < bd && b.Map.Ring(s.Pos) == worldmap.ROuter {
+			lair, bd = i, dd
+		}
+	}
+	b.refused(f[0], EBad, "rally", obj{"site": small, "units": obj{"Spearmen": 10}, "minutes": 5})
+	id := int64(b.do(f[0], "rally", obj{"site": lair, "units": obj{"Spearmen": 10}, "minutes": 60})["rally"].(float64))
+	b.do(f[1], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 5}})
+	b.do(f[2], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 5}})
+	b.pass(time.Minute)
+	b.do(f[2], "alliance_leave", obj{})
+	b.sound()
+	b.do(f[0], "rally_cancel", obj{"rally": id})
+	b.sound()
+	b.pass(2 * time.Hour)
+	if len(b.marches) != 0 || f[1].Army.Total() < 200 {
+		t.Fatal("not everybody is home")
+	}
+	id = int64(b.do(f[0], "rally", obj{"site": lair, "units": obj{"Spearmen": 30}, "minutes": 60})["rally"].(float64))
+	b.do(f[1], "rally_join", obj{"rally": id, "units": obj{"Spearmen": 10}})
+	b.pass(60*time.Minute + time.Second)
+	b.sound()
+	if b.marches[id].Phase != Outward {
+		t.Fatal("not on its way")
+	}
+	b.DeleteAccount(f[0].ID) // the caller is gone in the middle of the way
+	b.sound()
+	b.pass(3 * time.Hour)
+	if len(b.marches) != 0 {
+		t.Fatal("somebody never came home")
+	}
+	if b.allies[f[1].Ally].Members[f[1].ID].Rank != rankLead {
+		t.Fatal("nobody leads the alliance")
+	}
+	b.sound()
+}
+
+func TestPlunderingAgainPaysLess(t *testing.T) {
+	b := newBench(t)
+	a, d := b.player("Attacker", "ember"), b.player("Defender", "tide")
+	b.raise(a, 1, obj2{"warcamp": 25})
+	b.pass(73 * time.Hour)
+	var got []int64
+	for range 4 {
+		b.gift(a, goods(30000), units("Spearmen", 280))
+		b.gift(d, goods(30000), Units{})
+		b.lock()
+		d.Shield = 0
+		d.Stock[rules.Grain] = 20000
+		d.In, d.Out = d.Stock, Stock{}
+		d.In.Add(&d.LootOut)
+		d.Out = d.LootOut
+		b.unlock()
+		before := d.LootOut.Sum()
+		m := b.marches[int64(b.do(a, "march", obj{"kind": "attack", "city": d.ID, "units": obj{"Spearmen": 270}})["march"].(float64))]
+		b.pass(time.Duration(m.End-b.now) * time.Millisecond)
+		got = append(got, d.LootOut.Sum()-before)
+		b.sound()
+		b.pass(time.Hour)
+	}
+	if got[0] == 0 || got[1] > got[0]*6/10+20000 || got[2] == 0 || got[2] >= got[1] || got[3] != 0 {
+		t.Fatalf("four times in a row: %v", got)
+	}
 }
 
 // ------------------------------------------------------------------------------------------------ keys, places, deletion

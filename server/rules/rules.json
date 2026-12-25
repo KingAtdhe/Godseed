@@ -39,6 +39,104 @@
 		"plunder": 0.25,
 		"win_share": 0.15
 	},
+	"behemoth": {
+		"by_stage": [
+			{
+				"host": {
+					"HollowKnight": 3,
+					"Husk": 10,
+					"Rotwing": 4
+				},
+				"loot": {
+					"faith": 1815,
+					"grain": 9900,
+					"ore": 1215,
+					"relics": 63,
+					"sigils": 51,
+					"stone": 4500,
+					"timber": 5940
+				},
+				"strength": 100.97
+			},
+			{
+				"host": {
+					"HollowKnight": 3,
+					"Husk": 10,
+					"Rotwing": 4
+				},
+				"loot": {
+					"faith": 1815,
+					"grain": 9900,
+					"ore": 1215,
+					"relics": 63,
+					"sigils": 51,
+					"stone": 4500,
+					"timber": 5940
+				},
+				"strength": 100.97
+			},
+			{
+				"host": {
+					"HollowKnight": 9,
+					"Husk": 30,
+					"Rotwing": 12
+				},
+				"loot": {
+					"faith": 3141,
+					"grain": 9900,
+					"ore": 1215,
+					"relics": 63,
+					"sigils": 51,
+					"stone": 4500,
+					"timber": 5940
+				},
+				"strength": 260.195714285714
+			},
+			{
+				"host": {
+					"HollowKnight": 18,
+					"Husk": 60,
+					"Rotwing": 24
+				},
+				"loot": {
+					"faith": 4443,
+					"grain": 9900,
+					"ore": 1215,
+					"relics": 63,
+					"sigils": 51,
+					"stone": 4500,
+					"timber": 5940
+				},
+				"strength": 520.391428571429
+			},
+			{
+				"host": {
+					"HollowKnight": 30,
+					"Husk": 100,
+					"Rotwing": 40
+				},
+				"loot": {
+					"faith": 5739,
+					"grain": 9900,
+					"ore": 1215,
+					"relics": 63,
+					"sigils": 51,
+					"stone": 4500,
+					"timber": 5940
+				},
+				"strength": 867.319047619048
+			}
+		],
+		"level": 12,
+		"names": [
+			"Ashmaw",
+			"DrownedChoir",
+			"Rotroot",
+			"BoneBell",
+			"GildedTyrant"
+		],
+		"weekend": 1.5
+	},
 	"buildings": {
 		"academy": {
 			"cls": "",
@@ -5366,6 +5464,429 @@
 			"stage": 0
 		}
 	},
+	"champions": {
+		"armor_power": 0.1,
+		"charm_attack": 0.02,
+		"first": {
+			"aurum": "Tavian",
+			"ember": "Dorran",
+			"tide": "Nerys",
+			"umbra": "Vesper",
+			"verdant": "Fenn"
+		},
+		"forge_needed": [
+			0,
+			1,
+			4,
+			7,
+			10,
+			13
+		],
+		"gear_cost": [
+			{
+
+			},
+			{
+				"ore": 250,
+				"relics": 6
+			},
+			{
+				"ore": 500,
+				"relics": 24
+			},
+			{
+				"ore": 750,
+				"relics": 54
+			},
+			{
+				"ore": 1000,
+				"relics": 96
+			},
+			{
+				"ore": 1250,
+				"relics": 150
+			}
+		],
+		"kinship": 0.1,
+		"level_power": 0.02,
+		"list": {
+			"Aldric": {
+				"domain": "aurum",
+				"name": "Aldric Brightshield",
+				"rarity": "Rare",
+				"skill": "guard"
+			},
+			"Benedikt": {
+				"domain": "aurum",
+				"name": "Benedikt Lawbringer",
+				"rarity": "Rare",
+				"skill": "rally"
+			},
+			"Bram": {
+				"domain": "tide",
+				"name": "Bram Tidewarden",
+				"rarity": "Epic",
+				"skill": "guard"
+			},
+			"Corin": {
+				"domain": "umbra",
+				"name": "Corin Bonelantern",
+				"rarity": "Rare",
+				"skill": "strike"
+			},
+			"Dorran": {
+				"domain": "ember",
+				"name": "Dorran Slagfist",
+				"rarity": "Epic",
+				"skill": "guard"
+			},
+			"Edda": {
+				"domain": "umbra",
+				"name": "Edda Nightwick",
+				"rarity": "Rare",
+				"skill": "rally"
+			},
+			"Fenn": {
+				"domain": "verdant",
+				"name": "Fenn Wildhorn",
+				"rarity": "Epic",
+				"skill": "volley"
+			},
+			"Hale": {
+				"domain": "verdant",
+				"name": "Hale Barkhide",
+				"rarity": "Rare",
+				"skill": "guard"
+			},
+			"Iria": {
+				"domain": "aurum",
+				"name": "Iria Sunquill",
+				"rarity": "Epic",
+				"skill": "rally"
+			},
+			"Kael": {
+				"domain": "ember",
+				"name": "Kael Ashbrand",
+				"rarity": "Legendary",
+				"skill": "strike"
+			},
+			"Kaya": {
+				"domain": "tide",
+				"name": "Kaya Driftwind",
+				"rarity": "Rare",
+				"skill": "rally"
+			},
+			"Lio": {
+				"domain": "tide",
+				"name": "Lio Wavecutter",
+				"rarity": "Rare",
+				"skill": "guard"
+			},
+			"Mira": {
+				"domain": "ember",
+				"name": "Mira Cinderhook",
+				"rarity": "Epic",
+				"skill": "strike"
+			},
+			"Morvane": {
+				"domain": "umbra",
+				"name": "Morvane the Pale",
+				"rarity": "Legendary",
+				"skill": "strike"
+			},
+			"Nerys": {
+				"domain": "tide",
+				"name": "Nerys Stormcall",
+				"rarity": "Epic",
+				"skill": "volley"
+			},
+			"Odrin": {
+				"domain": "tide",
+				"name": "Odrin Saltblade",
+				"rarity": "Legendary",
+				"skill": "strike"
+			},
+			"Oona": {
+				"domain": "verdant",
+				"name": "Oona Briarheart",
+				"rarity": "Legendary",
+				"skill": "heal"
+			},
+			"Pip": {
+				"domain": "verdant",
+				"name": "Pip Mossfoot",
+				"rarity": "Rare",
+				"skill": "guard"
+			},
+			"Sela": {
+				"domain": "verdant",
+				"name": "Sela Thornweave",
+				"rarity": "Epic",
+				"skill": "volley"
+			},
+			"Seraphine": {
+				"domain": "aurum",
+				"name": "Seraphine Dawnspear",
+				"rarity": "Legendary",
+				"skill": "guard"
+			},
+			"Silas": {
+				"domain": "umbra",
+				"name": "Silas Gravewhisper",
+				"rarity": "Epic",
+				"skill": "heal"
+			},
+			"Tavian": {
+				"domain": "aurum",
+				"name": "Tavian Goldhelm",
+				"rarity": "Epic",
+				"skill": "guard"
+			},
+			"Toma": {
+				"domain": "ember",
+				"name": "Toma Hearthkeeper",
+				"rarity": "Rare",
+				"skill": "heal"
+			},
+			"Vesper": {
+				"domain": "umbra",
+				"name": "Vesper Shade",
+				"rarity": "Epic",
+				"skill": "strike"
+			},
+			"Ysra": {
+				"domain": "ember",
+				"name": "Ysra Embertongue",
+				"rarity": "Rare",
+				"skill": "volley"
+			}
+		},
+		"max_level": 60,
+		"max_stars": 5,
+		"order": [
+			"Kael",
+			"Dorran",
+			"Mira",
+			"Ysra",
+			"Toma",
+			"Odrin",
+			"Nerys",
+			"Bram",
+			"Kaya",
+			"Lio",
+			"Oona",
+			"Fenn",
+			"Sela",
+			"Hale",
+			"Pip",
+			"Morvane",
+			"Vesper",
+			"Silas",
+			"Edda",
+			"Corin",
+			"Seraphine",
+			"Tavian",
+			"Iria",
+			"Aldric",
+			"Benedikt"
+		],
+		"passives": {
+			"2": {
+				"attack": 0.05,
+				"name": "Battle-hardened",
+				"text": "+5% attack for the whole march"
+			},
+			"3": {
+				"defence": 0.05,
+				"name": "Iron Will",
+				"text": "+5% defence for the whole march"
+			},
+			"5": {
+				"name": "Legend",
+				"skill_rate": 2,
+				"text": "the skill fires twice as often"
+			}
+		},
+		"rarity": {
+			"Epic": 1.2,
+			"Legendary": 1.4,
+			"Rare": 1
+		},
+		"recruit": {
+			"Epic": 20,
+			"Legendary": 40,
+			"Rare": 10
+		},
+		"reset_ichor": 50,
+		"set_power": 0.02,
+		"slots": [
+			"weapon",
+			"armor",
+			"charm"
+		],
+		"star_cost": [
+			0,
+			10,
+			20,
+			40,
+			80
+		],
+		"star_power": 0.1,
+		"talent_from": 10,
+		"talent_max": 5,
+		"talents": {
+			"bulwark": {
+				"key": "defence",
+				"name": "Bulwark",
+				"path": "field",
+				"per": 0.01,
+				"text": "+1% march defence"
+			},
+			"forager": {
+				"key": "gather",
+				"name": "Forager",
+				"path": "gathering",
+				"per": 0.02,
+				"text": "+2% gathering"
+			},
+			"mender": {
+				"key": "hospital",
+				"name": "Mender",
+				"path": "garrison",
+				"per": 0.1,
+				"text": "+10% Hospital room"
+			},
+			"packmaster": {
+				"key": "carry",
+				"name": "Packmaster",
+				"path": "gathering",
+				"per": 0.04,
+				"text": "+4% carried by gatherers"
+			},
+			"pathfinder": {
+				"key": "march",
+				"name": "Pathfinder",
+				"path": "gathering",
+				"per": 0.02,
+				"text": "+2% march speed"
+			},
+			"quartermaster": {
+				"key": "protect",
+				"name": "Quartermaster",
+				"path": "garrison",
+				"per": 0.08,
+				"text": "+8% Storehouse protection"
+			},
+			"sentinel": {
+				"key": "warning",
+				"name": "Sentinel",
+				"path": "garrison",
+				"per": 120,
+				"text": "+2 minutes of attack warning"
+			},
+			"stalwart": {
+				"key": "home_def",
+				"name": "Stalwart",
+				"path": "garrison",
+				"per": 0.02,
+				"text": "defenders take 2% less damage at home"
+			},
+			"steward": {
+				"key": "production",
+				"name": "Steward",
+				"path": "gathering",
+				"per": 0.02,
+				"text": "+2% city production"
+			},
+			"swiftblade": {
+				"key": "skill",
+				"name": "Swift Blade",
+				"path": "field",
+				"per": 0.04,
+				"text": "skill comes 4% sooner"
+			},
+			"vanguard": {
+				"key": "attack",
+				"name": "Vanguard",
+				"path": "field",
+				"per": 0.01,
+				"text": "+1% march attack"
+			},
+			"warlord": {
+				"key": "dmg",
+				"name": "Warlord",
+				"path": "field",
+				"per": 0.04,
+				"text": "+4% champion damage"
+			}
+		},
+		"weapon_power": 0.08,
+		"xp_lost": 5,
+		"xp_need": [
+			40,
+			60,
+			80,
+			100,
+			120,
+			140,
+			160,
+			180,
+			200,
+			220,
+			240,
+			260,
+			280,
+			300,
+			320,
+			340,
+			360,
+			380,
+			400,
+			420,
+			440,
+			460,
+			480,
+			500,
+			520,
+			540,
+			560,
+			580,
+			600,
+			620,
+			640,
+			660,
+			680,
+			700,
+			720,
+			740,
+			760,
+			780,
+			800,
+			820,
+			840,
+			860,
+			880,
+			900,
+			920,
+			940,
+			960,
+			980,
+			1000,
+			1020,
+			1040,
+			1060,
+			1080,
+			1100,
+			1120,
+			1140,
+			1160,
+			1180,
+			1200,
+			1220,
+			1240
+		],
+		"xp_won": 15
+	},
 	"city": {
 		"greatforge_breach": 1.05,
 		"grove_heal_speed": 2,
@@ -5602,9 +6123,552 @@
 		"umbra",
 		"aurum"
 	],
+	"gods": {
+		"aspects": {
+			"aurum": {
+				"1": [
+					{
+						"amt": [
+							0.1,
+							0.04
+						],
+						"id": "magistrate"
+					},
+					{
+						"amt": [
+							0.08
+						],
+						"id": "shieldbearer"
+					}
+				],
+				"2": [
+					{
+						"amt": [
+							0.15
+						],
+						"id": "sunknight"
+					},
+					{
+						"amt": [
+							0.05
+						],
+						"id": "radiant"
+					}
+				],
+				"3": [
+					{
+						"amt": [
+							0.08
+						],
+						"id": "arbiter"
+					},
+					{
+						"amt": [
+							0.25
+						],
+						"id": "bulwark"
+					}
+				],
+				"4": [
+					{
+						"amt": [
+							0.2
+						],
+						"id": "dawnbringer"
+					},
+					{
+						"amt": [
+							0.2
+						],
+						"id": "highsun"
+					}
+				]
+			},
+			"ember": {
+				"1": [
+					{
+						"amt": [
+							0.08
+						],
+						"id": "warbrand"
+					},
+					{
+						"amt": [
+							0.15,
+							0.1
+						],
+						"id": "forgeheart"
+					}
+				],
+				"2": [
+					{
+						"amt": [
+							0.15
+						],
+						"id": "flameborn"
+					},
+					{
+						"amt": [
+							0.5
+						],
+						"id": "kilnwalker"
+					}
+				],
+				"3": [
+					{
+						"amt": [
+							0.1
+						],
+						"id": "pyrelord"
+					},
+					{
+						"amt": [
+							0.25
+						],
+						"id": "ashcaller"
+					}
+				],
+				"4": [
+					{
+						"amt": [
+							0.25
+						],
+						"id": "suneater"
+					},
+					{
+						"amt": [
+							0.1
+						],
+						"id": "worldsmith"
+					}
+				]
+			},
+			"tide": {
+				"1": [
+					{
+						"amt": [
+							0.15,
+							0.1,
+							0.2
+						],
+						"id": "wavecaller"
+					},
+					{
+						"amt": [
+							0.15,
+							0.05
+						],
+						"id": "pearlkeeper"
+					}
+				],
+				"2": [
+					{
+						"amt": [
+							0.2
+						],
+						"id": "leviathan"
+					},
+					{
+						"amt": [
+							0.15
+						],
+						"id": "tempest"
+					}
+				],
+				"3": [
+					{
+						"amt": [
+							0.3,
+							0.1
+						],
+						"id": "undertow"
+					},
+					{
+						"amt": [
+							12
+						],
+						"id": "maelstrom"
+					}
+				],
+				"4": [
+					{
+						"amt": [
+							0.1
+						],
+						"id": "deepcrown"
+					},
+					{
+						"amt": [
+							0.15
+						],
+						"id": "skyrender"
+					}
+				]
+			},
+			"umbra": {
+				"1": [
+					{
+						"amt": [
+							0.15
+						],
+						"id": "gravekeeper"
+					},
+					{
+						"amt": [
+							3
+						],
+						"id": "whisperer"
+					}
+				],
+				"2": [
+					{
+						"amt": [
+							0.15
+						],
+						"id": "reaper"
+					},
+					{
+						"amt": [
+							6
+						],
+						"id": "wraithlord"
+					}
+				],
+				"3": [
+					{
+						"amt": [
+							0.3
+						],
+						"id": "soulbinder"
+					},
+					{
+						"amt": [
+							8
+						],
+						"id": "nightveil"
+					}
+				],
+				"4": [
+					{
+						"amt": [
+							0.2
+						],
+						"id": "endlessnight"
+					},
+					{
+						"amt": [
+							0.2
+						],
+						"id": "deathless"
+					}
+				]
+			},
+			"verdant": {
+				"1": [
+					{
+						"amt": [
+							0.1,
+							0.05
+						],
+						"id": "harvestheart"
+					},
+					{
+						"amt": [
+							0.2
+						],
+						"id": "beastfriend"
+					}
+				],
+				"2": [
+					{
+						"amt": [
+							0.2
+						],
+						"id": "elderwood"
+					},
+					{
+						"amt": [
+							0.15
+						],
+						"id": "huntmother"
+					}
+				],
+				"3": [
+					{
+						"amt": [],
+						"id": "bloomward"
+					},
+					{
+						"amt": [
+							0.2
+						],
+						"id": "wildbloom"
+					}
+				],
+				"4": [
+					{
+						"amt": [],
+						"id": "worldroot"
+					},
+					{
+						"amt": [
+							0.08
+						],
+						"id": "greencrown"
+					}
+				]
+			}
+		},
+		"bodies": {
+			"aurum": [
+				"Sunknight",
+				"Radiant"
+			],
+			"ember": [
+				"Flameborn",
+				"Kilnwalker"
+			],
+			"tide": [
+				"Leviathan",
+				"Tempest"
+			],
+			"umbra": [
+				"Reaper",
+				"Wraithlord"
+			],
+			"verdant": [
+				"Elderwood",
+				"Huntmother"
+			]
+		},
+		"grave_mins": 60,
+		"power_order": {
+			"aurum": [
+				"sunwardshield",
+				"edict",
+				"judgment"
+			],
+			"ember": [
+				"meteorbrand",
+				"warfire",
+				"cataclysm"
+			],
+			"tide": [
+				"stormroad",
+				"fogbank",
+				"tidalsurge"
+			],
+			"umbra": [
+				"veilstep",
+				"gravecall",
+				"eclipse"
+			],
+			"verdant": [
+				"overgrowth",
+				"thornwall",
+				"worldtree"
+			]
+		},
+		"powers": {
+			"cataclysm": {
+				"amt": [
+					0.18
+				],
+				"area": 2,
+				"domain": "ember",
+				"hours": 24,
+				"mins": 30,
+				"stage": 4,
+				"target": "hollow"
+			},
+			"eclipse": {
+				"amt": [
+					0.15
+				],
+				"area": 4,
+				"domain": "umbra",
+				"hours": 24,
+				"mins": 120,
+				"stage": 4,
+				"target": "hollow"
+			},
+			"edict": {
+				"amt": [
+					0.1
+				],
+				"area": 0,
+				"domain": "aurum",
+				"hours": 24,
+				"mins": 240,
+				"stage": 3,
+				"target": ""
+			},
+			"fogbank": {
+				"amt": [
+					8
+				],
+				"area": 0,
+				"domain": "tide",
+				"hours": 12,
+				"mins": 20,
+				"stage": 3,
+				"target": ""
+			},
+			"gravecall": {
+				"amt": [
+					0.2
+				],
+				"area": 0,
+				"domain": "umbra",
+				"hours": 12,
+				"mins": 0,
+				"stage": 3,
+				"target": ""
+			},
+			"judgment": {
+				"amt": [
+					0.1
+				],
+				"area": 0,
+				"domain": "aurum",
+				"hours": 24,
+				"mins": 30,
+				"stage": 4,
+				"target": "hollow"
+			},
+			"meteorbrand": {
+				"amt": [
+					0.15
+				],
+				"area": 0,
+				"domain": "ember",
+				"hours": 8,
+				"mins": 15,
+				"stage": 1,
+				"target": "hollow"
+			},
+			"overgrowth": {
+				"amt": [
+					1
+				],
+				"area": 0,
+				"domain": "verdant",
+				"hours": 8,
+				"mins": 60,
+				"stage": 1,
+				"target": "node"
+			},
+			"stormroad": {
+				"amt": [
+					1
+				],
+				"area": 0,
+				"domain": "tide",
+				"hours": 6,
+				"mins": 10,
+				"stage": 1,
+				"target": ""
+			},
+			"sunwardshield": {
+				"amt": [
+					0.2
+				],
+				"area": 0,
+				"domain": "aurum",
+				"hours": 24,
+				"mins": 60,
+				"stage": 1,
+				"target": ""
+			},
+			"thornwall": {
+				"amt": [
+					0.008
+				],
+				"area": 0,
+				"domain": "verdant",
+				"hours": 12,
+				"mins": 30,
+				"stage": 3,
+				"target": ""
+			},
+			"tidalsurge": {
+				"amt": [
+					0.5,
+					0.1
+				],
+				"area": 1.5,
+				"domain": "tide",
+				"hours": 24,
+				"mins": 20,
+				"stage": 4,
+				"target": "hollow"
+			},
+			"veilstep": {
+				"amt": [
+					5
+				],
+				"area": 0,
+				"domain": "umbra",
+				"hours": 6,
+				"mins": 15,
+				"stage": 1,
+				"target": ""
+			},
+			"warfire": {
+				"amt": [
+					0.15
+				],
+				"area": 0,
+				"domain": "ember",
+				"hours": 12,
+				"mins": 30,
+				"stage": 3,
+				"target": ""
+			},
+			"worldtree": {
+				"amt": [
+					0.1,
+					0.005
+				],
+				"area": 0,
+				"domain": "verdant",
+				"hours": 48,
+				"mins": 1440,
+				"stage": 4,
+				"target": ""
+			}
+		},
+		"rank_cost": [
+			0,
+			0,
+			100000,
+			200000,
+			350000,
+			550000
+		],
+		"rebirths": 1,
+		"worldsmith_mins": 60
+	},
 	"golden": [
 		{
-			"faith": 65864,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 60352,
 			"faith_lost": 0,
 			"foes": {
 				"Militia": 281,
@@ -5631,21 +6695,21 @@
 				"Longbows": 3,
 				"TitanEngine": 10
 			},
-			"ours": 3631.91081499807,
+			"ours": 3601.17093608179,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 4,
-				"emberforged": 3,
-				"plate": 5
+				"drill": 5,
+				"emberforged": 0,
+				"plate": 3
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 157352,
-				"ore": 145972,
-				"stone": 194145,
-				"timber": 175451
+				"grain": 175451,
+				"ore": 13466,
+				"stone": 145972,
+				"timber": 194145
 			},
 			"theirs": 1467.95,
 			"won": true,
@@ -5657,524 +6721,179 @@
 			}
 		},
 		{
-			"faith": 47867,
-			"faith_lost": 0,
-			"foes": {
-				"SiegeTower": 154
-			},
-			"god_home": true,
-			"home": {
-				"SiegeTower": 196,
-				"Veil": 5
-			},
-			"levels": {
-				"hospital": 23,
-				"sanctum": 25,
-				"storehouse": 15,
-				"walls": 17
-			},
-			"lost": {
-				"SiegeTower": 15
-			},
-			"ours": 776.358032440326,
-			"plunder": {
+			"aspects": {
 
 			},
-			"research": {
-				"drill": 0,
-				"emberforged": 2,
-				"plate": 1
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 5,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 0,
+					"mender": 2,
+					"quartermaster": 5,
+					"stalwart": 1,
+					"vanguard": 4
+				},
+				"xp": 0
 			},
-			"resources": {
-				"faith": 100,
-				"grain": 117267,
-				"ore": 88678,
-				"stone": 56707,
-				"timber": 133959
-			},
-			"theirs": 388.08,
-			"won": true,
-			"wounded": {
-				"SiegeTower": 15
-			}
-		},
-		{
-			"faith": 8931,
+			"champion_home": true,
+			"faith": 91678,
 			"faith_lost": 0,
 			"foes": {
-				"Trebuchet": 116
-			},
-			"god_home": true,
-			"home": {
-				"Rootbreaker": 90
-			},
-			"levels": {
-				"hospital": 18,
-				"sanctum": 25,
-				"storehouse": 11,
-				"walls": 9
-			},
-			"lost": {
-				"Rootbreaker": 5
-			},
-			"ours": 488.734869572571,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 5,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 217906,
-				"ore": 263567,
-				"stone": 72976,
-				"timber": 254375
-			},
-			"theirs": 180.96,
-			"won": true,
-			"wounded": {
-				"Rootbreaker": 5
-			}
-		},
-		{
-			"faith": 43802,
-			"faith_lost": 2380,
-			"foes": {
-				"Stormriders": 300
+				"SiegeTower": 177
 			},
 			"god_home": false,
 			"home": {
-				"Bowmen": 60
+				"Paragons": 39
 			},
 			"levels": {
-				"hospital": 6,
+				"hospital": 3,
 				"sanctum": 25,
-				"storehouse": 22,
-				"walls": 13
+				"storehouse": 18,
+				"walls": 24
 			},
 			"lost": {
-				"Bowmen": 27
+				"Paragons": 5
 			},
-			"ours": 135.187506355582,
+			"ours": 486.165370376759,
 			"plunder": {
-				"grain": 63032,
-				"stone": 51499,
-				"timber": 20288
+
 			},
 			"research": {
-				"drill": 4,
+				"drill": 3,
 				"emberforged": 1,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 286130,
-				"ore": 32510,
-				"stone": 239998,
-				"timber": 115152
-			},
-			"theirs": 1950,
-			"won": false,
-			"wounded": {
-				"Bowmen": 27
-			}
-		},
-		{
-			"faith": 40360,
-			"faith_lost": 0,
-			"foes": {
-				"Knights": 61
-			},
-			"god_home": false,
-			"home": {
-				"TitanEngine": 142
-			},
-			"levels": {
-				"hospital": 21,
-				"sanctum": 25,
-				"storehouse": 12,
-				"walls": 16
-			},
-			"lost": {
-				"TitanEngine": 5
-			},
-			"ours": 681.580422512957,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 0,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 291444,
-				"ore": 155031,
-				"stone": 197874,
-				"timber": 239645
-			},
-			"theirs": 158.6,
-			"won": true,
-			"wounded": {
-				"TitanEngine": 5
-			}
-		},
-		{
-			"faith": 11278,
-			"faith_lost": 0,
-			"foes": {
-				"Ram": 275,
-				"TitanEngine": 173
-			},
-			"god_home": true,
-			"home": {
-				"Arbalests": 255,
-				"Veil": 6
-			},
-			"levels": {
-				"hospital": 1,
-				"sanctum": 25,
-				"storehouse": 5,
-				"walls": 14
-			},
-			"lost": {
-				"Arbalests": 17
-			},
-			"ours": 1939.46330206804,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 5,
-				"emberforged": 5,
 				"plate": 3
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 213165,
-				"ore": 97609,
-				"stone": 99739,
-				"timber": 259364
+				"grain": 250145,
+				"ore": 44515,
+				"stone": 80869,
+				"timber": 42089
 			},
-			"theirs": 839.7,
+			"theirs": 446.04,
 			"won": true,
 			"wounded": {
-				"Arbalests": 15
+				"Paragons": 5
 			}
 		},
 		{
-			"faith": 102967,
-			"faith_lost": 8296,
-			"foes": {
-				"Ashborn": 397,
-				"Bowmen": 119,
-				"Starshot": 146
+			"aspects": {
+
 			},
-			"god_home": true,
-			"home": {
-				"Bowmen": 34,
-				"SiegeTower": 372,
-				"Spearmen": 26
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
 			},
-			"levels": {
-				"hospital": 13,
-				"sanctum": 25,
-				"storehouse": 1,
-				"walls": 17
-			},
-			"lost": {
-				"Bowmen": 15,
-				"SiegeTower": 167,
-				"Spearmen": 12
-			},
-			"ours": 1548.62716006782,
-			"plunder": {
-				"grain": 4973,
-				"ore": 27605,
-				"stone": 12247,
-				"timber": 1702
-			},
-			"research": {
-				"drill": 0,
-				"emberforged": 4,
-				"plate": 1
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 22394,
-				"ore": 112920,
-				"stone": 51490,
-				"timber": 9311
-			},
-			"theirs": 3704.815,
-			"won": false,
-			"wounded": {
-				"Bowmen": 15,
-				"SiegeTower": 167,
-				"Spearmen": 12
-			}
-		},
-		{
-			"faith": 7073,
-			"faith_lost": 507,
-			"foes": {
-				"Shieldwardens": 113,
-				"Slinger": 248,
-				"Stormriders": 333
-			},
-			"god_home": false,
-			"home": {
-				"Ashborn": 207,
-				"Catapult": 13,
-				"Ram": 10,
-				"Templars": 82
-			},
-			"levels": {
-				"hospital": 10,
-				"sanctum": 25,
-				"storehouse": 24,
-				"walls": 8
-			},
-			"lost": {
-				"Ashborn": 83,
-				"Catapult": 5,
-				"Ram": 4,
-				"Templars": 33
-			},
-			"ours": 2043.1803674282,
-			"plunder": {
-				"grain": 43422,
-				"ore": 44289,
-				"stone": 1764,
-				"timber": 58952
-			},
-			"research": {
-				"drill": 5,
-				"emberforged": 5,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 210690,
-				"ore": 214157,
-				"stone": 44056,
-				"timber": 272809
-			},
-			"theirs": 2716.41,
-			"won": false,
-			"wounded": {
-				"Ashborn": 83,
-				"Catapult": 5,
-				"Ram": 4,
-				"Templars": 33
-			}
-		},
-		{
-			"faith": 28723,
+			"champion_home": false,
+			"faith": 66567,
 			"faith_lost": 0,
 			"foes": {
-				"Rootbreaker": 386
+				"Lancers": 166
 			},
 			"god_home": false,
 			"home": {
-				"Sunguard": 272
+				"SiegeTower": 158
 			},
 			"levels": {
-				"hospital": 11,
+				"hospital": 24,
 				"sanctum": 25,
-				"storehouse": 0,
-				"walls": 0
+				"storehouse": 7,
+				"walls": 23
 			},
 			"lost": {
-				"Sunguard": 32
+				"SiegeTower": 10
 			},
-			"ours": 1919.36642046275,
+			"ours": 643.786563096442,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 1,
+				"drill": 4,
 				"emberforged": 4,
 				"plate": 5
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 137992,
-				"ore": 70772,
-				"stone": 223981,
-				"timber": 234702
+				"grain": 100915,
+				"ore": 134299,
+				"stone": 136457,
+				"timber": 116459
 			},
-			"theirs": 1505.4,
+			"theirs": 265.6,
 			"won": true,
 			"wounded": {
-				"Sunguard": 32
+				"SiegeTower": 10
 			}
 		},
 		{
-			"faith": 96287,
-			"faith_lost": 0,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 1,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 0,
+					"mender": 0,
+					"quartermaster": 5,
+					"stalwart": 4,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 9045,
+			"faith_lost": 704,
 			"foes": {
-				"Knights": 211
-			},
-			"god_home": false,
-			"home": {
-				"Sunguard": 358
-			},
-			"levels": {
-				"hospital": 9,
-				"sanctum": 25,
-				"storehouse": 21,
-				"walls": 14
-			},
-			"lost": {
-				"Sunguard": 10
-			},
-			"ours": 2877.36219752985,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 4,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 169882,
-				"ore": 115779,
-				"stone": 181719,
-				"timber": 170904
-			},
-			"theirs": 548.6,
-			"won": true,
-			"wounded": {
-				"Sunguard": 10
-			}
-		},
-		{
-			"faith": 51920,
-			"faith_lost": 0,
-			"foes": {
-				"Bowmen": 303,
-				"Starshot": 252
+				"EmberSapling": 399,
+				"Knights": 5,
+				"Starshot": 300,
+				"Veil": 164
 			},
 			"god_home": true,
 			"home": {
-				"Arbalests": 327,
-				"Rootbreaker": 48
+				"Lancers": 272,
+				"SiegeTower": 51,
+				"Stormriders": 131,
+				"TitanEngine": 11
 			},
 			"levels": {
-				"hospital": 19,
-				"sanctum": 25,
-				"storehouse": 8,
-				"walls": 15
-			},
-			"lost": {
-				"Arbalests": 44,
-				"Rootbreaker": 6
-			},
-			"ours": 2612.1787333771,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 4,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 175951,
-				"ore": 89722,
-				"stone": 126714,
-				"timber": 181746
-			},
-			"theirs": 2335.08,
-			"won": true,
-			"wounded": {
-				"Arbalests": 44,
-				"Rootbreaker": 6
-			}
-		},
-		{
-			"faith": 89425,
-			"faith_lost": 0,
-			"foes": {
-				"Ashborn": 25,
-				"EmberSapling": 102,
-				"Knights": 11,
-				"Sunguard": 31
-			},
-			"god_home": false,
-			"home": {
-				"Godguard": 86,
-				"Templars": 304,
-				"TitanEngine": 173
-			},
-			"levels": {
-				"hospital": 8,
+				"hospital": 16,
 				"sanctum": 25,
 				"storehouse": 21,
-				"walls": 11
+				"walls": 7
 			},
 			"lost": {
-				"Godguard": 2,
-				"Templars": 7,
-				"TitanEngine": 4
+				"Lancers": 118,
+				"SiegeTower": 22,
+				"Stormriders": 57,
+				"TitanEngine": 5
 			},
-			"ours": 2942.79251694185,
+			"ours": 2574.08028621179,
 			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 3,
-				"plate": 1
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 204778,
-				"ore": 80251,
-				"stone": 166121,
-				"timber": 237187
-			},
-			"theirs": 471.3,
-			"won": true,
-			"wounded": {
-				"Godguard": 2,
-				"Templars": 7,
-				"TitanEngine": 4
-			}
-		},
-		{
-			"faith": 43948,
-			"faith_lost": 0,
-			"foes": {
-				"DreadRiders": 115,
-				"Sunguard": 96
-			},
-			"god_home": true,
-			"home": {
-				"Ram": 392,
-				"Templars": 146
-			},
-			"levels": {
-				"hospital": 15,
-				"sanctum": 25,
-				"storehouse": 22,
-				"walls": 24
-			},
-			"lost": {
-				"Ram": 43,
-				"Templars": 16
-			},
-			"ours": 1454.92435710452,
-			"plunder": {
-
+				"ore": 40945,
+				"stone": 45426,
+				"timber": 34960
 			},
 			"research": {
 				"drill": 3,
@@ -6183,480 +6902,973 @@
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 292400,
-				"ore": 116879,
-				"stone": 35634,
-				"timber": 247796
+				"grain": 25372,
+				"ore": 209282,
+				"stone": 227205,
+				"timber": 185343
 			},
-			"theirs": 1075.8,
-			"won": true,
+			"theirs": 3709.65,
+			"won": false,
 			"wounded": {
-				"Ram": 43,
-				"Templars": 16
+				"Lancers": 118,
+				"SiegeTower": 22,
+				"Stormriders": 57,
+				"TitanEngine": 5
 			}
 		},
 		{
-			"faith": 44408,
-			"faith_lost": 0,
-			"foes": {
-				"Trebuchet": 172
+			"aspects": {
+
 			},
-			"god_home": true,
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 87231,
+			"faith_lost": 6723,
+			"foes": {
+				"Arbalests": 165,
+				"Ashborn": 264,
+				"Outrider": 334,
+				"SiegeTower": 372,
+				"Spearmen": 26
+			},
+			"god_home": false,
 			"home": {
-				"Starshot": 167
+				"Bowmen": 279,
+				"Shieldwardens": 10,
+				"Spearmen": 43,
+				"Starshot": 146
 			},
 			"levels": {
-				"hospital": 6,
+				"hospital": 21,
 				"sanctum": 25,
-				"storehouse": 5,
-				"walls": 9
+				"storehouse": 1,
+				"walls": 14
 			},
 			"lost": {
-				"Starshot": 4
+				"Bowmen": 126,
+				"Shieldwardens": 5,
+				"Spearmen": 19,
+				"Starshot": 66
 			},
-			"ours": 1654.19577710352,
+			"ours": 2198.2985101822,
+			"plunder": {
+				"grain": 19994,
+				"ore": 27654,
+				"stone": 44585,
+				"timber": 26152
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 3,
+				"plate": 5
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 82477,
+				"ore": 113119,
+				"stone": 180840,
+				"timber": 107108
+			},
+			"theirs": 3703.46,
+			"won": false,
+			"wounded": {
+				"Bowmen": 126,
+				"Shieldwardens": 5,
+				"Spearmen": 19,
+				"Starshot": 66
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 4,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 3,
+				"talents": {
+					"bulwark": 5,
+					"mender": 0,
+					"quartermaster": 0,
+					"stalwart": 4,
+					"vanguard": 3
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 70561,
+			"faith_lost": 0,
+			"foes": {
+				"Ashborn": 207,
+				"Catapult": 13,
+				"Militia": 112
+			},
+			"god_home": false,
+			"home": {
+				"Catapult": 368,
+				"Ram": 121,
+				"Shieldwardens": 228
+			},
+			"levels": {
+				"hospital": 10,
+				"sanctum": 25,
+				"storehouse": 23,
+				"walls": 17
+			},
+			"lost": {
+				"Catapult": 42,
+				"Ram": 14,
+				"Shieldwardens": 26
+			},
+			"ours": 1826.14153433867,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 5,
-				"emberforged": 2,
+				"drill": 2,
+				"emberforged": 5,
 				"plate": 0
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 245638,
-				"ore": 85071,
-				"stone": 112804,
-				"timber": 13186
+				"grain": 199490,
+				"ore": 210690,
+				"stone": 204073,
+				"timber": 154829
 			},
-			"theirs": 268.32,
+			"theirs": 1397.105,
 			"won": true,
 			"wounded": {
-				"Starshot": 4
+				"Catapult": 42,
+				"Ram": 14,
+				"Shieldwardens": 26
 			}
 		},
 		{
-			"faith": 59188,
-			"faith_lost": 0,
-			"foes": {
-				"Bowmen": 373,
-				"Catapult": 45,
-				"Paragons": 208,
-				"SiegeTower": 207,
-				"Slinger": 394
+			"aspects": {
+				"1": 0
 			},
-			"god_home": true,
-			"home": {
-				"Ashborn": 215,
-				"Shieldwardens": 130,
-				"Spearmen": 111,
-				"Templars": 291,
-				"Veil": 381
-			},
-			"levels": {
-				"hospital": 1,
-				"sanctum": 25,
-				"storehouse": 6,
-				"walls": 21
-			},
-			"lost": {
-				"Ashborn": 10,
-				"Shieldwardens": 6,
-				"Spearmen": 5,
-				"Templars": 14,
-				"Veil": 18
-			},
-			"ours": 9406.25049428081,
-			"plunder": {
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
 
+				},
+				"xp": 0
 			},
-			"research": {
-				"drill": 1,
-				"emberforged": 1,
-				"plate": 4
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 32849,
-				"ore": 23517,
-				"stone": 34110,
-				"timber": 178487
-			},
-			"theirs": 3006.72,
-			"won": true,
-			"wounded": {
-				"Shieldwardens": 6,
-				"Spearmen": 5,
-				"Templars": 4
-			}
-		},
-		{
-			"faith": 24316,
+			"champion_home": false,
+			"faith": 64507,
 			"faith_lost": 0,
 			"foes": {
-				"Catapult": 237
+				"Longbows": 373,
+				"Militia": 124,
+				"Outrider": 74,
+				"Ram": 266
 			},
 			"god_home": false,
 			"home": {
-				"Ram": 352
+				"Godguard": 372,
+				"Militia": 342,
+				"Rootbreaker": 57,
+				"Spearmen": 303,
+				"Templars": 282
 			},
 			"levels": {
-				"hospital": 0,
+				"hospital": 25,
 				"sanctum": 25,
-				"storehouse": 3,
-				"walls": 4
+				"storehouse": 18,
+				"walls": 9
 			},
 			"lost": {
-				"Ram": 51
+				"Godguard": 14,
+				"Militia": 13,
+				"Rootbreaker": 2,
+				"Spearmen": 12,
+				"Templars": 11
 			},
-			"ours": 234.924311231087,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 2,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 281653,
-				"ore": 104056,
-				"stone": 6774,
-				"timber": 213486
-			},
-			"theirs": 227.52,
-			"won": true,
-			"wounded": {
-
-			}
-		},
-		{
-			"faith": 14048,
-			"faith_lost": 0,
-			"foes": {
-				"Ram": 335
-			},
-			"god_home": true,
-			"home": {
-				"Outrider": 274
-			},
-			"levels": {
-				"hospital": 20,
-				"sanctum": 25,
-				"storehouse": 2,
-				"walls": 6
-			},
-			"lost": {
-				"Outrider": 23
-			},
-			"ours": 362.526120523664,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 0,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 140846,
-				"ore": 211861,
-				"stone": 203906,
-				"timber": 251417
-			},
-			"theirs": 201,
-			"won": true,
-			"wounded": {
-				"Outrider": 23
-			}
-		},
-		{
-			"faith": 69072,
-			"faith_lost": 0,
-			"foes": {
-				"TitanEngine": 299,
-				"Trebuchet": 28
-			},
-			"god_home": false,
-			"home": {
-				"Arbalests": 364,
-				"Ashborn": 306
-			},
-			"levels": {
-				"hospital": 15,
-				"sanctum": 25,
-				"storehouse": 1,
-				"walls": 17
-			},
-			"lost": {
-				"Arbalests": 14,
-				"Ashborn": 11
-			},
-			"ours": 4833.05235628287,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 2,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 154285,
-				"ore": 14557,
-				"stone": 154117,
-				"timber": 17409
-			},
-			"theirs": 1209.78,
-			"won": true,
-			"wounded": {
-				"Arbalests": 14,
-				"Ashborn": 11
-			}
-		},
-		{
-			"faith": 90770,
-			"faith_lost": 0,
-			"foes": {
-				"Godguard": 10,
-				"Lancers": 43,
-				"Outrider": 78,
-				"Rootbreaker": 135
-			},
-			"god_home": true,
-			"home": {
-				"Arbalests": 215,
-				"Knights": 354,
-				"Ram": 174,
-				"Starshot": 316
-			},
-			"levels": {
-				"hospital": 2,
-				"sanctum": 25,
-				"storehouse": 9,
-				"walls": 14
-			},
-			"lost": {
-				"Arbalests": 4,
-				"Knights": 6,
-				"Ram": 3,
-				"Starshot": 6
-			},
-			"ours": 6162.55533727197,
+			"ours": 5487.39159547987,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 1,
 				"emberforged": 5,
-				"plate": 0
+				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 54686,
-				"ore": 42098,
-				"stone": 117294,
-				"timber": 214536
+				"grain": 3309,
+				"ore": 169882,
+				"stone": 293287,
+				"timber": 196558
 			},
-			"theirs": 735.05,
+			"theirs": 1418.18,
 			"won": true,
 			"wounded": {
-				"Arbalests": 4,
-				"Knights": 6,
-				"Ram": 3,
-				"Starshot": 6
+				"Godguard": 14,
+				"Militia": 13,
+				"Rootbreaker": 2,
+				"Spearmen": 12,
+				"Templars": 11
 			}
 		},
 		{
-			"faith": 97808,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 1,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 4,
+				"talents": {
+					"bulwark": 3,
+					"mender": 3,
+					"quartermaster": 0,
+					"stalwart": 2,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 32701,
 			"faith_lost": 0,
 			"foes": {
-				"Bowmen": 264,
-				"Catapult": 338,
-				"DreadRiders": 129,
-				"Templars": 391
+				"Knights": 121,
+				"Paragons": 42,
+				"Ram": 349,
+				"Shieldwardens": 400,
+				"Slinger": 363
 			},
 			"god_home": true,
 			"home": {
-				"Ashborn": 171,
-				"Catapult": 229,
-				"EmberSapling": 194,
-				"TitanEngine": 356
+				"DreadRiders": 214,
+				"Lancers": 88,
+				"Militia": 178,
+				"Paragons": 120,
+				"Rootbreaker": 352
 			},
 			"levels": {
-				"hospital": 5,
+				"hospital": 14,
 				"sanctum": 25,
-				"storehouse": 24,
-				"walls": 24
+				"storehouse": 4,
+				"walls": 6
 			},
 			"lost": {
-				"Ashborn": 14,
-				"Catapult": 19,
-				"EmberSapling": 16,
-				"TitanEngine": 30
+				"DreadRiders": 12,
+				"Lancers": 5,
+				"Militia": 10,
+				"Paragons": 7,
+				"Rootbreaker": 19
 			},
-			"ours": 5124.77415727883,
+			"ours": 5981.00626538377,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 2,
+				"drill": 3,
 				"emberforged": 3,
-				"plate": 4
+				"plate": 5
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 134812,
-				"ore": 126514,
-				"stone": 203339,
-				"timber": 211198
+				"grain": 264756,
+				"ore": 172424,
+				"stone": 168566,
+				"timber": 268885
 			},
-			"theirs": 2891.01,
+			"theirs": 2184.3,
 			"won": true,
 			"wounded": {
-				"Ashborn": 10,
-				"Catapult": 19,
-				"EmberSapling": 16,
-				"TitanEngine": 30
+				"DreadRiders": 12,
+				"Lancers": 5,
+				"Militia": 10,
+				"Paragons": 7,
+				"Rootbreaker": 19
 			}
 		},
 		{
-			"faith": 81970,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 83251,
 			"faith_lost": 0,
 			"foes": {
-				"Bowmen": 14,
-				"SiegeTower": 194,
-				"Templars": 44
+				"Knights": 144
 			},
-			"god_home": true,
+			"god_home": false,
 			"home": {
-				"Militia": 387,
-				"Paragons": 31,
-				"Ram": 362
+				"DreadRiders": 202
 			},
 			"levels": {
 				"hospital": 23,
 				"sanctum": 25,
-				"storehouse": 0,
-				"walls": 15
+				"storehouse": 3,
+				"walls": 14
 			},
 			"lost": {
-				"Militia": 32,
-				"Paragons": 3,
-				"Ram": 30
+				"DreadRiders": 10
 			},
-			"ours": 1251.72139160983,
+			"ours": 1121.31713788354,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 4,
-				"emberforged": 1,
-				"plate": 5
+				"emberforged": 5,
+				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 268231,
-				"ore": 118466,
-				"stone": 185428,
-				"timber": 262249
+				"grain": 51691,
+				"ore": 210895,
+				"stone": 19025,
+				"timber": 125191
 			},
-			"theirs": 689.08,
+			"theirs": 374.4,
 			"won": true,
 			"wounded": {
-				"Militia": 32,
-				"Paragons": 3,
-				"Ram": 30
+				"DreadRiders": 10
 			}
 		},
 		{
-			"faith": 99129,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 5,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 2,
+					"mender": 4,
+					"quartermaster": 4,
+					"stalwart": 0,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 97202,
 			"faith_lost": 0,
 			"foes": {
-				"DreadRiders": 42,
-				"Longbows": 315,
-				"Trebuchet": 180
+				"DreadRiders": 115,
+				"Ram": 251,
+				"Shieldwardens": 249,
+				"Starshot": 43
 			},
 			"god_home": false,
 			"home": {
-				"Arbalests": 292,
-				"Militia": 385,
-				"Paragons": 31,
-				"Stormriders": 274
+				"EmberSapling": 1,
+				"Ram": 355,
+				"Shieldwardens": 276,
+				"Templars": 146,
+				"Veil": 196
 			},
 			"levels": {
-				"hospital": 24,
+				"hospital": 9,
 				"sanctum": 25,
-				"storehouse": 2,
-				"walls": 13
+				"storehouse": 6,
+				"walls": 17
 			},
 			"lost": {
-				"Arbalests": 12,
-				"Militia": 16,
-				"Paragons": 1,
-				"Stormriders": 12
+				"Ram": 17,
+				"Shieldwardens": 13,
+				"Templars": 7,
+				"Veil": 9
 			},
-			"ours": 4799.66720904285,
+			"ours": 4886.72366476652,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 3,
+				"plate": 1
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 4606,
+				"ore": 80457,
+				"stone": 235414,
+				"timber": 50574
+			},
+			"theirs": 1556.08,
+			"won": true,
+			"wounded": {
+				"Ram": 17,
+				"Shieldwardens": 13,
+				"Templars": 7,
+				"Veil": 9
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 71595,
+			"faith_lost": 0,
+			"foes": {
+				"Militia": 116,
+				"Outrider": 351,
+				"Templars": 398
+			},
+			"god_home": true,
+			"home": {
+				"DreadRiders": 243,
+				"Godguard": 200,
+				"Longbows": 294
+			},
+			"levels": {
+				"hospital": 21,
+				"sanctum": 25,
+				"storehouse": 1,
+				"walls": 16
+			},
+			"lost": {
+				"DreadRiders": 16,
+				"Godguard": 13,
+				"Longbows": 19
+			},
+			"ours": 4681.36616167871,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 4,
+				"plate": 1
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 256188,
+				"ore": 34110,
+				"stone": 178487,
+				"timber": 32849
+			},
+			"theirs": 2049.22,
+			"won": true,
+			"wounded": {
+				"DreadRiders": 16,
+				"Godguard": 13,
+				"Longbows": 19
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 4,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 3,
+					"mender": 3,
+					"quartermaster": 2,
+					"stalwart": 2,
+					"vanguard": 5
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 59072,
+			"faith_lost": 0,
+			"foes": {
+				"Longbows": 134,
+				"Templars": 191,
+				"Veil": 127
+			},
+			"god_home": true,
+			"home": {
+				"Ashborn": 156,
+				"Godguard": 221,
+				"Sunguard": 202
+			},
+			"levels": {
+				"hospital": 1,
+				"sanctum": 25,
+				"storehouse": 14,
+				"walls": 20
+			},
+			"lost": {
+				"Ashborn": 6,
+				"Godguard": 9,
+				"Sunguard": 8
+			},
+			"ours": 7589.10466882627,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 0,
-				"emberforged": 3,
+				"emberforged": 4,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 256449,
+				"ore": 140846,
+				"stone": 111048,
+				"timber": 31572
+			},
+			"theirs": 2053.38,
+			"won": true,
+			"wounded": {
+				"Ashborn": 6,
+				"Godguard": 9,
+				"Sunguard": 4
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 20409,
+			"faith_lost": 0,
+			"foes": {
+				"Paragons": 72,
+				"Trebuchet": 46
+			},
+			"god_home": true,
+			"home": {
+				"Godguard": 242,
+				"Outrider": 307,
+				"Sunguard": 2
+			},
+			"levels": {
+				"hospital": 1,
+				"sanctum": 25,
+				"storehouse": 17,
+				"walls": 15
+			},
+			"lost": {
+				"Godguard": 7,
+				"Outrider": 9
+			},
+			"ours": 2761.75287647052,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 1,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 154117,
+				"ore": 149553,
+				"stone": 75968,
+				"timber": 14557
+			},
+			"theirs": 539.76,
+			"won": true,
+			"wounded": {
+				"Godguard": 7,
+				"Outrider": 8
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 5,
+				"talents": {
+					"bulwark": 0,
+					"mender": 0,
+					"quartermaster": 0,
+					"stalwart": 0,
+					"vanguard": 5
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 15455,
+			"faith_lost": 1345,
+			"foes": {
+				"Arbalests": 215
+			},
+			"god_home": false,
+			"home": {
+				"Outrider": 78
+			},
+			"levels": {
+				"hospital": 4,
+				"sanctum": 25,
+				"storehouse": 11,
+				"walls": 13
+			},
+			"lost": {
+				"Outrider": 35
+			},
+			"ours": 126.004745823888,
+			"plunder": {
+				"grain": 56999,
+				"ore": 9296,
+				"stone": 17567,
+				"timber": 57874
+			},
+			"research": {
+				"drill": 4,
+				"emberforged": 2,
+				"plate": 1
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 245496,
+				"ore": 54686,
+				"stone": 87770,
+				"timber": 248999
+			},
+			"theirs": 993.3,
+			"won": false,
+			"wounded": {
+				"Outrider": 35
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 36793,
+			"faith_lost": 1679,
+			"foes": {
+				"DreadRiders": 219,
+				"Outrider": 323
+			},
+			"god_home": true,
+			"home": {
+				"Lancers": 91,
+				"Militia": 95
+			},
+			"levels": {
+				"hospital": 10,
+				"sanctum": 25,
+				"storehouse": 3,
+				"walls": 19
+			},
+			"lost": {
+				"Lancers": 41,
+				"Militia": 43
+			},
+			"ours": 393.631552165744,
+			"plunder": {
+				"grain": 31036,
+				"ore": 68712,
+				"stone": 35469,
+				"timber": 25590
+			},
+			"research": {
+				"drill": 1,
+				"emberforged": 4,
 				"plate": 5
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 259923,
-				"ore": 242646,
-				"stone": 19538,
-				"timber": 295101
+				"grain": 129646,
+				"ore": 280348,
+				"stone": 147379,
+				"timber": 107863
 			},
-			"theirs": 1358.1,
-			"won": true,
+			"theirs": 1242.8,
+			"won": false,
 			"wounded": {
-				"Arbalests": 12,
-				"Militia": 16,
-				"Paragons": 1,
-				"Stormriders": 12
+				"Lancers": 41,
+				"Militia": 43
 			}
 		},
 		{
-			"faith": 61770,
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 4,
+					"mender": 1,
+					"quartermaster": 2,
+					"stalwart": 5,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 96443,
 			"faith_lost": 0,
 			"foes": {
-				"Militia": 307,
-				"Paragons": 79,
-				"Slinger": 87,
-				"Stormriders": 61,
-				"Sunguard": 304
+				"Bowmen": 333,
+				"DreadRiders": 99,
+				"Starshot": 298,
+				"Veil": 121
 			},
 			"god_home": false,
 			"home": {
-				"Lancers": 229,
-				"Longbows": 232,
-				"Rootbreaker": 361,
-				"Veil": 349
+				"Catapult": 140,
+				"Knights": 55,
+				"Longbows": 276,
+				"Paragons": 302,
+				"Veil": 173
 			},
 			"levels": {
-				"hospital": 0,
+				"hospital": 21,
 				"sanctum": 25,
-				"storehouse": 10,
-				"walls": 16
+				"storehouse": 11,
+				"walls": 9
 			},
 			"lost": {
-				"Lancers": 17,
-				"Longbows": 17,
-				"Rootbreaker": 27,
-				"Veil": 26
+				"Catapult": 12,
+				"Knights": 5,
+				"Longbows": 25,
+				"Paragons": 27,
+				"Veil": 15
 			},
-			"ours": 6322.69668486577,
+			"ours": 6731.80524253902,
 			"plunder": {
 
+			},
+			"research": {
+				"drill": 1,
+				"emberforged": 2,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 240273,
+				"ore": 188448,
+				"stone": 216361,
+				"timber": 2758
+			},
+			"theirs": 3997.73,
+			"won": true,
+			"wounded": {
+				"Catapult": 12,
+				"Knights": 5,
+				"Longbows": 25,
+				"Paragons": 27,
+				"Veil": 15
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 43448,
+			"faith_lost": 0,
+			"foes": {
+				"Arbalests": 91,
+				"Bowmen": 296,
+				"DreadRiders": 179,
+				"Godguard": 10,
+				"Templars": 130
+			},
+			"god_home": true,
+			"home": {
+				"Ashborn": 39,
+				"Shieldwardens": 353,
+				"Sunguard": 190,
+				"TitanEngine": 160,
+				"Veil": 326
+			},
+			"levels": {
+				"hospital": 24,
+				"sanctum": 25,
+				"storehouse": 22,
+				"walls": 15
+			},
+			"lost": {
+				"Ashborn": 2,
+				"Shieldwardens": 16,
+				"Sunguard": 9,
+				"TitanEngine": 7,
+				"Veil": 15
+			},
+			"ours": 7520.84606041372,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 0,
+				"plate": 0
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 51428,
+				"ore": 73378,
+				"stone": 280460,
+				"timber": 192322
+			},
+			"theirs": 2273.63,
+			"won": true,
+			"wounded": {
+				"Ashborn": 2,
+				"Shieldwardens": 16,
+				"Sunguard": 9,
+				"TitanEngine": 7,
+				"Veil": 15
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 4,
+					"mender": 0,
+					"quartermaster": 1,
+					"stalwart": 4,
+					"vanguard": 4
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 61770,
+			"faith_lost": 4177,
+			"foes": {
+				"EmberSapling": 26
+			},
+			"god_home": false,
+			"home": {
+				"Catapult": 2
+			},
+			"levels": {
+				"hospital": 7,
+				"sanctum": 25,
+				"storehouse": 25,
+				"walls": 24
+			},
+			"lost": {
+				"Catapult": 1
+			},
+			"ours": 3.51659554901031,
+			"plunder": {
+				"grain": 3259,
+				"stone": 18102,
+				"timber": 20036
 			},
 			"research": {
 				"drill": 1,
@@ -6670,14 +7882,31 @@
 				"stone": 113988,
 				"timber": 121725
 			},
-			"theirs": 3174.55,
-			"won": true,
+			"theirs": 24.7,
+			"won": false,
 			"wounded": {
-
+				"Catapult": 1
 			}
 		},
 		{
-			"faith": 84611,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 39821,
 			"faith_lost": 0,
 			"foes": {
 				"Godguard": 157,
@@ -6695,872 +7924,1065 @@
 				"walls": 11
 			},
 			"lost": {
-				"Spearmen": 33,
-				"Starshot": 11
+				"Spearmen": 30,
+				"Starshot": 10
 			},
-			"ours": 2180.99830538408,
+			"ours": 2362.93121119495,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 0,
-				"emberforged": 2,
-				"plate": 5
+				"drill": 5,
+				"emberforged": 5,
+				"plate": 2
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 136821,
-				"ore": 137836,
-				"stone": 244446,
-				"timber": 140842
+				"grain": 140842,
+				"ore": 135345,
+				"stone": 137836,
+				"timber": 244446
 			},
 			"theirs": 1258.075,
 			"won": true,
 			"wounded": {
-				"Spearmen": 33,
-				"Starshot": 11
-			}
-		},
-		{
-			"faith": 52473,
-			"faith_lost": 3247,
-			"foes": {
-				"SiegeTower": 343
-			},
-			"god_home": false,
-			"home": {
-				"Bowmen": 230
-			},
-			"levels": {
-				"hospital": 13,
-				"sanctum": 25,
-				"storehouse": 3,
-				"walls": 14
-			},
-			"lost": {
-				"Bowmen": 104
-			},
-			"ours": 542.981890428524,
-			"plunder": {
-				"grain": 57610,
-				"ore": 56512,
-				"stone": 40308,
-				"timber": 64738
-			},
-			"research": {
-				"drill": 4,
-				"emberforged": 1,
-				"plate": 4
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 235943,
-				"ore": 231549,
-				"stone": 166734,
-				"timber": 264452
-			},
-			"theirs": 864.36,
-			"won": false,
-			"wounded": {
-				"Bowmen": 104
-			}
-		},
-		{
-			"faith": 21833,
-			"faith_lost": 183,
-			"foes": {
-				"Bowmen": 197,
-				"EmberSapling": 299,
-				"Paragons": 146,
-				"Rootbreaker": 305,
-				"Shieldwardens": 268
-			},
-			"god_home": false,
-			"home": {
-				"Ashborn": 76,
-				"Knights": 257,
-				"Shieldwardens": 215,
-				"Slinger": 203,
-				"Starshot": 22
-			},
-			"levels": {
-				"hospital": 9,
-				"sanctum": 25,
-				"storehouse": 15,
-				"walls": 1
-			},
-			"lost": {
-				"Ashborn": 34,
-				"Knights": 116,
-				"Shieldwardens": 97,
-				"Slinger": 91,
+				"Spearmen": 30,
 				"Starshot": 10
-			},
-			"ours": 2202.20948453745,
-			"plunder": {
-				"grain": 50522,
-				"ore": 49943,
-				"stone": 20369,
-				"timber": 31934
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 0,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 225590,
-				"ore": 223274,
-				"stone": 104978,
-				"timber": 151237
-			},
-			"theirs": 3431.23,
-			"won": false,
-			"wounded": {
-				"Knights": 38,
-				"Shieldwardens": 97
 			}
 		},
 		{
-			"faith": 28808,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 5,
+					"mender": 2,
+					"quartermaster": 3,
+					"stalwart": 4,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 82498,
 			"faith_lost": 0,
 			"foes": {
-				"Templars": 162
+				"Bowmen": 197,
+				"EmberSapling": 94,
+				"Spearmen": 274,
+				"Starshot": 350
 			},
 			"god_home": false,
 			"home": {
-				"Godguard": 346
+				"EmberSapling": 53,
+				"Paragons": 393,
+				"Shieldwardens": 215,
+				"Starshot": 152,
+				"Templars": 332
 			},
 			"levels": {
-				"hospital": 1,
+				"hospital": 14,
 				"sanctum": 25,
-				"storehouse": 10,
-				"walls": 23
+				"storehouse": 7,
+				"walls": 21
 			},
 			"lost": {
-				"Godguard": 11
+				"EmberSapling": 2,
+				"Paragons": 18,
+				"Shieldwardens": 10,
+				"Starshot": 7,
+				"Templars": 15
 			},
-			"ours": 2952.09489446752,
+			"ours": 11139.1101181677,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 0,
+				"drill": 4,
+				"emberforged": 3,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 244122,
+				"ore": 43539,
+				"stone": 87421,
+				"timber": 144221
+			},
+			"theirs": 3355,
+			"won": true,
+			"wounded": {
+				"EmberSapling": 2,
+				"Paragons": 18,
+				"Shieldwardens": 10,
+				"Starshot": 7,
+				"Templars": 15
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 5961,
+			"faith_lost": 0,
+			"foes": {
+				"Ram": 91
+			},
+			"god_home": true,
+			"home": {
+				"Outrider": 208
+			},
+			"levels": {
+				"hospital": 19,
+				"sanctum": 25,
+				"storehouse": 24,
+				"walls": 22
+			},
+			"lost": {
+				"Outrider": 5
+			},
+			"ours": 362.442732985333,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 4,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 221599,
+				"ore": 223338,
+				"stone": 156421,
+				"timber": 274371
+			},
+			"theirs": 54.6,
+			"won": true,
+			"wounded": {
+				"Outrider": 5
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 1,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 5,
+				"talents": {
+					"bulwark": 3,
+					"mender": 2,
+					"quartermaster": 5,
+					"stalwart": 3,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 24093,
+			"faith_lost": 0,
+			"foes": {
+				"Bowmen": 32,
+				"EmberSapling": 252,
+				"Godguard": 263,
+				"Outrider": 141,
+				"TitanEngine": 10
+			},
+			"god_home": true,
+			"home": {
+				"DreadRiders": 270,
+				"Knights": 263,
+				"Ram": 61,
+				"Spearmen": 239,
+				"Templars": 257
+			},
+			"levels": {
+				"hospital": 22,
+				"sanctum": 25,
+				"storehouse": 21,
+				"walls": 21
+			},
+			"lost": {
+				"DreadRiders": 12,
+				"Knights": 12,
+				"Ram": 3,
+				"Spearmen": 11,
+				"Templars": 12
+			},
+			"ours": 6838.26362297488,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 4,
 				"emberforged": 0,
 				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 142460,
-				"ore": 121608,
-				"stone": 172651,
-				"timber": 179297
+				"grain": 295768,
+				"ore": 69414,
+				"stone": 28866,
+				"timber": 178946
 			},
-			"theirs": 646.38,
+			"theirs": 2099.745,
 			"won": true,
 			"wounded": {
-				"Godguard": 11
+				"DreadRiders": 12,
+				"Knights": 12,
+				"Ram": 3,
+				"Spearmen": 11,
+				"Templars": 12
 			}
 		},
 		{
-			"faith": 35234,
-			"faith_lost": 0,
-			"foes": {
-				"Ashborn": 104,
-				"DreadRiders": 14,
-				"Lancers": 33,
-				"Paragons": 202
-			},
-			"god_home": false,
-			"home": {
-				"Ashborn": 245,
-				"Knights": 85,
-				"Stormriders": 366,
-				"TitanEngine": 172
-			},
-			"levels": {
-				"hospital": 4,
-				"sanctum": 25,
-				"storehouse": 7,
-				"walls": 9
-			},
-			"lost": {
-				"Ashborn": 12,
-				"Knights": 4,
-				"Stormriders": 18,
-				"TitanEngine": 9
-			},
-			"ours": 6171.26608005864,
-			"plunder": {
+			"aspects": {
 
 			},
-			"research": {
-				"drill": 2,
-				"emberforged": 5,
-				"plate": 5
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 661,
-				"ore": 295768,
-				"stone": 121093,
-				"timber": 109500
-			},
-			"theirs": 2066.8,
-			"won": true,
-			"wounded": {
-				"Ashborn": 12,
-				"Knights": 4,
-				"Stormriders": 18,
-				"TitanEngine": 9
-			}
-		},
-		{
-			"faith": 12779,
-			"faith_lost": 0,
-			"foes": {
-				"Longbows": 172,
-				"Ram": 136
-			},
-			"god_home": false,
-			"home": {
-				"Spearmen": 237,
-				"Starshot": 67
-			},
-			"levels": {
-				"hospital": 13,
-				"sanctum": 25,
-				"storehouse": 6,
-				"walls": 22
-			},
-			"lost": {
-				"Spearmen": 17,
-				"Starshot": 5
-			},
-			"ours": 1225.09946033498,
-			"plunder": {
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
 
+				},
+				"xp": 0
 			},
-			"research": {
-				"drill": 1,
-				"emberforged": 1,
-				"plate": 4
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 145872,
-				"ore": 48488,
-				"stone": 179193,
-				"timber": 264779
-			},
-			"theirs": 573.52,
-			"won": true,
-			"wounded": {
-				"Spearmen": 17,
-				"Starshot": 5
-			}
-		},
-		{
-			"faith": 79804,
+			"champion_home": false,
+			"faith": 50435,
 			"faith_lost": 0,
 			"foes": {
-				"Bowmen": 113,
-				"Militia": 243,
-				"Paragons": 334,
-				"SiegeTower": 2
-			},
-			"god_home": false,
-			"home": {
-				"Ashborn": 35,
-				"Starshot": 250,
-				"TitanEngine": 281,
-				"Veil": 189
-			},
-			"levels": {
-				"hospital": 3,
-				"sanctum": 25,
-				"storehouse": 15,
-				"walls": 11
-			},
-			"lost": {
-				"Ashborn": 3,
-				"Starshot": 19,
-				"TitanEngine": 21,
-				"Veil": 14
-			},
-			"ours": 5139.42775875875,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 0,
-				"emberforged": 2,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 269691,
-				"ore": 91398,
-				"stone": 241576,
-				"timber": 189791
-			},
-			"theirs": 2605.77,
-			"won": true,
-			"wounded": {
-				"Ashborn": 3,
-				"Starshot": 19,
-				"TitanEngine": 21,
-				"Veil": 2
-			}
-		},
-		{
-			"faith": 41654,
-			"faith_lost": 0,
-			"foes": {
-				"DreadRiders": 10
-			},
-			"god_home": false,
-			"home": {
-				"Templars": 103
-			},
-			"levels": {
-				"hospital": 2,
-				"sanctum": 25,
-				"storehouse": 16,
-				"walls": 25
-			},
-			"lost": {
-				"Templars": 1
-			},
-			"ours": 681.17614207961,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 5,
-				"emberforged": 5,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 282898,
-				"ore": 240011,
-				"stone": 14867,
-				"timber": 209439
-			},
-			"theirs": 42,
-			"won": true,
-			"wounded": {
-				"Templars": 1
-			}
-		},
-		{
-			"faith": 18436,
-			"faith_lost": 0,
-			"foes": {
-				"Spearmen": 296,
-				"Trebuchet": 223
+				"Templars": 332
 			},
 			"god_home": true,
 			"home": {
-				"Catapult": 346,
-				"Knights": 120
+				"DreadRiders": 218
 			},
 			"levels": {
-				"hospital": 25,
+				"hospital": 22,
 				"sanctum": 25,
-				"storehouse": 0,
-				"walls": 18
+				"storehouse": 13,
+				"walls": 12
 			},
 			"lost": {
-				"Catapult": 43,
-				"Knights": 15
+				"DreadRiders": 33
 			},
-			"ours": 966.751502112099,
+			"ours": 1326.48973010941,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 1,
-				"emberforged": 3,
-				"plate": 0
+				"drill": 3,
+				"emberforged": 4,
+				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 72746,
-				"ore": 14288,
-				"stone": 98293,
-				"timber": 167218
+				"grain": 209779,
+				"ore": 179193,
+				"stone": 264779,
+				"timber": 145872
 			},
-			"theirs": 797.8,
+			"theirs": 1324.68,
 			"won": true,
 			"wounded": {
-				"Catapult": 43,
-				"Knights": 15
+				"DreadRiders": 33
 			}
 		},
 		{
-			"faith": 37356,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 5,
+				"talents": {
+					"bulwark": 2,
+					"mender": 3,
+					"quartermaster": 5,
+					"stalwart": 2,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 73102,
 			"faith_lost": 0,
 			"foes": {
-				"Ram": 141,
-				"Trebuchet": 21
-			},
-			"god_home": true,
-			"home": {
-				"Paragons": 151,
-				"Stormriders": 281
-			},
-			"levels": {
-				"hospital": 0,
-				"sanctum": 25,
-				"storehouse": 22,
-				"walls": 21
-			},
-			"lost": {
-				"Paragons": 1,
-				"Stormriders": 1
-			},
-			"ours": 4489.11092385781,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 0,
-				"emberforged": 1,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 70148,
-				"ore": 278383,
-				"stone": 62105,
-				"timber": 103648
-			},
-			"theirs": 117.36,
-			"won": true,
-			"wounded": {
-
-			}
-		},
-		{
-			"faith": 42546,
-			"faith_lost": 2254,
-			"foes": {
-				"Godguard": 215,
-				"Sunguard": 224,
-				"Trebuchet": 77
+				"Ashborn": 119,
+				"DreadRiders": 307,
+				"Sunguard": 300
 			},
 			"god_home": false,
 			"home": {
-				"Knights": 41,
-				"Militia": 338,
-				"Spearmen": 125,
-				"Templars": 250
-			},
-			"levels": {
-				"hospital": 23,
-				"sanctum": 25,
-				"storehouse": 0,
-				"walls": 19
-			},
-			"lost": {
-				"Knights": 15,
-				"Militia": 120,
-				"Spearmen": 45,
-				"Templars": 89
-			},
-			"ours": 2385.40763959499,
-			"plunder": {
-				"grain": 65571,
-				"ore": 21174,
-				"stone": 5234,
-				"timber": 47267
-			},
-			"research": {
-				"drill": 5,
-				"emberforged": 2,
-				"plate": 4
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 263285,
-				"ore": 85696,
-				"stone": 21939,
-				"timber": 190071
-			},
-			"theirs": 2830.945,
-			"won": false,
-			"wounded": {
-				"Knights": 15,
-				"Militia": 120,
-				"Spearmen": 45,
-				"Templars": 89
-			}
-		},
-		{
-			"faith": 38505,
-			"faith_lost": 1850,
-			"foes": {
-				"Longbows": 15,
-				"Slinger": 223,
-				"Veil": 276
-			},
-			"god_home": false,
-			"home": {
-				"Longbows": 152,
-				"Ram": 166,
-				"Stormriders": 74
-			},
-			"levels": {
-				"hospital": 23,
-				"sanctum": 25,
-				"storehouse": 0,
-				"walls": 14
-			},
-			"lost": {
-				"Longbows": 68,
-				"Ram": 75,
-				"Stormriders": 33
-			},
-			"ours": 1246.44423128439,
-			"plunder": {
-				"grain": 40440,
-				"ore": 70051,
-				"stone": 65352,
-				"timber": 71444
-			},
-			"research": {
-				"drill": 0,
-				"emberforged": 1,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 162763,
-				"ore": 281206,
-				"stone": 262409,
-				"timber": 286777
-			},
-			"theirs": 2261.6,
-			"won": false,
-			"wounded": {
-				"Longbows": 68,
-				"Ram": 75,
-				"Stormriders": 33
-			}
-		},
-		{
-			"faith": 93219,
-			"faith_lost": 0,
-			"foes": {
-				"Ram": 116
-			},
-			"god_home": true,
-			"home": {
-				"Knights": 147
-			},
-			"levels": {
-				"hospital": 8,
-				"sanctum": 25,
-				"storehouse": 18,
-				"walls": 1
-			},
-			"lost": {
-				"Knights": 3
-			},
-			"ours": 469.877334631072,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 3,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 118867,
-				"ore": 118219,
-				"stone": 101826,
-				"timber": 134025
-			},
-			"theirs": 69.6,
-			"won": true,
-			"wounded": {
-				"Knights": 3
-			}
-		},
-		{
-			"faith": 22169,
-			"faith_lost": 0,
-			"foes": {
-				"Bowmen": 118,
-				"Catapult": 160,
-				"DreadRiders": 59
-			},
-			"god_home": false,
-			"home": {
-				"Ashborn": 346,
-				"Shieldwardens": 75,
-				"Spearmen": 197
+				"Militia": 140,
+				"Starshot": 185,
+				"TitanEngine": 176,
+				"Veil": 374
 			},
 			"levels": {
 				"hospital": 11,
 				"sanctum": 25,
-				"storehouse": 11,
-				"walls": 3
+				"storehouse": 3,
+				"walls": 18
 			},
 			"lost": {
-				"Ashborn": 12,
-				"Shieldwardens": 2,
-				"Spearmen": 7
+				"Militia": 10,
+				"Starshot": 13,
+				"TitanEngine": 12,
+				"Veil": 26
 			},
-			"ours": 2743.85699020364,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 1,
-				"emberforged": 0,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 47611,
-				"ore": 8624,
-				"stone": 131900,
-				"timber": 220911
-			},
-			"theirs": 609.08,
-			"won": true,
-			"wounded": {
-				"Ashborn": 12,
-				"Shieldwardens": 2,
-				"Spearmen": 7
-			}
-		},
-		{
-			"faith": 64665,
-			"faith_lost": 0,
-			"foes": {
-				"Outrider": 205,
-				"Ram": 217,
-				"Rootbreaker": 189,
-				"Templars": 183
-			},
-			"god_home": false,
-			"home": {
-				"Rootbreaker": 78,
-				"Slinger": 371,
-				"Spearmen": 229,
-				"Stormriders": 123,
-				"Templars": 281
-			},
-			"levels": {
-				"hospital": 1,
-				"sanctum": 25,
-				"storehouse": 18,
-				"walls": 25
-			},
-			"lost": {
-				"Rootbreaker": 4,
-				"Slinger": 20,
-				"Spearmen": 12,
-				"Stormriders": 7,
-				"Templars": 15
-			},
-			"ours": 5009.19954011205,
+			"ours": 8322.90687739981,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 4,
 				"emberforged": 4,
-				"plate": 5
+				"plate": 0
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 196140,
-				"ore": 26133,
-				"stone": 277450,
-				"timber": 143293
+				"grain": 183439,
+				"ore": 110371,
+				"stone": 48284,
+				"timber": 80409
 			},
-			"theirs": 1802.47,
+			"theirs": 3876.725,
 			"won": true,
 			"wounded": {
-				"Spearmen": 12,
-				"Templars": 3
+				"Militia": 10,
+				"Starshot": 13,
+				"TitanEngine": 12,
+				"Veil": 26
 			}
 		},
 		{
-			"faith": 24819,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 54932,
 			"faith_lost": 0,
 			"foes": {
-				"Arbalests": 138,
-				"Slinger": 36,
-				"Sunguard": 341
+				"Ashborn": 304,
+				"Knights": 99,
+				"Spearmen": 373
 			},
 			"god_home": false,
 			"home": {
-				"Rootbreaker": 194,
-				"Starshot": 334,
-				"Templars": 40
+				"Arbalests": 68,
+				"Rootbreaker": 249,
+				"Starshot": 220
 			},
 			"levels": {
-				"hospital": 22,
+				"hospital": 19,
 				"sanctum": 25,
-				"storehouse": 23,
-				"walls": 22
+				"storehouse": 1,
+				"walls": 7
 			},
 			"lost": {
-				"Rootbreaker": 17,
-				"Starshot": 29,
-				"Templars": 4
+				"Arbalests": 7,
+				"Rootbreaker": 27,
+				"Starshot": 24
 			},
-			"ours": 4765.83290517066,
+			"ours": 3693.48528167834,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 5,
+				"emberforged": 3,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 234622,
+				"ore": 254005,
+				"stone": 69054,
+				"timber": 110439
+			},
+			"theirs": 2701.56,
+			"won": true,
+			"wounded": {
+				"Arbalests": 7,
+				"Rootbreaker": 27,
+				"Starshot": 24
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 4,
+				"talents": {
+					"bulwark": 2,
+					"mender": 5,
+					"quartermaster": 0,
+					"stalwart": 2,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 15331,
+			"faith_lost": 0,
+			"foes": {
+				"Templars": 11
+			},
+			"god_home": false,
+			"home": {
+				"Rootbreaker": 99
+			},
+			"levels": {
+				"hospital": 24,
+				"sanctum": 25,
+				"storehouse": 16,
+				"walls": 2
+			},
+			"lost": {
+				"Rootbreaker": 1
+			},
+			"ours": 586.23342124187,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 5,
+				"emberforged": 5,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 92698,
+				"ore": 24156,
+				"stone": 126974,
+				"timber": 143798
+			},
+			"theirs": 43.89,
+			"won": true,
+			"wounded": {
+				"Rootbreaker": 1
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 85397,
+			"faith_lost": 0,
+			"foes": {
+				"EmberSapling": 20,
+				"Lancers": 179,
+				"Rootbreaker": 78,
+				"Shieldwardens": 149,
+				"Trebuchet": 354
+			},
+			"god_home": false,
+			"home": {
+				"Ashborn": 50,
+				"Longbows": 208,
+				"Paragons": 190,
+				"Rootbreaker": 106,
+				"Stormriders": 55
+			},
+			"levels": {
+				"hospital": 12,
+				"sanctum": 25,
+				"storehouse": 17,
+				"walls": 7
+			},
+			"lost": {
+				"Ashborn": 3,
+				"Longbows": 14,
+				"Paragons": 13,
+				"Rootbreaker": 7,
+				"Stormriders": 4
+			},
+			"ours": 3364.51550540151,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 3,
-				"emberforged": 2,
-				"plate": 1
+				"emberforged": 3,
+				"plate": 0
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 101672,
-				"ore": 176220,
-				"stone": 15601,
-				"timber": 295061
+				"grain": 71500,
+				"ore": 263285,
+				"stone": 239546,
+				"timber": 28430
 			},
-			"theirs": 2782.835,
+			"theirs": 1529.87,
 			"won": true,
 			"wounded": {
-				"Rootbreaker": 17,
-				"Starshot": 29,
-				"Templars": 4
+				"Ashborn": 3,
+				"Longbows": 14,
+				"Paragons": 13,
+				"Rootbreaker": 7,
+				"Stormriders": 4
 			}
 		},
 		{
-			"faith": 29478,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 5,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 2,
+					"mender": 4,
+					"quartermaster": 5,
+					"stalwart": 5,
+					"vanguard": 4
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 65763,
 			"faith_lost": 0,
 			"foes": {
-				"Arbalests": 278,
-				"Knights": 285,
-				"Longbows": 234,
-				"Shieldwardens": 107,
-				"Templars": 335
+				"Outrider": 108,
+				"Sunguard": 17
 			},
-			"god_home": true,
+			"god_home": false,
 			"home": {
-				"Longbows": 335,
-				"Rootbreaker": 356,
-				"Spearmen": 29,
-				"Stormriders": 206,
-				"TitanEngine": 167
+				"Lancers": 340,
+				"Veil": 16
 			},
 			"levels": {
-				"hospital": 8,
+				"hospital": 18,
 				"sanctum": 25,
-				"storehouse": 6,
-				"walls": 18
+				"storehouse": 10,
+				"walls": 22
 			},
 			"lost": {
-				"Longbows": 30,
-				"Rootbreaker": 32,
-				"Spearmen": 3,
-				"Stormriders": 19,
-				"TitanEngine": 15
+				"Lancers": 8
 			},
-			"ours": 7174.39359983072,
+			"ours": 1340.96705582481,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 4,
+				"drill": 2,
 				"emberforged": 5,
-				"plate": 2
+				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 102270,
-				"ore": 172510,
-				"stone": 80774,
-				"timber": 246297
+				"grain": 286777,
+				"ore": 195225,
+				"stone": 281206,
+				"timber": 262409
 			},
-			"theirs": 4295.54,
+			"theirs": 212.975,
 			"won": true,
 			"wounded": {
-				"Longbows": 30,
-				"Rootbreaker": 32,
-				"Spearmen": 3,
-				"Stormriders": 19,
-				"TitanEngine": 15
+				"Lancers": 8
 			}
 		},
 		{
-			"faith": 88099,
-			"faith_lost": 6809,
-			"foes": {
-				"Knights": 356,
-				"Longbows": 87,
-				"Paragons": 383,
-				"Rootbreaker": 32
+			"aspects": {
+
 			},
-			"god_home": true,
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 37512,
+			"faith_lost": 1751,
+			"foes": {
+				"Godguard": 225,
+				"Spearmen": 172
+			},
+			"god_home": false,
 			"home": {
-				"Knights": 187,
-				"Lancers": 124,
-				"Longbows": 359
+				"Rootbreaker": 62,
+				"SiegeTower": 319
 			},
 			"levels": {
-				"hospital": 8,
+				"hospital": 13,
 				"sanctum": 25,
 				"storehouse": 1,
-				"walls": 17
+				"walls": 14
 			},
 			"lost": {
-				"Knights": 79,
-				"Lancers": 52,
-				"Longbows": 151
+				"Rootbreaker": 24,
+				"SiegeTower": 122
 			},
-			"ours": 2702.65853183994,
+			"ours": 1298.35675805997,
 			"plunder": {
-				"grain": 69874,
-				"ore": 54165,
-				"stone": 33107,
-				"timber": 36900
+				"grain": 25724,
+				"ore": 37070,
+				"stone": 60214,
+				"timber": 25286
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 1,
+				"plate": 0
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 105396,
+				"ore": 150780,
+				"stone": 243359,
+				"timber": 103645
+			},
+			"theirs": 1650.815,
+			"won": false,
+			"wounded": {
+				"Rootbreaker": 24,
+				"SiegeTower": 122
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 5,
+				"talents": {
+					"bulwark": 1,
+					"mender": 0,
+					"quartermaster": 5,
+					"stalwart": 0,
+					"vanguard": 1
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 11624,
+			"faith_lost": 962,
+			"foes": {
+				"Godguard": 338
+			},
+			"god_home": false,
+			"home": {
+				"Knights": 156
+			},
+			"levels": {
+				"hospital": 10,
+				"sanctum": 25,
+				"storehouse": 8,
+				"walls": 2
+			},
+			"lost": {
+				"Knights": 70
+			},
+			"ours": 563.477329114075,
+			"plunder": {
+				"grain": 53203,
+				"ore": 34296,
+				"stone": 60216,
+				"timber": 50169
+			},
+			"research": {
+				"drill": 1,
+				"emberforged": 2,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 231014,
+				"ore": 155384,
+				"stone": 259065,
+				"timber": 218877
+			},
+			"theirs": 2087.15,
+			"won": false,
+			"wounded": {
+				"Knights": 70
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 29954,
+			"faith_lost": 0,
+			"foes": {
+				"Ram": 217,
+				"Rootbreaker": 189,
+				"Templars": 183
+			},
+			"god_home": false,
+			"home": {
+				"Spearmen": 229,
+				"Stormriders": 123,
+				"Templars": 281
+			},
+			"levels": {
+				"hospital": 10,
+				"sanctum": 25,
+				"storehouse": 24,
+				"walls": 16
+			},
+			"lost": {
+				"Spearmen": 17,
+				"Stormriders": 9,
+				"Templars": 21
+			},
+			"ours": 3226.1708556825,
+			"plunder": {
+
 			},
 			"research": {
 				"drill": 5,
-				"emberforged": 1,
-				"plate": 2
+				"emberforged": 3,
+				"plate": 4
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 281997,
-				"ore": 219162,
-				"stone": 134930,
-				"timber": 150100
+				"grain": 200861,
+				"ore": 196140,
+				"stone": 161665,
+				"timber": 53920
 			},
-			"theirs": 3788.72,
-			"won": false,
+			"theirs": 1597.47,
+			"won": true,
 			"wounded": {
-				"Knights": 68,
-				"Lancers": 52
+				"Spearmen": 17,
+				"Stormriders": 9,
+				"Templars": 21
 			}
 		},
 		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 2,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 5,
+				"talents": {
+					"bulwark": 2,
+					"mender": 1,
+					"quartermaster": 0,
+					"stalwart": 5,
+					"vanguard": 5
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 90477,
+			"faith_lost": 7047,
+			"foes": {
+				"Knights": 244,
+				"Ram": 298,
+				"Rootbreaker": 228,
+				"Stormriders": 355
+			},
+			"god_home": false,
+			"home": {
+				"Militia": 52,
+				"Outrider": 324,
+				"Spearmen": 379
+			},
+			"levels": {
+				"hospital": 23,
+				"sanctum": 25,
+				"storehouse": 15,
+				"walls": 22
+			},
+			"lost": {
+				"Militia": 23,
+				"Outrider": 146,
+				"Spearmen": 171
+			},
+			"ours": 1971.33850809794,
+			"plunder": {
+				"grain": 24750,
+				"ore": 55983,
+				"stone": 59798
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 4,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 122503,
+				"ore": 247433,
+				"stone": 262693,
+				"timber": 2755
+			},
+			"theirs": 4009.9,
+			"won": false,
+			"wounded": {
+				"Militia": 23,
+				"Outrider": 146,
+				"Spearmen": 171
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 60480,
+			"faith_lost": 0,
+			"foes": {
+				"Knights": 285,
+				"Shieldwardens": 107
+			},
+			"god_home": false,
+			"home": {
+				"Stormriders": 206,
+				"TitanEngine": 167
+			},
+			"levels": {
+				"hospital": 1,
+				"sanctum": 25,
+				"storehouse": 18,
+				"walls": 2
+			},
+			"lost": {
+				"Stormriders": 14,
+				"TitanEngine": 11
+			},
+			"ours": 2250.36760917421,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 0,
+				"emberforged": 4,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 16438,
+				"ore": 226478,
+				"stone": 20501,
+				"timber": 20714
+			},
+			"theirs": 1005.29,
+			"won": true,
+			"wounded": {
+				"Stormriders": 4,
+				"TitanEngine": 11
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 2,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 3,
+				"talents": {
+					"bulwark": 4,
+					"mender": 2,
+					"quartermaster": 2,
+					"stalwart": 4,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 95737,
+			"faith_lost": 0,
+			"foes": {
+				"Outrider": 111
+			},
+			"god_home": false,
+			"home": {
+				"Catapult": 298
+			},
+			"levels": {
+				"hospital": 6,
+				"sanctum": 25,
+				"storehouse": 19,
+				"walls": 1
+			},
+			"lost": {
+				"Catapult": 12
+			},
+			"ours": 404.139115464612,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 1,
+				"plate": 1
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 249319,
+				"ore": 140722,
+				"stone": 42235,
+				"timber": 132970
+			},
+			"theirs": 111,
+			"won": true,
+			"wounded": {
+				"Catapult": 12
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
 			"faith": 78651,
 			"faith_lost": 0,
 			"foes": {
+				"Arbalests": 300,
+				"Longbows": 363,
 				"Slinger": 252,
 				"Trebuchet": 91
 			},
 			"god_home": false,
 			"home": {
+				"Arbalests": 63,
+				"DreadRiders": 101,
 				"Lancers": 91,
 				"Longbows": 353,
 				"Veil": 197
@@ -7572,11 +8994,13 @@
 				"walls": 4
 			},
 			"lost": {
-				"Lancers": 2,
-				"Longbows": 8,
-				"Veil": 4
+				"Arbalests": 7,
+				"DreadRiders": 11,
+				"Lancers": 10,
+				"Longbows": 40,
+				"Veil": 22
 			},
-			"ours": 2956.40116744987,
+			"ours": 3781.21325726829,
 			"plunder": {
 
 			},
@@ -7592,16 +9016,39 @@
 				"stone": 273695,
 				"timber": 30669
 			},
-			"theirs": 419.16,
+			"theirs": 2843.34,
 			"won": true,
 			"wounded": {
-				"Lancers": 2,
-				"Longbows": 8,
-				"Veil": 4
+				"Arbalests": 7,
+				"DreadRiders": 11,
+				"Lancers": 10,
+				"Longbows": 40,
+				"Veil": 22
 			}
 		},
 		{
-			"faith": 85265,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 5,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 3,
+					"mender": 4,
+					"quartermaster": 2,
+					"stalwart": 0,
+					"vanguard": 0
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 21747,
 			"faith_lost": 0,
 			"foes": {
 				"Stormriders": 93
@@ -7617,67 +9064,78 @@
 				"walls": 21
 			},
 			"lost": {
-				"Knights": 24
+				"Knights": 20
 			},
-			"ours": 1259.00891508991,
+			"ours": 1531.00136761169,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 0,
-				"emberforged": 0,
-				"plate": 5
+				"drill": 4,
+				"emberforged": 2,
+				"plate": 0
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 194766,
-				"ore": 49564,
-				"stone": 156002,
-				"timber": 126058
+				"grain": 298170,
+				"ore": 121970,
+				"stone": 57366,
+				"timber": 274613
 			},
 			"theirs": 604.5,
 			"won": true,
 			"wounded": {
-				"Knights": 24
+				"Knights": 20
 			}
 		},
 		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
 			"faith": 9392,
 			"faith_lost": 739,
 			"foes": {
-				"Paragons": 156,
-				"Shieldwardens": 395,
-				"Spearmen": 171,
-				"Starshot": 28,
-				"Veil": 208
+				"Knights": 281,
+				"TitanEngine": 379,
+				"Veil": 186
 			},
 			"god_home": false,
 			"home": {
-				"Bowmen": 325,
-				"DreadRiders": 167,
-				"EmberSapling": 328,
-				"Slinger": 370,
-				"Templars": 22
+				"Arbalests": 79,
+				"Spearmen": 163,
+				"Templars": 71
 			},
 			"levels": {
-				"hospital": 3,
+				"hospital": 16,
 				"sanctum": 25,
-				"storehouse": 19,
-				"walls": 16
+				"storehouse": 3,
+				"walls": 9
 			},
 			"lost": {
-				"Bowmen": 145,
-				"DreadRiders": 74,
-				"EmberSapling": 146,
-				"Slinger": 165,
-				"Templars": 10
+				"Arbalests": 36,
+				"Spearmen": 73,
+				"Templars": 32
 			},
-			"ours": 2648.92073511607,
+			"ours": 1039.25385953818,
 			"plunder": {
-				"grain": 52397,
-				"ore": 33309,
-				"stone": 17078,
-				"timber": 63371
+				"grain": 58397,
+				"ore": 39309,
+				"stone": 23078,
+				"timber": 69371
 			},
 			"research": {
 				"drill": 1,
@@ -7691,15 +9149,37 @@
 				"stone": 97815,
 				"timber": 282985
 			},
-			"theirs": 3936.97,
+			"theirs": 3538.6,
 			"won": false,
 			"wounded": {
-				"DreadRiders": 35,
-				"Templars": 10
+				"Arbalests": 36,
+				"Spearmen": 73,
+				"Templars": 32
 			}
 		},
 		{
-			"faith": 43492,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 3,
+				"talents": {
+					"bulwark": 2,
+					"mender": 1,
+					"quartermaster": 4,
+					"stalwart": 5,
+					"vanguard": 1
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 89350,
 			"faith_lost": 0,
 			"foes": {
 				"Arbalests": 349,
@@ -7722,212 +9202,87 @@
 				"walls": 3
 			},
 			"lost": {
-				"Knights": 20,
-				"Longbows": 30,
-				"Militia": 22,
-				"Stormriders": 29
+				"Knights": 15,
+				"Longbows": 23,
+				"Militia": 16,
+				"Stormriders": 22
 			},
-			"ours": 4528.36487736503,
+			"ours": 5954.7791323696,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 5,
-				"emberforged": 1,
-				"plate": 3
+				"emberforged": 3,
+				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 194447,
-				"ore": 253895,
-				"stone": 22924,
-				"timber": 40609
+				"grain": 1158,
+				"ore": 217434,
+				"stone": 87724,
+				"timber": 250667
 			},
 			"theirs": 2695.75,
 			"won": true,
 			"wounded": {
-				"Knights": 20,
-				"Longbows": 30,
-				"Militia": 22,
-				"Stormriders": 29
+				"Knights": 15,
+				"Longbows": 23,
+				"Militia": 16,
+				"Stormriders": 22
 			}
 		},
 		{
-			"faith": 7415,
-			"faith_lost": 541,
-			"foes": {
-				"Knights": 134,
-				"Rootbreaker": 369
-			},
-			"god_home": false,
-			"home": {
-				"EmberSapling": 10,
-				"SiegeTower": 125,
-				"TitanEngine": 123
-			},
-			"levels": {
-				"hospital": 23,
-				"sanctum": 25,
-				"storehouse": 11,
-				"walls": 12
-			},
-			"lost": {
-				"EmberSapling": 5,
-				"SiegeTower": 56,
-				"TitanEngine": 55
-			},
-			"ours": 963.098090047235,
-			"plunder": {
-				"grain": 34211,
-				"ore": 61971,
-				"stone": 15599,
-				"timber": 53994
-			},
-			"research": {
-				"drill": 3,
-				"emberforged": 0,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 154344,
-				"ore": 265385,
-				"stone": 79898,
-				"timber": 233478
-			},
-			"theirs": 1787.5,
-			"won": false,
-			"wounded": {
-				"EmberSapling": 5,
-				"SiegeTower": 56,
-				"TitanEngine": 55
-			}
-		},
-		{
-			"faith": 85536,
-			"faith_lost": 0,
-			"foes": {
-				"Arbalests": 340,
-				"Templars": 34,
-				"TitanEngine": 210
-			},
-			"god_home": false,
-			"home": {
-				"Militia": 23,
-				"Paragons": 171,
-				"Sunguard": 341,
-				"Veil": 282
-			},
-			"levels": {
-				"hospital": 7,
-				"sanctum": 25,
-				"storehouse": 9,
-				"walls": 11
-			},
-			"lost": {
-				"Militia": 1,
-				"Paragons": 10,
-				"Sunguard": 19,
-				"Veil": 16
-			},
-			"ours": 6775.987325853,
-			"plunder": {
+			"aspects": {
 
 			},
-			"research": {
-				"drill": 4,
-				"emberforged": 3,
-				"plate": 3
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 49666,
-				"ore": 268289,
-				"stone": 235299,
-				"timber": 170925
-			},
-			"theirs": 2525.46,
-			"won": true,
-			"wounded": {
-				"Militia": 1,
-				"Paragons": 10,
-				"Sunguard": 19,
-				"Veil": 16
-			}
-		},
-		{
-			"faith": 62693,
-			"faith_lost": 0,
-			"foes": {
-				"Godguard": 140,
-				"Ram": 361
-			},
-			"god_home": false,
-			"home": {
-				"Bowmen": 293,
-				"TitanEngine": 242
-			},
-			"levels": {
-				"hospital": 5,
-				"sanctum": 25,
-				"storehouse": 12,
-				"walls": 14
-			},
-			"lost": {
-				"Bowmen": 25,
-				"TitanEngine": 21
-			},
-			"ours": 1894.1763011178,
-			"plunder": {
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
 
+				},
+				"xp": 0
 			},
-			"research": {
-				"drill": 4,
-				"emberforged": 1,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 269669,
-				"ore": 182022,
-				"stone": 212927,
-				"timber": 273163
-			},
-			"theirs": 1081.1,
-			"won": true,
-			"wounded": {
-				"Bowmen": 25,
-				"TitanEngine": 21
-			}
-		},
-		{
-			"faith": 18141,
-			"faith_lost": 0,
+			"champion_home": false,
+			"faith": 81083,
+			"faith_lost": 6108,
 			"foes": {
-				"Rootbreaker": 200,
-				"SiegeTower": 251,
-				"Sunguard": 234
+				"Bowmen": 362,
+				"DreadRiders": 333,
+				"Militia": 279,
+				"Starshot": 332
 			},
 			"god_home": true,
 			"home": {
-				"Arbalests": 228,
-				"SiegeTower": 87,
-				"Sunguard": 229
+				"Catapult": 268,
+				"Longbows": 6,
+				"Stormriders": 16,
+				"TitanEngine": 98
 			},
 			"levels": {
-				"hospital": 14,
+				"hospital": 17,
 				"sanctum": 25,
-				"storehouse": 11,
-				"walls": 4
+				"storehouse": 10,
+				"walls": 11
 			},
 			"lost": {
-				"Arbalests": 28,
-				"SiegeTower": 11,
-				"Sunguard": 28
+				"Catapult": 121,
+				"Longbows": 3,
+				"Stormriders": 7,
+				"TitanEngine": 44
 			},
-			"ours": 3493.89297854732,
+			"ours": 1074.28679185558,
 			"plunder": {
-
+				"grain": 22208,
+				"ore": 63967,
+				"stone": 48042,
+				"timber": 25600
 			},
 			"research": {
 				"drill": 0,
@@ -7936,230 +9291,403 @@
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 141675,
-				"ore": 193938,
-				"stone": 69934,
-				"timber": 164809
+				"grain": 104833,
+				"ore": 271869,
+				"stone": 208170,
+				"timber": 118401
 			},
-			"theirs": 2857.47,
-			"won": true,
+			"theirs": 4674.57,
+			"won": false,
 			"wounded": {
-				"Arbalests": 28,
-				"SiegeTower": 11,
-				"Sunguard": 28
+				"Catapult": 121,
+				"Longbows": 3,
+				"Stormriders": 7,
+				"TitanEngine": 44
 			}
 		},
 		{
-			"faith": 94571,
-			"faith_lost": 7457,
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 4,
+				"talents": {
+					"bulwark": 3,
+					"mender": 1,
+					"quartermaster": 0,
+					"stalwart": 0,
+					"vanguard": 4
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 91376,
+			"faith_lost": 7137,
 			"foes": {
-				"Militia": 333,
-				"Paragons": 143,
-				"Slinger": 320
+				"Bowmen": 359,
+				"Knights": 142,
+				"Paragons": 144,
+				"Sunguard": 283,
+				"TitanEngine": 126
 			},
 			"god_home": false,
 			"home": {
-				"Catapult": 112,
-				"EmberSapling": 117,
-				"Slinger": 113
+				"Bowmen": 234,
+				"EmberSapling": 8,
+				"SiegeTower": 137,
+				"Templars": 272,
+				"Trebuchet": 290
 			},
 			"levels": {
-				"hospital": 1,
+				"hospital": 4,
 				"sanctum": 25,
-				"storehouse": 8,
-				"walls": 8
+				"storehouse": 15,
+				"walls": 13
 			},
 			"lost": {
-				"Catapult": 50,
-				"EmberSapling": 53,
-				"Slinger": 51
+				"Bowmen": 77,
+				"EmberSapling": 3,
+				"SiegeTower": 45,
+				"Templars": 89,
+				"Trebuchet": 95
 			},
-			"ours": 426.316831004442,
+			"ours": 3827.4980167358,
 			"plunder": {
-				"grain": 65900,
-				"ore": 23733,
-				"stone": 25429,
-				"timber": 23148
+				"grain": 22892,
+				"ore": 62415,
+				"stone": 61542,
+				"timber": 9048
 			},
 			"research": {
 				"drill": 4,
-				"emberforged": 5,
-				"plate": 2
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 276600,
-				"ore": 107935,
-				"stone": 114716,
-				"timber": 105593
-			},
-			"theirs": 1597.85,
-			"won": false,
-			"wounded": {
-				"Slinger": 15
-			}
-		},
-		{
-			"faith": 23521,
-			"faith_lost": 0,
-			"foes": {
-				"Militia": 177,
-				"Outrider": 95,
-				"Spearmen": 144,
-				"Veil": 35
-			},
-			"god_home": true,
-			"home": {
-				"DreadRiders": 118,
-				"EmberSapling": 56,
-				"Ram": 371,
-				"SiegeTower": 386
-			},
-			"levels": {
-				"hospital": 2,
-				"sanctum": 25,
-				"storehouse": 25,
-				"walls": 4
-			},
-			"lost": {
-				"DreadRiders": 6,
-				"EmberSapling": 3,
-				"Ram": 18,
-				"SiegeTower": 19
-			},
-			"ours": 2226.84897593406,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 2,
-				"emberforged": 2,
+				"emberforged": 4,
 				"plate": 1
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 21476,
-				"ore": 193272,
-				"stone": 100156,
-				"timber": 37823
+				"grain": 115069,
+				"ore": 273163,
+				"stone": 269669,
+				"timber": 59693
 			},
-			"theirs": 732.28,
-			"won": true,
+			"theirs": 4175.965,
+			"won": false,
 			"wounded": {
-				"DreadRiders": 6,
-				"Ram": 18,
-				"SiegeTower": 6
+				"Templars": 66
 			}
 		},
 		{
-			"faith": 7453,
-			"faith_lost": 545,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 83061,
+			"faith_lost": 0,
 			"foes": {
-				"EmberSapling": 112,
-				"Militia": 101,
-				"Sunguard": 356,
-				"Trebuchet": 9
+				"Arbalests": 228,
+				"SiegeTower": 87,
+				"Sunguard": 229
 			},
 			"god_home": true,
 			"home": {
-				"Longbows": 64,
+				"SiegeTower": 251,
+				"Sunguard": 234
+			},
+			"levels": {
+				"hospital": 23,
+				"sanctum": 25,
+				"storehouse": 4,
+				"walls": 7
+			},
+			"lost": {
+				"SiegeTower": 37,
+				"Sunguard": 34
+			},
+			"ours": 2762.69089201949,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 5,
+				"emberforged": 0,
+				"plate": 0
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 277482,
+				"ore": 164809,
+				"stone": 141675,
+				"timber": 215141
+			},
+			"theirs": 2686.675,
+			"won": true,
+			"wounded": {
+				"SiegeTower": 37,
+				"Sunguard": 34
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 1,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 4,
+					"mender": 0,
+					"quartermaster": 4,
+					"stalwart": 3,
+					"vanguard": 1
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 50843,
+			"faith_lost": 0,
+			"foes": {
+				"Catapult": 329,
+				"EmberSapling": 117,
+				"Slinger": 113,
+				"Spearmen": 369
+			},
+			"god_home": false,
+			"home": {
+				"Militia": 333,
+				"Paragons": 143,
+				"Slinger": 320,
+				"Spearmen": 339,
+				"Trebuchet": 159
+			},
+			"levels": {
+				"hospital": 15,
+				"sanctum": 25,
+				"storehouse": 12,
+				"walls": 1
+			},
+			"lost": {
+				"Militia": 16,
+				"Paragons": 7,
+				"Slinger": 16,
+				"Spearmen": 17,
+				"Trebuchet": 8
+			},
+			"ours": 3378.44613019021,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 5,
+				"emberforged": 2,
+				"plate": 2
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 242455,
+				"ore": 291569,
+				"stone": 85743,
+				"timber": 120796
+			},
+			"theirs": 1112.17,
+			"won": true,
+			"wounded": {
+				"Militia": 16,
+				"Paragons": 7,
+				"Slinger": 16,
+				"Spearmen": 17,
+				"Trebuchet": 8
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 49863,
+			"faith_lost": 0,
+			"foes": {
+				"Godguard": 383,
+				"Shieldwardens": 122
+			},
+			"god_home": false,
+			"home": {
+				"DreadRiders": 151,
+				"Stormriders": 264,
+				"Sunguard": 221
+			},
+			"levels": {
+				"hospital": 10,
+				"sanctum": 25,
+				"storehouse": 0,
+				"walls": 19
+			},
+			"lost": {
+				"DreadRiders": 11,
+				"Stormriders": 20,
+				"Sunguard": 17
+			},
+			"ours": 5257.34994364193,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 2,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 295048,
+				"ore": 69266,
+				"stone": 177424,
+				"timber": 196900
+			},
+			"theirs": 2666.365,
+			"won": true,
+			"wounded": {
+				"DreadRiders": 11,
+				"Stormriders": 20,
+				"Sunguard": 17
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 4,
+					"mender": 4,
+					"quartermaster": 3,
+					"stalwart": 4,
+					"vanguard": 5
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 3616,
+			"faith_lost": 0,
+			"foes": {
+				"Catapult": 349,
+				"Knights": 7,
 				"Shieldwardens": 325,
-				"Trebuchet": 67
+				"Veil": 49
+			},
+			"god_home": true,
+			"home": {
+				"EmberSapling": 129,
+				"Sunguard": 145,
+				"Trebuchet": 9
 			},
 			"levels": {
 				"hospital": 16,
 				"sanctum": 25,
-				"storehouse": 18,
-				"walls": 24
+				"storehouse": 5,
+				"walls": 11
 			},
 			"lost": {
-				"Longbows": 24,
-				"Shieldwardens": 123,
-				"Trebuchet": 25
+				"EmberSapling": 15,
+				"Sunguard": 17,
+				"Trebuchet": 1
 			},
-			"ours": 1908.34881875582,
+			"ours": 1891.84699128528,
 			"plunder": {
-				"grain": 41201,
-				"ore": 15297,
-				"stone": 2205,
-				"timber": 3401
+
 			},
 			"research": {
-				"drill": 2,
+				"drill": 4,
 				"emberforged": 0,
 				"plate": 4
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 192806,
-				"ore": 89190,
-				"stone": 36821,
-				"timber": 41605
+				"grain": 240516,
+				"ore": 267030,
+				"stone": 166202,
+				"timber": 65730
 			},
-			"theirs": 2414.69,
-			"won": false,
-			"wounded": {
-				"Longbows": 24,
-				"Shieldwardens": 123,
-				"Trebuchet": 25
-			}
-		},
-		{
-			"faith": 70030,
-			"faith_lost": 0,
-			"foes": {
-				"Knights": 393,
-				"TitanEngine": 321
-			},
-			"god_home": true,
-			"home": {
-				"Paragons": 287,
-				"Slinger": 287
-			},
-			"levels": {
-				"hospital": 22,
-				"sanctum": 25,
-				"storehouse": 24,
-				"walls": 14
-			},
-			"lost": {
-				"Paragons": 32,
-				"Slinger": 32
-			},
-			"ours": 3014.69756944945,
-			"plunder": {
-
-			},
-			"research": {
-				"drill": 0,
-				"emberforged": 2,
-				"plate": 0
-			},
-			"resources": {
-				"faith": 100,
-				"grain": 140977,
-				"ore": 109063,
-				"stone": 53637,
-				"timber": 39075
-			},
-			"theirs": 2273.7,
+			"theirs": 1506.34,
 			"won": true,
 			"wounded": {
-				"Paragons": 32,
-				"Slinger": 32
+				"EmberSapling": 15,
+				"Sunguard": 17,
+				"Trebuchet": 1
 			}
 		},
 		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
 			"faith": 99581,
-			"faith_lost": 7958,
+			"faith_lost": 0,
 			"foes": {
 				"Slinger": 317,
-				"Starshot": 187
+				"Starshot": 187,
+				"Trebuchet": 264
 			},
 			"god_home": false,
 			"home": {
 				"Militia": 183,
-				"Rootbreaker": 321
+				"Rootbreaker": 321,
+				"TitanEngine": 276
 			},
 			"levels": {
 				"hospital": 2,
@@ -8168,15 +9696,13 @@
 				"walls": 1
 			},
 			"lost": {
-				"Militia": 60,
-				"Rootbreaker": 104
+				"Militia": 21,
+				"Rootbreaker": 37,
+				"TitanEngine": 32
 			},
-			"ours": 1554.47483953465,
+			"ours": 2728.0583690981,
 			"plunder": {
-				"grain": 64971,
-				"ore": 64232,
-				"stone": 18609,
-				"timber": 65780
+
 			},
 			"research": {
 				"drill": 1,
@@ -8190,14 +9716,36 @@
 				"stone": 102438,
 				"timber": 291123
 			},
-			"theirs": 1685.75,
-			"won": false,
+			"theirs": 2097.59,
+			"won": true,
 			"wounded": {
-				"Militia": 30
+				"Militia": 21,
+				"TitanEngine": 9
 			}
 		},
 		{
-			"faith": 72613,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 3,
+				"talents": {
+					"bulwark": 3,
+					"mender": 4,
+					"quartermaster": 1,
+					"stalwart": 2,
+					"vanguard": 3
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 69066,
 			"faith_lost": 0,
 			"foes": {
 				"EmberSapling": 39,
@@ -8217,49 +9765,62 @@
 				"walls": 10
 			},
 			"lost": {
-				"EmberSapling": 9,
-				"Templars": 9,
-				"TitanEngine": 10
+				"EmberSapling": 6,
+				"Templars": 6,
+				"TitanEngine": 7
 			},
-			"ours": 3734.5334825272,
+			"ours": 5327.68894857868,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 1,
-				"emberforged": 3,
-				"plate": 3
+				"drill": 5,
+				"emberforged": 4,
+				"plate": 2
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 170798,
-				"ore": 277764,
-				"stone": 191269,
-				"timber": 166858
+				"grain": 266619,
+				"ore": 260111,
+				"stone": 164346,
+				"timber": 172818
 			},
 			"theirs": 662.58,
 			"won": true,
 			"wounded": {
-				"EmberSapling": 9,
-				"Templars": 9,
-				"TitanEngine": 10
+				"EmberSapling": 6,
+				"Templars": 6,
+				"TitanEngine": 7
 			}
 		},
 		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
 			"faith": 7162,
 			"faith_lost": 0,
 			"foes": {
 				"EmberSapling": 45,
-				"Outrider": 67,
-				"Shieldwardens": 382,
-				"Slinger": 112
+				"Shieldwardens": 382
 			},
 			"god_home": false,
 			"home": {
 				"Arbalests": 152,
-				"DreadRiders": 147,
-				"Militia": 204,
-				"Slinger": 19
+				"Militia": 204
 			},
 			"levels": {
 				"hospital": 23,
@@ -8268,12 +9829,10 @@
 				"walls": 22
 			},
 			"lost": {
-				"Arbalests": 11,
-				"DreadRiders": 11,
-				"Militia": 15,
-				"Slinger": 1
+				"Arbalests": 16,
+				"Militia": 21
 			},
-			"ours": 2405.53157425362,
+			"ours": 1404.80761225948,
 			"plunder": {
 
 			},
@@ -8289,17 +9848,36 @@
 				"stone": 286393,
 				"timber": 179280
 			},
-			"theirs": 1176.49,
+			"theirs": 986.29,
 			"won": true,
 			"wounded": {
-				"Arbalests": 11,
-				"DreadRiders": 11,
-				"Militia": 15,
-				"Slinger": 1
+				"Arbalests": 16,
+				"Militia": 21
 			}
 		},
 		{
-			"faith": 6919,
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 5,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 3,
+				"talents": {
+					"bulwark": 1,
+					"mender": 3,
+					"quartermaster": 0,
+					"stalwart": 2,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 66980,
 			"faith_lost": 0,
 			"foes": {
 				"Knights": 81,
@@ -8319,182 +9897,829 @@
 				"walls": 24
 			},
 			"lost": {
-				"Rootbreaker": 4,
-				"SiegeTower": 5,
-				"Trebuchet": 11
+				"Rootbreaker": 3,
+				"SiegeTower": 4,
+				"Trebuchet": 9
 			},
-			"ours": 1960.17843989656,
+			"ours": 2415.28327716652,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 0,
-				"emberforged": 2,
-				"plate": 5
+				"emberforged": 1,
+				"plate": 2
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 10352,
-				"ore": 265074,
-				"stone": 158136,
-				"timber": 234597
+				"grain": 105444,
+				"ore": 133216,
+				"stone": 167178,
+				"timber": 143441
 			},
 			"theirs": 467.38,
 			"won": true,
 			"wounded": {
-				"Rootbreaker": 4,
-				"SiegeTower": 5,
-				"Trebuchet": 11
+				"Rootbreaker": 3,
+				"SiegeTower": 4,
+				"Trebuchet": 9
 			}
 		},
 		{
-			"faith": 64279,
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 79045,
 			"faith_lost": 0,
 			"foes": {
-				"Godguard": 157,
-				"Spearmen": 245
+				"Militia": 78,
+				"Stormriders": 67
 			},
 			"god_home": false,
 			"home": {
-				"Catapult": 379,
-				"SiegeTower": 302
+				"Ashborn": 277,
+				"Templars": 108
 			},
 			"levels": {
-				"hospital": 25,
+				"hospital": 20,
 				"sanctum": 25,
-				"storehouse": 0,
+				"storehouse": 16,
+				"walls": 17
+			},
+			"lost": {
+				"Ashborn": 7,
+				"Templars": 3
+			},
+			"ours": 3144.38881486099,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 4,
+				"emberforged": 0,
+				"plate": 5
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 118929,
+				"ore": 22513,
+				"stone": 177874,
+				"timber": 182491
+			},
+			"theirs": 509.6,
+			"won": true,
+			"wounded": {
+				"Ashborn": 7,
+				"Templars": 3
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 4,
+				"talents": {
+					"bulwark": 5,
+					"mender": 2,
+					"quartermaster": 5,
+					"stalwart": 1,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 5924,
+			"faith_lost": 0,
+			"foes": {
+				"Catapult": 362,
+				"Godguard": 124,
+				"Militia": 198,
+				"Ram": 193,
+				"Rootbreaker": 48
+			},
+			"god_home": false,
+			"home": {
+				"DreadRiders": 258,
+				"Godguard": 50,
+				"Rootbreaker": 228,
+				"Shieldwardens": 353,
+				"Spearmen": 247
+			},
+			"levels": {
+				"hospital": 0,
+				"sanctum": 25,
+				"storehouse": 23,
+				"walls": 18
+			},
+			"lost": {
+				"DreadRiders": 10,
+				"Godguard": 2,
+				"Rootbreaker": 9,
+				"Shieldwardens": 14,
+				"Spearmen": 10
+			},
+			"ours": 6132.65198645543,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 0,
+				"plate": 2
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 244114,
+				"ore": 252254,
+				"stone": 278315,
+				"timber": 21999
+			},
+			"theirs": 1604.32,
+			"won": true,
+			"wounded": {
+
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 48340,
+			"faith_lost": 0,
+			"foes": {
+				"Arbalests": 382,
+				"Stormriders": 101
+			},
+			"god_home": false,
+			"home": {
+				"Lancers": 365,
+				"Stormriders": 244
+			},
+			"levels": {
+				"hospital": 11,
+				"sanctum": 25,
+				"storehouse": 2,
+				"walls": 4
+			},
+			"lost": {
+				"Lancers": 54,
+				"Stormriders": 36
+			},
+			"ours": 2474.05270753099,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 2,
+				"emberforged": 5,
+				"plate": 1
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 245527,
+				"ore": 41015,
+				"stone": 142519,
+				"timber": 80313
+			},
+			"theirs": 2421.34,
+			"won": true,
+			"wounded": {
+				"Lancers": 54,
+				"Stormriders": 36
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 2,
+					"mender": 4,
+					"quartermaster": 1,
+					"stalwart": 1,
+					"vanguard": 5
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 99620,
+			"faith_lost": 0,
+			"foes": {
+				"Templars": 279
+			},
+			"god_home": true,
+			"home": {
+				"Knights": 342
+			},
+			"levels": {
+				"hospital": 12,
+				"sanctum": 25,
+				"storehouse": 10,
+				"walls": 14
+			},
+			"lost": {
+				"Knights": 36
+			},
+			"ours": 1602.33188505275,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 4,
+				"emberforged": 3,
+				"plate": 2
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 200499,
+				"ore": 258419,
+				"stone": 227518,
+				"timber": 245958
+			},
+			"theirs": 1113.21,
+			"won": true,
+			"wounded": {
+				"Knights": 36
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 85972,
+			"faith_lost": 0,
+			"foes": {
+				"Ashborn": 168
+			},
+			"god_home": true,
+			"home": {
+				"Rootbreaker": 347
+			},
+			"levels": {
+				"hospital": 16,
+				"sanctum": 25,
+				"storehouse": 4,
 				"walls": 21
 			},
 			"lost": {
-				"Catapult": 44,
-				"SiegeTower": 35
+				"Rootbreaker": 24
 			},
-			"ours": 1717.60914238915,
+			"ours": 2256.93326997978,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 1,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 34687,
+				"ore": 232997,
+				"stone": 210751,
+				"timber": 100072
+			},
+			"theirs": 1037.4,
+			"won": true,
+			"wounded": {
+				"Rootbreaker": 24
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 1,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 5,
+					"mender": 5,
+					"quartermaster": 4,
+					"stalwart": 2,
+					"vanguard": 4
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 79941,
+			"faith_lost": 5994,
+			"foes": {
+				"DreadRiders": 162,
+				"Knights": 206,
+				"Veil": 226
+			},
+			"god_home": true,
+			"home": {
+				"Paragons": 55,
+				"Spearmen": 50,
+				"Stormriders": 148
+			},
+			"levels": {
+				"hospital": 14,
+				"sanctum": 25,
+				"storehouse": 24,
+				"walls": 18
+			},
+			"lost": {
+				"Paragons": 17,
+				"Spearmen": 15,
+				"Stormriders": 46
+			},
+			"ours": 2745.16496356763,
+			"plunder": {
+				"grain": 44470,
+				"ore": 13806,
+				"stone": 24110,
+				"timber": 15508
+			},
+			"research": {
+				"drill": 1,
+				"emberforged": 2,
+				"plate": 3
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 226720,
+				"ore": 104064,
+				"stone": 145281,
+				"timber": 110873
+			},
+			"theirs": 2831.9,
+			"won": false,
+			"wounded": {
+				"Paragons": 17,
+				"Spearmen": 15,
+				"Stormriders": 46
+			}
+		},
+		{
+			"aspects": {
+				"1": 0
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 75252,
+			"faith_lost": 5525,
+			"foes": {
+				"Sunguard": 106
+			},
+			"god_home": false,
+			"home": {
+				"Militia": 267
+			},
+			"levels": {
+				"hospital": 1,
+				"sanctum": 25,
+				"storehouse": 3,
+				"walls": 25
+			},
+			"lost": {
+				"Militia": 120
+			},
+			"ours": 392.756364717365,
+			"plunder": {
+				"grain": 13545,
+				"ore": 34250,
+				"stone": 43860,
+				"timber": 16320
+			},
+			"research": {
+				"drill": 1,
+				"emberforged": 4,
+				"plate": 0
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 59682,
+				"ore": 142500,
+				"stone": 180941,
+				"timber": 70781
+			},
+			"theirs": 654.55,
+			"won": false,
+			"wounded": {
+				"Militia": 15
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 3,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 2,
+				"talents": {
+					"bulwark": 2,
+					"mender": 1,
+					"quartermaster": 2,
+					"stalwart": 0,
+					"vanguard": 4
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 97634,
+			"faith_lost": 7763,
+			"foes": {
+				"Ashborn": 366,
+				"Catapult": 74,
+				"Stormriders": 334
+			},
+			"god_home": false,
+			"home": {
+				"Ram": 29,
+				"Trebuchet": 79,
+				"Veil": 12
+			},
+			"levels": {
+				"hospital": 23,
+				"sanctum": 25,
+				"storehouse": 23,
+				"walls": 21
+			},
+			"lost": {
+				"Ram": 13,
+				"Trebuchet": 36,
+				"Veil": 5
+			},
+			"ours": 425.265871114732,
+			"plunder": {
+				"grain": 24191,
+				"ore": 62738,
+				"stone": 37504,
+				"timber": 14738
+			},
+			"research": {
+				"drill": 4,
+				"emberforged": 2,
+				"plate": 4
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 137947,
+				"ore": 292133,
+				"stone": 191199,
+				"timber": 100134
+			},
+			"theirs": 4502.09,
+			"won": false,
+			"wounded": {
+				"Ram": 13,
+				"Trebuchet": 36,
+				"Veil": 5
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
+			},
+			"champion_home": false,
+			"faith": 53239,
+			"faith_lost": 0,
+			"foes": {
+				"Paragons": 132,
+				"Ram": 1,
+				"Slinger": 253,
+				"Spearmen": 163
+			},
+			"god_home": true,
+			"home": {
+				"SiegeTower": 129,
+				"Spearmen": 27,
+				"TitanEngine": 306,
+				"Veil": 9
+			},
+			"levels": {
+				"hospital": 16,
+				"sanctum": 25,
+				"storehouse": 23,
+				"walls": 16
+			},
+			"lost": {
+				"SiegeTower": 11,
+				"Spearmen": 2,
+				"TitanEngine": 26,
+				"Veil": 1
+			},
+			"ours": 2482.96122515545,
+			"plunder": {
+
+			},
+			"research": {
+				"drill": 3,
+				"emberforged": 2,
+				"plate": 2
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 168431,
+				"ore": 108206,
+				"stone": 101574,
+				"timber": 39876
+			},
+			"theirs": 1384.66,
+			"won": true,
+			"wounded": {
+				"SiegeTower": 11,
+				"Spearmen": 2,
+				"TitanEngine": 26,
+				"Veil": 1
+			}
+		},
+		{
+			"aspects": {
+				"1": 1
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 3,
+					"mender": 5,
+					"quartermaster": 0,
+					"stalwart": 3,
+					"vanguard": 3
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 60065,
+			"faith_lost": 0,
+			"foes": {
+				"EmberSapling": 103,
+				"Godguard": 33
+			},
+			"god_home": true,
+			"home": {
+				"Militia": 244,
+				"Trebuchet": 151
+			},
+			"levels": {
+				"hospital": 15,
+				"sanctum": 25,
+				"storehouse": 16,
+				"walls": 16
+			},
+			"lost": {
+				"Militia": 12,
+				"Trebuchet": 8
+			},
+			"ours": 909.252653078795,
 			"plunder": {
 
 			},
 			"research": {
 				"drill": 5,
 				"emberforged": 2,
-				"plate": 4
+				"plate": 3
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 23068,
-				"ore": 103558,
-				"stone": 14027,
-				"timber": 263480
+				"grain": 113403,
+				"ore": 8663,
+				"stone": 145836,
+				"timber": 239756
 			},
-			"theirs": 1341.875,
+			"theirs": 301.625,
 			"won": true,
 			"wounded": {
-				"Catapult": 44,
-				"SiegeTower": 35
+				"Militia": 12,
+				"Trebuchet": 8
 			}
 		},
 		{
-			"faith": 84322,
-			"faith_lost": 0,
-			"foes": {
-				"Ashborn": 46,
-				"Godguard": 124,
-				"Militia": 198,
-				"Rootbreaker": 48,
-				"Sunguard": 114
-			},
-			"god_home": false,
-			"home": {
-				"DreadRiders": 258,
-				"EmberSapling": 92,
-				"Rootbreaker": 228,
-				"Shieldwardens": 353,
-				"Stormriders": 264
-			},
-			"levels": {
-				"hospital": 1,
-				"sanctum": 25,
-				"storehouse": 18,
-				"walls": 14
-			},
-			"lost": {
-				"DreadRiders": 14,
-				"EmberSapling": 5,
-				"Rootbreaker": 12,
-				"Shieldwardens": 18,
-				"Stormriders": 14
-			},
-			"ours": 6096.52082998262,
-			"plunder": {
+			"aspects": {
 
 			},
-			"research": {
-				"drill": 1,
-				"emberforged": 3,
-				"plate": 4
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 0,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+
+				},
+				"xp": 0
 			},
-			"resources": {
-				"faith": 100,
-				"grain": 86510,
-				"ore": 78539,
-				"stone": 80793,
-				"timber": 139676
-			},
-			"theirs": 2129,
-			"won": true,
-			"wounded": {
-				"Shieldwardens": 15
-			}
-		},
-		{
-			"faith": 84360,
-			"faith_lost": 0,
+			"champion_home": false,
+			"faith": 23389,
+			"faith_lost": 338,
 			"foes": {
-				"Paragons": 94,
-				"Stormriders": 15,
-				"Trebuchet": 327
+				"Arbalests": 341,
+				"Stormriders": 215
 			},
 			"god_home": true,
 			"home": {
-				"Godguard": 235,
-				"Lancers": 68,
-				"Spearmen": 201,
-				"Veil": 316
+				"Paragons": 146,
+				"Slinger": 364
 			},
 			"levels": {
-				"hospital": 12,
+				"hospital": 24,
 				"sanctum": 25,
-				"storehouse": 22,
-				"walls": 22
+				"storehouse": 20,
+				"walls": 21
 			},
 			"lost": {
-				"Godguard": 6,
-				"Lancers": 2,
-				"Spearmen": 6,
-				"Veil": 9
+				"Paragons": 56,
+				"Slinger": 140
 			},
-			"ours": 6626.41339082247,
+			"ours": 2321.34953003117,
+			"plunder": {
+				"grain": 7926,
+				"ore": 59092,
+				"stone": 48850,
+				"timber": 48360
+			},
+			"research": {
+				"drill": 4,
+				"emberforged": 5,
+				"plate": 2
+			},
+			"resources": {
+				"faith": 100,
+				"grain": 62706,
+				"ore": 267371,
+				"stone": 226403,
+				"timber": 224443
+			},
+			"theirs": 2972.92,
+			"won": false,
+			"wounded": {
+				"Paragons": 56,
+				"Slinger": 140
+			}
+		},
+		{
+			"aspects": {
+
+			},
+			"champion": {
+				"gear": {
+					"armor": 0,
+					"charm": 2,
+					"weapon": 0
+				},
+				"lv": 1,
+				"stars": 1,
+				"talents": {
+					"bulwark": 3,
+					"mender": 3,
+					"quartermaster": 3,
+					"stalwart": 3,
+					"vanguard": 2
+				},
+				"xp": 0
+			},
+			"champion_home": true,
+			"faith": 63629,
+			"faith_lost": 0,
+			"foes": {
+				"Catapult": 218,
+				"Rootbreaker": 89,
+				"Stormriders": 213
+			},
+			"god_home": true,
+			"home": {
+				"Ram": 134,
+				"Shieldwardens": 8,
+				"Starshot": 364,
+				"Sunguard": 72
+			},
+			"levels": {
+				"hospital": 20,
+				"sanctum": 25,
+				"storehouse": 4,
+				"walls": 7
+			},
+			"lost": {
+				"Ram": 7,
+				"Starshot": 19,
+				"Sunguard": 4
+			},
+			"ours": 5559.60203108647,
 			"plunder": {
 
 			},
 			"research": {
-				"drill": 0,
-				"emberforged": 3,
-				"plate": 1
+				"drill": 5,
+				"emberforged": 4,
+				"plate": 3
 			},
 			"resources": {
 				"faith": 100,
-				"grain": 18711,
-				"ore": 112340,
-				"stone": 111179,
-				"timber": 35556
+				"grain": 180216,
+				"ore": 93651,
+				"stone": 232539,
+				"timber": 95203
 			},
-			"theirs": 1218.62,
+			"theirs": 1940.88,
 			"won": true,
 			"wounded": {
-				"Godguard": 6,
-				"Lancers": 2,
-				"Spearmen": 6,
-				"Veil": 9
+				"Ram": 7,
+				"Starshot": 19,
+				"Sunguard": 4
 			}
 		}
 	],
@@ -8853,6 +11078,97 @@
 	],
 	"max_level": 25,
 	"note": "Made by tools/export_rules.gd from the game's classes. Do not edit by hand.",
+	"places": {
+		"gate": {
+			"garrison": {
+				"Dreamweaver": 34,
+				"HollowKnight": 51,
+				"Husk": 85,
+				"PassGuardian": 1,
+				"Rotwing": 51,
+				"Stonegrub": 51
+			},
+			"level": 14,
+			"loot": {
+				"faith": 90,
+				"relics": 4,
+				"sigils": 5
+			},
+			"strength": 755.032738095238,
+			"walls": 0.31
+		},
+		"heart": {
+			"garrison": {
+				"Dreamweaver": 42,
+				"HollowKnight": 42,
+				"Husk": 70,
+				"PassGuardian": 1,
+				"Rotwing": 56,
+				"Stonegrub": 42
+			},
+			"level": 18,
+			"loot": {
+				"faith": 110,
+				"relics": 4,
+				"sigils": 6
+			},
+			"strength": 814.61,
+			"walls": 0.35
+		},
+		"pass1": {
+			"garrison": {
+				"HollowKnight": 1,
+				"Husk": 4,
+				"PassGuardian": 1,
+				"Rotwing": 1,
+				"Stonegrub": 1
+			},
+			"level": 6,
+			"loot": {
+				"faith": 50,
+				"relics": 4,
+				"sigils": 3
+			},
+			"strength": 17.1275,
+			"walls": 0.15
+		},
+		"pass2": {
+			"garrison": {
+				"Dreamweaver": 1,
+				"HollowKnight": 2,
+				"Husk": 4,
+				"PassGuardian": 1,
+				"Rotwing": 2,
+				"Stonegrub": 2
+			},
+			"level": 10,
+			"loot": {
+				"faith": 70,
+				"relics": 4,
+				"sigils": 4
+			},
+			"strength": 30.24,
+			"walls": 0.23
+		},
+		"shrine": {
+			"faith_hour": 48,
+			"garrison": {
+				"HollowKnight": 1,
+				"Husk": 5,
+				"Rotwing": 2,
+				"Stonegrub": 2,
+				"Tidelord": 1
+			},
+			"level": 8,
+			"loot": {
+				"faith": 60,
+				"relics": 4,
+				"sigils": 4
+			},
+			"strength": 22.42,
+			"walls": 0
+		}
+	},
 	"research": {
 		"currents": {
 			"cost": [
@@ -9466,6 +11782,2457 @@
 		"ore",
 		"faith"
 	],
+	"rites": {
+		"bonus": [
+			[
+				{
+					"faith": 90,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 90,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 90,
+					"grain": 1620,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 606,
+					"timber": 1620
+				},
+				{
+					"faith": 90,
+					"grain": 2040,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 765,
+					"timber": 2040
+				},
+				{
+					"faith": 90,
+					"grain": 2457,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 921,
+					"timber": 2457
+				},
+				{
+					"faith": 90,
+					"grain": 2880,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1080,
+					"timber": 2880
+				},
+				{
+					"faith": 90,
+					"grain": 3300,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1236,
+					"timber": 3300
+				},
+				{
+					"faith": 90,
+					"grain": 3717,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1392,
+					"timber": 3717
+				},
+				{
+					"faith": 90,
+					"grain": 4140,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1551,
+					"timber": 4140
+				},
+				{
+					"faith": 90,
+					"grain": 4560,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1710,
+					"timber": 4560
+				},
+				{
+					"faith": 90,
+					"grain": 4980,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 1866,
+					"timber": 4980
+				},
+				{
+					"faith": 90,
+					"grain": 5400,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2025,
+					"timber": 5400
+				},
+				{
+					"faith": 90,
+					"grain": 5817,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2181,
+					"timber": 5817
+				},
+				{
+					"faith": 90,
+					"grain": 6237,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2337,
+					"timber": 6237
+				},
+				{
+					"faith": 90,
+					"grain": 6660,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2496,
+					"timber": 6660
+				},
+				{
+					"faith": 90,
+					"grain": 7080,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2652,
+					"timber": 7080
+				},
+				{
+					"faith": 90,
+					"grain": 7500,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2811,
+					"timber": 7500
+				},
+				{
+					"faith": 90,
+					"grain": 7920,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 2970,
+					"timber": 7920
+				},
+				{
+					"faith": 90,
+					"grain": 8337,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3126,
+					"timber": 8337
+				},
+				{
+					"faith": 90,
+					"grain": 8760,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3285,
+					"timber": 8760
+				},
+				{
+					"faith": 90,
+					"grain": 9180,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3441,
+					"timber": 9180
+				},
+				{
+					"faith": 90,
+					"grain": 9600,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3600,
+					"timber": 9600
+				},
+				{
+					"faith": 90,
+					"grain": 10020,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3756,
+					"timber": 10020
+				},
+				{
+					"faith": 90,
+					"grain": 10437,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 3915,
+					"timber": 10437
+				},
+				{
+					"faith": 90,
+					"grain": 10857,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 4071,
+					"timber": 10857
+				},
+				{
+					"faith": 90,
+					"grain": 11277,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 100,
+					"stone": 4227,
+					"timber": 11277
+				}
+			],
+			[
+				{
+					"faith": 180,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 180,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 180,
+					"grain": 1620,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 606,
+					"timber": 1620
+				},
+				{
+					"faith": 180,
+					"grain": 2040,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 765,
+					"timber": 2040
+				},
+				{
+					"faith": 180,
+					"grain": 2457,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 921,
+					"timber": 2457
+				},
+				{
+					"faith": 180,
+					"grain": 2880,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1080,
+					"timber": 2880
+				},
+				{
+					"faith": 180,
+					"grain": 3300,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1236,
+					"timber": 3300
+				},
+				{
+					"faith": 180,
+					"grain": 3717,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1392,
+					"timber": 3717
+				},
+				{
+					"faith": 180,
+					"grain": 4140,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1551,
+					"timber": 4140
+				},
+				{
+					"faith": 180,
+					"grain": 4560,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1710,
+					"timber": 4560
+				},
+				{
+					"faith": 180,
+					"grain": 4980,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 1866,
+					"timber": 4980
+				},
+				{
+					"faith": 180,
+					"grain": 5400,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2025,
+					"timber": 5400
+				},
+				{
+					"faith": 180,
+					"grain": 5817,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2181,
+					"timber": 5817
+				},
+				{
+					"faith": 180,
+					"grain": 6237,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2337,
+					"timber": 6237
+				},
+				{
+					"faith": 180,
+					"grain": 6660,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2496,
+					"timber": 6660
+				},
+				{
+					"faith": 180,
+					"grain": 7080,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2652,
+					"timber": 7080
+				},
+				{
+					"faith": 180,
+					"grain": 7500,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2811,
+					"timber": 7500
+				},
+				{
+					"faith": 180,
+					"grain": 7920,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 2970,
+					"timber": 7920
+				},
+				{
+					"faith": 180,
+					"grain": 8337,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3126,
+					"timber": 8337
+				},
+				{
+					"faith": 180,
+					"grain": 8760,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3285,
+					"timber": 8760
+				},
+				{
+					"faith": 180,
+					"grain": 9180,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3441,
+					"timber": 9180
+				},
+				{
+					"faith": 180,
+					"grain": 9600,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3600,
+					"timber": 9600
+				},
+				{
+					"faith": 180,
+					"grain": 10020,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3756,
+					"timber": 10020
+				},
+				{
+					"faith": 180,
+					"grain": 10437,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 3915,
+					"timber": 10437
+				},
+				{
+					"faith": 180,
+					"grain": 10857,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 4071,
+					"timber": 10857
+				},
+				{
+					"faith": 180,
+					"grain": 11277,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 200,
+					"stone": 4227,
+					"timber": 11277
+				}
+			],
+			[
+				{
+					"faith": 270,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 270,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 270,
+					"grain": 1620,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 606,
+					"timber": 1620
+				},
+				{
+					"faith": 270,
+					"grain": 2040,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 765,
+					"timber": 2040
+				},
+				{
+					"faith": 270,
+					"grain": 2457,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 921,
+					"timber": 2457
+				},
+				{
+					"faith": 270,
+					"grain": 2880,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1080,
+					"timber": 2880
+				},
+				{
+					"faith": 270,
+					"grain": 3300,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1236,
+					"timber": 3300
+				},
+				{
+					"faith": 270,
+					"grain": 3717,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1392,
+					"timber": 3717
+				},
+				{
+					"faith": 270,
+					"grain": 4140,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1551,
+					"timber": 4140
+				},
+				{
+					"faith": 270,
+					"grain": 4560,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1710,
+					"timber": 4560
+				},
+				{
+					"faith": 270,
+					"grain": 4980,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 1866,
+					"timber": 4980
+				},
+				{
+					"faith": 270,
+					"grain": 5400,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2025,
+					"timber": 5400
+				},
+				{
+					"faith": 270,
+					"grain": 5817,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2181,
+					"timber": 5817
+				},
+				{
+					"faith": 270,
+					"grain": 6237,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2337,
+					"timber": 6237
+				},
+				{
+					"faith": 270,
+					"grain": 6660,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2496,
+					"timber": 6660
+				},
+				{
+					"faith": 270,
+					"grain": 7080,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2652,
+					"timber": 7080
+				},
+				{
+					"faith": 270,
+					"grain": 7500,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2811,
+					"timber": 7500
+				},
+				{
+					"faith": 270,
+					"grain": 7920,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 2970,
+					"timber": 7920
+				},
+				{
+					"faith": 270,
+					"grain": 8337,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3126,
+					"timber": 8337
+				},
+				{
+					"faith": 270,
+					"grain": 8760,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3285,
+					"timber": 8760
+				},
+				{
+					"faith": 270,
+					"grain": 9180,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3441,
+					"timber": 9180
+				},
+				{
+					"faith": 270,
+					"grain": 9600,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3600,
+					"timber": 9600
+				},
+				{
+					"faith": 270,
+					"grain": 10020,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3756,
+					"timber": 10020
+				},
+				{
+					"faith": 270,
+					"grain": 10437,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 3915,
+					"timber": 10437
+				},
+				{
+					"faith": 270,
+					"grain": 10857,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 4071,
+					"timber": 10857
+				},
+				{
+					"faith": 270,
+					"grain": 11277,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 300,
+					"stone": 4227,
+					"timber": 11277
+				}
+			],
+			[
+				{
+					"faith": 360,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 360,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 360,
+					"grain": 1620,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 606,
+					"timber": 1620
+				},
+				{
+					"faith": 360,
+					"grain": 2040,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 765,
+					"timber": 2040
+				},
+				{
+					"faith": 360,
+					"grain": 2457,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 921,
+					"timber": 2457
+				},
+				{
+					"faith": 360,
+					"grain": 2880,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1080,
+					"timber": 2880
+				},
+				{
+					"faith": 360,
+					"grain": 3300,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1236,
+					"timber": 3300
+				},
+				{
+					"faith": 360,
+					"grain": 3717,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1392,
+					"timber": 3717
+				},
+				{
+					"faith": 360,
+					"grain": 4140,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1551,
+					"timber": 4140
+				},
+				{
+					"faith": 360,
+					"grain": 4560,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1710,
+					"timber": 4560
+				},
+				{
+					"faith": 360,
+					"grain": 4980,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 1866,
+					"timber": 4980
+				},
+				{
+					"faith": 360,
+					"grain": 5400,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2025,
+					"timber": 5400
+				},
+				{
+					"faith": 360,
+					"grain": 5817,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2181,
+					"timber": 5817
+				},
+				{
+					"faith": 360,
+					"grain": 6237,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2337,
+					"timber": 6237
+				},
+				{
+					"faith": 360,
+					"grain": 6660,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2496,
+					"timber": 6660
+				},
+				{
+					"faith": 360,
+					"grain": 7080,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2652,
+					"timber": 7080
+				},
+				{
+					"faith": 360,
+					"grain": 7500,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2811,
+					"timber": 7500
+				},
+				{
+					"faith": 360,
+					"grain": 7920,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 2970,
+					"timber": 7920
+				},
+				{
+					"faith": 360,
+					"grain": 8337,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3126,
+					"timber": 8337
+				},
+				{
+					"faith": 360,
+					"grain": 8760,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3285,
+					"timber": 8760
+				},
+				{
+					"faith": 360,
+					"grain": 9180,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3441,
+					"timber": 9180
+				},
+				{
+					"faith": 360,
+					"grain": 9600,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3600,
+					"timber": 9600
+				},
+				{
+					"faith": 360,
+					"grain": 10020,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3756,
+					"timber": 10020
+				},
+				{
+					"faith": 360,
+					"grain": 10437,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 3915,
+					"timber": 10437
+				},
+				{
+					"faith": 360,
+					"grain": 10857,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 4071,
+					"timber": 10857
+				},
+				{
+					"faith": 360,
+					"grain": 11277,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 400,
+					"stone": 4227,
+					"timber": 11277
+				}
+			],
+			[
+				{
+					"faith": 450,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 450,
+					"grain": 1200,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 450,
+					"timber": 1200
+				},
+				{
+					"faith": 450,
+					"grain": 1620,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 606,
+					"timber": 1620
+				},
+				{
+					"faith": 450,
+					"grain": 2040,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 765,
+					"timber": 2040
+				},
+				{
+					"faith": 450,
+					"grain": 2457,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 921,
+					"timber": 2457
+				},
+				{
+					"faith": 450,
+					"grain": 2880,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1080,
+					"timber": 2880
+				},
+				{
+					"faith": 450,
+					"grain": 3300,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1236,
+					"timber": 3300
+				},
+				{
+					"faith": 450,
+					"grain": 3717,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1392,
+					"timber": 3717
+				},
+				{
+					"faith": 450,
+					"grain": 4140,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1551,
+					"timber": 4140
+				},
+				{
+					"faith": 450,
+					"grain": 4560,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1710,
+					"timber": 4560
+				},
+				{
+					"faith": 450,
+					"grain": 4980,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 1866,
+					"timber": 4980
+				},
+				{
+					"faith": 450,
+					"grain": 5400,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2025,
+					"timber": 5400
+				},
+				{
+					"faith": 450,
+					"grain": 5817,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2181,
+					"timber": 5817
+				},
+				{
+					"faith": 450,
+					"grain": 6237,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2337,
+					"timber": 6237
+				},
+				{
+					"faith": 450,
+					"grain": 6660,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2496,
+					"timber": 6660
+				},
+				{
+					"faith": 450,
+					"grain": 7080,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2652,
+					"timber": 7080
+				},
+				{
+					"faith": 450,
+					"grain": 7500,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2811,
+					"timber": 7500
+				},
+				{
+					"faith": 450,
+					"grain": 7920,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 2970,
+					"timber": 7920
+				},
+				{
+					"faith": 450,
+					"grain": 8337,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3126,
+					"timber": 8337
+				},
+				{
+					"faith": 450,
+					"grain": 8760,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3285,
+					"timber": 8760
+				},
+				{
+					"faith": 450,
+					"grain": 9180,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3441,
+					"timber": 9180
+				},
+				{
+					"faith": 450,
+					"grain": 9600,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3600,
+					"timber": 9600
+				},
+				{
+					"faith": 450,
+					"grain": 10020,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3756,
+					"timber": 10020
+				},
+				{
+					"faith": 450,
+					"grain": 10437,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 3915,
+					"timber": 10437
+				},
+				{
+					"faith": 450,
+					"grain": 10857,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 4071,
+					"timber": 10857
+				},
+				{
+					"faith": 450,
+					"grain": 11277,
+					"h1": 1,
+					"ichor": 25,
+					"m5": 0,
+					"ore": 500,
+					"stone": 4227,
+					"timber": 11277
+				}
+			]
+		],
+		"order": [
+			"hunt",
+			"gather",
+			"train",
+			"build",
+			"collect",
+			"power",
+			"research",
+			"heal",
+			"capture",
+			"champion"
+		],
+		"per_day": 5,
+		"pool": {
+			"build": {
+				"event": "build",
+				"goal": 2,
+				"grow": 0,
+				"needs": "",
+				"stage": 0
+			},
+			"capture": {
+				"event": "capture",
+				"goal": 1,
+				"grow": 0,
+				"needs": "",
+				"stage": 2
+			},
+			"champion": {
+				"event": "champion_win",
+				"goal": 2,
+				"grow": 1,
+				"needs": "",
+				"stage": 0
+			},
+			"collect": {
+				"event": "collect",
+				"goal": 3,
+				"grow": 0,
+				"needs": "",
+				"stage": 0
+			},
+			"gather": {
+				"event": "gather",
+				"goal": 1500,
+				"grow": 1500,
+				"needs": "",
+				"stage": 0
+			},
+			"heal": {
+				"event": "heal",
+				"goal": 5,
+				"grow": 5,
+				"needs": "hospital",
+				"stage": 0
+			},
+			"hunt": {
+				"event": "hunt",
+				"goal": 3,
+				"grow": 0.5,
+				"needs": "",
+				"stage": 0
+			},
+			"power": {
+				"event": "power",
+				"goal": 1,
+				"grow": 0,
+				"needs": "",
+				"stage": 1
+			},
+			"research": {
+				"event": "research",
+				"goal": 1,
+				"grow": 0,
+				"needs": "academy",
+				"stage": 0
+			},
+			"train": {
+				"event": "train",
+				"goal": 10,
+				"grow": 10,
+				"needs": "",
+				"stage": 0
+			}
+		},
+		"reward": [
+			[
+				{
+					"faith": 30,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 30,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 30,
+					"grain": 540,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 202,
+					"timber": 540
+				},
+				{
+					"faith": 30,
+					"grain": 680,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 255,
+					"timber": 680
+				},
+				{
+					"faith": 30,
+					"grain": 819,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 307,
+					"timber": 819
+				},
+				{
+					"faith": 30,
+					"grain": 960,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 360,
+					"timber": 960
+				},
+				{
+					"faith": 30,
+					"grain": 1100,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 412,
+					"timber": 1100
+				},
+				{
+					"faith": 30,
+					"grain": 1239,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 464,
+					"timber": 1239
+				},
+				{
+					"faith": 30,
+					"grain": 1380,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 517,
+					"timber": 1380
+				},
+				{
+					"faith": 30,
+					"grain": 1520,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 570,
+					"timber": 1520
+				},
+				{
+					"faith": 30,
+					"grain": 1660,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 622,
+					"timber": 1660
+				},
+				{
+					"faith": 30,
+					"grain": 1800,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 675,
+					"timber": 1800
+				},
+				{
+					"faith": 30,
+					"grain": 1939,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 727,
+					"timber": 1939
+				},
+				{
+					"faith": 30,
+					"grain": 2079,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 779,
+					"timber": 2079
+				},
+				{
+					"faith": 30,
+					"grain": 2220,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 832,
+					"timber": 2220
+				},
+				{
+					"faith": 30,
+					"grain": 2360,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 884,
+					"timber": 2360
+				},
+				{
+					"faith": 30,
+					"grain": 2500,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 937,
+					"timber": 2500
+				},
+				{
+					"faith": 30,
+					"grain": 2640,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 990,
+					"timber": 2640
+				},
+				{
+					"faith": 30,
+					"grain": 2779,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1042,
+					"timber": 2779
+				},
+				{
+					"faith": 30,
+					"grain": 2920,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1095,
+					"timber": 2920
+				},
+				{
+					"faith": 30,
+					"grain": 3060,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1147,
+					"timber": 3060
+				},
+				{
+					"faith": 30,
+					"grain": 3200,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1200,
+					"timber": 3200
+				},
+				{
+					"faith": 30,
+					"grain": 3340,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1252,
+					"timber": 3340
+				},
+				{
+					"faith": 30,
+					"grain": 3479,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1305,
+					"timber": 3479
+				},
+				{
+					"faith": 30,
+					"grain": 3619,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1357,
+					"timber": 3619
+				},
+				{
+					"faith": 30,
+					"grain": 3759,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1409,
+					"timber": 3759
+				}
+			],
+			[
+				{
+					"faith": 60,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 60,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 60,
+					"grain": 540,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 202,
+					"timber": 540
+				},
+				{
+					"faith": 60,
+					"grain": 680,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 255,
+					"timber": 680
+				},
+				{
+					"faith": 60,
+					"grain": 819,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 307,
+					"timber": 819
+				},
+				{
+					"faith": 60,
+					"grain": 960,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 360,
+					"timber": 960
+				},
+				{
+					"faith": 60,
+					"grain": 1100,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 412,
+					"timber": 1100
+				},
+				{
+					"faith": 60,
+					"grain": 1239,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 464,
+					"timber": 1239
+				},
+				{
+					"faith": 60,
+					"grain": 1380,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 517,
+					"timber": 1380
+				},
+				{
+					"faith": 60,
+					"grain": 1520,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 570,
+					"timber": 1520
+				},
+				{
+					"faith": 60,
+					"grain": 1660,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 622,
+					"timber": 1660
+				},
+				{
+					"faith": 60,
+					"grain": 1800,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 675,
+					"timber": 1800
+				},
+				{
+					"faith": 60,
+					"grain": 1939,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 727,
+					"timber": 1939
+				},
+				{
+					"faith": 60,
+					"grain": 2079,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 779,
+					"timber": 2079
+				},
+				{
+					"faith": 60,
+					"grain": 2220,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 832,
+					"timber": 2220
+				},
+				{
+					"faith": 60,
+					"grain": 2360,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 884,
+					"timber": 2360
+				},
+				{
+					"faith": 60,
+					"grain": 2500,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 937,
+					"timber": 2500
+				},
+				{
+					"faith": 60,
+					"grain": 2640,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 990,
+					"timber": 2640
+				},
+				{
+					"faith": 60,
+					"grain": 2779,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1042,
+					"timber": 2779
+				},
+				{
+					"faith": 60,
+					"grain": 2920,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1095,
+					"timber": 2920
+				},
+				{
+					"faith": 60,
+					"grain": 3060,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1147,
+					"timber": 3060
+				},
+				{
+					"faith": 60,
+					"grain": 3200,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1200,
+					"timber": 3200
+				},
+				{
+					"faith": 60,
+					"grain": 3340,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1252,
+					"timber": 3340
+				},
+				{
+					"faith": 60,
+					"grain": 3479,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1305,
+					"timber": 3479
+				},
+				{
+					"faith": 60,
+					"grain": 3619,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1357,
+					"timber": 3619
+				},
+				{
+					"faith": 60,
+					"grain": 3759,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1409,
+					"timber": 3759
+				}
+			],
+			[
+				{
+					"faith": 90,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 90,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 90,
+					"grain": 540,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 202,
+					"timber": 540
+				},
+				{
+					"faith": 90,
+					"grain": 680,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 255,
+					"timber": 680
+				},
+				{
+					"faith": 90,
+					"grain": 819,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 307,
+					"timber": 819
+				},
+				{
+					"faith": 90,
+					"grain": 960,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 360,
+					"timber": 960
+				},
+				{
+					"faith": 90,
+					"grain": 1100,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 412,
+					"timber": 1100
+				},
+				{
+					"faith": 90,
+					"grain": 1239,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 464,
+					"timber": 1239
+				},
+				{
+					"faith": 90,
+					"grain": 1380,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 517,
+					"timber": 1380
+				},
+				{
+					"faith": 90,
+					"grain": 1520,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 570,
+					"timber": 1520
+				},
+				{
+					"faith": 90,
+					"grain": 1660,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 622,
+					"timber": 1660
+				},
+				{
+					"faith": 90,
+					"grain": 1800,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 675,
+					"timber": 1800
+				},
+				{
+					"faith": 90,
+					"grain": 1939,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 727,
+					"timber": 1939
+				},
+				{
+					"faith": 90,
+					"grain": 2079,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 779,
+					"timber": 2079
+				},
+				{
+					"faith": 90,
+					"grain": 2220,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 832,
+					"timber": 2220
+				},
+				{
+					"faith": 90,
+					"grain": 2360,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 884,
+					"timber": 2360
+				},
+				{
+					"faith": 90,
+					"grain": 2500,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 937,
+					"timber": 2500
+				},
+				{
+					"faith": 90,
+					"grain": 2640,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 990,
+					"timber": 2640
+				},
+				{
+					"faith": 90,
+					"grain": 2779,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1042,
+					"timber": 2779
+				},
+				{
+					"faith": 90,
+					"grain": 2920,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1095,
+					"timber": 2920
+				},
+				{
+					"faith": 90,
+					"grain": 3060,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1147,
+					"timber": 3060
+				},
+				{
+					"faith": 90,
+					"grain": 3200,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1200,
+					"timber": 3200
+				},
+				{
+					"faith": 90,
+					"grain": 3340,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1252,
+					"timber": 3340
+				},
+				{
+					"faith": 90,
+					"grain": 3479,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1305,
+					"timber": 3479
+				},
+				{
+					"faith": 90,
+					"grain": 3619,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1357,
+					"timber": 3619
+				},
+				{
+					"faith": 90,
+					"grain": 3759,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1409,
+					"timber": 3759
+				}
+			],
+			[
+				{
+					"faith": 120,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 120,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 120,
+					"grain": 540,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 202,
+					"timber": 540
+				},
+				{
+					"faith": 120,
+					"grain": 680,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 255,
+					"timber": 680
+				},
+				{
+					"faith": 120,
+					"grain": 819,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 307,
+					"timber": 819
+				},
+				{
+					"faith": 120,
+					"grain": 960,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 360,
+					"timber": 960
+				},
+				{
+					"faith": 120,
+					"grain": 1100,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 412,
+					"timber": 1100
+				},
+				{
+					"faith": 120,
+					"grain": 1239,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 464,
+					"timber": 1239
+				},
+				{
+					"faith": 120,
+					"grain": 1380,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 517,
+					"timber": 1380
+				},
+				{
+					"faith": 120,
+					"grain": 1520,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 570,
+					"timber": 1520
+				},
+				{
+					"faith": 120,
+					"grain": 1660,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 622,
+					"timber": 1660
+				},
+				{
+					"faith": 120,
+					"grain": 1800,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 675,
+					"timber": 1800
+				},
+				{
+					"faith": 120,
+					"grain": 1939,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 727,
+					"timber": 1939
+				},
+				{
+					"faith": 120,
+					"grain": 2079,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 779,
+					"timber": 2079
+				},
+				{
+					"faith": 120,
+					"grain": 2220,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 832,
+					"timber": 2220
+				},
+				{
+					"faith": 120,
+					"grain": 2360,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 884,
+					"timber": 2360
+				},
+				{
+					"faith": 120,
+					"grain": 2500,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 937,
+					"timber": 2500
+				},
+				{
+					"faith": 120,
+					"grain": 2640,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 990,
+					"timber": 2640
+				},
+				{
+					"faith": 120,
+					"grain": 2779,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1042,
+					"timber": 2779
+				},
+				{
+					"faith": 120,
+					"grain": 2920,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1095,
+					"timber": 2920
+				},
+				{
+					"faith": 120,
+					"grain": 3060,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1147,
+					"timber": 3060
+				},
+				{
+					"faith": 120,
+					"grain": 3200,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1200,
+					"timber": 3200
+				},
+				{
+					"faith": 120,
+					"grain": 3340,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1252,
+					"timber": 3340
+				},
+				{
+					"faith": 120,
+					"grain": 3479,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1305,
+					"timber": 3479
+				},
+				{
+					"faith": 120,
+					"grain": 3619,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1357,
+					"timber": 3619
+				},
+				{
+					"faith": 120,
+					"grain": 3759,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1409,
+					"timber": 3759
+				}
+			],
+			[
+				{
+					"faith": 150,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 150,
+					"grain": 400,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 150,
+					"timber": 400
+				},
+				{
+					"faith": 150,
+					"grain": 540,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 202,
+					"timber": 540
+				},
+				{
+					"faith": 150,
+					"grain": 680,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 255,
+					"timber": 680
+				},
+				{
+					"faith": 150,
+					"grain": 819,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 307,
+					"timber": 819
+				},
+				{
+					"faith": 150,
+					"grain": 960,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 360,
+					"timber": 960
+				},
+				{
+					"faith": 150,
+					"grain": 1100,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 412,
+					"timber": 1100
+				},
+				{
+					"faith": 150,
+					"grain": 1239,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 464,
+					"timber": 1239
+				},
+				{
+					"faith": 150,
+					"grain": 1380,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 517,
+					"timber": 1380
+				},
+				{
+					"faith": 150,
+					"grain": 1520,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 570,
+					"timber": 1520
+				},
+				{
+					"faith": 150,
+					"grain": 1660,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 622,
+					"timber": 1660
+				},
+				{
+					"faith": 150,
+					"grain": 1800,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 675,
+					"timber": 1800
+				},
+				{
+					"faith": 150,
+					"grain": 1939,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 727,
+					"timber": 1939
+				},
+				{
+					"faith": 150,
+					"grain": 2079,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 779,
+					"timber": 2079
+				},
+				{
+					"faith": 150,
+					"grain": 2220,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 832,
+					"timber": 2220
+				},
+				{
+					"faith": 150,
+					"grain": 2360,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 884,
+					"timber": 2360
+				},
+				{
+					"faith": 150,
+					"grain": 2500,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 937,
+					"timber": 2500
+				},
+				{
+					"faith": 150,
+					"grain": 2640,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 990,
+					"timber": 2640
+				},
+				{
+					"faith": 150,
+					"grain": 2779,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1042,
+					"timber": 2779
+				},
+				{
+					"faith": 150,
+					"grain": 2920,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1095,
+					"timber": 2920
+				},
+				{
+					"faith": 150,
+					"grain": 3060,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1147,
+					"timber": 3060
+				},
+				{
+					"faith": 150,
+					"grain": 3200,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1200,
+					"timber": 3200
+				},
+				{
+					"faith": 150,
+					"grain": 3340,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1252,
+					"timber": 3340
+				},
+				{
+					"faith": 150,
+					"grain": 3479,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1305,
+					"timber": 3479
+				},
+				{
+					"faith": 150,
+					"grain": 3619,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1357,
+					"timber": 3619
+				},
+				{
+					"faith": 150,
+					"grain": 3759,
+					"ichor": 5,
+					"m5": 1,
+					"stone": 1409,
+					"timber": 3759
+				}
+			]
+		]
+	},
 	"season": {
 		"age_order": [
 			"plenty",
@@ -9501,6 +14268,62 @@
 				"text": "divine powers recharge 20% faster"
 			}
 		},
+		"horde_level": 10,
+		"horde_reward": [
+			{
+				"faith": 1250,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 12,
+				"sigils": 7
+			},
+			{
+				"faith": 1500,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 14,
+				"sigils": 8
+			},
+			{
+				"faith": 1750,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 16,
+				"sigils": 9
+			},
+			{
+				"faith": 2000,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 18,
+				"sigils": 10
+			},
+			{
+				"faith": 2250,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 20,
+				"sigils": 11
+			},
+			{
+				"faith": 2500,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 22,
+				"sigils": 12
+			},
+			{
+				"faith": 2750,
+				"h1": 1,
+				"ichor": 20,
+				"relics": 24,
+				"sigils": 13
+			}
+		],
+		"horde_share": [
+			0.8,
+			1.5
+		],
 		"inner_day": 15,
 		"length": 56,
 		"outer_pass_day": 5,
@@ -9530,7 +14353,376 @@
 				"id": "interregnum",
 				"to": 56
 			}
-		]
+		],
+		"rewards": [
+			{
+				"ichor": 1000,
+				"title": "Ascended"
+			},
+			{
+				"ichor": 500,
+				"title": "Exalted"
+			},
+			{
+				"ichor": 400,
+				"title": "Exalted"
+			},
+			{
+				"ichor": 200,
+				"title": "Steadfast"
+			}
+		],
+		"tide_level_up": 2,
+		"tide_raid_every": 28800,
+		"tide_respawn": 0.4
+	},
+	"shop": {
+		"ichor_looks": {
+			"banner:ivory": 200,
+			"banner:obsidian": 200,
+			"banner:rose": 200,
+			"trail:embers": 300,
+			"trail:frost": 300,
+			"trail:petals": 300
+		},
+		"ichor_week_mins": 2880,
+		"pact_builder_days": 7,
+		"pass": {
+			"rite": 10,
+			"rites": 30,
+			"step": 100,
+			"steps": [
+				{
+
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"own": "banner:pilgrim"
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h1": 1,
+						"relics": 5
+					},
+					"paid": {
+						"h8": 1
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h1": 1,
+						"relics": 5
+					},
+					"paid": {
+						"own": "trail:stars"
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h1": 1,
+						"relics": 5
+					},
+					"paid": {
+						"h8": 1
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h1": 1,
+						"relics": 5
+					},
+					"paid": {
+						"own": "banner:vigil"
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h1": 1,
+						"relics": 5
+					},
+					"paid": {
+						"h8": 1
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"ichor": 10
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"m5": 2
+					},
+					"paid": {
+						"ichor": 40
+					}
+				},
+				{
+					"free": {
+						"h8": 1
+					},
+					"paid": {
+						"ichor": 200,
+						"title": "Pilgrim of the Age"
+					}
+				}
+			]
+		},
+		"products": {
+			"ichor_1000": {
+				"eur": 9.99,
+				"ichor": 1000
+			},
+			"ichor_13000": {
+				"eur": 99.99,
+				"ichor": 13000
+			},
+			"ichor_2200": {
+				"eur": 19.99,
+				"ichor": 2200
+			},
+			"ichor_450": {
+				"eur": 4.99,
+				"ichor": 450
+			},
+			"ichor_6000": {
+				"eur": 49.99,
+				"ichor": 6000
+			},
+			"ichor_80": {
+				"eur": 0.99,
+				"ichor": 80
+			},
+			"look_aurum": {
+				"eur": 4.99,
+				"keep": true,
+				"look": "aurum"
+			},
+			"look_ember": {
+				"eur": 4.99,
+				"keep": true,
+				"look": "ember"
+			},
+			"look_tide": {
+				"eur": 4.99,
+				"keep": true,
+				"look": "tide"
+			},
+			"look_umbra": {
+				"eur": 4.99,
+				"keep": true,
+				"look": "umbra"
+			},
+			"look_verdant": {
+				"eur": 4.99,
+				"keep": true,
+				"look": "verdant"
+			},
+			"looks_all": {
+				"eur": 14.99,
+				"keep": true,
+				"look": "all",
+				"name": "All five looks"
+			},
+			"season_pass": {
+				"eur": 9.99,
+				"keep": true,
+				"name": "Season Pass"
+			},
+			"starter_pact": {
+				"eur": 1.99,
+				"ichor": 500,
+				"keep": true,
+				"name": "Starter Pact"
+			},
+			"temple_tithe": {
+				"eur": 4.99,
+				"name": "Temple Tithe"
+			}
+		},
+		"speedups": {
+			"h1": 3600,
+			"h8": 28800,
+			"m5": 300
+		},
+		"teen_cap": 50,
+		"tithe_days": 30,
+		"tithe_ichor": 100
 	},
 	"stage_faith": [
 		0,
@@ -9609,6 +14801,7 @@
 				"ore": 90,
 				"timber": 175
 			},
+			"def": 24.8,
 			"elite": "",
 			"name": "Arbalests",
 			"special": false,
@@ -9627,6 +14820,7 @@
 				"ore": 125,
 				"timber": 215
 			},
+			"def": 58.8,
 			"elite": "ember",
 			"name": "Ashborn Berserkers",
 			"special": false,
@@ -9643,6 +14837,7 @@
 				"grain": 70,
 				"timber": 70
 			},
+			"def": 12,
 			"elite": "",
 			"name": "Bowmen",
 			"special": false,
@@ -9660,6 +14855,7 @@
 				"stone": 55,
 				"timber": 110
 			},
+			"def": 9,
 			"elite": "",
 			"name": "Catapults",
 			"special": false,
@@ -9677,6 +14873,7 @@
 				"ore": 90,
 				"stone": 130
 			},
+			"def": 27.9,
 			"elite": "",
 			"name": "Dread Riders",
 			"special": false,
@@ -9693,6 +14890,7 @@
 				"faith": 30,
 				"grain": 40
 			},
+			"def": 14,
 			"elite": "",
 			"name": "Ember Sapling",
 			"special": true,
@@ -9710,6 +14908,7 @@
 				"ore": 125,
 				"timber": 215
 			},
+			"def": 58.8,
 			"elite": "",
 			"name": "Godguard",
 			"special": false,
@@ -9727,6 +14926,7 @@
 				"ore": 50,
 				"stone": 75
 			},
+			"def": 19.8,
 			"elite": "",
 			"name": "Knights",
 			"special": false,
@@ -9743,6 +14943,7 @@
 				"grain": 90,
 				"stone": 55
 			},
+			"def": 13.5,
 			"elite": "",
 			"name": "Lancers",
 			"special": false,
@@ -9760,6 +14961,7 @@
 				"ore": 50,
 				"timber": 100
 			},
+			"def": 17.6,
 			"elite": "",
 			"name": "Longbows",
 			"special": false,
@@ -9776,6 +14978,7 @@
 				"grain": 40,
 				"timber": 30
 			},
+			"def": 14,
 			"elite": "",
 			"name": "Militia",
 			"special": false,
@@ -9792,6 +14995,7 @@
 				"grain": 50,
 				"stone": 30
 			},
+			"def": 9,
 			"elite": "",
 			"name": "Outrider",
 			"special": false,
@@ -9809,6 +15013,7 @@
 				"ore": 145,
 				"stone": 215
 			},
+			"def": 37.8,
 			"elite": "",
 			"name": "Paragons",
 			"special": false,
@@ -9826,6 +15031,7 @@
 				"stone": 30,
 				"timber": 60
 			},
+			"def": 6,
 			"elite": "",
 			"name": "Ram",
 			"special": false,
@@ -9845,6 +15051,7 @@
 				"stone": 215,
 				"timber": 430
 			},
+			"def": 55.44,
 			"elite": "verdant",
 			"name": "Rootbreaker Treants",
 			"special": false,
@@ -9862,6 +15069,7 @@
 				"ore": 45,
 				"timber": 75
 			},
+			"def": 30.8,
 			"elite": "",
 			"name": "Shieldwardens",
 			"special": false,
@@ -9880,6 +15088,7 @@
 				"stone": 130,
 				"timber": 265
 			},
+			"def": 18.6,
 			"elite": "",
 			"name": "Siege Towers",
 			"special": false,
@@ -9896,6 +15105,7 @@
 				"grain": 40,
 				"timber": 40
 			},
+			"def": 8,
 			"elite": "",
 			"name": "Slinger",
 			"special": false,
@@ -9912,6 +15122,7 @@
 				"grain": 70,
 				"timber": 55
 			},
+			"def": 21,
 			"elite": "",
 			"name": "Spearmen",
 			"special": false,
@@ -9929,6 +15140,7 @@
 				"ore": 145,
 				"timber": 290
 			},
+			"def": 33.6,
 			"elite": "",
 			"name": "Starshot Archers",
 			"special": false,
@@ -9947,6 +15159,7 @@
 				"ore": 145,
 				"stone": 215
 			},
+			"def": 37.8,
 			"elite": "tide",
 			"name": "Stormriders",
 			"special": false,
@@ -9965,6 +15178,7 @@
 				"ore": 125,
 				"timber": 215
 			},
+			"def": 58.8,
 			"elite": "aurum",
 			"name": "Sunguard Phalanx",
 			"special": false,
@@ -9982,6 +15196,7 @@
 				"ore": 75,
 				"timber": 130
 			},
+			"def": 43.4,
 			"elite": "",
 			"name": "Templars",
 			"special": false,
@@ -10000,6 +15215,7 @@
 				"stone": 215,
 				"timber": 430
 			},
+			"def": 25.2,
 			"elite": "",
 			"name": "Titan Engines",
 			"special": false,
@@ -10018,6 +15234,7 @@
 				"stone": 75,
 				"timber": 155
 			},
+			"def": 13.2,
 			"elite": "",
 			"name": "Trebuchets",
 			"special": false,
@@ -10036,6 +15253,7 @@
 				"ore": 145,
 				"timber": 290
 			},
+			"def": 33.6,
 			"elite": "umbra",
 			"name": "Veil Archers",
 			"special": false,

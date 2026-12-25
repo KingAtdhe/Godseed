@@ -84,8 +84,6 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 The next round, and where it goes:
 
-- **Rallies**: several players' marches as one attack. `attackAt` already adds up guests on the defender's side; the attacker's
-  side needs the same, and the Rally Hall a size.
 - **Shrines, Gates, the Heart, Dominion**: the sites exist (kinds in `worldmap/gen.go`) but no march may go to them.
 - **Passes that alliances take and hold**: now a Pass opens for everybody on its day. `World.gaps(player)` is the one place that
   decides which gaps a march may use; paths already work for every combination.
@@ -102,12 +100,13 @@ a field, all teleports but the newcomer's, push notifications, checking purchase
 
 They are in `rules/online.json` or follow from the game's own numbers:
 
-- **March speed** is the prototype's: 6 m a second at 6 m a tile = 1 tile a second. The nearest neighbour is about ten seconds away,
-  the far side of the world some minutes, so the Watchtower's warning of 10 minutes and more always covers the whole march.
-  Real-time rivals take minutes for the same distance.
+- **March speed** is a quarter of the prototype's (producer, 25 Dec 2026): 0.25 tiles a second. A neighbour is half a minute to some
+  minutes away. Fields, sight and scouts keep their numbers: a trip to a field now takes about twice as long as before, scouts are 2.5
+  times as fast as infantry, and a march is seen about a minute before it reaches a city without a Watchtower.
 - **Home armies against marches.** A march holds 40 to 285 troops, a city any number. An attacker with a full march loses against any
-  city that keeps an army at home. That protects small players; without rallies big cities are safe.
-- **After a sack** there is no protection. The game gives a beaten lord 12 hours; online that would need a rule.
+  city that keeps an army at home. That protects small players; rallies (100 + 60 troops a Rally Hall level) are the answer to big ones.
+- **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from
+  the same city within 24 hours (producer, 25 Dec 2026).
 - **Newcomers' shields** of 72 hours are the design's; so are "no attack two or more stages down" and the free teleport.
 
 ## Libraries

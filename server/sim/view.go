@@ -233,7 +233,7 @@ func (w *World) me(p *Player) []section {
 		last = p.mails[n-1].ID
 	}
 	return []section{
-		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "bot": p.Bot}},
+		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "sacked": p.Sacked && p.Shield > w.now, "bot": p.Bot}},
 		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest}},
 		{"power", w.power(p)},
 		{"stock", stockView{p.At, p.Stock, w.upkeep(p), p.Starve != 0}},
@@ -248,8 +248,9 @@ func (w *World) me(p *Player) []section {
 		{"marches", marches},
 		{"guests", guests},
 		{"incoming", w.incoming(p)},
+		{"rallies", w.rallyViews(p)},
 		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": rules.R.City.Hospital[p.B["hospital"]], "builders": w.builders(p),
-			"protected": protected(p), "guests": embassy(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
+			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
 		{"ally", ally},
 		{"mail", map[string]any{"unread": unread(p), "last": last}},
 	}
@@ -277,21 +278,29 @@ func (w *World) incoming(p *Player) []any {
 	out := []any{}
 	var l []*March
 	for _, m := range w.marches {
-		if m.Player == p.ID && m.Kind == Attack && m.Phase == Outward && m.End-w.now <= warning(p) {
+		if at, ok := m.strikes(); ok && m.Player == p.ID && at-w.now <= warning(p) {
 			l = append(l, m)
 		}
 	}
 	sortMarches(l)
 	for _, m := range l {
 		o := w.players[m.Owner]
-		out = append(out, map[string]any{"march": m.ID, "by": o.ID, "name": o.Name, "end": m.End, "size": sizeClass(m)})
+		at, _ := m.strikes()
+		v := map[string]any{"march": m.ID, "by": o.ID, "name": o.Name, "end": at, "size": sizeClass(m)}
+		if m.Kind == Rally {
+			v["rally"] = true
+			if m.Phase == Calling {
+				v["leaves"] = m.End
+			}
+		}
+		out = append(out, v)
 	}
 	return out
 }
 
 // sizeClass is what can be seen of a foreign march: 0 a handful (under 25), 1 under 100, 2 under 250, 3 more.
 func sizeClass(m *March) int {
-	n := m.Units.Total()
+	n := rallySize(m)
 	switch {
 	case n < 25:
 		return 0
@@ -412,10 +421,11 @@ func (w *World) publish() {
 		w.grid[i] = w.grid[i][:0]
 	}
 	for _, m := range w.marches {
-		if m.Phase == Camped {
+		switch m.Phase {
+		case Camped, Calling, Waiting, Riding: // in a city, or seen as the rally
 			continue
 		}
-		q, r := m.pos(w.now)
+		q, r := w.pos(m)
 		h := hexRound(q, r)
 		if w.Map.Inside(h) {
 			i := w.chunkOf(h)
@@ -464,7 +474,7 @@ func citySight(p *Player) int { return rules.O.CitySight + rules.O.CitySightLv*p
 func (w *World) eyes(p *Player) []eye {
 	out := []eye{{h: p.Pos, rad: citySight(p)}}
 	for _, m := range w.byOwner[p.ID] {
-		q, r := m.pos(w.now)
+		q, r := w.pos(m)
 		rad := rules.O.MarchSight
 		if m.Kind == Scout {
 			rad = rules.O.ScoutSight
@@ -514,7 +524,7 @@ func (w *World) look(x *Watcher) {
 				if m.Owner == p.ID || w.marches[m.ID] != m {
 					continue
 				}
-				q, r := m.pos(w.now)
+				q, r := w.pos(m)
 				h := hexRound(q, r)
 				for _, e := range eyes {
 					if worldmap.Dist(h, e.h) <= e.rad {

@@ -533,6 +533,11 @@ func (w *World) nameFree(name string, minLen, maxLen int) (string, string, error
 
 // removePlayer takes a player and everything of theirs out of the world.
 func (w *World) removePlayer(p *Player) {
+	for _, m := range w.owned(p) { // a rally without its caller: everybody goes home from where they are
+		if m.Kind == Rally && len(m.crew) > 0 {
+			w.turnBack(m, "cancelled")
+		}
+	}
 	for _, m := range w.byOwner[p.ID] {
 		w.m.Void.Add(&m.Spoil)
 		w.dropMarch(m)
@@ -575,6 +580,7 @@ func (w *World) removePlayer(p *Player) {
 		}
 	}
 	for _, o := range w.players {
+		o.Raids = slices.DeleteFunc(o.Raids, func(r Raid) bool { return r.City == p.ID })
 		if i := slices.Index(o.Block, p.ID); i >= 0 {
 			o.Block = slices.Delete(o.Block, i, i+1)
 			w.keep("players", o.ID, "")

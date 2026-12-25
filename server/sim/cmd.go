@@ -67,6 +67,9 @@ func init() {
 		"collect":         cmd(changes, cCollect),
 		"domain":          cmd(changes, cDomain),
 		"march":           cmd(spends, cMarch),
+		"rally":           cmd(spends, cRally),
+		"rally_join":      cmd(spends, cRallyJoin),
+		"rally_cancel":    cmd(changes, cRallyCancel),
 		"recall":          cmd(changes, cRecall),
 		"send_home":       cmd(changes, cSendHome),
 		"teleport":        cmd(spends, cTeleport),
@@ -505,72 +508,76 @@ func cMarch(w *World, p *Player, in *struct {
 	Units Units  `json:"units"`
 	God   bool   `json:"god"`
 }) (any, error) {
-	for _, n := range in.Units {
-		if n < 0 || n > 1_000_000 {
-			return nil, no(EBad, "a number of troops out of range")
-		}
+	if in.Kind == Rally || in.Kind == Join {
+		return nil, no(EBad, "rallies have commands of their own")
 	}
-	if (in.Site != nil) == (in.City != 0) {
-		return nil, no(EBad, "a march goes to a site or to a city")
-	}
-	var to Hex
-	site := 0
-	if in.Site != nil {
-		site = *in.Site
-		if site < 0 || site >= len(w.Map.Sites) {
-			return nil, no(ENotFound, "no such site")
-		}
-		s := w.Map.Sites[site]
-		to = s.Pos
-		st := w.siteState(site)
-		switch {
-		case in.Kind == Gather && s.Kind == worldmap.Node, in.Kind == Hunt && s.Kind == worldmap.SLair:
-			if st.Back > 0 {
-				return nil, no(EEmpty, "nothing is there until it comes back")
-			}
-		case in.Kind == Scout && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair):
-		default:
-			return nil, no(EBad, "this march cannot go to that site")
-		}
-	} else {
-		t := w.players[in.City]
-		if t == nil {
-			return nil, no(ENotFound, "no such city")
-		}
-		to = t.Pos
-		w.settle(t, w.now)
-		switch in.Kind {
-		case Attack:
-			if err := w.mayAttack(p, t); err != nil {
-				return nil, err
-			}
-		case Scout:
-			if t.ID == p.ID {
-				return nil, no(ESelf, "that is your own city")
-			}
-		case Reinforce:
-			if t.ID == p.ID {
-				return nil, no(ESelf, "that is your own city")
-			}
-			if p.Ally == 0 || p.Ally != t.Ally {
-				return nil, no(ENotAlly, "only allies can be reinforced")
-			}
-			if w.guestRoom(t) < in.Units.Total() {
-				return nil, no(EFull, "there is room for %d", max(0, w.guestRoom(t)))
-			}
-		default:
-			return nil, no(EBad, "this march cannot go to a city")
-		}
+	to, site, err := w.aim(p, in.Kind, in.Site, in.City, in.Units.Total())
+	if err != nil {
+		return nil, err
 	}
 	m, err := w.send(p, in.Kind, in.Units, in.God, in.City, site, to)
 	if err != nil {
 		return nil, err
 	}
-	if in.Kind == Attack && p.Shield > w.now { // attacking anyone ends the newcomer shield
-		p.Shield = 0
-		w.cityChanged(p)
+	if in.Kind == Attack {
+		w.dropShield(p)
 	}
 	return map[string]any{"march": m.ID, "end": m.End}, nil
+}
+
+// aim checks where a march wants to go: a site or a city, and whether this kind of march may go there now.
+func (w *World) aim(p *Player, kind string, siteID *int, city, troops int64) (to Hex, site int, err error) {
+	if (siteID != nil) == (city != 0) {
+		return to, 0, no(EBad, "a march goes to a site or to a city")
+	}
+	if siteID != nil {
+		if site = *siteID; site < 0 || site >= len(w.Map.Sites) {
+			return to, 0, no(ENotFound, "no such site")
+		}
+		s := w.Map.Sites[site]
+		st := w.siteState(site)
+		switch {
+		case kind == Gather && s.Kind == worldmap.Node, kind == Hunt && s.Kind == worldmap.SLair, kind == Rally && s.Kind == worldmap.SLair:
+			if kind == Rally && s.Level < rules.O.RallyLair {
+				return to, 0, no(EBad, "rallies go to lairs from level %d on", rules.O.RallyLair)
+			}
+			if st.Back > 0 {
+				return to, 0, no(EEmpty, "nothing is there until it comes back")
+			}
+		case kind == Scout && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair):
+		default:
+			return to, 0, no(EBad, "this march cannot go to that site")
+		}
+		return s.Pos, site, nil
+	}
+	t := w.players[city]
+	if t == nil {
+		return to, 0, no(ENotFound, "no such city")
+	}
+	w.settle(t, w.now)
+	switch kind {
+	case Attack, Rally:
+		if err := w.mayAttack(p, t); err != nil {
+			return to, 0, err
+		}
+	case Scout:
+		if t.ID == p.ID {
+			return to, 0, no(ESelf, "that is your own city")
+		}
+	case Reinforce:
+		if t.ID == p.ID {
+			return to, 0, no(ESelf, "that is your own city")
+		}
+		if p.Ally == 0 || p.Ally != t.Ally {
+			return to, 0, no(ENotAlly, "only allies can be reinforced")
+		}
+		if w.guestRoom(t) < troops {
+			return to, 0, no(EFull, "there is room for %d", max(0, w.guestRoom(t)))
+		}
+	default:
+		return to, 0, no(EBad, "this march cannot go to a city")
+	}
+	return t.Pos, 0, nil
 }
 
 type inMarch struct {
@@ -585,10 +592,19 @@ func cRecall(w *World, p *Player, in *inMarch) (any, error) {
 	switch m.Phase {
 	case Homward:
 		return nil, no(EState, "it is on its way home")
+	case Riding:
+		return nil, no(EState, "it marches with a rally")
 	case Working:
 		w.stopGather(m)
 	}
-	w.sendHome(m, 0)
+	if m.Kind == Rally {
+		w.turnBack(m, "cancelled")
+	} else {
+		w.sendHome(m, 0)
+		if a := w.allies[p.Ally]; a != nil && m.Kind == Join {
+			w.toAllyMe(a)
+		}
+	}
 	return map[string]any{"end": m.End}, nil
 }
 

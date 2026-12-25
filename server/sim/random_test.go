@@ -57,7 +57,23 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(26) {
+	switch r.IntN(30) {
+	case 26, 27: // rallies
+		u := some()
+		if r.IntN(3) == 0 {
+			b.try(p, "rally", obj{"site": near(worldmap.SLair), "units": u, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+		} else {
+			b.try(p, "rally", obj{"city": o.ID, "units": u, "god": r.IntN(2) == 0, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+		}
+	case 28, 29:
+		for _, m := range b.rallies {
+			if r.IntN(12) == 0 {
+				b.try(p, "rally_cancel", obj{"rally": m.ID})
+			} else {
+				b.try(p, "rally_join", obj{"rally": m.ID, "units": some()})
+			}
+			break
+		}
 	case 0, 1, 2:
 		b.try(p, "build", obj{"id": builds[r.IntN(len(builds))]})
 	case 3:
@@ -86,11 +102,11 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 	case 20:
 		b.try(p, "recall", obj{"march": someMarch()})
 	case 21:
-		if p.Ally == 0 {
+		if p.Ally == 0 && len(b.allies) < 6 {
 			b.try(p, "alliance_new", obj{"name": fmt.Sprint("House ", r.IntN(100000)), "tag": fmt.Sprintf("%04d", r.IntN(9999))})
-		} else if r.IntN(4) == 0 {
+		} else if r.IntN(12) == 0 {
 			b.try(p, "alliance_leave", obj{})
-		} else {
+		} else if r.IntN(8) == 0 {
 			b.try(p, "alliance_kick", obj{"player": o.ID})
 		}
 	case 22:
@@ -142,7 +158,7 @@ func TestRandomPlay(t *testing.T) {
 			p := b.player(fmt.Sprintf("Seed %d", i), rules.R.Domains[i%5])
 			b.gift(p, goods(200000), units("Militia", 20+i*3, "Slinger", i))
 			if i%3 > 0 {
-				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1})
+				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1, "rallyhall": 1 + i%4})
 			}
 			ps = append(ps, p)
 		}
@@ -184,6 +200,7 @@ func TestRandomPlay(t *testing.T) {
 					t.Fatal(err)
 				}
 				w.Stats.Battles += b.Stats.Battles
+				w.Stats.Rallies += b.Stats.Rallies
 				w.Stats.Marches += b.Stats.Marches
 				w.Stats.Commands += b.Stats.Commands
 				w.Stats.Refused += b.Stats.Refused
@@ -200,7 +217,11 @@ func TestRandomPlay(t *testing.T) {
 		}
 		tot := b.sound()
 		s := b.Stats
-		t.Logf("seed %d: %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
+		rl := 0
+		for range b.rallies {
+			rl++
+		}
+		t.Logf("seed %d: %d rallies fought, %d open; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Rallies, rl, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
 		spoils += tot.Plunder.Sum()
 		if tot.Dead == 0 {
 			t.Error("nothing happened in this world")
