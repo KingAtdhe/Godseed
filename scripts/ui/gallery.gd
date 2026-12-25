@@ -792,10 +792,11 @@ static func troop(w: Node, parent: Node, t: String, cw: float, ch: float) -> Arr
 	home.offset_top = 8
 	home.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.01, 0.95))
 	home.add_theme_constant_override("outline_size", 10)
-	var cost := HBoxContainer.new()
-	cost.alignment = BoxContainer.ALIGNMENT_CENTER
-	cost.add_theme_constant_override("separation", 3)
-	cost.custom_minimum_size = Vector2(0, 30)
+	var cost := HFlowContainer.new()
+	cost.alignment = FlowContainer.ALIGNMENT_CENTER
+	cost.add_theme_constant_override("h_separation", 2)
+	cost.add_theme_constant_override("v_separation", 0)
+	cost.custom_minimum_size = Vector2(cw - 14.0, 30)
 	cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(cost)
 	var btns := []

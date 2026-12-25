@@ -1930,12 +1930,12 @@ var _train_rows: Array = []      # [troop, its home-count label, its cost box, i
 ## A price as icons and numbers, red where the stock is short.
 ## `room`: the width it has; four resources (siege, tier 5) take smaller letters and pictures, or they pushed the whole
 ## panel wider, over the buttons on the right.
-static func _price(box: HBoxContainer, c: Dictionary, room: float = 0.0) -> void:
+static func _price(box: Container, c: Dictionary, room: float = 0.0) -> void:
 	for n in box.get_children():
 		box.remove_child(n)
 		n.queue_free()
 	var fs := 22
-	while room > 0.0 and fs > 15:
+	while room > 0.0 and fs > 18:      # (then the line breaks between two prices)
 		var need := 0.0
 		for r in Game.RES:
 			if int(c.get(r, 0)) > 0:
@@ -1946,8 +1946,12 @@ static func _price(box: HBoxContainer, c: Dictionary, room: float = 0.0) -> void
 	for r in Game.RES:
 		if int(c.get(r, 0)) <= 0:
 			continue
-		box.add_child(UiKit.picture(Icons.res(r), fs + 6))
-		var l := UiKit.label(box, "%d " % int(c[r]), fs, Color(0.92, 0.88, 0.8) if int(Game.resources[r]) >= int(c[r]) else Color(1.0, 0.5, 0.42))
+		var one := HBoxContainer.new()
+		one.add_theme_constant_override("separation", 3)
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(one)
+		one.add_child(UiKit.picture(Icons.res(r), fs + 6))
+		var l := UiKit.label(one, "%d " % int(c[r]), fs, Color(0.92, 0.88, 0.8) if int(Game.resources[r]) >= int(c[r]) else Color(1.0, 0.5, 0.42))
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 

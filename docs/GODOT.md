@@ -2398,3 +2398,42 @@ assets. Sheet: `docs/godot_shots/look49_world.jpg` (round 48 left, now right; th
   The models' GLBs: 286 -> 63 MB in the repository.
 - **Checked**: check_scripts, world, city, tour, hold, saga_look, missions_ui, oldsave, world_props_shots, perf_probe. `world_props_shots` covers most
   of its pictures with the Age's first card: use `look48_world.gd` for places. **Not checked**: a phone, frame times.
+
+## Interface round 50 (25 Dec 2026)
+Asked for because the interface had become the weakest part beside the new world. No credits: everything new is painted by
+code, rendered from the game's own models or cut from art/ui.
+- **Hud** (`scripts/ui/hud.gd`, names Game; world map and city). Upper left the god's plate (`GodPlate`: his portrait as he stands
+  now in a ring that fills toward the next stage; tap: his page). The stocks are one control (`Hud.Row`, chips with pictures, all
+  drawn in about 10 calls, a chip glows when its number changes; hold = income and stock). Upper right the day's plate
+  (tap: Season) and the cog (`GameMenu`: Weekly event, Season, Codex, Godwell, Whole map; in the city Rites, Mail, Event,
+  Powers, God & champion; then Resume, Settings, Save, Save and exit). Under the right thumb a column of medals (`Hud.medal`: a
+  Button whose text is still the English name, so the pointer and the probes find it): the city or the world map in the corner,
+  God & champion, Powers, Rites, Mail, and the week's event only while it pays. `Hud.badge`: red number = new, green = to claim.
+  Under the left thumb the round small map with Whole map and Godwell beside it. My city, tapped at home, opens the city's panel.
+- **Mission tracker** (`MissionCard.tracker`, 326x88 under the god's plate): name, bar, and Go or Claim at once; a tap opens the
+  card. It took the place of `MissionCard.dress`. Building and research times stand under it in the city, one a line.
+- **Panels** open between the columns (`Hud.SIDE_L` 340, `Hud.SIDE_R` 160; the panel's `shift` meta) and stay under the top row
+  (`UiKit.panel_room`). `_tight` (a screen lower than 1000 units: larger text at 16:9) sets rows closer and letters a step smaller.
+  `Gallery.tray` is a list row, `Gallery.fact` a picture and a number, `Gallery.section` a part's name over a rule, `Gallery.loot` and
+  `Gallery.host` a prize and an army in pictures, `_claim_row` one row for rites, orders, deeds and the event. The one thing to do
+  wears the bright plate (`UiKit.PRIMARY` by its English words, or `set_meta("primary", true)`).
+- **People at full size** (`scripts/ui/gallery.gd`, `portrait_card.gd`): the champions' gallery (the figure of the chosen one at the side;
+  a tap on one of yours leads, as before; another shows its price and Recruit), a champion's page, the god's page (road of
+  stages, domain at stage 0, bodies, powers), troops to train as five cards.
+- **Pictures** `tools/ui/portraits.sh [ids]` renders today's models with portrait light (`render_subjects.gd`) and frames them
+  (`compose_portraits.py`): `portraits/` heads 192 px, `cards/` in the domain's hall 288x360, `figures/` whole bodies, `buildings/`.
+  **Run it again after a model or material changes.** Gods in later stages are `<Body>_3`, `<Body>_4`; seeds `seed_<domain>`.
+- **Skin** `tools/ui/paint_skin.py` paints metal, wood and enamel from distance fields (art/ui/skin). The middle piece of every plate is
+  small on purpose: a long one squeezed onto a short button took a blurred mipmap. Canvas textures use mipmaps now
+  (`default_texture_filter=2`): icons drawn at a third of their size shimmered.
+- **Letters**: `GodseedSans.ttf` is the body font (project setting `gui/theme/custom_font`): Alegreya Sans Medium (SIL OFL 1.1,
+  github.com/huertatipografica/Alegreya-Sans, licence beside it), Latin, lining figures of one width, 14% larger on its size
+  number (`tools/ui/make_font.py`), so it is about 7% narrower than Open Sans was.
+- **Small map**: the island rendered from above without its places (`tools/ui/render_minimap.gd`, `paint_minimap.py`); run both after the
+  world changes. **Tags** (`map_tags.gd`): names over map and city are laid out by worth; where two would meet, one shows only its
+  picture and level, or nothing; none stands under the HUD.
+- **Battle** (`battle_hud.gd`): both hosts' strength, a card for each kind of troop (tap: all of them), the power's recharge ring; the
+  end shows the leader on the band, the spoils (`Game.spoils`, the same numbers as `finish_battle`, changes nothing) and who fell.
+- **Veil** (`veil.gd`): every change of scene closes and opens behind the god's sign; from the title over a painting with a word of
+  advice. A second call while one runs is dropped. Panels and cards come up with `UiKit.appear`; Less motion: neither.
+- Pictures of every screen: `tests/probes/ui50_shots.gd` (ONLY, BIG, EARLY, DOMAIN, GODSEED_LANG).
