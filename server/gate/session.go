@@ -25,8 +25,8 @@ type session struct {
 }
 
 const (
-	ringMax   = 300
-	ringBytes = 256 << 10
+	ringMax   = 250
+	ringBytes = 64 << 10
 	stay      = 3 * time.Minute
 )
 
