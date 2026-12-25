@@ -260,6 +260,10 @@ func (b *Bot) act(ctx context.Context) {
 			b.call(ctx, "chat", false, obj{"to": to, "text": lines[b.r.IntN(len(lines))]})
 		}
 	case k < 94:
+		if b.once("shop", 4*time.Minute) {
+			b.shop(ctx, m)
+			return
+		}
 		if b.daily(ctx, m) {
 			return
 		}
@@ -409,6 +413,42 @@ func (b *Bot) daily(ctx context.Context, m client.Me) bool {
 		}
 	}
 	return false
+}
+
+// shop buys something in a test world, with a token that a test shop takes for a good one.
+func (b *Bot) shop(ctx context.Context, m client.Me) {
+	if m.Shop.Age == "" {
+		b.call(ctx, "age", false, obj{"adult": b.Seed%4 > 0})
+		return
+	}
+	for _, s := range m.Shop.Own {
+		if !slices.Contains(m.Shop.Wear, s) && len(m.Shop.Wear) == 0 && s != "starter_pact" {
+			b.call(ctx, "wear", false, obj{"id": s, "on": true})
+			return
+		}
+	}
+	if m.Stock.Have[rules.Ichor] > 400 && b.r.IntN(3) == 0 {
+		b.call(ctx, "buy_look", true, obj{"id": []string{"banner:rose", "banner:ivory", "banner:obsidian", "trail:frost"}[b.r.IntN(4)]})
+		return
+	}
+	var s struct {
+		Open     bool `json:"open"`
+		Products []struct {
+			ID  string `json:"id"`
+			Why string `json:"why"`
+		} `json:"products"`
+	}
+	d, err := b.call(ctx, "shop", false, obj{})
+	if err != nil || json.Unmarshal(d, &s) != nil || !s.Open || len(s.Products) == 0 {
+		return
+	}
+	if p := s.Products[b.r.IntN(len(s.Products))]; p.Why == "" {
+		in := obj{"product": p.ID, "token": "test-" + p.ID + "-" + client.Key()}
+		b.call(ctx, "purchase", false, in)
+		if b.r.IntN(3) == 0 {
+			b.call(ctx, "purchase", false, in) // the answer was lost, or so the phone thinks
+		}
+	}
 }
 
 // leader is a champion who is at home, "" when none is.

@@ -74,6 +74,10 @@ func init() {
 		"rite_claim":       cmd(spends, cRiteClaim),
 		"rite_all":         cmd(spends, cRiteAll),
 		"pass_claim":       cmd(spends, cPassClaim),
+		"shop":             cmd(reads, cShop),
+		"age":              cmd(changes, cAge),
+		"buy_look":         cmd(spends, cBuyLook),
+		"wear":             cmd(changes, cWear),
 		"speedup":          cmd(spends, cSpeedup),
 		"finish":           cmd(spends, cFinish),
 		"aspect":           cmd(changes, cAspect),
@@ -309,6 +313,7 @@ func (w *World) Export(id int64) (json.RawMessage, bool) {
 	out := map[string]any{"account": map[string]any{"id": a.ID, "created": a.Created, "bot": a.Bot, "signs_in_with": strings.SplitN(a.Key, ":", 2)[0]}}
 	if p := w.players[id]; p != nil {
 		w.settle(p, w.now)
+		out["purchases"] = w.purchaseViews(id)
 		mails := []any{}
 		for _, m := range p.mails {
 			mails = append(mails, w.mailView(m))

@@ -261,6 +261,7 @@ func (w *World) me(p *Player) []section {
 			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1)), "ichor_minutes": w.ichorLeft(p)}},
 		{"rites", w.ritesView(p)},
 		{"pass", map[string]any{"points": p.Pass, "step": w.passStep(p), "got": append([]string{}, p.PassGot...), "bought": p.PassFor == w.m.Season}},
+		{"shop", w.shopView(p)},
 		{"ally", ally},
 		{"mail", map[string]any{"unread": unread(p), "last": last}},
 	}
@@ -350,6 +351,9 @@ func (w *World) cityView(p *Player) map[string]any {
 	}
 	if stage(p) >= 2 {
 		v["y"] = p.Body
+	}
+	if l := p.worn(false); len(l) > 0 {
+		v["l"] = l
 	}
 	return v
 }
@@ -502,6 +506,9 @@ func (w *World) marchView(m *March) map[string]any {
 	v := map[string]any{"i": m.ID, "o": m.Owner, "k": m.Kind, "ph": m.Phase, "p": path, "s": m.Start, "e": m.End, "z": sizeClass(m)}
 	if p := w.players[m.Owner]; p != nil {
 		v["n"], v["d"] = p.Name, domainIndex(p.Domain)
+		if l := p.worn(true); len(l) > 0 {
+			v["l"] = l
+		}
 		if a := w.allies[p.Ally]; a != nil {
 			v["a"], v["t"] = a.ID, a.Tag
 		}
@@ -641,6 +648,11 @@ func (w *World) Look(slice int, real time.Time) {
 			x.fresh = real
 			if p := w.players[id]; p != nil {
 				w.settle(p, w.now)
+				if p.titheOn(w.now) { // the Tithe's collectors, while the game is open
+					w.payTithe(p)
+					cCollect(w, p, &inID{})
+					w.touch(p)
+				}
 				w.sendMe(x)
 			}
 		}

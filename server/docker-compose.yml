@@ -28,11 +28,16 @@ services:
       GODSEED_ADMIN_TOKEN: ${GODSEED_ADMIN_TOKEN:?see .env.example}
       GODSEED_NAKAMA_KEY: ${GODSEED_NAKAMA_KEY:-}
       GODSEED_BEHIND_PROXY: ${GODSEED_BEHIND_PROXY:-}
+      GODSEED_PLAY_PACKAGE: ${GODSEED_PLAY_PACKAGE:-}
+      GODSEED_PLAY_ACCOUNT: ${GODSEED_PLAY_KEY_FILE:+/run/secrets/play.json}
+      GODSEED_PLAY_TEST: ${GODSEED_PLAY_TEST:-}
       GOMEMLIMIT: 700MiB
     ports:
       - "7400:7400"
       - "127.0.0.1:7401:7401"
-    volumes: [journal:/journal]
+    volumes:
+      - journal:/journal
+      - ${GODSEED_PLAY_KEY_FILE:-/dev/null}:/run/secrets/play.json:ro
     stop_grace_period: 30s
 
   bots:

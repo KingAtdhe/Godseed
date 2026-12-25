@@ -57,7 +57,22 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(46) {
+	switch r.IntN(49) {
+	case 46: // the shop: known tokens come again, from others too
+		ids := []string{"ichor_80", "ichor_6000", "starter_pact", "temple_tithe", "season_pass", "look_ember", "looks_all"}
+		b.try(p, "age", obj{"adult": r.IntN(4) > 0})
+		b.Credit(p.ID, Sale{Product: ids[r.IntN(len(ids))], Token: fmt.Sprint("token ", r.IntN(300)), Delivered: r.IntN(9) == 0})
+	case 47:
+		if r.IntN(3) == 0 {
+			b.Voided(fmt.Sprint("token ", r.IntN(300)))
+		}
+		if l := b.Errands(); len(l) > 5 {
+			b.Told(l[r.IntN(len(l))])
+		}
+	case 48:
+		b.try(p, "buy_look", obj{"id": any1(map[string]int{"banner:rose": 1, "banner:ivory": 1, "trail:frost": 1})})
+		b.try(p, "wear", obj{"id": append(p.Own, "x")[0], "on": r.IntN(3) > 0})
+		b.try(p, "pass_claim", obj{"step": 1 + r.IntN(3), "paid": true})
 	case 42:
 		for _, x := range b.ritesAt(p, b.now).List {
 			b.try(p, "rite_claim", obj{"id": x.ID})

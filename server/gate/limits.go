@@ -35,7 +35,7 @@ var (
 	connLimit   = limit{12, 40}
 	groupLimits = map[string]limit{
 		"march": {1, 8}, "chat": {0.5, 5}, "find": {1, 5}, "overview": {0.2, 3}, "report": {0.05, 3}, "join": {0.2, 5},
-		"sub": {5, 15}, "alliance": {1, 8}, "export": {1.0 / 60, 2}, "account": {0.05, 3},
+		"sub": {5, 15}, "alliance": {1, 8}, "export": {1.0 / 60, 2}, "account": {0.05, 3}, "purchase": {0.2, 10},
 	}
 )
 
@@ -43,7 +43,7 @@ func group(cmd string) string {
 	if strings.HasPrefix(cmd, "alliance_") || strings.HasPrefix(cmd, "help_") {
 		return "alliance"
 	}
-	if cmd == "chat_history" || cmd == "chat_world" || cmd == "city" {
+	if cmd == "chat_history" || cmd == "chat_world" || cmd == "city" || cmd == "shop" {
 		return "find"
 	}
 	return cmd

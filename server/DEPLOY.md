@@ -70,8 +70,20 @@ access log off or keep it for a few days only: it holds addresses.
 | `GODSEED_ADMIN_TOKEN` | needed when the operators' port listens beyond this machine |
 | `GODSEED_LISTEN`, `GODSEED_ADMIN`, `GODSEED_JOURNAL` | `:7400`, `127.0.0.1:7401`, `./journal` |
 | `GODSEED_BEHIND_PROXY` | 1 = believe `X-Forwarded-For`. Only with a proxy of your own in front. |
+| `GODSEED_PLAY_PACKAGE`, `GODSEED_PLAY_ACCOUNT` | the app's package name, and the path of the JSON key of a Google service account that may see orders. **The file never goes into the repository.** Both empty = this world sells nothing. |
+| `GODSEED_PLAY_TEST` | 1 = a test shop that gives everything away. Test worlds only; refused together with the two above. |
 | `GODSEED_WORDS` | a file with more words for the filter |
 | `GODSEED_SPEED` | for test worlds |
+
+## The shop
+
+Not tried against Google yet: there is no developer account. The client was tested against a stand-in that checks signature, addresses and answers
+(`play/play_test.go`). To switch it on: a Google Cloud project with the Google Play Developer API enabled, a service account with a JSON key,
+invited in the Play Console with the rights to see financial data and manage orders; put the key on the server as a file only the service can read and
+set the two variables. With Docker: `GODSEED_PLAY_KEY_FILE` in `.env` is the file on the host. Then buy something as a licence tester, refund it in
+the Play Console and watch it being taken back (refunds are asked for every ten minutes, deliveries told every 30 seconds).
+
+Worth an alarm: `godseed_shop_errands` over 0 for an hour (after three days Google pays the money back), `godseed_shop_errors_total` rising.
 
 ## Every day
 
@@ -92,6 +104,7 @@ Operators' port (`curl -XPOST '127.0.0.1:7401/admin/...'`, with the token when o
 | `GET /admin/check` | proves the books of the whole world; takes the lock for some milliseconds |
 | `GET /admin/reports`, `POST /admin/report_close?id=` | complaints about players |
 | `POST /admin/mute?player=&hours=`, `/admin/ban?player=&hours=` | 0 hours lifts it |
+| `GET /admin/purchases?player=`, `POST /admin/age?player=&adult=1` | what somebody bought; correct a mistyped age |
 | `POST /admin/notice?text=` | a line to everybody |
 | `POST /admin/grant?player=&grain=&Militia=` | goods and troops, for support |
 | `POST /admin/speed?x=`, `/admin/day?day=` | test worlds only |

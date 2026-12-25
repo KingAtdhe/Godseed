@@ -26,6 +26,7 @@ Go 1.27, nothing else: all modules are in `vendor/`, the build needs no network.
 | `rules/` | `rules.json` is written **by the game itself** (`tools/export_rules.gd`, run by `server/tools/export_rules.sh`): costs, times, limits, loot, battle numbers, and 60 battles fought by the game to compare with. `online.json` has the few rules that only exist online. |
 | `worldmap/` | the hex world from a seed, and paths over it |
 | `sim/` | the world: cities, marches, battles, alliances, chat. No sockets, no SQL. `Check()` proves the books. |
+| `play/` | asks Google Play whether a purchase is real (service account from the environment); a shop in memory for tests |
 | `store/` | journal and PostgreSQL |
 | `gate/` | HTTP, WebSocket, signing in, sessions, limits |
 | `auth/`, `names/`, `proto/`, `metrics/`, `ops/` | tokens; names and the word filter; the codec; counters; saving and the operators' port |
@@ -70,6 +71,10 @@ Without the two variables the tests that need PostgreSQL or Godot are skipped, a
   reports, chat lines (the last 200 of a channel, at most 7 days), who they blocked, reports about players. Accounts that never
   found a city are deleted after three days. No e-mail, no phone
   data, no location.
+- **Purchases:** product, day, list price, Google's order number, and whether somebody said to be under 18 (for the monthly cap). The purchase token
+  itself is kept only until Google has been told of the delivery (a Season Pass's until its Age ends), afterwards a hash of it. When an account is
+  deleted its purchases lose the account and the order number; hash, product and day stay, so that no token counts twice. Whether the seller must keep
+  more for the tax office is a question for an accountant.
 - **Addresses** are never written to a log or the database. They are kept in memory for rate limits and forgotten one hour after
   the last connection.
 - **Export:** `GET /v1/account/export` gives everything as JSON.
@@ -84,7 +89,7 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 Missing: ruins and wandering events, a march's second champion, weekly events and missions,
 the Market, alliance territory, tech, gifts, marks and pacts, private messages, translated chat, fights between marches or over
-a field, all teleports but the newcomer's, push notifications, checking purchases, Play Integrity, a page for moderators
+a field, all teleports but the newcomer's, push notifications, Play Integrity, a page for moderators
 (there are commands on the operators' port).
 
 ## Decisions worth a second look
@@ -109,6 +114,10 @@ They are in `rules/online.json` or follow from the game's own numbers:
 - **Late joiners** (from day 3 on) earn double Faith until their god is at the world's median stage, counted once a day.
 - **A new Age** makes new land from the seed and the season's number, and gives every player who has an account a new city. Alliances stay
   together. Sigils and Relics do not carry over, as in the game. Everybody without Dominion gets 100 Ichor.
+- **The shop** follows the game's own list (`store.gd`). Credited, written to disk, then told to Google, in this order; what is cut short is finished
+  later. What the rules forbid (somebody under 18 above 50 euros a month, something owned already) is not delivered even when it was paid: Google then pays
+  the money back after three days by itself. Whoever has not told their age counts as under 18. A refund takes back the Ichor, also from what comes in later, the
+  looks, days of the Tithe and the Pact, and everything the Season Pass's bought side gave except speed-ups already used.
 - **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from
   the same city within 24 hours (producer, 25 Dec 2026).
 - **Newcomers' shields** of 72 hours are the design's; so are "no attack two or more stages down" and the free teleport.

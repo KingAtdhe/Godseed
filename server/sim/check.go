@@ -14,6 +14,7 @@ type Totals struct {
 	Stock, In, Out, Plunder               Stock
 	Troops, Dead                          int64
 	Season, Day, Held                     int
+	Purchases                             int
 }
 
 // Check looks for anything that cannot be: negative goods, troops that came from nowhere, goods that vanished between
@@ -111,6 +112,9 @@ func (w *World) Check() (Totals, []string) {
 				no("player %d: %d of troop %d, %d were made", p.ID, have[i], i, p.Made[i])
 			}
 		}
+		if x := p.Tithe; p.Owe < 0 || p.Owe > 0 && p.Stock[rules.Ichor] > 0 || x != nil && (x.Paid < 0 || x.Paid > x.Days) {
+			no("player %d: owes %d, has %d Ichor, Tithe %+v", p.ID, p.Owe, p.Stock[rules.Ichor], x)
+		}
 		if p.GodOut != 0 && w.marches[p.GodOut] == nil {
 			no("player %d: the god is on a march that is not there", p.ID)
 		}
@@ -126,6 +130,18 @@ func (w *World) Check() (Totals, []string) {
 		if len(w.byOwner[p.ID]) > 5 || len(p.idem) != len(p.keys) {
 			no("player %d: %d marches, %d keys, %d answers", p.ID, len(w.byOwner[p.ID]), len(p.keys), len(p.idem))
 		}
+	}
+	for id, u := range w.bought {
+		t.Purchases++
+		if u.ID != id || w.tokens[u.Hash] != u || u.Player != 0 && w.players[u.Player] == nil {
+			no("purchase %d is not in the indexes", id)
+		}
+		if u.Todo != "" && u.Token == "" || u.Void != 0 && u.Token != "" {
+			no("purchase %d: %s", id, u.Todo)
+		}
+	}
+	if len(w.tokens) != len(w.bought) {
+		no("%d purchases, %d tokens", len(w.bought), len(w.tokens))
 	}
 	t.Plunder = out
 	for r := range in {

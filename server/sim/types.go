@@ -31,40 +31,45 @@ func no(code, format string, a ...any) error { return &Err{code, fmt.Sprintf(for
 
 // Error codes. PROTOCOL.md explains each one.
 const (
-	EBad         = "bad_request"
-	EUnknown     = "unknown_command"
-	ENeedKey     = "need_key"
-	EKeyReused   = "key_reused"
-	ENoPlayer    = "no_player"
-	EHavePlayer  = "have_player"
-	ENotFound    = "not_found"
-	EName        = "bad_name"
-	ENameTaken   = "name_taken"
-	EPoor        = "not_enough"
-	ELocked      = "locked"
-	EMax         = "max_level"
-	EBusy        = "busy"
-	EFull        = "full"
-	ENoTroops    = "no_troops"
-	ETooMany     = "too_many"
-	ESlots       = "no_slot"
-	ENoPath      = "no_path"
-	EShield      = "shielded"
-	EStageGap    = "stage_gap"
-	EAlly        = "is_ally"
-	ENotAlly     = "not_ally"
-	ESelf        = "own_city"
-	EEmpty       = "empty"
-	EState       = "wrong_state"
-	ESpot        = "bad_spot"
-	ERank        = "no_right"
-	EWait        = "wait"
-	EMuted       = "muted"
-	EBanned      = "banned"
-	EWorldFull   = "world_full"
-	EUnavailable = "unavailable"
-	ELate        = "too_late"
-	EWeek        = "weekly_limit"
+	EBad          = "bad_request"
+	EUnknown      = "unknown_command"
+	ENeedKey      = "need_key"
+	EKeyReused    = "key_reused"
+	ENoPlayer     = "no_player"
+	EHavePlayer   = "have_player"
+	ENotFound     = "not_found"
+	EName         = "bad_name"
+	ENameTaken    = "name_taken"
+	EPoor         = "not_enough"
+	ELocked       = "locked"
+	EMax          = "max_level"
+	EBusy         = "busy"
+	EFull         = "full"
+	ENoTroops     = "no_troops"
+	ETooMany      = "too_many"
+	ESlots        = "no_slot"
+	ENoPath       = "no_path"
+	EShield       = "shielded"
+	EStageGap     = "stage_gap"
+	EAlly         = "is_ally"
+	ENotAlly      = "not_ally"
+	ESelf         = "own_city"
+	EEmpty        = "empty"
+	EState        = "wrong_state"
+	ESpot         = "bad_spot"
+	ERank         = "no_right"
+	EWait         = "wait"
+	EMuted        = "muted"
+	EBanned       = "banned"
+	EWorldFull    = "world_full"
+	EUnavailable  = "unavailable"
+	ELate         = "too_late"
+	EWeek         = "weekly_limit"
+	EOwned        = "owned"
+	ELimit        = "spend_limit"
+	EPending      = "pending"
+	ENotBought    = "not_bought"
+	EOtherAccount = "other_account"
 )
 
 // Account is who signs in. A player has the same id.
@@ -165,6 +170,12 @@ type Player struct {
 	IchorMins int64    `json:"imins,omitempty"`
 	Late      bool     `json:"late,omitempty"`  // joined when the season was on its way
 	Beast     int      `json:"beast,omitempty"` // the last day with a Behemoth's prize
+
+	Age     int      `json:"age,omitempty"`     // for the shop: 1 under 18, 2 adult
+	Wear    []string `json:"wear,omitempty"`    // of Own
+	Builder int64    `json:"builder,omitempty"` // the Starter Pact's second builder leaves
+	Tithe   *Tithe   `json:"tithe,omitempty"`
+	Owe     int64    `json:"owe,omitempty"` // Ichor that was paid back but is spent
 
 	Rev int64 `json:"rev"` // rises with every change
 

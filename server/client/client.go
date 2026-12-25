@@ -122,6 +122,12 @@ type Me struct {
 		Got    []string `json:"got"`
 		Bought bool     `json:"bought"`
 	} `json:"pass"`
+	Shop struct {
+		Own  []string `json:"own"`
+		Wear []string `json:"wear"`
+		Owed int64    `json:"owed"`
+		Age  string   `json:"age"`
+	} `json:"shop"`
 	Ally *struct {
 		ID   int64  `json:"id"`
 		Tag  string `json:"tag"`
@@ -136,18 +142,19 @@ type Me struct {
 
 // City as the map shows it.
 type City struct {
-	ID     int64  `json:"i"`
-	Name   string `json:"n"`
-	Domain int    `json:"d"`
-	Q      int    `json:"q"`
-	R      int    `json:"r"`
-	Stage  int    `json:"s"`
-	Power  int64  `json:"p"`
-	Shield int64  `json:"w"`
-	Ally   int64  `json:"a"`
-	Tag    string `json:"t"`
-	Bot    int    `json:"b"`
-	Chunk  int    `json:"-"`
+	ID     int64    `json:"i"`
+	Name   string   `json:"n"`
+	Domain int      `json:"d"`
+	Q      int      `json:"q"`
+	R      int      `json:"r"`
+	Stage  int      `json:"s"`
+	Power  int64    `json:"p"`
+	Shield int64    `json:"w"`
+	Ally   int64    `json:"a"`
+	Tag    string   `json:"t"`
+	Bot    int      `json:"b"`
+	Looks  []string `json:"l"`
+	Chunk  int      `json:"-"`
 }
 
 // Welcome is the answer to hello.
@@ -347,6 +354,8 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.me.Rites.List, c.me.Rites.All = nil, false
 			case "pass":
 				c.me.Pass.Got = nil
+			case "shop":
+				c.me.Shop.Own, c.me.Shop.Wear = nil, nil
 			case "rallies":
 				c.me.Rallies = nil
 			case "ally":

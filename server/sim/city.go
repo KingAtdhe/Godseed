@@ -122,7 +122,7 @@ func (w *World) builders(p *Player) int {
 	switch age := w.now - p.Born; {
 	case age < int64(c.NoviceSecs*1000) && w.m.Season <= 1:
 		return c.NoviceBuild
-	case age < int64(c.SecondDays)*day:
+	case age < int64(c.SecondDays)*day, p.Builder > w.now, p.titheOn(w.now):
 		return 2
 	}
 	return 1
@@ -418,6 +418,7 @@ func (w *World) rebase(p *Player, was speeds) {
 // touch notes that a player changed: it is saved, shown on the phone and, when others can see the difference, on the
 // map; and the timer queue learns when to look again. p must be settled.
 func (w *World) touch(p *Player) {
+	p.payDebt()
 	w.hunger(p, w.upkeep(p))
 	if p.HealAt == 0 {
 		if i := firstHurt(p); i >= 0 {
@@ -644,6 +645,7 @@ func (w *World) removePlayer(p *Player) {
 	w.m.Void.Sub(&p.LootOut)
 	w.m.Void.Add(&p.LootIn)
 	w.keepMeta()
+	w.forget(p.ID)
 	if a := w.allies[p.Ally]; a != nil {
 		w.leave(a, p)
 	}

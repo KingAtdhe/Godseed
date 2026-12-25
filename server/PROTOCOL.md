@@ -150,6 +150,7 @@ old one whole.**
 | `guests` | allies' troops in your city: `{march, by, name, units}` |
 | `rites` | the day's Rites: `list: [{id, n, goal, got}]`, `all` (the Rite of the Day was taken), `ends` |
 | `pass` | the Season Pass: `points`, `step` (0-30), `got` (steps taken: `f3` free, `p3` bought side), `bought` |
+| `shop` | `own` (what was bought or won: `look:ember`, `banner:rose`, `trail:frost`, `starter_pact`), `wear` (what of it is on), `age` (`""` not asked yet, `under18`, `adult`), `builder` (the Starter Pact's second builder leaves then, 0 = none), `tithe` (the Temple Tithe runs until then; absent = none), `owed` (Ichor of a refunded purchase that was spent already: it is taken from what comes in) |
 | `fame` | `keeper` (level over all Ages), `earned`, `titles: [{season, age, title}]`, `pantheon: [{season, age, domain, body, stage, faith, rank, dominion, title}]` |
 | `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves`. With `site` it is aimed at a place your alliance holds. `hollow: true` (march and by 0) is a swarm of the Hollow Tide. |
 | `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `rally` (troops your own rally holds, 0 = no Rally Hall), `sanctum` (highest level now), `ichor_minutes` (what can still be finished with Ichor this week) |
@@ -175,7 +176,7 @@ phone still holds from before; what is still right is not sent again.
 - `full: true`: forget the chunk's cities and site states and take these. Without it: change what is named. `gone` are cities
   that left the chunk. `v` rises by one with every change.
 - **City:** `i` id, `n` name, `d` domain (index in ember, tide, verdant, umbra, aurum), `q r`, `s` god stage 0-4, `p` power,
-  `w` shield until (absent = none), `y` body of the god (0 or 1, from Awakened on), `a t` alliance id and tag (absent = none), `b` 1 = a bot. Show a shield only while `w > now`:
+  `w` shield until (absent = none), `y` body of the god (0 or 1, from Awakened on), `a t` alliance id and tag (absent = none), `b` 1 = a bot, `l` what it wears (the look of its domain, a banner; absent = nothing). Show a shield only while `w > now`:
   nothing is sent when it runs out. The power others see is refreshed when it changed by 3%.
 - **Site state** `[id, left, back]`: only for fields and lairs that are not whole. `back > 0`: empty or cleared until then.
   `[id, full amount, 0]` (a lair: `[id, 0, 0]`) = whole again. In a `full` chunk every site that is not named is whole.
@@ -184,7 +185,7 @@ phone still holds from before; what is still right is not sent again.
 - **March:** `i` id, `o n d a t` owner's id, name, domain, alliance, tag, `k` kind (`gather hunt scout attack reinforce rally join`), `ph` phase
   (`out`, `work` = gathering at the end of the path, `back`; in your own list also `camp` = stationed with an ally, `call` = your rally gathers,
   `wait` = arrived at a rally, `ride` = on its way as part of the rally), `s e` start and
-  end of this phase, `z` size (0 under 25 troops, 1 under 100, 2 under 250, 3 more), `g` 1 = a god leads it, `p` path.
+  end of this phase, `z` size (0 under 25 troops, 1 under 100, 2 under 250, 3 more), `g` 1 = a god leads it, `l` banner and trail (absent = none), `p` path.
 - **Path:** `[q, r, c, q, r, c, ...]`: corners and the cost up to each. The march is at cost `C * (now - s) / (e - s)` where `C`
   is the last `c`; find the leg with that cost and go straight between its two corners. That is exactly where the server has it.
 - **Fog of war:** foreign marches come only while they are within sight: 14 tiles + 1 a Watchtower level around your city and
@@ -228,6 +229,11 @@ subscribe there.
 | `pass_claim` *key* | `step`, `paid` | `{got, own, title}` | `locked wrong_state` |
 | `speedup` *key* | `target` (`build:<id>`, `research`, `train`), `item` (`m5 h1 h8`), `n` | `{used}` | `not_found not_enough wrong_state` |
 | `finish` *key* | `target` | `{cost}`: 1 Ichor a minute left | `not_found not_enough weekly_limit wrong_state` |
+| `shop` | | `{open, account, products: [{id, eur, why}], looks: {id: Ichor}, spent, cap}`, see below | |
+| `purchase` | `product`, `token` | `{product, got, own}`, or `{product, again: true}` when it was credited before | see below |
+| `age` | `adult` | {} | `wrong_state` (somebody under 18 cannot say otherwise later) |
+| `buy_look` *key* | `id` (`banner:rose` ...) | `{cost}` in Ichor | `not_found owned not_enough` |
+| `wear` | `id`, `on` | {}: one banner and one trail at a time, a look for every domain | `not_found` |
 | `aspect` | `stage` 1-4, `pick` 0 or 1 (stage 2 is the body) | {} | `locked wrong_state` (picks hold) |
 | `rebirth` | `stage` | {} | `max_level` (one a season) `wrong_state` |
 | `cast` *key* | `id`, and `site` or `city` when it has a target | `{until, ready}`, Grave Call also `raised` | `locked wait wrong_state empty shielded is_ally stage_gap` |
@@ -296,10 +302,23 @@ subscribe there.
   your shield ends); the area powers reach everything within `area` tiles. The city's owner gets push `cast`. Veilstep lets the next march
   through Passes the Hollow still hold; Stormroad also speeds up the marches on their way.
 - **After a sack** the city is protected for 8 hours. Plundering the same city again within 24 hours pays 100, 50, 25 % and then nothing.
+- **Buying with money.** The server asks Google whether a purchase is real, credits it once and tells Google that it was delivered.
+  1. Ask for the age once (`age`). Whoever has not told it counts as under 18: then at most 50 euros a calendar month (UTC).
+  2. `shop` before the shop is shown. `open: false` = this world cannot check purchases: sell nothing. A product with `why` (`owned`, `spend_limit`)
+     must not be offered. Prices shown are Google's own; `eur` is the list price the cap counts with.
+  3. Start Google's payment with **`setObfuscatedAccountId(shop.account)`**. A purchase made for another account is refused.
+  4. Send `purchase` with the product's id and Google's purchase token for every purchase Google reports as paid, also those found at the
+     start of the game. **Never consume or acknowledge online: the server does it** (a Season Pass is used up when its Age ends).
+  5. No answer, `unavailable` or `pending` (not paid yet): keep the token and send it again later, at the latest at the next start. The same
+     token is never credited twice, so sending it once too often does no harm. It needs no key.
+  - `owned` and `spend_limit` for a purchase that was paid all the same: nothing is delivered and Google pays the money back by itself after three
+    days. `not_bought`: Google does not know it, or it was cancelled, paid back or used up elsewhere. `other_account`: it belongs to another account.
+  - Looks bought in the one-player game are found by Google again and can be sent here: they are given without being sold again. Ichor is not.
+  - When a purchase is paid back, push `refund` comes, and what it gave is taken back.
 - Alliance ranks: 1 Initiate, 2 Acolyte, 3 Templar, 4 Hierophant, 5 High Keeper.
 
 **Limits:** 12 messages a second over time, 40 at once; `march` 1 a second (8 at once), `chat` one in 2 s (5), `find`, `city`, `chat_world` and
-`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `join` one in 5 s (5), `sub` 5 a second (15), `report` one in 20 s (3). A refused
+`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `join` one in 5 s (5), `sub` 5 a second (15), `report` one in 20 s (3), `purchase` one in 5 s (10), `shop` counts with `find`. A refused
 message costs nothing but patience: a client that does not stop is disconnected (4005).
 
 ## 8. Other pushes, and coming back
@@ -318,6 +337,8 @@ message costs nothing but patience: a client that does not stop is disconnected 
 | `champion` | `{id, level}`: a champion has reached a level |
 | `cast` | `{power, by, name, until}`: somebody cast a power on your city |
 | `shrines` | `{faith}`: the day's Faith from your alliance's shrines |
+| `tithe` | `{ichor}`: the Temple Tithe has paid. While it runs the server also collects from the buildings of whoever is online. |
+| `refund` | `{product, ichor, owed}`: a purchase was paid back; `ichor` is taken, `owed` of it from what comes in later |
 | `relief` | `{march, by}`: an ally's troops have arrived in your city |
 | `mail` | a new report, as in `mail_list` |
 | `chat` | `{i, c, f, n, tag, at, t}`: id, channel, from id, name, alliance tag, unix seconds, text. Blocked players' lines do not come. |
@@ -381,6 +402,10 @@ Then send again, with their old keys, the commands that never got an answer.
 | `no_right` | your rank in the alliance is too low |
 | `wait` | a cooldown |
 | `weekly_limit` | 48 hours have been finished with Ichor this week |
+| `owned` | they have it already |
+| `spend_limit` | under 18: more than 50 euros this month |
+| `pending` | the purchase is not paid yet |
+| `not_bought`, `other_account` | see "Buying with money" |
 | `too_late` | the rally leaves before your troops could be there |
 | `muted` | you may not write |
 | `world_full` | no ground left for a city |

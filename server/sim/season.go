@@ -119,6 +119,7 @@ func (w *World) dawn() {
 	d := w.day()
 	w.score()
 	w.tidy()
+	w.payTithes()
 	if d > rules.R.Season.Length {
 		w.newSeason()
 		return
@@ -366,6 +367,7 @@ func (w *World) newSeason() {
 		w.keep("sites", int64(id), "") // gone from the map below: the batch deletes it
 	}
 	w.sites = map[int]*SiteState{}
+	w.endPasses()
 	w.m.Season++
 	w.m.Begin += int64(rules.R.Season.Length) * day
 	if w.m.Begin > w.now || w.now-w.m.Begin >= day { // the calendar was moved by hand
@@ -411,6 +413,7 @@ func (w *World) refound(p *Player) {
 	q.Titles, q.Pantheon, q.Keeper = p.Titles, p.Pantheon, p.Keeper
 	q.Champs, q.Lead, q.Own = p.Champs, p.Lead, p.Own
 	q.IchorWeek, q.IchorMins = p.IchorWeek, p.IchorMins
+	q.Age, q.Wear, q.Builder, q.Tithe, q.Owe = p.Age, p.Wear, p.Builder, p.Tithe, p.Owe
 	for _, r := range []rules.Res{rules.Ichor, rules.Speed5, rules.Speed60, rules.Speed480} {
 		q.Stock[r], q.In[r] = q.Stock[r]+p.Stock[r], q.In[r]+p.Stock[r]
 	}

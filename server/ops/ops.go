@@ -16,13 +16,14 @@ import (
 
 	"godseed/server/gate"
 	"godseed/server/metrics"
+	"godseed/server/play"
 	"godseed/server/rules"
 	"godseed/server/sim"
 	"godseed/server/store"
 )
 
 // Metrics describes everything the service counts.
-func Metrics(w *sim.World, g *gate.Gate, st *store.Store) *metrics.Set {
+func Metrics(w *sim.World, g *gate.Gate, st *store.Store, desk *play.Desk) *metrics.Set {
 	s := &metrics.Set{}
 	c := func(name, help string, m *metrics.Counter) {
 		s.Gauge(name, "counter", help, func() float64 { return float64(m.Load()) })
@@ -65,6 +66,13 @@ func Metrics(w *sim.World, g *gate.Gate, st *store.Store) *metrics.Set {
 		s.Gauge("godseed_db_rows_total", "counter", "Rows written to PostgreSQL.", func() float64 { return float64(st.DBRows.Load()) })
 		s.Gauge("godseed_db_errors_total", "counter", "Failed writes to PostgreSQL.", func() float64 { return float64(st.DBErrors.Load()) })
 		s.Gauge("godseed_db_lag_batches", "gauge", "Batches in the journal that PostgreSQL does not have yet.", func() float64 { return float64(st.Lag()) })
+	}
+	if desk != nil {
+		c("godseed_purchases_total", "Purchases credited.", &desk.Sold)
+		c("godseed_purchases_refused_total", "Purchases refused.", &desk.Refused)
+		c("godseed_purchases_paid_back_total", "Purchases taken back because they were paid back.", &desk.Refunded)
+		c("godseed_shop_errors_total", "Times Google did not answer as it should.", &desk.Failed)
+		s.Gauge("godseed_shop_errands", "gauge", "Delivered purchases Google has not been told of yet (it pays back after three days).", func() float64 { return float64(len(w.Errands())) })
 	}
 	s.Gauge("process_cpu_seconds_total", "counter", "CPU time used.", CPU)
 	s.Gauge("process_resident_memory_bytes", "gauge", "Memory in use.", RSS)
@@ -183,6 +191,20 @@ func Admin(w *sim.World, g *gate.Gate, m *metrics.Set, sv *Saver, healthy func()
 			g.Kick(id)
 		}
 		return done, nil
+	})
+	do("/admin/age", func(r *http.Request) (any, error) {
+		if !w.SetAge(r.FormValue("player"), r.FormValue("adult") == "1") {
+			return nil, missing
+		}
+		return done, nil
+	})
+	mux.HandleFunc("GET /admin/purchases", func(rw http.ResponseWriter, r *http.Request) {
+		l, ok := w.PurchasesOf(r.FormValue("player"))
+		if !ok {
+			http.Error(rw, missing.Error(), http.StatusNotFound)
+			return
+		}
+		answer(rw, l)
 	})
 	do("/admin/mute", func(r *http.Request) (any, error) {
 		u, err := until(r)

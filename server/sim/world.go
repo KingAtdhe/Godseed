@@ -34,6 +34,7 @@ type Config struct {
 	Speed  float64          // world seconds a real second (1; more for tests)
 	Filter names.Filter     // chat and names
 	Clock  func() time.Time // real time; tests set their own
+	Shop   bool             // purchases can be checked here
 	Map    *worldmap.Map    // land made before (tests); nil = from the seed
 }
 
@@ -67,6 +68,8 @@ type World struct {
 	chats    map[string][]*ChatMsg
 	reports  map[int64]*Report
 	records  map[int]*Record
+	bought   map[int64]*Purchase
+	tokens   map[string]*Purchase // by the hash of the token
 
 	cityAt  map[Hex]int64
 	sectorN [6]int
@@ -151,7 +154,7 @@ func New(cfg Config, st store.State) (*World, error) {
 	}
 	w := &World{cfg: cfg, accounts: map[int64]*Account{}, byKey: map[string]int64{}, players: map[int64]*Player{},
 		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, rallies: map[int64]*March{}, posts: map[int]map[int64]*March{}, sites: map[int]*SiteState{},
-		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{}, records: map[int]*Record{},
+		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{}, records: map[int]*Record{}, bought: map[int64]*Purchase{}, tokens: map[string]*Purchase{},
 		cityAt: map[Hex]int64{}, watch: map[int64]*Watcher{}, meDue: map[int64]bool{}, extra: map[store.Key]any{}, dirty: map[store.Key]bool{}, gone: map[store.Key]bool{}}
 	real := cfg.Clock()
 	if raw, ok := st["world"][store.Key{Kind: "world", ID: 1}]; ok {
@@ -264,6 +267,12 @@ func (w *World) load(st store.State) error {
 			r := &Record{}
 			w.records[int(k.ID)] = r
 			return json.Unmarshal(raw, r)
+		}),
+		each("purchases", func(k store.Key, raw json.RawMessage) error {
+			u := &Purchase{}
+			err := json.Unmarshal(raw, u)
+			w.bought[k.ID], w.tokens[u.Hash] = u, u
+			return err
 		}),
 		each("reports", func(k store.Key, raw json.RawMessage) error {
 			r := &Report{}
@@ -586,6 +595,8 @@ func (w *World) Batch() *store.Batch {
 			v = w.reports[k.ID]
 		case "records":
 			v = w.records[int(k.ID)]
+		case "purchases":
+			v = w.bought[k.ID]
 		case "world":
 			v = &w.m
 		case "idem":

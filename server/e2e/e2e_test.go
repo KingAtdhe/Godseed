@@ -499,7 +499,7 @@ func start(t *testing.T, bin, dsn, dir, speed string) *process {
 	t.Helper()
 	p := &process{pub: freePort(t), adm: freePort(t), log: &bytes.Buffer{}}
 	p.cmd = exec.Command(bin, "-listen", p.pub, "-admin", p.adm, "-journal", dir, "-seed", "7", "-speed", speed, "-no-limits")
-	p.cmd.Env = append(os.Environ(), "GODSEED_DB="+dsn, "GODSEED_SESSION_KEY=0123456789abcdef0123456789abcdef")
+	p.cmd.Env = append(os.Environ(), "GODSEED_DB="+dsn, "GODSEED_SESSION_KEY=0123456789abcdef0123456789abcdef", "GODSEED_PLAY_TEST=1")
 	p.cmd.Stderr = p.log
 	if err := p.cmd.Start(); err != nil {
 		t.Fatal(err)
