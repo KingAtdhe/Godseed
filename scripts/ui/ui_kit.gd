@@ -689,7 +689,7 @@ static func press_juice(b: BaseButton) -> void:
 	b.custom_minimum_size = b.custom_minimum_size.max(Vector2(THUMB, THUMB))   # every control fits a thumb
 	if b is Button:
 		UiSkin.gild(b)
-		_dress.call_deferred(b)   # once its text and size are set
+		_dress_later.call_deferred(b.get_instance_id())   # once its text and size are set; it may be gone by then
 	b.pressed.connect(func(): SfxBus.play("click"))   # every button answers (a second click in the same moment is dropped)
 	if b is OptionButton:
 		b.item_selected.connect(func(_i): SfxBus.play("click"))
@@ -754,6 +754,12 @@ static func wrap_text(b: Button, width: float = 0.0) -> void:
 	var h := b.get_theme_font("font").get_multiline_string_size(b.atr(b.text), HORIZONTAL_ALIGNMENT_LEFT,
 			float(b.get_meta("wrap_w")) - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 2.0, b.get_theme_font_size("font_size")).y
 	b.custom_minimum_size.y = maxf(THUMB, ceilf(h + sb.get_margin(SIDE_TOP) + sb.get_margin(SIDE_BOTTOM)))
+
+
+static func _dress_later(id: int) -> void:
+	var b := instance_from_id(id) as Button
+	if b:
+		_dress(b)
 
 
 static func _dress(b: Button) -> void:

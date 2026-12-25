@@ -59,6 +59,10 @@ static func load_and_apply(tree: SceneTree) -> void:
 		ThemeDB.get_default_theme().merge_with(UiKit.game_theme())
 		tree.root.add_child.call_deferred(HoldCard.new())   # long-press for details, over every scene
 		tree.root.add_child.call_deferred(QualityGuard.new())   # watches the frames while `auto`
+		if OS.get_name() == "Android" and OS.is_debug_build():   # the emulator run waits for these lines (tools/android_run.sh)
+			var said := func(): print("SCENE ", tree.current_scene.scene_file_path if tree.current_scene else "")
+			tree.scene_changed.connect(said)
+			tree.process_frame.connect(said, CONNECT_ONE_SHOT)
 	apply()
 
 
@@ -180,9 +184,6 @@ static func apply() -> void:
 static func _on_node_added(n: Node) -> void:
 	if n is BaseButton:
 		UiKit.press_juice(n)
-		FastText.hook(n)
-	elif n is Label:
-		FastText.hook(n)
 	elif n is DirectionalLight3D:
 		if not n.has_meta("shadow_wanted"):
 			n.set_meta("shadow_wanted", (n as DirectionalLight3D).shadow_enabled)

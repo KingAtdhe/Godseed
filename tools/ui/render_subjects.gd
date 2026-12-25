@@ -193,27 +193,27 @@ func _unit(full: String) -> void:
 	await _frames(3)
 	if UnitDefs.GODS.has(id) and st >= 2:
 		var as_picked := {1: 0, 2: 0, 3: 0, 4: 0}
-		GodLook.dress(u, dm, st, as_picked if st > 2 else {})
+		_look().dress(u, dm, st, as_picked if st > 2 else {})
 		await _frames(2)
 	for ap in u.find_children("*", "AnimationPlayer", true, false):   # a still moment of the idle
 		(ap as AnimationPlayer).speed_scale = 0.0
 	for c in u.find_children("*", "MeshInstance3D", true, false):
 		if c.name == "BlobShadow":
 			c.visible = false
-	var box := GodLook._aabb(u, stage)
+	var box: AABB = _look()._aabb(u, stage)
 	var head := Vector3.INF
-	var sk := GodLook._skeleton(u)
+	var sk: Skeleton3D = _look()._skeleton(u)
 	if u.find_children("*", "Skeleton3D", true, false).size() > 1:   # a rider: his skeleton, not the horse's
 		var top := -INF
 		for s in u.find_children("*", "Skeleton3D", true, false):
-			var b := GodLook._bone(s, ["head"])
+			var b: int = _look()._bone(s, ["head"])
 			if b >= 0:
 				var y: float = (s.global_transform * s.get_bone_global_pose(b)).origin.y
 				if y > top:
 					top = y
 					sk = s
 	if sk:
-		var hb := GodLook._bone(sk, ["head"])
+		var hb: int = _look()._bone(sk, ["head"])
 		if hb >= 0:
 			head = (sk.global_transform * sk.get_bone_global_pose(hb)).origin
 	await _shoot(full, box.get_center(), box.size.y * 2.7 + 0.5, -0.01, head, {"domain": dm, "h": box.size.y, "kind": "unit"})
@@ -236,7 +236,7 @@ func _building(full: String) -> void:
 		props.detail(n, 0.0)
 	n.rotation.y = deg_to_rad(-32.0)
 	await _frames(2)
-	var box := GodLook._aabb(n, stage)
+	var box: AABB = _look()._aabb(n, stage)
 	var r := box.size.length()
 	await _shoot(full, box.get_center(), r * 2.1, 0.55, Vector3.INF, {"kind": "building"})
 	n.queue_free()
@@ -257,3 +257,8 @@ func _run() -> void:
 		else:
 			await _unit(id)
 	quit()
+
+
+## (GodLook by its path: a -s script is compiled before the autoloads that it names)
+func _look() -> Variant:
+	return load("res://scripts/fx/god_look.gd")

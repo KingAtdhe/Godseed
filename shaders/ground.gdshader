@@ -27,13 +27,13 @@ uniform float amount_c = 0.2;     // share covered by C
 uniform float mask_scale = 55.0;  // metres per noise repeat for the patch masks
 uniform float macro_scale = 150.0;
 uniform float macro_amount = 0.14;
-uniform vec3 macro_tint : source_color = vec3(1.0, 0.92, 0.78);
+uniform vec3 macro_tint : source_color = vec3(1.0, 0.964, 0.8962);
 uniform float saturation = 1.0;
 uniform float normal_strength = 0.9;
 uniform float rough = 0.92;
 uniform float emit_a = 0.0;       // ember ash: its orange cracks glow
 uniform float crack_cool = 0.0;   // ember: cools the cracks to cinder outside a few hot patches (troops must read)
-uniform vec3 emit_color : source_color = vec3(1.0, 0.32, 0.06);
+uniform vec3 emit_color : source_color = vec3(1.0, 0.6012, 0.2717);
 uniform bool high_quality = true;
 
 varying vec3 v_pos;

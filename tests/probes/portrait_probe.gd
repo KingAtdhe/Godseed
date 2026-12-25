@@ -28,7 +28,7 @@ func _initialize():
 	cam.fov = 30
 	w.add_child(cam)
 	root.transparent_bg = true
-func _process(_d):
+func _process(_d) -> bool:
 	f += 1
 	if f % 12 == 1:
 		if u:
@@ -37,10 +37,11 @@ func _process(_d):
 		i += 1
 		if i >= ids.size():
 			quit()
-			return
+			return true
 		u = UnitDefs.make(ids[i])
 		w.add_child(u)
 		u.rotation.y = PI + 0.35
 		var h: float = float(OS.get_environment("H_" + ids[i])) if OS.get_environment("H_" + ids[i]) != "" else u.bar_height * 0.78
 		var d: float = float(OS.get_environment("D_" + ids[i])) if OS.get_environment("D_" + ids[i]) != "" else 1.6 * maxf(1.0, h / 1.6)
 		cam.look_at_from_position(Vector3(0.25 * d, h + 0.05 + d * 0.3, d), Vector3(0, h - 0.12, 0))
+	return false

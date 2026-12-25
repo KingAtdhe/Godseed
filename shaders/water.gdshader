@@ -11,12 +11,12 @@ uniform sampler2D shore_map : filter_linear, repeat_disable, hint_default_black;
 uniform float map_half = 190.0;
 uniform bool pool = false;
 uniform bool high_quality = true;
-uniform vec3 clear_col : source_color = vec3(0.50, 0.80, 0.70);
-uniform vec3 shallow_col : source_color = vec3(0.13, 0.62, 0.64);
-uniform vec3 mid_col : source_color = vec3(0.05, 0.38, 0.52);
-uniform vec3 deep_col : source_color = vec3(0.03, 0.20, 0.36);
-uniform vec3 sky_col : source_color = vec3(0.62, 0.78, 0.90);
-uniform vec3 sun_col : source_color = vec3(1.0, 0.92, 0.74);
+uniform vec3 clear_col : source_color = vec3(0.7354, 0.9063, 0.8543);
+uniform vec3 shallow_col : source_color = vec3(0.3959, 0.8095, 0.821);
+uniform vec3 mid_col : source_color = vec3(0.2478, 0.65, 0.7484);
+uniform vec3 deep_col : source_color = vec3(0.1897, 0.4845, 0.6343);
+uniform vec3 sky_col : source_color = vec3(0.8095, 0.8962, 0.9547);
+uniform vec3 sun_col : source_color = vec3(1.0, 0.964, 0.8756);
 uniform vec3 sun_dir = vec3(-0.71, 0.64, 0.29);
 uniform float war = 0.0;
 

@@ -22,7 +22,7 @@ uniform vec3 tint_a2 : source_color = vec3(1.0);    // the same cover where it i
 uniform vec3 tint_b : source_color = vec3(1.0);
 uniform vec3 tint_c : source_color = vec3(1.0);
 uniform float sat_a = 1.0;
-uniform vec3 mean_a : source_color = vec3(0.3, 0.5, 0.15);     // the painting's own middle: `calm` pulls its lights and darks to it
+uniform vec3 mean_a : source_color = vec3(0.5838, 0.7354, 0.4236);     // the painting's own middle: `calm` pulls its lights and darks to it
 uniform float calm = 0.4;             // so that the painted blades do not outshout the men standing on them
 uniform float tile_a = 4.6;
 uniform float tile_b = 5.2;
@@ -34,10 +34,10 @@ uniform float relief = 1.0;
 uniform float gloss = 0.0;           // wet mud, ice
 uniform vec2 shift = vec2(0.0);      // each battle on another piece of the land: its fine masks,
 uniform vec3 plan = vec3(1.0, 0.0, 0.0);     // and its plan: x mirrored (-1), moved by y, z metres
-uniform vec3 deep_col : source_color = vec3(0.03, 0.09, 0.08);
-uniform vec3 shore_col : source_color = vec3(0.16, 0.17, 0.08);
-uniform vec3 sky_col : source_color = vec3(0.60, 0.72, 0.70);
-uniform vec3 glow_col : source_color = vec3(1.0, 0.32, 0.06);
+uniform vec3 deep_col : source_color = vec3(0.1897, 0.3318, 0.3133);
+uniform vec3 shore_col : source_color = vec3(0.4366, 0.4492, 0.3133);
+uniform vec3 sky_col : source_color = vec3(0.7977, 0.865, 0.8543);
+uniform vec3 glow_col : source_color = vec3(1.0, 0.6012, 0.2717);
 uniform float glow = 0.0;            // lava and what it lights; the light in a cave's pool
 uniform vec4 mist : source_color = vec4(0.0);      // low over the wet ground (a = how thick)
 

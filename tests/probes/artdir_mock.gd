@@ -95,11 +95,11 @@ func _restyle() -> void:
 				mi.visible = false
 	var plaza := Vector3.ZERO
 	var dirt := GroundMat.make("plot")
-	var wood := MapProps.tmat("T_WoodPlanks", 1.0, Color(0.85, 0.75, 0.65))
-	var hay := MapProps.tmat("T_Steppe", 1.0, Color(1.0, 0.9, 0.6))
+	var wood = _mp().tmat("T_WoodPlanks", 1.0, Color(0.85, 0.75, 0.65))
+	var hay = _mp().tmat("T_Steppe", 1.0, Color(1.0, 0.9, 0.6))
 	var fence_root := Node3D.new()
 	c.add_child(fence_root)
-	MapProps._begin()
+	_mp()._begin()
 	var yards: Array = []
 	for id in c.plots:
 		var p: Dictionary = c.plots[id]
@@ -113,7 +113,7 @@ func _restyle() -> void:
 			if ch is MeshInstance3D and (ch as MeshInstance3D).mesh is CylinderMesh:
 				var mi := ch as MeshInstance3D
 				if is_sanctum:
-					mi.material_override = MapProps.tmat("T_Cobblestone", 3.0, Color(0.95, 0.9, 0.82))
+					mi.material_override = _mp().tmat("T_Cobblestone", 3.0, Color(0.95, 0.9, 0.82))
 				elif game.level(id) > 0:
 					mi.visible = false  # the building's own base sits on the grass inside its fence
 		# warm rim on the building models, a little warmth in their colour (the colour-match pass, approximated)
@@ -146,14 +146,14 @@ func _restyle() -> void:
 			if dir.dot(to_c) > 0.88:
 				continue  # the gate
 			var pp := pos + dir * r
-			MapProps._box(fence_root, Vector3(0.18, 0.9, 0.18), wood, pp + Vector3(0, 0.45, 0))
+			_mp()._box(fence_root, Vector3(0.18, 0.9, 0.18), wood, pp + Vector3(0, 0.45, 0))
 			var a2 := TAU * (k + 1) / posts
 			var dir2 := Vector3(sin(a2), 0, cos(a2))
 			if dir2.dot(to_c) > 0.88:
 				continue
 			var p2 := pos + dir2 * r
 			var mid := (pp + p2) * 0.5
-			MapProps._box(fence_root, Vector3(0.08, 0.1, pp.distance_to(p2)), wood, mid + Vector3(0, 0.62, 0),
+			_mp()._box(fence_root, Vector3(0.08, 0.1, pp.distance_to(p2)), wood, mid + Vector3(0, 0.62, 0),
 					atan2(p2.x - pp.x, p2.z - pp.z))
 		for k in 3:
 			var a := rng.randf() * TAU
@@ -162,18 +162,18 @@ func _restyle() -> void:
 				dir = -dir
 			var pp := pos + dir * (r - 1.0)
 			if rng.randf() < 0.5:
-				MapProps._box(fence_root, Vector3(0.8, 0.8, 0.8), wood, pp + Vector3(0, 0.4, 0), rng.randf() * TAU)
-				MapProps._box(fence_root, Vector3(0.6, 0.6, 0.6), wood, pp + Vector3(0.5, 1.1, 0.2), rng.randf() * TAU)
+				_mp()._box(fence_root, Vector3(0.8, 0.8, 0.8), wood, pp + Vector3(0, 0.4, 0), rng.randf() * TAU)
+				_mp()._box(fence_root, Vector3(0.6, 0.6, 0.6), wood, pp + Vector3(0.5, 1.1, 0.2), rng.randf() * TAU)
 			else:
-				MapProps._cyl(fence_root, 0.55, 0.55, 0.8, hay, pp + Vector3(0, 0.4, 0), 10, Vector2(PI / 2, 0), rng.randf() * TAU)
+				_mp()._cyl(fence_root, 0.55, 0.55, 0.8, hay, pp + Vector3(0, 0.4, 0), 10, Vector2(PI / 2, 0), rng.randf() * TAU)
 		# a curving path from the plaza to the yard gate
 		_path(Vector3(pos.x, 0, pos.z).normalized() * 19.0, pos - (pos.normalized()) * r, rng.randf_range(-0.35, 0.35),
-				MapProps.tmat("T_Cobblestone", 2.5, Color(0.95, 0.86, 0.72)))
-	MapProps._finish(fence_root)
+				_mp().tmat("T_Cobblestone", 2.5, Color(0.95, 0.86, 0.72)))
+	_mp()._finish(fence_root)
 	# cottages and trees fill the streets between the yards, keeping the paths and yards clear
-	var cottage: PackedScene = MapProps.scene("res://art/world/cottage/SM_Cottage.glb")
-	var town: PackedScene = MapProps.scene("res://art/world/townhouse/SM_Townhouse.glb")
-	var oak: PackedScene = MapProps.scene("res://art/world/tree_oak/SM_TreeOak.glb")
+	var cottage: PackedScene = _mp().scene("res://art/world/cottage/SM_Cottage.glb")
+	var town: PackedScene = _mp().scene("res://art/world/townhouse/SM_Townhouse.glb")
+	var oak: PackedScene = _mp().scene("res://art/world/tree_oak/SM_TreeOak.glb")
 	var placed: Array = []
 	var tries := 0
 	while placed.size() < 62 and tries < 4000:
@@ -207,7 +207,7 @@ func _restyle() -> void:
 	omni.position = Vector3(0, 14.0, 9.0)
 	omni.shadow_enabled = false
 	c.add_child(omni)
-	var seed := MapProps._seed(c, 3.2, Vector3(0, 0.3, 13.0))
+	var seed = _mp()._seed(c, 3.2, Vector3(0, 0.3, 13.0))
 	seed.rotation.y = PI
 	# chimney smoke over a few houses
 	for k in mini(6, placed.size()):
@@ -286,3 +286,8 @@ func _smoke(at: Vector3) -> void:
 	p.draw_pass_1 = q
 	p.position = at
 	c.add_child(p)
+
+
+## (by its path: a probe is compiled before the autoloads that MapProps names)
+func _mp() -> Variant:
+	return load("res://scripts/world/map_props.gd")

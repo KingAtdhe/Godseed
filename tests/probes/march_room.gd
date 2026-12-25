@@ -132,7 +132,7 @@ func _tell() -> void:
 func _views(from: Node) -> Array:
 	var out := []
 	for c in from.get_children():
-		if c is MarchView:
+		if c.get_script() == load("res://scripts/world/march_view.gd"):
 			out.append(c)
 		else:
 			out += _views(c)

@@ -1,7 +1,7 @@
 class_name QuadBatch
 extends RefCounted
-## Textured rectangles gathered into one mesh per texture. Godot 4.3's renderer makes a draw call of every rectangle
-## (and so of every letter, plate piece and dot) a control draws; a triangle list is one call however long it is.
+## Textured rectangles gathered into one mesh per texture. Godot starts a new draw call each time the texture changes, so plates
+## and letters drawn in turn cost two calls a plaque; a triangle list per texture is one call however long it is.
 ## Textures are drawn in the order they were first used. `claim` starts a new layer when something overlaps what is
 ## already in this one, so what is drawn later still lies on top.
 ## Takes no game state.

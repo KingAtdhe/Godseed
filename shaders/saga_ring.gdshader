@@ -4,7 +4,7 @@ shader_type spatial;
 // light welling up from the far end.
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
-uniform vec3 colour : source_color = vec3(1.0, 0.3, 0.2);
+uniform vec3 colour : source_color = vec3(1.0, 0.5838, 0.4845);
 uniform float strength = 1.0;
 uniform bool pit = false;
 

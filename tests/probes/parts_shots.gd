@@ -52,10 +52,10 @@ func _physics_process(_d: float) -> bool:
 		var body: String = UnitDefs.DOMAINS[dm]["bodies"][b]
 		u = UnitDefs.make(body)
 		stage_root.add_child(u)
-		GodLook._fit_height(u, 2.0)
-		GodLook.dress(u, dm, 4, {1: pick, 2: b, 3: pick, 4: pick})
+		load("res://scripts/fx/god_look.gd")._fit_height(u, 2.0)
+		load("res://scripts/fx/god_look.gd").dress(u, dm, 4, {1: pick, 2: b, 3: pick, 4: pick})
 	elif k == 20 or k == 30:
-		var box := GodLook._aabb(u, stage_root)
+		var box: AABB = load("res://scripts/fx/god_look.gd")._aabb(u, stage_root)
 		var c := box.get_center()
 		var back := k == 30
 		var d := Vector3(0.55, 0.35, (1.0 if back else -1.0)).normalized()

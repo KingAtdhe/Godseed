@@ -261,7 +261,7 @@ func _slim_texture(j: Dictionary) -> bool:
 	return _store(j["out"], img)
 
 
-## The .ctex layout of Godot 4.3 (CompressedTexture2D): keeps the imported header's flags, new size and data.
+## The .ctex layout of Godot 4.3 to 4.7 (CompressedTexture2D): keeps the imported header's flags, new size and data.
 func _store(to: String, img: Image) -> bool:
 	var old := FileAccess.get_file_as_bytes(to)
 	if old.size() < 52 or old.slice(0, 4).get_string_from_ascii() != "GST2" or old.decode_u32(4) != 1:

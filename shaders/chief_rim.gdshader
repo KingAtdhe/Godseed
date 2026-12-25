@@ -3,7 +3,7 @@ shader_type spatial;
 // breathes slowly, so the chief reads among its kind at the battle's distance. One extra pass per surface.
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
-uniform vec3 colour : source_color = vec3(0.72, 0.32, 1.0);
+uniform vec3 colour : source_color = vec3(0.865, 0.6012, 1.0);
 uniform float wash = 0.22;
 uniform float rim_strength = 0.9;
 
