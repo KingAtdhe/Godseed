@@ -37,7 +37,7 @@ static func fx(name: String) -> Texture2D:
 
 ## A panel: "panel" (plain, gold studs) or "panel_grand" (leaf corners, for cards over a dimmed screen).
 static func panel(name: String = "panel", pad: float = 26.0, rim_only: bool = false) -> StyleBox:
-	if name == "panel" and pad <= 24.0:   # a few lines over the map: the slim frame
+	if name == "panel" and pad <= 24.0 and not rim_only:   # a few lines over the map: the slim frame
 		name = "panel_small"
 	var t := tex(name + "_rim" if rim_only else name)
 	if t == null:

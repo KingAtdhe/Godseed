@@ -18,8 +18,8 @@ RIM = {"ember": (255, 120, 40), "tide": (90, 220, 255), "verdant": (170, 255, 90
        "hollow": (90, 210, 255), "": (255, 176, 96)}
 # id: [centre x, centre y, side] of the bust, as shares of the figure's own box (what no skeleton tells)
 BUST = {"Leviathan": [0.52, 0.22, 0.52], "Tempest": [0.5, 0.2, 0.42], "Rotroot": [0.5, 0.3, 0.7], "Tidelord": [0.5, 0.25, 0.5], "Dreamweaver": [0.5, 0.25, 0.55],
-        "Rotwing": [0.5, 0.45, 0.9]}
-WHOLE = {"Outrider", "Ram", "Catapult", "Trebuchet", "SiegeTower", "TitanEngine", "Stonegrub", "Huntmother"}
+        "Rotwing": [0.5, 0.45, 0.9], "Outrider": [0.53, 0.675, 0.40]}
+WHOLE = {"Ram", "Catapult", "Trebuchet", "SiegeTower", "TitanEngine", "Stonegrub", "Huntmother"}
 # taller cuts for hats, crowns and heads that lean
 MORE = {"Pip": 1.25, "Edda": 1.15, "Elderwood": 1.5, "Kilnwalker": 1.25, "Rootbreaker": 1.4, "PassGuardian": 1.3, "GildedTyrant": 1.25,
         "Ashborn": 1.1, "Benedikt": 1.0}
