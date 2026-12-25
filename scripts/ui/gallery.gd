@@ -638,7 +638,7 @@ static func god(w: Node) -> void:
 	var room := body_room(w, 80.0)
 	var foot := stand(body, Hud.god_picture(), Game.domain, Vector2(SIDE_W, room), (dm["col"] as Color).lightened(0.15))
 	centred(foot, String(dm["god"]).get_slice(",", 0), 30, UiKit.GOLD, true, SIDE_W - 48.0)
-	centred(foot, Game.god_name() if st > 0 else Lang.f("%s Seed", dm["name"]), 23, (dm["col"] as Color).lightened(0.35), false, SIDE_W - 48.0)
+	centred(foot, Game.god_name() if st > 0 else Game.stage_name(), 23, (dm["col"] as Color).lightened(0.35), false, SIDE_W - 48.0)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	var cw: float = w._w - SIDE_W - 18.0
@@ -713,7 +713,7 @@ static func god(w: Node) -> void:
 			b.add_theme_font_size_override("font_size", 22)
 			HoldCard.on(b, Details.domain.bind(k))
 			choose(b, k == Game.domain)
-	section(col, "The body he takes when he awakens")
+	section(col, "Awakened body")
 	var bodies := HBoxContainer.new()
 	bodies.add_theme_constant_override("separation", 10)
 	col.add_child(bodies)

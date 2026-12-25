@@ -669,7 +669,7 @@ const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["En
 
 ## What a panel is for: these wear the bright plate (one or two in a panel). The rest are walnut.
 const PRIMARY := ["Attack", "Gather", "Go", "Claim", "Continue", "Enter city", "Build", "Upgrade", "Train champion", "Onward", "Welcome", "Thank you",
-	"Collect", "Lead", "Recruit", "Star up", "Resume", "See the Daily Rites", "Begin the next Age", "Plant the seed", "Return to map"]
+	"Collect", "Lead", "Recruit", "Star up", "Resume", "See the Daily Rites", "Begin the next Age", "Plant this seed", "Return to map"]
 
 
 static func primary(b: Button) -> void:

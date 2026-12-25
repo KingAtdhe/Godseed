@@ -720,10 +720,41 @@ func _end_art(won: bool) -> void:
 		rail.anchor_bottom = edge
 		rail.offset_left = -30
 		rail.offset_right = 30
-		rail.offset_top = -7
-		rail.offset_bottom = 7
+		rail.offset_top = -5
+		rail.offset_bottom = 5
 		rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		band.add_child(rail)
+	# who led them stands in the band: the champion of the march, else the god
+	var who: String = String(camp.get("champion", "")) if String(camp.get("champion", "")) != "" else Hud.god_picture()
+	var fig := Gallery.figure(who)
+	if fig != null:
+		var holder := Control.new()
+		holder.name = "Leader"
+		holder.clip_contents = true
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.anchor_top = 0.24
+		holder.anchor_bottom = 0.24
+		holder.offset_left = 40
+		holder.offset_right = 640
+		holder.offset_top = -210
+		holder.offset_bottom = 146
+		var p := TextureRect.new()
+		p.texture = fig
+		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var k := 620.0 / fig.get_size().y
+		p.size = fig.get_size() * k
+		p.position = Vector2(300.0 - p.size.x * 0.5, 40.0)
+		p.modulate = Color.WHITE if won else Color(0.50, 0.48, 0.55)
+		holder.add_child(p)
+		_banner.get_parent().add_child(holder)
+		_banner.get_parent().move_child(holder, _banner.get_index())
+		if not GameSettings.reduce_motion:
+			holder.modulate.a = 0.0
+			p.position.x -= 90.0
+			var tl := create_tween().set_parallel(true)
+			tl.tween_property(holder, "modulate:a", 1.0, 0.3).set_delay(0.25)
+			tl.tween_property(p, "position:x", p.position.x + 90.0, 0.6).set_delay(0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(band, "modulate:a", 1.0, 0.4)
 	if not GameSettings.reduce_motion:
@@ -1221,7 +1252,7 @@ func _build_hud() -> void:
 	ui.add_child(left)
 	_hud_parts.append(left)
 	_medal(left, "Select all", Icons.res("ui_banner"), _select_all)
-	_medal(left, "Clear", Icons.res("ui_wait"), _clear_selection)
+	_medal(left, "Clear", Icons.res("ui_banner"), _clear_selection).add_theme_color_override("icon_normal_color", Color(0.30, 0.28, 0.30))
 	_cards = HBoxContainer.new()
 	_cards.anchor_left = 0.5
 	_cards.anchor_right = 0.5
@@ -1336,8 +1367,8 @@ func _update_hud() -> void:
 		_versus.set_state(say, [Lang.t("Your army"), Lang.t("Rival warband")], [_units(0, true).size(), _units(1, true).size()], part)
 	else:
 		var kind := String(camp.get("site_kind", ""))
-		_versus.set_state(String(camp.get("name", "Hollow")), [Lang.t("Your army" if kind == "defend" else "Your march"),
-				Lang.t({"city": "Defenders", "defend": "Attackers", "siege": "Besiegers", "caravan": "Guards"}.get(kind, "Hollow"))], [_heads(0), _heads(1)], part)
+		var foes: String = {"city": "Defenders", "defend": "Attackers", "siege": "Besiegers", "caravan": "Guards"}.get(kind, "Hollow")
+		_versus.set_state(String(camp.get("name", "Hollow")), [Lang.t("Your army" if kind == "defend" else "Your march"), Lang.t(foes)], [_heads(0), _heads(1)], part)
 	if _versus.pics[1] == null or _versus.pics[1] == Icons.res("ui_defend"):   # their leader, or the first of them
 		var big: Unit = null
 		for u in _units(1, true):
