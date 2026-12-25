@@ -40,7 +40,6 @@ static func make(parent: Node, id: String, name_: String, size_: Vector2, cb: Ca
 
 func _init() -> void:
 	set_meta("bare", true)
-	set_meta("fast_text", true)      # (its face draws the words)
 	focus_mode = Control.FOCUS_NONE
 	clip_text = true
 	for s in ["normal", "hover", "pressed", "disabled", "focus"]:

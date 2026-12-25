@@ -1,7 +1,7 @@
 #!/bin/bash
 # Imports the project on a fresh clone. GODOT=<godot binary> tools/import.sh   (default: godot)
 #
-# Safety net. Godot 4.3 will not extract a GLB texture whose .import file already exists, so committed
+# Safety net. Godot (4.3, and not tried again since) will not extract a GLB texture whose .import file already exists, so committed
 # per-image .import files made the city buildings import untextured on a fresh clone. Those files are no longer
 # committed (the city ORM maps are shrunk inside the GLBs instead, tools/textures/shrink_glb_images.py), so this
 # normally does a plain import; if such files come back, it moves them aside for a first pass and re-imports.

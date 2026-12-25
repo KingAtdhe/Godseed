@@ -10,6 +10,10 @@
         <meta-data
             android:name="org.godotengine.plugin.v2.LocalNotification"
             android:value="com.kingatdhe.godseed.notify.LocalNotificationPlugin" />
+        <!-- not about notifications, but too small for a library of its own: the picture stays beside the camera hole -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.ScreenEdges"
+            android:value="com.kingatdhe.godseed.screen.ScreenEdgesPlugin" />
         <receiver android:name=".Receiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

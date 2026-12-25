@@ -2,9 +2,9 @@ shader_type spatial;
 // Lava in the Ember channels: bright flowing cracks over a dark crust, emissive.
 render_mode unshaded, cull_disabled;
 
-uniform vec3 hot : source_color = vec3(1.0, 0.62, 0.12);
-uniform vec3 warm : source_color = vec3(0.95, 0.22, 0.02);
-uniform vec3 crust : source_color = vec3(0.25, 0.05, 0.02);
+uniform vec3 hot : source_color = vec3(1.0, 0.8095, 0.3811);
+uniform vec3 warm : source_color = vec3(0.9777, 0.5064, 0.1517);
+uniform vec3 crust : source_color = vec3(0.5371, 0.2478, 0.1517);
 uniform float energy = 1.15;  // was 1.5: with glow on it clipped to flat orange
 
 uniform sampler2D surface : source_color, filter_linear_mipmap, repeat_enable, hint_default_black;

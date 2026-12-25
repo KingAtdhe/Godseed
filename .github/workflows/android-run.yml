@@ -1,0 +1,140 @@
+name: The game on an Android emulator
+# Builds the game for x86_64 and plays its first minutes on an emulator (tools/android_run.sh): title, a new realm, the gods'
+# cards, the city, the island, a battle. Fails when it crashes, hangs, logs a script or shader error or shows nothing.
+# Pictures and log go to the prerelease "android-run" (no artifacts: they filled the storage quota once).
+# The emulator draws with the processor, so frame rates here say nothing about a phone. Where Google's image with 16 KB
+# memory pages is on offer it is used: the same run then shows that the libraries load there.
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: Android API level of the emulator
+        type: string
+        default: "36"
+  push:
+    branches: [claude/godseed-assets]
+    paths:
+      - "scripts/**"
+      - "scenes/**"
+      - "shaders/**"
+      - "addons/**"
+      - project.godot
+      - tools/android_run.sh
+      - tests/probes/android_run_files.gd
+      - .github/actions/godot-android/**
+      - .github/workflows/android-run.yml
+permissions:
+  contents: write
+concurrency:
+  group: android-run
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-26.04   # as android-apk.yml
+    timeout-minutes: 150
+    env:
+      API: ${{ inputs.api || '36' }}
+      SIZE: 1280x576
+    steps:
+      - uses: actions/checkout@v5
+      - name: Godot, templates, plugins, imported art
+        id: godot
+        uses: ./.github/actions/godot-android
+      - name: Realms to load and where the buttons stand
+        run: |
+          mkdir -p build/files
+          OUT="$PWD/build/files" timeout 900 ${{ steps.godot.outputs.godot }} --headless --path . --fixed-fps 30 -s tests/probes/android_run_files.gd
+          ls -la build/files; cat build/files/taps.txt
+      - name: Export the game for the emulator (everything inside, nothing to fetch)
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          python3 tools/packs.py --whole
+          sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/x86_64=false/x86_64=true/' export_presets.cfg
+          rm -f pack_version.txt
+          ${{ steps.godot.outputs.godot }} --headless --path . --export-debug "Android" build/godseed-x86_64.apk
+          ls -la build
+          python3 tools/check_pages.py build/godseed-x86_64.apk
+      - name: Make room for the emulator
+        run: |
+          rm -rf .godot art audio android/build .git/objects/pack ~/.gradle
+          df -h /
+          python3 -m pip install --quiet --break-system-packages pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Which system image
+        id: image
+        run: |
+          M=$(ls "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | head -1)
+          "$M" --list 2>/dev/null > images.txt || true
+          TARGET=google_apis
+          if grep -q "system-images;android-$API;google_apis_ps16k;x86_64" images.txt; then TARGET=google_apis_ps16k; fi
+          echo "target=$TARGET" | tee -a "$GITHUB_OUTPUT"
+      - name: Play
+        id: play
+        timeout-minutes: 60
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API }}
+          target: ${{ steps.image.outputs.target }}
+          arch: x86_64
+          cores: 4
+          ram-size: 6144M
+          disk-size: 6144M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: tools/android_run.sh build/godseed-x86_64.apk build/files build/run
+      - name: Result
+        id: result
+        if: always() && steps.play.conclusion != 'skipped'
+        run: |
+          mkdir -p build/run
+          { echo '```'; cat build/run/result.txt 2>/dev/null || echo "no result: the emulator did not start or the run was cut off"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "text<<END_OF_RESULT"; tail -60 build/run/result.txt 2>/dev/null || echo "no result"; echo END_OF_RESULT; } >> "$GITHUB_OUTPUT"
+          tail -c 20000000 build/run/logcat.txt > build/run/logcat_end.txt 2>/dev/null || true
+          rm -f build/run/logcat.txt
+          (cd build/run && zip -q ../android-run-log.zip ./*.txt) || true
+          # one sheet to look at first
+          python3 - <<'P'
+          import glob
+          from PIL import Image, ImageDraw
+          files = sorted(glob.glob("build/run/*.png"))
+          pics = []
+          for f in files:
+              try:
+                  pics.append((f.split("/")[-1], Image.open(f).convert("RGB")))
+              except Exception as e:
+                  print(f, e)
+          if pics:
+              w, h = 800, 360
+              rows = (len(pics) + 1) // 2
+              sheet = Image.new("RGB", (w * 2, (h + 24) * rows))
+              d = ImageDraw.Draw(sheet)
+              for k, (name, im) in enumerate(pics):
+                  im.thumbnail((w, h))
+                  x, y = k % 2 * w, k // 2 * (h + 24)
+                  sheet.paste(im, (x, y + 24)); d.text((x + 6, y + 6), name, fill="white")
+              sheet.save("build/run/00_sheet.jpg", quality=85)
+          P
+          ls -la build/run
+      - name: Publish pictures and log
+        if: always() && steps.result.conclusion == 'success'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: android-run
+          name: GODSEED on an Android emulator
+          prerelease: true
+          fail_on_unmatched_files: false
+          files: |
+            build/run/*.png
+            build/run/*.jpg
+            build/android-run-log.zip
+          body: |
+            ${{ github.sha }} on Android API ${{ env.API }} (${{ steps.image.outputs.target }}): **${{ steps.play.outcome }}**. Look at 00_sheet.jpg first. Pictures with other numbers than the sheet's are from an older run.
+            ```
+            ${{ steps.result.outputs.text }}
+            ```

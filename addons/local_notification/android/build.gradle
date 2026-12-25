@@ -1,14 +1,16 @@
-// The LocalNotification plugin for Godot 4.3 (plugin version 2). Same Android versions as Godot's own template.
-plugins { id 'com.android.library' version '8.2.0' }
+// The LocalNotification plugin for Godot 4.7.2 (plugin version 2). Same versions as Godot's own Android template
+// (android_source.zip, config.gradle): change them together with the engine.
+plugins { id 'com.android.library' version '8.6.1' }
 
 android {
     namespace 'com.kingatdhe.godseed.notify'
-    compileSdk 34
+    compileSdk 36
+    buildToolsVersion '36.1.0'
     defaultConfig {
-        minSdk 21
-        targetSdk 34
+        minSdk 24
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
+    testOptions { targetSdk = 36 } // the tests run under the rules the game runs under
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -16,7 +18,7 @@ android {
 }
 
 dependencies {
-    compileOnly 'org.godotengine:godot:4.3.0.stable'
-    androidTestImplementation 'androidx.test:runner:1.5.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    compileOnly 'org.godotengine:godot:4.7.2.stable'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
 }

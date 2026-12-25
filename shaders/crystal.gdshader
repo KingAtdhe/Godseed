@@ -2,8 +2,8 @@ shader_type spatial;
 // Hollow crystal growths (MapProps._crystals): vertex colour r = 0 at the root .. 1 at the tip, UV.x = across the facet (0 and 1
 // are its edges). Dark smoky glass with a light burning inside: a core that shifts against the surface as the camera moves,
 // flaws that hang in the glass, worn bright edges, sky on the facets that face it. No texture reads.
-uniform vec3 tint : source_color = vec3(0.20, 0.68, 0.76);
-uniform vec3 deep : source_color = vec3(0.035, 0.085, 0.17);
+uniform vec3 tint : source_color = vec3(0.4845, 0.8434, 0.886);
+uniform vec3 deep : source_color = vec3(0.206, 0.3227, 0.4492);
 uniform float inner_light = 1.0;
 varying vec3 opos;
 varying vec3 view_o;

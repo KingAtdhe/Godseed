@@ -23,7 +23,7 @@ uniform vec3 pal_a[6] : source_color;
 uniform vec3 pal_b[6] : source_color;
 uniform vec3 pal_hair[6] : source_color;
 uniform vec3 pal_skin[4] : source_color;
-uniform vec3 house : source_color = vec3(0.70, 0.13, 0.09);
+uniform vec3 house : source_color = vec3(0.8543, 0.3959, 0.3318);
 varying vec3 tint;
 varying float glow;
 

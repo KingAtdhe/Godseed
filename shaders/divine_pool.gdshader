@@ -3,7 +3,7 @@ shader_type spatial;
 // breathing. No texture reads, no lighting.
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
 
-uniform vec3 colour : source_color = vec3(1.0, 0.6, 0.25);
+uniform vec3 colour : source_color = vec3(1.0, 0.7977, 0.5371);
 uniform float strength = 0.55;
 
 void fragment() {

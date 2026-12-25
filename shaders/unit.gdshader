@@ -21,15 +21,15 @@ uniform float metal_scale = 1.0;      // some Tripo maps call leather metal
 uniform float rough_add = 0.0;
 uniform float pulse = 0.0;            // the Hollow's light breathes
 uniform float rim_amount = 1.0;
-uniform vec3 rim_col : source_color = vec3(1.0, 0.9, 0.74);
+uniform vec3 rim_col : source_color = vec3(1.0, 0.9547, 0.8756);
 
 uniform float fill = 0.12;            // light that comes from where you look: the sun stands behind the enemy, faces would drown in shade
-uniform vec3 fill_col : source_color = vec3(1.0, 0.93, 0.84);
+uniform vec3 fill_col : source_color = vec3(1.0, 0.9686, 0.9261);
 
 // the painted world steel mirrors (Look.unit_air sets them for a cave or a night)
-uniform vec3 gs_sky : source_color = vec3(0.42, 0.56, 0.80);
-uniform vec3 gs_horizon : source_color = vec3(1.0, 0.95, 0.84);
-uniform vec3 gs_earth : source_color = vec3(0.16, 0.13, 0.10);
+uniform vec3 gs_sky : source_color = vec3(0.68, 0.7736, 0.9063);
+uniform vec3 gs_horizon : source_color = vec3(1.0, 0.9777, 0.9261);
+uniform vec3 gs_earth : source_color = vec3(0.4366, 0.3959, 0.3492);
 
 instance uniform vec4 cloth : source_color = vec4(0.7, 0.1, 0.08, 0.0);   // a = how much of it
 instance uniform vec4 vary = vec4(0.0);     // tone, warmth, saturation, phase

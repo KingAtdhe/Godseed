@@ -5,11 +5,11 @@ render_mode cull_back;
 
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
-uniform vec3 cover : source_color = vec3(0.24, 0.34, 0.12);
+uniform vec3 cover : source_color = vec3(0.5271, 0.618, 0.3811);
 uniform float cover_amount = 0.5;
 uniform float tile = 2.6;
 uniform vec4 glow : source_color = vec4(0.0);      // light from the lava at its foot (a = how high, metres)
-uniform vec3 soil : source_color = vec3(0.16, 0.12, 0.08);
+uniform vec3 soil : source_color = vec3(0.4366, 0.3811, 0.3133);
 
 varying vec3 wp;
 varying vec3 wn;

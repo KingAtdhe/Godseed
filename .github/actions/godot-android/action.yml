@@ -1,0 +1,92 @@
+name: Godot ready for an Android export
+# What android-apk.yml and android-run.yml share: Godot and its Android build template, the plugins, the imported art.
+# To move to another engine version: GODOT below, the versions in addons/*/android/build.gradle (from config.gradle in the
+# new android_source.zip), gradle-version in notification-plugin.yml. See docs/GODOT.md "Round 53".
+inputs:
+  gradle:
+    description: Install the Gradle template and build the two plugins ("false" for the plain export)
+    default: "true"
+outputs:
+  godot:
+    description: The Godot binary
+    value: ${{ steps.names.outputs.godot }}
+runs:
+  using: composite
+  steps:
+    - name: Names
+      id: names
+      shell: bash
+      run: |
+        GODOT=4.7.2
+        {
+          echo "version=$GODOT"
+          echo "templates=$HOME/.local/share/godot/export_templates/$GODOT.stable"
+          echo "godot=$HOME/godot/Godot_v$GODOT-stable_linux.x86_64"
+          echo "settings=editor_settings-${GODOT%.*}.tres"
+        } >> "$GITHUB_OUTPUT"
+    - name: Free disk space
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
+        df -h /
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "17"
+    - name: Cache Godot and export templates
+      id: godot-cache
+      uses: actions/cache@v5
+      with:
+        path: |
+          ~/godot
+          ${{ steps.names.outputs.templates }}
+        key: godot-${{ steps.names.outputs.version }}-stable-templates
+    - name: Download Godot and the export templates
+      if: steps.godot-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        V: ${{ steps.names.outputs.version }}
+        TEMPLATES: ${{ steps.names.outputs.templates }}
+      run: |
+        mkdir -p ~/godot "$TEMPLATES"
+        cd ~/godot
+        URL=https://github.com/godotengine/godot/releases/download/$V-stable
+        wget -q "$URL/Godot_v$V-stable_linux.x86_64.zip"
+        unzip -q Godot_v$V-stable_linux.x86_64.zip && rm Godot_v$V-stable_linux.x86_64.zip
+        wget -q "$URL/Godot_v$V-stable_export_templates.tpz"
+        # only the Android ones: the whole file is 1.3 GB
+        unzip -q -j Godot_v$V-stable_export_templates.tpz templates/android_debug.apk templates/android_release.apk \
+          templates/android_source.zip templates/version.txt -d "$TEMPLATES"
+        rm Godot_v$V-stable_export_templates.tpz
+        test "$(cat "$TEMPLATES/version.txt")" = "$V.stable"
+    - name: Debug keystore and editor settings
+      shell: bash
+      run: |
+        test -f ~/debug.keystore || keytool -genkeypair -v -keystore ~/debug.keystore -storepass android -alias androiddebugkey \
+          -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+        mkdir -p ~/.config/godot
+        printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '[resource]' \
+          "export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"" \
+          "export/android/java_sdk_path = \"$JAVA_HOME\"" \
+          "export/android/debug_keystore = \"$HOME/debug.keystore\"" \
+          'export/android/debug_keystore_user = "androiddebugkey"' \
+          'export/android/debug_keystore_pass = "android"' > ~/.config/godot/${{ steps.names.outputs.settings }}
+    - name: Install Godot's Android build template
+      if: inputs.gradle == 'true'
+      shell: bash
+      env:
+        TEMPLATES: ${{ steps.names.outputs.templates }}
+      run: |
+        mkdir -p android/build
+        unzip -q "$TEMPLATES/android_source.zip" -d android/build
+        cp "$TEMPLATES/version.txt" android/.build_version
+        touch android/build/.gdignore
+        chmod +x android/build/gradlew
+    - name: Build the Android plugins (notifications, Google Play)
+      if: inputs.gradle == 'true'
+      shell: bash
+      run: tools/build_android_plugins.sh
+    - name: Import assets
+      # SLIM: textures, animations and meshes cut down for the phone (tools/slim_import.gd)
+      shell: bash
+      run: SLIM=1 GODOT=${{ steps.names.outputs.godot }} timeout 5400 tools/import.sh
