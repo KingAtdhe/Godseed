@@ -137,7 +137,10 @@ if start; then
 	if tap_to continue world/WorldMap 150; then
 		sleep 45
 		shot island
-		if tap_to corner city/City 240; then
+		tap corner      # the city's card
+		sleep 25
+		shot city_card
+		if tap_to enter_city city/City 240; then
 			sleep 40
 			shot city
 		fi

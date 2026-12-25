@@ -86,6 +86,10 @@ func _run() -> void:
 	_tap("continue", _button("Continue"))
 	await _go("res://scenes/world/WorldMap.tscn")
 	_tap("corner", _button("My city"))      # the city from the island, the world map from the city: the same place
+	current_scene._open_site(current_scene.gen.site("home"))      # at home a tap there opens the city's card, and its button goes in
+	await process_frame
+	await process_frame
+	_tap("enter_city", _button("Enter city"))
 	await _go("res://scenes/city/City.tscn")
 	_tap("corner_city", _button("World map"))
 	g.raid = {"lord": "lord1", "name": "Lord Varric", "level": 8, "army": g.raid_army(8, 0.8), "arrive": g.clock + 12.0}
