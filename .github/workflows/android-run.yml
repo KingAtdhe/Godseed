@@ -11,6 +11,10 @@ on:
         description: Android API level of the emulator
         type: string
         default: "36"
+      gpu:
+        description: The emulator's -gpu mode
+        type: string
+        default: swiftshader_indirect
   push:
     branches: [claude/godseed-assets]
     paths:
@@ -37,6 +41,14 @@ jobs:
       SIZE: 1280x576
     steps:
       - uses: actions/checkout@v5
+      - name: Colour textures as ASTC instead of ETC2
+        # The emulator's software GPU (SwiftShader) forgets that an ETC2 texture is to be read as sRGB: every scene looked washed out
+        # (25 Dec 2026, docs/GODOT.md "Round 53"). ASTC goes another way through the emulator and comes out right. Phones have neither problem.
+        run: |
+          grep -lE '^compress/mode=2' art/terrain/*.import art/world/nature/*.import art/textures/*.import | grep -v '_N\.png' \
+            | xargs sed -i 's#^compress/high_quality=false#compress/high_quality=true#'
+          git diff --stat | tail -1
+          echo "SLIM_FORMAT=astc" >> "$GITHUB_ENV"
       - name: Godot, templates, plugins, imported art
         id: godot
         uses: ./.github/actions/godot-android
@@ -54,10 +66,10 @@ jobs:
           python3 tools/packs.py --whole
           sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/x86_64=false/x86_64=true/' export_presets.cfg
           rm -f pack_version.txt
-          # Godot paces its frames with Google's Swappy, whose present call fails on the emulator ("VkResult error 5"): the game stood
-          # still at a black title in the first run (25 Dec 2026). Off for this APK only; phones keep it.
-          sed -i 's|^window/handheld/orientation=.*|&\nwindow/frame_pacing/android/enable_frame_pacing=false|' project.godot
-          grep -A12 '^\[display\]' project.godot | grep frame_pacing
+          # the colour chart (tests/ is not exported)
+          mkdir -p emu
+          cp tests/probes/android_chart.gd emu/ && cp -r tests/chart emu/chart
+          sed 's#res://tests/probes/#res://emu/#' tests/probes/AndroidChart.tscn > emu/AndroidChart.tscn
           ${{ steps.godot.outputs.godot }} --headless --path . --export-debug "Android" build/godseed-x86_64.apk
           ls -la build
           python3 tools/check_pages.py build/godseed-x86_64.apk
@@ -89,7 +101,7 @@ jobs:
           ram-size: 6144M
           disk-size: 6144M
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: tools/android_run.sh build/godseed-x86_64.apk build/files build/run
       - name: Result

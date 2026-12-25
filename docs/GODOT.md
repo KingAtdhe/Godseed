@@ -2569,10 +2569,16 @@ library is not built for those. Engine: 4.7.2 stable, templates from the same re
   recordings that were missing on this branch. New in 4.7: a `-s` script is compiled whole before the autoloads exist, so a probe must not name a class that
   names `Game` (MapProps, GodLook, MarchView, Gallery...): use `load("res://...gd")`. `monkey_probe` may print "Lambda capture ... was freed": every such lambda
   checks its object first.
-- **First emulator run (25 Dec 2026, Android 16 image with 16 KB pages): failed, but useful.** The game installs, its libraries and the three plugins load, Vulkan
-  with the Mobile renderer starts and the title scene opens; then the present call fails (`VkResult error 5`), the screen stays black and no tap arrives. Suspected,
-  not proven: Swappy, the frame pacing Godot uses on Android since 4.4 (`display/window/frame_pacing/android/enable_frame_pacing`). It is off in the
-  emulator's APK now and stays on for phones, as Godot advises. **If a real phone ever shows a black title, switch that setting off first.** When a tap does nothing
-  the run now also keeps a picture and the stacks of all threads (`stacks.txt` in the log's zip). The camera hole is switched on before the start: switched on later,
-  Android restarts the app.
-
+- **The black title of the first emulator run was Swappy**, the frame pacing Godot uses on Android since 4.4: its present call failed (`VkResult error 5`) and the
+  game stood still; without it the game plays. `project.godot` now has `window/frame_pacing/android/enable_frame_pacing=false` for **every** APK: nobody
+  here can try a phone, a black screen at the start is the worst fault there is, and without Swappy frames go out as they did up to 4.3, which ran on a real phone. What
+  it costs: frames may come a little less evenly, most at 30 a second (battery saver). Switch it on again only with a phone at hand.
+- **The washed-out scenes on the emulator are the emulator's fault, not a phone's.** Colour textures came out as if they were not sRGB: with `source_color` taken off the
+  textures here, twelve sampled points match the emulator within 3 of 255 (without: up to 85 off), and what uses no colour texture (the sea) was right all along.
+  Light, tone mapping, adjustment, quality and the phone's sky settings change nothing. Cause: Godot stores a texture as plain ETC2 and looks at it through an sRGB view;
+  the emulator's software GPU (SwiftShader, `ImageView::getFormat`) unpacks ETC2 into a copy and reads that copy in its own, plain format. A phone's GPU reads ETC2 itself, through
+  the view. So nothing changes in the game; `android-run.yml` builds its APK with ASTC in place of ETC2 (`SLIM_FORMAT=astc`), which takes another way through the emulator.
+- **Colour chart**: `tests/probes/android_chart.gd` prints what a renderer makes of known colours, formats and lights (`CHART` lines, also at the head of the emulator's
+  `result.txt`, with a verdict for each texture format). When a device's picture looks wrong, compare those lines first. Here: `godot --path . res://tests/probes/AndroidChart.tscn`.
+  A debug build on Android opens the scene named in `user://open.txt` once.
+- The emulator run switches the camera hole on before the start (switched on later, Android restarts the app) and keeps a picture and the stacks of all threads when a tap does nothing.

@@ -9,6 +9,7 @@ extends SceneTree
 ##   textures    the phone's version (etc2) of every 3D texture: size and format by use (SIZES). The PC version (s3tc)
 ##               stays as imported. To SEE what the phone gets: tools/phone_view.sh.
 ##   animations  keys thinned and rounded, clips nothing plays emptied (see _slim_scene).
+## SLIM_FORMAT=astc: no ETC2, for the emulator, whose software GPU reads ETC2 colours wrongly (android-run.yml).
 ## SLIM_FORMAT=etc2 keeps the same sizes in ETC2: the way back should a phone ever show ASTC wrongly.
 ## Remembers what it did in .godot/slim.json, so a second run only does what changed.
 const VERSION := 2
@@ -144,6 +145,8 @@ func _add(src: String) -> void:
 			j["out"] = out
 			j["px"] = px
 			j["fmt"] = "etc2" if OS.get_environment("SLIM_FORMAT") == "etc2" else _format(src.trim_prefix("res://"))
+			if OS.get_environment("SLIM_FORMAT") == "astc" and j["fmt"] == "etc2":
+				j["fmt"] = "astc4"
 			j["how"] = "v%d %s %d" % [VERSION, j["fmt"], px]
 		"scene":
 			j["kind"] = "scene"

@@ -35,3 +35,6 @@ addons/*/bin/
 addons/*/android/.gradle/
 addons/*/android/build/
 pack_version.txt
+
+# Pictures of the colour chart (tests/probes/android_chart.gd), made before the emulator APK is built
+tests/chart/

@@ -97,5 +97,6 @@ func _run() -> void:
 	var f := FileAccess.open(out + "/taps.txt", FileAccess.WRITE)
 	f.store_string("\n".join(taps) + "\n")
 	f.close()
+	load("res://tests/probes/android_chart.gd").make()   # the colour chart's pictures, in the project: the APK carries them
 	print("FILES in ", out, ": ", ", ".join(taps))
 	quit(0 if taps.size() == 6 else 1)

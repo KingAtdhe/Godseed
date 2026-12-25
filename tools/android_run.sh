@@ -104,6 +104,26 @@ LOGCAT=$!
 adb install -g "$APK" | tee -a "$RES"
 adb shell pm list packages | grep -q "$PKG" || fail "not installed"
 
+# --- known colours: what this renderer makes of them (tests/probes/android_chart.gd)
+say "== colour chart"
+adb shell run-as $PKG mkdir -p files
+echo res://emu/AndroidChart.tscn | adb shell run-as $PKG sh -c "'cat > files/open.txt'"
+from=$(here)
+adb shell am start -W -n $PKG/com.godot.game.GodotAppLauncher > /dev/null
+wait_for "CHART done" 240 "$from" || fail "the colour chart did not finish"
+grep -o "CHART .*" "$LOG" | tee -a "$RES"
+python3 - "$RES" <<-'P' | tee -a "$RES"
+	import re, sys
+	v = {m[0]: tuple(map(int, m[1:])) for m in re.findall(r"^CHART (\w+) +(\d+) +(\d+) +(\d+)\s*$", open(sys.argv[1]).read(), re.M)}
+	right, raw = (94, 140, 58), (163, 196, 131)          # the picture as colour, and what comes out when sRGB is forgotten
+	near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) <= 8
+	for k in ("rgb8", "etc2", "astc4", "astc8"):
+	    c = v.get("tex_%s_srgb" % k)
+	    if c:
+	        print("colours in %s: %s" % (k, "right" if near(c, right) else "WRONG, sRGB is forgotten" if near(c, raw) else "WRONG %s" % (c,)))
+P
+adb shell am force-stop $PKG
+
 # --- a new realm
 say "== a new realm"
 if start; then
