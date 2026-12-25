@@ -55,7 +55,7 @@ func Metrics(w *sim.World, g *gate.Gate, st *store.Store) *metrics.Set {
 		return out
 	})
 	s.Vec("godseed_paths_total", "counter", "Path searches.", "result", func() map[string]int64 {
-		h, m := w.Map.PathStats()
+		h, m := w.PathStats()
 		return map[string]int64{"cached": h, "searched": m}
 	})
 	if st != nil {
@@ -214,6 +214,18 @@ func Admin(w *sim.World, g *gate.Gate, m *metrics.Set, sv *Saver, healthy func()
 			}
 		}
 		if !w.Grant(r.FormValue("player"), s, u) {
+			return nil, missing
+		}
+		return done, nil
+	})
+	do("/admin/raise", func(r *http.Request) (any, error) {
+		l := map[string]int{}
+		for k := range rules.R.Buildings {
+			if n, err := num(r, k); err == nil {
+				l[k] = int(n)
+			}
+		}
+		if !w.Raise(r.FormValue("player"), l) {
 			return nil, missing
 		}
 		return done, nil

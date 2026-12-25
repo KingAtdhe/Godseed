@@ -501,6 +501,7 @@ type Rules struct {
 	Battle struct {
 		GodWorth      []float64 `json:"god_worth"`
 		ChampionWorth float64   `json:"champion_worth"`
+		LevelWorth    []float64 `json:"level_worth"`
 		WinShare      float64   `json:"win_share"`
 		LoseShare     float64   `json:"lose_share"`
 		MaxShare      float64   `json:"max_share"`

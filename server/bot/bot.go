@@ -9,10 +9,12 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"sort"
+	"sync"
 	"time"
 
 	"godseed/server/client"
 	"godseed/server/rules"
+	"godseed/server/sim"
 	"godseed/server/worldmap"
 )
 
@@ -205,6 +207,14 @@ func (b *Bot) act(ctx context.Context) {
 	if m.Who.ID == 0 {
 		return // nothing arrived yet
 	}
+	if h := b.C.LandHash(); h != b.Land.Hash { // a new Age: new land
+		m, err := lands(ctx, b.URL, h)
+		if err != nil || m.Hash != h {
+			return
+		}
+		b.Land, b.near, b.center = m, nil, 0
+		return
+	}
 	// look at the map around the city, sometimes elsewhere
 	if chunk := (m.Who.R+256)>>5*17 + (m.Who.Q+256)>>5; time.Since(b.looked) > 90*time.Second || b.center == 0 {
 		q, r := m.Who.Q, m.Who.R
@@ -228,8 +238,10 @@ func (b *Bot) act(ctx context.Context) {
 		b.build(ctx, m)
 	case k < 48:
 		b.train(ctx, m)
-	case k < 74:
+	case k < 71:
 		b.march(ctx, m)
+	case k < 74:
+		b.rally(ctx, m)
 	case k < 80:
 		b.study(ctx, m)
 	case k < 85:
@@ -263,7 +275,7 @@ func (b *Bot) act(ctx context.Context) {
 			b.call(ctx, "find", false, obj{"name": l[b.r.IntN(len(l))].Name})
 		}
 	default:
-		b.call(ctx, "chat_history", false, obj{"to": "world"})
+		b.call(ctx, []string{"chat_history", "standings", "records", "season"}[b.r.IntN(4)], false, obj{"to": "world"})
 	}
 }
 
@@ -418,22 +430,32 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 			}
 		}
 	}
-	if m.Limits.Rally == 0 || len(m.Rallies) > 3 {
-		return
-	}
 	u, n := some(m, m.Limits.March, true)
 	if n < 10 {
 		return
 	}
 	in := obj{"units": u, "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
-	if at, mine := b.place(m); at >= 0 && b.r.IntN(3) > 0 {
+	if float64(b.Think)*b.C.Welcome.Speed > float64(time.Minute) { // a fast world: give the others a chance to come
+		in["minutes"] = 60
+	}
+	at, mine := b.place(m)
+	for try := 0; at < 0 && try < 4; try++ {
+		at, mine = b.place(m)
+	}
+	if at >= 0 && b.r.IntN(3) > 0 {
 		if mine {
 			u, _ := some(m, 20, false)
 			b.call(ctx, "march", true, obj{"kind": "reinforce", "site": at, "units": u})
-		} else {
+		} else if pl := rules.R.Places[worldmap.KindName[b.Land.Sites[at].Kind]]; b.C.Holder(at) != 0 && b.r.IntN(2) == 0 ||
+			sim.Strength(&u) > 0.9*pl.Strength*rules.O.HollowHost[worldmap.KindName[b.Land.Sites[at].Kind]] {
+			b.call(ctx, "march", true, obj{"kind": "attack", "site": at, "units": u}) // strong enough alone
+		} else if m.Limits.Rally > 0 && len(m.Rallies) < 4 {
 			in["site"] = at
 			b.call(ctx, "rally", true, in)
 		}
+		return
+	}
+	if m.Limits.Rally == 0 || len(m.Rallies) > 3 {
 		return
 	}
 	if l := b.C.Cities(); b.r.IntN(2) == 0 && len(l) > 0 {
@@ -478,7 +500,18 @@ func (b *Bot) place(m client.Me) (site int, mine bool) {
 		return -1, false
 	}
 	sort.Slice(l, func(i, j int) bool { return l[i].dist < l[j].dist })
-	c := l[b.r.IntN(min(len(l), 8))]
+	pick := l[:min(len(l), 8)]
+	if b.r.IntN(2) == 0 {
+		pick = l
+	}
+	c := pick[b.r.IntN(len(pick))]
+	way := worldmap.Gaps(m.Way)
+	if c.site >= 1 && c.site <= 18 {
+		way |= 1 << (c.site - 1)
+	}
+	if b.Land.Path(h, b.Land.Sites[c.site].Pos, way) == nil {
+		return -1, false
+	}
 	return c.site, c.mine
 }
 
@@ -516,6 +549,23 @@ func (b *Bot) ally(ctx context.Context, m client.Me) {
 		n := Name(b.r)
 		b.call(ctx, "alliance_new", true, obj{"name": "House " + n, "tag": fmt.Sprintf("%c%c%c", n[0], 'a'+rune(b.r.IntN(26)), 'a'+rune(b.r.IntN(26))), "text": "Bots of the realm. Everybody is welcome."})
 	}
+}
+
+var landMu sync.Mutex
+var landNow *worldmap.Map
+
+// lands downloads a season's land once for all bots of this process.
+func lands(ctx context.Context, url, hash string) (*worldmap.Map, error) {
+	landMu.Lock()
+	defer landMu.Unlock()
+	if landNow == nil || landNow.Hash != hash {
+		m, err := client.Land(ctx, url)
+		if err != nil {
+			return nil, err
+		}
+		landNow = m
+	}
+	return landNow, nil
 }
 
 var lines = []string{"Good hunting, Keepers.", "The Hollow are strong tonight.", "Anyone near the river ford?", "My god is waking up.", "Trading grain for stories.",

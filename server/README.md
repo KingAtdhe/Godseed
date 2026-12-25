@@ -84,9 +84,7 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 The next round, and where it goes:
 
-- **Dominion**: the Gates and the Heart can be held, but nothing is counted yet.
 - **Behemoth raids, ruins, wandering events.**
-- **The end of the season**: day, phases and Age run; nothing happens on day 56 and nothing is carried over.
 
 Also missing: champions, gear and talents (a march's leader counts nothing yet, `Lead.Champion` waits for it), Aspects and divine powers,
 speed-ups and anything that spends Ichor, Sigils or Relics (they are collected), Rites, weekly events and missions, double Faith for late joiners,
@@ -105,6 +103,10 @@ They are in `rules/online.json` or follow from the game's own numbers:
   city that keeps an army at home. That protects small players; rallies (100 + 60 troops a Rally Hall level) are the answer to big ones.
 - **The Hollow in Passes and shrines** are the game's garrisons times 10 (outer Pass), 20 (inner), 15 (shrine), 3 (Gate, Heart): the game's
   numbers are made for one player, here an alliance comes (`hollow_host`).
+- **The Tide** (`tide_place_share`, `sack_shield_hours`): one swarm a day for every city without a shield, a third of the held places every eight hours.
+  Swarms do not come to newcomers under their shield.
+- **A new Age** makes new land from the seed and the season's number, and gives every player who has an account a new city. Alliances stay
+  together. Sigils and Relics do not carry over, as in the game. Everybody without Dominion gets 100 Ichor.
 - **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from
   the same city within 24 hours (producer, 25 Dec 2026).
 - **Newcomers' shields** of 72 hours are the design's; so are "no attack two or more stages down" and the free teleport.

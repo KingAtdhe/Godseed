@@ -425,13 +425,7 @@ func (w *World) attackAt(p *Player, m *March) {
 	wall := rules.R.City.WallGuard[t.B["walls"]]
 	wall = 1 - (1-wall)*(1-Breach(&all, mult)) // siege opens the walls, as in the game's fought battles
 	att := w.mustered(army, 1)
-	godHome := t.GodOut == 0 && t.GodRest <= w.now
-	def := Strength(&t.Army) * Lead{God: godHome, Stage: stage(t), Attack: w.attack(t), Defence: w.defence(t)}.factor(wall)
-	guards := w.guards(t)
-	for _, g := range guards {
-		o := w.players[g.Owner]
-		def += Strength(&g.Units) * Lead{Attack: w.attack(o), Defence: w.defence(o)}.factor(wall)
-	}
+	def, guards := w.defend(t, wall)
 	res := Fight(att, def)
 
 	part := w.bleed(army, res.AttLoses, fightField)

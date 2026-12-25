@@ -29,9 +29,13 @@ func (b *bench) arrive(id float64) *March {
 func (b *bench) restart() {
 	b.t.Helper()
 	was := b.level()
-	db := store.State{}
-	store.Apply(db, b.Batch())
-	w, err := New(Config{Clock: func() time.Time { return b.real }}, db)
+	if b.db == nil {
+		b.db = store.State{}
+	}
+	if bt := b.Batch(); bt != nil {
+		store.Apply(b.db, bt)
+	}
+	w, err := New(Config{Clock: func() time.Time { return b.real }}, b.db)
 	if err != nil {
 		b.t.Fatal(err)
 	}

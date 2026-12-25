@@ -250,6 +250,7 @@ func (w *World) me(p *Player) []section {
 		{"incoming", w.incoming(p)},
 		{"rallies", w.rallyViews(p)},
 		{"way", uint32(w.gaps(p))},
+		{"fame", map[string]any{"keeper": keeperLevel(p), "earned": p.Keeper, "titles": append([]Title{}, p.Titles...), "pantheon": append([]God{}, p.Pantheon...)}},
 		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": rules.R.City.Hospital[p.B["hospital"]], "builders": w.builders(p),
 			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
 		{"ally", ally},
@@ -286,6 +287,9 @@ func (w *World) incoming(p *Player) []any {
 		if m.Player == p.ID || m.Player == 0 && p.Ally != 0 && w.heldBy(m.Site) == p.Ally {
 			l = append(l, m)
 		}
+	}
+	if p.Swarm > w.now && p.Swarm-w.now <= warning(p) && p.Shield < p.Swarm {
+		out = append(out, map[string]any{"march": 0, "by": 0, "name": "", "end": p.Swarm, "size": 3, "hollow": true})
 	}
 	sortMarches(l)
 	for _, m := range l {
@@ -612,6 +616,10 @@ func (w *World) Look(slice int, real time.Time) {
 	defer w.unlock()
 	if slice == 0 {
 		w.publish()
+		if rules.R.PhaseOf(w.day()) == "ascension" && (real.Sub(w.stoodAt) > time.Minute || w.held != w.stood && real.Sub(w.stoodAt) > 5*time.Second) {
+			w.stoodAt, w.stood = real, w.held
+			w.toAll("standings", w.standingsView())
+		}
 	}
 	for id, x := range w.watch {
 		if int(id%10) != slice || x.quiet {

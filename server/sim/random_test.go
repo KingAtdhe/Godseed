@@ -67,7 +67,7 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 				left -= n
 			}
 		}
-		for i := 1; i < 55 && r.IntN(3) > 0; i++ { // mostly one that can be reached
+		for i := 0; i < 55 && r.IntN(3) > 0; i++ { // mostly one that can be reached
 			if b.mayTake(p, i) == nil && r.IntN(3) == 0 && b.way(p, p.Pos, b.Map.Sites[i].Pos, i) != nil {
 				site = i
 				break
@@ -173,7 +173,7 @@ func (b *bench) level() Totals {
 // stock, no troop from nowhere or lost without a grave, no goods made or destroyed on the way between two cities.
 // Every so often the world is stored, thrown away and opened again. SEEDS=n plays more worlds.
 func TestRandomPlay(t *testing.T) {
-	seeds := 3
+	seeds := 4
 	if n, err := strconv.Atoi(os.Getenv("SEEDS")); err == nil {
 		seeds = n
 	}
@@ -192,7 +192,7 @@ func TestRandomPlay(t *testing.T) {
 			ps = append(ps, p)
 		}
 		b.pass(73 * time.Hour)
-		b.SetDay(16)
+		b.SetDay([]int{16, 37, 44, 53, 1, 30}[seed%6]) // another part of the season each time, two go on into the next one
 		steps := 4000
 		if testing.Short() {
 			steps = 800
@@ -252,9 +252,9 @@ func TestRandomPlay(t *testing.T) {
 		for range b.rallies {
 			rl++
 		}
-		t.Logf("seed %d: %d rallies fought, %d open, %d sieges; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Rallies, rl, s.Sieges, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
+		t.Logf("seed %d, season %d: %d rallies fought, %d open, %d sieges; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, b.m.Season, s.Rallies, rl, s.Sieges, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
 		spoils += tot.Plunder.Sum()
-		if tot.Dead == 0 {
+		if tot.Dead == 0 && b.m.Season == 1 { // a new Age begins without graves
 			t.Error("nothing happened in this world")
 		}
 	}

@@ -96,7 +96,7 @@ One account plays on one phone: a second sign-in closes the first connection wit
 
 ## 4. The land
 
-The land never changes during a season. `hello` gives its hash; when the phone has no file of that name yet, get
+The land never changes during a season; every season has new land (push `new_season`). `hello` gives its hash; when the phone has no file of that name yet, get
 `/v1/land` (about 38 KB) and keep it. The body is a **gzip file** (sent as plain bytes, do not let the HTTP client unpack
 it: `HTTPRequest.accept_gzip` may stay on, there is no `Content-Encoding`). Unpacked: one line of JSON, a newline (byte
 10), then the tiles.
@@ -143,7 +143,8 @@ old one whole.**
 | `train` | list of `{type, n, next, unit, end}`: one troop at `next`, then one every `unit` ms, the last at `end`. The army is not pushed for every troop: count them yourself, the server corrects it every 15 s and at the end of each batch. |
 | `marches` | your marches, section 6, with `units, carry, god, to {q, r, site, city}` as well |
 | `guests` | allies' troops in your city: `{march, by, name, units}` |
-| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves`. With `site` it is aimed at a place your alliance holds. |
+| `fame` | `keeper` (level over all Ages), `earned`, `titles: [{season, age, title}]`, `pantheon: [{season, age, domain, body, stage, faith, rank, dominion, title}]` |
+| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves`. With `site` it is aimed at a place your alliance holds. `hollow: true` (march and by 0) is a swarm of the Hollow Tide. |
 | `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `rally` (troops your own rally holds, 0 = no Rally Hall), `sanctum` (highest level now) |
 | `rallies` | the alliance's rallies: `{id, by, name, ph (call, out), leaves, end, room, target, to, parts: [{march, by, name, n, ph, end}]}`. `room` = troops that still fit. |
 | `way` | bit set like `season.open`: the Passes and Gates your alliance holds, so your marches go through |
@@ -201,6 +202,8 @@ subscribe there.
 | `time` | | `{world, speed, real}` | |
 | `token` | | `{token, expires}` | |
 | `season` | | as in `hello` | |
+| `standings` | | `{standings: [{id, name, tag, dominion, gates, heart}], ends}`, the ten best | |
+| `records` | | `{records: [{season, age, standings, gods: [{name, domain, body, stage}]}]}`, newest first | |
 | `build` *key* | `id` | `{end}` | `locked max_level busy not_enough` |
 | `research` *key* | `id` | `{end}` | `locked max_level busy not_enough` |
 | `train` *key* | `type`, `n` (1-500; 10 batches wait at most) | {} | `locked full not_enough` |
@@ -279,6 +282,9 @@ message costs nothing but patience: a client that does not stop is disconnected 
 | `march` | `{march, why}`: it turned around: `empty gone shielded is_ally not_ally stage_gap own_city full cancelled too_late no_path` |
 | `rally` | `{rally, by, name, leaves}`: an ally calls a rally |
 | `place` | `{site, alliance, was, by, name, tag}`: a place changed hands; sent to both alliances |
+| `standings` | as the command, in Ascension once a minute and when a Gate or the Heart changes hands |
+| `age_over` | `{season, age, standings, gods}`: day 55, the Age is decided. `gods` are the winners' (statues for the next Age). |
+| `new_season` | `{season, land}`: a new Age begins. **Throw the map away, download the land again** (`land` is its new hash; site ids mean other places now) and `sub` again. `me` comes with the new city. |
 | `shrines` | `{faith}`: the day's Faith from your alliance's shrines |
 | `relief` | `{march, by}`: an ally's troops have arrived in your city |
 | `mail` | a new report, as in `mail_list` |
@@ -295,6 +301,8 @@ message costs nothing but patience: a client that does not stop is disconnected 
   `faith` (lost when sacked) in a defence. `won` is always from the reader's side.
 - A report of a rally also has `rally: {by, with [ids], troops}`; `sent wounded dead loot` are then your own part.
 - `siege` (a battle for a place): `side (attack, defence) won site place from (alliance, 0 = Hollow) sent wounded dead foes foe_lost loot odds`, in a defence also `foe`
+- `swarm` (the Tide's attack on your city): `won sent wounded dead loot (won: the prize, lost: what they took) faith odds`
+- `age` (day 55): `season age rank of dominion title ichor winner`. `rank` 0 = your alliance earned no Dominion.
 - `relief`: your troops fought in an ally's city: `won host foe sent wounded dead`
 - `scout`: a lair `site kind level foes strength back`, a field `site kind level left back`, a place `site place from foes strength`, a city `city at exact stage stock hidden walls army guests strength`.
   `exact: false` = rounded guesses, because their Watchtower is higher than yours. `veiled: true` = an Ossuary hides the army.
@@ -355,6 +363,17 @@ Then send again, with their old keys, the commands that never got an answer.
 | 4005 | too many messages |
 | 4006 | the account was deleted |
 | 4007 | another protocol version is needed: ask for an update of the app |
+
+## The season
+
+56 days: Awakening 1-14, Shrine Wars 15-35, the Hollow Tide 36-42, Ascension 43-54, Interregnum 55-56, then day 1 of the next Age.
+
+- **Tide:** lairs are 2 levels stronger and come back sooner. Once a day a swarm attacks every city that has no shield, with 80% of the strength
+  of the player's whole army on the first day and 150% on the last; it is seen by the Watchtower. A win pays the game's horde reward, a loss
+  is a sack. Every 8 hours the Hollow attack about a third of the held Passes and shrines.
+- **Ascension:** each Gate earns its holder 1 Dominion a minute, the Heart 6. Most Dominion at the end of day 54 wins.
+- **Rewards:** first 1000 Ichor and *Ascended*, second 500, third 400, both *Exalted*, all others with Dominion 200 and *Steadfast*, everybody else 100.
+- **The next Age** keeps names, alliances, mail, chat, Ichor, speed-ups, champions, looks, Keeper level, titles and the Pantheon. Everything else begins again.
 
 ## 10. Rules a client should show
 

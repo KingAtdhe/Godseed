@@ -90,6 +90,7 @@ type Me struct {
 			By int64 `json:"by"`
 		} `json:"parts"`
 	} `json:"rallies"`
+	Way  uint32 `json:"way"`
 	Ally *struct {
 		ID   int64  `json:"id"`
 		Tag  string `json:"tag"`
@@ -186,6 +187,7 @@ type Client struct {
 	places map[int]int64 // who holds what
 	open   uint32        // Passes and Gates whose day has come
 	phase  string
+	land   string // hash of the season's land
 	day    int
 	bad    []string // broken promises of the server
 }
@@ -241,6 +243,7 @@ func (c *Client) read() {
 				}
 				var w Welcome
 				json.Unmarshal(f.D, &w)
+				c.land = w.Land
 				c.open, c.phase, c.day = w.Season.Open, w.Season.Phase, w.Season.Day
 				if json.Unmarshal(f.D, &x); !x.Resumed {
 					c.seq, c.me, c.cities, c.ver, c.seen = 0, Me{}, map[int64]City{}, map[int]int64{}, map[int64]March{}
@@ -322,6 +325,13 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 		}
 		json.Unmarshal(d, &x)
 		c.open, c.phase, c.day = x.Open, x.Phase, x.Day
+	case "new_season":
+		var x struct {
+			Land string `json:"land"`
+		}
+		json.Unmarshal(d, &x)
+		c.land = x.Land
+		c.cities, c.seen, c.empty, c.places = map[int64]City{}, map[int64]March{}, map[int]int64{}, map[int]int64{}
 	case "place":
 		var x struct {
 			Site     int   `json:"site"`
@@ -499,6 +509,13 @@ func (c *Client) Places(flat []int64) {
 	for i := 0; i+1 < len(flat); i += 2 {
 		c.places[int(flat[i])] = flat[i+1]
 	}
+}
+
+// LandHash names the land of the running season.
+func (c *Client) LandHash() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.land
 }
 
 // Season is the day, the phase and which Passes and Gates can be taken.

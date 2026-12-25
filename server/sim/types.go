@@ -108,38 +108,42 @@ func (p *Prod) now(t int64) float64 {
 
 // Player is a Keeper and the one city they have.
 type Player struct {
-	ID      int64            `json:"id"`
-	Name    string           `json:"name"`
-	Domain  string           `json:"dom"`
-	Bot     bool             `json:"bot,omitempty"`
-	Pos     Hex              `json:"pos"`
-	Born    int64            `json:"born"`
-	Seen    int64            `json:"seen"`
-	At      int64            `json:"at"` // everything below is true as of this moment
-	Stock   Stock            `json:"stock"`
-	Debt    int64            `json:"debt"` // grain eaten but not yet taken, in grain * ms / hour
-	Army    Units            `json:"army"`
-	Hurt    Units            `json:"hurt"`
-	B       map[string]int   `json:"b"`
-	Prod    map[string]*Prod `json:"prod"`
-	Build   []*Job           `json:"build,omitempty"`
-	Tech    map[string]int   `json:"tech,omitempty"`
-	Study   *Job             `json:"study,omitempty"`
-	Train   []*Batch         `json:"train,omitempty"`
-	TrainAt int64            `json:"tat,omitempty"` // when the next troop is ready
-	HealAt  int64            `json:"hat,omitempty"`
-	Starve  int64            `json:"starve,omitempty"` // since when there is no Grain (training and healing stand still)
-	Faith   int64            `json:"faith"`            // everything ever earned: it sets the god's stage
-	Wound   int64            `json:"wound,omitempty"`  // the god is Wounded until
-	Shield  int64            `json:"shield,omitempty"` // newcomer shield until
-	GodOut  int64            `json:"god,omitempty"`    // the march the god leads
-	GodRest int64            `json:"rest,omitempty"`   // the god rests until
-	Ally    int64            `json:"ally,omitempty"`
-	Block   []int64          `json:"block,omitempty"`
-	TeleAt  int64            `json:"tele,omitempty"`
-	Raids   []Raid           `json:"raids,omitempty"`  // cities plundered lately
-	Sacked  bool             `json:"sacked,omitempty"` // the shield is the one after a sack, not the newcomer's
-	Rev     int64            `json:"rev"`              // rises with every change
+	ID       int64            `json:"id"`
+	Name     string           `json:"name"`
+	Domain   string           `json:"dom"`
+	Bot      bool             `json:"bot,omitempty"`
+	Pos      Hex              `json:"pos"`
+	Born     int64            `json:"born"`
+	Seen     int64            `json:"seen"`
+	At       int64            `json:"at"` // everything below is true as of this moment
+	Stock    Stock            `json:"stock"`
+	Debt     int64            `json:"debt"` // grain eaten but not yet taken, in grain * ms / hour
+	Army     Units            `json:"army"`
+	Hurt     Units            `json:"hurt"`
+	B        map[string]int   `json:"b"`
+	Prod     map[string]*Prod `json:"prod"`
+	Build    []*Job           `json:"build,omitempty"`
+	Tech     map[string]int   `json:"tech,omitempty"`
+	Study    *Job             `json:"study,omitempty"`
+	Train    []*Batch         `json:"train,omitempty"`
+	TrainAt  int64            `json:"tat,omitempty"` // when the next troop is ready
+	HealAt   int64            `json:"hat,omitempty"`
+	Starve   int64            `json:"starve,omitempty"` // since when there is no Grain (training and healing stand still)
+	Faith    int64            `json:"faith"`            // everything ever earned: it sets the god's stage
+	Wound    int64            `json:"wound,omitempty"`  // the god is Wounded until
+	Shield   int64            `json:"shield,omitempty"` // newcomer shield until
+	GodOut   int64            `json:"god,omitempty"`    // the march the god leads
+	GodRest  int64            `json:"rest,omitempty"`   // the god rests until
+	Ally     int64            `json:"ally,omitempty"`
+	Block    []int64          `json:"block,omitempty"`
+	TeleAt   int64            `json:"tele,omitempty"`
+	Raids    []Raid           `json:"raids,omitempty"`  // cities plundered lately
+	Sacked   bool             `json:"sacked,omitempty"` // the shield is the one after a sack, not the newcomer's
+	Swarm    int64            `json:"swarm,omitempty"`  // when the Tide's next swarm is here
+	Titles   []Title          `json:"titles,omitempty"`
+	Pantheon []God            `json:"pantheon,omitempty"`
+	Keeper   int64            `json:"keeper,omitempty"` // all Faith earned in all Ages
+	Rev      int64            `json:"rev"`              // rises with every change
 
 	// The books: Stock = In - Out, always. Troops: Made = Army + Hurt + on marches + Dead.
 	In      Stock `json:"in"`
@@ -244,14 +248,15 @@ type Member struct {
 }
 
 type Alliance struct {
-	ID      int64             `json:"id"`
-	Name    string            `json:"name"`
-	Tag     string            `json:"tag"`
-	Text    string            `json:"text"`
-	Open    bool              `json:"open"`
-	Created int64             `json:"at"`
-	Members map[int64]*Member `json:"m"`
-	Asks    map[int64]int64   `json:"asks,omitempty"` // who wants to join, since when
+	ID       int64             `json:"id"`
+	Name     string            `json:"name"`
+	Tag      string            `json:"tag"`
+	Text     string            `json:"text"`
+	Open     bool              `json:"open"`
+	Created  int64             `json:"at"`
+	Members  map[int64]*Member `json:"m"`
+	Asks     map[int64]int64   `json:"asks,omitempty"` // who wants to join, since when
+	Dominion int64             `json:"dom,omitempty"`  // points x ms
 }
 
 // ChatMsg is one line of a channel: "world" or "ally:<id>".
@@ -275,13 +280,17 @@ type Report struct {
 
 // meta is the world's own row.
 type meta struct {
-	Seed   uint64  `json:"seed"`
-	Hash   string  `json:"hash"`
-	Now    int64   `json:"now"`  // world time when last saved
-	Real   int64   `json:"real"` // unix ms at that moment
-	Speed  float64 `json:"speed"`
-	Season int     `json:"season"`
-	Begin  int64   `json:"begin"` // world time the season began
-	NextID int64   `json:"next"`
-	Void   Stock   `json:"void"` // plunder whose other side left with a deleted account
+	Seed    uint64  `json:"seed"`
+	Hash    string  `json:"hash"`
+	Now     int64   `json:"now"`  // world time when last saved
+	Real    int64   `json:"real"` // unix ms at that moment
+	Speed   float64 `json:"speed"`
+	Season  int     `json:"season"`
+	Begin   int64   `json:"begin"` // world time the season began
+	NextID  int64   `json:"next"`
+	Scored  int64   `json:"scored,omitempty"`  // Dominion is counted up to here
+	Crowned int     `json:"crowned,omitempty"` // the last season that was decided
+	Land    uint64  `json:"land,omitempty"`    // seed of this season's land
+	Median  int     `json:"median,omitempty"`  // the world's median god stage
+	Void    Stock   `json:"void"`              // plunder whose other side left with a deleted account
 }

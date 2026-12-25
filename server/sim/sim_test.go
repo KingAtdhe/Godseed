@@ -21,6 +21,7 @@ type bench struct {
 	t    testing.TB
 	real time.Time
 	keys int
+	db   store.State // of restart()
 }
 
 func newBench(t testing.TB) *bench {

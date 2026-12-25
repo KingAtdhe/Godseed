@@ -13,6 +13,7 @@ type Totals struct {
 	Accounts, Players, Marches, Alliances int
 	Stock, In, Out, Plunder               Stock
 	Troops, Dead                          int64
+	Season, Day, Held                     int
 }
 
 // Check looks for anything that cannot be: negative goods, troops that came from nowhere, goods that vanished between
@@ -29,6 +30,12 @@ func (w *World) Check() (Totals, []string) {
 	}
 	t.Accounts, t.Players, t.Marches, t.Alliances = len(w.accounts), len(w.players), len(w.marches), len(w.allies)
 	void := w.m.Void
+	t.Season, t.Day = w.m.Season, w.day()
+	w.eachPlace(func(_ int, s *SiteState) {
+		if s != nil && s.Ally != 0 {
+			t.Held++
+		}
+	})
 	var transit Stock
 	for _, m := range w.marches {
 		transit.Add(&m.Spoil)

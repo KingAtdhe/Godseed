@@ -76,6 +76,8 @@ func init() {
 		"sub":             cmd(reads, cSub),
 		"overview":        cmd(reads, cOverview),
 		"place":           cmd(reads, cPlace),
+		"standings":       cmd(reads, cStandings),
+		"records":         cmd(reads, cRecords),
 		"find":            cmd(reads, cFind),
 		"city":            cmd(reads, cCity),
 		"season":          cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),

@@ -143,6 +143,7 @@ func (w *World) give(p *Player, s Stock) Stock {
 		}
 		s[rules.Faith] = int64(math.Round(float64(s[rules.Faith]) * k))
 		p.Faith += s[rules.Faith]
+		p.Keeper += s[rules.Faith]
 	}
 	p.Stock.Add(&s)
 	p.In.Add(&s)
@@ -506,18 +507,34 @@ func (w *World) newPlayer(a *Account, name, fold, domain string) (*Player, error
 	if !ok {
 		return nil, no(EWorldFull, "no free ground left")
 	}
+	p := w.fresh(h)
+	p.ID, p.Name, p.Domain, p.Bot = a.ID, name, domain, a.Bot
+	w.adopt(p)
+	w.settleIn(p)
+	return p, nil
+}
+
+// fresh is a city as the game begins it, at a place.
+func (w *World) fresh(h Hex) *Player {
 	r := rules.R
-	p := &Player{ID: a.ID, Name: name, Domain: domain, Bot: a.Bot, Pos: h, Born: w.now, Seen: w.now, At: w.now,
-		B: map[string]int{}, Prod: map[string]*Prod{}, Tech: map[string]int{}, Shield: w.now + int64(r.World.ShieldSecs*1000),
-		Stock: r.Start.Resources, In: r.Start.Resources, Army: r.Start.Army, Made: r.Start.Army}
+	p := &Player{Pos: h, Born: w.now, Seen: w.now, At: w.now, B: map[string]int{}, Prod: map[string]*Prod{}, Tech: map[string]int{},
+		Shield: w.now + int64(r.World.ShieldSecs*1000), Stock: r.Start.Resources, In: r.Start.Resources, Army: r.Start.Army, Made: r.Start.Army}
 	for id, l := range r.StartBuildings {
 		p.B[id] = l
 	}
-	w.adopt(p)
+	return p
+}
+
+// settleIn puts a fresh city on the map and starts its production.
+func (w *World) settleIn(p *Player) {
+	if w.cityAt[p.Pos] != p.ID {
+		w.cityAt[p.Pos] = p.ID
+		w.sectorN[worldmap.Sector(p.Pos)]++
+	}
 	w.rebase(p, w.speeds(p))
+	p.shown = w.power(p)
 	w.cityChanged(p)
 	w.touch(p)
-	return p, nil
 }
 
 func (w *World) nameFree(name string, minLen, maxLen int) (string, string, error) {
