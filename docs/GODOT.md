@@ -2504,3 +2504,18 @@ Rules: the GDD's "Monetization and fair play". Money buys time, convenience and 
 - **`addons/play_store`**: own small Android library (Billing Library 8.0.0; the official Godot plugin's version-8 releases want a newer Android SDK and Kotlin than Godot 4.3's template). Built by `tools/build_android_plugins.sh` in the workflow only.
 - **Not there yet**: purchases are checked on the phone only (the online server must validate every token), rewarded ads (need an ad account and a consent form), city themes. Never tried against the real Google Play: that needs the app and its products in a Play Console test track.
 - **Pictures**: `tests/probes/shop_shots.gd` (every tab, `OWN=1` with things bought, `ONLY=trail|god|battle` for looks in the game; prints cut, tight or wide texts).
+
+## Round 53: the last two bosses (25 Dec 2026)
+- **The Drowned Choir, the Bone Bell** (`tools/blender/sculpt_bosses.py choir|bell`) have skeletons and clips `idle walk slash hurt cheer death` like Rotroot and the Tidelord: plain RiggedUnits, no `beast`,
+  no lunge by code; `SLUMP` and `PACE` keep only the old ones, the pace is in `STRIDE`, the steps in `StepTimes`. The blow lands at 45% of `slash`. Their death ends where it should: `RiggedUnit.SINKS` keeps `_settle` off them.
+- **How they move.** The Bell (22 bones): six feet stand on their points (IK from hip to claw, a claw leans over its point), three carry and three reach; the bell hangs in the cage and answers late, the tongue later still and
+  stops at the rim. Blow: up on its hind legs, both front scythes come down and the bell is flung out before the ribs. Roar: tolls three times. Death: legs give, the cage breaks on the ground, the bell falls off its hook onto it and its
+  light (a bone of its own) goes into the ground. The Choir (45 bones): twelve points down its middle are posed (`pose()` in `choir()`), everybody on it goes along; on the move a wave of lifting goes round the ring, a coil on the ground
+  stays where it lies (`tread`). Blow: faces draw breath, the neck goes back, the great face comes down over its own coils with the jaw open. Every singer (10), nine arms, hair, beard and jaw have bones.
+- **The Choir's body**: each singer has shoulders, ribs and arms pressed into the serpent, a wet winding sheet in bands with faces under it, chain, weed, glaze cracks and tears on the masks. 14,101 triangles (was 14,085), one 1024 px set.
+- **sculpt.py**: relief 10 wet cloth, 11 chain, 12 crazed china; `P.paint` a brush over the weights (the jaw); `P.keep` parts that stay whole: what lies inside another part is thrown away, which left holes when the two moved apart.
+  `keys(t, rows)` takes "in" / "out" at the end of a row. Mind the loop variables in a clip function: a channel that never changes is not written, so a mistake there is silent.
+- `foot_tips.gd` knows the claws' points and the undersides of two coils (the joints are far above them). `battle_film.gd` takes `EVERY=1 COUNT=240` for a video. Portraits and cards of the two rendered again (`render_subjects.gd`,
+  `compose_portraits.py`, not `portraits.sh`, which would set the figures back to quality 0.9).
+- **Checked**: motion_probe (blow off by -0.09 s Choir, -0.01 s Bell; the ground slips 0% under both walks), check_scripts, units, loop, pace, steps, silence, battle, behemoth, content, troops, quality, blend (no pop from either);
+  every clip and both bosses' battles by eye. Not checked: a phone, and nobody has listened to the Choir's new footfalls (`step_heavy`, twice a cycle).

@@ -67,6 +67,7 @@ func _physics_process(_d: float) -> bool:
 					mid = u.global_position * c
 		if c > 0:
 			b.cam.distance = float(OS.get_environment("DIST")) if OS.get_environment("DIST") != "" else 17.0
+			b.cam._zoom_target = b.cam.distance   # (it crept back to where the battle opens)
 			b.cam.look_at_point(mid / c)
 	var every := int(OS.get_environment("EVERY")) if OS.get_environment("EVERY") != "" else 20
 	var count := int(OS.get_environment("COUNT")) if OS.get_environment("COUNT") != "" else 24
