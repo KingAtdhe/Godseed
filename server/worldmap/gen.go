@@ -36,9 +36,10 @@ const (
 	Pass2 // inner wall
 	Gate
 	Heart
+	Behemoth // a lair only a rally can beat
 )
 
-var KindName = []string{"node", "lair", "shrine", "pass1", "pass2", "gate", "heart"}
+var KindName = []string{"node", "lair", "shrine", "pass1", "pass2", "gate", "heart", "behemoth"}
 
 const (
 	RGodwell = iota
@@ -501,6 +502,34 @@ func (m *Map) scatter(r rng) {
 				}
 			}
 			put(Site{Kind: Shrine, Level: 8, Pos: at})
+		}
+	}
+	for _, g := range []struct {
+		name string
+		ring int
+		rad  float64
+		turn float64
+	}{{"outer", ROuter, 0.5, 20}, {"heart", RHeart, 0.5, -20}} { // a Behemoth in every sector, off the straight way to the Pass
+		lo, hi := float64(c.Wall1), float64(c.Radius)
+		if g.ring == RHeart {
+			lo, hi = float64(c.Wall2), float64(c.Wall1)
+		}
+		for s := 0; s < 6; s++ {
+			for k := 0; k < c.Behemoths[g.name]; k++ {
+				at := polar(sectorAng(s)+g.turn-float64(k)*2*g.turn, (lo+(hi-lo)*g.rad)*0.92)
+				for d := 0; d < 40; d++ {
+					found := false
+					each(at, d, func(h Hex) {
+						if !found && open(h) && m.Ring(h) == g.ring {
+							at, found = h, true
+						}
+					})
+					if found {
+						put(Site{Kind: Behemoth, Level: rules.R.Behemoth.Level, Pos: at})
+						break
+					}
+				}
+			}
 		}
 	}
 	rings := []struct {

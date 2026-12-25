@@ -235,7 +235,7 @@ func (w *World) me(p *Player) []section {
 	}
 	return []section{
 		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "sacked": p.Sacked && p.Shield > w.now, "bot": p.Bot}},
-		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest}},
+		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest, "double": w.lateFaith(p) > 1}},
 		{"power", w.power(p)},
 		{"aspects", map[string]any{"picks": p.Aspects, "body": p.body(), "holds": p.BodySet, "rebirths": rules.R.Gods.Rebirths - p.Reborn}},
 		{"powers", powers},
@@ -258,7 +258,9 @@ func (w *World) me(p *Player) []section {
 		{"way", uint32(w.gaps(p))},
 		{"fame", map[string]any{"keeper": keeperLevel(p), "earned": p.Keeper, "titles": append([]Title{}, p.Titles...), "pantheon": append([]God{}, p.Pantheon...)}},
 		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": bedsAll(p), "builders": w.builders(p),
-			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
+			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1)), "ichor_minutes": w.ichorLeft(p)}},
+		{"rites", w.ritesView(p)},
+		{"pass", map[string]any{"points": p.Pass, "step": w.passStep(p), "got": append([]string{}, p.PassGot...), "bought": p.PassFor == w.m.Season}},
 		{"ally", ally},
 		{"mail", map[string]any{"unread": unread(p), "last": last}},
 	}

@@ -183,6 +183,7 @@ func (w *World) give(p *Player, s Stock) Stock {
 		if p.Wound > w.now {
 			k *= 0.5
 		}
+		k *= w.lateFaith(p)
 		s[rules.Faith] = int64(math.Round(float64(s[rules.Faith]) * k))
 		p.Faith += s[rules.Faith]
 		p.Keeper += s[rules.Faith]
@@ -323,16 +324,7 @@ func (w *World) settle(p *Player, t int64) {
 			w.rebase(p, was)
 			w.push(p.ID, "done", map[string]any{"research": j.ID, "to": j.To})
 		case what == 2:
-			b := p.Train[0]
-			p.Army[b.T]++
-			p.Made[b.T]++
-			if b.N--; b.N == 0 {
-				p.Train = p.Train[1:]
-				w.push(p.ID, "done", map[string]any{"train": rules.R.Order[b.T]})
-			}
-			if len(p.Train) > 0 {
-				p.TrainAt = at + w.unitTime(p, p.Train[0])
-			}
+			w.trained(p, at)
 		case what == 3:
 			i := firstHurt(p)
 			if i < 0 {
@@ -348,6 +340,7 @@ func (w *World) settle(p *Player, t int64) {
 			if w.take(p, c) {
 				p.Hurt[i]--
 				p.Army[i]++
+				w.note(p, "heal", 1, at)
 			}
 			if i = firstHurt(p); i >= 0 {
 				p.HealAt = at + w.healTime(p, i)
@@ -360,6 +353,20 @@ func (w *World) settle(p *Player, t int64) {
 	}
 	w.eat(p, t, up)
 	w.hunger(p, up)
+}
+
+// trained: the next troop of the queue is ready.
+func (w *World) trained(p *Player, at int64) {
+	b := p.Train[0]
+	p.Army[b.T]++
+	p.Made[b.T]++
+	if b.N--; b.N == 0 {
+		p.Train = p.Train[1:]
+		w.push(p.ID, "done", map[string]any{"train": rules.R.Order[b.T]})
+	}
+	if len(p.Train) > 0 {
+		p.TrainAt = at + w.unitTime(p, p.Train[0])
+	}
 }
 
 // staged tells everybody when a god has grown.
@@ -579,6 +586,7 @@ func (w *World) newPlayer(a *Account, name, fold, domain string) (*Player, error
 	}
 	p := w.fresh(h)
 	p.ID, p.Name, p.Domain, p.Bot = a.ID, name, domain, a.Bot
+	p.Late = w.day() >= rules.O.LateDay
 	w.adopt(p)
 	w.settleIn(p)
 	return p, nil

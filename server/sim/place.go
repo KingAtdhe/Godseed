@@ -280,6 +280,12 @@ func (w *World) takeAt(p *Player, m *March) {
 		w.touch(w.players[g.Owner])
 	}
 	w.hand(m.Site, p.Ally, p.ID)
+	for _, x := range part {
+		w.note(x.p, "capture", 1, w.now)
+		if x.m.Champ != "" {
+			w.note(x.p, "champion_win", 1, w.now)
+		}
+	}
 	for i := len(army) - 1; i >= 0; i-- { // the riders first, then the march they ride with
 		w.post(army[i], m.Site)
 		w.touch(w.players[army[i].Owner])
@@ -355,6 +361,9 @@ func (w *World) placeView(site int) map[string]any {
 func cPlace(w *World, p *Player, in *struct {
 	Site int `json:"site"`
 }) (any, error) {
+	if in.Site >= 0 && in.Site < len(w.Map.Sites) && isBeast(w.Map, in.Site) {
+		return w.beastView(in.Site), nil
+	}
 	if in.Site < 0 || in.Site >= len(w.Map.Sites) || w.placeName(in.Site) == "" {
 		return nil, no(ENotFound, "no such place")
 	}

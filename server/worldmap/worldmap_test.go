@@ -42,7 +42,7 @@ func TestWorldLayout(t *testing.T) {
 		}
 		o := rules.O.Map
 		want := map[int]int{Node: o.Nodes["outer"] + o.Nodes["heart"] + o.Nodes["shrine"], SLair: o.Lairs["outer"] + o.Lairs["heart"] + o.Lairs["shrine"],
-			Shrine: 36, Pass1: 6, Pass2: 6, Gate: 6, Heart: 1}
+			Shrine: 36, Pass1: 6, Pass2: 6, Gate: 6, Heart: 1, Behemoth: 12}
 		for k, v := range want {
 			if kinds[k] != v {
 				t.Errorf("seed %d: %d of %s, want %d", seed, kinds[k], KindName[k], v)

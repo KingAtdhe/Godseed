@@ -107,7 +107,21 @@ type Me struct {
 		Points int  `json:"points"`
 		Out    bool `json:"out"`
 	} `json:"champions"`
-	Lead string `json:"lead"`
+	Lead  string `json:"lead"`
+	Rites struct {
+		List []struct {
+			ID   string `json:"id"`
+			N    int64  `json:"n"`
+			Goal int64  `json:"goal"`
+			Got  bool   `json:"got"`
+		} `json:"list"`
+		All bool `json:"all"`
+	} `json:"rites"`
+	Pass struct {
+		Step   int      `json:"step"`
+		Got    []string `json:"got"`
+		Bought bool     `json:"bought"`
+	} `json:"pass"`
 	Ally *struct {
 		ID   int64  `json:"id"`
 		Tag  string `json:"tag"`
@@ -329,6 +343,10 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.me.Champions = nil
 			case "aspects":
 				c.me.Aspects.Picks = nil
+			case "rites":
+				c.me.Rites.List, c.me.Rites.All = nil, false
+			case "pass":
+				c.me.Pass.Got = nil
 			case "rallies":
 				c.me.Rallies = nil
 			case "ally":

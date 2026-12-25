@@ -123,6 +123,7 @@ func (w *World) dawn() {
 		w.newSeason()
 		return
 	}
+	w.countMedian()
 	w.shrineDay()
 	switch rules.R.PhaseOf(d) {
 	case "tide":
@@ -408,7 +409,8 @@ func (w *World) refound(p *Player) {
 	q := w.fresh(h)
 	q.ID, q.Name, q.Domain, q.Bot, q.Seen, q.Ally, q.Block, q.Rev = p.ID, p.Name, p.Domain, p.Bot, p.Seen, p.Ally, p.Block, p.Rev
 	q.Titles, q.Pantheon, q.Keeper = p.Titles, p.Pantheon, p.Keeper
-	q.Champs, q.Lead = p.Champs, p.Lead
+	q.Champs, q.Lead, q.Own = p.Champs, p.Lead, p.Own
+	q.IchorWeek, q.IchorMins = p.IchorWeek, p.IchorMins
 	for _, r := range []rules.Res{rules.Ichor, rules.Speed5, rules.Speed60, rules.Speed480} {
 		q.Stock[r], q.In[r] = q.Stock[r]+p.Stock[r], q.In[r]+p.Stock[r]
 	}

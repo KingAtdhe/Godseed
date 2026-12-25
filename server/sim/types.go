@@ -64,6 +64,7 @@ const (
 	EWorldFull   = "world_full"
 	EUnavailable = "unavailable"
 	ELate        = "too_late"
+	EWeek        = "weekly_limit"
 )
 
 // Account is who signs in. A player has the same id.
@@ -154,6 +155,16 @@ type Player struct {
 	Effects  []Effect          `json:"effects,omitempty"`
 	Last     *LastFight        `json:"last,omitempty"`
 	Veil     int               `json:"veil,omitempty"` // marches that may still slip through Hollow-held Passes
+
+	Rites     *Rites   `json:"rites,omitempty"`
+	Pass      int      `json:"pass,omitempty"`    // points on the Season Pass
+	PassGot   []string `json:"passgot,omitempty"` // steps taken: f3, p3
+	PassFor   int      `json:"passfor,omitempty"` // the season the bought side is open for
+	Own       []string `json:"own,omitempty"`     // looks: look:ember, banner:rose, trail:petals
+	IchorWeek int      `json:"iweek,omitempty"`
+	IchorMins int64    `json:"imins,omitempty"`
+	Late      bool     `json:"late,omitempty"`  // joined when the season was on its way
+	Beast     int      `json:"beast,omitempty"` // the last day with a Behemoth's prize
 
 	Rev int64 `json:"rev"` // rises with every change
 

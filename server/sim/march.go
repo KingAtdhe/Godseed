@@ -270,6 +270,8 @@ func (w *World) marchDue(m *March) {
 				w.attackAt(p, m)
 			case w.placeName(m.Site) != "":
 				w.takeAt(p, m)
+			case isBeast(w.Map, m.Site):
+				w.beastAt(p, m)
 			default:
 				w.huntAt(p, m)
 			}
@@ -284,6 +286,9 @@ func (w *World) marchDue(m *March) {
 func (w *World) home(p *Player, m *March) {
 	p.Army.Add(&m.Units)
 	got := w.give(p, m.Loot)
+	if m.Kind == Gather {
+		w.note(p, "gather", m.Loot.Sum(), w.now)
+	}
 	p.Stock.Add(&m.Spoil)
 	p.In.Add(&m.Spoil)
 	p.LootIn.Add(&m.Spoil)
@@ -400,6 +405,12 @@ func (w *World) huntAt(p *Player, m *March) {
 			x.m.Loot.Add(&loot[i])
 		}
 		w.learn(x.p, x.m.Champ, lv, won)
+		if won {
+			w.note(x.p, "hunt", 1, w.now)
+			if x.m.Champ != "" {
+				w.note(x.p, "champion_win", 1, w.now)
+			}
+		}
 		d := map[string]any{"won": won, "site": m.Site, "level": lv, "foes": lair.Garrison, "sent": x.sent, "wounded": x.hurt,
 			"loot": x.m.Loot, "ours": int64(ours * 10), "theirs": int64(foes * 10)}
 		w.mail(x.p, "hunt", w.rallyNote(d, m, part), d)
@@ -474,6 +485,9 @@ func (w *World) attackAt(p *Player, m *March) {
 		w.learn(t, t.Lead, p.B["sanctum"], res.Won)
 	}
 	w.learn(p, m.Champ, t.B["sanctum"], !res.Won)
+	if !res.Won && m.Champ != "" {
+		w.note(p, "champion_win", 1, w.now)
+	}
 
 	var helpers []map[string]any
 	for _, x := range w.bleed(guards, res.DefLoses, fightField) {
@@ -580,6 +594,10 @@ func (w *World) scoutAt(p *Player, m *March) {
 			} else {
 				u := together(w.posted(m.Site))
 				d["foes"], d["strength"] = u, int64(Strength(&u)*10)
+			}
+		} else if s.Kind == worldmap.Behemoth {
+			for k, v := range w.beastView(m.Site) {
+				d[k] = v
 			}
 		} else if s.Kind == worldmap.SLair {
 			lv := w.lairLevel(m.Site)

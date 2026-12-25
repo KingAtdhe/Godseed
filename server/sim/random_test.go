@@ -57,7 +57,22 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(42) {
+	switch r.IntN(46) {
+	case 42:
+		for _, x := range b.ritesAt(p, b.now).List {
+			b.try(p, "rite_claim", obj{"id": x.ID})
+		}
+		b.try(p, "rite_all", obj{})
+		b.try(p, "pass_claim", obj{"step": 1 + r.IntN(5)})
+	case 43, 44:
+		for _, tg := range []string{"build:sanctum", "build:farm", "research", "train"} {
+			b.try(p, "speedup", obj{"target": tg, "item": []string{"m5", "h1", "h8"}[r.IntN(3)], "n": 1 + r.IntN(4)})
+			if r.IntN(3) == 0 {
+				b.try(p, "finish", obj{"target": tg})
+			}
+		}
+	case 45:
+		b.try(p, "rally", obj{"site": near(worldmap.Behemoth), "units": some(), "minutes": 5})
 	case 36, 37:
 		ids := rules.R.Gods.Order[p.Domain]
 		in := obj{"id": ids[r.IntN(3)]}
@@ -217,7 +232,12 @@ func TestRandomPlay(t *testing.T) {
 		var ps []*Player
 		for i := 0; i < 40; i++ {
 			p := b.player(fmt.Sprintf("Seed %d", i), rules.R.Domains[i%5])
-			b.gift(p, func() Stock { s := goods(200000); s[rules.Sigils], s[rules.Relics] = 60, 60; return s }(), units("Militia", 20+i*3, "Slinger", i))
+			b.gift(p, func() Stock {
+				s := goods(200000)
+				s[rules.Sigils], s[rules.Relics] = 60, 60
+				s[rules.Ichor], s[rules.Speed60] = 500, 5
+				return s
+			}(), units("Militia", 20+i*3, "Slinger", i))
 			if i%3 > 0 {
 				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1, "rallyhall": 1 + i%4})
 			}

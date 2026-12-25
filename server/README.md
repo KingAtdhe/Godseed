@@ -82,11 +82,7 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 ## Not done yet
 
-The next round, and where it goes:
-
-- **Behemoth raids, ruins, wandering events.**
-
-Also missing: a march's second champion, speed-ups and anything else that spends Ichor, Rites, weekly events and missions, double Faith for late joiners,
+Missing: ruins and wandering events, a march's second champion, weekly events and missions,
 the Market, alliance territory, tech, gifts, marks and pacts, private messages, translated chat, fights between marches or over
 a field, all teleports but the newcomer's, push notifications, checking purchases, Play Integrity, a page for moderators
 (there are commands on the operators' port).
@@ -109,6 +105,8 @@ They are in `rules/online.json` or follow from the game's own numbers:
 - **Powers and Aspects** use the game's numbers, but the design's real durations and recharges (`power_duration_scale`, `power_recharge_scale` 1): the
   game's are a tenth and a fifth of them, made for its short battles. What happens over seconds of a battle (healing, enemies standing
   unaware) counts as its share of 40 seconds (`fight_secs`).
+- **Behemoths** have four times the game's strength at the world's median god stage (`behemoth_host`) and pay each player once a day.
+- **Late joiners** (from day 3 on) earn double Faith until their god is at the world's median stage, counted once a day.
 - **A new Age** makes new land from the seed and the season's number, and gives every player who has an account a new city. Alliances stay
   together. Sigils and Relics do not carry over, as in the game. Everybody without Dominion gets 100 Ichor.
 - **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from

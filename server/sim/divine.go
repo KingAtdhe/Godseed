@@ -467,6 +467,7 @@ func cCast(w *World, p *Player, in *struct {
 		w.rush(p)
 	}
 	p.Ready[in.ID] = w.now + w.recharge(p, in.ID)
+	w.note(p, "power", 1, w.now)
 	out["ready"] = p.Ready[in.ID]
 	if hostile {
 		w.dropShield(p)

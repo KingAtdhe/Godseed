@@ -71,6 +71,11 @@ func init() {
 		"rally_join":       cmd(spends, cRallyJoin),
 		"rally_cancel":     cmd(changes, cRallyCancel),
 		"recall":           cmd(changes, cRecall),
+		"rite_claim":       cmd(spends, cRiteClaim),
+		"rite_all":         cmd(spends, cRiteAll),
+		"pass_claim":       cmd(spends, cPassClaim),
+		"speedup":          cmd(spends, cSpeedup),
+		"finish":           cmd(spends, cFinish),
 		"aspect":           cmd(changes, cAspect),
 		"rebirth":          cmd(changes, cRebirth),
 		"cast":             cmd(spends, cCast),
@@ -410,6 +415,7 @@ func cBuild(w *World, p *Player, in *inID) (any, error) {
 	t := msRound(float64(w.capped(p, b.Levels.Time[to])) / w.speeds(p).build)
 	j := &Job{ID: in.ID, To: to, Start: w.now, End: w.now + t, Total: t}
 	p.Build = append(p.Build, j)
+	w.note(p, "build", 1, w.now)
 	return map[string]any{"end": j.End}, nil
 }
 
@@ -439,6 +445,7 @@ func cResearch(w *World, p *Player, in *inID) (any, error) {
 	}
 	t := msRound(float64(w.capped(p, r.Time[to])) / w.speeds(p).build)
 	p.Study = &Job{ID: in.ID, To: to, Start: w.now, End: w.now + t, Total: t}
+	w.note(p, "research", 1, w.now)
 	return map[string]any{"end": p.Study.End}, nil
 }
 
@@ -477,6 +484,7 @@ func cTrain(w *World, p *Player, in *struct {
 	}
 	b := &Batch{T: i, N: in.N, Unit: w.capped(p, t.Time)}
 	p.Train = append(p.Train, b)
+	w.note(p, "train", in.N, w.now)
 	if len(p.Train) == 1 {
 		p.TrainAt = p.runs() + w.unitTime(p, b)
 	}
@@ -499,6 +507,9 @@ func cCollect(w *World, p *Player, in *inID) (any, error) {
 	}
 	if in.ID != "" && p.Prod[in.ID] == nil {
 		return nil, no(EBad, "this building produces nothing")
+	}
+	if got.Sum() > 0 {
+		w.note(p, "collect", 1, w.now)
 	}
 	before := stage(p)
 	got = w.give(p, got)
@@ -568,6 +579,13 @@ func (w *World) aim(p *Player, kind string, siteID *int, city, troops int64) (to
 		case w.placeName(site) != "" && (kind == Attack || kind == Rally):
 			if err := w.mayTake(p, site); err != nil {
 				return to, 0, err
+			}
+		case s.Kind == worldmap.Behemoth && (kind == Attack || kind == Hunt || kind == Rally):
+			if kind != Rally {
+				return to, 0, no(EBad, "only a rally can beat a Behemoth")
+			}
+			if st.Back > 0 {
+				return to, 0, no(EEmpty, "it was beaten today")
 			}
 		case w.placeName(site) != "" && kind == Reinforce:
 			if a := w.heldBy(site); a == 0 || a != p.Ally {

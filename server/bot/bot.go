@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -177,7 +178,7 @@ func (b *Bot) sites(q, r int) []int {
 	type sd struct{ i, d int }
 	var l []sd
 	for i, s := range b.Land.Sites {
-		if d := worldmap.Dist(s.Pos, h); d < 45 && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair) && b.Land.Ring(s.Pos) == worldmap.ROuter {
+		if d := worldmap.Dist(s.Pos, h); d < 45 && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair || s.Kind == worldmap.Behemoth) && b.Land.Ring(s.Pos) == worldmap.ROuter {
 			l = append(l, sd{i, d})
 		}
 	}
@@ -259,6 +260,9 @@ func (b *Bot) act(ctx context.Context) {
 			b.call(ctx, "chat", false, obj{"to": to, "text": lines[b.r.IntN(len(lines))]})
 		}
 	case k < 94:
+		if b.daily(ctx, m) {
+			return
+		}
 		if m.Mail.Unread > 0 {
 			b.call(ctx, "mail_list", false, obj{})
 			b.call(ctx, "mail_read", false, obj{"all": true})
@@ -366,6 +370,45 @@ func (b *Bot) divine(ctx context.Context, m client.Me) {
 		}
 		return
 	}
+}
+
+// daily takes what a day gives: Rites, steps of the Pass, a speed-up for the longest timer.
+func (b *Bot) daily(ctx context.Context, m client.Me) bool {
+	left := false
+	for _, r := range m.Rites.List {
+		if r.N >= r.Goal && !r.Got {
+			b.call(ctx, "rite_claim", true, obj{"id": r.ID})
+			return true
+		}
+		left = left || !r.Got
+	}
+	if !left && !m.Rites.All && len(m.Rites.List) > 0 {
+		b.call(ctx, "rite_all", true, obj{})
+		return true
+	}
+	if len(m.Pass.Got) < m.Pass.Step {
+		for s := 1; s <= m.Pass.Step; s++ {
+			if !slices.Contains(m.Pass.Got, fmt.Sprint("f", s)) {
+				b.call(ctx, "pass_claim", true, obj{"step": s})
+				return true
+			}
+		}
+	}
+	for _, j := range m.Build {
+		if to := j.End - b.C.Now(); to > 5*60*1000 {
+			for _, x := range []struct {
+				id  string
+				res rules.Res
+				ms  int64
+			}{{"h8", rules.Speed480, 8 * 3600000}, {"h1", rules.Speed60, 3600000}, {"m5", rules.Speed5, 300000}} {
+				if m.Stock.Have[x.res] > 0 && to >= x.ms {
+					b.call(ctx, "speedup", true, obj{"target": "build:" + j.ID, "item": x.id})
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // leader is a champion who is at home, "" when none is.
@@ -526,7 +569,7 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 		in["city"] = t.ID
 	} else {
 		for _, i := range b.sites(m.Who.Q, m.Who.R) {
-			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && x.Level >= rules.O.RallyLair && !b.C.Empty(i) {
+			if x := b.Land.Sites[i]; (x.Kind == worldmap.SLair && x.Level >= rules.O.RallyLair || x.Kind == worldmap.Behemoth && b.r.IntN(3) == 0) && !b.C.Empty(i) {
 				in["site"] = i
 				break
 			}
