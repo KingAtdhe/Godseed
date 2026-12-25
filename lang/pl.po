@@ -9214,10 +9214,6 @@ msgid "Plant the %s seed"
 msgstr "Zasadź nasiono: %s"
 
 #: scripts/ui/mission_card.gd
-msgid "Go"
-msgstr "Idź"
-
-#: scripts/ui/mission_card.gd
 msgid "All done"
 msgstr "Wszystko zrobione"
 
@@ -9296,6 +9292,10 @@ msgstr "Misja %d z %d"
 #: scripts/ui/mission_card.gd
 msgid "Claim"
 msgstr "Odbierz"
+
+#: scripts/ui/mission_card.gd
+msgid "Go"
+msgstr "Idź"
 
 #: scripts/ui/mission_card.gd
 msgid "Reward and the chapter's gifts"
@@ -10130,10 +10130,6 @@ msgid "What is left of the gods' old houses. A march led by your champion can se
 msgstr "To, co zostało ze starych domów bogów. Marsz prowadzony przez czempiona może je przeszukać w poszukiwaniu Pieczęci i Relikwii."
 
 #: scripts/world/world_map.gd
-msgid "Hollow"
-msgstr "Wydrążeni"
-
-#: scripts/world/world_map.gd
 msgid "Your champion is away. Ruins need a champion to lead the search."
 msgstr "Twój czempion jest w drodze. Przeszukanie ruin wymaga czempiona."
 
@@ -10614,6 +10610,10 @@ msgid "Gate"
 msgstr "Brama"
 
 #: scripts/world/world_overlay.gd
+msgid "Hollow"
+msgstr "Wydrążeni"
+
+#: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "przeklęty"
 
@@ -10920,6 +10920,66 @@ msgstr "Czyny"
 #: words.txt
 msgid "Upkeep"
 msgstr "Utrzymanie"
+
+#: words.txt
+msgid "Gear"
+msgstr "Ekwipunek"
+
+#: words.txt
+msgid "Stages"
+msgstr "Etapy"
+
+#: words.txt
+msgid "Open"
+msgstr "Otwórz"
+
+#: words.txt
+msgid "Loot"
+msgstr "Łupy"
+
+#: words.txt
+msgid "Champions"
+msgstr "Czempioni"
+
+#: words.txt
+msgid "Plunder"
+msgstr "Grabież"
+
+#: words.txt
+msgid "Attackers"
+msgstr "Napastnicy"
+
+#: words.txt
+msgid "Besiegers"
+msgstr "Oblegający"
+
+#: words.txt
+msgid "Defenders"
+msgstr "Obrońcy"
+
+#: words.txt
+msgid "Godwell"
+msgstr "Źródło"
+
+#: words.txt
+msgid "Guards"
+msgstr "Straże"
+
+#: words.txt
+msgid "Restart"
+msgstr "Od nowa"
+
+#: words.txt
+msgid "Retreat"
+msgstr "Odwrót"
+
+#: words.txt
+msgid "Season"
+msgstr "Sezon"
+
+#: words.txt
+msgid "Showcase"
+msgstr "Pokaz"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

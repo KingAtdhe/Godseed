@@ -9214,10 +9214,6 @@ msgid "Plant the %s seed"
 msgstr ""
 
 #: scripts/ui/mission_card.gd
-msgid "Go"
-msgstr ""
-
-#: scripts/ui/mission_card.gd
 msgid "All done"
 msgstr ""
 
@@ -9295,6 +9291,10 @@ msgstr ""
 
 #: scripts/ui/mission_card.gd
 msgid "Claim"
+msgstr ""
+
+#: scripts/ui/mission_card.gd
+msgid "Go"
 msgstr ""
 
 #: scripts/ui/mission_card.gd
@@ -10130,10 +10130,6 @@ msgid "What is left of the gods' old houses. A march led by your champion can se
 msgstr ""
 
 #: scripts/world/world_map.gd
-msgid "Hollow"
-msgstr ""
-
-#: scripts/world/world_map.gd
 msgid "Your champion is away. Ruins need a champion to lead the search."
 msgstr ""
 
@@ -10614,6 +10610,10 @@ msgid "Gate"
 msgstr ""
 
 #: scripts/world/world_overlay.gd
+msgid "Hollow"
+msgstr ""
+
+#: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr ""
 
@@ -10919,4 +10919,64 @@ msgstr ""
 
 #: words.txt
 msgid "Upkeep"
+msgstr ""
+
+#: words.txt
+msgid "Gear"
+msgstr ""
+
+#: words.txt
+msgid "Stages"
+msgstr ""
+
+#: words.txt
+msgid "Open"
+msgstr ""
+
+#: words.txt
+msgid "Loot"
+msgstr ""
+
+#: words.txt
+msgid "Champions"
+msgstr ""
+
+#: words.txt
+msgid "Plunder"
+msgstr ""
+
+#: words.txt
+msgid "Attackers"
+msgstr ""
+
+#: words.txt
+msgid "Besiegers"
+msgstr ""
+
+#: words.txt
+msgid "Defenders"
+msgstr ""
+
+#: words.txt
+msgid "Godwell"
+msgstr ""
+
+#: words.txt
+msgid "Guards"
+msgstr ""
+
+#: words.txt
+msgid "Restart"
+msgstr ""
+
+#: words.txt
+msgid "Retreat"
+msgstr ""
+
+#: words.txt
+msgid "Season"
+msgstr ""
+
+#: words.txt
+msgid "Showcase"
 msgstr ""

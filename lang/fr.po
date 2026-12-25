@@ -9214,10 +9214,6 @@ msgid "Plant the %s seed"
 msgstr "Planter la graine : %s"
 
 #: scripts/ui/mission_card.gd
-msgid "Go"
-msgstr "Y aller"
-
-#: scripts/ui/mission_card.gd
 msgid "All done"
 msgstr "Tout est fait"
 
@@ -9296,6 +9292,10 @@ msgstr "Mission %d sur %d"
 #: scripts/ui/mission_card.gd
 msgid "Claim"
 msgstr "Prendre"
+
+#: scripts/ui/mission_card.gd
+msgid "Go"
+msgstr "Y aller"
 
 #: scripts/ui/mission_card.gd
 msgid "Reward and the chapter's gifts"
@@ -10130,10 +10130,6 @@ msgid "What is left of the gods' old houses. A march led by your champion can se
 msgstr "Ce qui reste des vieilles demeures des dieux. Une marche menée par ton champion peut y chercher sceaux et reliques."
 
 #: scripts/world/world_map.gd
-msgid "Hollow"
-msgstr "Creux"
-
-#: scripts/world/world_map.gd
 msgid "Your champion is away. Ruins need a champion to lead the search."
 msgstr "Ton champion est absent. Il faut un champion pour mener la fouille."
 
@@ -10614,6 +10610,10 @@ msgid "Gate"
 msgstr "Porte"
 
 #: scripts/world/world_overlay.gd
+msgid "Hollow"
+msgstr "Creux"
+
+#: scripts/world/world_overlay.gd
 msgid "cursed"
 msgstr "maudit"
 
@@ -10920,6 +10920,66 @@ msgstr "Hauts faits"
 #: words.txt
 msgid "Upkeep"
 msgstr "Entretien"
+
+#: words.txt
+msgid "Gear"
+msgstr "Équipement"
+
+#: words.txt
+msgid "Stages"
+msgstr "Stades"
+
+#: words.txt
+msgid "Open"
+msgstr "Ouvrir"
+
+#: words.txt
+msgid "Loot"
+msgstr "Butin"
+
+#: words.txt
+msgid "Champions"
+msgstr "Champions"
+
+#: words.txt
+msgid "Plunder"
+msgstr "Pillage"
+
+#: words.txt
+msgid "Attackers"
+msgstr "Assaillants"
+
+#: words.txt
+msgid "Besiegers"
+msgstr "Assiégeants"
+
+#: words.txt
+msgid "Defenders"
+msgstr "Défenseurs"
+
+#: words.txt
+msgid "Godwell"
+msgstr "Puits des Dieux"
+
+#: words.txt
+msgid "Guards"
+msgstr "Gardes"
+
+#: words.txt
+msgid "Restart"
+msgstr "Recommencer"
+
+#: words.txt
+msgid "Retreat"
+msgstr "Retraite"
+
+#: words.txt
+msgid "Season"
+msgstr "Saison"
+
+#: words.txt
+msgid "Showcase"
+msgstr "Vitrine"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

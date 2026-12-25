@@ -744,7 +744,7 @@ static func god(w: Node) -> void:
 		b.set_meta("fit_w", bw - 172.0)
 		b.add_theme_font_size_override("font_size", 22)
 		b.disabled = on
-	if room > 560.0 and not Game.can_change_domain():
+	if room > 640.0 and not tight and not Game.can_change_domain():
 		_god_powers(w, col, cw)
 	w._panel.visible = true
 

@@ -175,6 +175,28 @@ class Row:
 		add_child(c)
 		return c
 
+	## The stocks' pictures in one texture, near the size they are drawn at: one call for all of them.
+	static var _sheet := {}
+
+	static func _pictures(pics: Array) -> Dictionary:
+		var key := pics.map(func(t): return t.resource_path)
+		if _sheet.get("key", []) == key:
+			return _sheet
+		const S := 72
+		var img := Image.create((S + 4) * pics.size(), S + 4, false, Image.FORMAT_RGBA8)
+		_sheet = {"key": key}
+		for i in pics.size():
+			var one: Image = (pics[i] as Texture2D).get_image()
+			if one.is_compressed():
+				one.decompress()
+			one.clear_mipmaps()
+			one.convert(Image.FORMAT_RGBA8)
+			one.resize(S, S, Image.INTERPOLATE_LANCZOS)
+			img.blit_rect(one, Rect2i(0, 0, S, S), Vector2i((S + 4) * i + 2, 2))
+			_sheet[pics[i]] = QuadBatch.corners(Rect2(float((S + 4) * i + 2) / img.get_width(), 2.0 / img.get_height(), float(S) / img.get_width(), float(S) / img.get_height()))
+		_sheet["tex"] = ImageTexture.create_from_image(img)
+		return _sheet
+
 	## As wide as the numbers want, all in the room there is.
 	func _lay() -> void:
 		var n := 0
@@ -212,10 +234,11 @@ class Row:
 				b.plate(r, plate, 34.0, Color.WHITE.lerp(Color(1.5, 1.25, 0.8), c.flash))
 			else:
 				b.box(r, Color(0, 0, 0, 0.6))
+		var sheet := _pictures(chips.map(func(c): return c.icon).filter(func(t): return t != null))
 		for c in chips:
 			if c.icon:
 				var s: float = h + 6.0 + 8.0 * c.flash
-				b.rect(c.icon, Rect2(c.position + Vector2(h * 0.5 - s * 0.5, h * 0.5 - s * 0.5), Vector2(s, s)))
+				b.add(sheet["tex"].get_rid(), QuadBatch.corners(Rect2(c.position + Vector2(h * 0.5 - s * 0.5, h * 0.5 - s * 0.5), Vector2(s, s))), sheet[c.icon], Color.WHITE)
 		var dark := Color(0.04, 0.02, 0.01, 0.85)
 		for c in chips:
 			var room: float = c.size.x - h - 14.0

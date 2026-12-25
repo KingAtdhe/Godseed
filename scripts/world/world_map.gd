@@ -1680,7 +1680,7 @@ func _open_site(s: Dictionary) -> void:
 			else:
 				_text("What is left of the gods' old houses. A march led by your champion can search them for Sigils and " +
 						"Relics.")
-				_army_line(s, Game.guards(s["level"]), "Hollow")
+				_army_line(s, Game.guards(s["level"]), "Enemy")
 				_loot("Loot", Game.ruin_loot(s["level"]))
 				if Game.champion == "" or not Game.champion_home:
 					_text("Your champion is away. Ruins need a champion to lead the search.")
@@ -1723,7 +1723,7 @@ func _open_site(s: Dictionary) -> void:
 				var lv3: int = Saga.lair_level(Game, s["id"], int(s["level"]))   # the Tide and a Hollow wave, as start_battle
 				if Game.season_phase()["id"] == "tide":
 					_text(Lang.f("The Hollow Tide: this lair fights as level %d, and pays for it.", lv3))
-				_army_line(s, Game.guards(lv3), "Hollow")
+				_army_line(s, Game.guards(lv3), "Enemy")
 				var kin := HollowKin.panel_line(Game, s["id"], lv3)   # today's brood and chief
 				if kin != "":
 					_text(kin)
@@ -1738,7 +1738,7 @@ func _open_site(s: Dictionary) -> void:
 				_text(Lang.t("The biggest of the Hollow, a different one each day. It can be beaten once a day: bring your strongest army and your god.") +
 						(" " + Lang.t("The weekend's Behemoth Raid: half as much loot again.") if Events.behemoth_raid(
 						Time.get_unix_time_from_system()) else ""))
-				_host("Hollow", Game.guards(s["level"], "behemoth"))
+				_host("Enemy", Game.guards(s["level"], "behemoth"))
 				_loot("Loot", Game.behemoth_loot(int(s["level"])))
 				_send_rows("attack", s)
 		"node":
@@ -1808,12 +1808,12 @@ func _saga_site(s: Dictionary) -> bool:
 		var lv := int(s["level"])
 		if _vault:
 			var eb2 := Saga.event_battle(Game, "vault", id, lv)
-			_host("Hollow", eb2["enemy"])
+			_host("Enemy", eb2["enemy"])
 			_loot("Loot", Saga.vault_loot(Game, lv))
 			_text("And a Codex tablet while any are left.", 21)
 			_send_event = {"event": "vault"}
 		else:
-			_army_line(s, Game.guards(lv), "Hollow")
+			_army_line(s, Game.guards(lv), "Enemy")
 			_loot("Loot", Game.ruin_loot(lv))
 		_send_rows("attack", s)
 		return true
@@ -1821,7 +1821,7 @@ func _saga_site(s: Dictionary) -> bool:
 		var lv2: int = int(s["level"]) + Saga.level_up(Game, id) + (Season.TIDE_LEVEL_UP if Game.season_phase()["id"] == "tide" else 0)
 		_title(site_label(s), "lair")
 		_text(Lang.f("A Hollow wave: this lair fights as level %d for now, and pays x%s the loot.", [lv2, Lang.num(str(Saga.wave_loot(Game, id)).trim_suffix(".0"))]))   # an Age's own wave pays more than x1.5
-		_army_line(s, Game.guards(lv2), "Hollow")
+		_army_line(s, Game.guards(lv2), "Enemy")
 		var kin := HollowKin.panel_line(Game, id, lv2)   # today's brood and chief fight here too
 		if kin != "":
 			_text(kin)

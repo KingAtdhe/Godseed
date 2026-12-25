@@ -150,3 +150,18 @@ Deeds
 =Lady Ondine Moonmere
 =Grell Thornhand
 Upkeep
+Gear
+Stages
+Open
+Loot
+Champions
+Plunder
+Attackers
+Besiegers
+Defenders
+Godwell
+Guards
+Restart
+Retreat
+Season
+Showcase

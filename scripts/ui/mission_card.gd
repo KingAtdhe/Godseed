@@ -111,26 +111,41 @@ static func refresh(b: Button) -> void:
 	var bar := b.get_node("Bar") as ProgressBar
 	bar.max_value = maxi(1, int(cur["need"])) if running else 1
 	bar.value = int(cur["have"]) if running else 0
+	# the button first: a long word ("Abholen") takes the picture's place, the name what is left
+	var go := b.get_node("Act") as Button
+	var word := "Claim" if cur["done"] else ("Go" if running else "Open")
+	var gf := UiKit.display_font_kept()
+	var fs2 := 23
+	while fs2 > 17 and gf.get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > 58.0:
+		fs2 -= 1
+	var gw := clampf(ceilf(gf.get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x) + 20.0, 76.0, 124.0)
+	while fs2 > 11 and gf.get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > gw - 18.0:
+		fs2 -= 1
+	if go.text != word or go.size.x != gw:
+		go.text = word
+		go.add_theme_font_size_override("font_size", fs2)
+		go.custom_minimum_size.x = gw
+		go.size.x = gw
+		go.position.x = W - gw - 8.0
+	var wide := gw > 92.0
+	(b.get_node("Icon") as Control).visible = not wide
+	bar.size.x = W - gw - 24.0
 	var words := Lang.t(cur["title"]) if cur["id"] != "" else Lang.t("Missions")
 	var title := b.get_node("Title") as Label
-	if title.text != words:
+	if title.text != words or title.get_meta("wide", false) != wide:
 		title.text = words
+		title.set_meta("wide", wide)
+		title.position.x = 14.0 if wide else 62.0
+		title.size.x = W - title.position.x - gw - 12.0
 		var f := title.get_theme_font("font")
 		var fs := 22   # two lines, smaller letters for a long name
-		while fs > 15 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y - 4.0 > 2.0 * f.get_height(fs) + 1.0 or f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 58.0:
+		while fs > 15 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 2.0 * f.get_height(fs) + 1.0:
 			fs -= 1
 		title.add_theme_font_size_override("font_size", fs)
 	var need := b.get_node("Need") as Label
+	need.size.x = W - gw - 24.0
 	need.text = "%s / %s" % [Lang.group(int(cur["have"])), Lang.group(int(cur["need"]))] if running else short_need(cur)
 	need.add_theme_color_override("font_color", Color.WHITE if running else Color(1.0, 0.82, 0.55))
-	var go := b.get_node("Act") as Button
-	var word := "Claim" if cur["done"] else ("Go" if running else "Open")
-	if go.text != word:
-		go.text = word
-		var fs2 := 23
-		while fs2 > 11 and go.get_theme_font("font").get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > 58.0:
-			fs2 -= 1
-		go.add_theme_font_size_override("font_size", fs2)
 	Hud.badge(b, "!" if cur["done"] else "", true, Vector2(W - 30.0, -12.0))
 
 
