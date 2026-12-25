@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; GODSEED - Godot 4.3 project. Art lives in res://art (game GLBs), units in res://scenes/units.
+; GODSEED - Godot 4.7.2 project. Art lives in res://art (game GLBs), units in res://scenes/units.
 
 config_version=5
 
@@ -9,7 +9,7 @@ config/name="GODSEED"
 config/description="GODSEED - mobile 4X. Title (main): res://scenes/ui/Title.tscn, world map: res://scenes/world/WorldMap.tscn, battle: res://scenes/game/Battlefield.tscn, unit showcase: res://scenes/test/UnitShowcase.tscn"
 run/main_scene="res://scenes/ui/Title.tscn"
 config/icon="res://art/ui/app_icon/icon.png"
-config/features=PackedStringArray("4.3", "Mobile")
+config/features=PackedStringArray("4.7", "Mobile")
 config/quit_on_go_back=false
 
 [autoload]
