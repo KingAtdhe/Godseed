@@ -2540,4 +2540,6 @@ the contract with the server, `scripts/net/online.gd` the one between this half 
   (`_lv`, `_stage`, `_have`, `_why_not`, `_try_build` ...): `Game` answers them in the one-player city, `Online.me` here. A new building card in `city_view.gd` must ask the same way.
 - **For the map view.** Add `OnlineHud.new()` to the scene. Call `OnlineHud.open_site(id)`, `open_city(id)`, `open_march(id)`, `compose(kind, {"site": id} | {"city": id})`; listen to `home`, `whole_world`, `show_tile(q, r)`; ask
   `hud.over(point)` before a touch is the map's, `hud.back()` for Android's back; take `OnlineHud.pending` ({"q", "r"} or empty) when the scene opens. `OnlineHud.arrive(tree)` stops the one-player clock, `leave_world(tree)` starts it.
+  A small map beside the two medals must hide while a panel is open (`panel_opened`, `panel_closed`): with larger text the panel begins 357 from the left edge, and
+  notices then stand over the medals. The class of the cards is `OnlineCards`; `OnlinePlaces` is the map's.
 - **Test world**: `server/tools/local_world.sh start [-bots n]` (own PostgreSQL in /tmp as an unprivileged user, the world service, bots), `restart [-kill]`, `admin 'speed?x=100'`, `stop`.
