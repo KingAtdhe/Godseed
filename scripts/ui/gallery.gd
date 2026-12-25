@@ -13,7 +13,7 @@ static var picked := ""          # the champion whose figure stands at the side 
 
 static func figure(id: String) -> Texture2D:
 	var p := "res://art/ui/figures/%s.webp" % id
-	return load(p) if Packs.has(p) else PortraitCard.picture_of(id)      # until the extra pack is there: the card's picture
+	return load(p) if Packs.has(p) else Icons.portrait(id)
 
 
 ## A tall window into a domain's hall with the whole figure in it. Returns the box at its foot for names and buttons.
@@ -35,6 +35,13 @@ static func stand(parent: Node, id: String, domain: String, size: Vector2, frame
 	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	win.add_child(hall)
 	var t := figure(id)
+	if not Packs.has("res://art/ui/figures/%s.webp" % id):      # until the extra pack is there: the card's picture, hall and all, fills the window
+		hall.texture = PortraitCard.picture_of(id)
+		hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		hall.position = Vector2(4, 4)
+		hall.size = size - Vector2(8, 8)
+		hall.modulate = Color(0.5, 0.5, 0.56) if dim else Color.WHITE
+		t = null
 	if t:
 		var pic := TextureRect.new()
 		pic.texture = t

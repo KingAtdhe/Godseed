@@ -159,7 +159,8 @@ func _run() -> void:
 			w._champion_panel(g.champion)
 			await _shot("champion")
 		if _want("recruit"):
-			w._champion_panel("Seraphine")
+			load("res://scripts/ui/gallery.gd").picked = "Seraphine"   # not yours yet: her price at the side of the gallery
+			w._heroes_panel()
 			await _shot("recruit")
 		if _want("talents"):
 			w._champion_panel(g.champion, "talents")
