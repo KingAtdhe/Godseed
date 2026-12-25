@@ -16,7 +16,8 @@ python3 - "$SRC/project.godot" > "$DST/override.cfg" <<'P'
 import re, sys
 mob = {"lights_and_shadows/directional_shadow/size": "2048", "lights_and_shadows/directional_shadow/soft_shadow_filter_quality": "0",
        "lights_and_shadows/positional_shadow/soft_shadow_filter_quality": "0", "lights_and_shadows/positional_shadow/atlas_size": "2048",
-       "shading/overrides/force_vertex_shading": "true", "shading/overrides/force_lambert_over_burley": "true", "environment/glow/upscale_mode": "0"}
+       "shading/overrides/force_vertex_shading": "true", "shading/overrides/force_lambert_over_burley": "true", "environment/glow/upscale_mode": "0",
+       "reflections/sky_reflections/texture_array_reflections": "false", "reflections/sky_reflections/ggx_samples": "16"}
 for m in re.finditer(r'^(\S+)\.mobile=(\S+)$', open(sys.argv[1]).read(), re.M):
     mob[m[1]] = m[2]
 print("[rendering]\n" + "\n".join("%s=%s" % k for k in mob.items()))

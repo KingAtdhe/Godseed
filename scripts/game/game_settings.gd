@@ -63,6 +63,10 @@ static func load_and_apply(tree: SceneTree) -> void:
 			var said := func(): print("SCENE ", tree.current_scene.scene_file_path if tree.current_scene else "")
 			tree.scene_changed.connect(said)
 			tree.process_frame.connect(said, CONNECT_ONE_SHOT)
+			if FileAccess.file_exists("user://open.txt"):   # and may ask for a scene of its own (the colour chart)
+				var scene := FileAccess.get_file_as_string("user://open.txt").strip_edges()
+				DirAccess.remove_absolute(ProjectSettings.globalize_path("user://open.txt"))
+				tree.process_frame.connect(func(): tree.change_scene_to_file(scene), CONNECT_ONE_SHOT)
 	apply()
 
 
