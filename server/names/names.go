@@ -113,6 +113,7 @@ func NewWords(more string) *Words {
 }
 
 func (w *Words) Clean(text string) (string, bool) {
+	text = strings.ToValidUTF8(text, "")
 	hit := false
 	var b strings.Builder
 	word := func(s string) {
