@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What weighs what inside an APK, a .zip or a .pck exported as .zip.
+"""What weighs what inside an APK, an app bundle (.aab), a .zip or a .pck exported as .zip.
 tools/apk_report.py build/godseed.apk [--top 30] [--warn-above MB]"""
 import argparse, collections, os, re, zipfile
 
@@ -9,7 +9,7 @@ ap.add_argument("--top", type=int, default=0)
 ap.add_argument("--warn-above", type=float, default=0)
 a = ap.parse_args()
 z = zipfile.ZipFile(a.file)
-files = [(re.sub(r"^assets/", "", i.filename), i) for i in z.infolist()]
+files = [(re.sub(r"^((base|assetPackInstallTime)/)?(assets/)?", "", i.filename), i) for i in z.infolist()]
 # imported file -> the art it came from, read from the .import files inside the package
 source = {}
 for name, i in files:
@@ -46,4 +46,4 @@ if a.top:
     for name, i in sorted(files, key=lambda x: -x[1].compress_size)[:a.top]:
         print("%9.2f  %s" % (i.compress_size / 1e6, source.get(name, name)))
 if a.warn_above and size > a.warn_above:
-    print("::warning::the APK is %.0f MB, the goal is %.0f MB" % (size, a.warn_above))
+    print("::warning::the download is %.0f MB, the goal is %.0f MB" % (size, a.warn_above))

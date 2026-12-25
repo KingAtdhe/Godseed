@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The download split: what the APK holds and what comes later in the extra pack (godseed_more.zip).
 
-  python3 tools/packs.py              writes both presets in export_presets.cfg ("Android" = the APK,
-                                      "Android pack" = the extra pack) from MORE below. Run it on an imported
+  python3 tools/packs.py              writes the presets in export_presets.cfg ("Android" = the test APK,
+                                      "Android pack" = the extra pack, "Android release" = the bundle for Google
+                                      Play, always with everything) from "Android" and MORE below. Run it on an imported
                                       project (the GLB textures exist only then) and commit the result; the
                                       workflow runs it again after its import.
   python3 tools/packs.py --whole      no split: the "Android" preset carries the extra pack's files too (the workflow
@@ -119,6 +120,17 @@ def write_presets(whole=False):
     head = re.sub(r'(export_filter="resources")', r'\1\nexport_files=PackedStringArray(%s)'
                   % ", ".join('"res://%s"' % f for f in files), head, count=1)
     text += "\n[preset.1]\n\n" + head.strip() + "\n\n[preset.1.options]\n\n" + opts.strip() + "\n"
+    # Google Play: an app bundle with the whole game in Godot's install-time asset pack (nothing to fetch later)
+    head = p0.group(1)
+    for key, value in (("name", '"Android release"'), ("runnable", "false"), ("include_filter", '"lang/*.po"'),
+                       ("exclude_filter", '"%s"' % NEVER), ("export_path", '"build/godseed.aab"')):
+        head = re.sub(r'(?m)^%s=.*$' % key, lambda m: "%s=%s" % (key, value), head, count=1)
+    for key, value in (("gradle_build/export_format", "1"),          # AAB
+                       ("gradle_build/compress_native_libraries", "false"),   # Google Play packs the download itself
+                       ("version/name", '"1.0"')):
+        opts, n = re.subn(r'(?m)^%s=.*$' % key, lambda m: "%s=%s" % (key, value), opts, count=1)
+        assert n == 1, key
+    text += "\n[preset.2]\n\n" + head.strip() + "\n\n[preset.2.options]\n\n" + opts.strip() + "\n"
     open(path, "w").write(text)
     print("export_presets.cfg: %d files in the extra pack%s" % (len(files), ", all of them in the APK as well" if whole else ""))
 
