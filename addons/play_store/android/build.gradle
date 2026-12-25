@@ -1,15 +1,14 @@
-// The PlayStore plugin for Godot 4.3 (plugin version 2). Same Android versions as Godot's own template.
-// Billing Library 8: the oldest Google Play takes for new apps and updates until 31 Aug 2027. Its newer releases (8.1 on)
-// want Android 6 and a newer compiler than Godot 4.3's template brings.
-plugins { id 'com.android.library' version '8.2.0' }
+// The PlayStore plugin for Godot 4.7.2 (plugin version 2). Same versions as Godot's own Android template
+// (android_source.zip, config.gradle): change them together with the engine.
+// Billing Library 8.0.0: Google Play takes version 8 for new apps and updates until 31 Aug 2027. Newer ones (8.1 on, 9)
+// fit this template too (Android 6 and later) but bring nothing the shop uses.
+plugins { id 'com.android.library' version '8.6.1' }
 
 android {
     namespace 'com.kingatdhe.godseed.store'
-    compileSdk 34
-    defaultConfig {
-        minSdk 21
-        targetSdk 34
-    }
+    compileSdk 36
+    buildToolsVersion '36.1.0'
+    defaultConfig { minSdk 24 }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -17,6 +16,6 @@ android {
 }
 
 dependencies {
-    compileOnly 'org.godotengine:godot:4.3.0.stable'
+    compileOnly 'org.godotengine:godot:4.7.2.stable'
     implementation 'com.android.billingclient:billing:8.0.0'
 }
