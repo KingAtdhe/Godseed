@@ -2544,3 +2544,14 @@ library is not built for those. Engine: 4.7.2 stable, templates from the same re
   exempt from Android 16's rule (`package/app_category` = Game). Exact alarms: as before, not asked for on Android 14 and later; attack alerts come a little early instead.
 - **Billing Library stays 8.0.0** (Google takes it until 31 Aug 2027). 8.1 and later would fit the new template.
 
+**Measured, 4.3 -> 4.7.2**
+- Pictures: 21 screens side by side, `docs/godot_shots/engine47.jpg` (4.3 left). 3D scenes are 1-1.5 of 255 lighter in green and blue (not the glow, tried
+  without; the cause was not found), nothing else moved but lines of text that are a hair narrower. With the phone's textures (`tools/phone_view.sh`) the same.
+- Draw calls: map 217 -> 213, whole island 298 -> 299, city 188 -> 181, battle 408 -> 406, city panel 434 -> 392, gallery 516 -> 409. Texture memory within 3 MB.
+- First GitHub build: APK 178 -> 186 MB (engine library 24 -> 28 MB, the rest support code), extra pack 113 -> 112 MB, 11 minutes as before. `SLIM=1` works unchanged
+  (981 files, 432 -> 263 MB, about 3 minutes).
+- Probes: all of the Round 51 list, shop, tour, monkey, age, oldsave, pack without the pack: green; `rites_probe` (1) and `text_probe` (6) fail only on the
+  recordings that were missing on this branch. New in 4.7: a `-s` script is compiled whole before the autoloads exist, so a probe must not name a class that
+  names `Game` (MapProps, GodLook, MarchView, Gallery...): use `load("res://...gd")`. `monkey_probe` may print "Lambda capture ... was freed": every such lambda
+  checks its object first.
+
