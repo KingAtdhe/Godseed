@@ -35,7 +35,6 @@ type journal struct {
 	first  uint64 // of the open file
 	segs   []seg  // closed files, oldest first
 	lock   *os.File
-	NoSync bool
 }
 
 type seg struct {
@@ -161,17 +160,18 @@ func (j *journal) append(bt *Batch) (int, error) {
 	b := buf.Bytes()
 	binary.LittleEndian.PutUint32(b, uint32(len(b)-8))
 	binary.LittleEndian.PutUint32(b[4:], crc32.Checksum(b[8:], castagnoli))
-	if _, err := j.f.Write(b); err != nil {
-		// a half-written record must not be followed by good ones
+	_, err := j.f.Write(b)
+	if err == nil {
+		err = j.f.Sync()
+	}
+	if err != nil {
+		// neither a half-written record nor one that will be written again may stay
 		j.f.Truncate(j.size)
 		j.f.Seek(j.size, io.SeekStart)
 		return 0, err
 	}
 	j.size += int64(len(b))
-	if j.NoSync {
-		return len(b), nil
-	}
-	return len(b), j.f.Sync()
+	return len(b), nil
 }
 
 // trim removes files whose every batch is in the database.

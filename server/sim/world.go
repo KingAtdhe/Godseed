@@ -327,6 +327,21 @@ func (w *World) SetSpeed(s float64) {
 	w.anchorReal, w.anchorWorld = w.cfg.Clock(), w.now
 	w.m.Speed = s
 	w.keepMeta()
+	w.toAll("clock", map[string]any{"world": w.now, "speed": s})
+}
+
+// Clock is the world's time and speed now.
+func (w *World) Clock() (now int64, speed float64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.worldNow(), w.m.Speed
+}
+
+// SeasonView is the season for somebody who has no city yet.
+func (w *World) SeasonView() any {
+	w.lock()
+	defer w.unlock()
+	return w.seasonView()
 }
 
 func (w *World) day() int { return int((w.now-w.m.Begin)/day) + 1 }
@@ -510,7 +525,7 @@ func (w *World) Batch() *store.Batch {
 	return b
 }
 
-// Broken stops every change: the journal can no longer be written, so nothing new could be kept.
+// Broken stops every change while the journal cannot be written, because nothing new could be kept. nil goes on.
 func (w *World) Broken(err error) {
 	w.mu.Lock()
 	w.broken = err
@@ -518,3 +533,7 @@ func (w *World) Broken(err error) {
 }
 
 func msRound(f float64) int64 { return max(1, int64(math.Round(f))) }
+
+// LockedNow is the time of what is happening right now. Only for functions the world calls under its own lock
+// (a Watcher's Send).
+func (w *World) LockedNow() int64 { return w.now }

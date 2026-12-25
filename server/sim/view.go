@@ -45,6 +45,14 @@ type Watcher struct {
 	seen  map[int64]uint32
 	me    map[string][]byte
 	fresh time.Time
+	quiet bool // the phone is away for a moment: no map, the rest is kept for it
+}
+
+// Quiet stops the map for a phone that lost its connection. Rewatch starts it again.
+func (w *World) Quiet(x *Watcher) {
+	w.lock()
+	x.quiet = true
+	w.unlock()
 }
 
 // Watch adds a phone. A second one for the same player takes the first one's place.
@@ -61,6 +69,7 @@ func (w *World) Rewatch(x *Watcher, all bool) {
 	w.lock()
 	defer w.unlock()
 	w.watch[x.Player] = x
+	x.quiet = false
 	if all {
 		x.me = map[string][]byte{}
 		x.seen = map[int64]uint32{}
@@ -554,7 +563,7 @@ func (w *World) Look(slice int, real time.Time) {
 		w.publish()
 	}
 	for id, x := range w.watch {
-		if int(id%10) != slice {
+		if int(id%10) != slice || x.quiet {
 			continue
 		}
 		w.look(x)

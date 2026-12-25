@@ -1,0 +1,5 @@
+journal/
+*.test
+/world
+/bots
+.env
