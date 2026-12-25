@@ -1291,6 +1291,7 @@ func _build_hud() -> void:
 	if not camp.is_empty() and Game.tut == Tutorial.MARCHING:   # the first battle: a word from your god, nothing to do
 		var g := Guide.new()
 		ui.add_child(g)
+		_hud_parts.append(g)
 		g.show_line("Your army fights on its own. Your god's power button helps when it is ready.")
 
 	if camp.is_empty():
