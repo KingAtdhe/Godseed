@@ -310,6 +310,9 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	var last := HBoxContainer.new()
 	last.add_theme_constant_override("separation", 18)
 	close.add_child(last)
+	if OnlineAccount.secret(OnlineAccount.url()) != "":      # this phone plays in the online world too
+		var ob := button(last, "Online account", func(): load("res://scripts/ui/online/online_account_card.gd").open(parent), 300, 76)
+		ob.set_meta("fit_w", 320.0)
 	button(last, "About", func(): load("res://scripts/ui/about_card.gd").open(parent), 300, 76)
 	button(last, "Done", func(): close_modal(box), 300, 76)
 	return box

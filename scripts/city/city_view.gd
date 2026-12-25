@@ -84,6 +84,140 @@ func _ready() -> void:
 		mission_go.call_deferred(go)
 
 
+# ------------------------------------------------------------------------------------------------------ whose city
+
+## Everything the scene, the building cards and the Academy ask about the city they show. Here it is the one of this phone's realm
+## (Game); the online world's city (scripts/ui/online/online_city.gd) is the same scene with these answered by the server's state.
+func _lv(id: String) -> int:
+	return Game.level(id)
+
+
+func _stage() -> int:
+	return Game.stage()
+
+
+func _domain() -> String:
+	return Game.domain
+
+
+## [body, Aspects, the Ascended look]
+func _god_form() -> Array:
+	return [Game.god_body, Game.aspects, Game.ascended.has(Game.god_body)]
+
+
+func _banner_col() -> Color:
+	return Game.banner_colour()
+
+
+func _tut() -> int:
+	return Game.tut
+
+
+func _have(r: String) -> int:
+	return int(Game.resources[r])
+
+
+func _ready_out(id: String) -> float:
+	return Game.ready_output(id)
+
+
+func _production() -> float:
+	return Game.bonus("production")
+
+
+func _logistics() -> int:
+	return int(Game.tech("logistics"))
+
+
+## Seconds a running job still takes.
+func _left(job: Dictionary) -> float:
+	return float(job["left"]) / Game.bonus("build_speed")
+
+
+func _build_secs(id: String, to: int) -> float:
+	return Buildings.build_time(id, to) / Game.bonus("build_speed")
+
+
+func _study_secs(to: int) -> float:
+	return Buildings.research_time(to) / Game.bonus("build_speed")
+
+
+func _why_not(id: String) -> String:
+	return Game.build_block(id)
+
+
+func _study() -> Dictionary:
+	return Game.research_job
+
+
+func _study_block(id: String) -> String:
+	return Game.research_block(id)
+
+
+func _tech_lv(id: String) -> int:
+	return int(Game.research.get(id, 0))
+
+
+func _hurt() -> Dictionary:
+	return Game.wounded
+
+
+func _try_build(id: String) -> void:
+	var r := Game.start_build(id)
+	if r != "":
+		SfxBus.play("error")
+		_show_toast(r)
+	else:
+		SfxBus.play("build_start")
+		_open(id)
+
+
+func _try_study(id: String) -> void:
+	var w := Game.start_research(id)
+	if w != "":
+		SfxBus.play("error")
+		_show_toast(w)
+	else:
+		SfxBus.play("research")
+	_open("academy")
+
+
+## What stands beside a running timer.
+func _hurry(row: HBoxContainer, id: String, _j: Dictionary) -> void:
+	var sb := UiKit.button(row, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, Buildings.DEFS[id]["name"]), 210, 62)
+	sb.add_theme_font_size_override("font_size", 24)
+	sb.set_meta("fit_w", 240.0)
+
+
+func _hurry_study(row: HBoxContainer) -> Button:
+	var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 280, 76)
+	sb.add_theme_font_size_override("font_size", 20)
+	sb.set_meta("fit_w", 350.0)
+	return sb
+
+
+func _to_train(cls: String) -> void:
+	Veil.go(get_tree(), WORLD)
+	Game.set_meta("open_city_panel", cls)
+
+
+func _about(id: String) -> Dictionary:
+	return Details.building(id, _effect)
+
+
+func _about_research(id: String) -> Dictionary:
+	return Details.research(id)
+
+
+func _says(id: String) -> String:
+	return Buildings.DEFS[id]["text"]
+
+
+## Android's back with nothing open.
+func _leave() -> void:
+	Veil.go(get_tree(), WORLD)
+
+
 # ------------------------------------------------------------------------------------------------------ world
 
 func _build_world() -> void:
@@ -156,7 +290,7 @@ func _walls() -> void:
 	var root := Node3D.new()
 	root.name = "Walls"
 	add_child(root)
-	var lv := Game.level("walls")
+	var lv := _lv("walls")
 	var h := 3.0 + 0.12 * lv
 	var towers := 16
 	var gate_mid := PI / 2.0
@@ -207,20 +341,20 @@ func _wall_batch(root: Node3D) -> void:
 func _update_god() -> void:
 	if _god_root == null:
 		return
-	var sig := "%d|%s|%s|%s|%s" % [Game.stage(), Game.god_body, str(Game.aspects), Game.ascended.has(Game.god_body), Skins.on.get(Game.domain, false)]
+	var sig := "%d|%s|%s|%s|%s" % [_stage(), _god_form()[0], str(_god_form()[1]), _god_form()[2], Skins.on.get(_domain(), false)]
 	if sig == _god_sig:
 		return
 	_god_sig = sig
 	if is_instance_valid(_god):
 		_god.queue_free()
-	_god = GodLook.city_god(_god_root, Vector3(0, 0.6, 13.0), Game.domain, Game.stage(), Game.god_body, Game.aspects,
-			Game.ascended.has(Game.god_body))
-	Skins.dress(_god, Game.domain)
+	_god = GodLook.city_god(_god_root, Vector3(0, 0.6, 13.0), _domain(), _stage(), _god_form()[0], _god_form()[1],
+			_god_form()[2])
+	Skins.dress(_god, _domain())
 
 
 ## Gold and warmth follow the Godseed stage (Look.stage_mood).
 func _update_mood() -> void:
-	var st: int = Game.stage()
+	var st: int = _stage()
 	if st == _mood_stage or _env == null:
 		return
 	_mood_stage = st
@@ -327,7 +461,7 @@ func _bounds(m: Node3D) -> AABB:
 func _plot_ids() -> Array:
 	var out: Array = INNER.duplicate()
 	for id in OUTER:
-		out.append(DOMAIN_BUILDING[Game.domain] if id == "domain" else id)
+		out.append(DOMAIN_BUILDING[_domain()] if id == "domain" else id)
 	return out
 
 
@@ -338,7 +472,7 @@ func _build_city() -> void:
 		plots[INNER[i]] = {"pos": Vector2(cos(a), sin(a)) * INNER_R}
 	for i in OUTER.size():
 		var a := TAU * i / OUTER.size() - PI / 2.0 + 0.2
-		var id: String = DOMAIN_BUILDING[Game.domain] if OUTER[i] == "domain" else OUTER[i]
+		var id: String = DOMAIN_BUILDING[_domain()] if OUTER[i] == "domain" else OUTER[i]
 		plots[id] = {"pos": Vector2(cos(a), sin(a)) * OUTER_R}
 	for id in plots:
 		_make_plot(id)
@@ -431,7 +565,7 @@ func _make_plot(id: String) -> void:
 		root.rotation.y = yaw * 0.72
 	add_child(root)
 	p["node"] = root
-	var lv := Game.level(id)
+	var lv := _lv(id)
 	var d: Dictionary = Buildings.DEFS[id]
 	var foot := 20.0 if id == "sanctum" else 12.0
 	# art direction: no round stone pads. The Sanctum keeps its plaza (_ring); a building stands on the grass of its
@@ -440,7 +574,7 @@ func _make_plot(id: String) -> void:
 		_plaza(root)
 	if id != "sanctum":
 		_yard(root, id, foot * YARD_K, lv > 0)
-	if lv > 0 and d["model"] != "" and not (id == "sanctum" and Game.tut == Tutorial.PLANT):
+	if lv > 0 and d["model"] != "" and not (id == "sanctum" and _tut() == Tutorial.PLANT):
 		var path: String = Buildings.C + Buildings.model_at(id, lv)
 		var m: Node3D = MapProps.scene(path).instantiate()
 		root.add_child(m)
@@ -712,7 +846,7 @@ func _streets() -> void:
 	# the domain's Seed on its altar in front of the Sanctum, and its warm light over the plaza
 	_god_root = root
 	_update_god()
-	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
+	var dl: Color = Look.DOMAIN_LIGHT.get(_domain(), Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl.lerp(Color.WHITE, 0.35), 15.0, 0.8)
 	root.get_node("DivinePool").queue_free()      # (the ring of his element shines there now: GodStage)
 	_update_mood()
@@ -731,13 +865,13 @@ func _standard(parent: Node3D, at: Vector3, colour: Color, h: float, cut := 0) -
 	var m := cloth.material_override as ShaderMaterial
 	m.set_shader_parameter("width", size.x)
 	m.set_shader_parameter("cut", cut)
-	m.set_shader_parameter("sign_of", ["ember", "tide", "verdant", "umbra", "aurum"].find(Game.domain))
+	m.set_shader_parameter("sign_of", ["ember", "tide", "verdant", "umbra", "aurum"].find(_domain()))
 	m.set_shader_parameter("wind", 0.0 if GameSettings.reduce_motion else 1.0)
 
 
 ## Moving life: banners in the domain colour round the plaza and at the gate, birds circling the Sanctum, the city's people.
 func _life(root: Node3D) -> void:
-	var main: Color = Game.banner_colour()
+	var main: Color = _banner_col()
 	for k in 6:
 		var a := TAU * k / 6.0  # none due south, where the Seed stands
 		_standard(root, Vector3(cos(a), 0, sin(a)) * 17.2 + Vector3(0, 0.6, 0), main, 6.2, k % 3)  # all blow the same way
@@ -798,9 +932,9 @@ func _crowd() -> void:
 	var at := {}
 	for id: String in plots:
 		var root := plots[id].get("node") as Node3D
-		if root == null or not is_instance_valid(root) or Game.level(id) <= 0:
+		if root == null or not is_instance_valid(root) or _lv(id) <= 0:
 			continue
-		var k := 1.12 + 0.15 * minf(Game.level(id), 25.0) / 25.0
+		var k := 1.12 + 0.15 * minf(_lv(id), 25.0) / 25.0
 		for q in STAFF.get(id, []):
 			if not at.has(q[0]):
 				at[q[0]] = []
@@ -826,13 +960,13 @@ func _crowd() -> void:
 func _tier_trim(root: Node3D, foot: float, lv: int) -> void:
 	if lv < 10:
 		return
-	var main: Color = Game.banner_colour()
+	var main: Color = _banner_col()
 	for side in [-1.0, 1.0]:
 		_standard(root, Vector3(side * foot * 0.52, 0.0, foot * 0.60), main, 5.0 if lv < 20 else 6.4)
 	if lv < 20:
 		return
 	# level 20+: two big lit braziers at the front and a pool of the god's light on the yard
-	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
+	var dl: Color = Look.DOMAIN_LIGHT.get(_domain(), Look.DOMAIN_LIGHT["ember"])
 	for side in [-1.0, 1.0]:
 		var at := Vector3(side * foot * 0.26, 0.0, foot * 0.66)
 		MapProps._begin()
@@ -882,13 +1016,13 @@ func _update_label(id: String) -> void:
 	var p: Dictionary = plots[id]
 	var l: Label3D = p["label"]
 	var d: Dictionary = Buildings.DEFS[id]
-	var lv := Game.level(id)
+	var lv := _lv(id)
 	var job := _job(id)
 	l.set_meta("build", false)
 	l.set_meta("level", "")
 	if not job.is_empty():
-		l.text = Lang.f("%s to level %d  %s", [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
-		l.set_meta("words", "%s  %s" % [Lang.t(d["name"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
+		l.text = Lang.f("%s to level %d  %s", [d["name"], int(job["to"]), WorldOverlay._clock(_left(job))])
+		l.set_meta("words", "%s  %s" % [Lang.t(d["name"]), WorldOverlay._clock(_left(job))])
 		l.set_meta("level", str(int(job["to"])))
 		l.modulate = Color(1.0, 0.85, 0.45)
 		l.set_meta("busy", true)   # CityOverlay: the amber plaque
@@ -899,7 +1033,7 @@ func _update_label(id: String) -> void:
 		l.set_meta("level", str(lv))
 		l.modulate = Color.WHITE
 	else:
-		var why := Game.build_block(id)
+		var why := _why_not(id)
 		var open := why == "" or why in ["Not enough resources", "All builders busy"]
 		l.text = Lang.f("Build %s", d["name"]) if open else ""   # locked plots stay quiet (their card says why)
 		l.set_meta("busy", false)
@@ -908,7 +1042,7 @@ func _update_label(id: String) -> void:
 		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
 	var b: Sprite3D = p["bubble"]
 	var cap := Buildings.storage(id, lv)
-	b.visible = cap > 0.0 and Game.ready_output(id) >= maxf(1.0, cap * 0.1)
+	b.visible = cap > 0.0 and _ready_out(id) >= maxf(1.0, cap * 0.1)
 
 
 ## The wall ring's plaque, over the gatehouse: without a name nothing said that the walls can be tapped and raised.
@@ -917,9 +1051,9 @@ func _walls_name() -> Array:
 	var nm: String = Buildings.DEFS["walls"]["name"]
 	var job := _job("walls")
 	if not job.is_empty():
-		return [at, Lang.f("%s to level %d  %s", [nm, int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))]), true,
-				"%s  %s" % [Lang.t(nm), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))], str(int(job["to"]))]
-	var lv := Game.level("walls")
+		return [at, Lang.f("%s to level %d  %s", [nm, int(job["to"]), WorldOverlay._clock(_left(job))]), true,
+				"%s  %s" % [Lang.t(nm), WorldOverlay._clock(_left(job))], str(int(job["to"]))]
+	var lv := _lv("walls")
 	return [at, Lang.f("%s  %d", [nm, lv]) if lv > 0 else Lang.f("Build %s", nm), false, Lang.t(nm), str(lv) if lv > 0 else ""]
 
 
@@ -943,9 +1077,9 @@ func _on_built(id: String) -> void:
 		return
 	SkillFX.burst(self, at + Vector3.UP * 4.0, Color(1.0, 0.85, 0.4), 2.5)
 	SfxBus.play("build_done")
-	_show_toast(Lang.f("%s reached level %d.", [Buildings.DEFS[id]["name"], Game.level(id)]))
-	if Game.tut < 0 and Game.stage() >= 1 and randf() < 0.35:   # now and then, or it wears off
-		get_tree().create_timer(0.9).timeout.connect(_built_word.bind(Game.stage()))
+	_show_toast(Lang.f("%s reached level %d.", [Buildings.DEFS[id]["name"], _lv(id)]))
+	if _tut() < 0 and _stage() >= 1 and randf() < 0.35:   # now and then, or it wears off
+		get_tree().create_timer(0.9).timeout.connect(_built_word.bind(_stage()))
 	if _panel.visible and _panel_id == id:
 		_open(id)
 	_offer_notifications()
@@ -956,8 +1090,8 @@ func _greet() -> void:
 
 
 func _built_word(st: int) -> void:
-	if Game.stage() == st and not _growing:   # the build that raised the god: the stage line comes instead
-		SfxBus.god(Game.domain, "built")
+	if _stage() == st and not _growing:   # the build that raised the god: the stage line comes instead
+		SfxBus.god(_domain(), "built")
 
 
 func _on_researched(id: String) -> void:
@@ -995,9 +1129,9 @@ func _stage_sound(st: int) -> void:
 func _stage_word(st: int) -> void:
 	_growing = false
 	if _card_open():   # the card shows his words
-		SfxBus.god(Game.domain, "stage%d" % st)
+		SfxBus.god(_domain(), "stage%d" % st)
 	else:
-		SfxBus.stage_line(Game.domain, st)
+		SfxBus.stage_line(_domain(), st)
 
 
 ## An attack sets out while you are in the city: the watchtower's bell (the world map shows the rest).
@@ -1032,7 +1166,7 @@ func _offer_notifications() -> void:
 func _on_changed() -> void:
 	var rebuilt := false
 	for id in plots:
-		if int(_shown_levels.get(id, -1)) != Game.level(id):
+		if int(_shown_levels.get(id, -1)) != _lv(id):
 			_make_plot(id)
 			rebuilt = true
 	if rebuilt:
@@ -1242,7 +1376,7 @@ const TAP_SOUND := {"farm": "tap_farm", "lumbercamp": "tap_lumber", "quarry": "t
 
 
 func _tap(p: Vector2) -> void:
-	if Game.tut == Tutorial.PLANT:
+	if _tut() == Tutorial.PLANT:
 		var gp0: Variant = cam.ground_at(p)
 		if gp0 != null and Vector2((gp0 as Vector3).x, (gp0 as Vector3).z).distance_to(Vector2(0, 8)) < 14.0:
 			_plant()
@@ -1421,7 +1555,7 @@ func _notification(what: int) -> void:
 		if _panel.visible:
 			_close()
 		else:
-			Veil.go(get_tree(), WORLD)
+			_leave()
 
 
 static func _res_text(c: Dictionary) -> String:
@@ -1508,7 +1642,7 @@ func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
 func _timer_text(id: String) -> String:
 	var j := _job(id)
 	if not j.is_empty():
-		return Lang.f("Upgrading to %d: %s left", [int(j["to"]), WorldOverlay._clock(float(j["left"]) / Game.bonus("build_speed"))])
+		return Lang.f("Upgrading to %d: %s left", [int(j["to"]), WorldOverlay._clock(_left(j))])
 	return ""
 
 
@@ -1518,13 +1652,13 @@ func _effect(id: String, lv: int) -> String:
 	if lv <= 0:
 		return ""
 	if d.has("out"):
-		return Lang.f("%d %s a minute, holds %d", [int(round(Buildings.rate(id, lv) * Game.bonus("production"))), d["out"],
+		return Lang.f("%d %s a minute, holds %d", [int(round(Buildings.rate(id, lv) * _production())), d["out"],
 				int(Buildings.storage(id, lv))])
 	match id:
 		"sanctum":
 			return Lang.f("other buildings up to level %d", lv)
 		"warcamp":
-			return Lang.f("%d troops per march", (30 + 10 * lv + int(Game.tech("logistics"))))
+			return Lang.f("%d troops per march", (30 + 10 * lv + int(_logistics())))
 		"hospital":
 			return Lang.f("%d beds, heals %d%% faster", [15 * lv, 10 * lv])
 		"watchtower":
@@ -1554,7 +1688,7 @@ func _open(id: String) -> void:
 	_clear()
 	_panel_id = id
 	var d: Dictionary = Buildings.DEFS[id]
-	var lv := Game.level(id)
+	var lv := _lv(id)
 	var strip := UiSkin.header(_panel_box, Lang.f("%s  ·  level %d", [d["name"], lv]) if lv > 0 else d["name"], HEADS.get(id, "city"), 38)
 	UiKit.shrink(strip, minf(960.0, _room()) - 84.0 - 62.0)   # beside the X
 	UiKit.close_x(strip, _close)
@@ -1585,7 +1719,7 @@ func _open(id: String) -> void:
 	body.add_child(col)
 	var cw := w - (side + 16.0 if pic else 0.0)
 	col.custom_minimum_size = Vector2(cw, 0)
-	Gallery._wrap(col, d["text"], 22, Color(0.92, 0.87, 0.78), cw)
+	Gallery._wrap(col, _says(id), 22, Color(0.92, 0.87, 0.78), cw)
 	var now := _effect(id, lv)
 	if now != "" and id != "academy":   # (its researches need the room, and say how far they went)
 		var nr := Gallery.tray(col, "row", 12)
@@ -1597,7 +1731,7 @@ func _open(id: String) -> void:
 		col.add_child(row)
 		row.add_child(UiKit.picture(Icons.res(d["out"]), 44))
 		var cap := Buildings.storage(id, lv)
-		var rb := Gallery.bar(row, Game.ready_output(id), cap, "%s / %s" % [Lang.group(int(Game.ready_output(id))), Lang.group(int(cap))], 36.0, 21)
+		var rb := Gallery.bar(row, _ready_out(id), cap, "%s / %s" % [Lang.group(int(_ready_out(id))), Lang.group(int(cap))], 36.0, 21)
 		rb.name = "Ready"
 		var cb := UiKit.button(row, "Collect", func():
 			_collect(id)
@@ -1613,10 +1747,8 @@ func _open(id: String) -> void:
 		var whole := maxf(1.0, float(job.get("total", job["left"])))
 		var tb := Gallery.bar(trow, whole - float(job["left"]), whole, _timer_text(id), 40.0, 21)
 		tb.get_child(0).name = "Timer"
-		var sb := UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 210, 62)
-		sb.add_theme_font_size_override("font_size", 24)
-		sb.set_meta("fit_w", 240.0)
-	var why := Game.build_block(id)
+		_hurry(trow, id, job)
+	var why := _why_not(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
 		var nr := Gallery.tray(col, "row", 12)
@@ -1635,36 +1767,28 @@ func _open(id: String) -> void:
 		var cost := Buildings.build_cost(id, lv + 1)
 		for r in Game.RES:
 			if int(cost.get(r, 0)) > 0:
-				_pay(pay, Icons.res(r), UiKit.short(int(cost[r])), int(Game.resources[r]) >= int(cost[r]))
-		_pay(pay, Icons.res("ui_wait"), WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed")), true)
+				_pay(pay, Icons.res(r), UiKit.short(int(cost[r])), _have(r) >= int(cost[r]))
+		_pay(pay, Icons.res("ui_wait"), WorldOverlay._clock(_build_secs(id, lv + 1)), true)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 14)
 	(col if id != "academy" else _panel_box).add_child(row2)
 	if _job(id).is_empty() and lv < Buildings.MAX_LEVEL:
 		var b := UiKit.button(row2, "Build" if lv == 0 else "Upgrade", func():
-			var r := Game.start_build(id)
-			if r != "":
-				SfxBus.play("error")
-				_show_toast(r)
-			else:
-				SfxBus.play("build_start")
-				_open(id), 280 if id != "academy" else 240, 72)
+			_try_build(id), 280 if id != "academy" else 240, 72)
 		b.add_theme_font_size_override("font_size", 28)
 		b.disabled = why != ""
 		b.set_meta("fit_w", b.custom_minimum_size.x)
-		HoldCard.on(row2, Details.building.bind(id, _effect))
+		HoldCard.on(row2, _about.bind(id))
 		if why != "":
 			var wl := UiKit.label(row2, why, 23, Color(1.0, 0.66, 0.55))
 			wl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if d.has("cls") and lv > 0:
-		UiKit.button(row2, "Train", func():
-			Veil.go(get_tree(), WORLD)
-			Game.set_meta("open_city_panel", d["cls"]), 240, 76)
+		UiKit.button(row2, "Train", _to_train.bind(d["cls"]), 240, 76)
 	if id == "academy":
 		_research_rows(row2)
-	if id == "hospital" and not Game.wounded.is_empty():
+	if id == "hospital" and not _hurt().is_empty():
 		_line(Lang.f("Healing: %s", _wounded_text()), 24, Color(0.75, 0.95, 0.75))
 	_panel.visible = true
 
@@ -1681,8 +1805,8 @@ func _pay(parent: Node, icon: Texture2D, words: String, enough: bool) -> void:
 
 func _wounded_text() -> String:
 	var parts := PackedStringArray()
-	for t in Game.wounded:
-		parts.append(Lang.count(int(Game.wounded[t]), Game.TROOP_NAME[t]))
+	for t in _hurt():
+		parts.append(Lang.count(int(_hurt()[t]), Game.TROOP_NAME[t]))
 	return ", ".join(parts)
 
 
@@ -1691,11 +1815,9 @@ const RESEARCH_ICON := {"harvest": "ui_gather", "masonry": "ui_build", "husbandr
 
 
 func _research_rows(row: HBoxContainer) -> void:
-	if not Game.research_job.is_empty():
+	if not _study().is_empty():
 		# beside Upgrade: a row of its own made the card scroll at 16:9 with larger text
-		var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 280, 76)
-		sb.add_theme_font_size_override("font_size", 20)
-		sb.set_meta("fit_w", 350.0)
+		var sb := _hurry_study(row)
 		row.move_child(sb, 1 if row.get_child_count() > 2 else -1)
 	var grid := GridContainer.new()
 	var cols := 3 if _room() >= 1000.0 else 2
@@ -1705,11 +1827,11 @@ func _research_rows(row: HBoxContainer) -> void:
 	_panel_box.add_child(grid)
 	for id in Buildings.RESEARCH_ORDER:
 		var r: Dictionary = Buildings.RESEARCH[id]
-		if r.has("domain") and r["domain"] != Game.domain:
+		if r.has("domain") and r["domain"] != _domain():
 			continue
-		var lv := int(Game.research.get(id, 0))
-		var why := Game.research_block(id)
-		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
+		var lv := _tech_lv(id)
+		var why := _study_block(id)
+		var running: bool = not _study().is_empty() and _study()["id"] == id
 		var cw := floorf((_room() - 12.0 * (cols - 1)) / cols)
 		var b := Button.new()
 		b.name = "R_" + id
@@ -1722,7 +1844,7 @@ func _research_rows(row: HBoxContainer) -> void:
 		b.disabled = why != ""
 		var dim := why != "" and not running and lv < 5
 		# its sign, its name over what it gives, the price or how long still
-		var ic := UiKit.picture(Icons.res(RESEARCH_ICON.get(id, "domain_" + String(r.get("domain", Game.domain)))), 52)
+		var ic := UiKit.picture(Icons.res(RESEARCH_ICON.get(id, "domain_" + String(r.get("domain", _domain())))), 52)
 		ic.position = Vector2(8, 14)
 		ic.size = Vector2(52, 52)
 		ic.modulate = Color(0.55, 0.55, 0.58) if dim else Color.WHITE
@@ -1749,22 +1871,15 @@ func _research_rows(row: HBoxContainer) -> void:
 		pay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(pay)
 		if running:
-			UiKit.shrink(UiKit.label(pay, Lang.f("researching level %d", int(Game.research_job["to"])), 19, Color(1.0, 0.86, 0.5)), cw - 80.0)
+			UiKit.shrink(UiKit.label(pay, Lang.f("researching level %d", int(_study()["to"])), 19, Color(1.0, 0.86, 0.5)), cw - 80.0)
 		elif lv < 5:
 			var cost := Buildings.research_cost(lv + 1)
 			for k in Game.RES:
 				if int(cost.get(k, 0)) > 0:
 					pay.add_child(UiKit.picture(Icons.res(k), 22))
-					UiKit.label(pay, UiKit.short(int(cost[k])) + " ", 18, Color(0.93, 0.88, 0.80) if int(Game.resources[k]) >= int(cost[k]) else Color(1.0, 0.55, 0.45))
+					UiKit.label(pay, UiKit.short(int(cost[k])) + " ", 18, Color(0.93, 0.88, 0.80) if _have(k) >= int(cost[k]) else Color(1.0, 0.55, 0.45))
 			pay.add_child(UiKit.picture(Icons.res("ui_wait"), 22))
-			UiKit.label(pay, WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed")), 18, Color(0.93, 0.88, 0.80))
-		HoldCard.on(b, Details.research.bind(id))
-		b.pressed.connect(func():
-			var w := Game.start_research(id)
-			if w != "":
-				SfxBus.play("error")
-				_show_toast(w)
-			else:
-				SfxBus.play("research")
-			_open("academy"))
+			UiKit.label(pay, WorldOverlay._clock(_study_secs(lv + 1)), 18, Color(0.93, 0.88, 0.80))
+		HoldCard.on(b, _about_research.bind(id))
+		b.pressed.connect(_try_study.bind(id))
 		grid.add_child(b)
