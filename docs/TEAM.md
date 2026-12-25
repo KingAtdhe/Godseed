@@ -21,7 +21,7 @@ Ten roles, each with its own instructions in `.claude/agents/<role>.md`. The pro
 
 | Role | Job |
 |---|---|
-| technical-artist (working) | Interface draw calls on the world map (about 500 a frame, done: FastText on 4.3, Godot 4.7.2 batches text itself) |
+| technical-artist (working) | Interface draw calls on the world map (about 500 a frame, Godot 4.3 draws each letter by itself): measure Godot 4.4, or cache still text as pictures |
 | build-engineer | From 181 MB to under 150: first download with the engine, map, city and first god; the rest after the first start |
 | gameplay-designer (working) | Big hordes fight the same as small ones; Sanctum ends at 24; losing battles replay after closing the app |
 | sound-designer | Re-record tide_raid, ember_raid, ember_aspect_pyrelord; an "Age lost" line per god |
