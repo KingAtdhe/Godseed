@@ -5,8 +5,8 @@ shader_type spatial;
 // 8 thorn ring (Thornbound), 9 a stranger's chevrons.
 render_mode cull_disabled, shadows_disabled;
 
-uniform vec3 colour : source_color = vec3(0.71, 0.28, 0.18);
-uniform vec3 trim : source_color = vec3(1.0, 0.78, 0.38);
+uniform vec3 colour : source_color = vec3(0.8597, 0.5657, 0.4614);
+uniform vec3 trim : source_color = vec3(1.0, 0.8962, 0.65);
 uniform float width = 1.3;
 uniform float hang = 1.0;      // 0: hung from its left edge at the pole
 uniform int emblem = 0;

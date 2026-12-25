@@ -3,7 +3,7 @@ shader_type spatial;
 // fading up and toward its edges, a slow shimmer climbing it. Open cylinder, both faces drawn.
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
-uniform vec3 colour : source_color = vec3(1.0, 0.75, 0.3);
+uniform vec3 colour : source_color = vec3(1.0, 0.8808, 0.5838);
 uniform float strength = 1.0;
 
 void fragment() {

@@ -1,6 +1,6 @@
-# GODSEED in Godot 4.3
+# GODSEED in Godot 4.7.2
 
-Open the repository root in Godot 4.3+ (Project Manager → Import → `project.godot`). Press F5 to run the
+Open the repository root in Godot 4.7.2 (Project Manager → Import → `project.godot`). Press F5 to run the
 **World map** (`res://scenes/world/WorldMap.tscn`, the main scene). From there, its **Battle test** button opens the
 **Battle sandbox** (`res://scenes/game/Battlefield.tscn`, whose **World map** button goes back) and **Showcase** opens
 the **Unit Showcase** (`res://scenes/test/UnitShowcase.tscn`).

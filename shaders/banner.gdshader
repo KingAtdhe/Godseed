@@ -3,7 +3,7 @@ shader_type spatial;
 // free (right) edge and the bottom. Painted with a darker hem and a gold lozenge emblem.
 render_mode cull_disabled, shadows_disabled;
 
-uniform vec3 colour : source_color = vec3(0.71, 0.28, 0.18);
+uniform vec3 colour : source_color = vec3(0.8597, 0.5657, 0.4614);
 uniform float width = 1.3;
 uniform int cut = -1;        // 0 gonfalon (two tails), 1 swallow-tailed flag, 2 pennant; -1 a plain cloth
 uniform int sign_of = -1;    // the domain: 0 ember, 1 tide, 2 verdant, 3 umbra, 4 aurum; -1 the old lozenge

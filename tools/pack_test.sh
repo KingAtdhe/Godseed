@@ -23,7 +23,7 @@ for i, (n, name, path) in enumerate([(0, "PC app", "app.pck"), (1, "PC more", "m
     h = re.sub(r'platform="[^"]*"', 'platform="Linux"', h, count=1)
     h = re.sub(r'export_path="[^"]*"', 'export_path="%s/%s"' % (out, path), h, count=1)
     h = h.replace('"addons/*, tests/*, ', '"addons/*, ')
-    t += "\n[preset.%d]\n\n%s\n\n[preset.%d.options]%s" % (i + 2, h, i + 2, opts)
+    t += "\n[preset.%d]\n\n%s\n\n[preset.%d.options]%s" % (i + 3, h, i + 3, opts)
 open("export_presets.cfg", "w").write(t)
 EOF
 "$GODOT" --headless --path . --export-pack "PC more" "$OUT/more.zip" > "$OUT/more.log" 2>&1
