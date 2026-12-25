@@ -2424,3 +2424,17 @@ Third pass: everything alive, up close, and what a phone pays for it. Sheet `doc
   Never up again by itself, never when the player picked. Scripts still ask `quality == "high"`; what Medium thins asks `GameSettings.mid` / `thin()`. Settings from before: "low" stays
   the player's pick, "high" counts as automatic. `tests/probes/quality_probe.gd`.
   Medium: 3D at 77%, MSAA 2x, shadow map 2048, 60% of the crowd and battle grass, half the ground cover, no shaft, no vignette, no second ground copy.
+- **Rebuild**: `make_folk.py <project>`, `make_buildings.py <project> [names]`, `make_kit.py` -> `paint_world.py` -> `paint_city.py` -> `pack_world.gd`, `sculpt_bosses.py bell|choir|rotroot|tidelord`, then import.
+**Measured on this computer** (phone copies of round 49 and 50, the same probes, 1600x900, round 49 -> 50): `perf_probe` High draws: whole island 289 -> 283, home 223 -> 221, Godwell
+262 -> **265**, city overview 167 -> 152, city close 138 -> 137; triangles on the map +1.4 to +2.7%, in the city 0 to -4%; textures on the map 164-168 -> **168-171 MB**, buffers 66 -> 69, city 173 -> 171. Battle:
+302 draws, 476k triangles, 210 MB, as documented for round 49. `look48_world` High city views -9 to +1, Low city far 107 -> 102, near 52 -> 52, home 37 -> **38**.
+**What a picture costs** (`tests/probes/gpu_cost.gd`, software Vulkan at 1600x720: times are not a phone's; only shares and ratios say something, and small ones are noise): on High the largest shares are pixels: the ground (26-38%), the
+buildings (17-40%), men in battle (39%), leaf cards (24% on the map; overdraw up to 3 layers in the city, 2.5 on the map, an upper bound); 4x instead of 2x MSAA took 30-41% here (a tile-based phone pays
+much less), full instead of 77% resolution 22-31%, live shadows 9-16%, glow 0-8%. High : Medium : Low = about 1 : 0.35-0.45 : 0.15-0.28. Cut for it: relief only near the camera
+(`prop`, `city_ground`, one map a pixel instead of three), thin ground layers far off, no glow map read for men without one, one shadow quad a person instead of a second draw.
+Load (`load_probe`): world 5.1 s first and 2.8 s again, city 3.1 / 2.3, battle 2.9 / 2.0 on two shared cores; the process peaks at 1.35 GB here, with the renderer's own memory in it.
+**Checked**: check_scripts, quality, units, motion, loop, pace, steps, silence, battle, troops, world, city, tour, saga_look (with pictures), oldsave, save, lang, hold; `leak_probe` 20 minutes of `mix` and of `battles`: level.
+**Not checked**: a phone. Whether Medium is smooth on a 2022 middle-class one is reasoning (about 1.5 million pixels, 220-310 draws, 0.35-0.43M triangles), not a measurement. The guess by chip name knows
+the names it lists; the six languages of the new texts are machine-made.
+**Still weak**: the Drowned Choir's body is a plain ring, and the bosses' surfaces look modelled beside Tripo's; Rotroot and the Tidelord have no limbs that move; from the play distance champions' faces are a few pixels; Elderwood's
+face; Leviathan, Tempest and Huntmother stand as before; people are small and mostly seen from above, as the city camera is steep.
