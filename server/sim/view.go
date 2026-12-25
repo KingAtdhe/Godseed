@@ -249,6 +249,7 @@ func (w *World) me(p *Player) []section {
 		{"guests", guests},
 		{"incoming", w.incoming(p)},
 		{"rallies", w.rallyViews(p)},
+		{"way", uint32(w.gaps(p))},
 		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": rules.R.City.Hospital[p.B["hospital"]], "builders": w.builders(p),
 			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
 		{"ally", ally},
@@ -278,7 +279,11 @@ func (w *World) incoming(p *Player) []any {
 	out := []any{}
 	var l []*March
 	for _, m := range w.marches {
-		if at, ok := m.strikes(); ok && m.Player == p.ID && at-w.now <= warning(p) {
+		at, ok := m.strikes()
+		if !ok || at-w.now > warning(p) {
+			continue
+		}
+		if m.Player == p.ID || m.Player == 0 && p.Ally != 0 && w.heldBy(m.Site) == p.Ally {
 			l = append(l, m)
 		}
 	}
@@ -287,6 +292,9 @@ func (w *World) incoming(p *Player) []any {
 		o := w.players[m.Owner]
 		at, _ := m.strikes()
 		v := map[string]any{"march": m.ID, "by": o.ID, "name": o.Name, "end": at, "size": sizeClass(m)}
+		if m.Player == 0 {
+			v["site"] = m.Site
+		}
 		if m.Kind == Rally {
 			v["rally"] = true
 			if m.Phase == Calling {
@@ -367,10 +375,28 @@ func (w *World) siteChanged(id int) {
 func (w *World) sitesView(ids map[int]bool) [][3]int64 {
 	out := make([][3]int64, 0, len(ids))
 	for id := range ids {
+		if w.placeName(id) != "" {
+			continue
+		}
 		s := w.siteState(id)
 		out = append(out, [3]int64{int64(id), s.Left, s.Back})
 	}
 	slices.SortFunc(out, func(a, b [3]int64) int { return int(a[0] - b[0]) })
+	return out
+}
+
+func (w *World) placesView(ids map[int]bool) []any {
+	var l []int
+	for id := range ids {
+		if w.placeName(id) != "" {
+			l = append(l, id)
+		}
+	}
+	slices.Sort(l)
+	out := make([]any, 0, len(l))
+	for _, id := range l {
+		out = append(out, w.placeView(id))
+	}
 	return out
 }
 
@@ -410,7 +436,12 @@ func (w *World) publish() {
 			v["gone"] = gone
 		}
 		if len(c.sites) > 0 {
-			v["sites"] = w.sitesView(c.sites)
+			if l := w.sitesView(c.sites); len(l) > 0 {
+				v["sites"] = l
+			}
+			if l := w.placesView(c.sites); len(l) > 0 {
+				v["places"] = l
+			}
 		}
 		c.delta, _ = json.Marshal(v)
 		clear(c.cities)
@@ -438,7 +469,11 @@ func hexRound(q, r float64) Hex { return worldmap.H(int(math.Round(q)), int(math
 
 func (w *World) snapshot(i int) json.RawMessage {
 	c := w.chunk(i)
-	raw, _ := json.Marshal(map[string]any{"c": i, "v": c.Ver, "full": true, "cities": w.citiesView(c.has), "sites": w.sitesView(c.worn)})
+	v := map[string]any{"c": i, "v": c.Ver, "full": true, "cities": w.citiesView(c.has), "sites": w.sitesView(c.worn)}
+	if l := w.placesView(c.worn); len(l) > 0 {
+		v["places"] = l
+	}
+	raw, _ := json.Marshal(v)
 	return raw
 }
 
@@ -487,6 +522,11 @@ func (w *World) eyes(p *Player) []eye {
 				out = append(out, eye{h: o.Pos, rad: citySight(o)})
 			}
 		}
+		w.eachPlace(func(i int, s *SiteState) {
+			if s != nil && s.Ally == a.ID {
+				out = append(out, eye{h: w.Map.Sites[i].Pos, rad: rules.O.PlaceSight})
+			}
+		})
 	}
 	return out
 }
@@ -616,7 +656,13 @@ func (w *World) overviewView() json.RawMessage {
 	for id, a := range w.allies {
 		tags[id] = a.Tag
 	}
-	w.overview, _ = json.Marshal(map[string]any{"cities": flat, "tags": tags})
+	places := []int64{}
+	w.eachPlace(func(i int, s *SiteState) {
+		if s != nil && s.Ally != 0 {
+			places = append(places, int64(i), s.Ally)
+		}
+	})
+	w.overview, _ = json.Marshal(map[string]any{"cities": flat, "tags": tags, "places": places})
 	w.overAt = real
 	return w.overview
 }

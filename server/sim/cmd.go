@@ -75,6 +75,7 @@ func init() {
 		"teleport":        cmd(spends, cTeleport),
 		"sub":             cmd(reads, cSub),
 		"overview":        cmd(reads, cOverview),
+		"place":           cmd(reads, cPlace),
 		"find":            cmd(reads, cFind),
 		"city":            cmd(reads, cCity),
 		"season":          cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),
@@ -519,7 +520,7 @@ func cMarch(w *World, p *Player, in *struct {
 	if err != nil {
 		return nil, err
 	}
-	if in.Kind == Attack {
+	if in.Kind == Attack && (in.City != 0 || w.heldBy(site) != 0) {
 		w.dropShield(p)
 	}
 	return map[string]any{"march": m.ID, "end": m.End}, nil
@@ -544,7 +545,18 @@ func (w *World) aim(p *Player, kind string, siteID *int, city, troops int64) (to
 			if st.Back > 0 {
 				return to, 0, no(EEmpty, "nothing is there until it comes back")
 			}
-		case kind == Scout && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair):
+		case w.placeName(site) != "" && (kind == Attack || kind == Rally):
+			if err := w.mayTake(p, site); err != nil {
+				return to, 0, err
+			}
+		case w.placeName(site) != "" && kind == Reinforce:
+			if a := w.heldBy(site); a == 0 || a != p.Ally {
+				return to, 0, no(ENotAlly, "your alliance does not hold it")
+			}
+			if w.postRoom(site) < troops {
+				return to, 0, no(EFull, "there is room for %d", w.postRoom(site))
+			}
+		case kind == Scout:
 		default:
 			return to, 0, no(EBad, "this march cannot go to that site")
 		}

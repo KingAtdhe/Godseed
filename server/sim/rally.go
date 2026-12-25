@@ -289,7 +289,7 @@ func (w *World) rallyLeaves(p *Player, m *March) {
 		return
 	}
 	w.Stats.Rallies++
-	path := w.Map.Path(p.Pos, m.To, w.gaps(p))
+	path := w.way(p, p.Pos, m.To, m.Site)
 	if path == nil {
 		w.turnBack(m, ENoPath)
 		return
@@ -318,7 +318,7 @@ func (w *World) rallyLeaves(p *Player, m *March) {
 		w.keepMarch(c)
 	}
 	for _, x := range append([]*March{m}, crew...) {
-		if m.Player != 0 {
+		if m.Player != 0 || w.heldBy(m.Site) != 0 {
 			w.dropShield(w.players[x.Owner])
 		}
 	}
@@ -347,6 +347,9 @@ func (w *World) stillThere(p *Player, m *March) error {
 		}
 		w.settle(t, w.now)
 		return w.mayAttack(p, t)
+	}
+	if w.placeName(m.Site) != "" {
+		return w.mayTake(p, m.Site)
 	}
 	if w.siteState(m.Site).Back > 0 {
 		return no(EEmpty, "nothing is there")

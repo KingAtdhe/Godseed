@@ -565,6 +565,7 @@ type Online struct {
 	CitySightLv   int                `json:"city_sight_per_tower"`
 	MarchSight    int                `json:"march_sight"`
 	ScoutSight    int                `json:"scout_sight"`
+	PlaceSight    int                `json:"place_sight"`
 	StageGap      int                `json:"stage_gap"`
 	EmbassyBase   int64              `json:"embassy_base"`
 	EmbassyLv     int64              `json:"embassy_per_level"`

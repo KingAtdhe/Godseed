@@ -251,7 +251,12 @@ func (b *Bot) act(ctx context.Context) {
 		}
 	case k < 96:
 		if b.once("overview", 60*time.Second) {
-			b.call(ctx, "overview", false, obj{})
+			var o struct {
+				Places []int64 `json:"places"`
+			}
+			if d, err := b.call(ctx, "overview", false, obj{}); err == nil && json.Unmarshal(d, &o) == nil {
+				b.C.Places(o.Places)
+			}
 		}
 	case k < 98:
 		if l := b.C.Cities(); len(l) > 0 {
@@ -421,6 +426,16 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 		return
 	}
 	in := obj{"units": u, "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
+	if at, mine := b.place(m); at >= 0 && b.r.IntN(3) > 0 {
+		if mine {
+			u, _ := some(m, 20, false)
+			b.call(ctx, "march", true, obj{"kind": "reinforce", "site": at, "units": u})
+		} else {
+			in["site"] = at
+			b.call(ctx, "rally", true, in)
+		}
+		return
+	}
 	if l := b.C.Cities(); b.r.IntN(2) == 0 && len(l) > 0 {
 		t := l[b.r.IntN(len(l))]
 		if t.ID == m.Who.ID || t.Ally == m.Ally.ID || t.Shield > b.C.Now() || m.Who.Shield > b.C.Now() {
@@ -439,6 +454,32 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 		}
 	}
 	b.call(ctx, "rally", true, in)
+}
+
+// place picks a Pass, shrine, Gate or the Heart near the city: one to take, or one of the alliance to guard. -1 = none.
+func (b *Bot) place(m client.Me) (site int, mine bool) {
+	day, phase, open := b.C.Season()
+	h := worldmap.H(m.Who.Q, m.Who.R)
+	type cand struct {
+		site, dist int
+		mine       bool
+	}
+	var l []cand
+	for i, s := range b.Land.Sites {
+		if s.Kind < worldmap.Shrine {
+			break
+		}
+		can := i >= 1 && i <= 18 && open>>(i-1)&1 == 1 || s.Kind == worldmap.Shrine && day >= rules.R.Season.InnerDay || i == 0 && phase == "ascension"
+		if can {
+			l = append(l, cand{i, worldmap.Dist(s.Pos, h), b.C.Holder(i) == m.Ally.ID})
+		}
+	}
+	if len(l) == 0 {
+		return -1, false
+	}
+	sort.Slice(l, func(i, j int) bool { return l[i].dist < l[j].dist })
+	c := l[b.r.IntN(min(len(l), 8))]
+	return c.site, c.mine
 }
 
 func (b *Bot) ally(ctx context.Context, m client.Me) {

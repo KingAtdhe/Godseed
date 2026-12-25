@@ -50,7 +50,11 @@ func (w *World) Check() (Totals, []string) {
 				no("march %d carries less than nothing", m.ID)
 			}
 		}
-		if m.Phase == Camped && (w.players[m.Player] == nil || w.players[m.Player].guard[m.ID] != m) {
+		if m.Phase == Camped && m.Player == 0 {
+			if w.posts[m.Site][m.ID] != m || w.heldBy(m.Site) == 0 || w.heldBy(m.Site) != o.Ally {
+				no("march %d guards place %d, which its alliance does not hold", m.ID, m.Site)
+			}
+		} else if m.Phase == Camped && (w.players[m.Player] == nil || w.players[m.Player].guard[m.ID] != m) {
 			no("march %d camps nowhere", m.ID)
 		}
 		if m.Rally != 0 {
@@ -136,7 +140,22 @@ func (w *World) Check() (Totals, []string) {
 			no("alliance %d has %d leaders and %d members", id, lead, len(a.Members))
 		}
 	}
+	for id, l := range w.posts {
+		var n int64
+		for _, m := range l {
+			n += m.Units.Total()
+			if w.marches[m.ID] != m || m.Phase != Camped || m.Site != id {
+				no("place %d has a guard %d that is not there", id, m.ID)
+			}
+		}
+		if n > rules.O.GarrisonMax[w.placeName(id)] {
+			no("place %d holds %d troops", id, n)
+		}
+	}
 	for id, s := range w.sites {
+		if s.Ally != 0 && (w.allies[s.Ally] == nil || w.placeName(id) == "") {
+			no("site %d is held by %d", id, s.Ally)
+		}
 		if s.Left < 0 || s.Left > w.Map.Sites[id].Size() || s.Back > 0 && s.Back < w.now {
 			no("site %d: %+v", id, *s)
 		}

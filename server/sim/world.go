@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -57,6 +58,8 @@ type World struct {
 	byOwner  map[int64]map[int64]*March
 	rallies  map[int64]*March // Kind Rally, from the call to the way back
 	sites    map[int]*SiteState
+	posts    map[int]map[int64]*March // garrisons of places
+	held     int64                    // rises when a place changes hands
 	allies   map[int64]*Alliance
 	tags     map[string]int64 // folded tag or name -> alliance
 	chats    map[string][]*ChatMsg
@@ -88,8 +91,8 @@ type World struct {
 
 // Stats are plain numbers read under the lock.
 type Stats struct {
-	Battles, Rallies, Marches, Timers, Commands, Refused, Replayed int64
-	MaxHold                                                        time.Duration
+	Battles, Rallies, Sieges, Marches, Timers, Commands, Refused, Replayed int64
+	MaxHold                                                                time.Duration
 }
 
 type timer struct {
@@ -142,7 +145,7 @@ func New(cfg Config, st store.State) (*World, error) {
 		cfg.Clock = time.Now
 	}
 	w := &World{cfg: cfg, accounts: map[int64]*Account{}, byKey: map[string]int64{}, players: map[int64]*Player{},
-		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, rallies: map[int64]*March{}, sites: map[int]*SiteState{},
+		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, rallies: map[int64]*March{}, posts: map[int]map[int64]*March{}, sites: map[int]*SiteState{},
 		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{},
 		cityAt: map[Hex]int64{}, watch: map[int64]*Watcher{}, meDue: map[int64]bool{}, extra: map[store.Key]any{}, dirty: map[store.Key]bool{}, gone: map[store.Key]bool{}}
 	real := cfg.Clock()
@@ -381,23 +384,6 @@ func (w *World) SetDay(d int) {
 	w.toAll("season", w.seasonView())
 }
 
-// gaps are the Passes and Gates marches may go through today. A Pass opens for everybody on its day; Passes that an
-// alliance has to take and hold are the next round (this is the place: it would take the marching player's alliance).
-func (w *World) gaps(_ *Player) worldmap.Gaps {
-	var g worldmap.Gaps
-	d := w.day()
-	if d >= rules.R.Season.OuterPass {
-		g |= 63
-	}
-	if d >= rules.R.Season.InnerDay {
-		g |= 63 << 6
-	}
-	if rules.R.PhaseOf(d) == "ascension" {
-		g |= 63 << 12
-	}
-	return g
-}
-
 // ------------------------------------------------------------------------------------------------ the lock
 
 // lock takes the world and plays everything that is due. Every entry point goes through it, so a command always
@@ -442,6 +428,7 @@ func (w *World) play(to int64) {
 			if t.at == w.nextDay()-day { // not one left over from before SetDay
 				w.at(w.nextDay(), tDay, 0)
 				w.tidy()
+				w.shrineDay()
 				w.toAll("season", w.seasonView())
 			}
 		}
@@ -480,6 +467,15 @@ func (w *World) tidy() {
 func (w *World) Tick() {
 	w.lock()
 	w.unlock()
+}
+
+func (w *World) playerIDs() []int64 {
+	out := make([]int64, 0, len(w.players))
+	for id := range w.players {
+		out = append(out, id)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // ------------------------------------------------------------------------------------------------ keeping

@@ -133,6 +133,7 @@ type Welcome struct {
 	Season  struct {
 		Day   int    `json:"day"`
 		Phase string `json:"phase"`
+		Open  uint32 `json:"open"`
 	} `json:"season"`
 }
 
@@ -182,7 +183,11 @@ type Client struct {
 	ver    map[int]int64
 	seen   map[int64]March
 	empty  map[int]int64 // sites that are gone until
-	bad    []string      // broken promises of the server
+	places map[int]int64 // who holds what
+	open   uint32        // Passes and Gates whose day has come
+	phase  string
+	day    int
+	bad    []string // broken promises of the server
 }
 
 type frame struct {
@@ -198,7 +203,7 @@ func Dial(ctx context.Context, url string) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Client{ws: ws, wait: map[int64]chan proto.Response{}, done: make(chan struct{}), cities: map[int64]City{}, ver: map[int]int64{}, seen: map[int64]March{}, empty: map[int]int64{}}
+	c := &Client{ws: ws, wait: map[int64]chan proto.Response{}, done: make(chan struct{}), cities: map[int64]City{}, ver: map[int]int64{}, seen: map[int64]March{}, empty: map[int]int64{}, places: map[int]int64{}}
 	go c.read()
 	return c, nil
 }
@@ -234,6 +239,9 @@ func (c *Client) read() {
 				var x struct {
 					Resumed bool `json:"resumed"`
 				}
+				var w Welcome
+				json.Unmarshal(f.D, &w)
+				c.open, c.phase, c.day = w.Season.Open, w.Season.Phase, w.Season.Day
 				if json.Unmarshal(f.D, &x); !x.Resumed {
 					c.seq, c.me, c.cities, c.ver, c.seen = 0, Me{}, map[int64]City{}, map[int]int64{}, map[int64]March{}
 				}
@@ -306,6 +314,21 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 		if err := json.Unmarshal(d, &c.me); err != nil {
 			c.bad = append(c.bad, "me: "+err.Error())
 		}
+	case "season":
+		var x struct {
+			Open  uint32 `json:"open"`
+			Phase string `json:"phase"`
+			Day   int    `json:"day"`
+		}
+		json.Unmarshal(d, &x)
+		c.open, c.phase, c.day = x.Open, x.Phase, x.Day
+	case "place":
+		var x struct {
+			Site     int   `json:"site"`
+			Alliance int64 `json:"alliance"`
+		}
+		json.Unmarshal(d, &x)
+		c.places[x.Site] = x.Alliance
 	case "map":
 		var m struct {
 			Chunks []struct {
@@ -315,6 +338,10 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				Cities []City     `json:"cities"`
 				Gone   []int64    `json:"gone"`
 				Sites  [][3]int64 `json:"sites"`
+				Places []struct {
+					I int   `json:"i"`
+					A int64 `json:"a"`
+				} `json:"places"`
 			} `json:"chunks"`
 			Marches []March `json:"marches"`
 			Lost    []int64 `json:"lost"`
@@ -334,6 +361,9 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.bad = append(c.bad, fmt.Sprintf("chunk %d: change %d on top of %d", k.C, k.V, c.ver[k.C]))
 			}
 			c.ver[k.C] = k.V
+			for _, x := range k.Places {
+				c.places[x.I] = x.A
+			}
 			for _, x := range k.Sites {
 				if x[2] > 0 {
 					c.empty[int(x[0])] = x[2]
@@ -452,6 +482,30 @@ func (c *Client) Cities() []City {
 		out = append(out, x)
 	}
 	return out
+}
+
+// Holder is the alliance that was last seen to hold a place.
+func (c *Client) Holder(site int) int64 {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.places[site]
+}
+
+// Places takes what overview says about them.
+func (c *Client) Places(flat []int64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.places = map[int]int64{}
+	for i := 0; i+1 < len(flat); i += 2 {
+		c.places[int(flat[i])] = flat[i+1]
+	}
+}
+
+// Season is the day, the phase and which Passes and Gates can be taken.
+func (c *Client) Season() (day int, phase string, open uint32) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.day, c.phase, c.open
 }
 
 // Empty tells whether a site was last seen empty or cleared, and is not back yet.

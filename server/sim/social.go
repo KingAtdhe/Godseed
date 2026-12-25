@@ -64,7 +64,7 @@ const (
 )
 
 func (w *World) enter(a *Alliance, p *Player, rank int) {
-	a.Members[p.ID] = &Member{rank, w.cfg.Clock().Unix()}
+	a.Members[p.ID] = &Member{rank, w.cfg.Clock().Unix(), w.now}
 	for _, o := range w.allies {
 		if _, ok := o.Asks[p.ID]; ok {
 			delete(o.Asks, p.ID)
@@ -94,7 +94,7 @@ func (w *World) leave(a *Alliance, p *Player) {
 	}
 	for _, m := range w.owned(p) {
 		switch {
-		case m.Kind == Reinforce && m.Phase == Camped, m.Kind == Join && (m.Phase == Outward || m.Phase == Waiting):
+		case m.Phase == Camped, m.Kind == Join && (m.Phase == Outward || m.Phase == Waiting):
 			w.sendHome(m, 0)
 		case m.Kind == Rally && m.Phase == Calling:
 			w.turnBack(m, "cancelled")
@@ -109,6 +109,11 @@ func (w *World) leave(a *Alliance, p *Player) {
 	w.keep("players", p.ID, "")
 	w.meDue[p.ID] = true
 	if len(a.Members) == 0 {
+		w.eachPlace(func(i int, s *SiteState) {
+			if s != nil && s.Ally == a.ID {
+				w.free(i, 0)
+			}
+		})
 		delete(w.allies, a.ID)
 		delete(w.tags, names.Fold(a.Name))
 		delete(w.tags, "#"+names.Fold(a.Tag))

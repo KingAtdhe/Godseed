@@ -230,14 +230,17 @@ type Mail struct {
 
 // SiteState is a field or lair that is not as the season began. Back 0 = it stands (with Left in the field).
 type SiteState struct {
-	Left int64 `json:"l"`
-	Back int64 `json:"b"`
+	Left  int64 `json:"l"`
+	Back  int64 `json:"b"`
+	Ally  int64 `json:"a,omitempty"` // of a place: who holds it, and since when
+	Since int64 `json:"s,omitempty"`
 }
 
 // Member of an alliance. Rank 1 (Initiate) to 5 (High Keeper).
 type Member struct {
-	Rank int   `json:"r"`
-	At   int64 `json:"at"`
+	Rank  int   `json:"r"`
+	At    int64 `json:"at"` // unix seconds
+	World int64 `json:"w"`  // the same in world time
 }
 
 type Alliance struct {

@@ -29,6 +29,7 @@
 	"city_sight_per_tower": 1,
 	"march_sight": 6,
 	"scout_sight": 10,
+	"place_sight": 12,
 	"stage_gap": 2,
 	"embassy_base": 30,
 	"embassy_per_level": 40,

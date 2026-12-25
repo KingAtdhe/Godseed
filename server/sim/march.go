@@ -19,6 +19,11 @@ func (w *World) addMarch(m *March) {
 	if m.Phase == Camped {
 		if h := w.players[m.Player]; h != nil {
 			h.guard[m.ID] = m
+		} else if m.Player == 0 {
+			if w.posts[m.Site] == nil {
+				w.posts[m.Site] = map[int64]*March{}
+			}
+			w.posts[m.Site][m.ID] = m
 		}
 	}
 	if m.timed() {
@@ -59,6 +64,7 @@ func (w *World) dropMarch(m *March) {
 		w.meDue[h.ID] = true
 	}
 	delete(w.rallies, m.ID)
+	delete(w.posts[m.Site], m.ID)
 	if r := w.marches[m.Rally]; r != nil {
 		delete(r.crew, m.ID)
 	}
@@ -129,6 +135,7 @@ func (w *World) sendHome(m *March, wait int64) {
 	if r := w.marches[m.Rally]; r != nil {
 		delete(r.crew, m.ID)
 	}
+	delete(w.posts[m.Site], m.ID)
 	m.Rally, m.Foot, m.Eta = 0, 0, 0
 	delete(w.rallies, m.ID)
 	m.Path, m.Phase = back, Homward
@@ -174,7 +181,7 @@ func (w *World) send(p *Player, kind string, u Units, god bool, target int64, si
 			return nil, no(EState, "the god is not at home")
 		}
 	}
-	path := w.Map.Path(p.Pos, to, w.gaps(p))
+	path := w.way(p, p.Pos, to, site)
 	if path == nil {
 		return nil, no(ENoPath, "there is no open way there")
 	}
@@ -215,15 +222,26 @@ func (w *World) marchDue(m *March) {
 		case Scout:
 			w.scoutAt(p, m)
 		case Attack:
-			w.attackAt(p, m)
-		case Reinforce:
-			w.campAt(p, m)
-		case Join:
-			w.joinAt(p, m)
-		case Rally:
 			if m.Player != 0 {
 				w.attackAt(p, m)
 			} else {
+				w.takeAt(p, m)
+			}
+		case Reinforce:
+			if m.Player != 0 {
+				w.campAt(p, m)
+			} else {
+				w.postAt(p, m)
+			}
+		case Join:
+			w.joinAt(p, m)
+		case Rally:
+			switch {
+			case m.Player != 0:
+				w.attackAt(p, m)
+			case w.placeName(m.Site) != "":
+				w.takeAt(p, m)
+			default:
 				w.huntAt(p, m)
 			}
 		}
@@ -258,7 +276,7 @@ func (w *World) siteState(id int) SiteState {
 }
 
 func (w *World) setSite(id int, s SiteState) {
-	if s.Back == 0 && s.Left == w.Map.Sites[id].Size() {
+	if s.Back == 0 && s.Left == w.Map.Sites[id].Size() && s.Ally == 0 {
 		delete(w.sites, id)
 	} else {
 		w.sites[id] = &s
@@ -510,7 +528,16 @@ func (w *World) scoutAt(p *Player, m *March) {
 		st := w.siteState(m.Site)
 		s := w.Map.Sites[m.Site]
 		d := map[string]any{"site": m.Site, "kind": s.Kind, "level": s.Level}
-		if s.Kind == worldmap.SLair {
+		if name := w.placeName(m.Site); name != "" {
+			d["place"], d["from"] = name, st.Ally
+			if st.Ally == 0 {
+				host := rules.O.HollowHost[name]
+				d["foes"], d["strength"] = hollow(w.place(m.Site).Garrison, host), int64(w.place(m.Site).Strength*host*10)
+			} else {
+				u := together(w.posted(m.Site))
+				d["foes"], d["strength"] = u, int64(Strength(&u)*10)
+			}
+		} else if s.Kind == worldmap.SLair {
 			lv := w.lairLevel(m.Site)
 			d["level"], d["foes"], d["strength"], d["back"] = lv, rules.R.Lairs[lv].Garrison, int64(rules.R.Lairs[lv].Strength*10), st.Back
 		} else {

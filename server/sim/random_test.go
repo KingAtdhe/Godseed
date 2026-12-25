@@ -57,7 +57,36 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(30) {
+	switch r.IntN(36) {
+	case 30, 31, 32: // places
+		site := 1 + r.IntN(18+36)
+		u, left := obj{}, marchCap(p)
+		for i := len(rules.R.T) - 1; i >= 0; i-- {
+			if n := min(p.Army[i], left); n > 0 {
+				u[rules.R.Order[i]] = n
+				left -= n
+			}
+		}
+		for i := 1; i < 55 && r.IntN(3) > 0; i++ { // mostly one that can be reached
+			if b.mayTake(p, i) == nil && r.IntN(3) == 0 && b.way(p, p.Pos, b.Map.Sites[i].Pos, i) != nil {
+				site = i
+				break
+			}
+		}
+		if r.IntN(2) == 0 {
+			b.try(p, "rally", obj{"site": site, "units": u, "minutes": 5})
+		} else {
+			b.try(p, "march", obj{"kind": "attack", "site": site, "units": u, "god": r.IntN(2) == 0})
+		}
+	case 33, 34:
+		for i := 0; i < 55; i++ {
+			if b.heldBy(i) == p.Ally && r.IntN(2) == 0 {
+				b.try(p, "march", obj{"kind": "reinforce", "site": i, "units": some()})
+				break
+			}
+		}
+	case 35:
+		b.try(p, "march", obj{"kind": "scout", "site": r.IntN(60)})
 	case 26, 27: // rallies
 		u := some()
 		if r.IntN(3) == 0 {
@@ -163,6 +192,7 @@ func TestRandomPlay(t *testing.T) {
 			ps = append(ps, p)
 		}
 		b.pass(73 * time.Hour)
+		b.SetDay(16)
 		steps := 4000
 		if testing.Short() {
 			steps = 800
@@ -201,6 +231,7 @@ func TestRandomPlay(t *testing.T) {
 				}
 				w.Stats.Battles += b.Stats.Battles
 				w.Stats.Rallies += b.Stats.Rallies
+				w.Stats.Sieges += b.Stats.Sieges
 				w.Stats.Marches += b.Stats.Marches
 				w.Stats.Commands += b.Stats.Commands
 				w.Stats.Refused += b.Stats.Refused
@@ -221,7 +252,7 @@ func TestRandomPlay(t *testing.T) {
 		for range b.rallies {
 			rl++
 		}
-		t.Logf("seed %d: %d rallies fought, %d open; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Rallies, rl, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
+		t.Logf("seed %d: %d rallies fought, %d open, %d sieges; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Rallies, rl, s.Sieges, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
 		spoils += tot.Plunder.Sum()
 		if tot.Dead == 0 {
 			t.Error("nothing happened in this world")

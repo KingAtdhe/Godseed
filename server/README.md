@@ -84,9 +84,7 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 The next round, and where it goes:
 
-- **Shrines, Gates, the Heart, Dominion**: the sites exist (kinds in `worldmap/gen.go`) but no march may go to them.
-- **Passes that alliances take and hold**: now a Pass opens for everybody on its day. `World.gaps(player)` is the one place that
-  decides which gaps a march may use; paths already work for every combination.
+- **Dominion**: the Gates and the Heart can be held, but nothing is counted yet.
 - **Behemoth raids, ruins, wandering events.**
 - **The end of the season**: day, phases and Age run; nothing happens on day 56 and nothing is carried over.
 
@@ -105,6 +103,8 @@ They are in `rules/online.json` or follow from the game's own numbers:
   times as fast as infantry, and a march is seen about a minute before it reaches a city without a Watchtower.
 - **Home armies against marches.** A march holds 40 to 285 troops, a city any number. An attacker with a full march loses against any
   city that keeps an army at home. That protects small players; rallies (100 + 60 troops a Rally Hall level) are the answer to big ones.
+- **The Hollow in Passes and shrines** are the game's garrisons times 10 (outer Pass), 20 (inner), 15 (shrine), 3 (Gate, Heart): the game's
+  numbers are made for one player, here an alliance comes (`hollow_host`).
 - **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from
   the same city within 24 hours (producer, 25 Dec 2026).
 - **Newcomers' shields** of 72 hours are the design's; so are "no attack two or more stages down" and the free teleport.
