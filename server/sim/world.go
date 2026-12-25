@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"sort"
 	"sync"
@@ -16,7 +17,10 @@ import (
 	"godseed/server/worldmap"
 )
 
-const day = 86400 * 1000
+const (
+	day     = 86400 * 1000
+	maxAway = 7 * day // the longest time that is made up for after a restart
+)
 
 // Keeper takes batches of changes for safe keeping (store.Store, or nothing in tests).
 type Keeper interface {
@@ -156,6 +160,10 @@ func New(cfg Config, st store.State) (*World, error) {
 		w.Map, w.land, w.landKept = m, land, true
 		// time went on while the server was away; a clock set back never turns the world back
 		away := max(0, real.UnixMilli()-w.m.Real)
+		if away > maxAway { // a clock that is wrong by months must not end the season
+			slog.Warn("the clock says the server was away for very long; only seven days are played", "days", away/day)
+			away = maxAway
+		}
 		w.now = w.m.Now
 		w.anchorReal, w.anchorWorld = real, w.m.Now+int64(float64(away)*w.m.Speed)
 		if cfg.Speed != w.m.Speed {
@@ -423,11 +431,39 @@ func (w *World) play(to int64) {
 		case tDay:
 			if t.at == w.nextDay()-day { // not one left over from before SetDay
 				w.at(w.nextDay(), tDay, 0)
+				w.tidy()
 				w.toAll("season", w.seasonView())
 			}
 		}
 	}
 	w.now = max(w.now, to)
+}
+
+// tidy throws away once a day what is too old to be kept: chat lines, answers to commands, accounts that never founded
+// a city.
+func (w *World) tidy() {
+	now := w.cfg.Clock().Unix()
+	for c, l := range w.chats {
+		for len(l) > 0 && l[0].At < now-int64(rules.O.ChatDays)*86400 {
+			w.dropExtra("chats", l[0].ID)
+			l = l[1:]
+		}
+		w.chats[c] = l
+	}
+	for _, p := range w.players {
+		for len(p.keys) > 0 && now-p.idem[p.keys[0]].At > int64(rules.O.IdemHours)*3600 {
+			w.drop("idem", p.ID, p.keys[0])
+			delete(p.idem, p.keys[0])
+			p.keys = p.keys[1:]
+		}
+	}
+	for id, a := range w.accounts {
+		if w.players[id] == nil && w.watch[id] == nil && now-a.Created > 3*86400 {
+			delete(w.accounts, id)
+			delete(w.byKey, a.Key)
+			w.drop("accounts", id, "")
+		}
+	}
 }
 
 // Tick plays what is due. The gate calls it many times a second.

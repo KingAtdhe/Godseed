@@ -366,6 +366,7 @@ func TestResume(t *testing.T) {
 	a, b := s.player("Alba"), s.player("Bruno")
 	w := a.Me().Who
 	s.must(a, "sub", obj{"chunks": client.Around(w.Q, w.R, 1)})
+	s.must(a, "chat_world", obj{"on": true})
 	s.must(a, "train", obj{"type": "Militia", "n": 2})
 	a.Cut()
 	<-a.Done()

@@ -32,14 +32,23 @@ func env(k, def string) string {
 }
 
 func main() {
-	listen := flag.String("listen", env("GODSEED_LISTEN", ":7350"), "address for players")
-	admin := flag.String("admin", env("GODSEED_ADMIN", "127.0.0.1:7351"), "address for operators: metrics and admin commands")
+	listen := flag.String("listen", env("GODSEED_LISTEN", ":7400"), "address for players")
+	admin := flag.String("admin", env("GODSEED_ADMIN", "127.0.0.1:7401"), "address for operators: metrics and admin commands")
 	journal := flag.String("journal", env("GODSEED_JOURNAL", "./journal"), "folder of the journal")
 	seed := flag.Uint64("seed", 0, "seed of a new world (0 = random); a world that exists keeps its own")
 	speed := flag.Float64("speed", 0, "world seconds a second, for tests (default GODSEED_SPEED or 1)")
 	flush := flag.Duration("flush", 250*time.Millisecond, "how often changes go to the journal")
 	noLimits := flag.Bool("no-limits", false, "switch the rate limits off, for load tests")
+	check := flag.Bool("check", false, "only ask the world running here whether it is well (for the container's health check)")
 	flag.Parse()
+	if *check {
+		_, port, _ := net.SplitHostPort(*listen)
+		r, err := (&http.Client{Timeout: 5 * time.Second}).Get("http://127.0.0.1:" + port + "/healthz")
+		if err != nil || r.StatusCode != http.StatusOK {
+			os.Exit(1)
+		}
+		return
+	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	if err := run(*listen, *admin, *journal, *seed, *speed, *flush, *noLimits); err != nil {
 		slog.Error("stopped", "err", err)

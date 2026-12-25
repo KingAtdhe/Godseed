@@ -170,7 +170,8 @@ type Client struct {
 	cities map[int64]City
 	ver    map[int]int64
 	seen   map[int64]March
-	bad    []string // broken promises of the server
+	empty  map[int]int64 // sites that are gone until
+	bad    []string      // broken promises of the server
 }
 
 type frame struct {
@@ -186,7 +187,7 @@ func Dial(ctx context.Context, url string) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Client{ws: ws, wait: map[int64]chan proto.Response{}, done: make(chan struct{}), cities: map[int64]City{}, ver: map[int]int64{}, seen: map[int64]March{}}
+	c := &Client{ws: ws, wait: map[int64]chan proto.Response{}, done: make(chan struct{}), cities: map[int64]City{}, ver: map[int]int64{}, seen: map[int64]March{}, empty: map[int]int64{}}
 	go c.read()
 	return c, nil
 }
@@ -295,11 +296,12 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 	case "map":
 		var m struct {
 			Chunks []struct {
-				C      int     `json:"c"`
-				V      int64   `json:"v"`
-				Full   bool    `json:"full"`
-				Cities []City  `json:"cities"`
-				Gone   []int64 `json:"gone"`
+				C      int        `json:"c"`
+				V      int64      `json:"v"`
+				Full   bool       `json:"full"`
+				Cities []City     `json:"cities"`
+				Gone   []int64    `json:"gone"`
+				Sites  [][3]int64 `json:"sites"`
 			} `json:"chunks"`
 			Marches []March `json:"marches"`
 			Lost    []int64 `json:"lost"`
@@ -319,6 +321,13 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.bad = append(c.bad, fmt.Sprintf("chunk %d: change %d on top of %d", k.C, k.V, c.ver[k.C]))
 			}
 			c.ver[k.C] = k.V
+			for _, x := range k.Sites {
+				if x[2] > 0 {
+					c.empty[int(x[0])] = x[2]
+				} else {
+					delete(c.empty, int(x[0]))
+				}
+			}
 			for _, id := range k.Gone {
 				if c.cities[id].Chunk == k.C {
 					delete(c.cities, id)
@@ -430,6 +439,14 @@ func (c *Client) Cities() []City {
 		out = append(out, x)
 	}
 	return out
+}
+
+// Empty tells whether a site was last seen empty or cleared, and is not back yet.
+func (c *Client) Empty(site int) bool {
+	now := c.Now()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.empty[site] > now
 }
 
 // Marches returns foreign marches in sight.

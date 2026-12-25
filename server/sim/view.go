@@ -45,6 +45,7 @@ type Watcher struct {
 	seen  map[int64]uint32
 	me    map[string][]byte
 	fresh time.Time
+	world bool // it shows the world chat now
 	quiet bool // the phone is away for a moment: no map, the rest is kept for it
 }
 

@@ -23,7 +23,7 @@ import (
 )
 
 func main() {
-	url := flag.String("url", "ws://127.0.0.1:7350/v1/ws", "the world's socket")
+	url := flag.String("url", "ws://127.0.0.1:7400/v1/ws", "the world's socket")
 	n := flag.Int("n", 50, "how many")
 	think := flag.Duration("think", 5*time.Second, "average time between two actions of a bot")
 	length := flag.Duration("for", 0, "how long to play (0 = until stopped)")

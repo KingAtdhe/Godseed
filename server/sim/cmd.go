@@ -80,6 +80,7 @@ func init() {
 		"mail_delete":     cmd(changes, cMailDelete),
 		"chat":            cmd(changes, cChat),
 		"chat_history":    cmd(reads, cChatHistory),
+		"chat_world":      cmd(reads, cChatWorld),
 		"block":           cmd(changes, cBlock),
 		"unblock":         cmd(changes, cUnblock),
 		"blocked":         cmd(reads, cBlocked),
@@ -824,6 +825,17 @@ func cChatHistory(w *World, p *Player, in *struct {
 	return map[string]any{"chat": out}, nil
 }
 
+// cChatWorld switches the world channel on or off for this phone. A line there goes to everybody who has it on, so with
+// a thousand players it is the dearest thing there is to send: phones ask for it only while they show it.
+func cChatWorld(w *World, p *Player, in *struct {
+	On bool `json:"on"`
+}) (any, error) {
+	if x := w.watch[p.ID]; x != nil {
+		x.world = in.On
+	}
+	return nil, nil
+}
+
 type inPlayer struct {
 	Player int64 `json:"player"`
 }
@@ -873,10 +885,17 @@ func cReport(w *World, p *Player, in *struct {
 			}
 		}
 	}
+	mine := 0
 	for _, o := range w.reports {
+		if o.By == r.By {
+			mine++
+		}
 		if o.By == r.By && o.About == r.About && r.At-o.At < 3600 && o.Text == r.Text {
 			return nil, nil // said already
 		}
+	}
+	if mine >= 30 {
+		return nil, no(EFull, "30 of your reports are still waiting to be read")
 	}
 	w.reports[r.ID] = r
 	w.keep("reports", r.ID, "")

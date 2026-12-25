@@ -217,6 +217,10 @@ func (b *Bot) act(ctx context.Context) {
 		b.center, b.looked = chunk+1, time.Now()
 		return
 	}
+	if b.Seed%5 == 0 && b.once("listen", 5*time.Minute) { // one in five has the world chat open
+		b.call(ctx, "chat_world", false, obj{"on": true})
+		return
+	}
 	switch k := b.r.IntN(100); {
 	case k < 14:
 		b.call(ctx, "collect", false, obj{})
@@ -350,7 +354,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 		}
 		for try := 0; try < 6; try++ {
 			i := near[b.r.IntN(min(len(near), 12))]
-			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && s > 1.3*rules.R.Lairs[x.Level].Strength {
+			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && !b.C.Empty(i) && s > 1.3*rules.R.Lairs[x.Level].Strength {
 				b.call(ctx, "march", true, obj{"kind": "hunt", "site": i, "units": u})
 				return
 			}
@@ -381,7 +385,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 		if n > 0 && len(near) > 0 {
 			for try := 0; try < 6; try++ {
 				i := near[b.r.IntN(min(len(near), 16))]
-				if b.Land.Sites[i].Kind == worldmap.Node {
+				if b.Land.Sites[i].Kind == worldmap.Node && !b.C.Empty(i) {
 					b.call(ctx, "march", true, obj{"kind": "gather", "site": i, "units": u})
 					return
 				}

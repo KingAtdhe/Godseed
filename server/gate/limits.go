@@ -43,7 +43,7 @@ func group(cmd string) string {
 	if strings.HasPrefix(cmd, "alliance_") || strings.HasPrefix(cmd, "help_") {
 		return "alliance"
 	}
-	if cmd == "chat_history" || cmd == "city" {
+	if cmd == "chat_history" || cmd == "chat_world" || cmd == "city" {
 		return "find"
 	}
 	return cmd

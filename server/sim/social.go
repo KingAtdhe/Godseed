@@ -177,7 +177,7 @@ func (w *World) say(p *Player, channel, text string) *ChatMsg {
 	raw, _ := json.Marshal(w.chatView(m))
 	for id, x := range w.watch {
 		o := w.players[id]
-		if o == nil || channel != "world" && o.Ally != p.Ally || slices.Contains(o.Block, p.ID) {
+		if o == nil || channel == "world" && !x.world || channel != "world" && o.Ally != p.Ally || slices.Contains(o.Block, p.ID) {
 			continue
 		}
 		x.Send("chat", raw)

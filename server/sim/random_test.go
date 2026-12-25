@@ -247,6 +247,31 @@ func TestRestartPlaysWhatWasMissed(t *testing.T) {
 	}
 }
 
+func TestOldThingsGoAway(t *testing.T) {
+	b := newBench(t)
+	p := b.player("Saba", "ember")
+	b.Register("device:nobody", false)
+	b.do(p, "chat", obj{"to": "world", "text": "hello"})
+	for range 9 {
+		b.pass(24 * time.Hour)
+	}
+	if len(b.accounts) != 1 || len(b.chats["world"]) != 0 || len(p.keys) != 0 || len(p.idem) != 0 {
+		t.Fatalf("%d accounts, %d lines, %d keys", len(b.accounts), len(b.chats["world"]), len(p.keys))
+	}
+	// and a machine whose clock is a year ahead does not end the season
+	db := store.State{}
+	store.Apply(db, b.Batch())
+	b.real = b.real.Add(365 * 24 * time.Hour)
+	w, err := New(Config{Clock: func() time.Time { return b.real }}, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Tick()
+	if d := w.day(); d != 10+7 {
+		t.Fatalf("day %d", d)
+	}
+}
+
 // FuzzCommand throws names and payloads at the command table: nothing may panic, and the books must stay right.
 func FuzzCommand(f *testing.F) {
 	b := newBench(f)

@@ -19,7 +19,7 @@ error code is missing here.
 
 | What | Where |
 |---|---|
-| Socket | `ws://host:7350/v1/ws` (`wss://` in production), subprotocol `godseed.v1` |
+| Socket | `ws://host:7400/v1/ws` (`wss://` in production), subprotocol `godseed.v1` |
 | Land | `GET /v1/land` |
 | Rules | `GET /v1/rules` (the server's `rules.json`, to compare with the game's own tables) |
 | State of the server | `GET /v1/info` |
@@ -213,9 +213,10 @@ subscribe there.
 | `mail_delete` | `ids` or `all: true` (all that were read) | {} | |
 | `chat` | `to` (`world`, `ally`), `text` (1-200) | `{i}` | `not_ally muted` |
 | `chat_history` | `to` | `{chat}`, the last 50, oldest first | `not_ally` |
+| `chat_world` | `on` | {}. Lines of the world channel are pushed only to phones that have it on: switch it on while the chat is shown (after `chat_history`) and off again. It starts off. Alliance lines always come. | |
 | `block`, `unblock` | `player` | {} | `not_found full` |
 | `blocked` | | `{blocked}`: id -> name | |
-| `report` | `player`, `msg` (id of a chat line, optional), `why` | {} | |
+| `report` | `player`, `msg` (id of a chat line, optional), `why` | {} | `full` |
 | `alliance_new` *key* | `name` (3-24), `tag` (3-4), `text`, `open` | `{alliance}` | `bad_name name_taken wrong_state not_enough` (500 Grain, 500 Timber) |
 | `alliance_list` | `name` (begins so; optional) | `{alliances}`, the 20 strongest | |
 | `alliance_info` | `alliance` (nothing = yours) | with `members`, and `asks` for rank 4 and 5 | `not_found` |
@@ -240,8 +241,8 @@ subscribe there.
 - A gathering march that is called home brings what it loaded so far.
 - Alliance ranks: 1 Initiate, 2 Acolyte, 3 Templar, 4 Hierophant, 5 High Keeper.
 
-**Limits:** 12 messages a second over time, 40 at once; `march` 1 a second (8 at once), `chat` one in 2 s (5), `find`, `city` and
-`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `sub` 5 a second (15), `report` one in 20 s (3). A refused
+**Limits:** 12 messages a second over time, 40 at once; `march` 1 a second (8 at once), `chat` one in 2 s (5), `find`, `city`, `chat_world` and
+`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `join` one in 5 s (5), `sub` 5 a second (15), `report` one in 20 s (3). A refused
 message costs nothing but patience: a client that does not stop is disconnected (4005).
 
 ## 8. Other pushes, and coming back

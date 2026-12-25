@@ -1,9 +1,9 @@
 extends SceneTree
 ## Proof that Godot 4.3's own WebSocketPeer speaks PROTOCOL.md: signs in, founds a city, reads a compressed map,
 ## loses the connection and resumes. Also the shortest example of a client.
-##   godot --headless --path <any project> -s server/tools/godot_smoke.gd -- ws://127.0.0.1:7350/v1/ws
+##   godot --headless --path <any project> -s server/tools/godot_smoke.gd -- ws://127.0.0.1:7400/v1/ws
 
-var url := "ws://127.0.0.1:7350/v1/ws"
+var url := "ws://127.0.0.1:7400/v1/ws"
 var ws: WebSocketPeer
 var next_id := 0
 var last_push := 0

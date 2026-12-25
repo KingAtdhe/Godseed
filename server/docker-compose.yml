@@ -1,0 +1,86 @@
+# One world with its database. Secrets come from .env (see .env.example).
+#   docker compose up -d --build                  the world and PostgreSQL
+#   docker compose --profile nakama up -d         Nakama as well
+#   docker compose --profile bots run --rm bots   50 bots, to look at a living world
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: godseed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?see .env.example}
+      POSTGRES_DB: godseed
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U godseed"]
+      interval: 5s
+      retries: 20
+
+  world:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      GODSEED_DB: postgres://godseed:${POSTGRES_PASSWORD}@db:5432/godseed?sslmode=disable
+      GODSEED_SESSION_KEY: ${GODSEED_SESSION_KEY:?see .env.example}
+      GODSEED_ADMIN: 0.0.0.0:7401   # inside the container's network only; published on the host's loopback below
+      GODSEED_ADMIN_TOKEN: ${GODSEED_ADMIN_TOKEN:?see .env.example}
+      GODSEED_NAKAMA_KEY: ${GODSEED_NAKAMA_KEY:-}
+      GODSEED_BEHIND_PROXY: ${GODSEED_BEHIND_PROXY:-}
+      GOMEMLIMIT: 700MiB
+    ports:
+      - "7400:7400"
+      - "127.0.0.1:7401:7401"
+    volumes: [journal:/journal]
+    stop_grace_period: 30s
+
+  bots:
+    build: .
+    profiles: [bots]
+    entrypoint: ["/bots", "-url", "ws://world:7400/v1/ws", "-n", "50", "-think", "8s"]
+    depends_on: [world]
+
+  nakama-db:
+    image: postgres:16-alpine
+    profiles: [nakama]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nakama
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: nakama
+    volumes: [nakama-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nakama"]
+      interval: 5s
+      retries: 20
+
+  nakama:
+    image: registry.heroiclabs.com/heroiclabs/nakama:3.22.0   # check for the current release before you use it
+    profiles: [nakama]
+    restart: unless-stopped
+    depends_on:
+      nakama-db: {condition: service_healthy}
+    entrypoint:
+      - /bin/sh
+      - -ecx
+      - >
+        /nakama/nakama migrate up --database.address nakama:$$POSTGRES_PASSWORD@nakama-db:5432/nakama &&
+        exec /nakama/nakama --name godseed --database.address nakama:$$POSTGRES_PASSWORD@nakama-db:5432/nakama
+        --socket.server_key "$$SERVER_KEY" --session.encryption_key "$$SESSION_KEY" --session.refresh_encryption_key "$$REFRESH_KEY"
+        --runtime.http_key "$$HTTP_KEY" --console.password "$$CONSOLE_PASSWORD"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVER_KEY: ${NAKAMA_SERVER_KEY:-}
+      SESSION_KEY: ${GODSEED_NAKAMA_KEY:-}
+      REFRESH_KEY: ${NAKAMA_REFRESH_KEY:-}
+      HTTP_KEY: ${NAKAMA_HTTP_KEY:-}
+      CONSOLE_PASSWORD: ${NAKAMA_CONSOLE_PASSWORD:-}
+    ports:
+      - "7350:7350"
+      - "127.0.0.1:7351:7351"
+
+volumes:
+  db:
+  journal:
+  nakama-db:
