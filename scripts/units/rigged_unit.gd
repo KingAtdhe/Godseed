@@ -99,7 +99,8 @@ const GALLOP_FROM := 3.3    # m/s for a body of size 1: slower than this they tr
 ## Two-legged rigs whose hips drift further than their feet step (tiny root feet): the clip they walk with and the
 ## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
 const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39],
-		"VerdantSapling": ["walk", 0.46], "Rootbreaker": ["walk", 1.59], "Dorran": ["walk", 0.97], "Toma": ["walk", 0.74]}
+		"VerdantSapling": ["walk", 0.46], "Rootbreaker": ["walk", 1.59], "Dorran": ["walk", 0.97], "Toma": ["walk", 0.74],
+		"BehemothRotroot": ["walk", 0.535], "HollowTidelord": ["walk", 0.7]}   # (tools/blender/sculpt_bosses.py)
 
 
 static func _stride_of(scene: PackedScene) -> Array:
@@ -566,6 +567,8 @@ var _lunge: Tween
 ## big stone and wood bodies half in the earth. Only clear misses are moved, over the length of the fall.
 func _settle() -> void:
 	if beast or horse != null or skel == null or not anim.has_animation("Death"):
+		return
+	if model_scene != null and "Tidelord" in model_scene.resource_path:   # his wave goes under the ground, and he with it
 		return
 	var a := anim.get_animation("Death")
 	if not a.has_meta("low"):

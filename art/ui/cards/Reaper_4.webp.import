@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxvghht3rxq83"
-path.s3tc="res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.s3tc.ctex"
-path.etc2="res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.etc2.ctex"
+path="res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/ui/cards/Reaper_4.webp"
-dest_files=["res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.s3tc.ctex", "res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.etc2.ctex"]
+dest_files=["res://.godot/imported/Reaper_4.webp-2a8a54af0a3ca395c3b40d5c43da75ce.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -32,5 +30,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=1024
-detect_3d/compress_to=1
+process/size_limit=0
+detect_3d/compress_to=0

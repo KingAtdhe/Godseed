@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/Flameborn.webp-9a0d6910f41d73c52a2659e4d56df7
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.8
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

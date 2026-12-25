@@ -13,7 +13,7 @@ static var picked := ""          # the champion whose figure stands at the side 
 
 static func figure(id: String) -> Texture2D:
 	var p := "res://art/ui/figures/%s.webp" % id
-	return load(p) if ResourceLoader.exists(p) else Icons.portrait(id)
+	return load(p) if Packs.has(p) else PortraitCard.picture_of(id)      # until the extra pack is there: the card's picture
 
 
 ## A tall window into a domain's hall with the whole figure in it. Returns the box at its foot for names and buttons.

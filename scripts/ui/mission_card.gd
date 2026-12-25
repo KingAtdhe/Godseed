@@ -133,7 +133,7 @@ static func refresh(b: Button) -> void:
 	var words := Lang.t(cur["title"]) if cur["id"] != "" else Lang.t("Missions")
 	var title := b.get_node("Title") as Label
 	if title.text != words or title.get_meta("wide", false) != wide:
-		title.text = words
+		title.text = ""
 		title.set_meta("wide", wide)
 		title.position.x = 14.0 if wide else 62.0
 		title.size.x = W - title.position.x - gw - 12.0
@@ -142,10 +142,12 @@ static func refresh(b: Button) -> void:
 		var longest := ""
 		for wd in words.split(" "):
 			longest = wd if wd.length() > longest.length() else longest
-		while fs > 14 and (f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 2.0 * f.get_height(fs) + 1.0 \
+		while fs > 14 and (f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, title.size.x, fs).y > 2.0 * ceilf(f.get_height(fs)) + 1.0 \
 				or f.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > title.size.x - 2.0):
 			fs -= 1
 		title.add_theme_font_size_override("font_size", fs)
+		title.text = words       # after its letters: a long name in the last one's large ones made it three lines tall, for good
+		title.size.y = 52.0
 	var need := b.get_node("Need") as Label
 	need.size.x = W - gw - 24.0
 	need.text = "%s / %s" % [Lang.group(int(cur["have"])), Lang.group(int(cur["need"]))] if running else short_need(cur)

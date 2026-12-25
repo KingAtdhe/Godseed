@@ -23,12 +23,15 @@ const PACK_GLOBS := ["art/champions/champ_*", "art/troops/troop_shieldwardens*",
 		"art/troops/troop_titanengine*", "art/troops/elite_*", "art/gods/god_ember_kilnwalker*",
 		"art/gods/god_tide_tempest*", "art/gods/god_verdant_huntmother*", "art/gods/god_umbra_wraithlord*",
 		"art/gods/god_aurum_radiant*", "art/gods/parts/*", "art/hollow/behemoth_*", "art/city/*/*Grand*",
-		"audio/music/theme_*", "audio/voice/*_*"]
+		"audio/music/theme_*", "audio/voice/*_*", "art/ui/figures/*"]
 const KEEP_GLOBS := ["art/champions/champ_kael/*", "art/champions/champ_kael_*", "art/champions/champ_dorran/*",
 		"art/champions/champ_dorran_*", "art/champions/champ_nerys/*", "art/champions/champ_nerys_*",
 		"art/champions/champ_fenn/*", "art/champions/champ_fenn_*", "art/champions/champ_vesper/*",
 		"art/champions/champ_vesper_*", "art/champions/champ_tavian/*", "art/champions/champ_tavian_*", "audio/voice/god_*",
-		"audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*"]
+		"audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*",
+		"art/ui/figures/Kael.*", "art/ui/figures/Dorran.*", "art/ui/figures/Nerys.*", "art/ui/figures/Fenn.*",
+		"art/ui/figures/Vesper.*", "art/ui/figures/Tavian.*", "art/ui/figures/Flameborn.*", "art/ui/figures/Leviathan.*",
+		"art/ui/figures/Elderwood.*", "art/ui/figures/Reaper.*", "art/ui/figures/Sunknight.*", "art/ui/figures/seed_*"]
 
 ## "" (not needed or not started), "fetch", "ready", "offline"
 static var state := ""

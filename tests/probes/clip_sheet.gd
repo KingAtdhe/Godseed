@@ -22,7 +22,7 @@ func _initialize() -> void:
 		"gods":
 			for d in UnitDefs.DOMAIN_ORDER:
 				ids += [UnitDefs.DOMAINS[d]["sapling"]] + UnitDefs.DOMAINS[d]["bodies"]
-		_: ids = UnitDefs.HOLLOW.keys()
+		_: ids = UnitDefs.HOLLOW.keys() if OS.get_environment("IDS") == "" else Array(OS.get_environment("IDS").split(","))
 	if OS.get_environment("IDS") != "":
 		ids = Array(OS.get_environment("IDS").split(","))
 	w = Node3D.new()

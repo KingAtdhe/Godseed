@@ -517,6 +517,46 @@ static func panel_room(c: Control) -> float:
 	return c.get_viewport_rect().size.y - 152.0
 
 
+## A panel a little too tall for the screen (larger text, a long language) draws itself in instead of scrolling for a line
+## or two: rows closer, letters a unit smaller, low plates, a step at a time and six at most. A real list (Deeds, the
+## gallery) is much taller and scrolls as it did.
+const DRAW_IN := 170.0     # more than this over: a list
+const DRAW_STEPS := 6
+
+static func _draw_in(box: VBoxContainer, room: float) -> void:
+	if box.get_child_count() == 0:
+		return
+	var id := box.get_child(0).get_instance_id()
+	if int(box.get_meta("drawn_for", 0)) != id:     # new contents: from the start
+		if box.has_meta("sep_was") and box.get_theme_constant("separation") == int(box.get_meta("sep_now", -1)):
+			box.add_theme_constant_override("separation", int(box.get_meta("sep_was")))
+		box.remove_meta("sep_was")
+		box.set_meta("drawn_for", id)
+		box.set_meta("steps", 0)
+	var over := box.get_combined_minimum_size().y - room
+	if over <= 0.0 or over > DRAW_IN:
+		return
+	if not box.has_meta("sep_was"):
+		box.set_meta("sep_was", box.get_theme_constant("separation"))
+	while int(box.get_meta("steps")) < DRAW_STEPS and box.get_combined_minimum_size().y > room:
+		box.set_meta("steps", int(box.get_meta("steps")) + 1)
+		var sep := maxi(3, box.get_theme_constant("separation") - 2)
+		box.add_theme_constant_override("separation", sep)
+		box.set_meta("sep_now", sep)
+		for c in box.find_children("*", "Control", true, false):
+			if c is Label and not c.get_parent() is Button:
+				var fs := (c as Label).get_theme_font_size("font_size")
+				if fs > 17 and fs < 30:
+					(c as Label).add_theme_font_size_override("font_size", fs - 1)
+			elif c is Button or c is TextureRect:
+				var h := (c as Control).custom_minimum_size.y
+				if h > 56.0:      # never lower than a thumb asks for
+					(c as Control).custom_minimum_size.y = maxf(56.0, h - 5.0)
+			elif c is VBoxContainer or c is HFlowContainer:
+				var k := "separation" if c is VBoxContainer else "v_separation"
+				(c as Control).add_theme_constant_override(k, maxi(0, (c as Control).get_theme_constant(k) - 1))
+
+
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
 static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var sc := ScrollContainer.new()
@@ -539,8 +579,9 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var fit := func():
 		if not is_instance_valid(sc) or not sc.is_inside_tree():
 			return
-		var need := box.get_combined_minimum_size()
 		var room := panel_room(sc)
+		_draw_in(box, room)
+		var need := box.get_combined_minimum_size()
 		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
 		if not sc.get_tree().process_frame.is_connected(settle):
 			sc.get_tree().process_frame.connect(settle, CONNECT_ONE_SHOT)

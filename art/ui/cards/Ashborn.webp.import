@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/Ashborn.webp-8a895b43d43c8752f049270a1c2bf478
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.8
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

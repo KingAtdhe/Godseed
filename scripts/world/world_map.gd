@@ -2859,12 +2859,13 @@ func _powers_panel() -> void:
 		HoldCard.on(row.get_parent(), Details.power.bind(id))
 		var ic := TextureRect.new()
 		ic.texture = Icons.power(id)
-		ic.custom_minimum_size = Vector2(84, 84) if not _tight else Vector2(66, 66)
+		ic.custom_minimum_size = Vector2(84, 84) if not _tight else Vector2(56, 56)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(ic)
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 4 if not _tight else 0)
 		row.add_child(col)
 		var st := Game.power_state(id)
 		var head := Label.new()
@@ -2884,7 +2885,7 @@ func _powers_panel() -> void:
 		tx.add_theme_font_size_override("font_size", 22 if not _tight else 19)
 		col.add_child(tx)
 		var b := _button(row, "Cast", func(): _cast(id))
-		b.custom_minimum_size = Vector2(230, 70)
+		b.custom_minimum_size = Vector2(230, 70 if not _tight else 58)
 		b.set_meta("fit_w", 240.0)
 		if st == "ready" or st == "":
 			b.set_meta("primary", true)

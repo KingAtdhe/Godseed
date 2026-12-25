@@ -68,5 +68,6 @@ const AT := {
 	"PassGuardian": {"Walk": [0.38, 1.02, 1.55, 2.09]},
 	"Ashmaw": {"Walk": [0.03, 0.46, 0.88, 1.32, 1.75, 2.19]},
 	"BoneBell": {"Walk": [0.04, 1.31]},
+	"Rotroot": {"Walk": [0.04, 1.14]},
 	"GildedTyrant": {"Walk": [0.40, 1.04, 1.55, 2.11]},
 }

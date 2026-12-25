@@ -36,10 +36,14 @@ MORE = (
     + ["art/city/*/*Grand*"]
     # domain themes (the world theme plays meanwhile) and the god's lines after the first ones
     + ["audio/music/theme_*", "audio/voice/*_*"]
+    # the interface's full figures but the starters', the first bodies' and the seeds' (stand-in: the card's picture)
+    + ["art/ui/figures/*"]
 )
 KEEP = [g for c in STARTERS for g in ("art/champions/champ_%s/*" % c, "art/champions/champ_%s_*" % c)] + [
        
-        "audio/voice/god_*", "audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*"]
+        "audio/voice/god_*", "audio/voice/*_greet_soft.*", "audio/voice/*_stage1.*", "audio/voice/*_chapter1.*"] + [
+        "art/ui/figures/%s.*" % n for n in ["Kael", "Dorran", "Nerys", "Fenn", "Vesper", "Tavian", "Flameborn", "Leviathan",
+                                            "Elderwood", "Reaper", "Sunknight"]] + ["art/ui/figures/seed_*"]
 # never exported at all (already excluded from the APK before the split)
 NEVER = (
     "addons/*, tests/*, tools/*, docs/*, art/champions/champ_aldric/SM_*, art/champions/champ_benedikt/SM_*, "

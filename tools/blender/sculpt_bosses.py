@@ -168,14 +168,19 @@ def choir():
 # ====================================================================================================================== Rotroot
 def rotroot():
     P = mats(Parts()); g = np.random.default_rng(7)
-    P.part("trunk", .07, 4200); P.limb([(0, 2.6, -.1), (0, 3.7, .0), (0, 5.0, .10), (0, 6.3, .15)], [.95, 1.18, 1.42, 1.30], "bark", 0, .3, cuts=2); P.limb([(-1.3, 5.9, 0), (0, 6.25, -.1), (1.3, 5.9, 0)], [.85, .95, .85], "bark", 0, .4); P.limb([(0, 6.3, .0), (0, 7.3, .05), (0, 8.0, -.05)], [1.10, 1.02, .72], "bark", 0, .3)
+    PEL, SPI, CHE, HEA = 0, 1, 2, 3; B = [("pelvis", -1, (0, 2.95, -.05)), ("spine", 0, (0, 4.0, .02)), ("chest", 1, (0, 5.3, .10)), ("head", 2, (0, 6.75, .05))]
+    ARM, LEG = {}, {}      # the first bone of each limb: upper arm, forearm, hand; thigh, shin, foot
+    for s in (1, -1):
+        n = "LR"[s < 0]; k = len(B); ARM[s] = k; B += [("arm" + n, CHE, (s * 1.45, 5.95, .0)), ("fore" + n, k, (s * 4.18, 4.18, .69)), ("hand" + n, k + 1, (s * 4.50, 2.95, 1.08))]
+        k = len(B); LEG[s] = k; B += [("thigh" + n, PEL, (s * .62, 2.85, -.08)), ("shin" + n, k, (s * 1.22, 1.62, .03)), ("foot" + n, k + 1, (s * 1.46, .60, .11))]
+    P.part("trunk", .07, 4200); P.limb([(0, 2.6, -.1), (0, 3.7, .0), (0, 5.0, .10), (0, 6.3, .15)], [.95, 1.18, 1.42, 1.30], "bark", [PEL, PEL, SPI, CHE], .3, cuts=2); P.limb([(-1.3, 5.9, 0), (0, 6.25, -.1), (1.3, 5.9, 0)], [.85, .95, .85], "bark", CHE, .4); P.limb([(0, 6.3, .0), (0, 7.3, .05), (0, 8.0, -.05)], [1.10, 1.02, .72], "bark", [CHE, HEA, HEA], .3)
     for s in (1, -1):   # strands that wind round the body
-        P.limb([(-1.0 + .35 * s, 2.6 + .4 * s, .55), (.1 + .35 * s, 3.05 + .5 * s, 1.02), (1.15, 3.9 + .55 * s, .72), (1.35, 5.0 + .4 * s, -.15)], [.24, .24, .24, .16], "bark2", 0, .10, cuts=4); P.limb([(s * 1.0, 2.8, -.3), (s * 1.35, 4.0, .2), (s * 1.25, 5.2, .65), (s * .75, 6.0, .95)], [.30, .26, .22, .16], "bark2", 0, .10, cuts=4)
+        P.limb([(-1.0 + .35 * s, 2.6 + .4 * s, .55), (.1 + .35 * s, 3.05 + .5 * s, 1.02), (1.15, 3.9 + .55 * s, .72), (1.35, 5.0 + .4 * s, -.15)], [.24, .24, .24, .16], "bark2", [PEL, PEL, SPI, SPI], .10, cuts=4); P.limb([(s * 1.0, 2.8, -.3), (s * 1.35, 4.0, .2), (s * 1.25, 5.2, .65), (s * .75, 6.0, .95)], [.30, .26, .22, .16], "bark2", [PEL, PEL, SPI, CHE], .10, cuts=4)
     # the wound with its heart
-    P.egg((0, 4.45, 1.15), (.56, .82, .80), "void", 0, .10, 1); P.part("heart", .06, 500); P.egg((0, 4.40, .78), (.40, .52, .34), "glow", 0, .1); P.egg((.12, 4.85, .72), (.22, .26, .22), "ember", 0, .12)
-    P.part("bars", .045, 900); [P.limb([(x, 5.25, 1.15), (x * 1.5 + dx, 4.7, 1.36), (x * 1.2 - dx, 4.0, 1.34), (x * .7, 3.5, 1.08)], [.10, .075, .08, .11], "bark2", 0, .05, cuts=3) for x, dx in ((-.38, .08), (-.08, -.12), (.26, .10), (.48, -.05))]
+    P.egg((0, 4.45, 1.15), (.56, .82, .80), "void", SPI, .10, 1); P.part("heart", .06, 500); P.egg((0, 4.40, .78), (.40, .52, .34), "glow", SPI, .1); P.egg((.12, 4.85, .72), (.22, .26, .22), "ember", SPI, .12)
+    P.part("bars", .045, 900); [P.limb([(x, 5.25, 1.15), (x * 1.5 + dx, 4.7, 1.36), (x * 1.2 - dx, 4.0, 1.34), (x * .7, 3.5, 1.08)], [.10, .075, .08, .11], "bark2", [SPI, SPI, SPI, PEL], .05, cuts=3) for x, dx in ((-.38, .08), (-.08, -.12), (.26, .10), (.48, -.05))]
     # the face: a mask of splintered wood, two units high
-    P.part("face", .045, 4200); P.at((0, 7.05, 1.30), rot("x", .10), 1.62); b = 0
+    P.part("face", .045, 4200); P.at((0, 7.05, 1.30), rot("x", .10), 1.62); b = HEA
     P.egg((0, -.02, -.22), (.62, .74, .44), "bark2", b, .10); P.limb([(0, .30, .22), (0, .02, .40), (0, -.16, .43)], [.085, .115, .135], "bark2", b, .08)
     for s in (1, -1):
         P.limb([(s * .07, .235, .27), (s * .33, .36, .22), (s * .66, .58, -.02), (s * .88, .86, -.16)], [.115, .135, .10, .02], "bark", b, .06, cuts=2); P.limb([(s * .13, -.16, .30), (s * .38, -.06, .24), (s * .60, .10, .02)], [.075, .10, .07], "bark2", b, .07); P.limb([(s * .50, .0, .06), (s * .50, -.40, .06), (s * .28, -.76, .12)], [.12, .13, .09], "bark2", b, .08)
@@ -183,49 +188,89 @@ def rotroot():
     P.egg((0, -.47, .24), (.40, .20, .34), "void", b, .05, 1); P.egg((0, -.47, .0), (.36, .17, .10), "ember", b, .02); P.limb([(-.34, -.62, .16), (0, -.76, .28), (.34, -.62, .16)], [.09, .12, .09], "bark2", b, .06)
     for i in range(9): x = (i - 4) * .088; P.limb([(x, -.27 + abs(x) * .08, .30 - x * x * .5), (x * .96, -.27 - (.20 if i % 2 else .13), .32 - x * x * .5)], [.045, .008], "tooth", b, .012); x *= .95; P.limb([(x, -.69 + abs(x) * .22, .28 - x * x * .5), (x, -.69 + (.12 if i % 2 else .20), .30 - x * x * .5)], [.042, .008], "tooth", b, .012)
     P.at(); P.part("beard", .05, 1700)
-    for i in range(11): x = (i - 5) * .17; l = 1.35 - .10 * abs(i - 5) + .25 * (i % 2); P.limb([(x * 1.1, 6.0 + abs(x) * .4, 1.72 - abs(x) * .30), (x * 1.25 + .05 * np.sin(i * 2.), 6.0 - l * .5, 1.86 - abs(x) * .3), (x * 1.1 + .10 * np.cos(i * 3.), 6.0 - l, 1.72 - abs(x) * .3)], [.11, .085, .015], "moss" if i % 3 == 1 else "bark2", 0, .05, cuts=2)
+    for i in range(11): x = (i - 5) * .17; l = 1.35 - .10 * abs(i - 5) + .25 * (i % 2); P.limb([(x * 1.1, 6.0 + abs(x) * .4, 1.72 - abs(x) * .30), (x * 1.25 + .05 * np.sin(i * 2.), 6.0 - l * .5, 1.86 - abs(x) * .3), (x * 1.1 + .10 * np.cos(i * 3.), 6.0 - l, 1.72 - abs(x) * .3)], [.11, .085, .015], "moss" if i % 3 == 1 else "bark2", [HEA, HEA, CHE], .05, cuts=2)
     # a crown of dead boughs
     P.part("boughs", .05, 3300)
     def bough(o, d, l, r, depth, seed):
-        h = np.random.default_rng(seed); o, d = V(*o), norm(V(*d)); m = o + d * l * .5 + h.normal(size=3) * l * .07; e = o + d * l + V(0, l * .12, 0); P.limb([o, m, e], [r, r * .78, r * .5], "bark", 0, .05)
+        h = np.random.default_rng(seed); o, d = V(*o), norm(V(*d)); m = o + d * l * .5 + h.normal(size=3) * l * .07; e = o + d * l + V(0, l * .12, 0); P.limb([o, m, e], [r, r * .78, r * .5], "bark", HEA, .05)
         if depth: [bough(p, d * .75 + h.normal(size=3) * .55 + V(0, .35, 0), l * .62, r * .55, depth - 1, seed * 3 + k) for k, p in enumerate((m, e, e))]
     for s in (1, -1): bough((s * .55, 7.9, 0), (s * .95, .75, -.05), 1.35, .27, 2, 5 if s > 0 else 9); bough((s * .25, 8.1, -.1), (s * .30, 1, -.10), .95, .20, 1, 21 + s)
-    for k in range(6): a = k * 1.05; P.limb([(np.cos(a) * .42, 7.8, .05 + np.sin(a) * .42), (np.cos(a) * .50, 8.35 + .25 * (k % 2), .05 + np.sin(a) * .50)], [.17, .012], "bark2", 0, .05)
+    for k in range(6): a = k * 1.05; P.limb([(np.cos(a) * .42, 7.8, .05 + np.sin(a) * .42), (np.cos(a) * .50, 8.35 + .25 * (k % 2), .05 + np.sin(a) * .50)], [.17, .012], "bark2", HEA, .05)
     for s in (1, -1):
+        U, E, W = ARM[s], ARM[s] + 1, ARM[s] + 2; TH, SH, FO = LEG[s], LEG[s] + 1, LEG[s] + 2
         # arms like fallen trunks, hands of root
-        P.part("arm%d" % s, .06, 2700); A = [V(s * 1.35, 6.0, .0), V(s * 2.75, 6.30, .10), V(s * 3.95, 4.95, .45), V(s * 4.45, 3.35, .95), V(s * 4.55, 2.55, 1.20)]; P.limb(A, [.80, .74, .52, .56, .50], "bark", 0, .18, cuts=3)
-        P.limb([A[0] + V(0, .5, .4), A[1] + V(0, .1, .62), A[2] + V(s * .45, .2, .2), A[3] + V(0, .3, -.5), A[4] + V(s * -.4, 0, .1)], [.22, .24, .22, .20, .10], "bark2", 0, .08, cuts=4)
-        for k, (dx, dz) in enumerate(((.55, .15), (.28, .75), (-.18, .85), (-.62, .35))): h = A[4]; P.limb([h + V(s * dx * .45, -.10, dz * .45), h + V(s * dx * 1.35, -.85, dz * 1.15), h + V(s * dx * 1.45, -1.65, dz * 1.35), h + V(s * dx * .85, -2.40, dz * .95)], [.27, .22, .15, .015], "bark2", 0, .10, cuts=3)
-        for (p, r, t) in ((A[1] + V(s * .1, .60, .25), .62, .1), (A[1] + V(s * -.45, .62, .35), .46, -.1), (A[1] + V(s * .62, .28, .42), .48, .25), (A[2] + V(s * .36, .42, .18), .44, .4), (A[3] + V(s * .45, .30, .05), .36, .3)): P.egg(p, (r, r * .16, r * .80), "fungus", 0, .03, 0, rot("z", -s * t) @ rot("x", .18)); P.egg(p - V(0, r * .16, 0), (r * .6, r * .16, r * .5), "fungus", 0, .05, 0, rot("z", -s * t))
+        P.part("arm%d" % s, .06, 2700); A = [V(s * 1.35, 6.0, .0), V(s * 2.75, 6.30, .10), V(s * 3.95, 4.95, .45), V(s * 4.45, 3.35, .95), V(s * 4.55, 2.55, 1.20)]; P.limb(A, [.80, .74, .52, .56, .50], "bark", [U, U, U, E, W], .18, cuts=3)
+        P.limb([A[0] + V(0, .5, .4), A[1] + V(0, .1, .62), A[2] + V(s * .45, .2, .2), A[3] + V(0, .3, -.5), A[4] + V(s * -.4, 0, .1)], [.22, .24, .22, .20, .10], "bark2", [U, U, U, E, W], .08, cuts=4)
+        for k, (dx, dz) in enumerate(((.55, .15), (.28, .75), (-.18, .85), (-.62, .35))): h = A[4]; P.limb([h + V(s * dx * .45, -.10, dz * .45), h + V(s * dx * 1.35, -.85, dz * 1.15), h + V(s * dx * 1.45, -1.65, dz * 1.35), h + V(s * dx * .85, -2.40, dz * .95)], [.27, .22, .15, .015], "bark2", W, .10, cuts=3)
+        for (p, r, t, q) in ((A[1] + V(s * .1, .60, .25), .62, .1, U), (A[1] + V(s * -.45, .62, .35), .46, -.1, U), (A[1] + V(s * .62, .28, .42), .48, .25, U), (A[2] + V(s * .36, .42, .18), .44, .4, U), (A[3] + V(s * .45, .30, .05), .36, .3, E)): P.egg(p, (r, r * .16, r * .80), "fungus", q, .03, 0, rot("z", -s * t) @ rot("x", .18)); P.egg(p - V(0, r * .16, 0), (r * .6, r * .16, r * .5), "fungus", q, .05, 0, rot("z", -s * t))
         P.part("moss%d" % s, .05, 700)
-        for k in range(8): f = .5 + k * .36; i = int(f); c = A[i] * (1 - f + i) + A[i + 1] * (f - i); l = .75 + .55 * ((k * 3) % 4) / 3; P.limb([c + V(0, -.35, .12), c + V(.05, -.45 - l * .5, .12), c + V(0, -.45 - l, .10)], [.15, .12, .015], "moss", 0, .05, 0, .5)
+        for k in range(8): f = .5 + k * .36; i = int(f); c = A[i] * (1 - f + i) + A[i + 1] * (f - i); l = .75 + .55 * ((k * 3) % 4) / 3; P.limb([c + V(0, -.35, .12), c + V(.05, -.45 - l * .5, .12), c + V(0, -.45 - l, .10)], [.15, .12, .015], "moss", U if f < 2.5 else E, .05, 0, .5)
         # legs that are half a thicket
-        P.part("leg%d" % s, .065, 2600); P.limb([(s * .55, 3.0, -.1), (s * 1.15, 1.9, .0), (s * 1.45, .75, .10), (s * 1.50, .15, .15)], [.82, .66, .66, .80], "bark", 0, .2, cuts=2)
+        P.part("leg%d" % s, .065, 2600); P.limb([(s * .55, 3.0, -.1), (s * 1.15, 1.9, .0), (s * 1.45, .75, .10), (s * 1.50, .15, .15)], [.82, .66, .66, .80], "bark", [TH, TH, SH, FO], .2, cuts=2)
         for k in range(8):
             a = k * .785 + .3 * s; d = V(np.cos(a), 0, np.sin(a)); l = 1.25 + .55 * ((k * 5) % 3) / 2; o = V(s * 1.48, .60, .12); cu = k % 3 == 0
-            P.limb([o + d * .35 + V(0, .35, 0), o + d * l * .62 - V(0, .28, 0), o + d * l - V(0, .50, 0)] + ([o + d * (l + .35) - V(0, .10, 0), o + d * (l + .10) + V(0, .28, 0)] if cu else [o + d * (l + .55) - V(0, .62, 0)]), [.30, .24, .17] + ([.10, .015] if cu else [.02]), "bark2", 0, .10, cuts=3)
+            P.limb([o + d * .35 + V(0, .35, 0), o + d * l * .62 - V(0, .28, 0), o + d * l - V(0, .50, 0)] + ([o + d * (l + .35) - V(0, .10, 0), o + d * (l + .10) + V(0, .28, 0)] if cu else [o + d * (l + .55) - V(0, .62, 0)]), [.30, .24, .17] + ([.10, .015] if cu else [.02]), "bark2", FO, .10, cuts=3)
         P.floor()
-    P.few = .60; P.at(); return P, "behemoth_rotroot/SM_BehemothRotroot.glb", "BehemothRotroot", None, None, .1
+    bp = [V(*b[2]) for b in B]; X, Z = (lambda a: rot("x", a)), (lambda a: rot("z", a)); Y = lambda a: rot("y", a)
+    def stand(mv, tu, body, R0, feet):
+        """The pelvis at `body` turned by R0, each foot at its offset {side: (metres, pitch)}: hips and knees follow."""
+        mv[PEL] = body; tu[PEL] = R0
+        for s in (1, -1):
+            k = LEG[s]; h, n, a = bp[k], bp[k + 1], bp[k + 2]; o, pitch = feet.get(s, (V(0, 0, 0), 0.)); hh = bp[0] + body + R0 @ (h - bp[0]); a2 = a + o; n2 = ik(hh, a2, n + body + V(s * .25, 0, 1.3), np.linalg.norm(n - h), np.linalg.norm(a - n)); R1 = turn(n - h, n2 - hh); R2 = turn(a - n, a2 - n2); tu[k] = R0.T @ R1; tu[k + 1] = R1.T @ R2; tu[k + 2] = R2.T @ X(pitch)
+    def arms(tu, L, R):
+        """[swing forward, lift outward, elbow, wrist] of either arm (radians)."""
+        for s, (a, o, e, w) in ((1, L), (-1, R)): k = ARM[s]; tu[k] = X(-a) @ Z(s * o); tu[k + 1] = X(-e); tu[k + 2] = X(-w)
+    ease = lambda u: u * u * (3 - 2 * u)
+    def keys(t, rows):
+        """Eased between rows [time, value, value...]."""
+        for a, b in zip(rows, rows[1:]):
+            if t <= b[0]: u = ease(min(max((t - a[0]) / (b[0] - a[0]), 0.), 1.)); return [x * (1 - u) + y * u for x, y in zip(a[1:], b[1:])]
+        return rows[-1][1:]
+    def idle(t):      # a tree in slow wind: he breathes, the crown answers late, the hands open and close
+        w = 2 * np.pi * t; mv, tu = {}, {}; stand(mv, tu, V(.05 * np.sin(w), -.14 + .035 * np.cos(2 * w), 0), Z(-.015 * np.sin(w)), {}); tu[SPI] = X(.02 + .02 * np.sin(2 * w)) @ Z(.03 * np.sin(w - .4)); tu[CHE] = X(.03 * np.sin(2 * w - .5)) @ Y(.05 * np.sin(w - .3)); tu[HEA] = Y(.12 * np.sin(w - 1.0)) @ X(.05 + .03 * np.sin(2 * w - 1.2)) @ Z(.03 * np.sin(w - 1.3))
+        arms(tu, (.06 + .05 * np.sin(w - .8), .03 * np.sin(2 * w), .10 + .05 * np.sin(w - 1.2), .08 + .08 * np.sin(2 * w - 1.)), (.06 - .05 * np.sin(w - .8), .03 * np.sin(2 * w - .4), .10 - .05 * np.sin(w - 1.2), .08 + .08 * np.sin(2 * w - 1.6))); return mv, tu
+    def walk(t):      # each root foot is torn out of the ground, carried, and set down with all his weight
+        w = 2 * np.pi * t; mv, tu = {}, {}; duty = .62; feet = {}
+        for s in (1, -1):
+            ph = (t + (0 if s > 0 else .5)) % 1.
+            if ph < duty: feet[s] = (V(0, 0, STRIDE / 2 - STRIDE * ph / duty), 0.)
+            else: u = (ph - duty) / (1 - duty); feet[s] = (V(s * .10 * np.sin(np.pi * u), .72 * np.sin(np.pi * u) ** .85, -STRIDE / 2 + STRIDE * ease(u)), .30 * np.sin(np.pi * u) * (1 - 1.6 * u))
+        side = np.cos(w - 2 * np.pi * .31); drop = -.40 + .07 * np.cos(2 * w - 1.0); stand(mv, tu, V(.22 * side, drop, 0), Z(-.035 * side) @ Y(-.09 * np.sin(w + .6)) @ X(.07), feet); tu[SPI] = X(.06) @ Z(.05 * side) @ Y(.06 * np.sin(w + .4)); tu[CHE] = X(.05 + .03 * np.cos(2 * w - 1.6)) @ Y(.11 * np.sin(w + .2)); tu[HEA] = X(-.10 + .05 * np.cos(2 * w - 2.2)) @ Y(-.08 * np.sin(w)) @ Z(-.04 * np.cos(w - 2.4))
+        sw = np.sin(w + .5); arms(tu, (.08 - .34 * sw, .05, .22 - .16 * np.sin(w), .10 - .12 * np.sin(w - .5)), (.08 + .34 * sw, .05, .22 + .16 * np.sin(w), .10 + .12 * np.sin(w - .5))); return mv, tu
+    def slash(t):     # both arms up over the crown, then down on whoever stands before him; lands at .45
+        lean, twist, up, out, el, wr, low, fwd = keys(t, [[0., .02, 0, .06, 0, .10, .08, -.14, 0], [.27, -.24, .05, 2.35, .10, .55, .30, -.10, -.18], [.33, -.25, .04, 2.45, .10, .60, .35, -.12, -.20], [.45, .46, 0, 1.38, -.14, .10, -.10, -.80, .46], [.52, .48, 0, 1.34, -.14, .08, -.06, -.82, .47], [.68, .42, 0, 1.36, -.12, .14, .0, -.70, .40], [1., .02, 0, .06, 0, .10, .08, -.14, 0]])
+        mv, tu = {}, {}; stand(mv, tu, V(0, low, fwd), X(lean * .30), {}); tu[SPI] = X(lean * .55); tu[CHE] = X(lean * .60) @ Y(twist); tu[HEA] = X(-lean * .75 + .05); arms(tu, (up, out, el, wr), (up * .97, out, el, wr)); return mv, tu
+    def hurt(t):
+        k = np.sin(np.pi * min(t / .75, 1.)) * (1 - t * .3) ; mv, tu = {}, {}; stand(mv, tu, V(-.10 * k, -.14 - .10 * k, -.22 * k), X(-.07 * k), {}); tu[SPI] = X(.02 - .10 * k) @ Y(.10 * k); tu[CHE] = X(-.10 * k) @ Y(.16 * k); tu[HEA] = X(.05 + .20 * k) @ Z(.12 * k); arms(tu, (.06 - .30 * k, .16 * k, .10 + .35 * k, .08), (.06 + .22 * k, .12 * k, .10 + .30 * k, .08)); return mv, tu
+    def cheer(t):     # the arms spread, the crown thrown back: a whole forest creaks
+        a, o, e, c, h = keys(t, [[0, .06, 0, .10, .02, .05], [.25, -.20, -.10, .45, .28, .25], [.50, .55, .55, .55, -.26, -.38], [.72, .60, .58, .50, -.28, -.42], [1., .06, 0, .10, .02, .05]]); q = .04 * np.sin(2 * np.pi * t * 9) * np.exp(-((t - .60) / .13) ** 2); mv, tu = {}, {}; stand(mv, tu, V(0, -.14 - .25 * max(c, 0), 0), np.eye(3), {}); tu[SPI] = X(c * .5); tu[CHE] = X(c * .6) @ Y(q); tu[HEA] = X(h) @ Y(-q * 2); arms(tu, (a, o, e, .2 + q), (a, o, e, .2 - q)); return mv, tu
+    def death(t):     # the heart goes out: he stands, sways, the knees give way and the trunk comes down over them
+        low, fwd, lean, sp, hd, roll, up, out, el = keys(t, [[0, -.14, 0, .02, .02, .05, 0, .06, 0, .10], [.16, -.22, -.20, -.12, -.12, -.30, .05, -.25, .22, .45], [.34, -.45, .02, .05, .06, .15, .02, .10, .12, .30], [.54, -1.20, .10, .34, .34, .20, -.05, 1.75, .30, .45], [.68, -1.62, .25, .62, .46, -.10, -.09, 2.16, .16, .16], [.76, -1.58, .25, .58, .44, -.16, -.08, 2.12, .16, .18], [1., -1.66, .25, .64, .47, -.04, -.10, 2.16, .16, .16]])
+        mv, tu = {}, {}; stand(mv, tu, V(0, low, fwd), X(lean) @ Z(roll), {}); tu[SPI] = X(sp) @ Z(roll); tu[CHE] = X(sp * .8); tu[HEA] = X(hd) @ Y(roll * 2); arms(tu, (up + .08, out, el, .1 + .7 * max(lean, 0)), (up - .02 - .20 * max(lean, 0), out * .8, el * 1.2, .1 + .8 * max(lean, 0))); return mv, tu
+    STRIDE = 1.46
+    P.few = .60; P.at(); return P, "behemoth_rotroot/SK_BehemothRotroot.glb", "BehemothRotroot", B, [("idle", 4.6, idle), ("walk", 2.2, walk), ("slash", 2.2, slash, True), ("hurt", .7, hurt), ("cheer", 2.6, cheer), ("death", 3.2, death, True)], .22
 
 
 # ===================================================================================================================== the Tidelord
 def tidelord():
     P = mats(Parts()); X = rot("x", np.pi / 2)
+    WAV, FOA, HIP, CHE, HEA, CL1, CL2 = 0, 1, 2, 3, 4, 5, 6; B = [("sea", -1, (0, 0, 0)), ("foam", 0, (0, 0, 0)), ("waist", 0, (0, 2.60, .02)), ("chest", 2, (0, 3.60, .02)), ("head", 3, (0, 5.15, .10)), ("cloak1", 3, (0, 4.60, -.55)), ("cloak2", 5, (0, 2.95, -.95)), ("swell", 0, (0, 0, 0))]; SWE = 7
+    ARM = {1: 8, -1: 11}; B += [("armL", CHE, (1.15, 4.62, -.02)), ("foreL", 8, (2.10, 3.75, .10)), ("handL", 9, (2.43, 2.70, .66)), ("armR", CHE, (-1.15, 4.62, -.02)), ("foreR", 11, (-2.15, 3.95, .10)), ("handR", 12, (-2.45, 3.55, .95))]
     # what he stands on: a wave that never breaks
-    P.part("water", .055, 3000); P.limb([(0, .05, 0), (0, .9, 0), (0, 1.9, 0), (0, 2.6, .02)], [1.45, 1.05, .74, .66], "water", 0, .2)
-    for k in range(6): a0 = k * 1.047; pts = [(np.sin(a0 + t * 2.3) * (1.62 - .98 * t ** .7), .10 + 2.45 * t, np.cos(a0 + t * 2.3) * (1.62 - .98 * t ** .7)) for t in np.linspace(0, 1, 7)]; P.limb(pts, [.34, .32, .28, .25, .22, .18, .10], "water", 0, .12, cuts=2)
+    P.part("water", .055, 3000); P.limb([(0, .05, 0), (0, .9, 0), (0, 1.9, 0), (0, 2.6, .02)], [1.45, 1.05, .74, .66], "water", [SWE, SWE, SWE, HIP], .2)
+    for k in range(6): a0 = k * 1.047; pts = [(np.sin(a0 + t * 2.3) * (1.62 - .98 * t ** .7), .10 + 2.45 * t, np.cos(a0 + t * 2.3) * (1.62 - .98 * t ** .7)) for t in np.linspace(0, 1, 7)]; P.limb(pts, [.34, .32, .28, .25, .22, .18, .10], "water", SWE, .12, cuts=2)
     P.floor(); P.part("foam", .045, 2300)
     for k in range(9):
-        a = k * .698 + .2; d = V(np.sin(a), 0, np.cos(a)); t = V(d[2], 0, -d[0]); r = 1.55 + .15 * (k % 2); h = .75 + .5 * ((k * 4) % 3) / 2; P.limb([d * (r - .25) + V(0, .1, 0) - t * .3, d * (r + .10) + V(0, h * .7, 0), d * (r + .38) + V(0, h, 0) + t * .18, d * (r + .60) + V(0, h * .78, 0) + t * .28], [.26, .20, .13, .03], "water", 0, .10, cuts=3); P.limb([d * (r + .10) + V(0, h * .92, 0), d * (r + .40) + V(0, h * 1.10, 0) + t * .18, d * (r + .64) + V(0, h * .80, 0) + t * .28], [.09, .11, .05], "foam", 0, .05, cuts=2)
-        P.limb([d * (r + .18) - t * .5 + V(0, .06, 0), d * (r + .30) + V(0, .10, 0), d * (r + .18) + t * .5 + V(0, .06, 0)], [.10, .13, .10], "foam", 0, .08)
+        a = k * .698 + .2; d = V(np.sin(a), 0, np.cos(a)); t = V(d[2], 0, -d[0]); r = 1.55 + .15 * (k % 2); h = .75 + .5 * ((k * 4) % 3) / 2; P.limb([d * (r - .25) + V(0, .1, 0) - t * .3, d * (r + .10) + V(0, h * .7, 0), d * (r + .38) + V(0, h, 0) + t * .18, d * (r + .60) + V(0, h * .78, 0) + t * .28], [.26, .20, .13, .03], "water", FOA, .10, cuts=3); P.limb([d * (r + .10) + V(0, h * .92, 0), d * (r + .40) + V(0, h * 1.10, 0) + t * .18, d * (r + .64) + V(0, h * .80, 0) + t * .28], [.09, .11, .05], "foam", FOA, .05, cuts=2)
+        P.limb([d * (r + .18) - t * .5 + V(0, .06, 0), d * (r + .30) + V(0, .10, 0), d * (r + .18) + t * .5 + V(0, .06, 0)], [.10, .13, .10], "foam", FOA, .08)
     # the body of a king: breastplate, belly of old steel, shoulders of shell
-    P.part("body", .05, 3300); P.limb([(0, 2.45, 0), (0, 3.1, .02)], [.70, .80], "skin", 0, .15, up=(0, 0, 1)); P.egg((0, 4.10, .02), (1.18, .92, .76), "steel", 0, .12); P.egg((0, 3.30, .06), (.86, .52, .64), "steel", 0, .10); P.limb([(-1.05, 4.62, -.05), (0, 4.85, -.10), (1.05, 4.62, -.05)], [.46, .52, .46], "steel", 0, .20); P.limb([(0, 4.8, 0), (0, 5.35, .12)], [.40, .34], "skin", 0, .12)
-    for s in (1, -1): P.egg((s * .46, 4.30, .52), (.50, .42, .26), "steel", 0, .10); P.limb([(s * .10, 3.60, .72), (s * .42, 3.42, .62), (s * .74, 3.44, .36)], [.05, .06, .04], "gold", 0, .03)
-    P.ring((0, 2.78, .03), .80, .11, "gold", 0, .04, 0, X); P.egg((0, 2.78, .82), (.24, .24, .10), "gold", 0, .03); P.egg((0, 2.78, .90), (.11, .11, .06), "glow", 0, .01)
-    for k in range(11): a = (k - 5) * .52; d = V(np.sin(a), 0, np.cos(a)); l = .85 + .3 * (k % 2); P.limb([d * .80 + V(0, 2.72, .02), d * .98 + V(0, 2.72 - l * .6, .02), d * .94 + V(0, 2.72 - l, .02)], [.20, .20, .03], "weed", 0, .04, 0, .3, 1, tuple(d))
-    P.egg((0, 4.08, .74), (.20, .26, .12), "gold", 0, .04); P.egg((0, 4.08, .84), (.12, .17, .07), "glow", 0, .01)
+    P.part("body", .05, 3300); P.limb([(0, 2.45, 0), (0, 3.1, .02)], [.70, .80], "skin", [HIP, HIP], .15, up=(0, 0, 1)); P.egg((0, 4.10, .02), (1.18, .92, .76), "steel", CHE, .12); P.egg((0, 3.30, .06), (.86, .52, .64), "steel", HIP, .10); P.limb([(-1.05, 4.62, -.05), (0, 4.85, -.10), (1.05, 4.62, -.05)], [.46, .52, .46], "steel", CHE, .20); P.limb([(0, 4.8, 0), (0, 5.35, .12)], [.40, .34], "skin", [CHE, HEA], .12)
+    for s in (1, -1): P.egg((s * .46, 4.30, .52), (.50, .42, .26), "steel", CHE, .10); P.limb([(s * .10, 3.60, .72), (s * .42, 3.42, .62), (s * .74, 3.44, .36)], [.05, .06, .04], "gold", HIP, .03)
+    P.ring((0, 2.78, .03), .80, .11, "gold", HIP, .04, 0, X); P.egg((0, 2.78, .82), (.24, .24, .10), "gold", HIP, .03); P.egg((0, 2.78, .90), (.11, .11, .06), "glow", HIP, .01)
+    for k in range(11): a = (k - 5) * .52; d = V(np.sin(a), 0, np.cos(a)); l = .85 + .3 * (k % 2); P.limb([d * .80 + V(0, 2.72, .02), d * .98 + V(0, 2.72 - l * .6, .02), d * .94 + V(0, 2.72 - l, .02)], [.20, .20, .03], "weed", HIP, .04, 0, .3, 1, tuple(d))
+    P.egg((0, 4.08, .74), (.20, .26, .12), "gold", CHE, .04); P.egg((0, 4.08, .84), (.12, .17, .07), "glow", CHE, .01)
     # the head
-    P.part("head", .034, 3300); P.at((0, 5.90, .30), rot("x", .10), 1.55); b = 0; mt = "skin"
+    P.part("head", .034, 3300); P.at((0, 5.90, .30), rot("x", .10), 1.55); b = HEA; mt = "skin"
     P.egg((0, .10, -.06), (.36, .42, .36), mt, b, .05); P.limb([(-.26, .125, .20), (-.10, .10, .32), (.10, .10, .32), (.26, .125, .20)], [.06, .075, .075, .06], mt, b, .06); P.limb([(0, .10, .30), (0, -.06, .40), (0, -.10, .40)], [.045, .062, .07], mt, b, .05)
     for s in (1, -1): P.limb([(s * .31, .0, .08), (s * .25, -.07, .24), (s * .11, -.12, .31)], [.05, .07, .05], mt, b, .06); P.egg((s * .15, .02, .30), (.105, .062, .16), "void", b, .03, 1, rot("z", s * .22)); P.egg((s * .15, .015, .19), (.07, .04, .05), "glow", b, .01, 0, rot("z", s * .22)); P.limb([(s * .10, -.13, .31), (s * .19, -.30, .22)], [.03, .025], mt, b, .04)
     P.egg((0, -.24, .22), (.17, .09, .16), mt, b, .05); P.egg((0, -.245, .34), (.12, .045, .14), "void", b, .02, 1); [P.limb([(x, -.215, .29), (x, -.262, .29)], [.016, .010], "tooth", b, .006) for x in (-.07, -.035, 0, .035, .07)]
@@ -239,24 +284,53 @@ def tidelord():
         for k in range(n): a = k * 2 * np.pi / n + j * .4; d = V(np.sin(a), 0, np.cos(a)); P.limb([d * R + V(0, .03, 0), d * R * 1.12 + V(0, h * .6, 0), d * R * 1.05 + V(0, h, 0)], [.060, .046, .010], m, b, .025); P.egg(d * R * 1.16 + V(0, h * .30, 0), .035, "glow" if j == 0 and k % 2 == 0 else "coral", b, .008)
     P.at()
     for s in (1, -1):
+        U, E, W = ARM[s], ARM[s] + 1, ARM[s] + 2
         # shells on his shoulders, arms of a drowned smith, great hands
         P.part("arm%d" % s, .05, 2300); A = [V(s * 1.22, 4.62, -.02), V(s * 2.10, 3.75, .10), V(s * 2.42, 2.80, .62), V(s * 2.45, 2.35, .86)] if s > 0 else [V(-1.22, 4.62, -.02), V(-2.15, 3.95, .10), V(-2.45, 3.55, .85), V(-2.50, 3.50, 1.10)]
-        P.limb(A[:2], [.44, .37], "skin", 0, .12); P.egg((A[0] * .4 + A[1] * .6) + V(0, 0, .10), (.36, .42, .34), "skin", 0, .12); P.limb([A[1], A[2]], [.38, .27], "skin", 0, .10); d = norm(A[2] - A[1]); [P.ring(A[1] + (A[2] - A[1]) * f, .35 - .06 * f, .07, "gold", 0, .03, 0, look(d)) for f in (.45, .95)]; P.limb([A[1] + (A[2] - A[1]) * .5, A[1] + (A[2] - A[1]) * .9], [.38, .33], "steel", 0, .04)
-        P.egg(A[3], (.30, .27, .30), "skin", 0, .10)
+        P.limb(A[:2], [.44, .37], "skin", [U, U], .12); P.egg((A[0] * .4 + A[1] * .6) + V(0, 0, .10), (.36, .42, .34), "skin", U, .12); P.limb([A[1], A[2]], [.38, .27], "skin", E, .10); d = norm(A[2] - A[1]); [P.ring(A[1] + (A[2] - A[1]) * f, .35 - .06 * f, .07, "gold", E, .03, 0, look(d)) for f in (.45, .95)]; P.limb([A[1] + (A[2] - A[1]) * .5, A[1] + (A[2] - A[1]) * .9], [.38, .33], "steel", E, .04)
+        P.egg(A[3], (.30, .27, .30), "skin", W, .10)
         if s > 0:
-            for k, (dx, dz) in enumerate(((.24, .10), (.10, .30), (-.10, .32), (-.26, .16))): h = A[3]; P.limb([h + V(dx * .7, -.12, dz * .7), h + V(dx * 1.6, -.45, dz * 1.5), h + V(dx * 1.5, -.80, dz * 1.4), h + V(dx * .9, -1.08, dz * .9)], [.115, .10, .08, .012], "skin", 0, .04, cuts=2)
+            for k, (dx, dz) in enumerate(((.24, .10), (.10, .30), (-.10, .32), (-.26, .16))): h = A[3]; P.limb([h + V(dx * .7, -.12, dz * .7), h + V(dx * 1.6, -.45, dz * 1.5), h + V(dx * 1.5, -.80, dz * 1.4), h + V(dx * .9, -1.08, dz * .9)], [.115, .10, .08, .012], "skin", W, .04, cuts=2)
         else:
-            for k in range(4): y = 3.68 - k * .13; P.limb([(-2.62, y, .98), (-2.60, y, 1.34), (-2.34, y, 1.36), (-2.26, y, 1.16)], [.085, .085, .08, .06], "skin", 0, .03, cuts=2)
+            for k in range(4): y = 3.68 - k * .13; P.limb([(-2.62, y, .98), (-2.60, y, 1.34), (-2.34, y, 1.36), (-2.26, y, 1.16)], [.085, .085, .08, .06], "skin", W, .03, cuts=2)
         P.part("shell%d" % s, .042, 1500); c = V(s * 1.02, 4.72, -.02)
-        for k in range(7): a = (k - 3) * .33; d = norm(V(s * (.95 - .05 * abs(k - 3)), .42 - .10 * abs(k - 3), np.sin(a) * 1.05)); P.limb([c + d * .10 + V(0, .10, 0), c + d * .52 + V(0, .16, 0), c + d * .92 - V(0, .08, 0)], [.15, .21, .13], "shell", 0, .06, 0, .55, 2, (0, 1, 0))
-        for k in range(5): P.limb([c + V(s * (.25 + .22 * k), .30 - .06 * k, -.30 + .15 * k), c + V(s * (.36 + .30 * k), .72 - .10 * k, -.42 + .17 * k)], [.13, .06], "barn", 0, .05)
+        for k in range(7): a = (k - 3) * .33; d = norm(V(s * (.95 - .05 * abs(k - 3)), .42 - .10 * abs(k - 3), np.sin(a) * 1.05)); P.limb([c + d * .10 + V(0, .10, 0), c + d * .52 + V(0, .16, 0), c + d * .92 - V(0, .08, 0)], [.15, .21, .13], "shell", CHE, .06, 0, .55, 2, (0, 1, 0))
+        for k in range(5): P.limb([c + V(s * (.25 + .22 * k), .30 - .06 * k, -.30 + .15 * k), c + V(s * (.36 + .30 * k), .72 - .10 * k, -.42 + .17 * k)], [.13, .06], "barn", CHE, .05)
     # his spear was a ship's mast
-    P.part("trident", .04, 1700); x, z = -2.45, 1.18; P.limb([(x, .25, z), (x, 6.0, z)], [.095, .085], "wood", 0, .02); [P.ring((x, y, z), .115, .045, "gold", 0, .02, 0, X) for y in (2.9, 4.2, 5.75, 5.95)]
-    P.limb([(x, 5.9, z), (x, 6.5, z), (x, 7.15, z)], [.12, .10, .01], "gold", 0, .03); [P.limb([(x, 5.95, z), (x + q * .34, 6.05, z), (x + q * .40, 6.45, z), (x + q * .36, 6.98, z)], [.10, .10, .085, .01], "gold", 0, .04, cuts=3) for q in (1, -1)]; [P.limb([(x + q * .05, 5.6, z + .05), (x + q * .22, 5.0, z + .12), (x + q * .12, 4.5, z + .10)], [.10, .11, .015], "weed", 0, .03, 0, .4) for q in (1, -1)]
+    W = ARM[-1] + 2; P.part("trident", .04, 1700); x, z = -2.45, 1.18; P.limb([(x, .25, z), (x, 6.0, z)], [.095, .085], "wood", W, .02); [P.ring((x, y, z), .115, .045, "gold", W, .02, 0, X) for y in (2.9, 4.2, 5.75, 5.95)]
+    P.limb([(x, 5.9, z), (x, 6.5, z), (x, 7.15, z)], [.12, .10, .01], "gold", W, .03); [P.limb([(x, 5.95, z), (x + q * .34, 6.05, z), (x + q * .40, 6.45, z), (x + q * .36, 6.98, z)], [.10, .10, .085, .01], "gold", W, .04, cuts=3) for q in (1, -1)]; [P.limb([(x + q * .05, 5.6, z + .05), (x + q * .22, 5.0, z + .12), (x + q * .12, 4.5, z + .10)], [.10, .11, .015], "weed", W, .03, 0, .4) for q in (1, -1)]
     # a cloak of nets and weed
     P.part("cloak", .06, 1300)
-    for k in range(9): x = (k - 4) * .27; l = 2.6 + .35 * (k % 2); P.limb([(x, 4.75 - abs(x) * .1, -.55), (x * 1.25, 3.5, -.88), (x * 1.5, 2.3, -1.05), (x * 1.6, 4.75 - l, -1.18)], [.20, .22, .22, .04], "weed" if k % 2 else "fin", 0, .10, 0, .30, 2)
-    P.few = .42; return P, "hollow_tidelord/SM_HollowTidelord.glb", "HollowTidelord", None, None, .1
+    for k in range(9): x = (k - 4) * .27; l = 2.6 + .35 * (k % 2); P.limb([(x, 4.75 - abs(x) * .1, -.55), (x * 1.25, 3.5, -.88), (x * 1.5, 2.3, -1.05), (x * 1.6, 4.75 - l, -1.18)], [.20, .22, .22, .04], "weed" if k % 2 else "fin", [CHE, CL1, CL2, CL2], .10, 0, .30, 2)
+    Y, Z = (lambda a: rot("y", a)), (lambda a: rot("z", a)); X = lambda a: rot("x", a)
+    ease = lambda u: u * u * (3 - 2 * u)
+    def keys(t, rows):
+        for a, b in zip(rows, rows[1:]):
+            if t <= b[0]: u = ease(min(max((t - a[0]) / (b[0] - a[0]), 0.), 1.)); return [x * (1 - u) + y * u for x, y in zip(a[1:], b[1:])]
+        return rows[-1][1:]
+    def sea(mv, tu, t, turns, lift=0.):      # the wave turns under him, the foam a little slower the other hand's way
+        w = 2 * np.pi * t; tu[SWE] = Y(w * turns); tu[FOA] = Y(w * turns); mv[SWE] = V(0, lift, 0); mv[FOA] = V(0, lift - .06 + .05 * np.sin(2 * w), 0)
+    def cloak(tu, w, blow, k=1.): tu[CL1] = X(blow * .6 + .05 * k * np.sin(w - .6)) @ Z(.04 * k * np.sin(w - .9)); tu[CL2] = X(blow + .10 * k * np.sin(w - 1.5)) @ Z(.07 * k * np.sin(w - 1.9))
+    def body(tu, mv, low, fwd, lean, tw, hd, ra, rf, rh, la, lo, lf, lh):
+        """Waist down / forward, lean, twist, head; right arm (swing, elbow, how far the trident tips forward from upright), left arm (swing, out, elbow, hand)."""
+        mv[HIP] = V(0, low, fwd); tu[HIP] = X(lean * .45) @ Y(tw * .4); tu[CHE] = X(lean * .55) @ Y(tw * .6); tu[HEA] = X(hd) @ Y(-tw * .7)
+        tu[11] = X(-ra); tu[12] = X(-rf); tu[13] = (tu[HIP] @ tu[CHE] @ tu[11] @ tu[12]).T @ Y(tw) @ X(rh)      # the shaft stands as told, whatever the arm does
+        tu[8] = X(-la) @ Z(lo); tu[9] = X(-lf); tu[10] = X(-lh)
+    def idle(t):
+        w = 2 * np.pi * t; mv, tu = {}, {}; sea(mv, tu, t, 1); q = np.sin(w); body(tu, mv, .06 * np.sin(2 * w), 0, .02 + .025 * np.sin(2 * w - .4), .05 * q, .04 + .04 * np.sin(2 * w - .9), .02 + .03 * np.sin(2 * w - .3), .03, .02 * q, .06 + .07 * np.sin(w - .6), .05 + .04 * np.sin(2 * w - .8), .12 + .08 * np.sin(w - 1.1), .10 + .14 * np.sin(2 * w - 1.6)); tu[HEA] = tu[HEA] @ Y(.10 * np.sin(w - 1.2)); cloak(tu, 2 * w, .05); return mv, tu
+    def walk(t):      # the wave carries him: he leans into it, trident levelled, the cloak streaming
+        w = 2 * np.pi * t; mv, tu = {}, {}; sea(mv, tu, t, 1); body(tu, mv, .05 + .10 * np.sin(2 * w), .22, .20 + .03 * np.sin(2 * w), .04 * np.sin(w), -.14, .10 + .04 * np.sin(2 * w - .5), .14, .36 + .03 * np.sin(2 * w - .4), -.18 + .05 * np.sin(2 * w), .16, .26 + .06 * np.sin(2 * w - .8), .10); cloak(tu, 2 * w, .42, 1.4); return mv, tu
+    def slash(t):     # the mast goes up and back, then comes down points first; lands at .45
+        v = keys(t, [[0., 0, 0, .02, 0, .04, .02, .03, 0, .06, .05, .12, .10], [.27, .22, -.22, -.24, -.40, -.05, .55, .75, -.62, .55, .20, .30, .10], [.32, .24, -.24, -.26, -.44, -.06, .60, .80, -.68, .60, .20, .30, .10], [.45, -.16, .62, .50, .34, -.18, 1.05, .10, 1.62, -.50, .30, .50, .20], [.54, -.20, .66, .52, .34, -.16, 1.00, .10, 1.68, -.52, .30, .50, .20], [.68, -.12, .52, .42, .28, -.10, .85, .12, 1.45, -.40, .24, .40, .18], [1., 0, 0, .02, 0, .04, .02, .03, 0, .06, .05, .12, .10]])
+        mv, tu = {}, {}; sea(mv, tu, t, 1, .0); body(tu, mv, *v); q = np.sin(np.pi * t); cloak(tu, 2 * np.pi * t * 2, .05 + .55 * q * (.3 + .7 * (t > .3)) if False else .05 + .45 * q * q); return mv, tu
+    def hurt(t):
+        k = np.sin(np.pi * min(t / .75, 1.)) * (1 - t * .3); mv, tu = {}, {}; sea(mv, tu, t, 0); body(tu, mv, -.05 * k, -.25 * k, .02 - .26 * k, .20 * k, .04 + .22 * k, .02 + .10 * k, .03, -.14 * k, .06 + .35 * k, .05 + .15 * k, .12 + .4 * k, .10); cloak(tu, 0, .05 - .12 * k); return mv, tu
+    def cheer(t):     # the trident lifted to the sky, the other hand calling the water
+        up, le, hd, la = keys(t, [[0, 0, .02, .04, .06], [.22, -.15, .14, .16, .0], [.48, 1., -.20, -.30, 1.], [.74, 1., -.22, -.33, 1.05], [1., 0, .02, .04, .06]]); mv, tu = {}, {}; sea(mv, tu, t, 1, 0.); k = max(up, 0); body(tu, mv, .22 * k, 0, le, 0, hd, .02 + 1.15 * k, .03 + .45 * k, -.06 * k, .06 + .9 * la, .05 + .45 * k, .12 + .5 * k, .1); cloak(tu, 4 * np.pi * t, .05 + .15 * k); return mv, tu
+    def death(t):     # the sea lets go of him: the wave falls, the king folds over his trident and goes under
+        low, fwd, lean, tw, hd, ra, rf, rh, la, lo, lf, sink = keys(t, [[0, 0, 0, .02, 0, .04, .02, .03, 0, .06, .05, .12, 0], [.16, .10, -.30, -.30, .25, -.30, .20, .30, -.25, .5, .4, .3, 0], [.36, -.25, .0, .10, .10, .25, .25, .20, .10, .1, .15, .3, -.25], [.62, -1.35, .35, .62, -.15, .50, .55, .10, .95, .35, .15, .2, -1.15], [.78, -2.25, .45, .95, -.25, .60, .60, .05, 1.62, .55, .20, .1, -1.95], [1., -2.55, .45, 1.10, -.28, .66, .55, .05, 1.72, .60, .22, .08, -2.35]])
+        mv, tu = {}, {}; sea(mv, tu, t * .6, 1, sink); tu[SWE] = Y(2.6 * ease(t)); tu[FOA] = tu[SWE]; mv[FOA] = V(0, sink * .30, 0); body(tu, mv, low, fwd, lean, tw, hd, ra, rf, rh, la, lo, lf, .1); cloak(tu, 0, .05 - .5 * max(lean, 0) * .6); return mv, tu
+    P.few = .42; return P, "hollow_tidelord/SK_HollowTidelord.glb", "HollowTidelord", B, [("idle", 4.0, idle), ("walk", 2.4, walk), ("slash", 2.0, slash), ("hurt", .7, hurt), ("cheer", 2.4, cheer), ("death", 2.8, death)], .12
 
 
 if __name__ == "__main__":
@@ -265,4 +339,4 @@ if __name__ == "__main__":
     dr = "--draft" in sys.argv
     for n in a:
         P, path, name, B, clip, soft = globals()[n](); P.at(); out = H + path if not dr else "/tmp/look50-orig/draft_" + n + ".glb"; print(n)
-        r = build(P, out, B, clip, 512 if dr else 1024, name, 1.0, soft, None, 1.5 if dr else 1.); picture(r, vw % n if vw and "%s" in vw else vw) if vw else None
+        r = build(P, out, B, clip, 512 if dr else 1024, name, 1.0, soft, None, 1.5 if dr else 1.); (picture(r, vw % n if vw and "%s" in vw else vw), poses(r, (vw % n if "%s" in vw else vw).replace(".jpg", "_poses.jpg")) if clip else None) if vw else None

@@ -251,7 +251,18 @@ def build(P, out, bones=None, clip=None, size=1024, name="Boss", light=1., soft=
     J = None
     if bones:
         w = weigh(F, part.astype(np.int64), pos, len(bones), soft); o = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, o, 1); ww /= ww.sum(1, keepdims=True) + 1e-9; J = (o, ww)
-    write(out, name, pos, nrm, uv, tri, pics, bones, J, clip, any(m["glow"] for m in M)); print("  wrote", out, os.path.getsize(out) // 1024, "KB"); return pos, nrm, uv, tri, cv2.imdecode(np.frombuffer(pics["BC"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255 + cv2.imdecode(np.frombuffer(pics["E"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255
+    build.last = (J, bones, clip); write(out, name, pos, nrm, uv, tri, pics, bones, J, clip, any(m["glow"] for m in M)); print("  wrote", out, os.path.getsize(out) // 1024, "KB"); return pos, nrm, uv, tri, cv2.imdecode(np.frombuffer(pics["BC"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255 + cv2.imdecode(np.frombuffer(pics["E"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255
+
+
+def skinned(pos, J, bones, bp, tr, tu):
+    """The points in a pose: tr = every bone's place in its parent's frame, tu = {bone: turn}."""
+    R, T = [], []
+    for i, (_, p, _q) in enumerate(bones):
+        r = tu.get(i, np.eye(3)); R.append(r if p < 0 else R[p] @ r); T.append(np.array(tr[i], float) if p < 0 else T[p] + R[p] @ tr[i])
+    R, T = np.array(R), np.array(T); o, w = J; return sum(w[:, k:k + 1] * (np.einsum("nij,nj->ni", R[o[:, k]], pos - bp[o[:, k]]) + T[o[:, k]]) for k in range(o.shape[1]))
+
+
+def lowest(pos, J, bones, bp, tr, tu): return skinned(pos[::5], (J[0][::5], J[1][::5]), bones, bp, tr, tu)[:, 1].min()
 
 
 def write(path, name, pos, nrm, uv, tri, pics, bones, J, clip, glows):
@@ -278,11 +289,12 @@ def write(path, name, pos, nrm, uv, tri, pics, bones, J, clip, glows):
             if not n["children"]: del n["children"]
         ibm = np.tile(np.eye(4), (len(bones), 1, 1)); ibm[:, :3, 3] = -bp; j["skins"] = [{"joints": list(range(len(bones))), "inverseBindMatrices": put(ibm.transpose(0, 2, 1).reshape(-1, 16).astype("<f4"), 5126, "MAT4"), "skeleton": 0}]
         nodes += [{"name": "SM_" + name, "mesh": 0, "skin": 0}, {"name": "Armature", "children": [0, len(bones)]}]; j["nodes"] = nodes; j["scenes"] = [{"nodes": [len(bones) + 1]}]
-        if clip:
-            nm, sec, fn = clip; K = int(round(sec * 24)) + 1; ts = np.linspace(0, sec, K); tr = np.zeros((K, len(bones), 3)); rq = np.zeros((K, len(bones), 4))
+        for c in ([clip] if clip and isinstance(clip[0], str) else clip or []):      # one clip or a list: (name, seconds, function[, True: keep him above the ground])
+            nm, sec, fn = c[:3]; K = int(round(sec * 24)) + 1; ts = np.linspace(0, sec, K); tr = np.zeros((K, len(bones), 3)); rq = np.zeros((K, len(bones), 4))
             for k, x in enumerate(ts):
                 mv, tu = fn(x / sec)           # {bone: metres}, {bone: 3x3 turn in the parent's frame}
                 for i in range(len(bones)): tr[k, i] = np.array(nodes[i]["translation"]) + mv.get(i, 0); rq[k, i] = quat(tu[i]) if i in tu else (0, 0, 0, 1)
+                if len(c) > 3 and c[3]: tr[k, 0, 1] += max(0., -.06 - lowest(pos, J, bones, bp, tr[k], tu))
             for i in range(len(bones)):
                 for k in range(1, K):
                     if (rq[k, i] * rq[k - 1, i]).sum() < 0: rq[k, i] *= -1
@@ -291,7 +303,7 @@ def write(path, name, pos, nrm, uv, tri, pics, bones, J, clip, glows):
                 for what, d, ty in (("rotation", rq[:, i], "VEC4"), ("translation", tr[:, i], "VEC3")):
                     if what == "translation" and np.ptp(d, 0).max() < 1e-5: continue
                     sam.append({"input": tin, "output": put(d.astype("<f4"), 5126, ty), "interpolation": "LINEAR"}); cha.append({"sampler": len(sam) - 1, "target": {"node": i, "path": what}})
-            j["animations"] = [{"name": nm, "samplers": sam, "channels": cha}]
+            j.setdefault("animations", []).append({"name": nm, "samplers": sam, "channels": cha})
     while len(blob) % 4: blob.append(0)
     j["accessors"], j["bufferViews"], j["buffers"] = accs, views, [{"byteLength": len(blob)}]; s = json.dumps(j, separators=(",", ":")).encode(); s += b" " * (-len(s) % 4)
     with open(path, "wb") as f: f.write(struct.pack("<III", 0x46546C67, 2, 28 + len(s) + len(blob)) + struct.pack("<II", len(s), 0x4E4F534A) + s + struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
@@ -305,6 +317,25 @@ def quat(m):
     w = np.sqrt(max(0, 1 + m[0, 0] + m[1, 1] + m[2, 2])) / 2
     if w > 1e-3: return np.array([(m[2, 1] - m[1, 2]) / (4 * w), (m[0, 2] - m[2, 0]) / (4 * w), (m[1, 0] - m[0, 1]) / (4 * w), w])
     i = int(np.argmax(np.diag(m))); q = np.zeros(4); j, k = (i + 1) % 3, (i + 2) % 3; s = np.sqrt(max(1e-12, 1 + m[i, i] - m[j, j] - m[k, k])) * 2; q[i] = s / 4; q[j] = (m[i, j] + m[j, i]) / s; q[k] = (m[i, k] + m[k, i]) / s; q[3] = (m[k, j] - m[j, k]) / s; return q
+
+
+def poses(r, path, S=420, yaw=.55, pit=8, side=None):
+    """A sheet of every clip, seven moments each, quick and without an engine."""
+    import faces
+    pos, nrm, uv, tri, bc = r; J, bones, clip = build.last; bp = np.array([b[2] for b in bones], float); rows = []; sd = side or np.ptp(pos[:, 1]) * 1.5; Q = rot("x", np.radians(pit)) @ rot("y", -yaw)
+    for c in ([clip] if isinstance(clip[0], str) else clip):
+        ims = []
+        for x in np.linspace(0, 1, 7):
+            mv, tu = c[2](x); tr = np.array([bp[i] - (bp[b[1]] if b[1] >= 0 else 0) + mv.get(i, 0) for i, b in enumerate(bones)])
+            if len(c) > 3 and c[3]: tr[0, 1] += max(0., -.06 - lowest(pos, J, bones, bp, tr, tu))
+            print('   %-6s %.2f lowest %.2f%s' % (c[0], x, lowest(pos, J, bones, bp, tr, tu), '  root up %.2f' % (tr[0, 1] - bp[0][1] - mv.get(0, [0, 0])[1])))
+            q = skinned(pos, J, bones, bp, tr, tu); n = smooth_normals(q, tri, pos); p = q @ Q.T; g = dict(pos=p, nrm=n @ Q.T, uv=uv, tri=tri, bc=bc.astype(np.float32)); im = np.clip(faces.picture(g, S, [0, sd * .86, sd]) * 1.35, 0, 1) ** .75; im = im.copy(); y = int((sd * .86) / sd * S); im[min(y, S - 1):min(y, S - 1) + 1] = (.9, .4, .1); ims.append(im)
+        im = (np.concatenate(ims, 1) * 255).astype(np.uint8)[..., ::-1].copy(); cv2.putText(im, "%s %.1fs" % (c[0], c[1]), (8, 24), 0, .7, (255, 255, 255), 2); rows.append(im)
+    cv2.imwrite(path, np.concatenate(rows, 0))
+
+
+def smooth_normals(q, tri, pos):
+    f = np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]]); _, inv = np.unique(np.round(pos * 1e4), axis=0, return_inverse=True); inv = inv.ravel(); n = np.zeros((inv.max() + 1, 3)); [np.add.at(n, inv[tri[:, k]], f) for k in range(3)]; return norm(n[inv])
 
 
 def picture(r, path, views=((0, 8), (.7, 14), (-1.35, 10)), S=720, side=None, top=None):

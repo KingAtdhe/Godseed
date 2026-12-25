@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/Leviathan_4.webp-db2306fb5e1c083532091c974bff
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.8
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
