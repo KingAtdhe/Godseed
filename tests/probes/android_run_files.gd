@@ -99,4 +99,4 @@ func _run() -> void:
 	f.close()
 	load("res://tests/probes/android_chart.gd").make()   # the colour chart's pictures, in the project: the APK carries them
 	print("FILES in ", out, ": ", ", ".join(taps))
-	quit(0 if taps.size() == 6 else 1)
+	quit(0 if taps.size() == 7 else 1)
