@@ -2554,4 +2554,10 @@ library is not built for those. Engine: 4.7.2 stable, templates from the same re
   recordings that were missing on this branch. New in 4.7: a `-s` script is compiled whole before the autoloads exist, so a probe must not name a class that
   names `Game` (MapProps, GodLook, MarchView, Gallery...): use `load("res://...gd")`. `monkey_probe` may print "Lambda capture ... was freed": every such lambda
   checks its object first.
+- **First emulator run (25 Dec 2026, Android 16 image with 16 KB pages): failed, but useful.** The game installs, its libraries and the three plugins load, Vulkan
+  with the Mobile renderer starts and the title scene opens; then the present call fails (`VkResult error 5`), the screen stays black and no tap arrives. Suspected,
+  not proven: Swappy, the frame pacing Godot uses on Android since 4.4 (`display/window/frame_pacing/android/enable_frame_pacing`). It is off in the
+  emulator's APK now and stays on for phones, as Godot advises. **If a real phone ever shows a black title, switch that setting off first.** When a tap does nothing
+  the run now also keeps a picture and the stacks of all threads (`stacks.txt` in the log's zip). The camera hole is switched on before the start: switched on later,
+  Android restarts the app.
 

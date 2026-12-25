@@ -55,6 +55,12 @@ tap() {   # <name in taps.txt>
 	adb shell input tap $((x * W / 1000)) $((y * H / 1000))
 }
 
+# where every thread of the game stands (the emulator lets us be root)
+stacks() {
+	local p; p=$(adb shell pidof $PKG | tr -d '\r')
+	[ -n "$p" ] && { echo "== $(date) pid $p"; timeout 60 adb shell su 0 debuggerd -b "$p"; } >> "$OUT/stacks.txt" 2>&1
+}
+
 # tap_to <name> <scene> <seconds a try>: taps until the game has opened that scene (three tries)
 tap_to() {
 	local from; from=$(here)
@@ -63,6 +69,8 @@ tap_to() {
 		if wait_for "SCENE res://scenes/.*$2.tscn" "$3" "$from"; then return 0; fi
 	done
 	fail "a tap on '$1' did not open $2"
+	shot "stuck_$1" any
+	stacks
 	return 1
 }
 
@@ -126,7 +134,7 @@ say "== day 20"
 realm map.dat
 if start; then
 	shot title_continue
-	if tap_to continue world/WorldMap 300; then
+	if tap_to continue world/WorldMap 150; then
 		sleep 45
 		shot island
 		if tap_to corner city/City 240; then
@@ -135,12 +143,16 @@ if start; then
 		fi
 	fi
 fi
-# --- the battle: the raid comes by itself
-say "== a raid"
+# --- the battle: the raid comes by itself. On a phone with a camera hole at one short side: the picture has to stay beside it
+# (addons/local_notification, ScreenEdges). Switched on before the start, since it makes Android start a running app anew.
+say "== a raid, with a camera hole"
+adb shell am force-stop $PKG
+adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || say "NOTE no camera hole to try on this image"
+sleep 15
 realm battle.dat
 if start; then
 	from=$(here)
-	if tap_to continue world/WorldMap 300; then
+	if tap_to continue world/WorldMap 150; then
 		if wait_for "SCENE res://scenes/game/Battlefield.tscn" 300 "$from"; then
 			sleep 40
 			shot battle
@@ -151,17 +163,12 @@ if start; then
 			shot no_battle
 		fi
 	fi
-	# a camera hole at one short side: the picture has to stay beside it (addons/local_notification, ScreenEdges)
-	if adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall; then
-		sleep 15
-		shot camera_hole any
-		adb shell cmd overlay disable com.android.internal.display.cutout.emulation.tall
-	fi
 	alive || fail "gone at the end"
 fi
 
 # --- what the log says
 sleep 3
+adb shell dumpsys window displays 2>/dev/null | grep -m2 -oE "displayCutout=.{0,160}" | tee -a "$RES"
 kill $LOGCAT
 adb shell am force-stop $PKG
 grep -E "Godot Engine v|Vulkan [0-9.]+ - |OpenGL API" "$LOG" | sed 's/^[^)]*): //' | sort -u | head -5 | tee -a "$RES"
