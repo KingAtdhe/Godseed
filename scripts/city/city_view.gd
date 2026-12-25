@@ -1261,8 +1261,8 @@ func _build_hud() -> void:
 	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	nav.offset_right = -6
 	nav.offset_left = -6 - 144
-	nav.offset_bottom = -2
-	nav.offset_top = -2
+	nav.offset_bottom = -6
+	nav.offset_top = -6
 	_ui.add_child(nav)
 	_blockers.append(nav)
 	Hud.medal(nav, "Research", Icons.res("ui_codex"), func(): _open("academy"), 88.0, "medal", 144.0)
