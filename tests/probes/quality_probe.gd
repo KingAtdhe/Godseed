@@ -48,7 +48,7 @@ func _run() -> void:
 		steps.append("%d-%d" % [GameSettings.level(), GameSettings.trim])
 	print("steps down at a steady 40 ms: ", steps)
 	_is("the end of the ladder", [GameSettings.level(), GameSettings.trim], [0, 2])
-	_is("the 3D is drawn at", snappedf(root.scaling_3d_scale, 0.01), 0.57)
+	_is("the 3D is drawn at 57%", roundi(root.scaling_3d_scale * 100.0), 57)
 	# the player's own word
 	GameSettings.pick("high")
 	_is("picked", [GameSettings.level(), GameSettings.auto, GameSettings.trim], [2, false, 0])

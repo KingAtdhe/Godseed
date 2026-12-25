@@ -710,6 +710,7 @@ func _streets() -> void:
 	_update_god()
 	var dl: Color = Look.DOMAIN_LIGHT.get(Game.domain, Look.DOMAIN_LIGHT["ember"])
 	_divine = Look.divine_pool(root, Vector3(0, 0.6, 13.0), dl.lerp(Color.WHITE, 0.35), 15.0, 0.8)
+	root.get_node("DivinePool").queue_free()      # (the ring of his element shines there now: GodStage)
 	_update_mood()
 	Batch.merge(root)
 	_life(root)
@@ -760,11 +761,11 @@ const STAFF := {
 	"barracks": [["guard", -2.2, 5.9, 0, 0], ["guard", 2.2, 5.9, 0, 0], ["guard", -1.6, 3.4, 90, 2], ["guard", 1.7, 3.0, -100, 2], ["trader", 3.6, 6.2, 210, 1]],
 	"archeryrange": [["guard", 0.8, 5.6, 180, 0], ["peasant", -1.4, 5.8, 170, 1]],
 	"market": [["trader", -1.0, 1.6, 40, 1], ["woman", 0.4, 2.4, 220, 1], ["trader", 2.2, -0.2, 260, 1], ["woman", 1.2, 0.4, 70, 0], ["peasant", -2.1, 0.0, 100, 1], ["child", 0.0, 3.4, 30, 0], ["child", 0.7, 3.7, 260, 1], ["priest", -0.6, 4.6, 160, 0],
-			["dog", 1.0, 4.5, 80, 0], ["chicken", 2.6, 3.4, 40, 3], ["chicken", 3.1, 3.0, 190, 3]],
+			["guard", 1.6, 4.9, 200, 0]],      # (dogs, hens and cattle keep to one yard: out of the picture they cost nothing)
 	"forge": [["peasant", -0.6, 3.6, 120, 2], ["trader", 1.2, 4.6, 230, 1]],
 	"greatforge": [["peasant", -1.6, 5.4, 90, 2], ["peasant", 1.8, 5.6, 250, 2], ["guard", 0.0, 6.6, 0, 0]],
 	"siegeworkshop": [["peasant", 0.5, 5.4, 190, 2], ["peasant", 2.0, 4.9, 250, 2], ["trader", -1.6, 5.8, 80, 1]],
-	"lumbercamp": [["peasant", 0.4, 5.2, 60, 2], ["peasant", -2.6, 5.0, 300, 2], ["dog", 1.4, 6.0, 330, 0]],
+	"lumbercamp": [["peasant", 0.4, 5.2, 60, 2], ["peasant", -2.6, 5.0, 300, 2]],
 	"quarry": [["peasant", 0.8, 5.2, 170, 2], ["peasant", -1.7, 5.4, 210, 2]],
 	"mine": [["peasant", 1.6, 5.4, 220, 2], ["peasant", -1.8, 5.2, 150, 2], ["trader", 0.2, 6.3, 30, 1]],
 	"hospital": [["woman", -1.0, 5.6, 40, 1], ["peasant", 0.2, 5.9, 230, 0], ["priest", 2.2, 5.6, 330, 0]],
@@ -779,7 +780,7 @@ const STAFF := {
 	"ossuary": [["priest", 0.0, 6.2, 180, 4], ["guard", 2.0, 6.0, 0, 0]],
 	"stormharbor": [["trader", 1.4, 6.6, 250, 1], ["peasant", -0.6, 6.7, 120, 0]],
 	"groveofbeasts": [["sheep", 2.6, 6.2, 40, 3], ["horse", -2.8, 6.2, 210, 3], ["woman", 0.0, 6.6, 150, 0]]}
-const CITY_FOLK := {"peasant": 20, "trader": 16, "woman": 20, "guard": 10, "child": 12, "priest": 6, "dog": 3}
+const CITY_FOLK := {"peasant": 20, "trader": 16, "woman": 20, "guard": 10, "child": 12, "priest": 6}
 
 
 ## The city's people and beasts: those on the streets and those at work on the plots that are built. Made again when a plot changes.

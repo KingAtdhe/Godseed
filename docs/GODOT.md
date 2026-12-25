@@ -2398,3 +2398,29 @@ assets. Sheet: `docs/godot_shots/look49_world.jpg` (round 48 left, now right; th
   The models' GLBs: 286 -> 63 MB in the repository.
 - **Checked**: check_scripts, world, city, tour, hold, saga_look, missions_ui, oldsave, world_props_shots, perf_probe. `world_props_shots` covers most
   of its pictures with the Age's first card: use `look48_world.gd` for places. **Not checked**: a phone, frame times.
+
+## Look round 50 (25 Dec 2026)
+Third pass: everything alive, up close, and what a phone pays for it. Sheet `docs/godot_shots/look50.jpg`. 0 credits, no third-party assets: all made in code.
+- **People and beasts** (`tools/world/make_folk.py` -> `art/world/folk/SM_Folk.glb`, 440-1,390 triangles each): peasant, trader, guard, woman, child, priest; horse, cow,
+  ox, sheep, chicken, dog. No pictures and no skeletons: paint in the vertices, a bone number in UV2, clothes, hair, skin and coats from palettes in `folk.gdshader`,
+  so two of a kind seldom look alike. `MapProps.folk(parent, ways, walkers, placed)`: one draw a kind, plus one for all their shadows (`folk_shade`). INSTANCE_CUSTOM.r below 0 = he
+  stands and does something (0 stands, 1 talks, 2 works, 3 grazes, 4 bows, 5 paws). Who works where in the city: `STAFF` in `city_view.gd`; the island's herds come from
+  `paint_world.py`. The old villager model and script are gone from the game (the model is left out of the export).
+- **Faces** (`tools/textures/faces.py`): eyes, lids, lips and living skin painted on 24 champions (Pip had them), the Radiant, the Reaper and the Wraithlord, laid back from a
+  front view onto the texels; `lift` makes Umbra's cloth readable. It paints from the originals it keeps, so it can run again. The other half was light: the sun stands behind
+  the enemy, so `unit.gdshader` has `fill`, a soft light from the camera's side (champions most, gods, men, the Hollow least).
+- **Four bosses sculpted** (`tools/blender/sculpt.py`, a bench of soft forms: mesh, weights, clips and all pictures come from one list; `sculpt_bosses.py`): the Bone Bell (a bronze
+  bell with a skull's face, bone teeth and a glowing tongue), the Drowned Choir (a serpent of singing masks under a shell), Rotroot (a bark giant with a face), the Tidelord (a drowned
+  king under three crowns). **The two rigged ones have new rigs and clips** under the old names (`walk`, `march`): the old beasts faced +x and walked sideways. Rotroot and the Tidelord
+  stay unrigged, as before.
+- **City**: Grand Great Forge, Hall of Law and Siege Workshop are buildings of their own (9.6-9.9k triangles near, 1.1-2.7k far); borders behind the yards in five kinds
+  instead of one hedge; paler crags in the north.
+- **Lairs**: four kinds (crown of slabs, ribs over a pit, drowned temple, nest of thorns), by the site's id; the battle stands before the same one.
+- **The god's place** (`scripts/fx/god_stage.gd`): a ring of his element, a shaft of light behind him, embers / drops / leaves / night / motes, and `GodStage.live`, a
+  SkeletonModifier3D that opens the stance, breathes, shifts his weight and looks round. Leviathan, Tempest and Huntmother have other rigs: they keep their own idle.
+- **Battle**: bare ground thins out through worn turf instead of one clean line; crystals have a core, flaws and bright edges.
+- **Graphics choice** (`GameSettings`, `QualityGuard`): Automatic (default), High, Medium, Low. The first start guesses by chip and memory (`guess()`; Adreno 610-619, Mali-G57 /
+  G68 and the like start on Medium). While automatic, three windows of 5 s in a row slower than 40 pictures a second take a step down: 3D resolution twice, then the next level.
+  Never up again by itself, never when the player picked. Scripts still ask `quality == "high"`; what Medium thins asks `GameSettings.mid` / `thin()`. Settings from before: "low" stays
+  the player's pick, "high" counts as automatic. `tests/probes/quality_probe.gd`.
+  Medium: 3D at 77%, MSAA 2x, shadow map 2048, 60% of the crowd and battle grass, half the ground cover, no shaft, no vignette, no second ground copy.

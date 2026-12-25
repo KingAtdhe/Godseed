@@ -118,8 +118,8 @@ static func guess(gpu: String, memory: int, phone: bool) -> int:
 	var n := 0
 	for w in g.replace("(tm)", " ").replace("-", " ").replace("_", " ").split(" ", false):
 		var d := w.trim_prefix("g").trim_prefix("t")
-		if d.is_valid_int() and int(d) >= 30:
-			n = int(d)
+		if d.left(1).is_valid_int() and d.to_int() >= 30:      # ("642L" too)
+			n = d.to_int()
 			break
 	if "adreno" in g:
 		l = 2 if n >= 730 or n in [650, 660, 680, 690] else (1 if n >= 610 else 0)

@@ -712,11 +712,11 @@ static func plant(r: Resource, prop_far: float = 80.0) -> Node3D:
 							GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			"bush":
 				if hq:
-					_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 130.0, false)
+					_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("tree"), 0.0, 116.0, false)
 			"rock":
 				if not FAR_ROCKS.has(g) or (g == "slab" and not hq):
 					if hq:
-						_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, 130.0, false)
+						_put_multi(near, _multi(kit(g), c["b"], c["n"]), at, nat_mat("rock"), 0.0, 116.0, false)
 					continue
 				var rm := _multi(kit(g if hq else FAR_ROCKS[g]), c["b"], c["n"])
 				_put_multi(near, rm, at, nat_mat("rock"), 0.0, ROCK_FAR_AT if hq else 0.0, false)
@@ -781,14 +781,14 @@ static func painted_world() -> Node3D:
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, b[3]).scaled(Vector3.ONE * float(b[4])), Vector3(b[1], 0.0, b[2])))
 		_put_multi(root, mm, Vector3.ZERO, nat_mat("boat"), 0.0, 0.0, false)
 	if GameSettings.quality == "high" and not GameSettings.reduce_motion:
-		road_life(root, r.get_meta("ways"), 14)
-	folk(root, r.get_meta("ways") if not GameSettings.reduce_motion else [], ROAD_FOLK if GameSettings.quality == "high" else {}, _herds(r))
+		road_life(root.get_node("Near"), r.get_meta("ways"), 14)      # ("Near" is hidden when the whole island is in the picture)
+	folk(root.get_node("Near"), r.get_meta("ways") if not GameSettings.reduce_motion else [], ROAD_FOLK if GameSettings.quality == "high" else {}, _herds(r))
 	return root
 
 
 # ------------------------------------------------------------------------------------------------- people and beasts
 ## Who walks the island's roads, and how many of each (tools/world/make_folk.py has the models).
-const ROAD_FOLK := {"peasant": 14, "trader": 10, "woman": 10, "guard": 8, "child": 4, "priest": 4}
+const ROAD_FOLK := {"peasant": 17, "trader": 11, "woman": 13, "guard": 9}
 const FOLK_GLB := "res://art/world/folk/SM_Folk.glb"
 const FOLK_CLOTH := [Color(0.52, 0.17, 0.10), Color(0.17, 0.27, 0.42), Color(0.36, 0.36, 0.15), Color(0.62, 0.45, 0.22), Color(0.20, 0.33, 0.22), Color(0.40, 0.20, 0.32)]
 const FOLK_CLOTH_2 := [Color(0.24, 0.20, 0.17), Color(0.33, 0.27, 0.20), Color(0.19, 0.23, 0.30), Color(0.42, 0.34, 0.24), Color(0.30, 0.15, 0.11), Color(0.23, 0.27, 0.19)]
@@ -876,7 +876,7 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 		if not k in kinds:
 			kinds.append(k)
 	for kind: String in kinds:
-		if GameSettings.quality != "high" and kind in ["child", "priest", "dog", "chicken"]:      # Low: fewer kinds, fewer draws
+		if GameSettings.quality != "high" and not kind in ["peasant", "guard", "sheep"]:      # Low: fewer kinds, fewer draws, no shadows
 			continue
 		var go: int = ceili(int(walkers.get(kind, 0)) * few) if tex != null else 0
 		var stand: Array = placed.get(kind, [])
@@ -916,7 +916,7 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 			for q in stand:
 				box = box.expand(q[0])
 			mmi.custom_aabb = box.grow(2.5)
-	if shades.is_empty():
+	if shades.is_empty() or GameSettings.quality != "high":
 		return
 	var quad := ArrayMesh.new()
 	var arr := []
@@ -950,6 +950,8 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 static func _herds(r: Resource) -> Dictionary:
 	var out := {}
 	for h: Array in (r.get_meta("herds") if r.has_meta("herds") else []):
+		if h[0] == "dog":      # (a kind of its own for a dozen of them: a draw too many)
+			continue
 		if not out.has(h[0]):
 			out[h[0]] = []
 		out[h[0]].append([Vector3(h[1], h[2], h[3]), h[4], 3, h[5]])
@@ -1290,9 +1292,9 @@ static func lair(level: int, rng_seed: int) -> Node3D:
 	rng.seed = rng_seed
 	# four kinds of lair: a crown of slabs, ribs over a pit, a drowned temple, a nest of thorns
 	_model(root, "hollow_lair", "HollowLair" + ["", "B", "C", "D"][posmod(rng_seed, 4)], Vector3.ZERO, 1.0, [0.0, 0.6, -0.6, 0.3, -0.3][rng.randi() % 5])
-	if level > 2 and GameSettings.quality == "high":
+	if level > 4 and GameSettings.quality == "high":      # (a draw for each lair: the four kinds tell them apart now)
 		_begin()
-		for i in mini(level - 2, 6):
+		for i in mini(level - 3, 6):
 			var a := rng.randf() * TAU
 			_crystals(root, Vector3(cos(a), 0, sin(a)) * 6.6 + Vector3(0, -0.15, 0), rng.randf_range(1.4, 2.6),
 					rng.randf() * TAU)
