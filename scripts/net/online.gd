@@ -109,11 +109,11 @@ func start() -> bool:
 
 ## Founds a city: makes an account when this phone has none, then asks for the place. `answer`: (ok, d, code).
 func found(player_name: String, domain: String, answer: Callable) -> void:
+	_new_world(OnlineAccount.url())      # (a new address forgets everything, so the wish comes after it)
 	_join = {"name": player_name, "domain": domain, "cb": answer}
 	if status == SIGNED_IN:
 		_send_join()
 		return
-	_new_world(OnlineAccount.url())
 	if url == "":
 		_end_join(false, {}, "offline")
 		return
@@ -422,6 +422,9 @@ func _lost(code: int) -> void:
 			return
 		4006:
 			OnlineAccount.forget(url)
+			for w in _wait:      # the farewell can overtake the answer
+				if w["t"] == "account_delete":
+					_finish(w, true, {}, "")
 			_forget_all()
 			problem = "deleted"
 			_set_status(OFF)

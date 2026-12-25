@@ -1,6 +1,6 @@
-extends "res://tests/probes/lang_shots.gd"
+extends SceneTree
 ## Pictures of every screen of the online world with a real server behind it, and the checks of lang_shots on each (cut, off the screen, too small,
-## on one another). One run plays a realm on the server (an alliance, marches, letters, an attack) and then takes all sizes and languages.
+## on one another; copied: that file names scripts that need the autoloads, and loading them this early breaks them). One run plays a realm on the server (an alliance, marches, letters, an attack) and then takes all sizes and languages.
 ##   GODSEED_PORT=7450 SHOT_DIR=out [ONLY=mail,chat] [LANGS=en,de] [SIZES2=1600x900,2000x900] [BIGS=0,1] xvfb-run -a -s "-screen 0 2000x900x24" godot --path . -s tests/probes/online_shots.gd
 ## (no --fixed-fps: the server's time is real)
 
@@ -12,6 +12,12 @@ var foe: Node
 var R: Script
 var Hu: Script
 var only: PackedStringArray
+var g: Node
+var out := OS.get_environment("SHOT_DIR")
+var bad := {}
+var unknown := {}
+var looked := 0
+var known := RegEx.create_from_string("[A-Za-z]{3}")
 var stage_: Node
 var hud: Node
 var tag := ""
@@ -19,10 +25,6 @@ var tag := ""
 
 func _initialize() -> void:
 	_go.call_deferred()
-
-
-func _process(_d: float) -> bool:
-	return false
 
 
 func tool_(args: Array) -> String:
@@ -98,10 +100,12 @@ func _grow() -> void:
 	tool_(["admin", "speed?x=3000"])
 	for e in [["sanctum", 5], ["academy", 3], ["farm", 4], ["hospital", 2], ["watchtower", 2], ["temple", 3], ["warcamp", 4], ["barracks", 3], ["embassy", 1], ["stables", 1]]:
 		await raise(on, e[0], e[1])
-	await raise(on, "sanctum", 7)
+	await raise(on, "sanctum", 10)
 	await raise(foe, "warcamp", 1)
 	await rest(100.0, func(): return not R.shielded(on.me, on.now()))      # the newcomers' three days
 	tool_(["admin", "speed?x=1"])
+	for w in ["Mirabel", "Varric", "Old Tomas"]:      # three days have eaten the Grain
+		grant(w, "grain=60000&timber=40000&stone=30000&ore=4000&Militia=12&Slinger=8")
 	await rest(1.0)
 	print("   day %s, stage %d" % [on.season["day"], R.stage(on.me)])
 	await ask(on, "alliance_new", {"name": "The Morning Court", "tag": "DAWN", "text": "We rise early. Help first, then ask.", "open": false})
@@ -130,9 +134,9 @@ func _grow() -> void:
 
 ## What moves while the pictures are taken: timers, marches, an attack on its way.
 func _busy() -> void:
-	for id in ["sanctum", "farm", "lumbercamp"]:
+	for id in ["warcamp", "farm"]:
 		await ask(on, "build", {"id": id})
-	await ask(on, "help_ask", {"id": "sanctum"})
+	await ask(on, "help_ask", {"id": "warcamp"})
 	await ask(on, "research", {"id": "harvest"})
 	await ask(on, "train", {"type": "Spearmen", "n": 25})
 	await ask(on, "train", {"type": "Bowmen", "n": 60})
@@ -421,3 +425,154 @@ func _go() -> void:
 	print(tool_(["stop"]))
 	print("online_shots: %d texts looked at, %d found" % [looked, bad.size()])
 	quit()
+
+
+# ------------------------------------------------------------------------------------------------------ the checks (lang_shots.gd)
+
+func _look(n: String) -> void:
+	var view := root.get_visible_rect().grow(2.0)
+	for c in root.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is Label or c is Button) or c.text == "" or c.modulate.a < 0.05:
+			continue
+		looked += 1
+		var shown: String = c.atr(c.text) if c.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else c.text
+		if c is OptionButton:
+			shown = c.atr(c.get_item_text(c.selected)) if c.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else c.get_item_text(c.selected)
+		if OS.has_environment("DUMP"):
+			print("TEXT %s %s @%d" % [n, shown.c_escape(), c.get_theme_font_size("font_size")])
+		var r: Rect2 = c.get_global_rect()
+		var scroll := false
+		var p: Node = c.get_parent()
+		while p != null:
+			scroll = scroll or p is ScrollContainer
+			p = p.get_parent()
+		if not view.encloses(r) and not (scroll and r.position.x >= view.position.x and r.end.x <= view.end.x):
+			_bad("OFF", n, shown, "%s" % r)
+		# text over the bottom of the card or panel it sits in
+		var box: Node = c.get_parent()
+		while box != null and not (box is Button or box is PanelContainer or box is ScrollContainer):
+			box = box.get_parent()
+		if box is Button and c is Label and r.end.y > (box as Control).get_global_rect().end.y - 6.0:
+			_bad("LOW", n, shown, "ends %d, the card %d" % [r.end.y, (box as Control).get_global_rect().end.y])
+		var up: Node = c.get_parent()   # the card or panel round it
+		while up != null and not up is PanelContainer:
+			up = up.get_parent()
+		if up != null:
+			var ur: Rect2 = (up as Control).get_global_rect().grow(1.0)
+			if r.position.x < ur.position.x or r.end.x > ur.end.x or (not scroll and (r.position.y < ur.position.y or r.end.y > ur.end.y)):
+				_bad("SPILL", n, shown, "%s out of %s" % [r, ur])
+		var f: Font = c.get_theme_font("font")
+		var fs: int = c.get_theme_font_size("font_size")
+		var need := 0.0
+		if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+			for line in shown.split("\n"):
+				need = maxf(need, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		else:   # the longest word must fit
+			for word in shown.replace("\n", " ").split(" "):
+				need = maxf(need, f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		var room: float = c.size.x
+		if c is Button:
+			var sb: StyleBox = c.get_theme_stylebox("normal")
+			room -= sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
+			if c.icon != null and c.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT:
+				var iw := float(c.get_theme_constant("icon_max_width"))
+				var ih: float = c.size.y - sb.get_margin(SIDE_TOP) - sb.get_margin(SIDE_BOTTOM)   # an expanded icon fills the height inside the margins
+				var ew: float = ih * c.icon.get_width() / maxf(1.0, c.icon.get_height()) if c.expand_icon else minf(c.icon.get_width(), c.size.y)
+				room -= (iw if iw > 0.0 else ew) + c.get_theme_constant("h_separation")
+			if c is OptionButton:
+				room -= 24.0
+		var x := c.get_parent().get_node_or_null("X") as Control   # a painted strip: the words end before its X
+		if x != null and x != c and c is Label:
+			var room2 := x.get_global_rect().position.x - r.position.x - 30.0
+			if need > room2 and c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+				_bad("HEAD", n, shown, "needs %d, has %d (font %d)" % [need, room2, fs])
+		if need > room + 3.0:
+			_bad("CUT", n, shown, "needs %d, has %d (font %d)" % [need, room, fs])
+		if Lang.code == Lang.PSEUDO:
+			var rest := RegEx.create_from_string("‹[^‹›]*›").sub(shown, "", true)
+			while rest.contains("‹") and rest != RegEx.create_from_string("‹[^‹›]*›").sub(rest, "", true):
+				rest = RegEx.create_from_string("‹[^‹›]*›").sub(rest, "", true)
+			if known.search(rest) != null and not unknown.has(shown):
+				unknown[shown] = n
+				print("UNKNOWN  %s: %s" % [n, shown.left(160).c_escape()])
+		# letters the font has not
+		for ch in shown:
+			if ch.unicode_at(0) > 126 and not f.has_char(ch.unicode_at(0)) and not ThemeDB.fallback_font.has_char(ch.unicode_at(0)) and not unknown.has("glyph " + ch):
+				unknown["glyph " + ch] = n
+				print("GLYPH  %s: no letter for %s (%x)" % [n, ch, ch.unicode_at(0)])
+
+
+func _bad(kind: String, n: String, t: String, why: String) -> void:
+	var k := kind + (n if kind in ["OVER", "TOAST"] else "") + t
+	if not bad.has(k):
+		bad[k] = true
+		print("%s  %s: '%s' %s" % [kind, n, t.left(90).c_escape(), why])
+
+
+func _w() -> Node:
+	return current_scene
+
+
+
+
+func _layout(n: String) -> void:
+	var top: Node = root
+	for c in root.find_children("*", "ColorRect", true, false):   # a card is open: only what is on it counts
+		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and c.get_child_count() > 0 and c.get_child(0) is CenterContainer:
+			top = c
+	var btns: Array = []
+	for c in top.find_children("*", "BaseButton", true, false):
+		if not c.is_visible_in_tree() or c.modulate.a < 0.05:
+			continue
+		var clip := false
+		var p: Node = c.get_parent()
+		while p != null and not clip:   # scrolled out of sight
+			clip = p is ScrollContainer and not p.get_global_rect().grow(2.0).encloses(c.get_global_rect())
+			p = p.get_parent()
+		if clip:
+			continue
+		btns.append(c)
+		if c.size.x < 59.5 or c.size.y < 55.5:
+			_bad("SMALL", n, _said(c), "%s" % c.size)
+		if not root.get_visible_rect().grow(1.0).encloses(c.get_global_rect()):
+			_bad("OFF", n, _said(c), "%s" % c.get_global_rect())
+	for i in btns.size():
+		for j in range(i + 1, btns.size()):
+			var x: Rect2 = btns[i].get_global_rect().intersection(btns[j].get_global_rect())
+			if btns[i].is_ancestor_of(btns[j]) or btns[j].is_ancestor_of(btns[i]):   # Go stands in the mission tracker
+				continue
+			if x.size.x > 3.0 and x.size.y > 3.0:
+				_bad("OVER", n, "%s / %s" % [_said(btns[i]), _said(btns[j])], "%s" % x)
+	for name in ["_panel", "_card"]:
+		var pn = _w().get(name) if _w() else null
+		if pn is Control and pn.is_visible_in_tree():
+			var pr: Rect2 = pn.get_global_rect()
+			if OS.has_environment("SIZES"):
+				print("panel %s, room %s asked %s, holds %s" % [pn.size, pn.get_child(0).size, pn.get_child(0).custom_minimum_size, pn.get_child(0).get_child(0).get_combined_minimum_size()])
+				for c in pn.get_child(0).get_child(0).get_children():
+					print("   %s %s %s" % [c.get_class(), c.size, c.get_combined_minimum_size()])
+			for b in btns:
+				if not pn.is_ancestor_of(b) and top == root and pr.intersection(b.get_global_rect()).get_area() > 60.0:
+					_bad("OVER", n, "panel / " + _said(b), "%s" % pr.intersection(b.get_global_rect()))
+			for c in pn.get_children():
+				if c is ScrollContainer and c.get_child_count() > 0:
+					var need: float = c.get_child(0).get_combined_minimum_size().y
+					if need > c.size.y + 1.0:
+						print("SCROLLS  %s: %d of %d" % [n, need, c.size.y])
+	var t = _w().get("_toast") if _w() else null
+	if t is Label and t.modulate.a > 0.3 and t.text != "":
+		var tr: Rect2 = t.get_global_rect()
+		var sb: StyleBox = t.get_theme_stylebox("normal")
+		if tr.size.y > tr.size.x * 0.62:
+			_bad("TOAST", n, t.text, "narrow and tall, %s" % tr.size)
+		if not root.get_visible_rect().encloses(tr):
+			_bad("TOAST", n, t.text, "off the screen %s" % tr)
+		if t.get_line_count() * t.get_line_height() + sb.get_minimum_size().y > tr.size.y + 1.0:
+			_bad("TOAST", n, t.text, "%d lines over its frame %s" % [t.get_line_count(), tr.size])
+		for b in btns:
+			if tr.intersection(b.get_global_rect()).get_area() > 60.0:
+				_bad("TOAST", n, t.text, "on %s %s" % [_said(b), tr.intersection(b.get_global_rect())])
+
+
+func _said(c: Control) -> String:
+	return "%s '%s'" % [c.name, String(c.get("text") if c.get("text") != null else "").left(30).c_escape()]
