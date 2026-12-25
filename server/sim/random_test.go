@@ -57,7 +57,39 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(36) {
+	switch r.IntN(42) {
+	case 36, 37:
+		ids := rules.R.Gods.Order[p.Domain]
+		in := obj{"id": ids[r.IntN(3)]}
+		if r.IntN(2) == 0 {
+			in["city"] = o.ID
+		} else {
+			in["site"] = near(r.IntN(2))
+		}
+		b.try(p, "cast", in)
+	case 38:
+		b.try(p, "aspect", obj{"stage": 1 + r.IntN(4), "pick": r.IntN(2)})
+		if r.IntN(4) == 0 {
+			b.try(p, "rebirth", obj{"stage": 1 + r.IntN(4)})
+		}
+	case 39:
+		b.try(p, "champion_recruit", obj{"id": rules.R.Champions.Order[r.IntN(25)]})
+		for id, c := range p.Champs {
+			c.Lv = max(c.Lv, r.IntN(30))
+			b.try(p, "champion_star", obj{"id": id})
+			b.try(p, "champion_gear", obj{"id": id, "slot": []string{"weapon", "armor", "charm"}[r.IntN(3)]})
+			for t := range rules.R.Champions.Talents {
+				b.try(p, "champion_talent", obj{"id": id, "talent": t})
+				break
+			}
+			b.try(p, "champion_lead", obj{"id": id})
+			break
+		}
+	case 40, 41:
+		for id := range p.Champs {
+			b.try(p, "march", obj{"kind": "attack", "city": o.ID, "units": some(), "champion": id, "god": r.IntN(2) == 0})
+			break
+		}
 	case 30, 31, 32: // places
 		site := 1 + r.IntN(18+36)
 		u, left := obj{}, marchCap(p)
@@ -185,7 +217,7 @@ func TestRandomPlay(t *testing.T) {
 		var ps []*Player
 		for i := 0; i < 40; i++ {
 			p := b.player(fmt.Sprintf("Seed %d", i), rules.R.Domains[i%5])
-			b.gift(p, goods(200000), units("Militia", 20+i*3, "Slinger", i))
+			b.gift(p, func() Stock { s := goods(200000); s[rules.Sigils], s[rules.Relics] = 60, 60; return s }(), units("Militia", 20+i*3, "Slinger", i))
 			if i%3 > 0 {
 				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1, "rallyhall": 1 + i%4})
 			}

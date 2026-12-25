@@ -50,7 +50,9 @@ func (m *March) strikes() (at int64, ok bool) {
 	return 0, false
 }
 
-func warning(p *Player) int64 { return int64(rules.R.City.Warning[p.B["watchtower"]] * 1000) }
+func warning(p *Player) int64 {
+	return int64((rules.R.City.Warning[p.B["watchtower"]] + p.cityTalent("warning")) * 1000)
+}
 
 func (w *World) dropMarch(m *March) {
 	delete(w.marches, m.ID)
@@ -140,13 +142,13 @@ func (w *World) sendHome(m *March, wait int64) {
 	delete(w.rallies, m.ID)
 	m.Path, m.Phase = back, Homward
 	m.Start = w.now + wait
-	m.End = m.Start + msRound(float64(worldmap.Cost(back))*m.Pace)
+	m.End = m.Start + w.hurry(w.players[m.Owner], msRound(float64(worldmap.Cost(back))*m.Pace))
 	w.keepMarch(m)
 	w.at(m.End, tMarch, m.ID)
 }
 
 // send starts a march; everything about the target has been checked.
-func (w *World) send(p *Player, kind string, u Units, god bool, target int64, site int, to Hex) (*March, error) {
+func (w *World) send(p *Player, kind string, u Units, god bool, champ string, target int64, site int, to Hex) (*March, error) {
 	r := rules.R
 	for _, n := range u {
 		if n < 0 || n > 1_000_000 {
@@ -181,16 +183,43 @@ func (w *World) send(p *Player, kind string, u Units, god bool, target int64, si
 			return nil, no(EState, "the god is not at home")
 		}
 	}
+	if champ != "" {
+		if _, err := p.champ(champ); err != nil {
+			return nil, err
+		}
+		if kind != Hunt && kind != Attack && kind != Rally && kind != Gather {
+			return nil, no(EBad, "a champion leads hunts, attacks, rallies and gatherers")
+		}
+		if !w.champHome(p, champ) {
+			return nil, no(EState, "this champion is not at home")
+		}
+	}
 	path := w.way(p, p.Pos, to, site)
+	veiled := false
+	if path == nil && p.Veil > 0 { // Veilstep: through what the Hollow still hold
+		g := w.gaps(nil)
+		for i := 1; i <= 18; i++ {
+			if h := w.heldBy(i); h != 0 && h != p.Ally {
+				g &^= 1 << (i - 1)
+			}
+		}
+		path, veiled = w.Map.Path(p.Pos, to, g), true
+	}
 	if path == nil {
 		return nil, no(ENoPath, "there is no open way there")
 	}
 	if kind == Scout && !w.take(p, r.World.ScoutCost) {
 		return nil, no(EPoor, "scouting costs %d grain", r.World.ScoutCost[rules.Grain])
 	}
-	m := &March{ID: w.id(), Owner: p.ID, Kind: kind, Phase: Outward, Units: u, God: god, Player: target, Site: site,
+	if veiled {
+		p.Veil--
+	}
+	m := &March{ID: w.id(), Owner: p.ID, Kind: kind, Phase: Outward, Units: u, God: god, Champ: champ, Player: target, Site: site,
 		From: p.Pos, To: to, Path: path, Start: w.now, Pace: w.pace(p, kind, &u)}
-	m.End = m.Start + msRound(float64(worldmap.Cost(path))*m.Pace)
+	if god {
+		m.Pace /= 1 + p.av("leviathan", 0)
+	}
+	m.End = m.Start + w.hurry(p, msRound(float64(worldmap.Cost(path))*m.Pace))
 	p.Army.Sub(&u)
 	if god {
 		p.GodOut = m.ID
@@ -291,7 +320,11 @@ func (w *World) gatherAt(p *Player, m *March) {
 	r := rules.R.World
 	site := w.Map.Sites[m.Site]
 	st := w.siteState(m.Site)
-	n := min(int64(float64(carry(&m.Units))*w.gatherBonus(p)), st.Left)
+	k := w.gatherBonus(p) * (1 + p.cityTalent("carry"))
+	if p.onAt("overgrowth", site.Pos, w.now) {
+		k *= 1 + p.pv("overgrowth", 0)
+	}
+	n := min(int64(float64(carry(&m.Units))*k), st.Left)
 	if st.Back > 0 || n <= 0 {
 		w.turnBack(m, EEmpty)
 		return
@@ -346,8 +379,9 @@ func (w *World) huntAt(p *Player, m *March) {
 	lv := w.lairLevel(m.Site)
 	lair := rules.R.Lairs[lv]
 	army := w.force(m)
-	ours := w.mustered(army, 1)
-	res := Fight(ours, lair.Strength)
+	ours := w.mustered(army, 1, true)
+	foes := lair.Strength * w.curse(p, &m.To)
+	res := Fight(ours, foes)
 	won := !res.Won
 	part := w.bleed(army, res.AttLoses, fightHunt)
 	if won {
@@ -362,10 +396,12 @@ func (w *World) huntAt(p *Player, m *March) {
 	loot := split(lair.Loot, part)
 	for i, x := range part {
 		if won {
+			loot[i][rules.Faith] = int64(float64(loot[i][rules.Faith]) * (1 + x.p.av("ashcaller", 0)))
 			x.m.Loot.Add(&loot[i])
 		}
+		w.learn(x.p, x.m.Champ, lv, won)
 		d := map[string]any{"won": won, "site": m.Site, "level": lv, "foes": lair.Garrison, "sent": x.sent, "wounded": x.hurt,
-			"loot": x.m.Loot, "ours": int64(ours * 10), "theirs": int64(lair.Strength * 10)}
+			"loot": x.m.Loot, "ours": int64(ours * 10), "theirs": int64(foes * 10)}
 		w.mail(x.p, "hunt", w.rallyNote(d, m, part), d)
 	}
 	w.allHome(army)
@@ -422,17 +458,22 @@ func (w *World) attackAt(p *Player, m *March) {
 		mult = rules.R.City.ForgeBreach
 	}
 	all := together(army)
-	wall := rules.R.City.WallGuard[t.B["walls"]]
-	wall = 1 - (1-wall)*(1-Breach(&all, mult)) // siege opens the walls, as in the game's fought battles
-	att := w.mustered(army, 1)
-	def, guards := w.defend(t, wall)
+	wall := w.wall(t)
+	wall = 1 - (1-wall)*(1-w.breach(p, m, &all, mult)) // siege opens the walls, as in the game's fought battles
+	att := w.mustered(army, 1, false) * w.curse(t, nil)
+	def, guards := w.defend(t, wall, false)
+	def *= w.curse(p, &t.Pos)
 	res := Fight(att, def)
 
 	part := w.bleed(army, res.AttLoses, fightField)
 	defHome := t.Army
 	defLost := Fallen(&t.Army, res.DefLoses)
 	t.Army.Sub(&defLost)
-	defHurt, defDead := fall(t, &defLost, fightHome)
+	defHurt, defDead := w.fall(t, &defLost, fightHome)
+	if w.champHome(t, t.Lead) {
+		w.learn(t, t.Lead, p.B["sanctum"], res.Won)
+	}
+	w.learn(p, m.Champ, t.B["sanctum"], !res.Won)
 
 	var helpers []map[string]any
 	for _, x := range w.bleed(guards, res.DefLoses, fightField) {
@@ -485,6 +526,15 @@ func (w *World) attackAt(p *Player, m *March) {
 	w.allHome(army)
 	w.cityChanged(t)
 	w.touch(t)
+}
+
+// breach is how much of the walls an army opens: its siege, and half of them where the Kilnwalker leads.
+func (w *World) breach(p *Player, m *March, all *Units, mult float64) float64 {
+	b := Breach(all, mult)
+	if m.God {
+		b = min(1, b+p.av("kilnwalker", 0))
+	}
+	return b
 }
 
 // again is what a city still yields to somebody who plundered it before: all, half, a quarter, nothing within a day.

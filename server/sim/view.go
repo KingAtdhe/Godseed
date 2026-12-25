@@ -207,7 +207,7 @@ func (w *World) me(p *Player) []section {
 	marches := []any{}
 	for _, m := range w.owned(p) {
 		v := w.marchView(m)
-		v["units"], v["carry"], v["god"] = m.Units, m.cargo(), m.God
+		v["units"], v["carry"], v["god"], v["champion"] = m.Units, m.cargo(), m.God, m.Champ
 		v["to"] = map[string]any{"q": m.To.Q, "r": m.To.R, "site": m.Site, "city": m.Player}
 		marches = append(marches, v)
 	}
@@ -228,6 +228,7 @@ func (w *World) me(p *Player) []section {
 			ally["asks"] = len(a.Asks)
 		}
 	}
+	powers, effects := w.divineViews(p)
 	last := int64(0)
 	if n := len(p.mails); n > 0 {
 		last = p.mails[n-1].ID
@@ -236,6 +237,11 @@ func (w *World) me(p *Player) []section {
 		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "sacked": p.Sacked && p.Shield > w.now, "bot": p.Bot}},
 		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest}},
 		{"power", w.power(p)},
+		{"aspects", map[string]any{"picks": p.Aspects, "body": p.body(), "holds": p.BodySet, "rebirths": rules.R.Gods.Rebirths - p.Reborn}},
+		{"powers", powers},
+		{"effects", effects},
+		{"champions", w.champView(p)},
+		{"lead", p.Lead},
 		{"stock", stockView{p.At, p.Stock, w.upkeep(p), p.Starve != 0}},
 		{"prod", prod},
 		{"levels", p.B},
@@ -251,7 +257,7 @@ func (w *World) me(p *Player) []section {
 		{"rallies", w.rallyViews(p)},
 		{"way", uint32(w.gaps(p))},
 		{"fame", map[string]any{"keeper": keeperLevel(p), "earned": p.Keeper, "titles": append([]Title{}, p.Titles...), "pantheon": append([]God{}, p.Pantheon...)}},
-		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": rules.R.City.Hospital[p.B["hospital"]], "builders": w.builders(p),
+		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": bedsAll(p), "builders": w.builders(p),
 			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
 		{"ally", ally},
 		{"mail", map[string]any{"unread": unread(p), "last": last}},
@@ -339,6 +345,9 @@ func (w *World) cityView(p *Player) map[string]any {
 	}
 	if p.Bot {
 		v["b"] = 1
+	}
+	if stage(p) >= 2 {
+		v["y"] = p.Body
 	}
 	return v
 }

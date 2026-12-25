@@ -48,38 +48,74 @@ func classOf(t int) int { return slices.Index(classes[:], rules.R.T[t].Cls) }
 
 func (w *World) speeds(p *Player) speeds {
 	c := rules.R.City
-	s := speeds{build: 1 + tech(p, "masonry") + tech(p, "gildedlaw"), prod: 1 + tech(p, "husbandry") + tech(p, "deeproots"),
+	s := speeds{build: (1 + tech(p, "masonry") + tech(p, "gildedlaw")) * (1 + p.av("magistrate", 1)),
+		prod: (1 + p.cityTalent("production")) * (1 + tech(p, "husbandry") + tech(p, "deeproots")) * (1 + p.av("harvestheart", 1) + p.av("pearlkeeper", 1)),
 		heal: c.HealSpeed[p.B["hospital"]]}
+	train := 1 + p.av("magistrate", 0)
+	if p.on("edict", p.At) {
+		s.build *= 1 + p.pv("edict", 0)
+		train *= 1 + p.pv("edict", 0)
+	}
 	if p.B["groveofbeasts"] > 0 {
 		s.heal *= c.GroveHeal
 	}
 	for i, cl := range classes {
-		s.train[i] = c.TrainSpeed[p.B[rules.R.ClassBuilding[cl]]]
+		s.train[i] = c.TrainSpeed[p.B[rules.R.ClassBuilding[cl]]] * train
 	}
 	return s
 }
 
-func (w *World) attack(p *Player) float64 { return 1 + tech(p, "drill") + tech(p, "emberforged") }
+func (w *World) attack(p *Player) float64 {
+	k := (1 + tech(p, "drill") + tech(p, "emberforged")) * (1 + p.av("warbrand", 0)) * (1 + p.av("radiant", 0))
+	if p.on("warfire", w.now) {
+		k *= 1 + p.pv("warfire", 0)
+	}
+	if p.on("worldtree", w.now) {
+		k *= 1 + p.av("greencrown", 0)
+	}
+	return k
+}
 func (w *World) defence(p *Player) float64 {
-	return w.age().Defence * (1 - tech(p, "plate") - tech(p, "shroud"))
+	k := w.age().Defence * (1 - tech(p, "plate") - tech(p, "shroud"))
+	if p.on("sunwardshield", w.now) {
+		k *= 1 - p.avOr("bulwark", "sunwardshield")
+	}
+	if p.on("worldsmith", w.now) {
+		k *= 1 - rules.R.Gods.Aspects["ember"][4][1].Amt[0]
+	}
+	return k
 }
 func (w *World) marchSpeed(p *Player) float64 {
-	s := 1 + tech(p, "roads") + tech(p, "currents")
+	s := (1 + p.cityTalent("march")) * (1 + tech(p, "roads") + tech(p, "currents")) * (1 + p.av("wavecaller", 0))
 	if p.B["stormharbor"] > 0 {
 		s *= rules.R.City.HarborMarch
 	}
 	return s
 }
-func (w *World) gatherBonus(p *Player) float64 { return w.age().Gather * (1 + tech(p, "harvest")) }
+func (w *World) gatherBonus(p *Player) float64 {
+	k := w.age().Gather * (1 + p.cityTalent("gather")) * (1 + tech(p, "harvest")) * (1 + p.av("pearlkeeper", 0)) * (1 + p.av("harvestheart", 0))
+	if p.on("edict", w.now) {
+		k *= 1 + p.pv("edict", 0)
+	}
+	if p.on("overgrowth", w.now) {
+		k *= 1 + p.av("wildbloom", 0)
+	}
+	return k
+}
 
 func marchSlots(p *Player) int { return rules.R.City.MarchSlots[stage(p)] }
 func marchCap(p *Player) int64 {
 	return rules.R.City.MarchCap[p.B["warcamp"]] + int64(tech(p, "logistics"))
 }
 func beds(p *Player) int64 {
-	return max(0, rules.R.City.Hospital[p.B["hospital"]]-p.Hurt.Total())
+	return max(0, bedsAll(p)-p.Hurt.Total())
 }
-func protected(p *Player) int64 { return rules.R.City.Protected[p.B["storehouse"]] }
+func bedsAll(p *Player) int64 {
+	return int64(float64(rules.R.City.Hospital[p.B["hospital"]]) * (1 + p.cityTalent("hospital")))
+}
+func protected(p *Player) int64 {
+	return int64(float64(rules.R.City.Protected[p.B["storehouse"]]) * (1 + p.cityTalent("protect")))
+}
 
 func (w *World) builders(p *Player) int {
 	c := rules.R.City
@@ -112,7 +148,7 @@ func (w *World) upkeep(p *Player) (n int64) {
 			n += m.Units[i] * t.Upkeep
 		}
 	}
-	return
+	return int64(float64(n) * (1 - p.av("forgeheart", 0)))
 }
 
 func (w *World) power(p *Player) int64 {
@@ -138,6 +174,12 @@ func (w *World) power(p *Player) int64 {
 func (w *World) give(p *Player, s Stock) Stock {
 	if s[rules.Faith] > 0 {
 		k := w.age().Faith * (1 + tech(p, "devotion"))
+		if p.on("worldtree", w.now) {
+			k *= 1 + p.pv("worldtree", 0)
+		}
+		if p.on("edict", w.now) {
+			k *= 1 + p.av("arbiter", 0)
+		}
 		if p.Wound > w.now {
 			k *= 0.5
 		}
@@ -252,12 +294,20 @@ func (w *World) settle(p *Player, t int64) {
 				pick(p.At+(left+up-1)/up, 4)
 			}
 		}
+		for _, e := range p.Effects {
+			if e.ID == "edict" && e.Until > p.At {
+				pick(e.Until, 5)
+			}
+		}
 		if at > t {
 			break
 		}
-		w.eat(p, at, up)
 		was := w.speeds(p)
+		w.eat(p, at, up)
 		switch {
+		case what == 5:
+			p.prune(at)
+			w.rebase(p, was)
 		case what >= 10:
 			j := p.Build[what-10]
 			p.Build = slices.Delete(p.Build, what-10, what-9)
@@ -276,7 +326,6 @@ func (w *World) settle(p *Player, t int64) {
 			b := p.Train[0]
 			p.Army[b.T]++
 			p.Made[b.T]++
-			up += rules.R.T[b.T].Upkeep
 			if b.N--; b.N == 0 {
 				p.Train = p.Train[1:]
 				w.push(p.ID, "done", map[string]any{"train": rules.R.Order[b.T]})
@@ -306,6 +355,7 @@ func (w *World) settle(p *Player, t int64) {
 				p.HealAt = 0
 			}
 		}
+		up = w.upkeep(p)
 		w.hunger(p, up)
 	}
 	w.eat(p, t, up)
@@ -395,6 +445,26 @@ func (w *World) reschedule(p *Player) {
 		w.at(at, tCity, p.ID)
 	} else if at == math.MaxInt64 {
 		p.wake = 0
+	}
+}
+
+// ready fills in what older saves and new cities do not have yet.
+func (p *Player) ready() {
+	if p.Tech == nil {
+		p.Tech = map[string]int{}
+	}
+	if len(p.Champs) == 0 {
+		id := rules.R.Champions.First[p.Domain] // the first Epic champion of the domain joins at the start, as in the tutorial
+		p.Champs, p.Lead = map[string]*Champ{id: newChamp()}, id
+	}
+	if p.Aspects == nil {
+		p.Aspects = map[int]int{}
+	}
+	if p.Ranks == nil {
+		p.Ranks = map[string]int{}
+	}
+	if p.Ready == nil {
+		p.Ready = map[string]int64{}
 	}
 }
 
@@ -531,6 +601,7 @@ func (w *World) settleIn(p *Player) {
 		w.cityAt[p.Pos] = p.ID
 		w.sectorN[worldmap.Sector(p.Pos)]++
 	}
+	p.ready()
 	w.rebase(p, w.speeds(p))
 	p.shown = w.power(p)
 	w.cityChanged(p)

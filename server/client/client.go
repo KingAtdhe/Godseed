@@ -57,8 +57,9 @@ type Me struct {
 		Shield int64  `json:"shield"`
 	} `json:"who"`
 	God struct {
-		Stage int   `json:"stage"`
-		Faith int64 `json:"faith"`
+		Stage   int   `json:"stage"`
+		Faith   int64 `json:"faith"`
+		Wounded int64 `json:"wounded"`
 	} `json:"god"`
 	Power int64 `json:"power"`
 	Stock struct {
@@ -90,7 +91,23 @@ type Me struct {
 			By int64 `json:"by"`
 		} `json:"parts"`
 	} `json:"rallies"`
-	Way  uint32 `json:"way"`
+	Way     uint32 `json:"way"`
+	Aspects struct {
+		Picks map[string]int `json:"picks"`
+		Holds bool           `json:"holds"`
+	} `json:"aspects"`
+	Powers []struct {
+		ID    string `json:"id"`
+		Open  bool   `json:"open"`
+		Ready int64  `json:"ready"`
+	} `json:"powers"`
+	Champions map[string]struct {
+		Lv     int  `json:"lv"`
+		Stars  int  `json:"stars"`
+		Points int  `json:"points"`
+		Out    bool `json:"out"`
+	} `json:"champions"`
+	Lead string `json:"lead"`
 	Ally *struct {
 		ID   int64  `json:"id"`
 		Tag  string `json:"tag"`
@@ -306,6 +323,12 @@ func (c *Client) apply(kind string, d json.RawMessage) {
 				c.me.Build = nil
 			case "train":
 				c.me.Train = nil
+			case "powers":
+				c.me.Powers = nil
+			case "champions":
+				c.me.Champions = nil
+			case "aspects":
+				c.me.Aspects.Picks = nil
 			case "rallies":
 				c.me.Rallies = nil
 			case "ally":

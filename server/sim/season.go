@@ -177,18 +177,31 @@ func (w *World) swarmStrength(p *Player) float64 {
 }
 
 // defend is the strength of a city: its army with god, champion, research and walls, and its guests.
-func (w *World) defend(t *Player, wall float64) (def float64, guards []*March) {
-	def = Strength(&t.Army) * w.homeLead(t).factor(wall)
+func (w *World) defend(t *Player, wall float64, hollow bool) (def float64, guards []*March) {
+	def = w.troops(t, &t.Army) * w.homeLead(t, hollow).factor(wall)
 	guards = w.guards(t)
 	for _, g := range guards {
 		o := w.players[g.Owner]
-		def += Strength(&g.Units) * Lead{Attack: w.attack(o), Defence: w.defence(o)}.factor(wall)
+		def += w.troops(o, &g.Units) * w.lead(o, false, "", hollow).factor(wall)
 	}
 	return
 }
 
-func (w *World) homeLead(t *Player) Lead {
-	return Lead{God: t.GodOut == 0 && t.GodRest <= w.now, Stage: stage(t), Attack: w.attack(t), Defence: w.defence(t)}
+func (w *World) homeLead(t *Player, hollow bool) Lead {
+	champ := ""
+	if w.champHome(t, t.Lead) {
+		champ = t.Lead
+	}
+	return w.lead(t, t.GodOut == 0 && t.GodRest <= w.now, champ, hollow)
+}
+
+// wall is what the Walls (and the lead champion, when home) leave of the damage.
+func (w *World) wall(t *Player) float64 {
+	k := rules.R.City.WallGuard[t.B["walls"]]
+	if w.champHome(t, t.Lead) {
+		k -= t.cityTalent("home_def")
+	}
+	return max(0.5, k)
 }
 
 func (w *World) swarmAt(p *Player) {
@@ -200,12 +213,16 @@ func (w *World) swarmAt(p *Player) {
 	w.settle(p, w.now)
 	w.Stats.Battles++
 	att := w.swarmStrength(p)
-	def, guards := w.defend(p, rules.R.City.WallGuard[p.B["walls"]])
+	def, guards := w.defend(p, w.wall(p), true)
+	att *= w.curse(p, nil)
 	res := Fight(att, def)
+	if w.champHome(p, p.Lead) {
+		w.learn(p, p.Lead, rules.R.Season.HordeLv, res.Won)
+	}
 	home := p.Army
 	lost := Fallen(&p.Army, res.DefLoses)
 	p.Army.Sub(&lost)
-	hurt, dead := fall(p, &lost, fightHome)
+	hurt, dead := w.fall(p, &lost, fightHome)
 	for _, x := range w.bleed(guards, res.DefLoses, fightField) {
 		w.mail(x.p, "relief", []int64{p.ID}, map[string]any{"won": res.Won, "host": p.ID, "foe": 0, "sent": x.sent, "wounded": x.hurt, "dead": x.dead})
 		if x.m.Units.Total() == 0 {
@@ -252,7 +269,7 @@ func (w *World) tideAt() {
 		guards := w.posted(i)
 		for _, g := range guards {
 			o := w.players[g.Owner]
-			def += Strength(&g.Units) * Lead{Attack: w.attack(o), Defence: w.defence(o)}.factor(1-pl.Walls)
+			def += w.troops(o, &g.Units) * w.lead(o, false, "", true).factor(1-pl.Walls)
 		}
 		res := Fight(att, def)
 		if len(guards) == 0 {
@@ -391,6 +408,7 @@ func (w *World) refound(p *Player) {
 	q := w.fresh(h)
 	q.ID, q.Name, q.Domain, q.Bot, q.Seen, q.Ally, q.Block, q.Rev = p.ID, p.Name, p.Domain, p.Bot, p.Seen, p.Ally, p.Block, p.Rev
 	q.Titles, q.Pantheon, q.Keeper = p.Titles, p.Pantheon, p.Keeper
+	q.Champs, q.Lead = p.Champs, p.Lead
 	for _, r := range []rules.Res{rules.Ichor, rules.Speed5, rules.Speed60, rules.Speed480} {
 		q.Stock[r], q.In[r] = q.Stock[r]+p.Stock[r], q.In[r]+p.Stock[r]
 	}
@@ -399,8 +417,6 @@ func (w *World) refound(p *Player) {
 	w.byOwner[p.ID] = map[int64]*March{}
 	w.settleIn(p)
 }
-
-func (p *Player) body() string { return "" }
 
 func cStandings(w *World, p *Player, _ *nothing) (any, error) { return w.standingsView(), nil }
 

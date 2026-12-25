@@ -132,6 +132,11 @@ old one whole.**
 | `who` | `id, name, domain, q, r, born, shield` (time until which nobody can attack, 0 = none), `bot` |
 | `god` | `stage` 0-4, `faith` (earned in all), `next` (Faith for the next stage, 0 = highest; it also needs the Sanctum at level 5 x stage), `wounded` (until), `out` (id of the march it leads), `rest` (rests until) |
 | `power` | number |
+| `aspects` | `picks` (stage 1, 3, 4 -> 0 or 1), `body` (the god's body from Awakened on), `holds` (the body was picked), `rebirths` left |
+| `powers` | your god's three: `{id, rank, open, ready}`: `ready` = when it can be cast again |
+| `effects` | powers at work: `{id, until}`, a targeted one also `q r area` (tiles) |
+| `champions` | id -> `{lv, xp, need, stars, gear {weapon, armor, charm}, talents, points, out}` |
+| `lead` | the champion who defends the city and whose garrison and gathering talents work for it |
 | `stock` | `at`, `have` (goods, without zeros), `upkeep` (Grain an hour), `starving`. Grain now = `have.grain - upkeep * (now - at) / 3600000`, not below 0. While starving, training and healing stand still. |
 | `prod` | building -> `[amount, at, per minute, cap]`. Waiting now = `min(cap, amount + per_minute * (now - at) / 60000)`; `collect` takes the whole part. |
 | `levels` | building -> level (absent = not built) |
@@ -141,7 +146,7 @@ old one whole.**
 | `army` | troops at home, type -> number |
 | `wounded` | `units`, `next` (when the next one is healed) |
 | `train` | list of `{type, n, next, unit, end}`: one troop at `next`, then one every `unit` ms, the last at `end`. The army is not pushed for every troop: count them yourself, the server corrects it every 15 s and at the end of each batch. |
-| `marches` | your marches, section 6, with `units, carry, god, to {q, r, site, city}` as well |
+| `marches` | your marches, section 6, with `units, carry, god, champion, to {q, r, site, city}` as well |
 | `guests` | allies' troops in your city: `{march, by, name, units}` |
 | `fame` | `keeper` (level over all Ages), `earned`, `titles: [{season, age, title}]`, `pantheon: [{season, age, domain, body, stage, faith, rank, dominion, title}]` |
 | `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves`. With `site` it is aimed at a place your alliance holds. `hollow: true` (march and by 0) is a swarm of the Hollow Tide. |
@@ -168,7 +173,7 @@ phone still holds from before; what is still right is not sent again.
 - `full: true`: forget the chunk's cities and site states and take these. Without it: change what is named. `gone` are cities
   that left the chunk. `v` rises by one with every change.
 - **City:** `i` id, `n` name, `d` domain (index in ember, tide, verdant, umbra, aurum), `q r`, `s` god stage 0-4, `p` power,
-  `w` shield until (absent = none), `a t` alliance id and tag (absent = none), `b` 1 = a bot. Show a shield only while `w > now`:
+  `w` shield until (absent = none), `y` body of the god (0 or 1, from Awakened on), `a t` alliance id and tag (absent = none), `b` 1 = a bot. Show a shield only while `w > now`:
   nothing is sent when it runs out. The power others see is refreshed when it changed by 3%.
 - **Site state** `[id, left, back]`: only for fields and lairs that are not whole. `back > 0`: empty or cleared until then.
   `[id, full amount, 0]` (a lair: `[id, 0, 0]`) = whole again. In a `full` chunk every site that is not named is whole.
@@ -209,13 +214,22 @@ subscribe there.
 | `train` *key* | `type`, `n` (1-500; 10 batches wait at most) | {} | `locked full not_enough` |
 | `collect` | `id` (a building) or nothing for all | `{got}` | |
 | `domain` | `id` | {} | `locked` (from Sapling on) |
-| `march` *key* | `kind`, `site` or `city`, `units`, `god` | `{march, end}` | see below |
+| `march` *key* | `kind`, `site` or `city`, `units`, `god`, `champion` | `{march, end}` | see below |
 | `recall` | `march` | `{end}` | `not_found wrong_state` |
-| `rally` *key* | `site` or `city`, `units`, `god`, `minutes` (5, 15, 60) | `{rally, leaves, room}` | see below |
+| `rally` *key* | `site` or `city`, `units`, `god`, `champion`, `minutes` (5, 15, 60) | `{rally, leaves, room}` | see below |
 | `rally_join` *key* | `rally`, `units` | `{march, end}` | `not_found own_city not_ally wrong_state full too_late`, and as `march` |
 | `rally_cancel` | `rally` | {} | `not_found wrong_state` (it has left: `recall` it) |
 | `send_home` | `march` (a guest's) | {} | `not_found` |
 | `teleport` *key* | `q`, `r` | `{q, r}` | `locked wait wrong_state bad_spot` |
+| `aspect` | `stage` 1-4, `pick` 0 or 1 (stage 2 is the body) | {} | `locked wrong_state` (picks hold) |
+| `rebirth` | `stage` | {} | `max_level` (one a season) `wrong_state` |
+| `cast` *key* | `id`, and `site` or `city` when it has a target | `{until, ready}`, Grave Call also `raised` | `locked wait wrong_state empty shielded is_ally stage_gap` |
+| `power_rank` *key* | `id` | `{rank}` | `locked max_level not_enough` (Faith) |
+| `champion_recruit` *key*, `champion_star` *key* | `id` | {}, `{stars}` | `locked max_level not_enough` (Sigils) |
+| `champion_gear` *key* | `id`, `slot` (weapon, armor, charm) | `{tier}` | `locked` (Forge) `max_level not_enough` |
+| `champion_talent` | `id`, `talent` | {} | `not_enough` (points) `max_level locked` |
+| `champion_reset` *key* | `id` | {} | `not_enough` (50 Ichor) `wrong_state` |
+| `champion_lead` | `id` | {} | `locked` |
 | `sub` | `chunks`, `have` | {} | `too_many` |
 | `overview` | | `{cities, tags, places}` | |
 | `find` | `name` | `{cities}` | |
@@ -249,6 +263,8 @@ subscribe there.
 - It fails with `no_slot`, `no_troops` (not at home), `too_many` (more than `limits.march`), `no_path` (a Pass is closed),
   `empty` (nothing there until it comes back), `not_enough`, `locked`, `wrong_state` (the god is away), `own_city`, `not_found`; an attack also
   with `shielded`, `is_ally`, `stage_gap` (two or more stages below yours); a reinforcement with `not_ally`, `full`.
+- `champion`: one of yours who is at home leads the march (hunt, attack, rally, gather) and learns from the battle. In a rally only
+  the caller sends one. Without the field nobody leads.
 - **An attack ends your own shield** the moment it leaves (a rally: when the rally leaves, for everybody in it). Warn the player.
 - Everything is checked again on arrival. When it is no longer allowed, the march turns around and push `march` says why.
 - A gathering march that is called home brings what it loaded so far.
@@ -265,6 +281,10 @@ subscribe there.
   everybody alike, plunder and loot are divided by the troops sent, and everybody walks home on their own. Capacity: 100 + 60 a Rally Hall
   level, the caller's troops included. Before it leaves a member can `recall` their march and the caller can cancel; on the way only the
   caller can `recall` it, for all.
+- **Powers** last and recharge as long as the design says (Meteor Brand 15 minutes and 8 hours ...), not the short times of the one-player
+  game. Those aimed at the Hollow there work here on lairs, places and other players' cities (then the rules of an attack count, and
+  your shield ends); the area powers reach everything within `area` tiles. The city's owner gets push `cast`. Veilstep lets the next march
+  through Passes the Hollow still hold; Stormroad also speeds up the marches on their way.
 - **After a sack** the city is protected for 8 hours. Plundering the same city again within 24 hours pays 100, 50, 25 % and then nothing.
 - Alliance ranks: 1 Initiate, 2 Acolyte, 3 Templar, 4 Hierophant, 5 High Keeper.
 
@@ -285,6 +305,8 @@ message costs nothing but patience: a client that does not stop is disconnected 
 | `standings` | as the command, in Ascension once a minute and when a Gate or the Heart changes hands |
 | `age_over` | `{season, age, standings, gods}`: day 55, the Age is decided. `gods` are the winners' (statues for the next Age). |
 | `new_season` | `{season, land}`: a new Age begins. **Throw the map away, download the land again** (`land` is its new hash; site ids mean other places now) and `sub` again. `me` comes with the new city. |
+| `champion` | `{id, level}`: a champion has reached a level |
+| `cast` | `{power, by, name, until}`: somebody cast a power on your city |
 | `shrines` | `{faith}`: the day's Faith from your alliance's shrines |
 | `relief` | `{march, by}`: an ally's troops have arrived in your city |
 | `mail` | a new report, as in `mail_list` |

@@ -242,8 +242,10 @@ func (b *Bot) act(ctx context.Context) {
 		b.march(ctx, m)
 	case k < 74:
 		b.rally(ctx, m)
-	case k < 80:
+	case k < 77:
 		b.study(ctx, m)
+	case k < 80:
+		b.divine(ctx, m)
 	case k < 85:
 		b.ally(ctx, m)
 	case k < 88:
@@ -316,6 +318,64 @@ func (b *Bot) study(ctx context.Context, m client.Me) {
 	}
 }
 
+// divine picks Aspects, casts what is ready and raises champions.
+func (b *Bot) divine(ctx context.Context, m client.Me) {
+	for _, st := range []int{1, 3, 4} {
+		if _, ok := m.Aspects.Picks[fmt.Sprint(st)]; !ok && m.God.Stage >= st {
+			b.call(ctx, "aspect", false, obj{"stage": st, "pick": b.r.IntN(2)})
+			return
+		}
+	}
+	if m.God.Stage >= 2 && !m.Aspects.Holds {
+		b.call(ctx, "aspect", false, obj{"stage": 2, "pick": b.r.IntN(2)})
+		return
+	}
+	for id, c := range m.Champions {
+		if c.Points > 0 {
+			b.call(ctx, "champion_talent", false, obj{"id": id, "talent": []string{"vanguard", "bulwark", "forager", "steward", "mender"}[b.r.IntN(5)]})
+			return
+		}
+		if c.Stars < 5 && m.Stock.Have[rules.Sigils] >= rules.R.Champions.StarCost[c.Stars] {
+			b.call(ctx, "champion_star", true, obj{"id": id})
+			return
+		}
+	}
+	for _, p := range m.Powers {
+		if !p.Open || p.Ready > b.C.Now() || m.God.Wounded > b.C.Now() {
+			continue
+		}
+		in := obj{"id": p.ID}
+		switch rules.R.Gods.Powers[p.ID].Target {
+		case "node", "hollow":
+			kind := worldmap.SLair
+			if rules.R.Gods.Powers[p.ID].Target == "node" {
+				kind = worldmap.Node
+			}
+			for _, i := range b.sites(m.Who.Q, m.Who.R) {
+				if b.Land.Sites[i].Kind == kind {
+					in["site"] = i
+					break
+				}
+			}
+			if in["site"] == nil {
+				return
+			}
+		}
+		if p.ID != "gravecall" {
+			b.call(ctx, "cast", true, in)
+		}
+		return
+	}
+}
+
+// leader is a champion who is at home, "" when none is.
+func leader(m client.Me) string {
+	if c, ok := m.Champions[m.Lead]; ok && !c.Out {
+		return m.Lead
+	}
+	return ""
+}
+
 func (b *Bot) train(ctx context.Context, m client.Me) {
 	if len(m.Train) > 2 || b.Seed%5 == 1 && m.Army.Total() > 12 { // every fifth one is a farmer with hardly any army
 		return
@@ -374,7 +434,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 		for try := 0; try < 6; try++ {
 			i := near[b.r.IntN(min(len(near), 12))]
 			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && !b.C.Empty(i) && s > 1.3*rules.R.Lairs[x.Level].Strength {
-				b.call(ctx, "march", true, obj{"kind": "hunt", "site": i, "units": u})
+				b.call(ctx, "march", true, obj{"kind": "hunt", "site": i, "units": u, "champion": leader(m)})
 				return
 			}
 		}
@@ -396,7 +456,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 			b.call(ctx, "march", true, obj{"kind": "scout", "city": t.ID})
 		default:
 			if u, n := some(m, m.Limits.March, true); n >= 10 && t.Power < 2*m.Power {
-				b.call(ctx, "march", true, obj{"kind": "attack", "city": t.ID, "units": u})
+				b.call(ctx, "march", true, obj{"kind": "attack", "city": t.ID, "units": u, "champion": leader(m)})
 			}
 		}
 	default:
@@ -434,7 +494,7 @@ func (b *Bot) rally(ctx context.Context, m client.Me) {
 	if n < 10 {
 		return
 	}
-	in := obj{"units": u, "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
+	in := obj{"units": u, "champion": leader(m), "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
 	if float64(b.Think)*b.C.Welcome.Speed > float64(time.Minute) { // a fast world: give the others a chance to come
 		in["minutes"] = 60
 	}

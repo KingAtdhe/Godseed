@@ -123,7 +123,8 @@ func (w *World) postRoom(site int) int64 {
 
 // post makes a march a garrison where it stands. When there is no room it goes home.
 func (w *World) post(m *March, site int) {
-	if m.God { // gods win places, they do not guard them
+	m.Champ = ""
+	if m.God { // gods and champions win places, they do not guard them
 		m.God = false
 		w.players[m.Owner].GodOut = 0
 	}
@@ -212,8 +213,8 @@ func (w *World) takeAt(p *Player, m *March) {
 	if p.B["greatforge"] > 0 {
 		mult = rules.R.City.ForgeBreach
 	}
-	wall := 1 - pl.Walls*(1-Breach(&all, mult))
-	att := w.mustered(army, 1)
+	wall := 1 - pl.Walls*(1-w.breach(p, m, &all, mult))
+	att := w.mustered(army, 1, from == 0)
 	def := 0.0
 	guards := w.posted(m.Site)
 	foes := any(nil)
@@ -224,12 +225,14 @@ func (w *World) takeAt(p *Player, m *March) {
 	} else {
 		for _, g := range guards {
 			o := w.players[g.Owner]
-			def += Strength(&g.Units) * Lead{Attack: w.attack(o), Defence: w.defence(o)}.factor(wall)
+			def += w.troops(o, &g.Units) * w.lead(o, false, "", false).factor(wall)
 		}
 		u := together(guards)
 		foes = u
 	}
+	def *= w.curse(p, &m.To)
 	res := Fight(att, def)
+	w.learn(p, m.Champ, pl.Level, !res.Won)
 	if from != 0 && len(guards) == 0 {
 		res = Result{Attackers: att} // nobody is there
 	}
@@ -249,6 +252,7 @@ func (w *World) takeAt(p *Player, m *March) {
 	}
 	odds := map[string]any{"ours": int64(att * 10), "theirs": int64(def * 10)}
 	for i, x := range part {
+		loot[i][rules.Faith] = int64(float64(loot[i][rules.Faith]) * (1 + x.p.av("ashcaller", 0)))
 		x.m.Loot.Add(&loot[i])
 		d := map[string]any{"side": "attack", "won": won, "site": m.Site, "place": name, "from": from, "sent": x.sent, "wounded": x.hurt, "dead": x.dead,
 			"foes": foes, "foe_lost": theirs, "loot": loot[i], "odds": odds}

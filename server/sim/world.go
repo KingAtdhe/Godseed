@@ -338,9 +338,7 @@ func (w *World) load(st store.State) error {
 // adopt puts a player into the indexes.
 func (w *World) adopt(p *Player) {
 	p.idem, p.guard = map[string]*Idem{}, map[int64]*March{}
-	if p.Tech == nil {
-		p.Tech = map[string]int{}
-	}
+	p.ready()
 	w.players[p.ID] = p
 	w.names[names.Fold(p.Name)] = p.ID
 	w.cityAt[p.Pos] = p.ID

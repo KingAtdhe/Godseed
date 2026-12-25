@@ -150,19 +150,23 @@ func (b *bench) nearest(p *Player, kind, maxLevel int) int {
 func TestBattleIsTheGames(t *testing.T) {
 	won := 0
 	for i, g := range rules.R.Golden {
-		if g.ChampionHome || len(g.Aspects) > 0 {
-			continue
-		}
-		p := &Player{Domain: "ember", Army: g.Home, B: g.Levels, Tech: g.Research, Faith: g.Faith, Stock: g.Resources, In: g.Resources}
+		p := &Player{Domain: "ember", Army: g.Home, B: g.Levels, Tech: g.Research, Faith: g.Faith, Stock: g.Resources, In: g.Resources, Aspects: g.Aspects}
 		w := &World{m: meta{Season: 1}, now: 1}
-		def := Strength(&g.Home) * Lead{God: g.GodHome, Stage: stage(p), Attack: w.attack(p), Defence: w.defence(p)}.factor(rules.R.City.WallGuard[p.B["walls"]])
+		// the game counts a champion with its flat share whatever their strength, and no Aspect of the body
+		l := Lead{God: g.GodHome, Stage: stage(p), Attack: w.attack(p), Defence: w.defence(p)}
+		if g.ChampionHome {
+			p.Champs, p.Lead = map[string]*Champ{"Kael": g.Champion}, "Kael"
+			a, d := marchBonus(g.Champion)
+			l.Champion, l.Attack, l.Defence = rules.R.Battle.ChampionWorth, l.Attack*(1+a), l.Defence*(1-d)
+		}
+		def := Strength(&g.Home) * l.factor(w.wall(p))
 		att := Strength(&g.Foes)
 		if math.Abs(def-g.Ours) > 1e-6*g.Ours || math.Abs(att-g.Theirs) > 1e-6*g.Theirs {
 			t.Fatalf("battle %d: strengths %f and %f, the game says %f and %f", i, def, att, g.Ours, g.Theirs)
 		}
 		r := Fight(att, def)
 		lost := Fallen(&g.Home, r.DefLoses)
-		hurt, _ := fall(p, &lost, fightHome)
+		hurt, _ := w.fall(p, &lost, fightHome)
 		if r.Won != g.Won || lost != g.Lost || hurt != g.Wounded {
 			t.Fatalf("battle %d: won %v lost %v wounded %v\nthe game: %v %v %v", i, r.Won, lost, hurt, g.Won, g.Lost, g.Wounded)
 		}
@@ -577,7 +581,7 @@ func TestRally(t *testing.T) {
 	for _, p := range f {
 		b.gift(p, goods(50000), Units{})
 	}
-	b.gift(d, goods(90000), units("Spearmen", 300))
+	b.gift(d, goods(90000), units("Spearmen", 220))
 	b.refused(f[0], EBad, "rally", obj{"city": d.ID, "units": obj{"Spearmen": 100}, "minutes": 7})
 	b.refused(d, ELocked, "rally", obj{"city": f[0].ID, "units": obj{"Militia": 3}, "minutes": 5})
 	b.refused(f[0], EBad, "march", obj{"kind": "rally", "city": d.ID, "units": obj{"Spearmen": 100}})

@@ -86,8 +86,7 @@ The next round, and where it goes:
 
 - **Behemoth raids, ruins, wandering events.**
 
-Also missing: champions, gear and talents (a march's leader counts nothing yet, `Lead.Champion` waits for it), Aspects and divine powers,
-speed-ups and anything that spends Ichor, Sigils or Relics (they are collected), Rites, weekly events and missions, double Faith for late joiners,
+Also missing: a march's second champion, speed-ups and anything else that spends Ichor, Rites, weekly events and missions, double Faith for late joiners,
 the Market, alliance territory, tech, gifts, marks and pacts, private messages, translated chat, fights between marches or over
 a field, all teleports but the newcomer's, push notifications, checking purchases, Play Integrity, a page for moderators
 (there are commands on the operators' port).
@@ -105,6 +104,11 @@ They are in `rules/online.json` or follow from the game's own numbers:
   numbers are made for one player, here an alliance comes (`hollow_host`).
 - **The Tide** (`tide_place_share`, `sack_shield_hours`): one swarm a day for every city without a shield, a third of the held places every eight hours.
   Swarms do not come to newcomers under their shield.
+- **Champions in the automatic battle.** The game gives a champion at the head of an army a flat 15% whatever their level; here half of their own
+  growth (level, stars, weapon, armour, Kinship) is added to that (`champion_growth` 0.5), or gear would be worth nothing.
+- **Powers and Aspects** use the game's numbers, but the design's real durations and recharges (`power_duration_scale`, `power_recharge_scale` 1): the
+  game's are a tenth and a fifth of them, made for its short battles. What happens over seconds of a battle (healing, enemies standing
+  unaware) counts as its share of 40 seconds (`fight_secs`).
 - **A new Age** makes new land from the seed and the season's number, and gives every player who has an account a new city. Alliances stay
   together. Sigils and Relics do not carry over, as in the game. Everybody without Dominion gets 100 Ichor.
 - **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from

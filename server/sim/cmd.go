@@ -60,48 +60,58 @@ var handlers map[string]handler
 
 func init() {
 	handlers = map[string]handler{
-		"me":              cmd(reads, cMe),
-		"build":           cmd(spends, cBuild),
-		"research":        cmd(spends, cResearch),
-		"train":           cmd(spends, cTrain),
-		"collect":         cmd(changes, cCollect),
-		"domain":          cmd(changes, cDomain),
-		"march":           cmd(spends, cMarch),
-		"rally":           cmd(spends, cRally),
-		"rally_join":      cmd(spends, cRallyJoin),
-		"rally_cancel":    cmd(changes, cRallyCancel),
-		"recall":          cmd(changes, cRecall),
-		"send_home":       cmd(changes, cSendHome),
-		"teleport":        cmd(spends, cTeleport),
-		"sub":             cmd(reads, cSub),
-		"overview":        cmd(reads, cOverview),
-		"place":           cmd(reads, cPlace),
-		"standings":       cmd(reads, cStandings),
-		"records":         cmd(reads, cRecords),
-		"find":            cmd(reads, cFind),
-		"city":            cmd(reads, cCity),
-		"season":          cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),
-		"mail_list":       cmd(reads, cMailList),
-		"mail_read":       cmd(changes, cMailRead),
-		"mail_delete":     cmd(changes, cMailDelete),
-		"chat":            cmd(changes, cChat),
-		"chat_history":    cmd(reads, cChatHistory),
-		"chat_world":      cmd(reads, cChatWorld),
-		"block":           cmd(changes, cBlock),
-		"unblock":         cmd(changes, cUnblock),
-		"blocked":         cmd(reads, cBlocked),
-		"report":          cmd(changes, cReport),
-		"alliance_new":    cmd(spends, cAllyNew),
-		"alliance_list":   cmd(reads, cAllyList),
-		"alliance_info":   cmd(reads, cAllyInfo),
-		"alliance_join":   cmd(changes, cAllyJoin),
-		"alliance_answer": cmd(changes, cAllyAnswer),
-		"alliance_leave":  cmd(changes, cAllyLeave),
-		"alliance_kick":   cmd(changes, cAllyKick),
-		"alliance_rank":   cmd(changes, cAllyRank),
-		"alliance_edit":   cmd(changes, cAllyEdit),
-		"help_ask":        cmd(changes, cHelpAsk),
-		"help_all":        cmd(changes, cHelpAll),
+		"me":               cmd(reads, cMe),
+		"build":            cmd(spends, cBuild),
+		"research":         cmd(spends, cResearch),
+		"train":            cmd(spends, cTrain),
+		"collect":          cmd(changes, cCollect),
+		"domain":           cmd(changes, cDomain),
+		"march":            cmd(spends, cMarch),
+		"rally":            cmd(spends, cRally),
+		"rally_join":       cmd(spends, cRallyJoin),
+		"rally_cancel":     cmd(changes, cRallyCancel),
+		"recall":           cmd(changes, cRecall),
+		"aspect":           cmd(changes, cAspect),
+		"rebirth":          cmd(changes, cRebirth),
+		"cast":             cmd(spends, cCast),
+		"power_rank":       cmd(spends, cPowerRank),
+		"champion_recruit": cmd(spends, cChampRecruit),
+		"champion_star":    cmd(spends, cChampStar),
+		"champion_gear":    cmd(spends, cChampGear),
+		"champion_talent":  cmd(changes, cChampTalent),
+		"champion_reset":   cmd(spends, cChampReset),
+		"champion_lead":    cmd(changes, cChampLead),
+		"send_home":        cmd(changes, cSendHome),
+		"teleport":         cmd(spends, cTeleport),
+		"sub":              cmd(reads, cSub),
+		"overview":         cmd(reads, cOverview),
+		"place":            cmd(reads, cPlace),
+		"standings":        cmd(reads, cStandings),
+		"records":          cmd(reads, cRecords),
+		"find":             cmd(reads, cFind),
+		"city":             cmd(reads, cCity),
+		"season":           cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),
+		"mail_list":        cmd(reads, cMailList),
+		"mail_read":        cmd(changes, cMailRead),
+		"mail_delete":      cmd(changes, cMailDelete),
+		"chat":             cmd(changes, cChat),
+		"chat_history":     cmd(reads, cChatHistory),
+		"chat_world":       cmd(reads, cChatWorld),
+		"block":            cmd(changes, cBlock),
+		"unblock":          cmd(changes, cUnblock),
+		"blocked":          cmd(reads, cBlocked),
+		"report":           cmd(changes, cReport),
+		"alliance_new":     cmd(spends, cAllyNew),
+		"alliance_list":    cmd(reads, cAllyList),
+		"alliance_info":    cmd(reads, cAllyInfo),
+		"alliance_join":    cmd(changes, cAllyJoin),
+		"alliance_answer":  cmd(changes, cAllyAnswer),
+		"alliance_leave":   cmd(changes, cAllyLeave),
+		"alliance_kick":    cmd(changes, cAllyKick),
+		"alliance_rank":    cmd(changes, cAllyRank),
+		"alliance_edit":    cmd(changes, cAllyEdit),
+		"help_ask":         cmd(changes, cHelpAsk),
+		"help_all":         cmd(changes, cHelpAll),
 	}
 }
 
@@ -177,12 +187,18 @@ func (w *World) Exec(account int64, name, key string, raw json.RawMessage) (out 
 			return i.R, p.Rev, true, nil
 		}
 	}
+	var was speeds
 	if h.change {
 		w.settle(p, w.now)
+		p.prune(w.now)
+		was = w.speeds(p)
 	}
 	res, err := h.run(w, p, raw)
 	if err != nil {
 		return nil, p.Rev, false, err
+	}
+	if h.change && w.players[p.ID] == p && w.speeds(p) != was { // a new domain, champion, Aspect or power
+		w.rebase(p, was)
 	}
 	if res == nil {
 		res = struct{}{}
@@ -454,7 +470,9 @@ func cTrain(w *World, p *Player, in *struct {
 	if len(p.Train) >= rules.O.TrainQueue {
 		return nil, no(EFull, "the queue holds %d batches", rules.O.TrainQueue)
 	}
-	if !w.take(p, t.Cost.Times(in.N)) {
+	cost := t.Cost
+	cost[rules.Ore] = int64(math.Round(float64(cost[rules.Ore]) * (1 - p.av("forgeheart", 1))))
+	if !w.take(p, cost.Times(in.N)) {
 		return nil, no(EPoor, "not enough resources")
 	}
 	b := &Batch{T: i, N: in.N, Unit: w.capped(p, t.Time)}
@@ -495,9 +513,8 @@ func cDomain(w *World, p *Player, in *inID) (any, error) {
 	if stage(p) > 0 {
 		return nil, no(ELocked, "the domain is fixed from Sapling on")
 	}
-	was := w.speeds(p)
 	p.Domain = in.ID
-	w.rebase(p, was)
+	p.Aspects, p.Body, p.BodySet, p.Ranks, p.Ready, p.Effects = map[int]int{}, 0, false, map[string]int{}, map[string]int64{}, nil
 	w.cityChanged(p)
 	return nil, nil
 }
@@ -510,6 +527,7 @@ func cMarch(w *World, p *Player, in *struct {
 	City  int64  `json:"city"`
 	Units Units  `json:"units"`
 	God   bool   `json:"god"`
+	Champ string `json:"champion"`
 }) (any, error) {
 	if in.Kind == Rally || in.Kind == Join {
 		return nil, no(EBad, "rallies have commands of their own")
@@ -518,7 +536,7 @@ func cMarch(w *World, p *Player, in *struct {
 	if err != nil {
 		return nil, err
 	}
-	m, err := w.send(p, in.Kind, in.Units, in.God, in.City, site, to)
+	m, err := w.send(p, in.Kind, in.Units, in.God, in.Champ, in.City, site, to)
 	if err != nil {
 		return nil, err
 	}

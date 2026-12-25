@@ -22,20 +22,27 @@ func Strength(u *Units) (s float64) {
 type Lead struct {
 	God      bool
 	Stage    int
-	Champion bool
+	GodPower float64 // of the god's body, 0 = 1
+	Champion float64 // the share a champion adds
 	Attack   float64 // 1.1 = 10% more damage
 	Defence  float64 // 0.9 = 10% less damage taken
+	Health   float64 // 1.1 = 10% more, 0 = 1
 }
 
 func (l Lead) factor(wall float64) float64 {
 	k := 1.0
 	if l.God {
-		k += rules.R.Battle.GodWorth[l.Stage]
+		g := rules.R.Battle.GodWorth[l.Stage]
+		if l.GodPower > 0 {
+			g *= l.GodPower
+		}
+		k += g
 	}
-	if l.Champion {
-		k += rules.R.Battle.ChampionWorth
+	k += l.Champion
+	if l.Health == 0 {
+		l.Health = 1
 	}
-	return k * math.Sqrt(l.Attack/(l.Defence*wall))
+	return k * math.Sqrt(l.Attack*l.Health/(l.Defence*wall))
 }
 
 // Result of a battle.
@@ -90,7 +97,12 @@ const (
 
 // fall sorts a player's losses into wounded and dead, by the design's table: every loss of a hunt is wounded; at home
 // everybody is while the Hospital has beds; in the field 60%, while it has beds.
-func fall(p *Player, lost *Units, kind int) (hurt, dead Units) {
+func (w *World) fall(p *Player, lost *Units, kind int) (hurt, dead Units) {
+	return w.fallOf(p, lost, lost, kind)
+}
+
+// fallOf is the same when some of the fallen walk home by themselves: `lost` are the others, `all` everybody who fell.
+func (w *World) fallOf(p *Player, lost, all *Units, kind int) (hurt, dead Units) {
 	room := beds(p)
 	for i, n := range lost {
 		h := n
@@ -98,7 +110,7 @@ func fall(p *Player, lost *Units, kind int) (hurt, dead Units) {
 		case fightHome:
 			h = min(n, room)
 		case fightField:
-			h = min(n, room, int64(math.Round(float64(n)*rules.R.Battle.FieldWounded)))
+			h = min(n, room, int64(math.Round(float64(all[i])*rules.R.Battle.FieldWounded)))
 		}
 		if kind != fightHunt {
 			room -= h
@@ -107,6 +119,7 @@ func fall(p *Player, lost *Units, kind int) (hurt, dead Units) {
 	}
 	p.Hurt.Add(&hurt)
 	p.Dead.Add(&dead)
+	p.Last = &LastFight{w.now, *all, dead}
 	return
 }
 

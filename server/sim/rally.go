@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"math"
 	"slices"
 
 	"godseed/server/rules"
@@ -35,11 +36,17 @@ func together(l []*March) (u Units) {
 	return
 }
 
-// mustered is the strength of an army: everybody's troops with their own research, under the first one's god.
-func (w *World) mustered(army []*March, wall float64) (s float64) {
+// mustered is the strength of an army: everybody's troops with their own research, under the first one's god and champion.
+func (w *World) mustered(army []*March, wall float64, hollow bool) (s float64) {
+	head := w.players[army[0].Owner]
+	top := w.lead(head, army[0].God, army[0].Champ, hollow)
 	for _, m := range army {
 		o := w.players[m.Owner]
-		s += Strength(&m.Units) * Lead{God: army[0].God, Stage: stage(w.players[army[0].Owner]), Attack: w.attack(o), Defence: w.defence(o)}.factor(wall)
+		l := top
+		if o != head { // own research and powers, the caller's god and champion
+			l.Attack, l.Defence, l.Health = top.Attack/w.attack(head)*w.attack(o), top.Defence/w.defence(head)*w.defence(o), w.hearty(o)
+		}
+		s += w.troops(o, &m.Units) * l.factor(wall)
 	}
 	return
 }
@@ -59,7 +66,15 @@ func (w *World) bleed(army []*March, part float64, kind int) []share {
 		w.settle(p, w.now)
 		x := share{m: m, p: p, sent: m.Units, lost: Fallen(&m.Units, part)}
 		m.Units.Sub(&x.lost)
-		x.hurt, x.dead = fall(p, &x.lost, kind)
+		all := x.lost
+		if k := w.walkers(p); k > 0 { // some get up again and go on with the march
+			for i, n := range all {
+				up := min(n, int64(math.Round(float64(n)*k)))
+				m.Units[i] += up
+				x.lost[i] -= up
+			}
+		}
+		x.hurt, x.dead = w.fallOf(p, &x.lost, &all, kind)
 		out[i] = x
 	}
 	return out
@@ -152,11 +167,12 @@ func rallySize(m *March) int64 {
 }
 
 func cRally(w *World, p *Player, in *struct {
-	Site  *int  `json:"site"`
-	City  int64 `json:"city"`
-	Units Units `json:"units"`
-	God   bool  `json:"god"`
-	Mins  int   `json:"minutes"`
+	Site  *int   `json:"site"`
+	City  int64  `json:"city"`
+	Units Units  `json:"units"`
+	God   bool   `json:"god"`
+	Champ string `json:"champion"`
+	Mins  int    `json:"minutes"`
 }) (any, error) {
 	if !slices.Contains(rules.O.RallyMins, in.Mins) {
 		return nil, no(EBad, "a rally gathers for 5, 15 or 60 minutes")
@@ -177,7 +193,7 @@ func cRally(w *World, p *Player, in *struct {
 	if err != nil {
 		return nil, err
 	}
-	m, err := w.send(p, Rally, in.Units, in.God, in.City, site, to)
+	m, err := w.send(p, Rally, in.Units, in.God, in.Champ, in.City, site, to)
 	if err != nil {
 		return nil, err
 	}
@@ -244,7 +260,7 @@ func cRallyJoin(w *World, p *Player, in *inRally) (any, error) {
 	} else if w.now+msRound(float64(worldmap.Cost(path))*w.pace(p, Join, &in.Units)) > r.End {
 		return nil, no(ELate, "your troops would arrive after it has left")
 	}
-	m, err := w.send(p, Join, in.Units, false, r.Owner, 0, h.Pos)
+	m, err := w.send(p, Join, in.Units, false, "", r.Owner, 0, h.Pos)
 	if err != nil {
 		return nil, err
 	}
@@ -305,7 +321,7 @@ func (w *World) rallyLeaves(p *Player, m *March) {
 	sortMarches(crew)
 	m.Path, m.Phase, m.Eta = path, Outward, 0
 	m.Pace = w.pace(p, Rally, &all)
-	m.Start, m.End = w.now, w.now+msRound(float64(worldmap.Cost(path))*m.Pace)
+	m.Start, m.End = w.now, w.now+w.hurry(p, msRound(float64(worldmap.Cost(path))*m.Pace))
 	w.keepMarch(m)
 	w.at(m.End, tMarch, m.ID)
 	for _, c := range crew {
