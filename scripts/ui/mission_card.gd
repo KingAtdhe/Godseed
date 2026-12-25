@@ -73,7 +73,7 @@ static func tracker(parent: Node, host: Node) -> Button:
 	b.add_child(need)
 	var go := Button.new()
 	go.name = "Act"
-	go.text = "Go"
+	go.text = ""
 	go.set_meta("bare", true)
 	go.set_meta("primary", true)
 	go.clip_text = true      # the plate keeps its size, the letters give way
@@ -82,11 +82,7 @@ static func tracker(parent: Node, host: Node) -> Button:
 	go.custom_minimum_size = Vector2(76, 68)
 	go.position = Vector2(W - 84.0, 10)
 	go.size = Vector2(76, 68)
-	for st in [["normal", "button_primary"], ["hover", "button_primary"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
-		var pb := UiSkin.plate(st[1], 6.0, 8.0)      # the whole plate for the word
-		if pb is PlateBox:
-			(pb as PlateBox).always_tall = true
-		go.add_theme_stylebox_override(st[0], pb)
+	UiKit.tight_plate(go, true)
 	b.add_child(go)
 	go.pressed.connect(func():
 		var cur := Missions.current(Game)
@@ -132,7 +128,7 @@ static func refresh(b: Button) -> void:
 	if go.text != word:
 		go.text = word
 		var fs2 := 23
-		while fs2 > 13 and go.get_theme_font("font").get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > 62.0:
+		while fs2 > 11 and go.get_theme_font("font").get_string_size(Lang.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > 58.0:
 			fs2 -= 1
 		go.add_theme_font_size_override("font_size", fs2)
 	Hud.badge(b, "!" if cur["done"] else "", true, Vector2(W - 30.0, -12.0))

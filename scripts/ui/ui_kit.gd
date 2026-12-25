@@ -100,6 +100,15 @@ static func small_button(parent: Node, text: String, cb: Callable, size: Vector2
 	return b
 
 
+## The square plate with nearly its whole width for the word.
+static func tight_plate(b: Button, bright: bool) -> void:
+	for st in [["normal", "button_primary" if bright else "button"], ["hover", "button_primary" if bright else "button"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
+		var pb := UiSkin.plate(st[1], 8.0, 8.0)
+		if pb is PlateBox:
+			(pb as PlateBox).always_tall = true
+		b.add_theme_stylebox_override(st[0], pb)
+
+
 ## The X at the right end of a panel's title strip (`title` = what UiSkin.header returned).
 static func close_x(title: Control, cb: Callable) -> void:
 	var b := small_button(title.get_parent(), "\u00d7", cb, Vector2(84, 76), 52)

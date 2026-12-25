@@ -432,7 +432,7 @@ class GodPlate:
 
 class DayPlate:
 	extends Button
-	const W := 214.0
+	const W := 230.0
 	var _day: Label
 	var _age: Label
 

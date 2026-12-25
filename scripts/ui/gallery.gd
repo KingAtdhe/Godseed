@@ -207,7 +207,7 @@ static func heroes(w: Node) -> void:
 	if picked == "" or not UnitDefs.CHAMPIONS.has(picked):
 		picked = Game.champion if Game.champion != "" else UnitDefs.CHAMPION_ORDER[0]
 	var body: HBoxContainer = w._row(18)
-	var room := body_room(w, 80.0)
+	var room := body_room(w, 86.0)
 	_side(w, body, room)
 	# the gallery: yours first, then the others; it scrolls beside the figure, which stays
 	var sc := ScrollContainer.new()
@@ -405,7 +405,7 @@ static func champion(w: Node, id: String, tab: String) -> void:
 	for f in [["ui_sigil", str(Game.sigils), Color(0.90, 0.78, 1.0)], ["ui_relic", str(Game.relics), Color(1.0, 0.90, 0.66)], ["ore", UiKit.short(int(Game.resources["ore"])), Color(1.0, 0.85, 0.7)]]:
 		fact(tabs, Icons.res(f[0]), f[1], f[2])
 	var body: HBoxContainer = w._row(18)
-	var room := body_room(w, 80.0)
+	var room := body_room(w, 86.0)
 	var foot := stand(body, id, cd["domain"], Vector2(SIDE_W, room), PortraitCard.RARITY[cd["rarity"]])
 	(foot.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_STOP
 	HoldCard.on(foot.get_parent(), Details.champion.bind(id))
@@ -640,7 +640,7 @@ static func god(w: Node) -> void:
 	var dm: Dictionary = UnitDefs.DOMAINS[Game.domain]
 	var st := Game.stage()
 	var body: HBoxContainer = w._row(18)
-	var room := body_room(w, 80.0)
+	var room := body_room(w, 86.0)
 	var foot := stand(body, Hud.god_picture(), Game.domain, Vector2(SIDE_W, room), (dm["col"] as Color).lightened(0.15))
 	centred(foot, String(dm["god"]).get_slice(",", 0), 30, UiKit.GOLD, true, SIDE_W - 48.0)
 	centred(foot, Game.god_name() if st > 0 else Game.stage_name(), 23, (dm["col"] as Color).lightened(0.35), false, SIDE_W - 48.0)
@@ -800,27 +800,28 @@ static func troop(w: Node, parent: Node, t: String, cw: float, ch: float) -> Arr
 	v.add_child(cost)
 	var btns := []
 	if ok:
-		var row := HBoxContainer.new()
+		# side by side; one over the other where the word is too long for half the card
+		var half := floorf((cw - 20.0) * 0.5)
+		var word := UiKit.display_font_kept().get_string_size(Lang.f("Train %d", 5), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var over := word > half - 18.0
+		var row: BoxContainer = VBoxContainer.new() if over else HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		v.add_child(row)
+		var room := (cw - 14.0 if over else half) - 18.0
 		for n in [1, 5]:
 			var b := UiKit.small_button(row, Lang.f("Train %d", n), func():
 				if Game.train(t, n) == 0:
 					SfxBus.play("error")
 					w._show_toast("Not enough resources." if Game.unlocked(t) else "Locked.")
 				else:
-					SfxBus.play("train"), Vector2(floorf((cw - 20.0) * 0.5), 62), 21)
+					SfxBus.play("train"), Vector2(room + 18.0, 60), 21)
 			var fs := 21
-			while fs > 13 and UiKit.display_font_kept().get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > (cw - 20.0) * 0.5 - 44.0:
+			while fs > 13 and UiKit.display_font_kept().get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 				fs -= 1
 			b.add_theme_font_size_override("font_size", fs)
-			b.clip_text = false
-			UiSkin.clear_ends(b, 0.0, true)
 			if n == 5:
 				b.set_meta("primary", true)
-				for s in ["normal", "hover"]:
-					b.remove_theme_stylebox_override(s)
-			UiSkin.clear_ends(b, 0.0, true)
+			UiKit.tight_plate(b, n == 5)
 			btns.append(b)
 	else:
 		var lock := HBoxContainer.new()

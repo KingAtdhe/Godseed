@@ -824,7 +824,10 @@ func _season_panel() -> void:
 		cell.add_child(v)
 		var pn := UiKit.label(v, p["name"], 19, UiKit.GOLD if now else (Color(0.62, 0.59, 0.54) if gone else Color(0.93, 0.88, 0.78)), true)
 		pn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		UiKit.shrink(pn, pw0 - 26.0)
+		if pn.get_theme_font("font").get_string_size(pn.atr(pn.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > pw0 - 26.0:   # a long name: two lines
+			pn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			pn.custom_minimum_size = Vector2(pw0 - 26.0, 0)
+			pn.add_theme_font_size_override("font_size", 16)
 		var pd := UiKit.label(v, Lang.f("Days %d-%d", [p["from"], p["to"]]), 18, Color(0.95, 0.90, 0.80) if now else Color(0.72, 0.68, 0.61))
 		pd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UiKit.shrink(pd, pw0 - 26.0)
@@ -1893,7 +1896,8 @@ func _city_panel() -> void:
 			_open_site(gen.site("home")))
 		b.set_meta("tab", true)
 		b.custom_minimum_size = Vector2(floorf((_w - 32.0) / 5.0), 60)
-		b.icon = Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
+		if not _tight:   # larger text at 16:9: the words need the room
+			b.icon = Icons.cls(c) if c != "special" else Icons.domain(Game.domain)
 		b.add_theme_constant_override("icon_max_width", 40)
 		b.set_meta("fit_w", b.custom_minimum_size.x)
 		b.add_theme_font_size_override("font_size", 22)
@@ -1912,7 +1916,7 @@ func _city_panel() -> void:
 	var row := _row(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var cw := floorf((_w - 32.0) / 5.0)
-	var ch := clampf(_panel.get_viewport_rect().size.y - 152.0 - 92.0 - 66.0 - 60.0 - 176.0, 200.0, minf(cw * 1.28, 330.0))
+	var ch := clampf(_panel.get_viewport_rect().size.y - 152.0 - 92.0 - 66.0 - 60.0 - (242.0 if _tight else 176.0), 190.0, minf(cw * 1.28, 330.0))
 	for t in list:
 		_train_rows.append(Gallery.troop(self, row, t, cw, ch))
 	_city_key = ""
@@ -2290,7 +2294,7 @@ func _clear_panel() -> void:
 		SfxBus.play("panel_open")
 		UiKit.appear(_panel)
 	# as wide as fits between the minimap and the navigation, so a panel covers neither
-	_w = clampf(_panel.get_viewport_rect().size.x - SIDE - Hud.SIDE_R - 78.0, 720.0, 1300.0)
+	_w = clampf(_panel.get_viewport_rect().size.x - SIDE - Hud.SIDE_R - 86.0, 720.0, 1300.0)
 	_panel.set_meta("shift", (SIDE - Hud.SIDE_R) * 0.5)
 	_tight = _panel.get_viewport_rect().size.y < 1000.0
 	Gallery.tight = _tight
