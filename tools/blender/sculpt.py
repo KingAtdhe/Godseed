@@ -29,7 +29,8 @@ class Parts:
     def __init__(s): s.few = 1.; s.f, s.parts, s.cur, s.mats, s.M, s.o, s.s = [], [], -1, {}, np.eye(3), V(0, 0, 0), 1.
 
     def mat(s, name, col, col2=None, detail=0, amp=0., scale=1., rough=.8, metal=0., glow=0.):
-        """detail: 0 plain, 1 bone, 2 bark, 3 bronze, 4 drowned skin, 5 scales, 6 coral / barnacle, 7 water, 8 planks, 9 cloth / weed"""
+        """detail: 0 plain, 1 bone, 2 bark, 3 bronze, 4 drowned skin, 5 scales, 6 coral / barnacle, 7 water, 8 planks, 9 cloth / weed,
+        10 wet cloth clinging in folds across it, 11 chain, 12 crazed china"""
         s.mats[name] = (len(s.mats), dict(col=col, col2=col2 or col, detail=detail, amp=amp, scale=scale, rough=rough, metal=metal, glow=glow)); return name
 
     def part(s, name, cell, tris): s.parts.append((name, cell, tris)); s.cur = len(s.parts) - 1; return s
@@ -134,6 +135,12 @@ def detail(kind, amp, sc, px, py, pz, al, ro, rad):
     if kind == 6: d1, d2 = cells(x, y, z); return amp * (max(0., .55 - d1) * 2.2 - max(0., .20 - d1) * 5.)
     if kind == 7: return amp * (np.sin(ro * 3 + al / sc * 2.2 + noise(x, y, z) * 4) * .5 + noise(x * 1.7, y * 1.7, z * 1.7) - .5)
     if kind == 8: q = ro / sc if abs(ro) < 50 else 0.; g = abs(q - np.floor(q) - .5) * 2; return amp * (min(1., (1 - g) * 9.) - 1 + (noise(ro / sc * 4, al / sc * .5, 1.) - .5) * .5)
+    if kind == 10:    # a wet sheet wound round something: folds that wander, split and lie flat again
+        q = al / sc + (noise(x * .55, y * .55, z * .55) - .5) * 3.4 + (noise(x * 1.5 + 4, y * 1.5, z * 1.5) - .5) * .9; g = 1 - abs((q - np.floor(q)) - .5) * 2; h = noise(np.floor(q) * 5.3, y * .5, z * .5 + x * .5); return amp * (g ** 1.7 * (.35 + 1.25 * h) - .45 + (noise(x * 4, y * 4, z * 4) - .5) * .16)
+    if kind == 11:    # links, each turned a quarter from the last
+        q = al / sc; n = np.floor(q); u = q - n - .5; w = np.sin(ro + (1.5708 if int(n) % 2 else 0.)); d = np.sqrt((u * 1.7) ** 2 + w * w * .85); return amp * (max(0., 1 - abs(d - .62) * 3.2) * 1.5 - .7)
+    if kind == 12:    # old glaze: hair cracks, chips, a soft wave under it
+        d1, d2 = cells(x + noise(x * 2, y * 2, z * 2) * .5, y, z); cr = max(0., 1 - (d2 - d1) * 24.) * min(1., max(0., noise(x * .7 + 5, y * .7, z * .7) - .42) * 8.); return amp * ((noise(x * .8, y * .8, z * .8) - .5) * .8 - cr * 1.1 - max(0., .13 - cells(x * 1.7 + 3, y * 1.7, z * 1.7)[0]) * 9.)
     if kind == 9: return amp * (np.sin(ro * max(3., np.round(rad * 9 / sc)) + noise(x, y, z) * 3) * .6 + noise(x * 2, y * 2, z * 2) - .5)
     return 0.
 
@@ -218,10 +225,10 @@ def mesh(P, fine_cell=1.):
         cell *= fine_cell; r = np.array([bound(q) for q in add])[:, None]; lim = add[:, 0] == 0; c = add[:, 1:4].copy(); c2 = c.copy(); c2[lim] += add[lim][:, [6, 9, 12]] * add[lim, 13:14]; rr = r.copy(); rr[lim, 0] = np.maximum(add[lim, 14], add[lim, 15]); lo = np.minimum(c - rr, c2 - rr).min(0) - cell * 3; hi = np.maximum(c + rr, c2 + rr).max(0) + cell * 3
         n = np.ceil((hi - lo) / cell).astype(np.int64) + 1; g = grid(F, D, i, lo, cell, n, False); v, t, _, _ = marching_cubes(g, 0.); v = v * cell + lo; t = t[:, ::-1]
         k = len(t); v, t = decimate(v, t, tris * P.few * (1.45 if name.rstrip('-1') in ('face', 'head', 'bell', 'choir', 'crowns') else 1))
-        # what lies inside another part is never seen
+        # what lies inside another part is never seen (unless the two move apart: P.keep names those that stay whole)
         W = np.zeros(0); cen = v[t].mean(1); hid = np.zeros(len(t), bool)
         for j in range(len(P.parts)):
-            if j != i and P.parts[j][0][0] != "_": hid |= np.array([field(F, D, j, *q, False, W) for q in cen]) < -cell * 1.0
+            if not name.startswith(getattr(P, "keep", ()) or "\0") and j != i and P.parts[j][0][0] != "_": hid |= np.array([field(F, D, j, *q, False, W) for q in cen]) < -cell * 1.0
         t = t[~hid]; use = np.unique(t); m = np.zeros(len(v), int); m[use] = np.arange(len(use)); v, t = v[use], m[t]; print(f"  {name:12s} grid {n.tolist()} {k} -> {len(t)} tris"); VV.append(v); TT.append(t + b); TP += [i] * len(v); b += len(v)
     v, t, tp = np.concatenate(VV), np.concatenate(TT), np.array(TP); a = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1); t = t[a > 1e-7]; fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     if (fn * (v[t].mean(1) - v[t].mean((0, 1)))).sum() < 0: t = t[:, ::-1]
@@ -229,6 +236,7 @@ def mesh(P, fine_cell=1.):
 
 
 def build(P, out, bones=None, clip=None, size=1024, name="Boss", light=1., soft=.10, view=None, fine_cell=1.):
+    """P.paint, if set: (weights, points, part names) -> weights, a brush over what the forms gave."""
     F, D, v, nr, t, tp = mesh(P, fine_cell); M = [m for _, m in sorted(P.mats.values(), key=lambda q: q[0])]; print(f"  {name}: {len(t)} tris"); uv3, ch, ut = lay_out(v, nr, None, t, size, 3, 2.5); print(f"  {ch} charts, {ut * 100:.0f}% used")
     # corners -> vertices
     key = np.concatenate([t.reshape(-1, 1), np.round(uv3.reshape(-1, 2) * 1e6)], 1); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); src = t.reshape(-1)[first]; pos, nrm, uv, tri, part = v[src], nr[src], uv3.reshape(-1, 2)[first], inv.reshape(-1, 3), tp[src]
@@ -250,7 +258,7 @@ def build(P, out, bones=None, clip=None, size=1024, name="Boss", light=1., soft=
     E = np.zeros((size, size, 3), np.float32); E[ok] = em; pics = {"BC": png(e8(img(bc, 0))[..., ::-1]), "N": png(e8(img(nt * .5 + .5, 0))[..., ::-1]), "ORM": png(e8(img(np.stack([np.clip(ao * (1 - .4 * hol), .1, 1), pick("rough")[a] * (1 - .25 * edg), pick("metal")[a] * (1 - mix)], 1), 0))[..., ::-1]), "E": png(e8(img(em, 0) * (ok | (distance_transform_edt(~ok) < 3))[..., None])[..., ::-1])}
     J = None
     if bones:
-        w = weigh(F, part.astype(np.int64), pos, len(bones), soft); o = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, o, 1); ww /= ww.sum(1, keepdims=True) + 1e-9; J = (o, ww)
+        w = weigh(F, part.astype(np.int64), pos, len(bones), soft); w = P.paint(w / (w.sum(1, keepdims=True) + 1e-9), pos, np.array([q[0] for q in P.parts])[part]) if getattr(P, "paint", None) else w; o = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, o, 1); ww /= ww.sum(1, keepdims=True) + 1e-9; J = (o, ww)
     build.last = (J, bones, clip); write(out, name, pos, nrm, uv, tri, pics, bones, J, clip, any(m["glow"] for m in M)); print("  wrote", out, os.path.getsize(out) // 1024, "KB"); return pos, nrm, uv, tri, cv2.imdecode(np.frombuffer(pics["BC"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255 + cv2.imdecode(np.frombuffer(pics["E"], np.uint8), 1)[..., ::-1].astype(np.float32) / 255
 
 

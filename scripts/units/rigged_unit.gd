@@ -85,10 +85,10 @@ const BEAST_RATE := 2.2
 const BEAST_HIT := 0.55
 ## Ground speed (m/s) of the four-legged walk clips at 1x, measured at the hooves. Negative: the clip was made for
 ## the other end of the animal and plays backwards. (Two-legged rigs: from the drift of the hips.)
-## (18 Dec 2026: Knights' horse, Huntmother and Bone Bell re-measured on the foot in contact, tests/probes/feet_probe.gd.)
+## (18 Dec 2026: Knights' horse and Huntmother re-measured on the foot in contact, tests/probes/feet_probe.gd.)
 ## (Paragons' horse: re-rigged, its trot ("walk") is built at 1.53, tools/blender/build_paragons_horse.py.)
 const PACE := {"LancersHorse": 1.15, "KnightsHorse": 0.64, "DreadridersHorse": 1.1, "ParagonsHorse": 1.53, "StormridersMount": 1.21,
-		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7, "BehemothBoneBell": 0.32}
+		"VerdantHuntmother": -0.29, "HollowStonegrub": -0.5, "BehemothAshmaw": -0.7}
 ## Gaits built for them (23 Dec 2026, tools/blender/build_gaits.py), m/s at 1x: [battle clip, pace, gallop, pace]. The Tripo
 ## walks above never planted a hoof: a front hoof of the Lancers' and the Stormriders' horse swept 40 cm under the ground.
 ## They stay for a body without these clips and, for the Huntmother, for her blow.
@@ -100,7 +100,8 @@ const GALLOP_FROM := 3.3    # m/s for a body of size 1: slower than this they tr
 ## speed of the foot on the ground at 1x (m/s, feet_probe). The Umbra and Aurum Saplings scuttle with their run.
 const STRIDE := {"UmbraSapling": ["run", 1.25], "AurumSapling": ["run", 1.0], "TideSapling": ["walk", 0.39],
 		"VerdantSapling": ["walk", 0.46], "Rootbreaker": ["walk", 1.59], "Dorran": ["walk", 0.97], "Toma": ["walk", 0.74],
-		"BehemothRotroot": ["walk", 0.535], "HollowTidelord": ["walk", 0.7]}   # (tools/blender/sculpt_bosses.py)
+		"BehemothRotroot": ["walk", 0.535], "HollowTidelord": ["walk", 0.7], "BehemothBoneBell": ["walk", 0.753],
+		"BehemothDrownedChoir": ["walk", 0.528]}   # (tools/blender/sculpt_bosses.py)
 
 
 static func _stride_of(scene: PackedScene) -> Array:
@@ -176,7 +177,7 @@ func _alias_clips() -> void:
 		var cyc: String = "walk" if lib.has_animation("walk") else lib.get_animation_list()[0]
 		for k in ["Idle", "Walk", "Attack", "Hit"]:
 			map[k] = cyc
-		if _open_ended(lib.get_animation(cyc)):   # the Drowned Choir's "march" is one slow turn, not a cycle
+		if _open_ended(lib.get_animation(cyc)):   # a clip that is one slow turn, not a cycle
 			lib.get_animation(cyc).set_meta("there_and_back", true)
 		map.erase("Death")
 		_gaits = _gaits_of(model_scene)
@@ -563,13 +564,19 @@ func _muzzle() -> Vector3:
 var _lunge: Tween
 
 
+## Their death clip already ends where it should, partly in the earth: the Tidelord's wave goes under and he with it, the
+## Drowned Choir's coils sag into the mud, the Bone Bell's cage breaks down on it.
+const SINKS := ["Tidelord", "DrownedChoir", "BoneBell"]
+
+
 ## Lays the dead on the ground: the fall was made for an average body, so a floating wraith ended up in the air and the
 ## big stone and wood bodies half in the earth. Only clear misses are moved, over the length of the fall.
 func _settle() -> void:
 	if beast or horse != null or skel == null or not anim.has_animation("Death"):
 		return
-	if model_scene != null and "Tidelord" in model_scene.resource_path:   # his wave goes under the ground, and he with it
-		return
+	for k in SINKS:
+		if model_scene != null and k in model_scene.resource_path:
+			return
 	var a := anim.get_animation("Death")
 	if not a.has_meta("low"):
 		var now := anim.current_animation_position
@@ -585,9 +592,9 @@ func _settle() -> void:
 		create_tween().tween_property(model, "position:y", model.position.y + by, a.length * 0.7)
 
 
-## Beasts too wide to lie on their side go down where they stand (on its flank the Ashmaw stood on two feet and the
-## Drowned Choir was a column): [tilt, how much of its height is left, how far it sinks (model metres)].
-const SLUMP := {"Ashmaw": [0.16, 0.55, -0.1], "DrownedChoir": [0.08, 0.42, 0.0], "BoneBell": [0.5, 0.75, -0.9]}
+## Beasts too wide to lie on their side go down where they stand (on its flank the Ashmaw stood on two feet):
+## [tilt, how much of its height is left, how far it sinks (model metres)].
+const SLUMP := {"Ashmaw": [0.16, 0.55, -0.1]}
 
 
 ## Height of the lowest joint under the model's origin when it is rolled by `z`.
