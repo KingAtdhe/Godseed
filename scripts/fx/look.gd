@@ -236,17 +236,19 @@ static func foe_cloth(rival: int, domain: String) -> Color:
 	return Color(c, 1.0)
 
 
-static func _unit_shader(two_sided: bool, low: bool) -> Shader:
-	var key := "%s%s" % [two_sided, low]
+static func _unit_shader(two_sided: bool, low: bool, dark := false) -> Shader:
+	var key := "%s%s%s" % [two_sided, low, dark]
 	if not _unit_shaders.has(key):
 		var s := UNIT_SHADER
-		if two_sided or low:
+		if two_sided or low or dark:
 			s = Shader.new()
 			var t := UNIT_SHADER.code
 			if two_sided:
 				t = t.replace("render_mode cull_back;", "render_mode cull_disabled;")
 			if low:
 				t = t.replace("shader_type spatial;", "shader_type spatial;\n#define LOW")
+			if dark:
+				t = t.replace("shader_type spatial;", "shader_type spatial;\n#define DARK")
 			s.code = t
 		_unit_shaders[key] = s
 	return _unit_shaders[key]
@@ -294,7 +296,7 @@ static func _forget() -> void:   # models freed with the last battle: their mate
 
 static func _unit_mat(src: StandardMaterial3D, hollow: bool, low: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = _unit_shader(src.cull_mode == BaseMaterial3D.CULL_DISABLED, low)
+	m.shader = _unit_shader(src.cull_mode == BaseMaterial3D.CULL_DISABLED, low, not src.emission_enabled)
 	m.set_shader_parameter("albedo_tex", src.albedo_texture)
 	m.set_shader_parameter("albedo_col", src.albedo_color)
 	m.set_shader_parameter("orm_tex", src.roughness_texture)

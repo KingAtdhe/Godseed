@@ -51,21 +51,24 @@ void fragment() {
 	METALLIC = gold * 0.45;
 	SPECULAR = 0.25;
 	if (high_quality) {
-		// the tile's own relief; the frame comes from how the picture lies on the face
+		vec3 n = normalize(NORMAL);
+		// the tile's own relief; the frame comes from how the picture lies on the face. Past 90 m nobody sees it, and it is a third of what
+		// this shader costs: left out there (hence textureGrad: a fetch behind a branch must bring its own slopes)
 		vec3 dx = dFdx(VERTEX);
 		vec3 dy = dFdy(VERTEX);
 		vec2 ux = dFdx(UV);
 		vec2 uy = dFdy(UV);
-		vec3 n = normalize(NORMAL);
-		vec3 a = cross(dy, n);
-		vec3 b = cross(n, dx);
-		vec3 tg = a * ux.x + b * uy.x;
-		vec3 bt = a * ux.y + b * uy.y;
-		float k = inversesqrt(max(max(dot(tg, tg), dot(bt, bt)), 1e-12));
-		vec2 m = texture(normal_arr, vec3(UV, slice)).xy * 2.0 - 1.0;
-		m *= 1.0 - smoothstep(60.0, 130.0, length(VERTEX)) * 0.7;
-		n = normalize(n * 1.0 + (tg * m.x - bt * m.y) * k * 0.95);
-		NORMAL = n;
+		float near = 1.0 - smoothstep(45.0, 90.0, -VERTEX.z);
+		if (near > 0.0) {
+			vec3 a = cross(dy, n);
+			vec3 b = cross(n, dx);
+			vec3 tg = a * ux.x + b * uy.x;
+			vec3 bt = a * ux.y + b * uy.y;
+			float k = inversesqrt(max(max(dot(tg, tg), dot(bt, bt)), 1e-12));
+			vec2 m = (textureGrad(normal_arr, vec3(UV, slice), ux, uy).xy * 2.0 - 1.0) * near;
+			n = normalize(n + (tg * m.x - bt * m.y) * k * 0.95);
+			NORMAL = n;
+		}
 		// gold and iron mirror a bright sky and a dark ground
 		vec3 r = mat3(INV_VIEW_MATRIX) * reflect(-VIEW, n);
 		float sky = smoothstep(-0.25, 0.85, r.y);
@@ -81,8 +84,8 @@ void fragment() {
 		vec2 q = UV * 2.6 + VIEW.xy * 0.45;
 		float core = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		float flaw = smoothstep(0.35, 1.0, sin(q.x * 9.0 + sin(q.y * 7.0) * 1.6) * sin(q.y * 6.0 - q.x * 4.0));
-		ALBEDO = c * 0.42;
-		EMISSION = c * c * (0.16 + 0.42 * core * core + 0.55 * flaw + 0.10 * sin(TIME * 1.3 + UV.x) * wind) + (c * 0.5 + 0.25) * pow(1.0 - core, 3.0) * 0.55;
+		ALBEDO = c * 0.24;
+		EMISSION = c * c * (0.10 + 0.36 * core * core + 0.62 * flaw + 0.10 * sin(TIME * 1.3 + UV.x) * wind) + (c * 0.5 + 0.25) * pow(1.0 - core, 3.0) * 0.55;
 	} else if (code < 0.56) {   // fire, lamps, molten channels
 		float hot = smoothstep(0.10, 0.45, t.r - t.b);
 		EMISSION = c * c * hot * (2.1 + 0.35 * sin(TIME * 6.0 + UV.x * 3.0) * wind);

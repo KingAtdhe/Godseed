@@ -802,8 +802,8 @@ func _crowd() -> void:
 			at[q[0]].append([Vector3(root.position.x, 0.03, root.position.z) + Basis(Vector3.UP, root.rotation.y) * (Vector3(q[1], 0.0, q[2]) * k),
 					root.rotation.y + deg_to_rad(q[3]), q[4], 1.12])
 	# the gate's watch, and pilgrims at the foot of the plaza
-	var more := {"guard": [[Vector3(-3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(-3.2, 0.62, 16.4), 0.0, 0, 1.12], [Vector3(3.2, 0.62, 16.4), 0.0, 0, 1.12]],
-			"priest": [[Vector3(-6.4, 0.62, 14.6), 2.2, 4, 1.12]], "woman": [[Vector3(-1.9, 0.03, 21.8), PI, 4, 1.12], [Vector3(5.9, 0.62, 15.4), -2.3, 4, 1.12]],
+	var more := {"guard": [[Vector3(-3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(3.4, 0.03, WALL_R - 6.0), 0.0, 0, 1.12], [Vector3(-5.4, 0.62, 16.0), 0.0, 0, 1.12], [Vector3(5.4, 0.62, 16.0), 0.0, 0, 1.12]],
+			"priest": [[Vector3(-7.4, 0.62, 13.6), 2.0, 4, 1.12]], "woman": [[Vector3(-1.9, 0.03, 21.8), PI, 4, 1.12], [Vector3(7.2, 0.62, 13.8), -2.0, 4, 1.12]],
 			"peasant": [[Vector3(1.4, 0.03, 22.2), PI, 4, 1.12]], "child": [[Vector3(-0.9, 0.03, 22.0), PI, 0, 1.12]]}
 	for kind: String in more:
 		if not at.has(kind):
@@ -812,7 +812,7 @@ func _crowd() -> void:
 	var crowd := Node3D.new()
 	crowd.name = "Crowd"
 	add_child(crowd)
-	MapProps.folk(crowd, [] if GameSettings.reduce_motion else _ways(), CITY_FOLK, at, 150.0, 1.12, true)
+	MapProps.folk(crowd, [] if GameSettings.reduce_motion else _ways(), CITY_FOLK, at, 150.0, 1.12, Vector2(-_sun.basis.z.x, -_sun.basis.z.z))
 
 
 ## Buildings look richer as they grow (art direction: "three looks by level"): from level 10

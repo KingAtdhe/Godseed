@@ -46,11 +46,17 @@ void fragment() {
 	float ao = m.b / 0.87;
 	float sun = 1.0;
 	if (high_quality) {
-		vec3 n = texture(normal_arr, vec3(p / 7.0, 0.0)).rgb;
-		n = mix(n, texture(normal_arr, vec3(p / 4.6, 8.0)).rgb, max(we, ws));
-		n = mix(n, texture(cobble_n, p / 4.2).rgb, wc);
-		vec2 s = (n.xy * 2.0 - 1.0) * (1.0 - smoothstep(70.0, 120.0, dist));
-		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(s.x, 1.0, -s.y)), 0.0)).xyz);
+		// one relief a pixel, that of what lies on top (three were read and mixed), none where it would not be seen
+		float keep = 1.0 - smoothstep(60.0, 105.0, dist);
+		if (keep > 0.0) {
+			float turf = 1.0 - step(0.5, max(we, ws));
+			vec2 dx = dFdx(p);
+			vec2 dy = dFdy(p);
+			float one = mix(1.0 / 4.6, 1.0 / 7.0, turf);
+			vec3 n = wc > 0.5 ? textureGrad(cobble_n, p / 4.2, dx / 4.2, dy / 4.2).rgb : textureGrad(normal_arr, vec3(p * one, 8.0 * (1.0 - turf)), dx * one, dy * one).rgb;
+			vec2 s = (n.xy * 2.0 - 1.0) * keep;
+			NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(s.x, 1.0, -s.y)), 0.0)).xyz);
+		}
 		float cl = textureLod(noise, (p + TIME * vec2(2.2, 0.9)) / 230.0 + vec2(0.61, 0.27), 1.0).r;
 		sun = 1.0 - 0.22 * smoothstep(0.50, 0.66, cl);
 	}

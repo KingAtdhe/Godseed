@@ -106,7 +106,8 @@ def target(m, at, ry=0., s=1.):
 @bld("ArcheryRange", "archeryrange")
 def archery(g):
     m = A(12)
-    m.box((10, .10, 7.0), (0, 0, 1.6), "leaf", (.80, .92, .62), tile=2.4); zf = 5.15
+    m.box((10, .10, 7.0), (0, 0, 1.6), "leaf", (.70, .72, .50), tile=2.4); zf = 5.15
+    for x in (-3.3, -1.1, 1.1, 3.3): m.box((.95, .03, 5.4), (x, .09, 1.9), "soil", (1.7, 1.45, 1.1), tile=1.6); m.box((1.7, .035, .9), (x, .09, 4.2), "soil", (1.55, 1.32, 1.0), tile=1.6)      # lanes worn to the marks
     for a, b in (((-5.1, -1.8), (-5.1, zf)), ((5.1, zf), (5.1, -1.8)), ((-5.1, zf), (-1.1, zf)), ((1.1, zf), (5.1, zf))): m.fence(a, b, 1.0)
     for x in (-1.1, 1.1): m.post((x, 0, zf), 1.7, .22); m.flag((x, 1.6, zf), 1.5, .7, .4)
     if not g:

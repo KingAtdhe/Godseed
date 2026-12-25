@@ -72,9 +72,15 @@ void fragment() {
 	SPECULAR = 0.5;
 	METALLIC = 0.0;     // steel is mixed by hand below: with no reflections a metallic surface is just black
 
+#ifndef DARK
 	vec3 e = texture(emission_tex, UV).rgb * emission_col * emission_energy;
+#else      // nothing on him glows: one picture less to read, four troops in five
+	vec3 e = vec3(0.0);
+#endif
 	vec3 fill_dir = normalize(VIEW + vec3(-0.30, 0.42, 0.0));
+#ifndef DARK
 	e *= 1.0 + pulse * 0.35 * sin(TIME * 1.9 + vary.w * 6.28);
+#endif
 #ifndef LOW
 	vec3 nm = texture(normal_tex, UV).rgb;
 	NORMAL_MAP = nm;

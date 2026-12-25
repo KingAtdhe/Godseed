@@ -66,7 +66,7 @@ void fragment() {
 	vec3 a = texture(tex_a, ua).rgb;
 	float turn = 0.0;
 	vec2 ua2 = ua;
-#ifndef LOW
+#if !defined(LOW) && !defined(MID)      // Medium does without the second, turned copy of the cover: a fetch in eight
 	ua2 = (ROT * p) / (tile_a * 1.61) + 0.37;
 	turn = smoothstep(0.35, 0.65, m2.a * 0.6 + m.b * 0.4);
 	a = mix(a, texture(tex_a, ua2).rgb, turn);

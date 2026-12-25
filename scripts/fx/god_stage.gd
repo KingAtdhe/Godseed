@@ -43,24 +43,17 @@ static func live(u: Node3D) -> void:
 static func _ring(p: Node3D, domain: String, at: Vector3, r: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var kerb := SurfaceTool.new()
-	kerb.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := 56
-	var w := 0.62
+	var w := 0.90      # its kerbs and all
 	for i in n:
 		var a0 := TAU * i / n
 		var a1 := TAU * (i + 1) / n
 		var d0 := Vector3(cos(a0), 0, sin(a0))
 		var d1 := Vector3(cos(a1), 0, sin(a1))
-		for v in [[d0, 0.0, a0], [d1, 0.0, a1], [d1, 1.0, a1], [d0, 0.0, a0], [d1, 1.0, a1], [d0, 1.0, a0]]:
+		for v in [[d0, 0.0, a0], [d1, 1.0, a1], [d1, 0.0, a1], [d0, 0.0, a0], [d0, 1.0, a0], [d1, 1.0, a1]]:
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(float(v[2]) * r, v[1]))
-			st.add_vertex((v[0] as Vector3) * (r + w * float(v[1])) + Vector3(0, 0.05, 0))
-		for q in [[r - 0.13, r + 0.02], [r + w - 0.02, r + w + 0.13]]:      # its two kerbs of gold
-			for v in [[d0, 0], [d1, 0], [d1, 1], [d0, 0], [d1, 1], [d0, 1]]:
-				kerb.set_normal((Vector3.UP + (v[0] as Vector3) * (-0.5 if v[1] == 0 else 0.5)).normalized())
-				kerb.set_uv(Vector2(0, 0))
-				kerb.add_vertex((v[0] as Vector3) * float(q[v[1]]) + Vector3(0, 0.085, 0))
+			st.add_vertex((v[0] as Vector3) * (r - 0.14 + w * float(v[1])) + Vector3(0, 0.05, 0))
 	var mi := MeshInstance3D.new()
 	mi.name = "Element"
 	mi.mesh = st.commit()
@@ -68,19 +61,11 @@ static func _ring(p: Node3D, domain: String, at: Vector3, r: float) -> void:
 	m.shader = load("res://shaders/god_ring.gdshader")
 	m.set_shader_parameter("element", maxi(DOMAINS.find(domain), 0))
 	m.set_shader_parameter("flow", 0.0 if GameSettings.reduce_motion else 1.0)
-	m.set_shader_parameter("noise", load("res://art/textures/T_FieldMask.png"))
+	m.set_shader_parameter("noise", load("res://art/textures/T_GroundNoise.png"))
 	mi.material_override = m
-	var k := MeshInstance3D.new()
-	k.mesh = kerb.commit()
-	var g := MapProps.tmat("T_Gold", 2.0, Color(0.95, 0.80, 0.52)).duplicate() as StandardMaterial3D
-	g.metallic = 0.55
-	g.roughness = 0.35
-	g.cull_mode = BaseMaterial3D.CULL_DISABLED
-	k.material_override = g
-	for x: MeshInstance3D in [mi, k]:
-		x.position = at
-		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		p.add_child(x)
+	mi.position = at
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.add_child(mi)
 
 
 static func _shaft(p: Node3D, domain: String, at: Vector3, r: float, h: float) -> void:
@@ -98,7 +83,7 @@ static func _shaft(p: Node3D, domain: String, at: Vector3, r: float, h: float) -
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/god_light.gdshader")
 	m.set_shader_parameter("colour", GLOW.get(domain, Color.WHITE))
-	m.set_shader_parameter("strength", 0.26)
+	m.set_shader_parameter("strength", 0.26 if h < 20.0 else 0.17)
 	m.set_shader_parameter("drift", 0.0 if GameSettings.reduce_motion else 1.0)
 	mi.material_override = m
 	mi.position = at + Vector3(0, h * 0.5, 0)

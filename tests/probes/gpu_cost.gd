@@ -4,7 +4,7 @@ extends SceneTree
 ## phone's, but shares hold roughly: then each part of the scene is hidden in turn, each expensive habit switched off in turn, and the
 ## difference printed as a share of the whole.
 ##   SCENES=battle,city,world LEVEL=high|medium|low PARTS=1 xvfb-run -a godot --path . --resolution 1600x720 -s tests/probes/gpu_cost.gd
-const N := 6
+const N := 5
 var level := "high"
 
 
@@ -17,14 +17,15 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## The render time the driver itself reports (time stamps in the command buffer), the middle one of N frames.
 func _ms() -> float:
-	await _frames(2)
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	await _frames(4)
 	var l := []
 	for i in N:
-		var t := Time.get_ticks_usec()
-		RenderingServer.force_draw(false)
-		l.append((Time.get_ticks_usec() - t) / 1000.0)
 		await process_frame
+		l.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
 	l.sort()
 	return l[N / 2]
 
@@ -45,17 +46,16 @@ func _layers() -> float:
 			hid.append(c)
 	await _frames(4)
 	var img := root.get_texture().get_image()
-	img.resize(320, 144, Image.INTERPOLATE_BOX)
 	var s := 0.0
 	for y in 144:
 		for x in 320:
-			s += img.get_pixel(x, y).srgb_to_linear().r
+			s += img.get_pixel(x * img.get_width() / 320, y * img.get_height() / 144).srgb_to_linear().r
 	root.debug_draw = Viewport.DEBUG_DRAW_DISABLED
 	cam.environment = old
 	for c in hid:
 		c.visible = true
 	await _frames(2)
-	return s / (320.0 * 144.0) / 0.08      # one layer adds 0.4 x 0.2
+	return s / (320.0 * 144.0) / 0.049      # one layer, measured on the battle's bare ground, which fills the picture (nothing hides anything here: an upper bound)
 
 
 func _kind(n: Node) -> String:
@@ -71,6 +71,8 @@ func _kind(n: Node) -> String:
 
 
 func _view(tag: String) -> void:
+	if OS.get_environment("VIEWS") != "" and not tag in OS.get_environment("VIEWS").split(","):
+		return
 	await _frames(8)
 	var rs := RenderingServer
 	var draws := rs.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -94,10 +96,9 @@ func _view(tag: String) -> void:
 				n.visible = false
 			await _frames(2)
 			var ms := await _ms()
-			var l := await _layers()
 			for n in by[k]:
 				n.visible = true
-			out.append([all - ms, "   %-16s x%4d  %5.1f%% of the time  %.2f layers" % [k, by[k].size(), 100.0 * (all - ms) / all, lay - l]])
+			out.append([all - ms, "   %-16s x%4d  %5.1f%% of the time" % [k, by[k].size(), 100.0 * (all - ms) / all]])
 		out.sort_custom(func(a, b): return a[0] > b[0])
 		for o in out:
 			print(o[1])

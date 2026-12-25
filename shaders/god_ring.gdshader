@@ -1,17 +1,19 @@
 shader_type spatial;
 // The channel round the god's place on his plaza (GodStage): his own element runs in it. UV.x = round, in metres; UV.y = across, 0..1.
 // 0 ember: molten metal, 1 tide: running water, 2 verdant: moss in flower, 3 umbra: a night with stars in it, 4 aurum: poured light.
-render_mode shadows_disabled, cull_disabled;
+render_mode shadows_disabled;
 uniform int element = 0;
 uniform float flow = 1.0;       // 0 with "reduce motion"
-uniform sampler2D noise : filter_linear_mipmap, repeat_enable;     // T_FieldMask
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;     // T_GroundNoise
 
 void fragment() {
 	float t = TIME * flow;
-	vec2 p = UV * vec2(1.0, 0.9);
+	vec2 uv = vec2(UV.x, (UV.y - 0.15) / 0.70);      // its two kerbs of gold lie in the outer sevenths
+	float kerb = max(-uv.y, uv.y - 1.0);
+	vec2 p = uv * vec2(1.0, 0.9);
 	float a = texture(noise, p * vec2(0.13, 0.22) + vec2(t * 0.020, 0.0)).g;
 	float b = texture(noise, p * vec2(0.23, 0.31) - vec2(t * 0.033, 0.2)).r;
-	float bank = smoothstep(0.0, 0.16, UV.y) * smoothstep(1.0, 0.84, UV.y);
+	float bank = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
 	vec3 c = vec3(0.02);
 	vec3 e = vec3(0.0);
 	float r = 0.6;
@@ -31,10 +33,16 @@ void fragment() {
 		r = 0.95;
 	} else if (element == 3) {
 		c = vec3(0.015, 0.01, 0.03);
-		float star = smoothstep(0.80, 0.86, texture(noise, UV * 2.3).g);
-		e = vec3(0.26, 0.09, 0.50) * smoothstep(0.40, 0.85, a) * bank + vec3(0.75, 0.65, 1.0) * star * (0.5 + 0.5 * sin(t * 2.0 + UV.x * 9.0)) + vec3(0.30, 0.14, 0.55) * (1.0 - bank) * 0.6;
+		float star = smoothstep(0.80, 0.86, texture(noise, uv * 2.3).g);
+		e = vec3(0.26, 0.09, 0.50) * smoothstep(0.40, 0.85, a) * bank + vec3(0.75, 0.65, 1.0) * star * (0.5 + 0.5 * sin(t * 2.0 + uv.x * 9.0)) + vec3(0.30, 0.14, 0.55) * (1.0 - bank) * 0.6;
 	} else {
 		e = vec3(1.0, 0.70, 0.22) * (0.35 + 0.75 * smoothstep(0.35, 0.80, a * 0.5 + b * 0.5)) * (0.5 + 0.5 * bank) + vec3(1.0, 0.95, 0.75) * smoothstep(1.2, 1.42, a + b);
+	}
+	if (kerb > 0.0) {
+		float h = 1.0 - abs(kerb / 0.21 - 0.5) * 2.0;
+		c = vec3(0.86, 0.60, 0.24) * (0.45 + 0.75 * smoothstep(0.0, 0.7, h));
+		e = vec3(0.10, 0.06, 0.02);
+		r = 0.35;
 	}
 	ALBEDO = c;
 	EMISSION = e;

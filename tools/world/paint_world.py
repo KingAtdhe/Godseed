@@ -651,7 +651,7 @@ for i, j in cand[:140000]:
     if m > .5: g = "tall" if R.random() < .35 else "tuft"; s *= 1.05
     elif st > .5: g = "tall" if R.random() < .7 else "tuft"; gc = gc * [1.04, 1.0, .84]
     elif sn > .4: g = "tall"; col = np.array([1.1, 1.0, .82]); s *= .8
-    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; gc = np.maximum(gc * 1.5, [.05, .075, .02])
+    elif WOOD[i, j] > .5: g = "fern" if R.random() < .5 else "tuft"; gc = np.maximum(gc * (.95 if g == "fern" else 1.3), [.032, .052, .014])      # (paler, and the ferns under the trees shone)
     elif R.random() < .10 * ss(.5, .7, n25[i, j]) + .02: g = "flower" if n70[i, j] > .5 else "flower2"; col = np.array([.95, .97, .62]) * 1.0
     if col is None: col = np.clip(gc / FOLC[g], .05, 2.6)
     if nt.get(g, 0) > {"tuft": 21000, "tall": 13000, "fern": 3500}.get(g, 3600): continue

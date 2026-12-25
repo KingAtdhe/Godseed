@@ -110,10 +110,10 @@ static var _battle_shader := {}
 static func battle(land: String, shift: Vector2, plan: Vector3) -> ShaderMaterial:
 	var hq := GameSettings.quality == "high"
 	var d: Dictionary = FIELDS.get(land, FIELDS["steppe"])
-	var defs := "" if hq else "\n#define LOW"
+	var defs := ("\n#define MID" if GameSettings.mid else "") if hq else "\n#define LOW"
 	if d.has("has"):
 		defs += "\n#define " + String(d["has"])
-	if d.has("mist") and hq:
+	if d.has("mist") and hq and not GameSettings.mid:
 		defs += "\n#define MIST"
 	if not _battle_shader.has(defs):
 		var s := Shader.new()

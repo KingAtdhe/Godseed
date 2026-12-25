@@ -782,7 +782,7 @@ static func painted_world() -> Node3D:
 		_put_multi(root, mm, Vector3.ZERO, nat_mat("boat"), 0.0, 0.0, false)
 	if GameSettings.quality == "high" and not GameSettings.reduce_motion:
 		road_life(root, r.get_meta("ways"), 14)
-	folk(root, r.get_meta("ways") if not GameSettings.reduce_motion else [], ROAD_FOLK, _herds(r))
+	folk(root, r.get_meta("ways") if not GameSettings.reduce_motion else [], ROAD_FOLK if GameSettings.quality == "high" else {}, _herds(r))
 	return root
 
 
@@ -812,6 +812,8 @@ const BEASTS := {
 			[Color(0.16, 0.09, 0.05), Color(0.06, 0.05, 0.045), Color(0.30, 0.20, 0.12), Color(0.12, 0.07, 0.04), Color(0.38, 0.28, 0.20), Color(0.12, 0.10, 0.09)]]}
 
 
+## How broad and how long a kind's shadow is, at size 1 (people: 0.62 x 1.55).
+const SHADE := {"child": Vector2(0.45, 0.95), "horse": Vector2(1.5, 2.0), "cow": Vector2(1.6, 1.8), "sheep": Vector2(1.0, 0.95), "chicken": Vector2(0.4, 0.45), "dog": Vector2(0.75, 0.75)}
 static var _folk_mesh := {}
 
 
@@ -854,9 +856,9 @@ static func folk_mat(kind: String) -> ShaderMaterial:
 
 
 ## A crowd: walkers = {kind: how many} on `ways` (see road_life), placed = {kind: [[position, turn, what he does (folk.gdshader),
-## size], ...]}. One draw a kind, two with shadows. big = people a little larger than life beside the map's small towns.
+## size], ...]}. One draw a kind and one for all their shadows (they fall `away`). big = people a little larger than life beside the map's small towns.
 static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dictionary = {}, near: float = 100.0, big: float = 0.62,
-		shadow: bool = false) -> void:
+		away: Vector2 = Vector2(0.93, -0.37)) -> void:
 	var tex: ImageTexture = null
 	var weight := []
 	var reach := 60.0
@@ -867,12 +869,15 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 		reach = w[2]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 88
+	var shades := []
 	var few := (0.6 if GameSettings.mid else 1.0) if GameSettings.quality == "high" else 0.4
 	var kinds := walkers.keys()
 	for k in placed:
 		if not k in kinds:
 			kinds.append(k)
 	for kind: String in kinds:
+		if GameSettings.quality != "high" and kind in ["child", "priest", "dog", "chicken"]:      # Low: fewer kinds, fewer draws
+			continue
 		var go: int = ceili(int(walkers.get(kind, 0)) * few) if tex != null else 0
 		var stand: Array = placed.get(kind, [])
 		if go + stand.size() == 0:
@@ -892,15 +897,53 @@ static func folk(parent: Node3D, ways: Array, walkers: Dictionary, placed: Dicti
 			reach = maxf(reach, maxf(absf(at.x), absf(at.z)))
 			mm.set_instance_transform(go + i, Transform3D(Basis(Vector3.UP, float(q[1])).scaled(Vector3.ONE * float(q[3])), at))
 			mm.set_instance_custom_data(go + i, Color(-1.0 - float(q[2]), fposmod(i * 0.618 + at.x * 0.13, 1.0), 0.0, 0.0))
+		var broad: Vector2 = SHADE.get(kind, Vector2(0.62, 1.55))
+		for i in mm.instance_count:
+			var t := mm.get_instance_transform(i)
+			var k := t.basis.get_scale().y
+			shades.append([Transform3D(Basis.from_scale(Vector3(broad.x * k, 1.0, broad.y * k)), t.origin), mm.get_instance_custom_data(i)])
 		var mat := folk_mat(kind)
 		if tex != null:
 			mat.set_shader_parameter("ways", tex)
 			mat.set_shader_parameter("rows", float(ways.size()))
 		mat.set_shader_parameter("hide_from", near * 0.85)
 		mat.set_shader_parameter("hide_to", near)
-		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 0.0, shadow and GameSettings.quality == "high")
+		var mmi := _put_multi(parent, mm, Vector3.ZERO, mat, 0.0, 0.0, false)
 		mmi.name = "Folk_" + kind
 		mmi.custom_aabb = AABB(Vector3(-reach, -2, -reach), Vector3(reach * 2.0, 40, reach * 2.0))
+		if go == 0:      # all in their places (a paddock, a coop): drawn only when these are in the picture
+			var box := AABB(stand[0][0], Vector3.ZERO)
+			for q in stand:
+				box = box.expand(q[0])
+			mmi.custom_aabb = box.grow(2.5)
+	if shades.is_empty():
+		return
+	var quad := ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5, 0, -0.14), Vector3(0.5, 0, -0.14), Vector3(0.5, 0, 0.86), Vector3(-0.5, 0, 0.86)])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	quad.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var sm := MultiMesh.new()
+	sm.transform_format = MultiMesh.TRANSFORM_3D
+	sm.use_custom_data = true
+	sm.mesh = quad
+	sm.instance_count = shades.size()
+	for i in shades.size():
+		sm.set_instance_transform(i, shades[i][0])
+		sm.set_instance_custom_data(i, shades[i][1])
+	var smat := ShaderMaterial.new()
+	smat.shader = load("res://shaders/folk_shade.gdshader")
+	if tex != null:
+		smat.set_shader_parameter("ways", tex)
+		smat.set_shader_parameter("rows", float(ways.size()))
+	smat.set_shader_parameter("away", away.normalized())
+	smat.set_shader_parameter("still", 1.0 if GameSettings.reduce_motion else 0.0)
+	smat.set_shader_parameter("hide_to", near)
+	var smi := _put_multi(parent, sm, Vector3.ZERO, smat, 0.0, 0.0, false)
+	smi.name = "FolkShade"
+	smi.custom_aabb = AABB(Vector3(-reach, -2, -reach), Vector3(reach * 2.0, 40, reach * 2.0))
 
 
 ## Beasts at grass on the island (paint_world.py): {kind: [[place, turn, grazing, size]]}.
