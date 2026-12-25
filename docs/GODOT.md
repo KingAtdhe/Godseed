@@ -2436,4 +2436,6 @@ code, rendered from the game's own models or cut from art/ui.
   end shows the leader on the band, the spoils (`Game.spoils`, the same numbers as `finish_battle`, changes nothing) and who fell.
 - **Veil** (`veil.gd`): every change of scene closes and opens behind the god's sign; from the title over a painting with a word of
   advice. A second call while one runs is dropped. Panels and cards come up with `UiKit.appear`; Less motion: neither.
+- **Languages**: a word built by code or used by a medal is not seen by the scan: it goes into `tools/text/words.txt` (Season, Godwell and
+  Retreat had silently lost their translations when their old buttons went; put back from git).
 - Pictures of every screen: `tests/probes/ui50_shots.gd` (ONLY, BIG, EARLY, DOMAIN, GODSEED_LANG).
