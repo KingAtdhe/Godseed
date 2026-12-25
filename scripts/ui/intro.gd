@@ -150,6 +150,7 @@ func _to_cards() -> void:
 	col.add_child(c)
 	_plant = UiKit.button(c, "Plant this seed", _plant_seed, 460, 90)
 	_plant.disabled = true
+	_plant.set_meta("primary", true)
 	_select(Game.domain, false)
 
 
@@ -178,6 +179,31 @@ func _card(parent: Control, dm: String) -> Button:
 	hall.offset_bottom = -6
 	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(hall)
+	# the god from head to foot, the words over a dark fall at his feet
+	var fig := TextureRect.new()
+	fig.texture = Gallery.figure(d["bodies"][0])
+	fig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fig.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fig.anchor_right = 1.0
+	fig.anchor_bottom = 0.74
+	fig.offset_left = 14
+	fig.offset_right = -14
+	fig.offset_top = 26
+	fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(fig)
+	var fall := TextureRect.new()
+	fall.texture = UiSkin.tex("shade_top")
+	fall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fall.flip_v = true
+	fall.anchor_right = 1.0
+	fall.anchor_bottom = 1.0
+	fall.anchor_top = 0.34
+	fall.offset_left = 8
+	fall.offset_right = -8
+	fall.offset_bottom = -8
+	fall.self_modulate = Color(1, 1, 1, 1.2)
+	fall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(fall)
 	var frame := Panel.new()
 	frame.name = "Frame"
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -192,13 +218,7 @@ func _card(parent: Control, dm: String) -> Button:
 	v.add_theme_constant_override("separation", 10)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	var pic := TextureRect.new()
-	pic.texture = Icons.portrait(d["bodies"][0])
-	pic.custom_minimum_size = Vector2(0, (290 if Lang.code == "en" else 225) if not GameSettings.big_text else (138 if Lang.code == "en" else 80))
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(pic)
+	v.alignment = BoxContainer.ALIGNMENT_END
 	var name_l := UiKit.label(v, d["name"], 40, d["col"], true)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var god_l := UiKit.label(v, d["god"], 22, Color(1.0, 0.93, 0.8))
@@ -222,7 +242,7 @@ func _select(dm: String, speak: bool) -> void:
 	_pick = dm
 	for k in _cards:
 		(_cards[k] as Button).button_pressed = k == dm
-		(_cards[k] as Button).modulate = Color.WHITE if k == dm else Color(0.62, 0.62, 0.62)
+		(_cards[k] as Button).modulate = Color.WHITE if k == dm else Color(0.74, 0.74, 0.76)
 		(_cards[k].get_node("Frame") as Panel).add_theme_stylebox_override("panel",
 				UiSkin.panel("panel_grand" if k == dm else "panel", 10.0, true))
 	_plant.disabled = false
@@ -242,4 +262,5 @@ func _plant_seed() -> void:
 		Game.champion = Tutorial.first_champion(_pick)
 		Game.champs = {Game.champion: Champions.new_entry()}
 	Game.save_game()
-	get_tree().change_scene_to_file(CITY if Game.tut >= 0 else "res://scenes/world/WorldMap.tscn")
+	Veil.sign = Game.domain
+	Veil.go(get_tree(), CITY if Game.tut >= 0 else "res://scenes/world/WorldMap.tscn")

@@ -10,7 +10,6 @@ var tall: Texture2D        # for tall / square plates (optional)
 var tall_margin := 26.0
 var always_tall := false
 var tint := Color.WHITE
-var tint_tall := Color.WHITE   # the square texture comes in one colour: warmed when pressed, greyed when disabled
 
 
 static func make(t: Texture2D, cap_px: float, pad_x: float, pad_y: float, tall_tex: Texture2D = null,
@@ -36,7 +35,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
 		var m := minf(tall_margin, minf(w, h) * 0.4)
 		RenderingServer.canvas_item_add_nine_patch(ci, rect, Rect2(Vector2.ZERO, tall.get_size()), tall.get_rid(),
 				Vector2(m, m), Vector2(m, m), RenderingServer.NINE_PATCH_STRETCH, RenderingServer.NINE_PATCH_STRETCH,
-				true, tint * tint_tall)
+				true, tint)
 		return
 	plate(ci, rect, tex, cap, tint)
 

@@ -23,6 +23,8 @@ var _ui: CanvasLayer
 var _blockers: Array[Control] = []
 var _res_labels := {}
 var _status: Label
+var _top := {}
+var _collect_btn: Button
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _panel_id := ""
@@ -829,18 +831,27 @@ func _update_label(id: String) -> void:
 	var d: Dictionary = Buildings.DEFS[id]
 	var lv := Game.level(id)
 	var job := _job(id)
+	l.set_meta("build", false)
+	l.set_meta("level", "")
 	if not job.is_empty():
 		l.text = Lang.f("%s to level %d  %s", [d["name"], int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
+		l.set_meta("words", "%s  %s" % [Lang.t(d["name"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))])
+		l.set_meta("level", str(int(job["to"])))
 		l.modulate = Color(1.0, 0.85, 0.45)
 		l.set_meta("busy", true)   # CityOverlay: the amber plaque
 	elif lv > 0:
 		l.set_meta("busy", false)
 		l.text = Lang.f("%s  %d", [d["name"], lv])
+		l.set_meta("words", Lang.t(d["name"]))
+		l.set_meta("level", str(lv))
 		l.modulate = Color.WHITE
 	else:
 		var why := Game.build_block(id)
 		var open := why == "" or why in ["Not enough resources", "All builders busy"]
 		l.text = Lang.f("Build %s", d["name"]) if open else ""   # locked plots stay quiet (their card says why)
+		l.set_meta("busy", false)
+		l.set_meta("build", true)
+		l.set_meta("words", Lang.t(d["name"]))
 		l.modulate = Color(0.85, 0.95, 0.75) if why == "" else Color(0.85, 0.85, 0.8)
 	var b: Sprite3D = p["bubble"]
 	var cap := Buildings.storage(id, lv)
@@ -853,9 +864,10 @@ func _walls_name() -> Array:
 	var nm: String = Buildings.DEFS["walls"]["name"]
 	var job := _job("walls")
 	if not job.is_empty():
-		return [at, Lang.f("%s to level %d  %s", [nm, int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))]), true]
+		return [at, Lang.f("%s to level %d  %s", [nm, int(job["to"]), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))]), true,
+				"%s  %s" % [Lang.t(nm), WorldOverlay._clock(float(job["left"]) / Game.bonus("build_speed"))], str(int(job["to"]))]
 	var lv := Game.level("walls")
-	return [at, Lang.f("%s  %d", [nm, lv]) if lv > 0 else Lang.f("Build %s", nm), false]
+	return [at, Lang.f("%s  %d", [nm, lv]) if lv > 0 else Lang.f("Build %s", nm), false, Lang.t(nm), str(lv) if lv > 0 else ""]
 
 
 func _job(id: String) -> Dictionary:
@@ -964,8 +976,6 @@ func _offer_notifications() -> void:
 
 
 func _on_changed() -> void:
-	for r in Game.RES:
-		_res_labels[r].text = UiKit.short(int(Game.resources[r]))
 	var rebuilt := false
 	for id in plots:
 		if int(_shown_levels.get(id, -1)) != Game.level(id):
@@ -986,9 +996,7 @@ func _process(delta: float) -> void:
 		SfxBus.soft("train")
 		_show_toast(_later)
 		_later = ""
-	var sub = get_node("/root/Sfx").get("_sub")   # the god speaks, centred up there: the status line goes under it
-	_status.position.y = sub.get_global_rect().end.y + 6.0 if sub is Control and sub.visible \
-			and sub.get_global_rect().intersects(Rect2(Vector2(16, 72), _status.size)) else 72.0
+	_status.position.y = Hud.TOP_FOOT + (MissionCard.H + 8.0 if _missions_btn.visible else 0.0)
 	if _toast and _toast.modulate.a > 0.01 and (_card_open() != _toast_lane or (_toast_lane and (UiKit.lane_free(_panel) < _toast_room - 1.0 or UiKit.on_subtitle(_toast)))):   # a card opened under a toast
 		_place_toast()
 	if _guide:
@@ -1030,9 +1038,34 @@ func _scale_labels() -> void:
 			b.pixel_size = 0.03 * maxf(k, 0.5)
 
 
+## Opens a panel of the world map (the god, the season): they are made there.
+func _to_world(panel: String) -> void:
+	if Game.tut >= 0:   # the first lessons lead there themselves
+		return
+	MissionCard.pending = {"to": "panel", "panel": panel}
+	Veil.go(get_tree(), WORLD)
+
+
+func _open_menu() -> void:
+	var on := Game.tut < 0
+	var ke := Game.event_ready()
+	var kr := Game.rites_ready() + Saga.ready(Game)
+	var km := Game.mail_unread()
+	GameMenu.open(self, [["Daily Rites", Icons.res("ui_rites"), _to_world.bind("rites"), str(kr) if kr > 0 else "", true],
+			["Mail", Icons.res("ui_mail"), _to_world.bind("mail"), str(km) if km > 0 else ""],
+			["Weekly event", Icons.res("ui_event"), _to_world.bind("event"), str(ke) if ke > 0 else "", true],
+			["Powers & Aspects", Icons.res("ui_powers"), _to_world.bind("powers")],
+			["God & champion", Icons.res("ui_god"), _to_world.bind("heroes")]] if on else [])
+
+
 func _update_status() -> void:
+	Hud.refresh_top(_top)
+	var ready := 0
+	for id in Game.buildings:
+		if Buildings.storage(id, Game.level(id)) > 0.0 and Game.ready_output(id) >= Buildings.storage(id, Game.level(id)) * 0.25:
+			ready += 1
+	Hud.badge(_collect_btn, str(ready) if ready > 0 else "", true)
 	var parts := PackedStringArray()
-	parts.append(Lang.f("%s stage  ·  Day %d", [Game.stage_name(), Game.day]))
 	parts.append(Lang.f("Builders %d/%d", [Game.build_queue.size(), Game.builders()]))
 	for j in Game.build_queue:
 		parts.append(Lang.f("%s to level %d  %s", [Buildings.DEFS[j["id"]]["name"], int(j["to"]),
@@ -1054,27 +1087,18 @@ func _update_status() -> void:
 var _status_parts := PackedStringArray()
 
 
-## The status line: one line left of the buttons (316 wide, from y 80), on two where that is too narrow; while a card
-## reaches up there, one item a line in the column beside it (the line ran on under the card, cut off).
+## What is being built and studied, one item a line under the running mission.
 func _place_status() -> void:
-	var view := get_viewport().get_visible_rect().size.x
-	var lane := _panel.visible and _panel.get_global_rect().position.y < UiKit.CHIPS_FOOT
-	_status.text = ("\n" if lane else "   |   ").join(_status_parts)
-	var room := view - 370.0
-	var fs := 24
-	while not lane and fs > 19 and _status.get_theme_font("font").get_string_size(_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 62.0 > room:
-		fs -= 1
-	UiKit.chip(_status, UiKit.lane_free(_panel) if lane else room, fs, 20)
+	_status.text = "\n".join(_status_parts)
+	UiKit.chip(_status, 326.0, 22, 21)
 
 
 ## Where the god's subtitle goes while a card reaches up under the top bar: the bar, right of the stocks (Sfx._place_sub).
 func subtitle_bar() -> Rect2:
 	if UiKit.open_top(_panel) > UiKit.SUBTITLE_FOOT:
 		return Rect2()
-	var x := 0.0
-	for r in _res_labels:
-		x = maxf(x, _res_labels[r].get_global_rect().end.x + 20.0)
-	return Rect2(x, 2.0, _panel.get_viewport_rect().size.x - x - 8.0, 60.0)
+	var x: float = _top["troops"].get_global_rect().position.x - 6.0
+	return Rect2(x, 4.0, _panel.get_viewport_rect().size.x - x - 88.0, 64.0)
 
 
 # ------------------------------------------------------------------------------------------------------ input
@@ -1209,62 +1233,48 @@ func _build_hud() -> void:
 	names.walls = _walls_name
 	names.blockers = _blockers   # the same list: what is added to it later counts too
 	_ui.add_child(names)
-	var top := PanelContainer.new()
-	top.add_theme_stylebox_override("panel", UiSkin.topbar())
-	top.anchor_right = 1.0
-	_ui.add_child(top)
-	_blockers.append(top)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 26)
-	top.add_child(hb)
-	for r in Game.RES:
-		var box := HBoxContainer.new()
-		box.add_theme_constant_override("separation", 6)
-		hb.add_child(box)
-		HoldCard.on(box, Details.resource.bind(r))
-		var ic := TextureRect.new()
-		ic.texture = Icons.res(r)
-		ic.custom_minimum_size = Vector2(40, 40)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		box.add_child(ic)
-		var l := UiKit.label(box, "0", 28)
-		_res_labels[r] = l
+	Veil.sign = Game.domain
+	_top = Hud.top(_ui, func(): _to_world("god"), func(): _to_world("season"), _open_menu)
+	_res_labels = _top["chips"]
+	_blockers.append_array([_top["god"], _top["row"], _top["day"], _top["menu"]])
+	_missions_btn = MissionCard.tracker(_ui, self)
+	_missions_btn.position = Vector2(12, Hud.TOP_FOOT)
+	_blockers.append(_missions_btn)
 	_status = Label.new()
-	_status.position = Vector2(16, 72)
-	_status.add_theme_font_size_override("font_size", 24)
-	_status.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
-	_status.add_theme_color_override("font_outline_color", Color.BLACK)
-	_status.add_theme_constant_override("outline_size", 6)
+	_status.position = Vector2(12, Hud.TOP_FOOT)
+	_status.add_theme_font_size_override("font_size", 22)
+	_status.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
+	_status.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.9))
+	_status.add_theme_constant_override("outline_size", 5)
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	HoldCard.on(_status, Details.city)
 	_ui.add_child(_status)
 	_blockers.append(_status)
 	var nav := VBoxContainer.new()
+	nav.name = "Nav"
+	nav.add_theme_constant_override("separation", 5)
 	nav.anchor_left = 1.0
 	nav.anchor_right = 1.0
-	nav.offset_left = -316
+	nav.anchor_top = 1.0
+	nav.anchor_bottom = 1.0
 	nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	nav.offset_right = -16
-	nav.offset_top = 80
-	nav.add_theme_constant_override("separation", 12)
+	nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	nav.offset_right = -6
+	nav.offset_left = -6 - 144
+	nav.offset_bottom = -6
+	nav.offset_top = -6
 	_ui.add_child(nav)
 	_blockers.append(nav)
-	UiKit.button(nav, "World map", func():
-		get_tree().change_scene_to_file(WORLD), 284, 72)
-	UiKit.button(nav, "Collect all", func():
+	Hud.medal(nav, "Research", Icons.res("ui_codex"), func(): _open("academy"), 88.0, "medal", 144.0)
+	_collect_btn = Hud.medal(nav, "Collect all", Icons.res("ui_gather"), func():
 		var got := Game.collect_all()
 		if got.is_empty():
 			SfxBus.play("error")
 			_show_toast("Nothing to collect yet.")
 		else:
 			SfxBus.play("collect")
-			_show_toast(Lang.f("Collected %s", _res_text(got))), 284, 72)
-	UiKit.button(nav, "Research", func(): _open("academy"), 284, 72)
-	_missions_btn = UiKit.button(nav, "Missions", func(): MissionCard.open(self), 284, 72)
-	MissionCard.dress(_missions_btn)
-	for b in nav.get_children():   # the column stays as wide as the cards leave for it: "Collect all" made it 339
-		b.set_meta("fit_w", 318.0)
+			_show_toast(Lang.f("Collected %s", _res_text(got))), 88.0, "medal", 144.0)
+	Hud.medal(nav, "World map", Icons.res("ui_map"), func(): Veil.go(get_tree(), WORLD), 122.0, "medal_big", 144.0)
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
@@ -1330,12 +1340,13 @@ func _place_toast() -> void:
 	_toast_lane = _card_open()
 	# one place (UiKit.place_toast): under the status line with nothing open; with a panel open, the lane at the foot
 	# of the left column, beside the panel
-	var y := maxf(132.0, _status.get_global_rect().end.y + 10.0) if _status.visible else 132.0
+	var y := 132.0
+	var foot := _status.get_global_rect().end.y + 10.0
 	if _guide and _guide._panel.is_visible_in_tree():
 		y = maxf(y, _guide._panel.get_global_rect().end.y + 8.0)
 	var view := _toast.get_viewport_rect().size
 	_toast_room = UiKit.lane_free(_panel)
-	UiKit.place_toast(_toast, _toast_lane, y, 340.0, y, view.y - 20.0, _toast_room)
+	UiKit.place_toast(_toast, _toast_lane, y, 340.0, foot, view.y - 20.0, _toast_room)
 
 
 func _notification(what: int) -> void:
@@ -1345,7 +1356,7 @@ func _notification(what: int) -> void:
 		if _panel.visible:
 			_close()
 		else:
-			get_tree().change_scene_to_file(WORLD)
+			Veil.go(get_tree(), WORLD)
 
 
 static func _res_text(c: Dictionary) -> String:
@@ -1381,7 +1392,7 @@ func mission_go(go: Dictionary) -> void:
 		return
 	if String(go.get("to", "")) != "city":
 		MissionCard.pending = go
-		get_tree().change_scene_to_file(WORLD)
+		Veil.go(get_tree(), WORLD)
 		return
 	var id := String(go.get("building", "sanctum"))
 	if not Buildings.DEFS.has(id):
@@ -1403,6 +1414,8 @@ func mission_go(go: Dictionary) -> void:
 func _clear() -> void:
 	if not _panel.visible:   # opening, not a refresh
 		SfxBus.play("panel_open")
+		UiKit.appear(_panel)
+	_panel.set_meta("shift", (Hud.SIDE_L - Hud.SIDE_R) * 0.5)
 	for c in _panel_box.get_children():
 		_panel_box.remove_child(c)
 		c.queue_free()
@@ -1417,7 +1430,7 @@ func _close() -> void:
 
 ## The widest a card may be and leave the buttons on the right alone.
 func _room() -> float:
-	return clampf(_panel.get_viewport_rect().size.x - 2.0 * 340.0 - 78.0, 720.0, 1212.0)
+	return clampf(_panel.get_viewport_rect().size.x - Hud.SIDE_L - Hud.SIDE_R - 78.0, 720.0, 1212.0)
 
 
 func _line(t: String, size: int = 25, col: Color = Color.WHITE) -> Label:
@@ -1480,35 +1493,88 @@ func _open(id: String) -> void:
 	var strip := UiSkin.header(_panel_box, Lang.f("%s  ·  level %d", [d["name"], lv]) if lv > 0 else d["name"], HEADS.get(id, "city"), 38)
 	UiKit.shrink(strip, minf(960.0, _room()) - 84.0 - 62.0)   # beside the X
 	UiKit.close_x(strip, _close)
-	_line(d["text"], 24, Color(0.85, 0.82, 0.76))
+	# the building itself at the left, what it is and does beside it
+	var w := minf(960.0, _room()) if id != "academy" else _room()
+	var pic: Texture2D = null
+	if ResourceLoader.exists("res://art/ui/buildings/%s.webp" % id):
+		pic = load("res://art/ui/buildings/%s.webp" % id)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 16)
+	_panel_box.add_child(body)
+	var side := 232.0 if id != "academy" else 128.0
+	if pic:
+		var frame := Panel.new()
+		frame.custom_minimum_size = Vector2(side, side)
+		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		frame.add_theme_stylebox_override("panel", UiSkin.tray("slot"))
+		body.add_child(frame)
+		var p := UiKit.picture(pic, side - 12.0)
+		p.position = Vector2(6, 6)
+		p.size = Vector2(side - 12.0, side - 12.0)
+		if lv <= 0:
+			p.modulate = Color(0.55, 0.55, 0.62)
+		frame.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.add_child(col)
+	var cw := w - (side + 16.0 if pic else 0.0)
+	col.custom_minimum_size = Vector2(cw, 0)
+	Gallery._wrap(col, d["text"], 22, Color(0.92, 0.87, 0.78), cw)
 	var now := _effect(id, lv)
-	if now != "" and (id != "academy" or _room() >= 1000.0):   # (larger text: the researches need the room, and say how far they went)
-		_line(Lang.f("Now: %s", now), 25)
+	if now != "" and id != "academy":   # (its researches need the room, and say how far they went)
+		var nr := Gallery.tray(col, "row", 12)
+		nr.add_child(UiKit.picture(Icons.res(d["out"] if d.has("out") else "ui_check"), 34))
+		Gallery._wrap(nr, Lang.f("Now: %s", now), 22, Color(1.0, 0.96, 0.88), cw - 74.0)
 	if d.has("out") and lv > 0:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		_panel_box.add_child(row)
-		UiKit.label(row, Lang.f("Ready: %d %s", [Game.ready_output(id), d["out"]]), 26, Game.RES_COL[d["out"]].lightened(0.3))
-		UiKit.button(row, "Collect", func():
+		row.add_theme_constant_override("separation", 12)
+		col.add_child(row)
+		row.add_child(UiKit.picture(Icons.res(d["out"]), 44))
+		var cap := Buildings.storage(id, lv)
+		var rb := Gallery.bar(row, Game.ready_output(id), cap, "%s / %s" % [Lang.group(int(Game.ready_output(id))), Lang.group(int(cap))], 36.0, 21)
+		rb.name = "Ready"
+		var cb := UiKit.button(row, "Collect", func():
 			_collect(id)
-			_open(id), 220, 64)
+			_open(id), 200, 62)
+		cb.add_theme_font_size_override("font_size", 25)
+		cb.set_meta("fit_w", 230.0)
 	if not _job(id).is_empty():
+		var job := _job(id)
 		var trow := HBoxContainer.new()
-		trow.add_theme_constant_override("separation", 14)
-		_panel_box.add_child(trow)
-		var timer := UiKit.label(trow, _timer_text(id), 26, Color(1.0, 0.85, 0.45))
-		timer.name = "Timer"
-		timer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 240, 60)
+		trow.add_theme_constant_override("separation", 12)
+		col.add_child(trow)
+		trow.add_child(UiKit.picture(Icons.res("ui_build"), 44))
+		var whole := maxf(1.0, float(job.get("total", job["left"])))
+		var tb := Gallery.bar(trow, whole - float(job["left"]), whole, _timer_text(id), 40.0, 21)
+		tb.get_child(0).name = "Timer"
+		var sb := UiKit.button(trow, "Speed up", func(): SpeedupModal.open(_ui, "build:" + id, d["name"]), 210, 62)
+		sb.add_theme_font_size_override("font_size", 24)
+		sb.set_meta("fit_w", 240.0)
 	var why := Game.build_block(id)
 	if lv < Buildings.MAX_LEVEL and _job(id).is_empty():
 		var nxt := _effect(id, lv + 1)
-		_line(Lang.f("Level %d (%s):  %s   ·   %s" if nxt != "" else "Level %d%s:  %s   ·   %s", [lv + 1, nxt,
-				_res_text(Buildings.build_cost(id, lv + 1)),
-				WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed"))]), 24)
+		var nr := Gallery.tray(col, "row", 12)
+		(nr.get_parent() as Control).name = "Next"
+		var nv := VBoxContainer.new()
+		nv.add_theme_constant_override("separation", 2)
+		nr.add_child(nv)
+		var nl := UiKit.label(nv, Lang.f("Level %d", lv + 1), 23, UiKit.GOLD, true)
+		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if nxt != "":
+			Gallery._wrap(nv, nxt, 20, Color(0.92, 0.87, 0.78), cw - 40.0)
+		var pay := HFlowContainer.new()
+		pay.add_theme_constant_override("h_separation", 16)
+		pay.custom_minimum_size = Vector2(cw - 40.0, 0)
+		nv.add_child(pay)
+		var cost := Buildings.build_cost(id, lv + 1)
+		for r in Game.RES:
+			if int(cost.get(r, 0)) > 0:
+				_pay(pay, Icons.res(r), UiKit.short(int(cost[r])), int(Game.resources[r]) >= int(cost[r]))
+		_pay(pay, Icons.res("ui_wait"), WorldOverlay._clock(Buildings.build_time(id, lv + 1) / Game.bonus("build_speed")), true)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 14)
-	_panel_box.add_child(row2)
+	(col if id != "academy" else _panel_box).add_child(row2)
 	if _job(id).is_empty() and lv < Buildings.MAX_LEVEL:
 		var b := UiKit.button(row2, "Build" if lv == 0 else "Upgrade", func():
 			var r := Game.start_build(id)
@@ -1517,24 +1583,35 @@ func _open(id: String) -> void:
 				_show_toast(r)
 			else:
 				SfxBus.play("build_start")
-				_open(id), 300 if id != "academy" else 240, 76)
+				_open(id), 280 if id != "academy" else 240, 72)
+		b.add_theme_font_size_override("font_size", 28)
 		b.disabled = why != ""
 		b.set_meta("fit_w", b.custom_minimum_size.x)
 		HoldCard.on(row2, Details.building.bind(id, _effect))
 		if why != "":
-			var wl := UiKit.label(row2, why, 24, Color(1.0, 0.6, 0.5))
+			var wl := UiKit.label(row2, why, 23, Color(1.0, 0.66, 0.55))
 			wl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if d.has("cls") and lv > 0:
 		UiKit.button(row2, "Train", func():
-			get_tree().change_scene_to_file(WORLD)
+			Veil.go(get_tree(), WORLD)
 			Game.set_meta("open_city_panel", d["cls"]), 240, 76)
 	if id == "academy":
 		_research_rows(row2)
 	if id == "hospital" and not Game.wounded.is_empty():
 		_line(Lang.f("Healing: %s", _wounded_text()), 24, Color(0.75, 0.95, 0.75))
 	_panel.visible = true
+
+
+## A picture and an amount, red when the stock is short.
+func _pay(parent: Node, icon: Texture2D, words: String, enough: bool) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(h)
+	h.add_child(UiKit.picture(icon, 34))
+	UiKit.label(h, words, 23, Color(1.0, 0.95, 0.86) if enough else Color(1.0, 0.55, 0.45)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _wounded_text() -> String:
@@ -1544,33 +1621,11 @@ func _wounded_text() -> String:
 	return ", ".join(parts)
 
 
-static var _research_fs := 21      # the letters that fitted last time (this window, this language)
-static var _research_for := ""
-
-
-## The Academy's list without scrolling: letters a step smaller (down to 16) while the card is taller than its room
-## (16:9 with larger text: two columns, 20-30 units too many).
-func _research_fit(grid: GridContainer) -> void:
-	var tree := get_tree()   # kept: the city can be left while this waits, and has no tree then
-	while tree and _research_fs > 16:
-		await tree.process_frame
-		await tree.process_frame
-		if not is_inside_tree() or not is_instance_valid(grid) or not grid.is_visible_in_tree():
-			return
-		var sc := _panel_box.get_parent() as ScrollContainer
-		if _panel_box.get_combined_minimum_size().y <= sc.get_viewport_rect().size.y - 130.0:   # (UiKit.scroll_into's room)
-			return
-		_research_fs -= 1
-		for b in grid.get_children():
-			b.add_theme_font_size_override("font_size", mini(b.get_theme_font_size("font_size"), _research_fs))
-			UiKit.wrap_text(b)
+const RESEARCH_ICON := {"harvest": "ui_gather", "masonry": "ui_build", "husbandry": "grain", "drill": "ui_attack", "plate": "ui_defend",
+	"logistics": "ui_banner", "roads": "ui_march", "devotion": "faith", "litany": "ui_powers"}
 
 
 func _research_rows(row: HBoxContainer) -> void:
-	var here := "%s %s" % [Lang.code, get_viewport().get_visible_rect().size]
-	if _research_for != here:
-		_research_for = here
-		_research_fs = 21
 	if not Game.research_job.is_empty():
 		# beside Upgrade: a row of its own made the card scroll at 16:9 with larger text
 		var sb := UiKit.button(row, "Speed up research", func(): SpeedupModal.open(_ui, "research", "Research"), 280, 76)
@@ -1590,23 +1645,54 @@ func _research_rows(row: HBoxContainer) -> void:
 		var lv := int(Game.research.get(id, 0))
 		var why := Game.research_block(id)
 		var running: bool = not Game.research_job.is_empty() and Game.research_job["id"] == id
-		var txt := Lang.f("%s %d/5  ·  %s", [r["name"], lv, r["text"]])
-		if running:
-			txt += "\n" + Lang.f("researching level %d", int(Game.research_job["to"]))
-		elif lv < 5:
-			txt += "\n%s  ·  %s" % [_res_text(Buildings.research_cost(lv + 1)),
-					WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed"))]
+		var cw := floorf((_room() - 12.0 * (cols - 1)) / cols)
 		var b := Button.new()
-		b.text = txt
-		b.custom_minimum_size = Vector2(floorf((_room() - 12.0 * (cols - 1)) / cols), 0)
-		b.set_meta("bare", true)   # the square-cornered plate: two or three lines of plain text
-		UiSkin.clear_ends(b, 0.0, true)
-		b.add_theme_font_override("font", ThemeDB.fallback_font)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", mini(21 if cols == 2 else 20, _research_fs))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.name = "R_" + id
+		b.tooltip_text = ""
+		b.custom_minimum_size = Vector2(cw, 80)
+		b.set_meta("bare", true)
+		for st in [["normal", "row"], ["hover", "row"], ["pressed", "row_gold"], ["disabled", "slot" if not running else "row_gold"]]:
+			b.add_theme_stylebox_override(st[0], UiSkin.tray(st[1], 14.0, 9.0))
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = why != ""
+		var dim := why != "" and not running and lv < 5
+		# its sign, its name over what it gives, the price or how long still
+		var ic := UiKit.picture(Icons.res(RESEARCH_ICON.get(id, "domain_" + String(r.get("domain", Game.domain)))), 52)
+		ic.position = Vector2(8, 14)
+		ic.size = Vector2(52, 52)
+		ic.modulate = Color(0.55, 0.55, 0.58) if dim else Color.WHITE
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
+		var v := VBoxContainer.new()
+		v.position = Vector2(68, 5)
+		v.size = Vector2(cw - 78.0, 70)
+		v.add_theme_constant_override("separation", -2)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(v)
+		var top := HBoxContainer.new()
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(top)
+		var nm := UiKit.label(top, r["name"], 21, Color(1.0, 0.90, 0.66) if not dim else Color(0.78, 0.73, 0.64))
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UiKit.shrink(nm, cw - 130.0)
+		UiKit.label(top, "%d/5" % lv, 21, Color(1.0, 0.96, 0.86) if lv > 0 else Color(0.78, 0.73, 0.66))
+		var tx := UiKit.label(v, r["text"], 19, Color(0.93, 0.88, 0.80) if not dim else Color(0.70, 0.66, 0.60))
+		UiKit.shrink(tx, cw - 80.0)
+		var pay := HBoxContainer.new()
+		pay.add_theme_constant_override("separation", 4)
+		pay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(pay)
+		if running:
+			UiKit.shrink(UiKit.label(pay, Lang.f("researching level %d", int(Game.research_job["to"])), 19, Color(1.0, 0.86, 0.5)), cw - 80.0)
+		elif lv < 5:
+			var cost := Buildings.research_cost(lv + 1)
+			for k in Game.RES:
+				if int(cost.get(k, 0)) > 0:
+					pay.add_child(UiKit.picture(Icons.res(k), 22))
+					UiKit.label(pay, UiKit.short(int(cost[k])) + " ", 18, Color(0.93, 0.88, 0.80) if int(Game.resources[k]) >= int(cost[k]) else Color(1.0, 0.55, 0.45))
+			pay.add_child(UiKit.picture(Icons.res("ui_wait"), 22))
+			UiKit.label(pay, WorldOverlay._clock(Buildings.research_time(lv + 1) / Game.bonus("build_speed")), 18, Color(0.93, 0.88, 0.80))
 		HoldCard.on(b, Details.research.bind(id))
 		b.pressed.connect(func():
 			var w := Game.start_research(id)
@@ -1617,5 +1703,3 @@ func _research_rows(row: HBoxContainer) -> void:
 				SfxBus.play("research")
 			_open("academy"))
 		grid.add_child(b)
-		UiKit.wrap_text(b, b.custom_minimum_size.x)
-	_research_fit(grid)

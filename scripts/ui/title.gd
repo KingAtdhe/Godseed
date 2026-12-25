@@ -23,12 +23,12 @@ func _ready() -> void:
 	# darken towards the bottom and the left, where the menu is
 	var shade := TextureRect.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(0, 0, 0, 0.05))
-	g.set_color(1, Color(0.02, 0.01, 0.0, 0.82))
+	g.set_color(0, Color(0.03, 0.02, 0.015, 0.0))
+	g.set_color(1, Color(0.03, 0.02, 0.015, 0.55))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
-	gt.fill_from = Vector2(0.75, 0.0)
-	gt.fill_to = Vector2(0.0, 1.0)
+	gt.fill_from = Vector2(0.42, 0.0)
+	gt.fill_to = Vector2(0.0, 0.0)
 	shade.texture = gt
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -62,11 +62,13 @@ func _ready() -> void:
 	_menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_menu)
 	if Game.has_save() and Game.save_summary() != "":
-		UiKit.button(_menu, "Continue", _continue)
+		UiKit.button(_menu, "Continue", _continue).set_meta("primary", true)
 		var info := UiKit.label(_menu, Game.save_summary(), 24, Color(0.85, 0.82, 0.76))
 		info.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		info.add_theme_constant_override("outline_size", 6)
-	UiKit.button(_menu, "New realm", _ask_new)
+	var nr := UiKit.button(_menu, "New realm", _ask_new)
+	if _menu.get_child_count() == 1:   # nothing to go on with: this is the way in
+		nr.set_meta("primary", true)
 	UiKit.button(_menu, "Settings", func(): UiKit.settings_modal(self))
 	if OS.get_name() != "iOS":
 		UiKit.button(_menu, "Quit", func(): get_tree().quit())
@@ -81,19 +83,22 @@ func _ready() -> void:
 	_loading.offset_right = -60
 	_loading.offset_bottom = -40
 	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var ver := UiKit.label(self, "Prototype build · Season 1", 20, Color(0.95, 0.92, 0.85))
+	var ver := UiKit.label(self, "Prototype build · Season 1", 18, Color(0.95, 0.92, 0.85, 0.72))   # out of the picture's way
 	ver.anchor_left = 1.0
 	ver.anchor_right = 1.0
+	ver.anchor_top = 1.0
+	ver.anchor_bottom = 1.0
 	ver.offset_left = -420
-	ver.offset_right = -30
-	ver.offset_top = 24
+	ver.offset_right = -24
+	ver.offset_top = -38
+	ver.offset_bottom = -12
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_pack = UiKit.label(self, "", 22, Color(0.95, 0.88, 0.7))
 	_pack.anchor_left = 1.0
 	_pack.anchor_right = 1.0
 	_pack.offset_left = -760
 	_pack.offset_right = -30
-	_pack.offset_top = 56
+	_pack.offset_top = 20
 	_pack.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_pack.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_pack.add_theme_constant_override("outline_size", 6)
@@ -154,4 +159,6 @@ func _go(start: Callable, text: String, to: String = WORLD) -> void:
 	# a realm still in its tutorial goes back to where the tutorial is
 	if to == WORLD and Game.tut >= 0 and Tutorial.WHERE.get(Game.tut, "world") == "city":
 		to = "res://scenes/city/City.tscn"
-	get_tree().change_scene_to_file(to)
+	if to == WORLD or Game.tut >= 0:
+		Veil.sign = Game.domain
+	Veil.go(get_tree(), to, true, text)

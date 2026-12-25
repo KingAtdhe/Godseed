@@ -138,8 +138,16 @@ msgid "%s is marching on your city!"
 msgstr "En marche vers ta cité : %s !"
 
 #: scripts/city/city_view.gd
-msgid "%s stage  ·  Day %d"
-msgstr "Stade %s  ·  Jour %d"
+msgid "Daily Rites"
+msgstr "Rites du jour"
+
+#: scripts/city/city_view.gd
+msgid "Mail"
+msgstr "Courrier"
+
+#: scripts/city/city_view.gd
+msgid "Weekly event"
+msgstr "Événement"
 
 #: scripts/city/city_view.gd
 msgid "Builders %d/%d"
@@ -154,8 +162,8 @@ msgid "Wounded %d"
 msgstr "Blessés %d"
 
 #: scripts/city/city_view.gd
-msgid "World map"
-msgstr "Carte du monde"
+msgid "Research"
+msgstr "Recherche"
 
 #: scripts/city/city_view.gd
 msgid "Collect all"
@@ -170,12 +178,8 @@ msgid "Collected %s"
 msgstr "Récolté : %s"
 
 #: scripts/city/city_view.gd
-msgid "Research"
-msgstr "Recherche"
-
-#: scripts/city/city_view.gd
-msgid "Missions"
-msgstr "Missions"
+msgid "World map"
+msgstr "Carte du monde"
 
 #: scripts/city/city_view.gd
 msgid "Upgrading to %d: %s left"
@@ -230,10 +234,6 @@ msgid "Now: %s"
 msgstr "Actuel : %s"
 
 #: scripts/city/city_view.gd
-msgid "Ready: %d %s"
-msgstr "Prêt : %d %s"
-
-#: scripts/city/city_view.gd
 msgid "Collect"
 msgstr "Récolter tout"
 
@@ -242,12 +242,8 @@ msgid "Speed up"
 msgstr "Accélérer"
 
 #: scripts/city/city_view.gd
-msgid "Level %d (%s):  %s   ·   %s"
-msgstr "Niveau %d (%s) :  %s   ·   %s"
-
-#: scripts/city/city_view.gd
-msgid "Level %d%s:  %s   ·   %s"
-msgstr "Niveau %d%s :  %s   ·   %s"
+msgid "Level %d"
+msgstr "Niveau %d"
 
 #: scripts/city/city_view.gd
 msgid "Build"
@@ -274,10 +270,6 @@ msgid "researching level %d"
 msgstr "recherche niveau %d"
 
 #: scripts/game/battlefield.gd
-msgid "Return to map"
-msgstr "Retour à la carte"
-
-#: scripts/game/battlefield.gd
 msgid "Victory"
 msgstr "Victoire"
 
@@ -286,60 +278,8 @@ msgid "Defeat"
 msgstr "Défaite"
 
 #: scripts/game/battlefield.gd
-msgid "Ember host %d   |   Rival warband %d   |   %s"
-msgstr "Armée de Braise %d   |   Bande rivale %d   |   %s"
-
-#: scripts/game/battlefield.gd
-msgid "They march!"
-msgstr "Ils avancent !"
-
-#: scripts/game/battlefield.gd
-msgid "They march in %ds"
-msgstr "Ils avancent dans %d s"
-
-#: scripts/game/battlefield.gd
-msgid "%s   |   Your army %d   |   %s %d"
-msgstr "%s   |   Ton armée %d   |   %s %d"
-
-#: scripts/game/battlefield.gd
-msgid "%s   |   Your march %d   |   %s %d"
-msgstr "%s   |   Ta marche %d   |   %s %d"
-
-#: scripts/game/battlefield.gd
-msgid "Hollow"
-msgstr "Creux"
-
-#: scripts/game/battlefield.gd
-msgid "Defenders"
-msgstr "Défenseurs"
-
-#: scripts/game/battlefield.gd
-msgid "Attackers"
-msgstr "Assaillants"
-
-#: scripts/game/battlefield.gd
-msgid "Besiegers"
-msgstr "Assiégeants"
-
-#: scripts/game/battlefield.gd
-msgid "Guards"
-msgstr "Gardes"
-
-#: scripts/game/battlefield.gd
-msgid "Aim: drag"
-msgstr "Viser : glisser"
-
-#: scripts/game/battlefield.gd
-msgid "Fire Burst"
-msgstr "Jet de feu"
-
-#: scripts/game/battlefield.gd
-msgid "Fire Burst %ds"
-msgstr "Jet de feu %d s"
-
-#: scripts/game/battlefield.gd
-msgid "%s %ds"
-msgstr "%s %d s"
+msgid "%s learns: +%d XP"
+msgstr "%s apprend : +%d XP"
 
 #: scripts/game/battlefield.gd
 msgid "Range"
@@ -378,20 +318,40 @@ msgid "Select all"
 msgstr "Tout choisir"
 
 #: scripts/game/battlefield.gd
-msgid "Clear"
-msgstr "Vider"
-
-#: scripts/game/battlefield.gd
-msgid "Restart"
-msgstr "Recommencer"
-
-#: scripts/game/battlefield.gd
-msgid "Retreat"
-msgstr "Retraite"
-
-#: scripts/game/battlefield.gd
 msgid "Your army fights on its own. Your god's power button helps when it is ready."
 msgstr "Ton armée se bat seule. Le bouton de pouvoir de ton dieu aide dès qu'il est prêt."
+
+#: scripts/game/battlefield.gd
+msgid "They march!"
+msgstr "Ils avancent !"
+
+#: scripts/game/battlefield.gd
+msgid "They march in %ds"
+msgstr "Ils avancent dans %d s"
+
+#: scripts/game/battlefield.gd
+msgid "Your army"
+msgstr "Ton armée"
+
+#: scripts/game/battlefield.gd
+msgid "Rival warband"
+msgstr "Bande rivale"
+
+#: scripts/game/battlefield.gd
+msgid "Your march"
+msgstr "Ta marche"
+
+#: scripts/game/battlefield.gd
+msgid "Aim: drag"
+msgstr "Viser : glisser"
+
+#: scripts/game/battlefield.gd
+msgid "Fire Burst"
+msgstr "Jet de feu"
+
+#: scripts/game/battlefield.gd
+msgid "Divine Blow"
+msgstr "Coup divin"
 
 #: scripts/game/battlefield.gd
 msgid "Your god"
@@ -8261,9 +8221,21 @@ msgstr "le Tyran doré"
 msgid "Crushing Blow"
 msgstr "Coup écrasant"
 
-#: scripts/game/unit_defs.gd
-msgid "Divine Blow"
-msgstr "Coup divin"
+#: scripts/ui/battle_hud.gd
+msgid "Spoils"
+msgstr "Butin"
+
+#: scripts/ui/battle_hud.gd
+msgid "Fallen and wounded"
+msgstr "Tombés et blessés"
+
+#: scripts/ui/battle_hud.gd
+msgid "Nobody fell"
+msgstr "Personne n'est tombé"
+
+#: scripts/ui/battle_hud.gd
+msgid "Return to map"
+msgstr "Retour à la carte"
 
 #: scripts/ui/details.gd
 msgid "Infantry"
@@ -8380,10 +8352,6 @@ msgstr "Les murs arrêtent %d %% de tes dégâts : amène des engins de siège
 #: scripts/ui/details.gd
 msgid "Walls still stop %d%% (%d%% with no siege)."
 msgstr "Les murs arrêtent encore %d %% (%d %% sans engin de siège)."
-
-#: scripts/ui/details.gd
-msgid "Your march"
-msgstr "Ta marche"
 
 #: scripts/ui/details.gd
 msgid "The troops picked below. The War Camp sets how many fit."
@@ -9017,6 +8985,202 @@ msgstr "Recherche : %s, niveau %d sur 5"
 msgid "Pays: %s."
 msgstr "Donne : %s."
 
+#: scripts/ui/gallery.gd
+msgid "Sigils"
+msgstr "Sceaux"
+
+#: scripts/ui/gallery.gd
+msgid "They recruit champions and raise their stars."
+msgstr "Ils recrutent des champions et élèvent leurs étoiles."
+
+#: scripts/ui/gallery.gd
+msgid "The Forge makes champions' gear of them, with Ore."
+msgstr "La Forge en fait, avec du minerai, l'équipement des champions."
+
+#: scripts/ui/gallery.gd
+msgid "Your god and champion"
+msgstr "Ton dieu et ton champion"
+
+#: scripts/ui/gallery.gd
+msgid "In your service"
+msgstr "À ton service"
+
+#: scripts/ui/gallery.gd
+msgid "To recruit"
+msgstr "À recruter"
+
+#: scripts/ui/gallery.gd
+msgid "Lv %d"
+msgstr "Niv. %d"
+
+#: scripts/ui/gallery.gd
+msgid "Your champion is away with a march."
+msgstr "Ton champion est en marche."
+
+#: scripts/ui/gallery.gd
+msgid "No second champion"
+msgstr "Pas de second champion"
+
+#: scripts/ui/gallery.gd
+msgid "Second: %s (Lv%d)"
+msgstr "Second : %s (niv. %d)"
+
+#: scripts/ui/gallery.gd
+msgid "Second champion"
+msgstr "Second champion"
+
+#: scripts/ui/gallery.gd
+msgid "Fights beside your lead champion with its own strength and skill."
+msgstr "Combat aux côtés de ton champion principal, avec sa propre force et sa compétence."
+
+#: scripts/ui/gallery.gd
+msgid "The march's bonuses, talents and gear still come from the lead."
+msgstr "Les bonus, talents et équipements de la marche viennent toujours du premier."
+
+#: scripts/ui/gallery.gd
+msgid "Train champion"
+msgstr "Former le champion"
+
+#: scripts/ui/gallery.gd
+msgid "Recruit: %d Sigils"
+msgstr "Recruter : %d sceaux"
+
+#: scripts/ui/gallery.gd
+msgid "%s joins you."
+msgstr "%s te rejoint."
+
+#: scripts/ui/gallery.gd
+msgid "Kinship"
+msgstr "Parenté"
+
+#: scripts/ui/gallery.gd
+msgid "Leads your marches"
+msgstr "Mène tes marches"
+
+#: scripts/ui/gallery.gd
+msgid "Back"
+msgstr "Retour"
+
+#: scripts/ui/gallery.gd
+msgid "Level, stars, gear"
+msgstr "Niveau, étoiles, équipement"
+
+#: scripts/ui/gallery.gd
+msgid "Talents (%d)"
+msgstr "Talents (%d)"
+
+#: scripts/ui/gallery.gd
+msgid "x%s of a new champion's, with gear, stars and level."
+msgstr "x%s d'un nouveau champion, avec équipement, étoiles et niveau."
+
+#: scripts/ui/gallery.gd
+msgid "XP %d / %d to level %d"
+msgstr "XP %d / %d vers le niveau %d"
+
+#: scripts/ui/gallery.gd
+msgid "Champions learn by leading battles: more for wins and harder Hollow."
+msgstr "Les champions apprennent en menant des batailles : plus pour les victoires et les Creux plus forts."
+
+#: scripts/ui/gallery.gd
+msgid "Star up: %d Sigils"
+msgstr "Étoile : %d sceaux"
+
+#: scripts/ui/gallery.gd
+msgid "Forge level %d"
+msgstr "Forge niveau %d"
+
+#: scripts/ui/gallery.gd
+msgid "%s tier %d"
+msgstr "%s palier %d"
+
+#: scripts/ui/gallery.gd
+msgid "%d talent [point|points] to spend%s."
+msgstr "%d [point|points] de talent à dépenser%s."
+
+#: scripts/ui/gallery.gd
+msgid " (from level %d)"
+msgstr " (dès le niveau %d)"
+
+#: scripts/ui/gallery.gd
+msgid "Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."
+msgstr "Campagne : les marches que mène ce champion. Garnison et Récolte : ta cité, tant que c'est ton champion principal."
+
+#: scripts/ui/gallery.gd
+msgid "Reset talents (50 Ichor)"
+msgstr "Réinitialiser les talents (50 Ichor)"
+
+#: scripts/ui/gallery.gd
+msgid "%d / %d Faith to %s"
+msgstr "%d / %d foi vers %s"
+
+#: scripts/ui/gallery.gd
+msgid "Awakened body"
+msgstr "Corps éveillé"
+
+#: scripts/ui/gallery.gd
+msgid "Chosen"
+msgstr "Choisi"
+
+#: scripts/ui/gallery.gd
+msgid "Choose"
+msgstr "Choisir"
+
+#: scripts/ui/gallery.gd
+msgid "Train %d"
+msgstr "Former %d"
+
+#: scripts/ui/gallery.gd
+msgid "Not enough resources."
+msgstr "Pas assez de ressources."
+
+#: scripts/ui/gallery.gd
+msgid "Locked."
+msgstr "Verrouillé."
+
+#: scripts/ui/gallery.gd
+msgid "The Hollow grow with the level of the place."
+msgstr "Les Creux grandissent avec le niveau du lieu."
+
+#: scripts/ui/game_menu.gd
+msgid "Menu"
+msgstr "Menu"
+
+#: scripts/ui/game_menu.gd
+msgid "Resume"
+msgstr "Reprendre"
+
+#: scripts/ui/game_menu.gd
+msgid "Settings"
+msgstr "Réglages"
+
+#: scripts/ui/game_menu.gd
+msgid "Save"
+msgstr "Garder"
+
+#: scripts/ui/game_menu.gd
+msgid "Realm saved."
+msgstr "Royaume enregistré."
+
+#: scripts/ui/game_menu.gd
+msgid "Save and exit"
+msgstr "Enregistrer et sortir"
+
+#: scripts/ui/hud.gd
+msgid "Wounded %s"
+msgstr "Blessé %s"
+
+#: scripts/ui/hud.gd
+msgid "Recovering %s"
+msgstr "Se remet %s"
+
+#: scripts/ui/hud.gd
+msgid "On the march"
+msgstr "En marche"
+
+#: scripts/ui/hud.gd
+msgid "Day %d"
+msgstr "Jour %d"
+
 #: scripts/ui/intro.gd
 msgid "The world of Vael was once a body: the body of the Maker, the first god."
 msgstr "Le monde de Vael fut jadis un corps : celui du Créateur, le premier dieu."
@@ -9054,10 +9218,6 @@ msgid "All done"
 msgstr "Tout est fait"
 
 #: scripts/ui/mission_card.gd
-msgid "Day %d"
-msgstr "Jour %d"
-
-#: scripts/ui/mission_card.gd
 msgid "Sanctum %d"
 msgstr "Sanctum %d"
 
@@ -9084,6 +9244,10 @@ msgstr "S'ouvre"
 #: scripts/ui/mission_card.gd
 msgid "Done"
 msgstr "Terminé"
+
+#: scripts/ui/mission_card.gd
+msgid "Missions"
+msgstr "Missions"
 
 #: scripts/ui/mission_card.gd
 msgid "Done: claim the reward."
@@ -9198,10 +9362,6 @@ msgid "New realm"
 msgstr "Nouveau royaume"
 
 #: scripts/ui/title.gd
-msgid "Settings"
-msgstr "Réglages"
-
-#: scripts/ui/title.gd
 msgid "Quit"
 msgstr "Quitter"
 
@@ -9294,28 +9454,72 @@ msgid "Automatic (%s)"
 msgstr "Automatique (%s)"
 
 #: scripts/ui/ui_kit.gd
-msgid "Daily Rites"
-msgstr "Rites du jour"
-
-#: scripts/ui/ui_kit.gd
-msgid "Weekly event"
-msgstr "Événement"
-
-#: scripts/ui/ui_kit.gd
 msgid "Battle test"
 msgstr "Bataille test"
-
-#: scripts/ui/ui_kit.gd
-msgid "Train champion"
-msgstr "Former le champion"
 
 #: scripts/ui/ui_kit.gd
 msgid "Finish now"
 msgstr "Finir maintenant"
 
 #: scripts/ui/ui_kit.gd
-msgid "Save and exit"
-msgstr "Enregistrer et sortir"
+msgid "Attack"
+msgstr "Attaque"
+
+#: scripts/ui/ui_kit.gd
+msgid "Gather"
+msgstr "Récolter"
+
+#: scripts/ui/ui_kit.gd
+msgid "Enter city"
+msgstr "Entrer en ville"
+
+#: scripts/ui/ui_kit.gd
+msgid "Welcome"
+msgstr "Bienvenue"
+
+#: scripts/ui/ui_kit.gd
+msgid "Thank you"
+msgstr "Merci"
+
+#: scripts/ui/ui_kit.gd
+msgid "See the Daily Rites"
+msgstr "Voir les Rites du jour"
+
+#: scripts/ui/ui_kit.gd
+msgid "Begin the next Age"
+msgstr "Commencer le prochain Âge"
+
+#: scripts/ui/veil.gd
+msgid "Hold your finger on anything to read about it."
+msgstr "Garde le doigt sur une chose pour en savoir plus."
+
+#: scripts/ui/veil.gd
+msgid "Your realm goes on while you are away."
+msgstr "Ton royaume continue de vivre en ton absence."
+
+#: scripts/ui/veil.gd
+msgid "A champion of your god's domain leads a stronger march."
+msgstr "Un champion du domaine de ton dieu mène une marche plus forte."
+
+#: scripts/ui/veil.gd
+msgid "Bring siege against walls: one engine in ten troops is enough."
+msgstr "Contre les murs, prends des engins de siège : un pour dix troupes suffit."
+
+#: scripts/ui/veil.gd
+msgid "Scout first: a report shows exactly who waits."
+msgstr "Éclaire d'abord : un rapport montre exactement qui attend."
+
+#: scripts/ui/veil.gd
+msgid "Infantry beats cavalry, cavalry beats archers, archers beat infantry."
+msgstr "L'infanterie bat la cavalerie, la cavalerie bat les archers, les archers battent l'infanterie."
+
+#: scripts/ui/veil.gd
+msgid "Speed-ups and Ichor finish what cannot wait."
+msgstr "Les accélérateurs et l'Ichor achèvent ce qui ne peut attendre."
+
+#: scripts/ui/veil.gd
+msgid "Daily Rites pay Faith, and Faith is how your god grows."
+msgstr "Les Rites du jour donnent de la foi, et c'est la foi qui fait grandir ton dieu."
 
 #: scripts/world/world_gen.gd
 msgid "Lord Hrafn"
@@ -9462,8 +9666,8 @@ msgid "Day %d  ·  %s"
 msgstr "Jour %d  ·  %s"
 
 #: scripts/world/world_map.gd
-msgid "Attached: %s"
-msgstr "Joint : %s"
+msgid "Attached"
+msgstr "Ci-joint"
 
 #: scripts/world/world_map.gd
 msgid "Claimed"
@@ -9490,10 +9694,6 @@ msgid "Truce refused. The war goes on."
 msgstr "Trêve refusée. La guerre continue."
 
 #: scripts/world/world_map.gd
-msgid "Back"
-msgstr "Retour"
-
-#: scripts/world/world_map.gd
 msgid "%s  ·  %d [point|points]"
 msgstr "%s  ·  %d [point|points]"
 
@@ -9506,16 +9706,12 @@ msgid "Every week: Builder's Rite (Mon-Tue), Hunter's Rite (Wed-Thu), Faith Fest
 msgstr "Chaque semaine : Rite des bâtisseurs (lun-mar), Rite des chasseurs (mer-jeu), Fête de la foi (ven), Rite de guerre et Raid du Béhémoth (sam-dim)."
 
 #: scripts/world/world_map.gd
-msgid "%d points:  %s"
-msgstr "%d points :  %s"
+msgid "%d points"
+msgstr "%d points"
 
 #: scripts/world/world_map.gd
 msgid "Event reward: %s"
 msgstr "Récompense d'événement : %s"
-
-#: scripts/world/world_map.gd
-msgid "%d points"
-msgstr "%d points"
 
 #: scripts/world/world_map.gd
 msgid "Welcome back, Keeper"
@@ -9530,10 +9726,6 @@ msgid "Catch up: claim today's Daily Rites, check this week's event, and send yo
 msgstr "Rattrape-toi : prends tes Rites du jour, regarde l'événement de la semaine et renvoie tes marches."
 
 #: scripts/world/world_map.gd
-msgid "Thank you"
-msgstr "Merci"
-
-#: scripts/world/world_map.gd
 msgid "Age %d: %s  ·  day %d of %d"
 msgstr "Âge %d : %s  ·  jour %d sur %d"
 
@@ -9542,12 +9734,12 @@ msgid "This Age's rule: %s."
 msgstr "La règle de cet Âge : %s."
 
 #: scripts/world/world_map.gd
-msgid "Days %d-%d  %s: %s"
-msgstr "Jours %d-%d  %s : %s"
+msgid "Days %d-%d"
+msgstr "Jours %d-%d"
 
 #: scripts/world/world_map.gd
-msgid "Days %d-%d  %s (over)"
-msgstr "Jours %d-%d  %s (terminé)"
+msgid "Days %d-%d  %s: %s"
+msgstr "Jours %d-%d  %s : %s"
 
 #: scripts/world/world_map.gd
 msgid "You: %d (Gates held %d)"
@@ -9620,10 +9812,6 @@ msgstr "%s\nTon titre : %s. %d Ichor t'attend dans ton courrier, et %s se dress
 #: scripts/world/world_map.gd
 msgid "A new Age begins: %s (%s). Your city, troops, research and seed start again; your champions, Ichor, speed-ups, titles and Pantheon stay. Choose your god again."
 msgstr "Un nouvel Âge commence : %s (%s). Ta cité, tes troupes, ta recherche et ta graine repartent de zéro ; champions, Ichor, accélérations, titres et Panthéon restent. Choisis à nouveau ton dieu."
-
-#: scripts/world/world_map.gd
-msgid "Begin the next Age"
-msgstr "Commencer le prochain Âge"
 
 #: scripts/world/world_map.gd
 msgid "%s is marching on your city! Bring your army home."
@@ -9742,20 +9930,20 @@ msgid "Rite done: %s"
 msgstr "Rite accompli : %s"
 
 #: scripts/world/world_map.gd
-msgid "Rite of the Day (all five):  %s"
-msgstr "Rite suprême (les cinq) :  %s"
+msgid "Rite of the Day (all five)"
+msgstr "Rite du jour (les cinq)"
 
 #: scripts/world/world_map.gd
 msgid "Rite of the Day: %s"
 msgstr "Rite suprême : %s"
 
 #: scripts/world/world_map.gd
-msgid "%s: %s  (scouted)"
-msgstr "%s : %s  (exploré)"
+msgid "Scouted."
+msgstr "Éclairé."
 
 #: scripts/world/world_map.gd
-msgid "%s: about %d-%d. Scout it to see exactly what is there."
-msgstr "%s : environ %d à %d. Envoie un éclaireur pour voir exactement ce qu'il y a."
+msgid "About %d to %d. Scout it to see exactly what is there."
+msgstr "Entre %d et %d environ. Éclaire l'endroit pour savoir exactement ce qui s'y trouve."
 
 #: scripts/world/world_map.gd
 msgid "Scout (%d Grain)"
@@ -9790,10 +9978,6 @@ msgid "Your champion leads every attack and uses the skill without being told. %
 msgstr "Ton champion mène chaque attaque et utilise sa compétence sans qu'on le lui dise. %s : %s Du domaine de ton dieu, donc %d %% plus fort (Parenté)."
 
 #: scripts/world/world_map.gd
-msgid "Welcome"
-msgstr "Bienvenue"
-
-#: scripts/world/world_map.gd
 msgid "%s speaks"
 msgstr "%s parle"
 
@@ -9820,10 +10004,6 @@ msgstr "Un présent de ton dieu : %s. L'Ichor achève tout d'un coup ; les acc
 #: scripts/world/world_map.gd
 msgid "Your first Daily Rites are waiting: five tasks a day, each with a reward."
 msgstr "Tes premiers Rites du jour t'attendent : cinq tâches par jour, chacune avec sa récompense."
-
-#: scripts/world/world_map.gd
-msgid "See the Daily Rites"
-msgstr "Voir les Rites du jour"
 
 #: scripts/world/world_map.gd
 msgid "Your army has arrived: %s. To battle!"
@@ -9906,10 +10086,6 @@ msgid "Army"
 msgstr "Armée"
 
 #: scripts/world/world_map.gd
-msgid "Plunder: %s"
-msgstr "Pillage : %s"
-
-#: scripts/world/world_map.gd
 msgid "The Heart of the Godwell"
 msgstr "Le Cœur du Puits des Dieux"
 
@@ -9952,10 +10128,6 @@ msgstr "Fouillées. Les Creux reviendront dans ces ruines dans %s."
 #: scripts/world/world_map.gd
 msgid "What is left of the gods' old houses. A march led by your champion can search them for Sigils and Relics."
 msgstr "Ce qui reste des vieilles demeures des dieux. Une marche menée par ton champion peut y chercher sceaux et reliques."
-
-#: scripts/world/world_map.gd
-msgid "Loot: %s"
-msgstr "Butin : %s"
 
 #: scripts/world/world_map.gd
 msgid "Your champion is away. Ruins need a champion to lead the search."
@@ -10014,10 +10186,6 @@ msgid "The weekend's Behemoth Raid: half as much loot again."
 msgstr "Raid du Béhémoth du week-end : moitié plus de butin."
 
 #: scripts/world/world_map.gd
-msgid "Hollow: %s"
-msgstr "Creux : %s"
-
-#: scripts/world/world_map.gd
 msgid "Depleted. It grows back in %s."
 msgstr "Épuisé. Il repousse dans %s."
 
@@ -10070,8 +10238,8 @@ msgid "Search the ruins"
 msgstr "Fouiller les ruines"
 
 #: scripts/world/world_map.gd
-msgid "and a Codex tablet while any are left."
-msgstr "et une tablette du Codex tant qu'il en reste."
+msgid "And a Codex tablet while any are left."
+msgstr "Et une tablette du Codex tant qu'il en reste."
 
 #: scripts/world/world_map.gd
 msgid "A Hollow wave: this lair fights as level %d for now, and pays x%s the loot."
@@ -10102,164 +10270,24 @@ msgid "Follow"
 msgstr "Suivre"
 
 #: scripts/world/world_map.gd
-msgid "Your city  -  %s stage"
-msgstr "Ta cité  -  stade %s"
+msgid "The god's home. No building can rise above it."
+msgstr "La demeure du dieu. Aucun bâtiment ne peut la dépasser."
 
 #: scripts/world/world_map.gd
-msgid "Enter city"
-msgstr "Entrer en ville"
+msgid "How many are at work, of how many you have."
+msgstr "Combien travaillent, sur ceux que tu as."
+
+#: scripts/world/world_map.gd
+msgid "Troops at home"
+msgstr "Troupes à la maison"
+
+#: scripts/world/world_map.gd
+msgid "Grain your troops eat in an hour."
+msgstr "Le grain que tes troupes mangent en une heure."
 
 #: scripts/world/world_map.gd
 msgid "Training"
 msgstr "Entraînement"
-
-#: scripts/world/world_map.gd
-msgid "Train %d"
-msgstr "Former %d"
-
-#: scripts/world/world_map.gd
-msgid "T%d  %s"
-msgstr "P%d  %s"
-
-#: scripts/world/world_map.gd
-msgid "Not enough resources."
-msgstr "Pas assez de ressources."
-
-#: scripts/world/world_map.gd
-msgid "Locked."
-msgstr "Verrouillé."
-
-#: scripts/world/world_map.gd
-msgid "Not yet open"
-msgstr "Pas encore ouvert"
-
-#: scripts/world/world_map.gd
-msgid "Your god and champion"
-msgstr "Ton dieu et ton champion"
-
-#: scripts/world/world_map.gd
-msgid "Awakened: %s"
-msgstr "Éveillé : %s"
-
-#: scripts/world/world_map.gd
-msgid "%s, %s. Stage: %s (%d Faith earned%s)."
-msgstr "%s, %s. Stade : %s (%d de foi gagnée%s)."
-
-#: scripts/world/world_map.gd
-msgid ", next at %d"
-msgstr ", prochain à %d"
-
-#: scripts/world/world_map.gd
-msgid "Chosen for this Age."
-msgstr "Choisi pour cet Âge."
-
-#: scripts/world/world_map.gd
-msgid "Champions (one from your god's domain gets the Kinship bonus, +10%%). Sigils %d  ·  Relics %d."
-msgstr "Champions (ceux du domaine de ton dieu ont le bonus de Parenté, +10 %%). Sceaux %d  ·  Reliques %d."
-
-#: scripts/world/world_map.gd
-msgid "Tap yours to lead; tap another to recruit it with Sigils."
-msgstr "Touche l'un des tiens pour qu'il mène ; touche un autre pour le recruter avec des sceaux."
-
-#: scripts/world/world_map.gd
-msgid "%s\nLv %d"
-msgstr "%s\nNiv %d"
-
-#: scripts/world/world_map.gd
-msgid "%s\n%d Sigils"
-msgstr "%s\n%d sceaux"
-
-#: scripts/world/world_map.gd
-msgid "Your champion is away with a march."
-msgstr "Ton champion est en marche."
-
-#: scripts/world/world_map.gd
-msgid "%s joins you."
-msgstr "%s te rejoint."
-
-#: scripts/world/world_map.gd
-msgid "No second champion"
-msgstr "Pas de second champion"
-
-#: scripts/world/world_map.gd
-msgid "Second: %s (Lv%d)"
-msgstr "Second : %s (niv. %d)"
-
-#: scripts/world/world_map.gd
-msgid "Second champion"
-msgstr "Second champion"
-
-#: scripts/world/world_map.gd
-msgid "Fights beside your lead champion with its own strength and skill."
-msgstr "Combat aux côtés de ton champion principal, avec sa propre force et sa compétence."
-
-#: scripts/world/world_map.gd
-msgid "The march's bonuses, talents and gear still come from the lead."
-msgstr "Les bonus, talents et équipements de la marche viennent toujours du premier."
-
-#: scripts/world/world_map.gd
-msgid "%d talent [point|points] to spend%s."
-msgstr "%d [point|points] de talent à dépenser%s."
-
-#: scripts/world/world_map.gd
-msgid " (from level %d)"
-msgstr " (dès le niveau %d)"
-
-#: scripts/world/world_map.gd
-msgid "Field: marches this champion leads. Garrison and Gathering: your city, while this is your lead champion."
-msgstr "Campagne : les marches que mène ce champion. Garnison et Récolte : ta cité, tant que c'est ton champion principal."
-
-#: scripts/world/world_map.gd
-msgid "Reset talents (50 Ichor)"
-msgstr "Réinitialiser les talents (50 Ichor)"
-
-#: scripts/world/world_map.gd
-msgid "%s  ·  level %d  ·  stars %d of %d"
-msgstr "%s  ·  niveau %d  ·  étoiles %d sur %d"
-
-#: scripts/world/world_map.gd
-msgid "Level, stars, gear"
-msgstr "Niveau, étoiles, équipement"
-
-#: scripts/world/world_map.gd
-msgid "Talents (%d)"
-msgstr "Talents (%d)"
-
-#: scripts/world/world_map.gd
-msgid "%s, %s. Skill: %s.  Health x%.2f, damage x%.2f%s.  Sigils %d  ·  Relics %d  ·  Ore %d"
-msgstr "%s, %s. Compétence : %s.  Vie x%.2f, dégâts x%.2f%s.  Sceaux %d  ·  Reliques %d  ·  Minerai %d"
-
-#: scripts/world/world_map.gd
-msgid " (with Kinship)"
-msgstr " (avec Parenté)"
-
-#: scripts/world/world_map.gd
-msgid "XP %d / %d to level %d: champions learn by leading battles (more for wins and harder Hollow)."
-msgstr "XP %d / %d pour le niveau %d : les champions apprennent en menant des batailles (plus pour une victoire ou des Creux plus rudes)."
-
-#: scripts/world/world_map.gd
-msgid "» %s (%d [star|stars]): %s"
-msgstr "» %s (%d [étoile|étoiles]) : %s"
-
-#: scripts/world/world_map.gd
-msgid "• %s (%d [star|stars]): %s"
-msgstr "• %s (%d [étoile|étoiles]) : %s"
-
-#: scripts/world/world_map.gd
-msgid "Star up: %d Sigils"
-msgstr "Étoile : %d sceaux"
-
-#: scripts/world/world_map.gd
-msgid "Gear (forged at the Forge, Forge level %d):"
-msgstr "Équipement (forgé à la forge, niveau %d) :"
-
-#: scripts/world/world_map.gd
-msgid "%s tier %d"
-msgstr "%s palier %d"
-
-#: scripts/world/world_map.gd
-msgid "Forge: %d Relics, %d Ore"
-msgstr "Forger : %d reliques, %d minerai"
 
 #: scripts/world/world_map.gd
 msgid "Training: idle"
@@ -10276,26 +10304,6 @@ msgstr "Entraînement : %s (%s)%s"
 #: scripts/world/world_map.gd
 msgid "  +%d queued"
 msgstr "  +%d en attente"
-
-#: scripts/world/world_map.gd
-msgid "Sanctum %d  ·  builders %d/%d busy"
-msgstr "Sanctum %d  ·  bâtisseurs %d/%d à l'œuvre"
-
-#: scripts/world/world_map.gd
-msgid "output ready"
-msgstr "production prête"
-
-#: scripts/world/world_map.gd
-msgid "%d [troop|troops] home, eating %d Grain an hour"
-msgstr "%d [troupe|troupes] au foyer, %d de grain mangé par heure"
-
-#: scripts/world/world_map.gd
-msgid "%s is home"
-msgstr "%s est au foyer"
-
-#: scripts/world/world_map.gd
-msgid "%s is away"
-msgstr "%s est absent"
 
 #: scripts/world/world_map.gd
 msgid "Your own walls: the besiegers (strength %d against your %d) are far weaker than your march."
@@ -10322,12 +10330,8 @@ msgid "No troops at home. Train some in your city."
 msgstr "Aucune troupe au foyer. Entraînes-en dans ta cité."
 
 #: scripts/world/world_map.gd
-msgid "Attack"
-msgstr "Attaque"
-
-#: scripts/world/world_map.gd
-msgid "Gather"
-msgstr "Récolter"
+msgid "Clear"
+msgstr "Vider"
 
 #: scripts/world/world_map.gd
 msgid "Fill"
@@ -10342,20 +10346,12 @@ msgid "Sending %d / %d troops"
 msgstr "Envoi de %d / %d troupes"
 
 #: scripts/world/world_map.gd
-msgid "Led by %s"
-msgstr "Menée par %s"
-
-#: scripts/world/world_map.gd
 msgid "%s leads"
 msgstr "%s mène"
 
 #: scripts/world/world_map.gd
 msgid "A march holds %d troops (War Camp %d)."
 msgstr "Une marche tient %d troupes (camp de guerre %d)."
-
-#: scripts/world/world_map.gd
-msgid "Save"
-msgstr "Garder"
 
 #: scripts/world/world_map.gd
 msgid "Save a march"
@@ -10458,64 +10454,12 @@ msgid "My city"
 msgstr "Ma cité"
 
 #: scripts/world/world_map.gd
-msgid "Mail"
-msgstr "Courrier"
-
-#: scripts/world/world_map.gd
-msgid "Season"
-msgstr "Saison"
-
-#: scripts/world/world_map.gd
-msgid "Godwell"
-msgstr "Puits des Dieux"
-
-#: scripts/world/world_map.gd
 msgid "Whole map"
 msgstr "Toute la carte"
 
 #: scripts/world/world_map.gd
-msgid "Menu"
-msgstr "Menu"
-
-#: scripts/world/world_map.gd
-msgid "%s: home"
-msgstr "%s : au foyer"
-
-#: scripts/world/world_map.gd
-msgid "%s: recovering %s"
-msgstr "%s : se remet %s"
-
-#: scripts/world/world_map.gd
-msgid "%s: marching"
-msgstr "%s : en marche"
-
-#: scripts/world/world_map.gd
-msgid "Day %d  %s  %s   |   Troops %d   |   %s   |   Marches %d/%d"
-msgstr "Jour %d  %s  %s   |   Troupes %d   |   %s   |   Marches %d/%d"
-
-#: scripts/world/world_map.gd
-msgid "Daily Rites (%d)"
-msgstr "Rites du jour (%d)"
-
-#: scripts/world/world_map.gd
-msgid "Mail (%d)"
-msgstr "Courrier (%d)"
-
-#: scripts/world/world_map.gd
-msgid "Weekly event (%d)"
-msgstr "Événement (%d)"
-
-#: scripts/world/world_map.gd
-msgid "Resume"
-msgstr "Reprendre"
-
-#: scripts/world/world_map.gd
-msgid "Realm saved."
-msgstr "Royaume enregistré."
-
-#: scripts/world/world_map.gd
-msgid "Showcase"
-msgstr "Vitrine"
+msgid "Tap to look there."
+msgstr "Touche pour regarder là-bas."
 
 #: scripts/world/world_map.gd
 msgid "%d h %d min"
@@ -10534,16 +10478,16 @@ msgid "You were away %s."
 msgstr "Ton absence a duré %s."
 
 #: scripts/world/world_map.gd
-msgid "Brought home: %s"
-msgstr "Rapporté : %s"
+msgid "Brought home"
+msgstr "Rapporté"
 
 #: scripts/world/world_map.gd
 msgid "Troops trained or back home: %s"
 msgstr "Troupes formées ou rentrées : %s"
 
 #: scripts/world/world_map.gd
-msgid "Waiting in your city: %s (Enter city to collect)"
-msgstr "T'attend dans ta cité : %s (entre en ville pour récolter)"
+msgid "Waiting in your city"
+msgstr "T'attend dans ta ville"
 
 #: scripts/world/world_map.gd
 msgid "Your realm kept watch. Nothing new."
@@ -10666,36 +10610,8 @@ msgid "Gate"
 msgstr "Porte"
 
 #: scripts/world/world_overlay.gd
-msgid "%s  (yours)"
-msgstr "%s  (à toi)"
-
-#: scripts/world/world_overlay.gd
-msgid "%s  Guardian Lv %d"
-msgstr "%s  Sentinelle niv. %d"
-
-#: scripts/world/world_overlay.gd
-msgid "Shrine  (yours)"
-msgstr "Sanctuaire  (à toi)"
-
-#: scripts/world/world_overlay.gd
-msgid "Hollow  Lv %d"
-msgstr "Creux  niv. %d"
-
-#: scripts/world/world_overlay.gd
-msgid "Cleared  %s"
-msgstr "Nettoyé  %s"
-
-#: scripts/world/world_overlay.gd
-msgid "Behemoth slain, back in %s"
-msgstr "Béhémoth abattu, de retour dans %s"
-
-#: scripts/world/world_overlay.gd
-msgid "%s Lv%d  %d"
-msgstr "%s niv. %d  %d"
-
-#: scripts/world/world_overlay.gd
-msgid "Depleted  %s"
-msgstr "Épuisé  %s"
+msgid "Hollow"
+msgstr "Creux"
 
 #: scripts/world/world_overlay.gd
 msgid "cursed"
@@ -11000,6 +10916,70 @@ msgstr "Ichor"
 #: words.txt
 msgid "Deeds"
 msgstr "Hauts faits"
+
+#: words.txt
+msgid "Upkeep"
+msgstr "Entretien"
+
+#: words.txt
+msgid "Gear"
+msgstr "Équipement"
+
+#: words.txt
+msgid "Stages"
+msgstr "Stades"
+
+#: words.txt
+msgid "Open"
+msgstr "Ouvrir"
+
+#: words.txt
+msgid "Loot"
+msgstr "Butin"
+
+#: words.txt
+msgid "Champions"
+msgstr "Champions"
+
+#: words.txt
+msgid "Plunder"
+msgstr "Pillage"
+
+#: words.txt
+msgid "Attackers"
+msgstr "Assaillants"
+
+#: words.txt
+msgid "Besiegers"
+msgstr "Assiégeants"
+
+#: words.txt
+msgid "Defenders"
+msgstr "Défenseurs"
+
+#: words.txt
+msgid "Godwell"
+msgstr "Puits des Dieux"
+
+#: words.txt
+msgid "Guards"
+msgstr "Gardes"
+
+#: words.txt
+msgid "Restart"
+msgstr "Recommencer"
+
+#: words.txt
+msgid "Retreat"
+msgstr "Retraite"
+
+#: words.txt
+msgid "Season"
+msgstr "Saison"
+
+#: words.txt
+msgid "Showcase"
+msgstr "Vitrine"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

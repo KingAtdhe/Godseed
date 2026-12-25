@@ -19,6 +19,15 @@ static func display_font(weight: int = 700) -> Font:
 	return fv
 
 
+static var _kept: Font
+
+## The bold one, made once: FastText keeps its lines by the font.
+static func display_font_kept() -> Font:
+	if _kept == null:
+		_kept = display_font(700)
+	return _kept
+
+
 static func style(c: Color, pad: int = 10, radius: int = 10, border: Color = Color(0, 0, 0, 0)) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = c
@@ -91,6 +100,15 @@ static func small_button(parent: Node, text: String, cb: Callable, size: Vector2
 	return b
 
 
+## The square plate with nearly its whole width for the word.
+static func tight_plate(b: Button, bright: bool) -> void:
+	for st in [["normal", "button_primary" if bright else "button"], ["hover", "button_primary" if bright else "button"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
+		var pb := UiSkin.plate(st[1], 8.0, 8.0)
+		if pb is PlateBox:
+			(pb as PlateBox).always_tall = true
+		b.add_theme_stylebox_override(st[0], pb)
+
+
 ## The X at the right end of a panel's title strip (`title` = what UiSkin.header returned).
 static func close_x(title: Control, cb: Callable) -> void:
 	var b := small_button(title.get_parent(), "\u00d7", cb, Vector2(84, 76), 52)
@@ -111,7 +129,7 @@ static func button(parent: Node, text: String, cb: Callable, width: int = 420, h
 	b.add_theme_color_override("font_color", GOLD)
 	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
 	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.47, 0.42))
+	b.add_theme_color_override("font_disabled_color", Color(0.80, 0.79, 0.77))
 	b.pressed.connect(func(): SfxBus.play("click"))
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -122,7 +140,7 @@ static func button(parent: Node, text: String, cb: Callable, width: int = 420, h
 ## VBox; `head` names a header painting; free `backdrop` (the returned VBox's get_meta("backdrop")) to close it.
 static func modal(parent: Node, title: String, width: int = 860, head: String = "") -> VBoxContainer:
 	var back := ColorRect.new()
-	back.color = Color(0, 0, 0, 0.55)
+	back.color = Color(0.02, 0.012, 0.01, 0.66)
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_STOP
 	back.add_to_group(CARDS)
@@ -154,7 +172,24 @@ static func modal(parent: Node, title: String, width: int = 860, head: String = 
 					l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 0.92))
 		).call_deferred())
 	SfxBus.play("panel_open")
+	appear(card, back)
 	return box
+
+
+## A panel or card comes up: a breath larger to its size, out of nothing. Less motion: it is there.
+static func appear(c: Control, back: CanvasItem = null) -> void:
+	if GameSettings.reduce_motion or not c.is_inside_tree():
+		return
+	c.modulate.a = 0.0
+	c.scale = Vector2(0.96, 0.96)
+	var tw := c.create_tween().set_parallel()
+	tw.tween_property(c, "modulate:a", 1.0, 0.12)
+	tw.tween_method(func(k: float):
+		c.pivot_offset = Vector2(c.size.x * 0.5, c.size.y * (0.5 if back != null else 1.0))
+		c.scale = Vector2.ONE * k, 0.96, 1.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if back != null:
+		back.self_modulate.a = 0.0
+		tw.tween_property(back, "self_modulate:a", 1.0, 0.14)
 
 
 ## Android back while a card is open, on every screen: the topmost card closes, whoever opened it (the speed-up card and
@@ -373,13 +408,13 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	if over_bar:
 		UiSkin.backed(t, 32.0, 9.0)
 		pad = t.get_theme_stylebox("normal").get_minimum_size()
-		while fs > 17 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0 > view.x - 40.0 - pad.x:
+		while fs > 16 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0 > view.x - BAR_ENDS - pad.x:
 			fs -= 1
 		t.add_theme_font_size_override("font_size", fs)
-		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - 40.0 - pad.x)
+		w = minf(font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8.0, view.x - BAR_ENDS - pad.x)
 		var sub := bar_subtitle(t)
 		if sub.has_area():   # the god speaks up there too: the toast left of the words, in one or two lines
-			var beside := sub.position.x - 16.0 - pad.x
+			var beside := sub.position.x - 352.0 - 8.0 - pad.x
 			fs = 22
 			while fs > 13 and font.get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_CENTER, beside, fs).y > 62.0 - pad.y:
 				fs -= 1
@@ -394,9 +429,9 @@ static func place_toast(t: Label, lane: bool, y: float, side: float, ceil_y: flo
 	t.grow_vertical = Control.GROW_DIRECTION_END
 	var at := Vector2((view.x - w - pad.x) * 0.5, y)
 	if over_bar:
-		at.y = 4.0
+		at = Vector2(352.0 + (view.x - BAR_ENDS - w - pad.x) * 0.5, 4.0)
 		if bar_subtitle(t).has_area():
-			at = Vector2(8.0, 2.0)
+			at = Vector2(352.0, 2.0)
 	elif lane:
 		at = Vector2(16.0, maxf(ceil_y + 8.0, floor_y - 10.0 - h))
 		at.y = minf(at.y, view.y - 8.0 - h)
@@ -425,6 +460,7 @@ static func on_subtitle(t: Control) -> bool:
 
 
 const LANE_MAX := 520.0
+const BAR_ENDS := 690.0     # the god's plate and the day's, at the ends of the top row: a toast over the row keeps between them
 
 
 ## The room left of whatever is open (`panel`, and every card over the screen), from the screen's edge: the toast's lane.
@@ -435,8 +471,8 @@ static func lane_free(panel: Control) -> float:
 	for n in panel.get_tree().get_nodes_in_group(CARDS):
 		if n is Control and n.is_visible_in_tree() and not n.is_queued_for_deletion() and n.get_child_count() > 0:
 			open.append(n.get_child(0).get_child(0))   # backdrop, centring box, card
-	for c in open:   # both kinds stand in the middle; a card opened this moment has no place yet, only its width
-		left = minf(left, (view - maxf(c.size.x, c.get_combined_minimum_size().x)) * 0.5)
+	for c in open:   # both kinds stand in the middle (a panel a little to the right); a card opened this moment has no place yet, only its width
+		left = minf(left, (view - maxf(c.size.x, c.get_combined_minimum_size().x)) * 0.5 + float(c.get_meta("shift", 0.0)))
 	return left - 16.0 - 10.0
 
 
@@ -449,7 +485,7 @@ static func open_top(panel: Control) -> float:
 	return y
 
 
-const CHIPS_FOOT := 230.0      # how far down the chips under the top bar reach: a panel that begins higher moves them aside
+const CHIPS_FOOT := 330.0      # how far down the chips under the top bar reach: a panel that begins higher moves them aside
 const SUBTITLE_FOOT := 165.0   # and the god's subtitle
 
 
@@ -481,6 +517,11 @@ static func chip(l: Label, width: float, fs: int, lane_fs: int, left: float = 0.
 	l.reset_size()
 
 
+## How tall what a panel holds may be: it stays under the god's plate and the day's.
+static func panel_room(c: Control) -> float:
+	return c.get_viewport_rect().size.y - 152.0
+
+
 ## Puts `box` into a bottom-centred panel so that it scrolls when it is taller than the screen.
 static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 	var sc := ScrollContainer.new()
@@ -496,15 +537,15 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 			return
 		sc.update_minimum_size()
 		panel.reset_size()
-		panel.offset_left = 0.0
-		panel.offset_right = 0.0
+		panel.offset_left = float(panel.get_meta("shift", 0.0))   # the left column is wider than the right one
+		panel.offset_right = panel.offset_left
 		panel.offset_top = -20.0
 		panel.offset_bottom = -20.0
 	var fit := func():
 		if not is_instance_valid(sc) or not sc.is_inside_tree():
 			return
 		var need := box.get_combined_minimum_size()
-		var room := sc.get_viewport_rect().size.y - 130.0
+		var room := panel_room(sc)
 		sc.custom_minimum_size = Vector2(need.x + (14.0 if need.y > room else 0.0), minf(need.y, room))
 		if not sc.get_tree().process_frame.is_connected(settle):
 			sc.get_tree().process_frame.connect(settle, CONNECT_ONE_SHOT)
@@ -520,7 +561,7 @@ static func scroll_into(panel: PanelContainer, box: VBoxContainer) -> void:
 static func short(n: int) -> String:
 	if absi(n) < 10000:
 		return str(n)
-	return Lang.num("%.1fk" % (n / 1000.0) if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0))
+	return Lang.num(("%.1fk" % (n / 1000.0)).replace(".0k", "k") if absi(n) < 1000000 else "%.2fM" % (n / 1000000.0))
 
 
 ## A slider's groove or its filled part.
@@ -556,16 +597,17 @@ static func game_theme() -> Theme:
 	var t := Theme.new()
 	for type in ["Button", "OptionButton", "CheckButton"]:
 		t.set_stylebox("normal", type, UiSkin.plate("button"))
-		t.set_stylebox("hover", type, UiSkin.plate("button", 26.0, 10.0, Color(1.22, 1.18, 1.1)))
+		t.set_stylebox("hover", type, UiSkin.plate("button", 26.0, 10.0, Color(1.12, 1.1, 1.06)))
 		t.set_stylebox("pressed", type, UiSkin.plate("button_pressed"))
 		t.set_stylebox("hover_pressed", type, UiSkin.plate("button_pressed", 26.0, 10.0, Color(1.1, 1.08, 1.05)))
-		t.set_stylebox("disabled", type, UiSkin.plate("button_disabled", 26.0, 10.0, Color(0.8, 0.8, 0.82)))
+		t.set_stylebox("disabled", type, UiSkin.plate("button_disabled"))
 		t.set_stylebox("focus", type, StyleBoxEmpty.new())
 		t.set_color("font_color", type, GOLD)
 		t.set_color("font_hover_color", type, Color(1, 0.95, 0.8))
 		t.set_color("font_pressed_color", type, Color.WHITE)
 		t.set_color("font_hover_pressed_color", type, Color.WHITE)
-		t.set_color("font_disabled_color", type, Color(0.66, 0.65, 0.62))
+		t.set_color("font_disabled_color", type, Color(0.80, 0.79, 0.77))
+		t.set_color("icon_disabled_color", type, Color(0.72, 0.72, 0.74, 0.85))
 		t.set_color("font_outline_color", type, Color(0.04, 0.02, 0.01, 0.85))
 		t.set_constant("outline_size", type, 5)
 		t.set_constant("h_separation", type, 10)
@@ -640,6 +682,27 @@ const BUTTON_ICONS := [["Return to map", "ui_map"], ["My city", "ui_city"], ["En
 	["Save and exit", "ui_march"], ["Resume", "ui_banner"]]
 
 
+## What a panel is for: these wear the bright plate (one or two in a panel). The rest are walnut.
+const PRIMARY := ["Attack", "Gather", "Go", "Claim", "Continue", "Enter city", "Build", "Upgrade", "Train champion", "Onward", "Welcome", "Thank you",
+	"Collect", "Lead", "Recruit", "Star up", "Resume", "See the Daily Rites", "Begin the next Age", "Plant this seed", "Return to map"]
+
+
+static func primary(b: Button) -> void:
+	b.set_meta("primary", true)
+	b.add_theme_color_override("font_color", Color(1.0, 0.98, 0.92))
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_outline_color", Color(0.26, 0.10, 0.01, 0.9))
+	b.add_theme_constant_override("outline_size", 7)
+
+
+static func _is_primary(b: Button) -> bool:
+	var en := Lang.en(b.text)
+	for w in PRIMARY:
+		if en == w or (w.length() > 5 and en.begins_with(w + ":")):
+			return true
+	return false
+
+
 ## A button whose text wraps, `width` wide (its "wrap_w" meta): as high as its lines need. Godot counts them before the
 ## button has its width, so a third line ran over the frame (the Academy, the Aspects in German).
 static func wrap_text(b: Button, width: float = 0.0) -> void:
@@ -657,6 +720,8 @@ static func _dress(b: Button) -> void:
 	if not is_instance_valid(b):
 		return
 	b.custom_minimum_size = b.custom_minimum_size.max(Vector2(THUMB, THUMB))   # (sizes are set after adding it)
+	if b.has_meta("primary") or (not b.has_meta("bare") and not b.toggle_mode and _is_primary(b)):
+		primary(b)
 	if b.has_meta("bare"):
 		wrap_text(b)
 		return
