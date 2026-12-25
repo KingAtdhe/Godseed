@@ -60,6 +60,33 @@ func (w *World) Grant(name string, s Stock, u Units) bool {
 	return true
 }
 
+// Raise sets buildings to at least a level (support, tests).
+func (w *World) Raise(name string, levels map[string]int) bool {
+	w.lock()
+	defer w.unlock()
+	p := w.find(name)
+	if p == nil {
+		return false
+	}
+	w.settle(p, w.now)
+	before, was := stage(p), w.speeds(p)
+	for id, l := range levels {
+		if b := rules.R.Buildings[id]; b != nil && (b.Domain == "" || b.Domain == p.Domain) {
+			p.B[id] = max(p.B[id], min(l, rules.R.MaxLevel))
+			for i, j := range p.Build { // not to be built back down
+				if j.ID == id {
+					p.Build = append(p.Build[:i], p.Build[i+1:]...)
+					break
+				}
+			}
+		}
+	}
+	w.rebase(p, was)
+	w.staged(p, before)
+	w.touch(p)
+	return true
+}
+
 // Reports lists what players complained about, newest last.
 func (w *World) Reports() []map[string]any {
 	w.lock()

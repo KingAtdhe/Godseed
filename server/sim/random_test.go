@@ -57,7 +57,114 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 		}
 		return r.Int64N(5000)
 	}
-	switch r.IntN(26) {
+	switch r.IntN(49) {
+	case 46: // the shop: known tokens come again, from others too
+		ids := []string{"ichor_80", "ichor_6000", "starter_pact", "temple_tithe", "season_pass", "look_ember", "looks_all"}
+		b.try(p, "age", obj{"adult": r.IntN(4) > 0})
+		b.Credit(p.ID, Sale{Product: ids[r.IntN(len(ids))], Token: fmt.Sprint("token ", r.IntN(300)), Delivered: r.IntN(9) == 0})
+	case 47:
+		if r.IntN(3) == 0 {
+			b.Voided(fmt.Sprint("token ", r.IntN(300)))
+		}
+		if l := b.Errands(); len(l) > 5 {
+			b.Told(l[r.IntN(len(l))])
+		}
+	case 48:
+		b.try(p, "buy_look", obj{"id": any1(map[string]int{"banner:rose": 1, "banner:ivory": 1, "trail:frost": 1})})
+		b.try(p, "wear", obj{"id": append(p.Own, "x")[0], "on": r.IntN(3) > 0})
+		b.try(p, "pass_claim", obj{"step": 1 + r.IntN(3), "paid": true})
+	case 42:
+		for _, x := range b.ritesAt(p, b.now).List {
+			b.try(p, "rite_claim", obj{"id": x.ID})
+		}
+		b.try(p, "rite_all", obj{})
+		b.try(p, "pass_claim", obj{"step": 1 + r.IntN(5)})
+	case 43, 44:
+		for _, tg := range []string{"build:sanctum", "build:farm", "research", "train"} {
+			b.try(p, "speedup", obj{"target": tg, "item": []string{"m5", "h1", "h8"}[r.IntN(3)], "n": 1 + r.IntN(4)})
+			if r.IntN(3) == 0 {
+				b.try(p, "finish", obj{"target": tg})
+			}
+		}
+	case 45:
+		b.try(p, "rally", obj{"site": near(worldmap.Behemoth), "units": some(), "minutes": 5})
+	case 36, 37:
+		ids := rules.R.Gods.Order[p.Domain]
+		in := obj{"id": ids[r.IntN(3)]}
+		if r.IntN(2) == 0 {
+			in["city"] = o.ID
+		} else {
+			in["site"] = near(r.IntN(2))
+		}
+		b.try(p, "cast", in)
+	case 38:
+		b.try(p, "aspect", obj{"stage": 1 + r.IntN(4), "pick": r.IntN(2)})
+		if r.IntN(4) == 0 {
+			b.try(p, "rebirth", obj{"stage": 1 + r.IntN(4)})
+		}
+	case 39:
+		b.try(p, "champion_recruit", obj{"id": rules.R.Champions.Order[r.IntN(25)]})
+		for id, c := range p.Champs {
+			c.Lv = max(c.Lv, r.IntN(30))
+			b.try(p, "champion_star", obj{"id": id})
+			b.try(p, "champion_gear", obj{"id": id, "slot": []string{"weapon", "armor", "charm"}[r.IntN(3)]})
+			for t := range rules.R.Champions.Talents {
+				b.try(p, "champion_talent", obj{"id": id, "talent": t})
+				break
+			}
+			b.try(p, "champion_lead", obj{"id": id})
+			break
+		}
+	case 40, 41:
+		for id := range p.Champs {
+			b.try(p, "march", obj{"kind": "attack", "city": o.ID, "units": some(), "champion": id, "god": r.IntN(2) == 0})
+			break
+		}
+	case 30, 31, 32: // places
+		site := 1 + r.IntN(18+36)
+		u, left := obj{}, marchCap(p)
+		for i := len(rules.R.T) - 1; i >= 0; i-- {
+			if n := min(p.Army[i], left); n > 0 {
+				u[rules.R.Order[i]] = n
+				left -= n
+			}
+		}
+		for i := 0; i < 55 && r.IntN(3) > 0; i++ { // mostly one that can be reached
+			if b.mayTake(p, i) == nil && r.IntN(3) == 0 && b.way(p, p.Pos, b.Map.Sites[i].Pos, i) != nil {
+				site = i
+				break
+			}
+		}
+		if r.IntN(2) == 0 {
+			b.try(p, "rally", obj{"site": site, "units": u, "minutes": 5})
+		} else {
+			b.try(p, "march", obj{"kind": "attack", "site": site, "units": u, "god": r.IntN(2) == 0})
+		}
+	case 33, 34:
+		for i := 0; i < 55; i++ {
+			if b.heldBy(i) == p.Ally && r.IntN(2) == 0 {
+				b.try(p, "march", obj{"kind": "reinforce", "site": i, "units": some()})
+				break
+			}
+		}
+	case 35:
+		b.try(p, "march", obj{"kind": "scout", "site": r.IntN(60)})
+	case 26, 27: // rallies
+		u := some()
+		if r.IntN(3) == 0 {
+			b.try(p, "rally", obj{"site": near(worldmap.SLair), "units": u, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+		} else {
+			b.try(p, "rally", obj{"city": o.ID, "units": u, "god": r.IntN(2) == 0, "minutes": []int{5, 15, 60}[r.IntN(3)]})
+		}
+	case 28, 29:
+		for _, m := range b.rallies {
+			if r.IntN(12) == 0 {
+				b.try(p, "rally_cancel", obj{"rally": m.ID})
+			} else {
+				b.try(p, "rally_join", obj{"rally": m.ID, "units": some()})
+			}
+			break
+		}
 	case 0, 1, 2:
 		b.try(p, "build", obj{"id": builds[r.IntN(len(builds))]})
 	case 3:
@@ -86,11 +193,11 @@ func randomly(b *bench, r *rand.Rand, ps []*Player) {
 	case 20:
 		b.try(p, "recall", obj{"march": someMarch()})
 	case 21:
-		if p.Ally == 0 {
+		if p.Ally == 0 && len(b.allies) < 6 {
 			b.try(p, "alliance_new", obj{"name": fmt.Sprint("House ", r.IntN(100000)), "tag": fmt.Sprintf("%04d", r.IntN(9999))})
-		} else if r.IntN(4) == 0 {
+		} else if r.IntN(12) == 0 {
 			b.try(p, "alliance_leave", obj{})
-		} else {
+		} else if r.IntN(8) == 0 {
 			b.try(p, "alliance_kick", obj{"player": o.ID})
 		}
 	case 22:
@@ -128,7 +235,7 @@ func (b *bench) level() Totals {
 // stock, no troop from nowhere or lost without a grave, no goods made or destroyed on the way between two cities.
 // Every so often the world is stored, thrown away and opened again. SEEDS=n plays more worlds.
 func TestRandomPlay(t *testing.T) {
-	seeds := 3
+	seeds := 4
 	if n, err := strconv.Atoi(os.Getenv("SEEDS")); err == nil {
 		seeds = n
 	}
@@ -140,13 +247,19 @@ func TestRandomPlay(t *testing.T) {
 		var ps []*Player
 		for i := 0; i < 40; i++ {
 			p := b.player(fmt.Sprintf("Seed %d", i), rules.R.Domains[i%5])
-			b.gift(p, goods(200000), units("Militia", 20+i*3, "Slinger", i))
+			b.gift(p, func() Stock {
+				s := goods(200000)
+				s[rules.Sigils], s[rules.Relics] = 60, 60
+				s[rules.Ichor], s[rules.Speed60] = 500, 5
+				return s
+			}(), units("Militia", 20+i*3, "Slinger", i))
 			if i%3 > 0 {
-				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1})
+				b.raise(p, 1+i%2, obj2{"warcamp": 8 + i%2*12, "hospital": 5, "embassy": 2, "academy": 5, "farm": 9, "stables": 1, "rallyhall": 1 + i%4})
 			}
 			ps = append(ps, p)
 		}
 		b.pass(73 * time.Hour)
+		b.SetDay([]int{16, 37, 44, 53, 1, 30}[seed%6]) // another part of the season each time, two go on into the next one
 		steps := 4000
 		if testing.Short() {
 			steps = 800
@@ -184,6 +297,8 @@ func TestRandomPlay(t *testing.T) {
 					t.Fatal(err)
 				}
 				w.Stats.Battles += b.Stats.Battles
+				w.Stats.Rallies += b.Stats.Rallies
+				w.Stats.Sieges += b.Stats.Sieges
 				w.Stats.Marches += b.Stats.Marches
 				w.Stats.Commands += b.Stats.Commands
 				w.Stats.Refused += b.Stats.Refused
@@ -200,9 +315,13 @@ func TestRandomPlay(t *testing.T) {
 		}
 		tot := b.sound()
 		s := b.Stats
-		t.Logf("seed %d: %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
+		rl := 0
+		for range b.rallies {
+			rl++
+		}
+		t.Logf("seed %d, season %d: %d rallies fought, %d open, %d sieges; %d battles, %d marches, %d commands (%d refused), %d troops, %d dead, plunder %v", seed, b.m.Season, s.Rallies, rl, s.Sieges, s.Battles, s.Marches, s.Commands, s.Refused, tot.Troops, tot.Dead, tot.Plunder)
 		spoils += tot.Plunder.Sum()
-		if tot.Dead == 0 {
+		if tot.Dead == 0 && b.m.Season == 1 { // a new Age begins without graves
 			t.Error("nothing happened in this world")
 		}
 	}

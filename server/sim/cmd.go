@@ -60,42 +60,67 @@ var handlers map[string]handler
 
 func init() {
 	handlers = map[string]handler{
-		"me":              cmd(reads, cMe),
-		"build":           cmd(spends, cBuild),
-		"research":        cmd(spends, cResearch),
-		"train":           cmd(spends, cTrain),
-		"collect":         cmd(changes, cCollect),
-		"domain":          cmd(changes, cDomain),
-		"march":           cmd(spends, cMarch),
-		"recall":          cmd(changes, cRecall),
-		"send_home":       cmd(changes, cSendHome),
-		"teleport":        cmd(spends, cTeleport),
-		"sub":             cmd(reads, cSub),
-		"overview":        cmd(reads, cOverview),
-		"find":            cmd(reads, cFind),
-		"city":            cmd(reads, cCity),
-		"season":          cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),
-		"mail_list":       cmd(reads, cMailList),
-		"mail_read":       cmd(changes, cMailRead),
-		"mail_delete":     cmd(changes, cMailDelete),
-		"chat":            cmd(changes, cChat),
-		"chat_history":    cmd(reads, cChatHistory),
-		"chat_world":      cmd(reads, cChatWorld),
-		"block":           cmd(changes, cBlock),
-		"unblock":         cmd(changes, cUnblock),
-		"blocked":         cmd(reads, cBlocked),
-		"report":          cmd(changes, cReport),
-		"alliance_new":    cmd(spends, cAllyNew),
-		"alliance_list":   cmd(reads, cAllyList),
-		"alliance_info":   cmd(reads, cAllyInfo),
-		"alliance_join":   cmd(changes, cAllyJoin),
-		"alliance_answer": cmd(changes, cAllyAnswer),
-		"alliance_leave":  cmd(changes, cAllyLeave),
-		"alliance_kick":   cmd(changes, cAllyKick),
-		"alliance_rank":   cmd(changes, cAllyRank),
-		"alliance_edit":   cmd(changes, cAllyEdit),
-		"help_ask":        cmd(changes, cHelpAsk),
-		"help_all":        cmd(changes, cHelpAll),
+		"me":               cmd(reads, cMe),
+		"build":            cmd(spends, cBuild),
+		"research":         cmd(spends, cResearch),
+		"train":            cmd(spends, cTrain),
+		"collect":          cmd(changes, cCollect),
+		"domain":           cmd(changes, cDomain),
+		"march":            cmd(spends, cMarch),
+		"rally":            cmd(spends, cRally),
+		"rally_join":       cmd(spends, cRallyJoin),
+		"rally_cancel":     cmd(changes, cRallyCancel),
+		"recall":           cmd(changes, cRecall),
+		"rite_claim":       cmd(spends, cRiteClaim),
+		"rite_all":         cmd(spends, cRiteAll),
+		"pass_claim":       cmd(spends, cPassClaim),
+		"shop":             cmd(reads, cShop),
+		"age":              cmd(changes, cAge),
+		"buy_look":         cmd(spends, cBuyLook),
+		"wear":             cmd(changes, cWear),
+		"speedup":          cmd(spends, cSpeedup),
+		"finish":           cmd(spends, cFinish),
+		"aspect":           cmd(changes, cAspect),
+		"rebirth":          cmd(changes, cRebirth),
+		"cast":             cmd(spends, cCast),
+		"power_rank":       cmd(spends, cPowerRank),
+		"champion_recruit": cmd(spends, cChampRecruit),
+		"champion_star":    cmd(spends, cChampStar),
+		"champion_gear":    cmd(spends, cChampGear),
+		"champion_talent":  cmd(changes, cChampTalent),
+		"champion_reset":   cmd(spends, cChampReset),
+		"champion_lead":    cmd(changes, cChampLead),
+		"send_home":        cmd(changes, cSendHome),
+		"teleport":         cmd(spends, cTeleport),
+		"sub":              cmd(reads, cSub),
+		"overview":         cmd(reads, cOverview),
+		"place":            cmd(reads, cPlace),
+		"standings":        cmd(reads, cStandings),
+		"records":          cmd(reads, cRecords),
+		"find":             cmd(reads, cFind),
+		"city":             cmd(reads, cCity),
+		"season":           cmd(reads, func(w *World, p *Player, _ *nothing) (any, error) { return w.seasonView(), nil }),
+		"mail_list":        cmd(reads, cMailList),
+		"mail_read":        cmd(changes, cMailRead),
+		"mail_delete":      cmd(changes, cMailDelete),
+		"chat":             cmd(changes, cChat),
+		"chat_history":     cmd(reads, cChatHistory),
+		"chat_world":       cmd(reads, cChatWorld),
+		"block":            cmd(changes, cBlock),
+		"unblock":          cmd(changes, cUnblock),
+		"blocked":          cmd(reads, cBlocked),
+		"report":           cmd(changes, cReport),
+		"alliance_new":     cmd(spends, cAllyNew),
+		"alliance_list":    cmd(reads, cAllyList),
+		"alliance_info":    cmd(reads, cAllyInfo),
+		"alliance_join":    cmd(changes, cAllyJoin),
+		"alliance_answer":  cmd(changes, cAllyAnswer),
+		"alliance_leave":   cmd(changes, cAllyLeave),
+		"alliance_kick":    cmd(changes, cAllyKick),
+		"alliance_rank":    cmd(changes, cAllyRank),
+		"alliance_edit":    cmd(changes, cAllyEdit),
+		"help_ask":         cmd(changes, cHelpAsk),
+		"help_all":         cmd(changes, cHelpAll),
 	}
 }
 
@@ -171,12 +196,18 @@ func (w *World) Exec(account int64, name, key string, raw json.RawMessage) (out 
 			return i.R, p.Rev, true, nil
 		}
 	}
+	var was speeds
 	if h.change {
 		w.settle(p, w.now)
+		p.prune(w.now)
+		was = w.speeds(p)
 	}
 	res, err := h.run(w, p, raw)
 	if err != nil {
 		return nil, p.Rev, false, err
+	}
+	if h.change && w.players[p.ID] == p && w.speeds(p) != was { // a new domain, champion, Aspect or power
+		w.rebase(p, was)
 	}
 	if res == nil {
 		res = struct{}{}
@@ -282,6 +313,7 @@ func (w *World) Export(id int64) (json.RawMessage, bool) {
 	out := map[string]any{"account": map[string]any{"id": a.ID, "created": a.Created, "bot": a.Bot, "signs_in_with": strings.SplitN(a.Key, ":", 2)[0]}}
 	if p := w.players[id]; p != nil {
 		w.settle(p, w.now)
+		out["purchases"] = w.purchaseViews(id)
 		mails := []any{}
 		for _, m := range p.mails {
 			mails = append(mails, w.mailView(m))
@@ -388,6 +420,7 @@ func cBuild(w *World, p *Player, in *inID) (any, error) {
 	t := msRound(float64(w.capped(p, b.Levels.Time[to])) / w.speeds(p).build)
 	j := &Job{ID: in.ID, To: to, Start: w.now, End: w.now + t, Total: t}
 	p.Build = append(p.Build, j)
+	w.note(p, "build", 1, w.now)
 	return map[string]any{"end": j.End}, nil
 }
 
@@ -417,6 +450,7 @@ func cResearch(w *World, p *Player, in *inID) (any, error) {
 	}
 	t := msRound(float64(w.capped(p, r.Time[to])) / w.speeds(p).build)
 	p.Study = &Job{ID: in.ID, To: to, Start: w.now, End: w.now + t, Total: t}
+	w.note(p, "research", 1, w.now)
 	return map[string]any{"end": p.Study.End}, nil
 }
 
@@ -448,11 +482,14 @@ func cTrain(w *World, p *Player, in *struct {
 	if len(p.Train) >= rules.O.TrainQueue {
 		return nil, no(EFull, "the queue holds %d batches", rules.O.TrainQueue)
 	}
-	if !w.take(p, t.Cost.Times(in.N)) {
+	cost := t.Cost
+	cost[rules.Ore] = int64(math.Round(float64(cost[rules.Ore]) * (1 - p.av("forgeheart", 1))))
+	if !w.take(p, cost.Times(in.N)) {
 		return nil, no(EPoor, "not enough resources")
 	}
 	b := &Batch{T: i, N: in.N, Unit: w.capped(p, t.Time)}
 	p.Train = append(p.Train, b)
+	w.note(p, "train", in.N, w.now)
 	if len(p.Train) == 1 {
 		p.TrainAt = p.runs() + w.unitTime(p, b)
 	}
@@ -476,6 +513,9 @@ func cCollect(w *World, p *Player, in *inID) (any, error) {
 	if in.ID != "" && p.Prod[in.ID] == nil {
 		return nil, no(EBad, "this building produces nothing")
 	}
+	if got.Sum() > 0 {
+		w.note(p, "collect", 1, w.now)
+	}
 	before := stage(p)
 	got = w.give(p, got)
 	w.staged(p, before)
@@ -489,9 +529,8 @@ func cDomain(w *World, p *Player, in *inID) (any, error) {
 	if stage(p) > 0 {
 		return nil, no(ELocked, "the domain is fixed from Sapling on")
 	}
-	was := w.speeds(p)
 	p.Domain = in.ID
-	w.rebase(p, was)
+	p.Aspects, p.Body, p.BodySet, p.Ranks, p.Ready, p.Effects = map[int]int{}, 0, false, map[string]int{}, map[string]int64{}, nil
 	w.cityChanged(p)
 	return nil, nil
 }
@@ -504,73 +543,96 @@ func cMarch(w *World, p *Player, in *struct {
 	City  int64  `json:"city"`
 	Units Units  `json:"units"`
 	God   bool   `json:"god"`
+	Champ string `json:"champion"`
 }) (any, error) {
-	for _, n := range in.Units {
-		if n < 0 || n > 1_000_000 {
-			return nil, no(EBad, "a number of troops out of range")
-		}
+	if in.Kind == Rally || in.Kind == Join {
+		return nil, no(EBad, "rallies have commands of their own")
 	}
-	if (in.Site != nil) == (in.City != 0) {
-		return nil, no(EBad, "a march goes to a site or to a city")
-	}
-	var to Hex
-	site := 0
-	if in.Site != nil {
-		site = *in.Site
-		if site < 0 || site >= len(w.Map.Sites) {
-			return nil, no(ENotFound, "no such site")
-		}
-		s := w.Map.Sites[site]
-		to = s.Pos
-		st := w.siteState(site)
-		switch {
-		case in.Kind == Gather && s.Kind == worldmap.Node, in.Kind == Hunt && s.Kind == worldmap.SLair:
-			if st.Back > 0 {
-				return nil, no(EEmpty, "nothing is there until it comes back")
-			}
-		case in.Kind == Scout && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair):
-		default:
-			return nil, no(EBad, "this march cannot go to that site")
-		}
-	} else {
-		t := w.players[in.City]
-		if t == nil {
-			return nil, no(ENotFound, "no such city")
-		}
-		to = t.Pos
-		w.settle(t, w.now)
-		switch in.Kind {
-		case Attack:
-			if err := w.mayAttack(p, t); err != nil {
-				return nil, err
-			}
-		case Scout:
-			if t.ID == p.ID {
-				return nil, no(ESelf, "that is your own city")
-			}
-		case Reinforce:
-			if t.ID == p.ID {
-				return nil, no(ESelf, "that is your own city")
-			}
-			if p.Ally == 0 || p.Ally != t.Ally {
-				return nil, no(ENotAlly, "only allies can be reinforced")
-			}
-			if w.guestRoom(t) < in.Units.Total() {
-				return nil, no(EFull, "there is room for %d", max(0, w.guestRoom(t)))
-			}
-		default:
-			return nil, no(EBad, "this march cannot go to a city")
-		}
-	}
-	m, err := w.send(p, in.Kind, in.Units, in.God, in.City, site, to)
+	to, site, err := w.aim(p, in.Kind, in.Site, in.City, in.Units.Total())
 	if err != nil {
 		return nil, err
 	}
-	if in.Kind == Attack && p.Shield > w.now { // attacking anyone ends the newcomer shield
-		p.Shield = 0
-		w.cityChanged(p)
+	m, err := w.send(p, in.Kind, in.Units, in.God, in.Champ, in.City, site, to)
+	if err != nil {
+		return nil, err
+	}
+	if in.Kind == Attack && (in.City != 0 || w.heldBy(site) != 0) {
+		w.dropShield(p)
 	}
 	return map[string]any{"march": m.ID, "end": m.End}, nil
+}
+
+// aim checks where a march wants to go: a site or a city, and whether this kind of march may go there now.
+func (w *World) aim(p *Player, kind string, siteID *int, city, troops int64) (to Hex, site int, err error) {
+	if (siteID != nil) == (city != 0) {
+		return to, 0, no(EBad, "a march goes to a site or to a city")
+	}
+	if siteID != nil {
+		if site = *siteID; site < 0 || site >= len(w.Map.Sites) {
+			return to, 0, no(ENotFound, "no such site")
+		}
+		s := w.Map.Sites[site]
+		st := w.siteState(site)
+		switch {
+		case kind == Gather && s.Kind == worldmap.Node, kind == Hunt && s.Kind == worldmap.SLair, kind == Rally && s.Kind == worldmap.SLair:
+			if kind == Rally && s.Level < rules.O.RallyLair {
+				return to, 0, no(EBad, "rallies go to lairs from level %d on", rules.O.RallyLair)
+			}
+			if st.Back > 0 {
+				return to, 0, no(EEmpty, "nothing is there until it comes back")
+			}
+		case w.placeName(site) != "" && (kind == Attack || kind == Rally):
+			if err := w.mayTake(p, site); err != nil {
+				return to, 0, err
+			}
+		case s.Kind == worldmap.Behemoth && (kind == Attack || kind == Hunt || kind == Rally):
+			if kind != Rally {
+				return to, 0, no(EBad, "only a rally can beat a Behemoth")
+			}
+			if st.Back > 0 {
+				return to, 0, no(EEmpty, "it was beaten today")
+			}
+		case w.placeName(site) != "" && kind == Reinforce:
+			if a := w.heldBy(site); a == 0 || a != p.Ally {
+				return to, 0, no(ENotAlly, "your alliance does not hold it")
+			}
+			if w.postRoom(site) < troops {
+				return to, 0, no(EFull, "there is room for %d", w.postRoom(site))
+			}
+		case kind == Scout:
+		default:
+			return to, 0, no(EBad, "this march cannot go to that site")
+		}
+		return s.Pos, site, nil
+	}
+	t := w.players[city]
+	if t == nil {
+		return to, 0, no(ENotFound, "no such city")
+	}
+	w.settle(t, w.now)
+	switch kind {
+	case Attack, Rally:
+		if err := w.mayAttack(p, t); err != nil {
+			return to, 0, err
+		}
+	case Scout:
+		if t.ID == p.ID {
+			return to, 0, no(ESelf, "that is your own city")
+		}
+	case Reinforce:
+		if t.ID == p.ID {
+			return to, 0, no(ESelf, "that is your own city")
+		}
+		if p.Ally == 0 || p.Ally != t.Ally {
+			return to, 0, no(ENotAlly, "only allies can be reinforced")
+		}
+		if w.guestRoom(t) < troops {
+			return to, 0, no(EFull, "there is room for %d", max(0, w.guestRoom(t)))
+		}
+	default:
+		return to, 0, no(EBad, "this march cannot go to a city")
+	}
+	return t.Pos, 0, nil
 }
 
 type inMarch struct {
@@ -585,10 +647,19 @@ func cRecall(w *World, p *Player, in *inMarch) (any, error) {
 	switch m.Phase {
 	case Homward:
 		return nil, no(EState, "it is on its way home")
+	case Riding:
+		return nil, no(EState, "it marches with a rally")
 	case Working:
 		w.stopGather(m)
 	}
-	w.sendHome(m, 0)
+	if m.Kind == Rally {
+		w.turnBack(m, "cancelled")
+	} else {
+		w.sendHome(m, 0)
+		if a := w.allies[p.Ally]; a != nil && m.Kind == Join {
+			w.toAllyMe(a)
+		}
+	}
 	return map[string]any{"end": m.End}, nil
 }
 

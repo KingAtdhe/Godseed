@@ -19,7 +19,7 @@ func TestProtocolDocument(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc := string(b)
-	for _, c := range append(sim.Commands(), "hello", "time", "token", "account_delete") {
+	for _, c := range append(sim.Commands(), "hello", "purchase", "time", "token", "account_delete") {
 		if !strings.Contains(doc, "`"+c+"`") {
 			t.Errorf("command %s is not described", c)
 		}
@@ -34,7 +34,7 @@ func TestProtocolDocument(t *testing.T) {
 			t.Errorf("error code %s is not described", code)
 		}
 	}
-	for _, f := range []string{"../sim/city.go", "../sim/march.go", "../sim/social.go", "../sim/cmd.go", "../sim/world.go", "../sim/view.go"} {
+	for _, f := range []string{"../sim/city.go", "../sim/march.go", "../sim/social.go", "../sim/cmd.go", "../sim/world.go", "../sim/view.go", "../sim/shop.go", "../sim/season.go", "../sim/place.go", "../sim/rally.go", "../sim/divine.go", "../sim/champion.go"} {
 		b, _ := os.ReadFile(f)
 		for _, m := range regexp.MustCompile(`(?:push\([\w.]+, |toAll\(|Send\()"(\w+)"`).FindAllStringSubmatch(string(b), -1) {
 			if !strings.Contains(doc, "`"+m[1]+"`") {

@@ -207,7 +207,7 @@ func (w *World) me(p *Player) []section {
 	marches := []any{}
 	for _, m := range w.owned(p) {
 		v := w.marchView(m)
-		v["units"], v["carry"], v["god"] = m.Units, m.cargo(), m.God
+		v["units"], v["carry"], v["god"], v["champion"] = m.Units, m.cargo(), m.God, m.Champ
 		v["to"] = map[string]any{"q": m.To.Q, "r": m.To.R, "site": m.Site, "city": m.Player}
 		marches = append(marches, v)
 	}
@@ -228,14 +228,20 @@ func (w *World) me(p *Player) []section {
 			ally["asks"] = len(a.Asks)
 		}
 	}
+	powers, effects := w.divineViews(p)
 	last := int64(0)
 	if n := len(p.mails); n > 0 {
 		last = p.mails[n-1].ID
 	}
 	return []section{
-		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "bot": p.Bot}},
-		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest}},
+		{"who", map[string]any{"id": p.ID, "name": p.Name, "domain": p.Domain, "q": p.Pos.Q, "r": p.Pos.R, "born": p.Born, "shield": p.Shield, "sacked": p.Sacked && p.Shield > w.now, "bot": p.Bot}},
+		{"god", map[string]any{"stage": st, "faith": p.Faith, "next": next, "wounded": p.Wound, "out": p.GodOut, "rest": p.GodRest, "double": w.lateFaith(p) > 1}},
 		{"power", w.power(p)},
+		{"aspects", map[string]any{"picks": p.Aspects, "body": p.body(), "holds": p.BodySet, "rebirths": rules.R.Gods.Rebirths - p.Reborn}},
+		{"powers", powers},
+		{"effects", effects},
+		{"champions", w.champView(p)},
+		{"lead", p.Lead},
 		{"stock", stockView{p.At, p.Stock, w.upkeep(p), p.Starve != 0}},
 		{"prod", prod},
 		{"levels", p.B},
@@ -248,8 +254,14 @@ func (w *World) me(p *Player) []section {
 		{"marches", marches},
 		{"guests", guests},
 		{"incoming", w.incoming(p)},
-		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": rules.R.City.Hospital[p.B["hospital"]], "builders": w.builders(p),
-			"protected": protected(p), "guests": embassy(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1))}},
+		{"rallies", w.rallyViews(p)},
+		{"way", uint32(w.gaps(p))},
+		{"fame", map[string]any{"keeper": keeperLevel(p), "earned": p.Keeper, "titles": append([]Title{}, p.Titles...), "pantheon": append([]God{}, p.Pantheon...)}},
+		{"limits", map[string]any{"slots": marchSlots(p), "march": marchCap(p), "beds": bedsAll(p), "builders": w.builders(p),
+			"protected": protected(p), "guests": embassy(p), "rally": rallyRoom(p), "sanctum": min(rules.R.MaxLevel, 5*(st+1)), "ichor_minutes": w.ichorLeft(p)}},
+		{"rites", w.ritesView(p)},
+		{"pass", map[string]any{"points": p.Pass, "step": w.passStep(p), "got": append([]string{}, p.PassGot...), "bought": p.PassFor == w.m.Season}},
+		{"shop", w.shopView(p)},
 		{"ally", ally},
 		{"mail", map[string]any{"unread": unread(p), "last": last}},
 	}
@@ -277,21 +289,39 @@ func (w *World) incoming(p *Player) []any {
 	out := []any{}
 	var l []*March
 	for _, m := range w.marches {
-		if m.Player == p.ID && m.Kind == Attack && m.Phase == Outward && m.End-w.now <= warning(p) {
+		at, ok := m.strikes()
+		if !ok || at-w.now > warning(p) {
+			continue
+		}
+		if m.Player == p.ID || m.Player == 0 && p.Ally != 0 && w.heldBy(m.Site) == p.Ally {
 			l = append(l, m)
 		}
+	}
+	if p.Swarm > w.now && p.Swarm-w.now <= warning(p) && p.Shield < p.Swarm {
+		out = append(out, map[string]any{"march": 0, "by": 0, "name": "", "end": p.Swarm, "size": 3, "hollow": true})
 	}
 	sortMarches(l)
 	for _, m := range l {
 		o := w.players[m.Owner]
-		out = append(out, map[string]any{"march": m.ID, "by": o.ID, "name": o.Name, "end": m.End, "size": sizeClass(m)})
+		at, _ := m.strikes()
+		v := map[string]any{"march": m.ID, "by": o.ID, "name": o.Name, "end": at, "size": sizeClass(m)}
+		if m.Player == 0 {
+			v["site"] = m.Site
+		}
+		if m.Kind == Rally {
+			v["rally"] = true
+			if m.Phase == Calling {
+				v["leaves"] = m.End
+			}
+		}
+		out = append(out, v)
 	}
 	return out
 }
 
 // sizeClass is what can be seen of a foreign march: 0 a handful (under 25), 1 under 100, 2 under 250, 3 more.
 func sizeClass(m *March) int {
-	n := m.Units.Total()
+	n := rallySize(m)
 	switch {
 	case n < 25:
 		return 0
@@ -318,6 +348,12 @@ func (w *World) cityView(p *Player) map[string]any {
 	}
 	if p.Bot {
 		v["b"] = 1
+	}
+	if stage(p) >= 2 {
+		v["y"] = p.Body
+	}
+	if l := p.worn(false); len(l) > 0 {
+		v["l"] = l
 	}
 	return v
 }
@@ -358,10 +394,28 @@ func (w *World) siteChanged(id int) {
 func (w *World) sitesView(ids map[int]bool) [][3]int64 {
 	out := make([][3]int64, 0, len(ids))
 	for id := range ids {
+		if w.placeName(id) != "" {
+			continue
+		}
 		s := w.siteState(id)
 		out = append(out, [3]int64{int64(id), s.Left, s.Back})
 	}
 	slices.SortFunc(out, func(a, b [3]int64) int { return int(a[0] - b[0]) })
+	return out
+}
+
+func (w *World) placesView(ids map[int]bool) []any {
+	var l []int
+	for id := range ids {
+		if w.placeName(id) != "" {
+			l = append(l, id)
+		}
+	}
+	slices.Sort(l)
+	out := make([]any, 0, len(l))
+	for _, id := range l {
+		out = append(out, w.placeView(id))
+	}
 	return out
 }
 
@@ -401,7 +455,12 @@ func (w *World) publish() {
 			v["gone"] = gone
 		}
 		if len(c.sites) > 0 {
-			v["sites"] = w.sitesView(c.sites)
+			if l := w.sitesView(c.sites); len(l) > 0 {
+				v["sites"] = l
+			}
+			if l := w.placesView(c.sites); len(l) > 0 {
+				v["places"] = l
+			}
 		}
 		c.delta, _ = json.Marshal(v)
 		clear(c.cities)
@@ -412,10 +471,11 @@ func (w *World) publish() {
 		w.grid[i] = w.grid[i][:0]
 	}
 	for _, m := range w.marches {
-		if m.Phase == Camped {
+		switch m.Phase {
+		case Camped, Calling, Waiting, Riding: // in a city, or seen as the rally
 			continue
 		}
-		q, r := m.pos(w.now)
+		q, r := w.pos(m)
 		h := hexRound(q, r)
 		if w.Map.Inside(h) {
 			i := w.chunkOf(h)
@@ -428,7 +488,11 @@ func hexRound(q, r float64) Hex { return worldmap.H(int(math.Round(q)), int(math
 
 func (w *World) snapshot(i int) json.RawMessage {
 	c := w.chunk(i)
-	raw, _ := json.Marshal(map[string]any{"c": i, "v": c.Ver, "full": true, "cities": w.citiesView(c.has), "sites": w.sitesView(c.worn)})
+	v := map[string]any{"c": i, "v": c.Ver, "full": true, "cities": w.citiesView(c.has), "sites": w.sitesView(c.worn)}
+	if l := w.placesView(c.worn); len(l) > 0 {
+		v["places"] = l
+	}
+	raw, _ := json.Marshal(v)
 	return raw
 }
 
@@ -442,6 +506,9 @@ func (w *World) marchView(m *March) map[string]any {
 	v := map[string]any{"i": m.ID, "o": m.Owner, "k": m.Kind, "ph": m.Phase, "p": path, "s": m.Start, "e": m.End, "z": sizeClass(m)}
 	if p := w.players[m.Owner]; p != nil {
 		v["n"], v["d"] = p.Name, domainIndex(p.Domain)
+		if l := p.worn(true); len(l) > 0 {
+			v["l"] = l
+		}
 		if a := w.allies[p.Ally]; a != nil {
 			v["a"], v["t"] = a.ID, a.Tag
 		}
@@ -464,7 +531,7 @@ func citySight(p *Player) int { return rules.O.CitySight + rules.O.CitySightLv*p
 func (w *World) eyes(p *Player) []eye {
 	out := []eye{{h: p.Pos, rad: citySight(p)}}
 	for _, m := range w.byOwner[p.ID] {
-		q, r := m.pos(w.now)
+		q, r := w.pos(m)
 		rad := rules.O.MarchSight
 		if m.Kind == Scout {
 			rad = rules.O.ScoutSight
@@ -477,6 +544,11 @@ func (w *World) eyes(p *Player) []eye {
 				out = append(out, eye{h: o.Pos, rad: citySight(o)})
 			}
 		}
+		w.eachPlace(func(i int, s *SiteState) {
+			if s != nil && s.Ally == a.ID {
+				out = append(out, eye{h: w.Map.Sites[i].Pos, rad: rules.O.PlaceSight})
+			}
+		})
 	}
 	return out
 }
@@ -514,7 +586,7 @@ func (w *World) look(x *Watcher) {
 				if m.Owner == p.ID || w.marches[m.ID] != m {
 					continue
 				}
-				q, r := m.pos(w.now)
+				q, r := w.pos(m)
 				h := hexRound(q, r)
 				for _, e := range eyes {
 					if worldmap.Dist(h, e.h) <= e.rad {
@@ -562,6 +634,10 @@ func (w *World) Look(slice int, real time.Time) {
 	defer w.unlock()
 	if slice == 0 {
 		w.publish()
+		if rules.R.PhaseOf(w.day()) == "ascension" && (real.Sub(w.stoodAt) > time.Minute || w.held != w.stood && real.Sub(w.stoodAt) > 5*time.Second) {
+			w.stoodAt, w.stood = real, w.held
+			w.toAll("standings", w.standingsView())
+		}
 	}
 	for id, x := range w.watch {
 		if int(id%10) != slice || x.quiet {
@@ -572,6 +648,11 @@ func (w *World) Look(slice int, real time.Time) {
 			x.fresh = real
 			if p := w.players[id]; p != nil {
 				w.settle(p, w.now)
+				if p.titheOn(w.now) { // the Tithe's collectors, while the game is open
+					w.payTithe(p)
+					cCollect(w, p, &inID{})
+					w.touch(p)
+				}
 				w.sendMe(x)
 			}
 		}
@@ -606,7 +687,13 @@ func (w *World) overviewView() json.RawMessage {
 	for id, a := range w.allies {
 		tags[id] = a.Tag
 	}
-	w.overview, _ = json.Marshal(map[string]any{"cities": flat, "tags": tags})
+	places := []int64{}
+	w.eachPlace(func(i int, s *SiteState) {
+		if s != nil && s.Ally != 0 {
+			places = append(places, int64(i), s.Ally)
+		}
+	})
+	w.overview, _ = json.Marshal(map[string]any{"cities": flat, "tags": tags, "places": places})
 	w.overAt = real
 	return w.overview
 }

@@ -20,6 +20,7 @@ import (
 	"godseed/server/gate"
 	"godseed/server/names"
 	"godseed/server/ops"
+	"godseed/server/play"
 	"godseed/server/sim"
 	"godseed/server/store"
 )
@@ -96,6 +97,11 @@ func run(listen, admin, journal string, seed uint64, speed float64, flush time.D
 		words = string(b)
 	}
 
+	cash, err := shop()
+	if err != nil {
+		return err
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	fatal := make(chan error, 3)
@@ -103,7 +109,7 @@ func run(listen, admin, journal string, seed uint64, speed float64, flush time.D
 	if err != nil {
 		return err
 	}
-	w, err := sim.New(sim.Config{Seed: seed, Speed: speed, Filter: names.NewWords(words)}, state)
+	w, err := sim.New(sim.Config{Seed: seed, Speed: speed, Filter: names.NewWords(words), Shop: cash != nil}, state)
 	if err != nil {
 		return err
 	}
@@ -121,16 +127,25 @@ func run(listen, admin, journal string, seed uint64, speed float64, flush time.D
 		}
 		return nil
 	}
-	g := gate.New(w, gate.Config{Sessions: &auth.Sessions{Key: key, TTL: time.Hour}, Device: auth.Device{}, Nakama: auth.Nakama{Key: []byte(os.Getenv("GODSEED_NAKAMA_KEY"))},
+	var till gate.Shop
+	var desk *play.Desk
+	if cash != nil {
+		desk = &play.Desk{W: w, V: cash, Flush: sv.Flush}
+		till = desk
+	}
+	g := gate.New(w, gate.Config{Shop: till, Sessions: &auth.Sessions{Key: key, TTL: time.Hour}, Device: auth.Device{}, Nakama: auth.Nakama{Key: []byte(os.Getenv("GODSEED_NAKAMA_KEY"))},
 		Flush: sv.Flush, Healthy: healthy, Proxy: os.Getenv("GODSEED_BEHIND_PROXY") == "1", NoLimits: noLimits})
 
 	work, endWork := context.WithCancel(context.Background())
 	defer endWork()
 	go sv.Run(work, flush)
 	go g.Run(work)
+	if desk != nil {
+		go desk.Run(work)
+	}
 	pub := &http.Server{Addr: listen, Handler: g.Handler(), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10,
 		ErrorLog: slog.NewLogLogger(discardAddr{slog.Default().Handler()}, slog.LevelDebug)}
-	adm := &http.Server{Addr: admin, Handler: ops.Admin(w, g, ops.Metrics(w, g, st), sv, healthy, token), ReadHeaderTimeout: 10 * time.Second}
+	adm := &http.Server{Addr: admin, Handler: ops.Admin(w, g, ops.Metrics(w, g, st, desk), sv, healthy, token), ReadHeaderTimeout: 10 * time.Second}
 	for _, s := range []*http.Server{pub, adm} {
 		go func() {
 			if err := s.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
@@ -162,6 +177,26 @@ func run(listen, admin, journal string, seed uint64, speed float64, flush time.D
 		slog.Info("saved and closed")
 	}
 	return err
+}
+
+// shop opens the till: nil without its variables. The service account's key is a file outside the repository.
+func shop() (play.Validator, error) {
+	pkg, file := os.Getenv("GODSEED_PLAY_PACKAGE"), os.Getenv("GODSEED_PLAY_ACCOUNT")
+	switch {
+	case os.Getenv("GODSEED_PLAY_TEST") == "1":
+		if pkg != "" || file != "" {
+			return nil, errors.New("GODSEED_PLAY_TEST gives everything away: it cannot be set together with a real shop")
+		}
+		slog.Warn("the shop is a test shop: every purchase is good and nothing is paid")
+		return &play.Fake{Open: true}, nil
+	case pkg == "" && file == "":
+		return nil, nil
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return nil, fmt.Errorf("GODSEED_PLAY_ACCOUNT: %w", err)
+	}
+	return play.NewGoogle(pkg, b)
 }
 
 // discardAddr drops net/http's own complaints: they carry players' addresses, which are not to be logged.

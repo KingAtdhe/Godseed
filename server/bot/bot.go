@@ -8,11 +8,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
+	"sync"
 	"time"
 
 	"godseed/server/client"
 	"godseed/server/rules"
+	"godseed/server/sim"
 	"godseed/server/worldmap"
 )
 
@@ -175,7 +178,7 @@ func (b *Bot) sites(q, r int) []int {
 	type sd struct{ i, d int }
 	var l []sd
 	for i, s := range b.Land.Sites {
-		if d := worldmap.Dist(s.Pos, h); d < 45 && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair) && b.Land.Ring(s.Pos) == worldmap.ROuter {
+		if d := worldmap.Dist(s.Pos, h); d < 45 && (s.Kind == worldmap.Node || s.Kind == worldmap.SLair || s.Kind == worldmap.Behemoth) && b.Land.Ring(s.Pos) == worldmap.ROuter {
 			l = append(l, sd{i, d})
 		}
 	}
@@ -197,13 +200,21 @@ func (b *Bot) once(what string, every time.Duration) bool {
 }
 
 var want = []string{"sanctum", "farm", "lumbercamp", "warcamp", "barracks", "academy", "hospital", "temple", "quarry", "storehouse", "archeryrange", "walls",
-	"watchtower", "stables", "embassy", "mine", "siegeworkshop"}
+	"watchtower", "stables", "rallyhall", "embassy", "mine", "siegeworkshop"}
 
 // act does one thing a player might do now.
 func (b *Bot) act(ctx context.Context) {
 	m := b.C.Me()
 	if m.Who.ID == 0 {
 		return // nothing arrived yet
+	}
+	if h := b.C.LandHash(); h != b.Land.Hash { // a new Age: new land
+		m, err := lands(ctx, b.URL, h)
+		if err != nil || m.Hash != h {
+			return
+		}
+		b.Land, b.near, b.center = m, nil, 0
+		return
 	}
 	// look at the map around the city, sometimes elsewhere
 	if chunk := (m.Who.R+256)>>5*17 + (m.Who.Q+256)>>5; time.Since(b.looked) > 90*time.Second || b.center == 0 {
@@ -228,12 +239,18 @@ func (b *Bot) act(ctx context.Context) {
 		b.build(ctx, m)
 	case k < 48:
 		b.train(ctx, m)
-	case k < 74:
+	case k < 71:
 		b.march(ctx, m)
-	case k < 80:
+	case k < 74:
+		b.rally(ctx, m)
+	case k < 77:
 		b.study(ctx, m)
-	case k < 88:
+	case k < 80:
+		b.divine(ctx, m)
+	case k < 85:
 		b.ally(ctx, m)
+	case k < 88:
+		b.rally(ctx, m)
 	case k < 91:
 		if b.once("chat", 40*time.Second) {
 			to := "world"
@@ -243,20 +260,32 @@ func (b *Bot) act(ctx context.Context) {
 			b.call(ctx, "chat", false, obj{"to": to, "text": lines[b.r.IntN(len(lines))]})
 		}
 	case k < 94:
+		if b.once("shop", 4*time.Minute) {
+			b.shop(ctx, m)
+			return
+		}
+		if b.daily(ctx, m) {
+			return
+		}
 		if m.Mail.Unread > 0 {
 			b.call(ctx, "mail_list", false, obj{})
 			b.call(ctx, "mail_read", false, obj{"all": true})
 		}
 	case k < 96:
 		if b.once("overview", 60*time.Second) {
-			b.call(ctx, "overview", false, obj{})
+			var o struct {
+				Places []int64 `json:"places"`
+			}
+			if d, err := b.call(ctx, "overview", false, obj{}); err == nil && json.Unmarshal(d, &o) == nil {
+				b.C.Places(o.Places)
+			}
 		}
 	case k < 98:
 		if l := b.C.Cities(); len(l) > 0 {
 			b.call(ctx, "find", false, obj{"name": l[b.r.IntN(len(l))].Name})
 		}
 	default:
-		b.call(ctx, "chat_history", false, obj{"to": "world"})
+		b.call(ctx, []string{"chat_history", "standings", "records", "season"}[b.r.IntN(4)], false, obj{"to": "world"})
 	}
 }
 
@@ -295,6 +324,139 @@ func (b *Bot) study(ctx context.Context, m client.Me) {
 	if to <= min(m.God.Stage+1, (m.Levels["academy"]+1)/2) && has(&m.Stock.Have, rules.R.Research[id].Cost[to]) {
 		b.call(ctx, "research", true, obj{"id": id})
 	}
+}
+
+// divine picks Aspects, casts what is ready and raises champions.
+func (b *Bot) divine(ctx context.Context, m client.Me) {
+	for _, st := range []int{1, 3, 4} {
+		if _, ok := m.Aspects.Picks[fmt.Sprint(st)]; !ok && m.God.Stage >= st {
+			b.call(ctx, "aspect", false, obj{"stage": st, "pick": b.r.IntN(2)})
+			return
+		}
+	}
+	if m.God.Stage >= 2 && !m.Aspects.Holds {
+		b.call(ctx, "aspect", false, obj{"stage": 2, "pick": b.r.IntN(2)})
+		return
+	}
+	for id, c := range m.Champions {
+		if c.Points > 0 {
+			b.call(ctx, "champion_talent", false, obj{"id": id, "talent": []string{"vanguard", "bulwark", "forager", "steward", "mender"}[b.r.IntN(5)]})
+			return
+		}
+		if c.Stars < 5 && m.Stock.Have[rules.Sigils] >= rules.R.Champions.StarCost[c.Stars] {
+			b.call(ctx, "champion_star", true, obj{"id": id})
+			return
+		}
+	}
+	for _, p := range m.Powers {
+		if !p.Open || p.Ready > b.C.Now() || m.God.Wounded > b.C.Now() {
+			continue
+		}
+		in := obj{"id": p.ID}
+		switch rules.R.Gods.Powers[p.ID].Target {
+		case "node", "hollow":
+			kind := worldmap.SLair
+			if rules.R.Gods.Powers[p.ID].Target == "node" {
+				kind = worldmap.Node
+			}
+			for _, i := range b.sites(m.Who.Q, m.Who.R) {
+				if b.Land.Sites[i].Kind == kind {
+					in["site"] = i
+					break
+				}
+			}
+			if in["site"] == nil {
+				return
+			}
+		}
+		if p.ID != "gravecall" {
+			b.call(ctx, "cast", true, in)
+		}
+		return
+	}
+}
+
+// daily takes what a day gives: Rites, steps of the Pass, a speed-up for the longest timer.
+func (b *Bot) daily(ctx context.Context, m client.Me) bool {
+	left := false
+	for _, r := range m.Rites.List {
+		if r.N >= r.Goal && !r.Got {
+			b.call(ctx, "rite_claim", true, obj{"id": r.ID})
+			return true
+		}
+		left = left || !r.Got
+	}
+	if !left && !m.Rites.All && len(m.Rites.List) > 0 {
+		b.call(ctx, "rite_all", true, obj{})
+		return true
+	}
+	if len(m.Pass.Got) < m.Pass.Step {
+		for s := 1; s <= m.Pass.Step; s++ {
+			if !slices.Contains(m.Pass.Got, fmt.Sprint("f", s)) {
+				b.call(ctx, "pass_claim", true, obj{"step": s})
+				return true
+			}
+		}
+	}
+	for _, j := range m.Build {
+		if to := j.End - b.C.Now(); to > 5*60*1000 {
+			for _, x := range []struct {
+				id  string
+				res rules.Res
+				ms  int64
+			}{{"h8", rules.Speed480, 8 * 3600000}, {"h1", rules.Speed60, 3600000}, {"m5", rules.Speed5, 300000}} {
+				if m.Stock.Have[x.res] > 0 && to >= x.ms {
+					b.call(ctx, "speedup", true, obj{"target": "build:" + j.ID, "item": x.id})
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// shop buys something in a test world, with a token that a test shop takes for a good one.
+func (b *Bot) shop(ctx context.Context, m client.Me) {
+	if m.Shop.Age == "" {
+		b.call(ctx, "age", false, obj{"adult": b.Seed%4 > 0})
+		return
+	}
+	for _, s := range m.Shop.Own {
+		if !slices.Contains(m.Shop.Wear, s) && len(m.Shop.Wear) == 0 && s != "starter_pact" {
+			b.call(ctx, "wear", false, obj{"id": s, "on": true})
+			return
+		}
+	}
+	if m.Stock.Have[rules.Ichor] > 400 && b.r.IntN(3) == 0 {
+		b.call(ctx, "buy_look", true, obj{"id": []string{"banner:rose", "banner:ivory", "banner:obsidian", "trail:frost"}[b.r.IntN(4)]})
+		return
+	}
+	var s struct {
+		Open     bool `json:"open"`
+		Products []struct {
+			ID  string `json:"id"`
+			Why string `json:"why"`
+		} `json:"products"`
+	}
+	d, err := b.call(ctx, "shop", false, obj{})
+	if err != nil || json.Unmarshal(d, &s) != nil || !s.Open || len(s.Products) == 0 {
+		return
+	}
+	if p := s.Products[b.r.IntN(len(s.Products))]; p.Why == "" {
+		in := obj{"product": p.ID, "token": "test-" + p.ID + "-" + client.Key()}
+		b.call(ctx, "purchase", false, in)
+		if b.r.IntN(3) == 0 {
+			b.call(ctx, "purchase", false, in) // the answer was lost, or so the phone thinks
+		}
+	}
+}
+
+// leader is a champion who is at home, "" when none is.
+func leader(m client.Me) string {
+	if c, ok := m.Champions[m.Lead]; ok && !c.Out {
+		return m.Lead
+	}
+	return ""
 }
 
 func (b *Bot) train(ctx context.Context, m client.Me) {
@@ -355,7 +517,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 		for try := 0; try < 6; try++ {
 			i := near[b.r.IntN(min(len(near), 12))]
 			if x := b.Land.Sites[i]; x.Kind == worldmap.SLair && !b.C.Empty(i) && s > 1.3*rules.R.Lairs[x.Level].Strength {
-				b.call(ctx, "march", true, obj{"kind": "hunt", "site": i, "units": u})
+				b.call(ctx, "march", true, obj{"kind": "hunt", "site": i, "units": u, "champion": leader(m)})
 				return
 			}
 		}
@@ -377,7 +539,7 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 			b.call(ctx, "march", true, obj{"kind": "scout", "city": t.ID})
 		default:
 			if u, n := some(m, m.Limits.March, true); n >= 10 && t.Power < 2*m.Power {
-				b.call(ctx, "march", true, obj{"kind": "attack", "city": t.ID, "units": u})
+				b.call(ctx, "march", true, obj{"kind": "attack", "city": t.ID, "units": u, "champion": leader(m)})
 			}
 		}
 	default:
@@ -392,6 +554,108 @@ func (b *Bot) march(ctx context.Context, m client.Me) {
 			}
 		}
 	}
+}
+
+// rally joins one of the alliance's rallies, or calls one on a neighbour or a strong lair.
+func (b *Bot) rally(ctx context.Context, m client.Me) {
+	if m.Ally == nil || len(m.Marches) >= m.Limits.Slots {
+		return
+	}
+	for _, r := range m.Rallies {
+		in := r.By == m.Who.ID
+		for _, x := range r.Parts {
+			in = in || x.By == m.Who.ID
+		}
+		if !in && r.Phase == "call" && r.Room > 0 {
+			if u, n := some(m, min(r.Room, m.Limits.March), true); n > 0 {
+				b.call(ctx, "rally_join", true, obj{"rally": r.ID, "units": u})
+				return
+			}
+		}
+	}
+	u, n := some(m, m.Limits.March, true)
+	if n < 10 {
+		return
+	}
+	in := obj{"units": u, "champion": leader(m), "minutes": []int{5, 5, 15}[b.r.IntN(3)]}
+	if float64(b.Think)*b.C.Welcome.Speed > float64(time.Minute) { // a fast world: give the others a chance to come
+		in["minutes"] = 60
+	}
+	at, mine := b.place(m)
+	for try := 0; at < 0 && try < 4; try++ {
+		at, mine = b.place(m)
+	}
+	if at >= 0 && b.r.IntN(3) > 0 {
+		if mine {
+			u, _ := some(m, 20, false)
+			b.call(ctx, "march", true, obj{"kind": "reinforce", "site": at, "units": u})
+		} else if pl := rules.R.Places[worldmap.KindName[b.Land.Sites[at].Kind]]; b.C.Holder(at) != 0 && b.r.IntN(2) == 0 ||
+			sim.Strength(&u) > 0.9*pl.Strength*rules.O.HollowHost[worldmap.KindName[b.Land.Sites[at].Kind]] {
+			b.call(ctx, "march", true, obj{"kind": "attack", "site": at, "units": u}) // strong enough alone
+		} else if m.Limits.Rally > 0 && len(m.Rallies) < 4 {
+			in["site"] = at
+			b.call(ctx, "rally", true, in)
+		}
+		return
+	}
+	if m.Limits.Rally == 0 || len(m.Rallies) > 3 {
+		return
+	}
+	if l := b.C.Cities(); b.r.IntN(2) == 0 && len(l) > 0 {
+		t := l[b.r.IntN(len(l))]
+		if t.ID == m.Who.ID || t.Ally == m.Ally.ID || t.Shield > b.C.Now() || m.Who.Shield > b.C.Now() {
+			return
+		}
+		in["city"] = t.ID
+	} else {
+		for _, i := range b.sites(m.Who.Q, m.Who.R) {
+			if x := b.Land.Sites[i]; (x.Kind == worldmap.SLair && x.Level >= rules.O.RallyLair || x.Kind == worldmap.Behemoth && b.r.IntN(3) == 0) && !b.C.Empty(i) {
+				in["site"] = i
+				break
+			}
+		}
+		if in["site"] == nil {
+			return
+		}
+	}
+	b.call(ctx, "rally", true, in)
+}
+
+// place picks a Pass, shrine, Gate or the Heart near the city: one to take, or one of the alliance to guard. -1 = none.
+func (b *Bot) place(m client.Me) (site int, mine bool) {
+	day, phase, open := b.C.Season()
+	h := worldmap.H(m.Who.Q, m.Who.R)
+	type cand struct {
+		site, dist int
+		mine       bool
+	}
+	var l []cand
+	for i, s := range b.Land.Sites {
+		if s.Kind < worldmap.Shrine {
+			break
+		}
+		can := i >= 1 && i <= 18 && open>>(i-1)&1 == 1 || s.Kind == worldmap.Shrine && day >= rules.R.Season.InnerDay || i == 0 && phase == "ascension"
+		if can {
+			l = append(l, cand{i, worldmap.Dist(s.Pos, h), b.C.Holder(i) == m.Ally.ID})
+		}
+	}
+	if len(l) == 0 {
+		return -1, false
+	}
+	sort.Slice(l, func(i, j int) bool { return l[i].dist < l[j].dist })
+	pick := l[:min(len(l), 8)]
+	if b.r.IntN(2) == 0 {
+		pick = l
+	}
+	c := pick[b.r.IntN(len(pick))]
+	way := worldmap.Gaps(m.Way)
+	if c.site >= 1 && c.site <= 18 {
+		way |= 1 << (c.site - 1)
+	}
+	if b.Land.Path(h, b.Land.Sites[c.site].Pos, way) == nil {
+		return -1, false
+	}
+	return c.site, c.mine
 }
 
 func (b *Bot) ally(ctx context.Context, m client.Me) {
@@ -428,6 +692,23 @@ func (b *Bot) ally(ctx context.Context, m client.Me) {
 		n := Name(b.r)
 		b.call(ctx, "alliance_new", true, obj{"name": "House " + n, "tag": fmt.Sprintf("%c%c%c", n[0], 'a'+rune(b.r.IntN(26)), 'a'+rune(b.r.IntN(26))), "text": "Bots of the realm. Everybody is welcome."})
 	}
+}
+
+var landMu sync.Mutex
+var landNow *worldmap.Map
+
+// lands downloads a season's land once for all bots of this process.
+func lands(ctx context.Context, url, hash string) (*worldmap.Map, error) {
+	landMu.Lock()
+	defer landMu.Unlock()
+	if landNow == nil || landNow.Hash != hash {
+		m, err := client.Land(ctx, url)
+		if err != nil {
+			return nil, err
+		}
+		landNow = m
+	}
+	return landNow, nil
 }
 
 var lines = []string{"Good hunting, Keepers.", "The Hollow are strong tonight.", "Anyone near the river ford?", "My god is waking up.", "Trading grain for stories.",

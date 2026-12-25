@@ -13,6 +13,8 @@ type Totals struct {
 	Accounts, Players, Marches, Alliances int
 	Stock, In, Out, Plunder               Stock
 	Troops, Dead                          int64
+	Season, Day, Held                     int
+	Purchases                             int
 }
 
 // Check looks for anything that cannot be: negative goods, troops that came from nowhere, goods that vanished between
@@ -29,6 +31,12 @@ func (w *World) Check() (Totals, []string) {
 	}
 	t.Accounts, t.Players, t.Marches, t.Alliances = len(w.accounts), len(w.players), len(w.marches), len(w.allies)
 	void := w.m.Void
+	t.Season, t.Day = w.m.Season, w.day()
+	w.eachPlace(func(_ int, s *SiteState) {
+		if s != nil && s.Ally != 0 {
+			t.Held++
+		}
+	})
 	var transit Stock
 	for _, m := range w.marches {
 		transit.Add(&m.Spoil)
@@ -50,10 +58,26 @@ func (w *World) Check() (Totals, []string) {
 				no("march %d carries less than nothing", m.ID)
 			}
 		}
-		if m.Phase == Camped && (w.players[m.Player] == nil || w.players[m.Player].guard[m.ID] != m) {
+		if m.Phase == Camped && m.Player == 0 {
+			if w.posts[m.Site][m.ID] != m || w.heldBy(m.Site) == 0 || w.heldBy(m.Site) != o.Ally {
+				no("march %d guards place %d, which its alliance does not hold", m.ID, m.Site)
+			}
+		} else if m.Phase == Camped && (w.players[m.Player] == nil || w.players[m.Player].guard[m.ID] != m) {
 			no("march %d camps nowhere", m.ID)
 		}
-		if m.Phase != Camped && m.End < w.now {
+		if m.Rally != 0 {
+			if r := w.marches[m.Rally]; r == nil || r.crew[m.ID] != m || m.Phase == Riding && r.Phase != Outward {
+				no("march %d (%s) is in a rally that does not know it", m.ID, m.Phase)
+			}
+		} else if m.Phase == Riding || m.Phase == Waiting {
+			no("march %d is %s without a rally", m.ID, m.Phase)
+		}
+		for id := range m.crew {
+			if x := w.marches[id]; x == nil || x.Rally != m.ID {
+				no("rally %d has a march %d that is not in it", m.ID, id)
+			}
+		}
+		if m.timed() && m.End < w.now {
 			no("march %d was due %d ms ago", m.ID, w.now-m.End)
 		}
 	}
@@ -88,6 +112,9 @@ func (w *World) Check() (Totals, []string) {
 				no("player %d: %d of troop %d, %d were made", p.ID, have[i], i, p.Made[i])
 			}
 		}
+		if x := p.Tithe; p.Owe < 0 || p.Owe > 0 && p.Stock[rules.Ichor] > 0 || x != nil && (x.Paid < 0 || x.Paid > x.Days) {
+			no("player %d: owes %d, has %d Ichor, Tithe %+v", p.ID, p.Owe, p.Stock[rules.Ichor], x)
+		}
 		if p.GodOut != 0 && w.marches[p.GodOut] == nil {
 			no("player %d: the god is on a march that is not there", p.ID)
 		}
@@ -103,6 +130,18 @@ func (w *World) Check() (Totals, []string) {
 		if len(w.byOwner[p.ID]) > 5 || len(p.idem) != len(p.keys) {
 			no("player %d: %d marches, %d keys, %d answers", p.ID, len(w.byOwner[p.ID]), len(p.keys), len(p.idem))
 		}
+	}
+	for id, u := range w.bought {
+		t.Purchases++
+		if u.ID != id || w.tokens[u.Hash] != u || u.Player != 0 && w.players[u.Player] == nil {
+			no("purchase %d is not in the indexes", id)
+		}
+		if u.Todo != "" && u.Token == "" || u.Void != 0 && u.Token != "" {
+			no("purchase %d: %s", id, u.Todo)
+		}
+	}
+	if len(w.tokens) != len(w.bought) {
+		no("%d purchases, %d tokens", len(w.bought), len(w.tokens))
 	}
 	t.Plunder = out
 	for r := range in {
@@ -124,7 +163,22 @@ func (w *World) Check() (Totals, []string) {
 			no("alliance %d has %d leaders and %d members", id, lead, len(a.Members))
 		}
 	}
+	for id, l := range w.posts {
+		var n int64
+		for _, m := range l {
+			n += m.Units.Total()
+			if w.marches[m.ID] != m || m.Phase != Camped || m.Site != id {
+				no("place %d has a guard %d that is not there", id, m.ID)
+			}
+		}
+		if n > rules.O.GarrisonMax[w.placeName(id)] {
+			no("place %d holds %d troops", id, n)
+		}
+	}
 	for id, s := range w.sites {
+		if s.Ally != 0 && (w.allies[s.Ally] == nil || w.placeName(id) == "") {
+			no("site %d is held by %d", id, s.Ally)
+		}
 		if s.Left < 0 || s.Left > w.Map.Sites[id].Size() || s.Back > 0 && s.Back < w.now {
 			no("site %d: %+v", id, *s)
 		}

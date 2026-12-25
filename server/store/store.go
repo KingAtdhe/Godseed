@@ -76,7 +76,7 @@ func (s State) apply(b *Batch) {
 // Apply brings a state up to date with a batch.
 func Apply(s State, b *Batch) { s.apply(b) }
 
-var tables = []string{"accounts", "players", "marches", "sites", "alliances", "mails", "chats", "reports", "idem", "world"}
+var tables = []string{"accounts", "players", "marches", "sites", "alliances", "mails", "chats", "reports", "idem", "world", "records", "purchases"}
 
 // ErrTaken means another process has taken over this world's database.
 var ErrTaken = errors.New("another process writes this world now")

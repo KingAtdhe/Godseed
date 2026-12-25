@@ -41,6 +41,8 @@ func _go() -> void:
 				"scout_cost": g.SCOUT_COST, "hero_recovery": g.HERO_RECOVERY, "wound_secs": g.WOUND_SECS,
 				"shield_secs": g.SHIELD_SECS, "day_length": g.DAY_LENGTH, "mail_keep": g.MAIL_KEEP},
 		"golden": _golden(),
+		"places": _places(g), "champions": _champions(), "gods": _gods(g), "rites": _rites(), "behemoth": _behemoth(g),
+		"shop": _shop(g),
 	}
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	if f == null:
@@ -63,7 +65,7 @@ func _troops(g) -> Dictionary:
 		cost.erase("time")
 		out[t] = {"name": d["name"], "cls": d["cls"], "tier": d["tier"], "cost": cost, "time": secs,
 				"carry": g.CARRY[t], "upkeep": UnitDefs.upkeep(t), "weight": UnitDefs.weight(t),
-				"speed": UnitDefs.troop_stats(t)["speed"], "elite": d.get("elite", ""), "special": d.get("special", false)}
+				"speed": UnitDefs.troop_stats(t)["speed"], "def": UnitDefs.troop_stats(t)["def"], "elite": d.get("elite", ""), "special": d.get("special", false)}
 	return out
 
 
@@ -155,8 +157,103 @@ func _lairs(g) -> Array:
 
 func _season() -> Dictionary:
 	return {"length": Season.LENGTH, "outer_pass_day": Season.OUTER_PASS_DAY, "inner_day": Season.INNER_DAY,
-			"ages": Season.AGES, "age_order": Season.AGE_ORDER,
+			"ages": Season.AGES, "age_order": Season.AGE_ORDER, "tide_level_up": Season.TIDE_LEVEL_UP, "tide_respawn": Season.TIDE_RESPAWN,
+			"tide_raid_every": Season.TIDE_RAID_EVERY, "horde_level": Season.HORDE_LEVEL, "horde_share": Season.HORDE_SHARE,
+			"horde_reward": range(1, 8).map(func(d): return Season.horde_reward(35 + d)), "rewards": Season.REWARDS,
 			"phases": Season.PHASES.map(func(p): return {"id": p["id"], "from": p["from"], "to": p["to"]})}
+
+
+# ------------------------------------------------------------------------------------------------ what alliances hold
+
+func _places(g) -> Dictionary:
+	var out := {}
+	for k in [["pass1", "pass", 6], ["pass2", "pass", 10], ["shrine", "shrine", 8], ["gate", "gate", Season.GATE_LEVEL], ["heart", "heart", Season.HEART_LEVEL]]:
+		var a: Dictionary = g.garrison(k[2], k[1])
+		out[k[0]] = {"level": k[2], "garrison": a, "strength": g.strength(a, k[2]), "walls": UnitDefs.walls(k[1], k[2]),
+				"loot": g.spoils({"site_kind": k[1], "level": k[2]})}
+	out["shrine"]["faith_hour"] = g.SHRINE_FAITH
+	return out
+
+
+func _champions() -> Dictionary:
+	var out := {}
+	for id in UnitDefs.CHAMPION_ORDER:
+		var c: Dictionary = UnitDefs.CHAMPIONS[id]
+		out[id] = {"name": c["name"], "domain": c["domain"], "rarity": c["rarity"], "skill": c["skill"]}
+	var first := {}
+	for dm in UnitDefs.DOMAIN_ORDER:
+		first[dm] = Tutorial.first_champion(dm)
+	return {"order": UnitDefs.CHAMPION_ORDER, "list": out, "first": first, "max_level": Champions.MAX_LV, "max_stars": Champions.MAX_STARS,
+			"recruit": Champions.RECRUIT, "star_cost": Champions.STAR_COST, "rarity": UnitDefs.RARITY,
+			"xp_need": range(0, Champions.MAX_LV + 1).map(func(l): return Champions.xp_need(l)),
+			"xp_won": Champions.battle_xp(1, true), "xp_lost": Champions.battle_xp(1, false),
+			"gear_cost": range(0, 6).map(func(t): return Champions.gear_cost(t) if t > 0 else {}),
+			"forge_needed": range(0, 6).map(func(t): return Champions.forge_needed(t) if t > 0 else 0),
+			"slots": Champions.SLOTS, "talents": Champions.TALENTS, "talent_from": Champions.TALENT_FROM, "talent_max": Champions.TALENT_MAX,
+			"passives": Champions.PASSIVES, "kinship": Champions.KINSHIP, "set_power": Champions.SET_POWER, "charm_attack": 0.02,
+			"level_power": 0.02, "star_power": 0.1, "armor_power": 0.1, "weapon_power": 0.08, "reset_ichor": 50}
+
+
+func _gods(g) -> Dictionary:
+	var asp := {}
+	for dm in Divine.ASPECTS:
+		asp[dm] = {}
+		for st in Divine.ASPECTS[dm]:
+			asp[dm][str(st)] = Divine.ASPECTS[dm][st].map(func(a): return {"id": a["id"], "amt": a["amt"]})
+	var pw := {}
+	for id in Divine.POWERS:
+		var p: Dictionary = Divine.POWERS[id]
+		pw[id] = {"domain": p["domain"], "stage": p["stage"], "hours": p["hours"], "mins": p["mins"], "target": p["target"], "area": p.get("area", 0), "amt": p["amt"]}
+	var bodies := {}
+	for dm in UnitDefs.DOMAINS:
+		bodies[dm] = UnitDefs.DOMAINS[dm]["bodies"]
+	return {"aspects": asp, "powers": pw, "power_order": Divine.ORDER, "bodies": bodies, "grave_mins": Divine.GRAVE_MINS,
+			"worldsmith_mins": Divine.WORLDSMITH_MINS, "rank_cost": g.RANK_COST, "rebirths": 1}
+
+
+func _rites() -> Dictionary:
+	var pool := {}
+	for id in Rites.POOL:
+		var d: Dictionary = Rites.POOL[id]
+		pool[id] = {"event": d["event"], "goal": d["goal"], "grow": d["grow"], "stage": d.get("stage", 0), "needs": d.get("needs", "")}
+	var pay := []
+	var all := []
+	for st in 5:
+		pay.append(range(0, 26).map(func(l): return Rites.reward(st, l)))
+		all.append(range(0, 26).map(func(l): return Rites.bonus(st, l)))
+	return {"pool": pool, "order": Rites.POOL.keys(), "per_day": Rites.PER_DAY, "reward": pay, "bonus": all}
+
+
+func _behemoth(g) -> Dictionary:
+	var by := []
+	for st in 5:
+		var a: Dictionary = g.garrison(12, "behemoth", g.BEHEMOTH_HOST[st])
+		var l: Dictionary = g.loot(12, "behemoth", g.BEHEMOTH_HOST[st])
+		for r in l:
+			l[r] = int(int(l[r]) * g.BEHEMOTH_PRIZE)
+		for b in UnitDefs.BEHEMOTHS:   # which one comes today is the server's to say
+			a.erase(b)
+		var full := a.duplicate()
+		full[UnitDefs.BEHEMOTHS[0]] = 1
+		by.append({"host": a, "strength": g.strength(full, 12), "loot": l})
+	return {"level": 12, "names": UnitDefs.BEHEMOTHS, "by_stage": by, "weekend": Events.BEHEMOTH_RAID}
+
+
+func _shop(g) -> Dictionary:
+	var steps := []
+	for n in range(0, SeasonPass.STEPS + 1):
+		steps.append({} if n == 0 else {"free": SeasonPass.gift(n, false), "paid": SeasonPass.gift(n, true)})
+	var store = load("res://scripts/game/store.gd")
+	var looks := {}
+	for b in store.BANNERS:
+		if int(store.BANNERS[b][1]) > 0:
+			looks["banner:" + b] = int(store.BANNERS[b][1])
+	for t in Trails.DEFS:
+		if int(Trails.DEFS[t]["cost"]) > 0:
+			looks["trail:" + t] = int(Trails.DEFS[t]["cost"])
+	return {"products": store.PRODUCTS, "ichor_looks": looks, "teen_cap": store.TEEN_CAP, "tithe_days": store.TITHE_DAYS, "tithe_ichor": store.TITHE_ICHOR,
+			"pact_builder_days": 7, "speedups": g.SPEEDUPS, "ichor_week_mins": g.ICHOR_WEEK_MINS,
+			"pass": {"steps": steps, "step": SeasonPass.STEP, "rite": SeasonPass.RITE, "rites": SeasonPass.RITES}}
 
 
 # ------------------------------------------------------------------------------------------------ golden battles
@@ -183,7 +280,14 @@ func _golden() -> Array:
 		g.buildings = lv.duplicate()
 		g.age = "plenty"
 		g.hero_home = rng.randi() % 2 == 0
-		g.champion_home = false
+		g.champion_home = i % 2 == 1   # every second one with a champion in the lead, some with Aspects
+		var ch: Dictionary = g.champs[g.champion]
+		if g.champion_home:
+			ch["stars"] = 1 + rng.randi() % 5
+			ch["gear"]["charm"] = rng.randi() % 6
+			ch["talents"] = {"vanguard": rng.randi() % 6, "bulwark": rng.randi() % 6, "stalwart": rng.randi() % 6, "mender": rng.randi() % 6,
+					"quartermaster": rng.randi() % 6}
+		g.aspects = {1: rng.randi() % 2} if i % 3 == 0 else {}
 		g.research = {"drill": rng.randi() % 6, "plate": rng.randi() % 6, "emberforged": rng.randi() % 6}
 		g.faith_total = 3000 + rng.randi() % 100000
 		for r in ["grain", "timber", "stone", "ore"]:
@@ -195,6 +299,7 @@ func _golden() -> Array:
 		g._auto_defend()
 		var res: Dictionary = g.defence_result
 		out.append({"home": home, "foes": foes, "levels": lv, "god_home": g.hero_home, "research": g.research,
+				"champion_home": g.champion_home, "champion": ch, "aspects": {"1": g.aspects[1]} if g.aspects.has(1) else {},
 				"resources": before, "faith": faith, "ours": strong, "theirs": g.strength(foes),
 				"won": res["won"], "lost": res["lost"], "wounded": g.wounded, "plunder": res["plunder"],
 				"faith_lost": res.get("faith_lost", 0)})

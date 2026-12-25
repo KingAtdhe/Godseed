@@ -5,27 +5,31 @@ second one refuses to start, and if it ever took over, the first one stops. More
 
 ## What was measured
 
-25 December 2026, version 1, on a shared virtual machine with **2 cores (Xeon 2.1 GHz) and 8 GB**, the world, PostgreSQL 16 and the
-simulated phones all on it. The world had first been played by the same 1,000 bots for six world days (91,000 troops, 20 alliances).
+25 December 2026, second version (rallies, held places, slower marches, shop), on a shared virtual machine with **2 cores (Xeon 2.1 GHz) and
+8 GB**, the world, PostgreSQL 16 and the simulated phones all on it. The world had first been played by the same 1,000 bots for twenty world days
+at high speed, with armies lent to them: 335,000 troops, 18 alliances holding 29 places.
 
-**1,000 phones connected and playing for 11 minutes at normal speed** (`bots -n 1000 -think 4s`), 135 commands a second:
+**1,000 phones connected and playing at normal speed, measured over 10 minutes** (`bots -n 1000 -think 4s`), 117 commands a second:
 
 | | |
 |---|---|
-| World service, processor | 29% of one core |
+| World service, processor | 31% of one core |
 | PostgreSQL, processor | 2% of one core |
-| World service, memory | 374 MB |
-| PostgreSQL, memory | about 260 MB (sum over its processes, shared pages counted more than once) |
-| Answer to a command, seen by the client | half within 0.9 ms, 99% within 16 ms, 99.9% within 32 ms (no network in between) |
-| Data to one phone | **41 KB a minute** in 129 messages; from the phone 0.5 KB a minute |
-| Data to all phones | 694 KB/s (5.7 Mbit/s); 953 KB/s before compression |
-| Journal, database | 63 KB/s and 320 rows/s; the database is 50 MB, the journal stays under 1 MB |
-| Lost connections | 340, all resumed without loading anything again |
+| World service, memory | 488 MB |
+| PostgreSQL, memory | 143 MB |
+| Answer to a command, seen by the client | half within 1.4 ms, 99% within 25 ms, 99.9% within 62 ms (no network in between) |
+| Data to one phone | **36 KB a minute** in 119 messages; from the phone 0.5 KB a minute |
+| Data to all phones | 615 KB/s (4.9 Mbit/s); 786 KB/s before compression |
+| Journal, database | 85 KB/s and 255 rows/s; the database is 71 MB, the journal was 4 MB at the end |
+| In these 10 minutes | 10,296 marches (2,344 on the map at the end), 2,030 battles, 14 rallies fought, 15 battles for places, 1,250 test purchases |
+| Lost connections | 277, all resumed without loading anything again |
 | Books after the test | no fault |
 
-Of the 41 KB, 58% are map changes, 16% world chat (one bot in five had it open), 16% the player's own city, 8% answers.
+Of the 36 KB, 58% are map changes, 17% world chat (one bot in five had it open), 16% the player's own city, 8% answers. Marches
+last four times as long as in the first version, so more of them are on the map at once; each is still sent only once.
+Rallies were few: with the slower marches most allies could not reach a rally that waits five minutes (2,210 refusals `too_late`).
 
-**2,500 phones** for 3 minutes (1,754 with a city, the others kept asking for one): 56% of a core, 624 MB, 99% of the answers within 40 ms.
+**2,500 phones** (first version, not repeated) for 3 minutes (1,754 with a city, the others kept asking for one): 56% of a core, 624 MB, 99% of the answers within 40 ms.
 The land has room for about 1,750 cities at the present distance of 7 tiles.
 
 Bots are not people: they never pause, but they also never open a panel. A first test with real phones should be measured again
@@ -70,8 +74,20 @@ access log off or keep it for a few days only: it holds addresses.
 | `GODSEED_ADMIN_TOKEN` | needed when the operators' port listens beyond this machine |
 | `GODSEED_LISTEN`, `GODSEED_ADMIN`, `GODSEED_JOURNAL` | `:7400`, `127.0.0.1:7401`, `./journal` |
 | `GODSEED_BEHIND_PROXY` | 1 = believe `X-Forwarded-For`. Only with a proxy of your own in front. |
+| `GODSEED_PLAY_PACKAGE`, `GODSEED_PLAY_ACCOUNT` | the app's package name, and the path of the JSON key of a Google service account that may see orders. **The file never goes into the repository.** Both empty = this world sells nothing. |
+| `GODSEED_PLAY_TEST` | 1 = a test shop that gives everything away. Test worlds only; refused together with the two above. |
 | `GODSEED_WORDS` | a file with more words for the filter |
 | `GODSEED_SPEED` | for test worlds |
+
+## The shop
+
+Not tried against Google yet: there is no developer account. The client was tested against a stand-in that checks signature, addresses and answers
+(`play/play_test.go`). To switch it on: a Google Cloud project with the Google Play Developer API enabled, a service account with a JSON key,
+invited in the Play Console with the rights to see financial data and manage orders; put the key on the server as a file only the service can read and
+set the two variables. With Docker: `GODSEED_PLAY_KEY_FILE` in `.env` is the file on the host. Then buy something as a licence tester, refund it in
+the Play Console and watch it being taken back (refunds are asked for every ten minutes, deliveries told every 30 seconds).
+
+Worth an alarm: `godseed_shop_errands` over 0 for an hour (after three days Google pays the money back), `godseed_shop_errors_total` rising.
 
 ## Every day
 
@@ -92,6 +108,7 @@ Operators' port (`curl -XPOST '127.0.0.1:7401/admin/...'`, with the token when o
 | `GET /admin/check` | proves the books of the whole world; takes the lock for some milliseconds |
 | `GET /admin/reports`, `POST /admin/report_close?id=` | complaints about players |
 | `POST /admin/mute?player=&hours=`, `/admin/ban?player=&hours=` | 0 hours lifts it |
+| `GET /admin/purchases?player=`, `POST /admin/age?player=&adult=1` | what somebody bought; correct a mistyped age |
 | `POST /admin/notice?text=` | a line to everybody |
 | `POST /admin/grant?player=&grain=&Militia=` | goods and troops, for support |
 | `POST /admin/speed?x=`, `/admin/day?day=` | test worlds only |

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -33,6 +34,7 @@ type Config struct {
 	Speed  float64          // world seconds a real second (1; more for tests)
 	Filter names.Filter     // chat and names
 	Clock  func() time.Time // real time; tests set their own
+	Shop   bool             // purchases can be checked here
 	Map    *worldmap.Map    // land made before (tests); nil = from the seed
 }
 
@@ -55,11 +57,19 @@ type World struct {
 	names    map[string]int64 // folded name -> player
 	marches  map[int64]*March
 	byOwner  map[int64]map[int64]*March
+	rallies  map[int64]*March // Kind Rally, from the call to the way back
 	sites    map[int]*SiteState
+	posts    map[int]map[int64]*March // garrisons of places
+	held     int64                    // rises when a place changes hands
+	stood    int64                    // held, when the standings were last sent
+	stoodAt  time.Time
 	allies   map[int64]*Alliance
 	tags     map[string]int64 // folded tag or name -> alliance
 	chats    map[string][]*ChatMsg
 	reports  map[int64]*Report
+	records  map[int]*Record
+	bought   map[int64]*Purchase
+	tokens   map[string]*Purchase // by the hash of the token
 
 	cityAt  map[Hex]int64
 	sectorN [6]int
@@ -87,8 +97,8 @@ type World struct {
 
 // Stats are plain numbers read under the lock.
 type Stats struct {
-	Battles, Marches, Timers, Commands, Refused, Replayed int64
-	MaxHold                                               time.Duration
+	Battles, Rallies, Sieges, Marches, Timers, Commands, Refused, Replayed int64
+	MaxHold                                                                time.Duration
 }
 
 type timer struct {
@@ -103,6 +113,8 @@ const (
 	tSite
 	tWarn
 	tDay
+	tSwarm
+	tTide
 )
 
 type timerHeap []timer
@@ -141,8 +153,8 @@ func New(cfg Config, st store.State) (*World, error) {
 		cfg.Clock = time.Now
 	}
 	w := &World{cfg: cfg, accounts: map[int64]*Account{}, byKey: map[string]int64{}, players: map[int64]*Player{},
-		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, sites: map[int]*SiteState{},
-		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{},
+		names: map[string]int64{}, marches: map[int64]*March{}, byOwner: map[int64]map[int64]*March{}, rallies: map[int64]*March{}, posts: map[int]map[int64]*March{}, sites: map[int]*SiteState{},
+		allies: map[int64]*Alliance{}, tags: map[string]int64{}, chats: map[string][]*ChatMsg{}, reports: map[int64]*Report{}, records: map[int]*Record{}, bought: map[int64]*Purchase{}, tokens: map[string]*Purchase{},
 		cityAt: map[Hex]int64{}, watch: map[int64]*Watcher{}, meDue: map[int64]bool{}, extra: map[store.Key]any{}, dirty: map[store.Key]bool{}, gone: map[store.Key]bool{}}
 	real := cfg.Clock()
 	if raw, ok := st["world"][store.Key{Kind: "world", ID: 1}]; ok {
@@ -251,6 +263,17 @@ func (w *World) load(st store.State) error {
 			w.tags[names.Fold(a.Name)], w.tags["#"+names.Fold(a.Tag)] = a.ID, a.ID
 			return nil
 		}),
+		each("records", func(k store.Key, raw json.RawMessage) error {
+			r := &Record{}
+			w.records[int(k.ID)] = r
+			return json.Unmarshal(raw, r)
+		}),
+		each("purchases", func(k store.Key, raw json.RawMessage) error {
+			u := &Purchase{}
+			err := json.Unmarshal(raw, u)
+			w.bought[k.ID], w.tokens[u.Hash] = u, u
+			return err
+		}),
 		each("reports", func(k store.Key, raw json.RawMessage) error {
 			r := &Report{}
 			w.reports[k.ID] = r
@@ -288,6 +311,15 @@ func (w *World) load(st store.State) error {
 	if err != nil {
 		return err
 	}
+	for _, m := range w.marches { // whoever is in a rally
+		if m.Rally != 0 {
+			if r := w.rallies[m.Rally]; r != nil {
+				r.crew[m.ID] = m
+			} else {
+				return fmt.Errorf("march %d belongs to rally %d, which is not there", m.ID, m.Rally)
+			}
+		}
+	}
 	for _, c := range w.chats {
 		sort.Slice(c, func(i, j int) bool { return c[i].ID < c[j].ID })
 	}
@@ -298,6 +330,16 @@ func (w *World) load(st store.State) error {
 			return a.At < b.At || a.At == b.At && p.keys[i] < p.keys[j]
 		})
 		w.reschedule(p)
+		if p.Swarm > 0 {
+			w.at(p.Swarm, tSwarm, p.ID)
+		}
+	}
+	if rules.R.PhaseOf(w.day()) == "tide" { // the raids of the rest of the day
+		for t := w.dayStart(w.day()) + hour; t < w.nextDay(); t += int64(rules.R.Season.TideEvery * 1000) {
+			if t > w.now {
+				w.at(t, tTide, 0)
+			}
+		}
 	}
 	return nil
 }
@@ -305,9 +347,7 @@ func (w *World) load(st store.State) error {
 // adopt puts a player into the indexes.
 func (w *World) adopt(p *Player) {
 	p.idem, p.guard = map[string]*Idem{}, map[int64]*March{}
-	if p.Tech == nil {
-		p.Tech = map[string]int{}
-	}
+	p.ready()
 	w.players[p.ID] = p
 	w.names[names.Fold(p.Name)] = p.ID
 	w.cityAt[p.Pos] = p.ID
@@ -318,7 +358,18 @@ func (w *World) adopt(p *Player) {
 }
 
 // Land is the downloadable land bundle.
-func (w *World) Land() ([]byte, string) { return w.land, w.Map.Hash }
+func (w *World) Land() ([]byte, string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.land, w.Map.Hash
+}
+
+// PathStats counts path searches of the season: answered from the cache, and searched.
+func (w *World) PathStats() (cached, searched int64) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.Map.PathStats()
+}
 
 // ------------------------------------------------------------------------------------------------ time
 
@@ -365,27 +416,14 @@ func (w *World) age() rules.Age {
 func (w *World) SetDay(d int) {
 	w.lock()
 	defer w.unlock()
+	w.score()
 	w.m.Begin = w.now - int64(d-1)*day - 1
 	w.keepMeta()
 	w.at(w.nextDay(), tDay, 0)
+	if rules.R.PhaseOf(d) == "tide" {
+		w.callSwarms()
+	}
 	w.toAll("season", w.seasonView())
-}
-
-// gaps are the Passes and Gates marches may go through today. A Pass opens for everybody on its day; Passes that an
-// alliance has to take and hold are the next round (this is the place: it would take the marching player's alliance).
-func (w *World) gaps(_ *Player) worldmap.Gaps {
-	var g worldmap.Gaps
-	d := w.day()
-	if d >= rules.R.Season.OuterPass {
-		g |= 63
-	}
-	if d >= rules.R.Season.InnerDay {
-		g |= 63 << 6
-	}
-	if rules.R.PhaseOf(d) == "ascension" {
-		g |= 63 << 12
-	}
-	return g
 }
 
 // ------------------------------------------------------------------------------------------------ the lock
@@ -416,7 +454,7 @@ func (w *World) play(to int64) {
 				w.touch(p)
 			}
 		case tMarch:
-			if m := w.marches[t.id]; m != nil && m.End == t.at && m.Phase != Camped {
+			if m := w.marches[t.id]; m != nil && m.End == t.at && m.timed() {
 				w.marchDue(m)
 			}
 		case tSite:
@@ -431,9 +469,15 @@ func (w *World) play(to int64) {
 		case tDay:
 			if t.at == w.nextDay()-day { // not one left over from before SetDay
 				w.at(w.nextDay(), tDay, 0)
-				w.tidy()
+				w.dawn()
 				w.toAll("season", w.seasonView())
 			}
+		case tSwarm:
+			if p := w.players[t.id]; p != nil && p.Swarm == t.at {
+				w.swarmAt(p)
+			}
+		case tTide:
+			w.tideAt()
 		}
 	}
 	w.now = max(w.now, to)
@@ -470,6 +514,15 @@ func (w *World) tidy() {
 func (w *World) Tick() {
 	w.lock()
 	w.unlock()
+}
+
+func (w *World) playerIDs() []int64 {
+	out := make([]int64, 0, len(w.players))
+	for id := range w.players {
+		out = append(out, id)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // ------------------------------------------------------------------------------------------------ keeping
@@ -540,6 +593,10 @@ func (w *World) Batch() *store.Batch {
 			v = w.allies[k.ID]
 		case "reports":
 			v = w.reports[k.ID]
+		case "records":
+			v = w.records[int(k.ID)]
+		case "purchases":
+			v = w.bought[k.ID]
 		case "world":
 			v = &w.m
 		case "idem":

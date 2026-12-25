@@ -88,21 +88,22 @@ The first message, within 10 seconds. Exactly one of the four credentials:
 `expires` is unix seconds; ask for a new token with `token` before that. `player: false` means there is no city yet: ask
 for name and domain and send `join`. Then the whole `me` state is pushed by itself.
 
-`season.open` is a bit set of the open Passes and Gates: bit 0-5 = sites 1-6 (outer Passes), 6-11 = sites 7-12 (inner
-Passes), 12-17 = sites 13-18 (Gates).
+`season.open` is a bit set of the Passes and Gates whose day has come, so that alliances can take them: bit 0-5 = sites 1-6
+(outer Passes, day 5), 6-11 = sites 7-12 (inner Passes, day 15), 12-17 = sites 13-18 (Gates, Ascension). Which of them *you* may march
+through is `me.way`.
 
 One account plays on one phone: a second sign-in closes the first connection with code 4002.
 
 ## 4. The land
 
-The land never changes during a season. `hello` gives its hash; when the phone has no file of that name yet, get
+The land never changes during a season; every season has new land (push `new_season`). `hello` gives its hash; when the phone has no file of that name yet, get
 `/v1/land` (about 38 KB) and keep it. The body is a **gzip file** (sent as plain bytes, do not let the HTTP client unpack
 it: `HTTPRequest.accept_gzip` may stay on, there is no `Content-Encoding`). Unpacked: one line of JSON, a newline (byte
 10), then the tiles.
 
 ```json
 {"v": 1, "seed": "7", "radius": 256, "w": 514, "hash": "1ecf84be3940ef2f",
- "kinds": ["node","lair","shrine","pass1","pass2","gate","heart"], "sectors": ["grass","marsh","snow","steppe","forest","grass"],
+ "kinds": ["node","lair","shrine","pass1","pass2","gate","heart","behemoth"], "sectors": ["grass","marsh","snow","steppe","forest","grass"],
  "res": ["grain","timber","stone","ore","faith","sigils","relics","ichor"], "sites": [[6,18,0,0,0], [3,6,0,...], ...]}
 ```
 
@@ -115,7 +116,7 @@ one unit = one tile (6 m in the game's scale): `x = q + r / 2`, `z = r * 0.86602
 `sectors`.
 
 **Sites:** `[kind, level, res, q, r]`; the **site id is the index** in the list. Site 0 is the Heart, 1-18 Passes and Gates.
-`res` only counts for a node (index into `res`). A full field holds `500 + 350 * level`.
+`kind` and `res` are indexes into `kinds` and `res`; skip a kind you do not know. `res` only counts for a node (index into `res`). A full field holds `500 + 350 * level`.
 
 **Rings** by distance from the centre: 0-24 Godwell, 24-80 Shrine ring, 80-160 Heartlands, 160-256 Outer Wilds.
 
@@ -129,9 +130,14 @@ old one whole.**
 | Section | Content |
 |---|---|
 | `who` | `id, name, domain, q, r, born, shield` (time until which nobody can attack, 0 = none), `bot` |
-| `god` | `stage` 0-4, `faith` (earned in all), `next` (Faith for the next stage, 0 = highest; it also needs the Sanctum at level 5 x stage), `wounded` (until), `out` (id of the march it leads), `rest` (rests until) |
+| `god` | `stage` 0-4, `faith` (earned in all), `next` (Faith for the next stage, 0 = highest; it also needs the Sanctum at level 5 x stage), `wounded` (until), `out` (id of the march it leads), `rest` (rests until), `double` (true: a late joiner, all Faith counts twice) |
 | `power` | number |
-| `stock` | `at`, `have` (goods, without zeros), `upkeep` (Grain an hour), `starving`. Grain now = `have.grain - upkeep * (now - at) / 3600000`, not below 0. While starving, training and healing stand still. |
+| `aspects` | `picks` (stage 1, 3, 4 -> 0 or 1), `body` (the god's body from Awakened on), `holds` (the body was picked), `rebirths` left |
+| `powers` | your god's three: `{id, rank, open, ready}`: `ready` = when it can be cast again |
+| `effects` | powers at work: `{id, until}`, a targeted one also `q r area` (tiles) |
+| `champions` | id -> `{lv, xp, need, stars, gear {weapon, armor, charm}, talents, points, out}` |
+| `lead` | the champion who defends the city and whose garrison and gathering talents work for it |
+| `stock` | `at`, `have` (goods, without zeros; also `sigils relics ichor` and the speed-ups `m5 h1 h8`), `upkeep` (Grain an hour), `starving`. Grain now = `have.grain - upkeep * (now - at) / 3600000`, not below 0. While starving, training and healing stand still. |
 | `prod` | building -> `[amount, at, per minute, cap]`. Waiting now = `min(cap, amount + per_minute * (now - at) / 60000)`; `collect` takes the whole part. |
 | `levels` | building -> level (absent = not built) |
 | `build` | list of `{id, to, start, end, total, asked, helps}`; `asked` and `helps` only after `help_ask` |
@@ -140,10 +146,16 @@ old one whole.**
 | `army` | troops at home, type -> number |
 | `wounded` | `units`, `next` (when the next one is healed) |
 | `train` | list of `{type, n, next, unit, end}`: one troop at `next`, then one every `unit` ms, the last at `end`. The army is not pushed for every troop: count them yourself, the server corrects it every 15 s and at the end of each batch. |
-| `marches` | your marches, section 6, with `units, carry, god, to {q, r, site, city}` as well |
+| `marches` | your marches, section 6, with `units, carry, god, champion, to {q, r, site, city}` as well |
 | `guests` | allies' troops in your city: `{march, by, name, units}` |
-| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}` |
-| `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `sanctum` (highest level now) |
+| `rites` | the day's Rites: `list: [{id, n, goal, got}]`, `all` (the Rite of the Day was taken), `ends` |
+| `pass` | the Season Pass: `points`, `step` (0-30), `got` (steps taken: `f3` free, `p3` bought side), `bought` |
+| `shop` | `own` (what was bought or won: `look:ember`, `banner:rose`, `trail:frost`, `starter_pact`), `wear` (what of it is on), `age` (`""` not asked yet, `under18`, `adult`), `builder` (the Starter Pact's second builder leaves then, 0 = none), `tithe` (the Temple Tithe runs until then; absent = none), `owed` (Ichor of a refunded purchase that was spent already: it is taken from what comes in) |
+| `fame` | `keeper` (level over all Ages), `earned`, `titles: [{season, age, title}]`, `pantheon: [{season, age, domain, body, stage, faith, rank, dominion, title}]` |
+| `incoming` | attacks the Watchtower sees: `{march, by, name, end, size}`; a rally also has `rally: true` and, while it still gathers, `leaves`. With `site` it is aimed at a place your alliance holds. `hollow: true` (march and by 0) is a swarm of the Hollow Tide. |
+| `limits` | `slots` (marches), `march` (troops in one), `beds`, `builders`, `protected` (of each resource), `guests` (room for allies' troops), `rally` (troops your own rally holds, 0 = no Rally Hall), `sanctum` (highest level now), `ichor_minutes` (what can still be finished with Ichor this week) |
+| `rallies` | the alliance's rallies: `{id, by, name, ph (call, out), leaves, end, room, target, to, parts: [{march, by, name, n, ph, end}]}`. `room` = troops that still fit. |
+| `way` | bit set like `season.open`: the Passes and Gates your alliance holds, so your marches go through |
 | `ally` | `{id, name, tag, rank, size, help, asks}` or null. `help` = timers you can help with now, `asks` = people waiting (rank 4 and 5) |
 | `mail` | `unread`, `last` (id of the newest) |
 
@@ -164,21 +176,24 @@ phone still holds from before; what is still right is not sent again.
 - `full: true`: forget the chunk's cities and site states and take these. Without it: change what is named. `gone` are cities
   that left the chunk. `v` rises by one with every change.
 - **City:** `i` id, `n` name, `d` domain (index in ember, tide, verdant, umbra, aurum), `q r`, `s` god stage 0-4, `p` power,
-  `w` shield until (absent = none), `a t` alliance id and tag (absent = none), `b` 1 = a bot. Show a shield only while `w > now`:
+  `w` shield until (absent = none), `y` body of the god (0 or 1, from Awakened on), `a t` alliance id and tag (absent = none), `b` 1 = a bot, `l` what it wears (the look of its domain, a banner; absent = nothing). Show a shield only while `w > now`:
   nothing is sent when it runs out. The power others see is refreshed when it changed by 3%.
 - **Site state** `[id, left, back]`: only for fields and lairs that are not whole. `back > 0`: empty or cleared until then.
   `[id, full amount, 0]` (a lair: `[id, 0, 0]`) = whole again. In a `full` chunk every site that is not named is whole.
-- **March:** `i` id, `o n d a t` owner's id, name, domain, alliance, tag, `k` kind (`gather hunt scout attack reinforce`), `ph` phase
-  (`out`, `work` = gathering at the end of the path, `back`; in your own list also `camp` = stationed with an ally), `s e` start and
-  end of this phase, `z` size (0 under 25 troops, 1 under 100, 2 under 250, 3 more), `g` 1 = a god leads it, `p` path.
+- **Places** (Passes, shrines, Gates, the Heart) come in a list of their own, `places`: `{i site, a alliance id (0 = the Hollow), t tag, s held since}`.
+  In a `full` chunk a place that is not named belongs to the Hollow.
+- **March:** `i` id, `o n d a t` owner's id, name, domain, alliance, tag, `k` kind (`gather hunt scout attack reinforce rally join`), `ph` phase
+  (`out`, `work` = gathering at the end of the path, `back`; in your own list also `camp` = stationed with an ally, `call` = your rally gathers,
+  `wait` = arrived at a rally, `ride` = on its way as part of the rally), `s e` start and
+  end of this phase, `z` size (0 under 25 troops, 1 under 100, 2 under 250, 3 more), `g` 1 = a god leads it, `l` banner and trail (absent = none), `p` path.
 - **Path:** `[q, r, c, q, r, c, ...]`: corners and the cost up to each. The march is at cost `C * (now - s) / (e - s)` where `C`
   is the last `c`; find the leg with that cost and go straight between its two corners. That is exactly where the server has it.
 - **Fog of war:** foreign marches come only while they are within sight: 14 tiles + 1 a Watchtower level around your city and
-  your allies' cities, 6 around your marches, 10 around your scouts. `lost` = out of sight, home, or over. A march that turns
+  your allies' cities, 12 around places your alliance holds, 6 around your marches, 10 around your scouts. `lost` = out of sight, home, or over. A march that turns
   around comes again with a new path. Your own marches are only in `me`.
 
 **Zoomed out:** `overview` gives every city of the world as five numbers, `[id, q, r, domain + 8 * stage, alliance id or 0, ...]`,
-and `tags` (alliance id -> tag). It is made anew every 10 seconds; do not ask more often.
+`tags` (alliance id -> tag) and `places`, `[site, alliance id, ...]` for those that alliances hold. It is made anew every 10 seconds; do not ask more often.
 
 **To a player:** `find {"name": "sab"}` gives up to 10 cities, the exact name first, then names that begin so. Go to `q r` and
 subscribe there.
@@ -195,18 +210,43 @@ subscribe there.
 | `time` | | `{world, speed, real}` | |
 | `token` | | `{token, expires}` | |
 | `season` | | as in `hello` | |
+| `standings` | | `{standings: [{id, name, tag, dominion, gates, heart}], ends}`, the ten best | |
+| `records` | | `{records: [{season, age, standings, gods: [{name, domain, body, stage}]}]}`, newest first | |
 | `build` *key* | `id` | `{end}` | `locked max_level busy not_enough` |
 | `research` *key* | `id` | `{end}` | `locked max_level busy not_enough` |
 | `train` *key* | `type`, `n` (1-500; 10 batches wait at most) | {} | `locked full not_enough` |
 | `collect` | `id` (a building) or nothing for all | `{got}` | |
 | `domain` | `id` | {} | `locked` (from Sapling on) |
-| `march` *key* | `kind`, `site` or `city`, `units`, `god` | `{march, end}` | see below |
+| `march` *key* | `kind`, `site` or `city`, `units`, `god`, `champion` | `{march, end}` | see below |
 | `recall` | `march` | `{end}` | `not_found wrong_state` |
+| `rally` *key* | `site` or `city`, `units`, `god`, `champion`, `minutes` (5, 15, 60) | `{rally, leaves, room}` | see below |
+| `rally_join` *key* | `rally`, `units` | `{march, end}` | `not_found own_city not_ally wrong_state full too_late`, and as `march` |
+| `rally_cancel` | `rally` | {} | `not_found wrong_state` (it has left: `recall` it) |
 | `send_home` | `march` (a guest's) | {} | `not_found` |
 | `teleport` *key* | `q`, `r` | `{q, r}` | `locked wait wrong_state bad_spot` |
+| `rite_claim` *key* | `id` | `{got}` | `locked wrong_state not_found` |
+| `rite_all` *key* | | `{got}`: the Rite of the Day, when all five are taken | `locked wrong_state` |
+| `pass_claim` *key* | `step`, `paid` | `{got, own, title}` | `locked wrong_state` |
+| `speedup` *key* | `target` (`build:<id>`, `research`, `train`), `item` (`m5 h1 h8`), `n` | `{used}` | `not_found not_enough wrong_state` |
+| `finish` *key* | `target` | `{cost}`: 1 Ichor a minute left | `not_found not_enough weekly_limit wrong_state` |
+| `shop` | | `{open, account, products: [{id, eur, why}], looks: {id: Ichor}, spent, cap}`, see below | |
+| `purchase` | `product`, `token` | `{product, got, own}`, or `{product, again: true}` when it was credited before | see below |
+| `age` | `adult` | {} | `wrong_state` (somebody under 18 cannot say otherwise later) |
+| `buy_look` *key* | `id` (`banner:rose` ...) | `{cost}` in Ichor | `not_found owned not_enough` |
+| `wear` | `id`, `on` | {}: one banner and one trail at a time, a look for every domain | `not_found` |
+| `aspect` | `stage` 1-4, `pick` 0 or 1 (stage 2 is the body) | {} | `locked wrong_state` (picks hold) |
+| `rebirth` | `stage` | {} | `max_level` (one a season) `wrong_state` |
+| `cast` *key* | `id`, and `site` or `city` when it has a target | `{until, ready}`, Grave Call also `raised` | `locked wait wrong_state empty shielded is_ally stage_gap` |
+| `power_rank` *key* | `id` | `{rank}` | `locked max_level not_enough` (Faith) |
+| `champion_recruit` *key*, `champion_star` *key* | `id` | {}, `{stars}` | `locked max_level not_enough` (Sigils) |
+| `champion_gear` *key* | `id`, `slot` (weapon, armor, charm) | `{tier}` | `locked` (Forge) `max_level not_enough` |
+| `champion_talent` | `id`, `talent` | {} | `not_enough` (points) `max_level locked` |
+| `champion_reset` *key* | `id` | {} | `not_enough` (50 Ichor) `wrong_state` |
+| `champion_lead` | `id` | {} | `locked` |
 | `sub` | `chunks`, `have` | {} | `too_many` |
-| `overview` | | `{cities, tags}` | |
+| `overview` | | `{cities, tags, places}` | |
 | `find` | `name` | `{cities}` | |
+| `place` | `site` | `{i, a, t, s, name, place, level, open}`; held by the Hollow: `foes, strength`; held by your alliance: `guards [{march, by, name, units}], room` | `not_found` |
 | `city` | `city` | a city, plus `alliance, rank, dist` | `not_found` |
 | `mail_list` | `before` (id, optional) | `{mail, more}`, newest first, 10 at a time | |
 | `mail_read` | `ids` or `all: true` | {} | |
@@ -230,19 +270,55 @@ subscribe there.
 | `help_all` | | `{helped}` | `not_ally` |
 | `account_delete` | `confirm: "DELETE"` | {} and the connection closes (4006) | |
 
-**`march`.** `gather` goes to a node, `hunt` to a lair, `scout` to a node, lair or city (no units, 50 Grain), `attack` and
-`reinforce` to a city. `units` is type -> number. `god: true` lets your god lead a hunt or attack (from Awakened on).
+**`march`.** `gather` goes to a node, `hunt` to a lair, `scout` to any site or city (no units, 50 Grain), `attack` and
+`reinforce` to a city or to a place (Pass, shrine, Gate, Heart). `units` is type -> number. `god: true` lets your god lead a hunt or attack (from Awakened on).
 
 - It fails with `no_slot`, `no_troops` (not at home), `too_many` (more than `limits.march`), `no_path` (a Pass is closed),
   `empty` (nothing there until it comes back), `not_enough`, `locked`, `wrong_state` (the god is away), `own_city`, `not_found`; an attack also
   with `shielded`, `is_ally`, `stage_gap` (two or more stages below yours); a reinforcement with `not_ally`, `full`.
-- **An attack ends your own newcomer shield** the moment it leaves. Warn the player.
+- `champion`: one of yours who is at home leads the march (hunt, attack, rally, gather) and learns from the battle. In a rally only
+  the caller sends one. Without the field nobody leads.
+- **An attack ends your own shield** the moment it leaves (a rally: when the rally leaves, for everybody in it). Warn the player.
 - Everything is checked again on arrival. When it is no longer allowed, the march turns around and push `march` says why.
 - A gathering march that is called home brings what it loaded so far.
+- **Places that alliances hold.** They can be attacked by a march or a rally from their day on (`locked` before), only by somebody with an
+  alliance (`not_ally`), and the Heart only by an alliance with 2 Gates (`locked`). The Hollow guard them first; a single march is
+  hardly ever enough. The winners stay there as the garrison, more can come with `reinforce`; the room is 500 troops for an outer Pass or
+  a shrine, 800 for an inner Pass, 1500 for a Gate, 2500 for the Heart. A place without a garrison falls to whoever comes. **Only members
+  of the alliance that holds a Pass or Gate march through it**; everybody else gets `no_path` until they take one. Taking a place
+  from another alliance ends your shield, taking it from the Hollow does not. A held shrine pays every member 48 Faith an hour, once a
+  day (push `shrines`). A place goes back to the Hollow when its alliance ends, and the Heart also when its holder has fewer than 2 Gates.
+- **Rallies.** `rally` calls one on a city, on a place, on a lair of level 4 or more or on a Behemoth. It needs a Rally Hall (`locked`) and an alliance; the troops are
+  set aside at once. Allies send theirs with `rally_join` to the caller's city; they must arrive before it leaves (`too_late`). When the time
+  is up whoever is there leaves as one march at the pace of the slowest troops, under the caller's god. One battle is fought; losses hit
+  everybody alike, plunder and loot are divided by the troops sent, and everybody walks home on their own. Capacity: 100 + 60 a Rally Hall
+  level, the caller's troops included. Before it leaves a member can `recall` their march and the caller can cancel; on the way only the
+  caller can `recall` it, for all.
+- **Behemoths** (two in every sector) can only be beaten by a rally, once a day each. Ask `place {site}` for `{behemoth, foes, strength, loot, back}`. The
+  prize is the game's, once for every player in the rally who has had none that day (at most 8 times), divided by the troops sent; half
+  as much again on Saturday and Sunday. The report is a `hunt` with `behemoth`.
+- **Powers** last and recharge as long as the design says (Meteor Brand 15 minutes and 8 hours ...), not the short times of the one-player
+  game. Those aimed at the Hollow there work here on lairs, places and other players' cities (then the rules of an attack count, and
+  your shield ends); the area powers reach everything within `area` tiles. The city's owner gets push `cast`. Veilstep lets the next march
+  through Passes the Hollow still hold; Stormroad also speeds up the marches on their way.
+- **After a sack** the city is protected for 8 hours. Plundering the same city again within 24 hours pays 100, 50, 25 % and then nothing.
+- **Buying with money.** The server asks Google whether a purchase is real, credits it once and tells Google that it was delivered.
+  1. Ask for the age once (`age`). Whoever has not told it counts as under 18: then at most 50 euros a calendar month (UTC).
+  2. `shop` before the shop is shown. `open: false` = this world cannot check purchases: sell nothing. A product with `why` (`owned`, `spend_limit`)
+     must not be offered. Prices shown are Google's own; `eur` is the list price the cap counts with.
+  3. Start Google's payment with **`setObfuscatedAccountId(shop.account)`**. A purchase made for another account is refused.
+  4. Send `purchase` with the product's id and Google's purchase token for every purchase Google reports as paid, also those found at the
+     start of the game. **Never consume or acknowledge online: the server does it** (a Season Pass is used up when its Age ends).
+  5. No answer, `unavailable` or `pending` (not paid yet): keep the token and send it again later, at the latest at the next start. The same
+     token is never credited twice, so sending it once too often does no harm. It needs no key.
+  - `owned` and `spend_limit` for a purchase that was paid all the same: nothing is delivered and Google pays the money back by itself after three
+    days. `not_bought`: Google does not know it, or it was cancelled, paid back or used up elsewhere. `other_account`: it belongs to another account.
+  - Looks bought in the one-player game are found by Google again and can be sent here: they are given without being sold again. Ichor is not.
+  - When a purchase is paid back, push `refund` comes, and what it gave is taken back.
 - Alliance ranks: 1 Initiate, 2 Acolyte, 3 Templar, 4 Hierophant, 5 High Keeper.
 
 **Limits:** 12 messages a second over time, 40 at once; `march` 1 a second (8 at once), `chat` one in 2 s (5), `find`, `city`, `chat_world` and
-`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `join` one in 5 s (5), `sub` 5 a second (15), `report` one in 20 s (3). A refused
+`chat_history` together 1 a second (5), `overview` one in 5 s (3), `alliance_*` and `help_*` 1 a second (8), `join` one in 5 s (5), `sub` 5 a second (15), `report` one in 20 s (3), `purchase` one in 5 s (10), `shop` counts with `find`. A refused
 message costs nothing but patience: a client that does not stop is disconnected (4005).
 
 ## 8. Other pushes, and coming back
@@ -252,7 +328,17 @@ message costs nothing but patience: a client that does not stop is disconnected 
 | `done` | `{build, to}`, `{research, to}` or `{train}`: something is finished |
 | `stage` | `{stage}`: your god has grown |
 | `home` | `{march, got}`: a march is home, with these goods |
-| `march` | `{march, why}`: it turned around: `empty gone shielded is_ally not_ally stage_gap own_city full` |
+| `march` | `{march, why}`: it turned around: `empty gone shielded is_ally not_ally stage_gap own_city full cancelled too_late no_path` |
+| `rally` | `{rally, by, name, leaves}`: an ally calls a rally |
+| `place` | `{site, alliance, was, by, name, tag}`: a place changed hands; sent to both alliances |
+| `standings` | as the command, in Ascension once a minute and when a Gate or the Heart changes hands |
+| `age_over` | `{season, age, standings, gods}`: day 55, the Age is decided. `gods` are the winners' (statues for the next Age). |
+| `new_season` | `{season, land}`: a new Age begins. **Throw the map away, download the land again** (`land` is its new hash; site ids mean other places now) and `sub` again. `me` comes with the new city. |
+| `champion` | `{id, level}`: a champion has reached a level |
+| `cast` | `{power, by, name, until}`: somebody cast a power on your city |
+| `shrines` | `{faith}`: the day's Faith from your alliance's shrines |
+| `tithe` | `{ichor}`: the Temple Tithe has paid. While it runs the server also collects from the buildings of whoever is online. |
+| `refund` | `{product, ichor, owed}`: a purchase was paid back; `ichor` is taken, `owed` of it from what comes in later |
 | `relief` | `{march, by}`: an ally's troops have arrived in your city |
 | `mail` | a new report, as in `mail_list` |
 | `chat` | `{i, c, f, n, tag, at, t}`: id, channel, from id, name, alliance tag, unix seconds, text. Blocked players' lines do not come. |
@@ -266,8 +352,12 @@ message costs nothing but patience: a client that does not stop is disconnected 
 - `hunt`: `won site level foes sent wounded loot ours theirs`
 - `attack` (you attacked), `defence` (you were attacked): `won foe at sent wounded dead foe_sent foe_lost helpers [{id, sent, lost}] loot odds {ours, theirs}`, and
   `faith` (lost when sacked) in a defence. `won` is always from the reader's side.
+- A report of a rally also has `rally: {by, with [ids], troops}`; `sent wounded dead loot` are then your own part.
+- `siege` (a battle for a place): `side (attack, defence) won site place from (alliance, 0 = Hollow) sent wounded dead foes foe_lost loot odds`, in a defence also `foe`
+- `swarm` (the Tide's attack on your city): `won sent wounded dead loot (won: the prize, lost: what they took) faith odds`
+- `age` (day 55): `season age rank of dominion title ichor winner`. `rank` 0 = your alliance earned no Dominion.
 - `relief`: your troops fought in an ally's city: `won host foe sent wounded dead`
-- `scout`: a lair `site kind level foes strength back`, a field `site kind level left back`, a city `city at exact stage stock hidden walls army guests strength`.
+- `scout`: a lair `site kind level foes strength back`, a field `site kind level left back`, a place `site place from foes strength`, a city `city at exact stage stock hidden walls army guests strength`.
   `exact: false` = rounded guesses, because their Watchtower is higher than yours. `veiled: true` = an Ossuary hides the army.
 - `scouted`: somebody looked at you: `by at`
 
@@ -311,6 +401,12 @@ Then send again, with their old keys, the commands that never got an answer.
 | `bad_spot` | a city cannot stand there |
 | `no_right` | your rank in the alliance is too low |
 | `wait` | a cooldown |
+| `weekly_limit` | 48 hours have been finished with Ichor this week |
+| `owned` | they have it already |
+| `spend_limit` | under 18: more than 50 euros this month |
+| `pending` | the purchase is not paid yet |
+| `not_bought`, `other_account` | see "Buying with money" |
+| `too_late` | the rally leaves before your troops could be there |
 | `muted` | you may not write |
 | `world_full` | no ground left for a city |
 
@@ -326,6 +422,17 @@ Then send again, with their old keys, the commands that never got an answer.
 | 4006 | the account was deleted |
 | 4007 | another protocol version is needed: ask for an update of the app |
 
+## The season
+
+56 days: Awakening 1-14, Shrine Wars 15-35, the Hollow Tide 36-42, Ascension 43-54, Interregnum 55-56, then day 1 of the next Age.
+
+- **Tide:** lairs are 2 levels stronger and come back sooner. Once a day a swarm attacks every city that has no shield, with 80% of the strength
+  of the player's whole army on the first day and 150% on the last; it is seen by the Watchtower. A win pays the game's horde reward, a loss
+  is a sack. Every 8 hours the Hollow attack about a third of the held Passes and shrines.
+- **Ascension:** each Gate earns its holder 1 Dominion a minute, the Heart 6. Most Dominion at the end of day 54 wins.
+- **Rewards:** first 1000 Ichor and *Ascended*, second 500, third 400, both *Exalted*, all others with Dominion 200 and *Steadfast*, everybody else 100.
+- **The next Age** keeps names, alliances, mail, chat, Ichor, speed-ups, champions, looks, Keeper level, titles and the Pantheon. Everything else begins again.
+
 ## 10. Rules a client should show
 
 Costs, times and limits are the game's own and in the same tables (`Buildings`, `UnitDefs` ...). What only exists online is in
@@ -333,6 +440,6 @@ Costs, times and limits are the game's own and in the same tables (`Buildings`, 
 
 - A newcomer has a shield for 72 hours, and can move the city for free (`teleport`, every 10 minutes) while a Seed or during
   the first 5 days, with no march out and no attack on its way. Cities keep 7 tiles apart.
-- Marches walk 1 tile a second x the slowest troop's class speed x bonuses. Forest is 20% slower.
+- Marches walk 0.25 tiles a second x the slowest troop's class speed x bonuses (scouts 2.5 times as fast). Forest is 20% slower.
 - Battles are the game's automatic ones. The attacker's siege opens the walls (a tenth of the army is enough for all of them).
-- The Passes open for everybody on day 5 and 15 in this version, the Gates in Ascension; nothing in there can be captured yet.
+- Passes can be taken from day 5 (outer) and 15 (inner) on, shrines from day 15, Gates and the Heart in Ascension (day 43 to 54).

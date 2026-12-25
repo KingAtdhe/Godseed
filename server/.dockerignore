@@ -3,3 +3,7 @@ journal
 **/testdata
 **/*_test.go
 *.md
+*.json.key
+*service-account*.json
+*play-key*.json
+play.json

@@ -39,6 +39,7 @@ type Config struct {
 	Sessions *auth.Sessions
 	Device   auth.Auth
 	Nakama   auth.Auth    // nil or without a key: off
+	Shop     Shop         // nil: nothing can be bought
 	Flush    func() error // makes everything done so far durable
 	Healthy  func() error
 	Proxy    bool    // trust X-Forwarded-For
@@ -46,6 +47,11 @@ type Config struct {
 	MaxConns int     // 0 = 5000
 	PerIP    int     // open connections an address may have; 0 = 200 (mobile networks share addresses)
 	RegsHour float64 // new accounts an address may make in an hour; 0 = 30
+}
+
+// Shop checks a purchase and credits it (play.Desk).
+type Shop interface {
+	Buy(ctx context.Context, account int64, product, token string) (any, error)
 }
 
 // Gate serves players.
@@ -523,6 +529,10 @@ func (c *conn) handle(r proto.Request) {
 		}
 		return
 	}
+	if r.T == "purchase" { // Google may take seconds: the phone plays on meanwhile
+		go c.purchase(r)
+		return
+	}
 	out, rev, replay, err := g.w.Exec(c.acc, r.T, r.K, r.D)
 	now, _ := g.w.Clock()
 	if err != nil {
@@ -538,6 +548,34 @@ func (c *conn) handle(r proto.Request) {
 		}
 	}
 	c.send(proto.Response{ID: r.ID, OK: true, TS: now, Rev: rev, Replay: replay, D: out})
+}
+
+func (c *conn) purchase(r proto.Request) {
+	var in struct {
+		Product string `json:"product"`
+		Token   string `json:"token"`
+	}
+	if json.Unmarshal(r.D, &in) != nil {
+		c.refuse(r.ID, sim.EBad, "product and token")
+		return
+	}
+	if c.g.cfg.Shop == nil {
+		c.refuse(r.ID, sim.EUnavailable, "this world has no shop")
+		return
+	}
+	ctx, stop := context.WithTimeout(context.Background(), 40*time.Second)
+	defer stop()
+	out, err := c.g.cfg.Shop.Buy(ctx, c.acc, in.Product, in.Token)
+	if err != nil {
+		e := &sim.Err{Code: "internal"}
+		errors.As(err, &e)
+		c.g.M.Refused.Add(1)
+		c.refuse(r.ID, e.Code, e.Msg)
+		return
+	}
+	d, _ := json.Marshal(out)
+	now, _ := c.g.w.Clock()
+	c.send(proto.Response{ID: r.ID, OK: true, TS: now, D: d})
 }
 
 type helloIn struct {

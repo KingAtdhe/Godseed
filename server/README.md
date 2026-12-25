@@ -26,6 +26,7 @@ Go 1.27, nothing else: all modules are in `vendor/`, the build needs no network.
 | `rules/` | `rules.json` is written **by the game itself** (`tools/export_rules.gd`, run by `server/tools/export_rules.sh`): costs, times, limits, loot, battle numbers, and 60 battles fought by the game to compare with. `online.json` has the few rules that only exist online. |
 | `worldmap/` | the hex world from a seed, and paths over it |
 | `sim/` | the world: cities, marches, battles, alliances, chat. No sockets, no SQL. `Check()` proves the books. |
+| `play/` | asks Google Play whether a purchase is real (service account from the environment); a shop in memory for tests |
 | `store/` | journal and PostgreSQL |
 | `gate/` | HTTP, WebSocket, signing in, sessions, limits |
 | `auth/`, `names/`, `proto/`, `metrics/`, `ops/` | tokens; names and the word filter; the codec; counters; saving and the operators' port |
@@ -70,6 +71,10 @@ Without the two variables the tests that need PostgreSQL or Godot are skipped, a
   reports, chat lines (the last 200 of a channel, at most 7 days), who they blocked, reports about players. Accounts that never
   found a city are deleted after three days. No e-mail, no phone
   data, no location.
+- **Purchases:** product, day, list price, Google's order number, and whether somebody said to be under 18 (for the monthly cap). The purchase token
+  itself is kept only until Google has been told of the delivery (a Season Pass's until its Age ends), afterwards a hash of it. When an account is
+  deleted its purchases lose the account and the order number; hash, product and day stay, so that no token counts twice. Whether the seller must keep
+  more for the tax office is a question for an accountant.
 - **Addresses** are never written to a log or the database. They are kept in memory for rate limits and forgotten one hour after
   the last connection.
 - **Export:** `GET /v1/account/export` gives everything as JSON.
@@ -82,32 +87,39 @@ This describes what the software does. The privacy policy itself needs somebody 
 
 ## Not done yet
 
-The next round, and where it goes:
-
-- **Rallies**: several players' marches as one attack. `attackAt` already adds up guests on the defender's side; the attacker's
-  side needs the same, and the Rally Hall a size.
-- **Shrines, Gates, the Heart, Dominion**: the sites exist (kinds in `worldmap/gen.go`) but no march may go to them.
-- **Passes that alliances take and hold**: now a Pass opens for everybody on its day. `World.gaps(player)` is the one place that
-  decides which gaps a march may use; paths already work for every combination.
-- **Behemoth raids, ruins, wandering events.**
-- **The end of the season**: day, phases and Age run; nothing happens on day 56 and nothing is carried over.
-
-Also missing: champions, gear and talents (a march's leader counts nothing yet, `Lead.Champion` waits for it), Aspects and divine powers,
-speed-ups and anything that spends Ichor, Sigils or Relics (they are collected), Rites, weekly events and missions, double Faith for late joiners,
+Missing: ruins and wandering events, a march's second champion, weekly events and missions,
 the Market, alliance territory, tech, gifts, marks and pacts, private messages, translated chat, fights between marches or over
-a field, all teleports but the newcomer's, push notifications, checking purchases, Play Integrity, a page for moderators
+a field, all teleports but the newcomer's, push notifications, Play Integrity, a page for moderators
 (there are commands on the operators' port).
 
 ## Decisions worth a second look
 
 They are in `rules/online.json` or follow from the game's own numbers:
 
-- **March speed** is the prototype's: 6 m a second at 6 m a tile = 1 tile a second. The nearest neighbour is about ten seconds away,
-  the far side of the world some minutes, so the Watchtower's warning of 10 minutes and more always covers the whole march.
-  Real-time rivals take minutes for the same distance.
+- **March speed** is a quarter of the prototype's (producer, 25 Dec 2026): 0.25 tiles a second. A neighbour is half a minute to some
+  minutes away. Fields, sight and scouts keep their numbers: a trip to a field now takes about twice as long as before, scouts are 2.5
+  times as fast as infantry, and a march is seen about a minute before it reaches a city without a Watchtower.
 - **Home armies against marches.** A march holds 40 to 285 troops, a city any number. An attacker with a full march loses against any
-  city that keeps an army at home. That protects small players; without rallies big cities are safe.
-- **After a sack** there is no protection. The game gives a beaten lord 12 hours; online that would need a rule.
+  city that keeps an army at home. That protects small players; rallies (100 + 60 troops a Rally Hall level) are the answer to big ones.
+- **The Hollow in Passes and shrines** are the game's garrisons times 10 (outer Pass), 20 (inner), 15 (shrine), 3 (Gate, Heart): the game's
+  numbers are made for one player, here an alliance comes (`hollow_host`).
+- **The Tide** (`tide_place_share`, `sack_shield_hours`): one swarm a day for every city without a shield, a third of the held places every eight hours.
+  Swarms do not come to newcomers under their shield.
+- **Champions in the automatic battle.** The game gives a champion at the head of an army a flat 15% whatever their level; here half of their own
+  growth (level, stars, weapon, armour, Kinship) is added to that (`champion_growth` 0.5), or gear would be worth nothing.
+- **Powers and Aspects** use the game's numbers, but the design's real durations and recharges (`power_duration_scale`, `power_recharge_scale` 1): the
+  game's are a tenth and a fifth of them, made for its short battles. What happens over seconds of a battle (healing, enemies standing
+  unaware) counts as its share of 40 seconds (`fight_secs`).
+- **Behemoths** have four times the game's strength at the world's median god stage (`behemoth_host`) and pay each player once a day.
+- **Late joiners** (from day 3 on) earn double Faith until their god is at the world's median stage, counted once a day.
+- **A new Age** makes new land from the seed and the season's number, and gives every player who has an account a new city. Alliances stay
+  together. Sigils and Relics do not carry over, as in the game. Everybody without Dominion gets 100 Ichor.
+- **The shop** follows the game's own list (`store.gd`). Credited, written to disk, then told to Google, in this order; what is cut short is finished
+  later. What the rules forbid (somebody under 18 above 50 euros a month, something owned already) is not delivered even when it was paid: Google then pays
+  the money back after three days by itself. Whoever has not told their age counts as under 18. A refund takes back the Ichor, also from what comes in later, the
+  looks, days of the Tithe and the Pact, and everything the Season Pass's bought side gave except speed-ups already used.
+- **After a sack**: 8 hours of protection, ended by the player's own attack; the same attacker gets 100, 50, 25 % and then nothing from
+  the same city within 24 hours (producer, 25 Dec 2026).
 - **Newcomers' shields** of 72 hours are the design's; so are "no attack two or more stages down" and the free teleport.
 
 ## Libraries

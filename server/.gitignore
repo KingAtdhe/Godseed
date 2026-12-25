@@ -3,3 +3,7 @@ journal/
 /world
 /bots
 .env
+# keys of Google service accounts never belong here
+*service-account*.json
+*play-key*.json
+/play.json
