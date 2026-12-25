@@ -85,6 +85,8 @@ All roles: the whole game re-checked and repaired, final gate passed, on main.
 ## Working: the look (from 24 Dec 2026, HANDOFF item 48)
 - technical-artist A: characters, battles, phone textures. Two passes merged.
 - technical-artist B: map and city. Two passes merged.
+- ux-engineer: the interface made anew (item 50). Merged.
+- technical-artist: people, faces, bosses, Automatic graphics (item 50). Merged.
 
 ## Next jobs (from 24 Dec 2026)
 | Role | Job |
