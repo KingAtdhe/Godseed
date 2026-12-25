@@ -2582,3 +2582,27 @@ library is not built for those. Engine: 4.7.2 stable, templates from the same re
   `result.txt`, with a verdict for each texture format). When a device's picture looks wrong, compare those lines first. Here: `godot --path . res://tests/probes/AndroidChart.tscn`.
   A debug build on Android opens the scene named in `user://open.txt` once.
 - The emulator run switches the camera hole on before the start (switched on later, Android restarts the app) and keeps a picture and the stacks of all threads when a tap does nothing.
+
+## Online client (25 Dec 2026)
+The first half of the online world on the phone: the connection, the player's own state and every screen that is not the map. The one-player game is untouched and needs no network. `server/PROTOCOL.md` is
+the contract with the server, `scripts/net/online.gd` the one between this half and the map view (`scripts/world/online_map.gd`, scene `res://scenes/world/OnlineMap.tscn`).
+
+- **`Online`** (autoload, `scripts/net/online.gd`) stands still until a screen calls `start()` (this phone has an account) or `found(name, domain, answer)` (first visit: makes one, then `join`). It keeps `me`, `chunks`, `others`, `season`, `land`,
+  `lines` (chat) and says what changed by signals. `ask(command, d, answer, quiet)`: an order gets a key by itself. No answer in 10 s: asked again under the same key; again none: the line counts as dead. After a lost line it comes back
+  (0.5 s to 15 s, `resume`), and every order without an answer is asked again under its old key, so nothing is paid twice. An order given while the line is down waits 20 s for it, then is refused with words. What comes faster than the
+  server allows waits here (`PACE`). `now()` is the world's time from `ts` only and never runs backwards.
+- **The account** is a secret in `user://online_key.cfg` (`OnlineAccount`), one for each world's address. Never print it. Deleting the app's data loses the city: signing in with Google (Nakama) is a later step.
+- **The address** is the project setting `godseed/online/url`, empty by default: then the title shows nothing in a player's build, and in a debug build a closed door with an "Address" button beside it (`user://online.cfg`;
+  `GODSEED_ONLINE_URL` in front of a probe wins). A player's build only speaks `wss://`.
+- **`OnlineLand`** (the land, kept as a file by its hash), **`OnlineRules`** (the game's own tables read against `me`: costs, times, why something is closed; for showing only), **`OnlineWords`** (a text for every error code, marches, letters,
+  the rules of a name). None of them names an autoload.
+- **`scripts/ui/online/`**: `online_gate` (the door: sign in, or name and god), `online_hud` (`OnlineHud`, the layer over map and city), `online_page` (the big card with tabs; it is built again when a section of `me` it `cares` about
+  changes, never while somebody writes), `online_kit` (rows, buttons that fit, writing lines, `clock` and `timer` that follow the world), `online_cards` (site, player card, march, incoming attack), `online_army` (composer, training,
+  marches, guests and wounded), `online_god`, `online_mail`, `online_alliance`, `online_chat`, `online_menu` (menu, season, find a player, hold cards), `online_account_card` (save my data, blocked players, delete).
+- **Your city online** (`online_city.gd`, `scenes/city/OnlineCity.tscn`) extends `city_view.gd`: the same scene, plots, building cards and Academy. `city_view.gd` asks everything about its city through the small functions under "whose city"
+  (`_lv`, `_stage`, `_have`, `_why_not`, `_try_build` ...): `Game` answers them in the one-player city, `Online.me` here. A new building card in `city_view.gd` must ask the same way.
+- **For the map view.** Add `OnlineHud.new()` to the scene. Call `OnlineHud.open_site(id)`, `open_city(id)`, `open_march(id)`, `compose(kind, {"site": id} | {"city": id})`; listen to `home`, `whole_world`, `show_tile(q, r)`; ask
+  `hud.over(point)` before a touch is the map's, `hud.back()` for Android's back; take `OnlineHud.pending` ({"q", "r"} or empty) when the scene opens. `OnlineHud.arrive(tree)` stops the one-player clock, `leave_world(tree)` starts it.
+  A small map beside the two medals must hide while a panel is open (`panel_opened`, `panel_closed`): with larger text the panel begins 357 from the left edge, and
+  notices then stand over the medals. The class of the cards is `OnlineCards`; `OnlinePlaces` is the map's.
+- **Test world**: `server/tools/local_world.sh start [-bots n]` (own PostgreSQL in /tmp as an unprivileged user, the world service, bots), `restart [-kill]`, `admin 'speed?x=100'`, `stop`.

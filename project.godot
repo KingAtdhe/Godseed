@@ -18,6 +18,7 @@ config/quit_on_go_back=false
 Game="*res://scripts/game/game_state.gd"
 Sfx="*res://scripts/game/sfx.gd"
 Store="*res://scripts/game/store.gd"
+Online="*res://scripts/net/online.gd"
 
 [display]
 
@@ -71,3 +72,7 @@ shading/overrides/force_lambert_over_burley.mobile=true
 textures/default_filters/anisotropic_filtering_level=2
 anti_aliasing/quality/msaa_3d=2
 mesh_lod/lod_change/threshold_pixels=3.5
+
+[godseed]
+
+online/url=""

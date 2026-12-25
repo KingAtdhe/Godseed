@@ -191,3 +191,21 @@ Starlight
 Banners & trails
 Privacy
 Licences
+-Authorization: Bearer 
+-out
+-done
+-words
+Members
+Others
+Asked
+Join
+Unblock
+Search
+Best
+Nobody
+Leave
+Delete
+Yes
+No
+Send
+Scouts

@@ -69,6 +69,7 @@ func _ready() -> void:
 	var nr := UiKit.button(_menu, "New realm", _ask_new)
 	if _menu.get_child_count() == 1:   # nothing to go on with: this is the way in
 		nr.set_meta("primary", true)
+	_online_button()
 	UiKit.button(_menu, "Settings", func(): UiKit.settings_modal(self))
 	if OS.get_name() != "iOS":
 		UiKit.button(_menu, "Quit", func(): get_tree().quit())
@@ -110,6 +111,38 @@ func _ready() -> void:
 	SfxBus.voice("")   # a line begun on the map does not go on over the title
 	SfxBus.music("world")
 	SfxBus.ambient("coast")
+
+
+## The way into the online world. Until a world has an address (project setting godseed/online/url) players see nothing of it; a test
+## build shows the closed door and lets a tester name one.
+func _online_button() -> void:
+	if not Online.available() and not OS.is_debug_build():
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_menu.add_child(row)
+	var b := UiKit.button(row, "Online world" if Online.available() else "Online world: not open yet", func(): Veil.go(get_tree(), "res://scenes/ui/OnlineGate.tscn"))
+	b.disabled = not Online.available()
+	b.set_meta("fit_w", 420.0)
+	if OS.is_debug_build():
+		var t := UiKit.small_button(row, "Address", _ask_address, Vector2(130, 84), 20)
+		t.name = "Address"
+
+
+func _ask_address() -> void:
+	var box := UiKit.modal(self, "Test world", 940)
+	OnlineKit.words(box, "Only in test builds: the address of the world server, for example ws://192.168.1.20:7400. Empty: none.", 25, OnlineKit.CREAM, 840, true)
+	var e := OnlineKit.field(box, "ws://host:7400", 200, 840)
+	e.text = OnlineAccount.url()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	UiKit.button(row, "Save", func():
+		OnlineAccount.set_debug_url(e.text)
+		UiKit.close_modal(box)
+		get_tree().reload_current_scene(), 300, 76).set_meta("primary", true)
+	UiKit.button(row, "Close", func(): UiKit.close_modal(box), 300, 76)
 
 
 func _process(delta: float) -> void:

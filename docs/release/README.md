@@ -35,7 +35,10 @@ What is ready and what only Saba can do. Written 25 Dec 2026; check Google's own
 ## Answers for the Play Console's forms (one-player version)
 - **Data safety**: no data collected, none shared. The game has no account, no analytics, no advertising. Purchases are handled by Google Play
   (Google's own processing does not count as collection by the app). Data stays on the phone and goes with the app. *Fill it in again
-  before the online version: accounts, names and chat are collected data.*
+  before the online version: accounts, names and chat are collected data.* **The online client is in the code since 25 Dec 2026, but no player can
+  reach it while the project setting `godseed/online/url` is empty.** Before an address goes in: declare a user-chosen name, chat messages and
+  an account number (collected, needed for the game, encrypted on the way, deletable in the app: Settings > Online account), and give Google a web
+  address where deletion can be asked for without the app; `privacy.md` needs the same (server/README.md "Personal data").
 - **Ads**: no. **App access**: everything is open, no login.
 - **Content rating (IARC)**: strategy game; fantasy violence without blood; no sexual content, no drugs, no strong language; no gambling and no
   paid random items; digital purchases: yes; no user interaction in the one-player version (*yes with the online version: chat*).
