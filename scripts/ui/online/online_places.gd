@@ -94,13 +94,9 @@ static func _closed(id: int, kind: String) -> String:
 static func _go(h: OnlineHud, acts: Array, to: Dictionary) -> void:
 	var row := h.panel_row(14)
 	for a in acts:
-		var b := UiKit.button(row, a[1], func(): OnlineArmy.compose(h, a[0], to), 270, 76)
-		b.icon = Icons.res(OnlineWords.KIND_ICON[a[0]])
+		var b := OnlineKit.act(row, a[1], func(): OnlineArmy.compose(h, a[0], to), 270.0, a[0] in ["gather", "hunt", "attack", "reinforce"], OnlineWords.KIND_ICON[a[0]], 76.0, 27)
+		b.add_theme_constant_override("icon_max_width", 46)
 		b.disabled = not a[2]
-		b.set_meta("fit_w", 300.0)
-		b.add_theme_font_size_override("font_size", 27)
-		if a[0] in ["gather", "hunt", "attack"]:
-			b.set_meta("primary", true)
 	if OnlineRules.slots(Online.me) == 0:
 		var l := OnlineKit.words(row, "All your marches are out.", 22, OnlineKit.BAD, 300.0)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER

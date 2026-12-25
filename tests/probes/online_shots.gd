@@ -95,13 +95,14 @@ func _realm_online() -> void:
 
 func _grow() -> void:
 	grant("Mirabel", "grain=90000&timber=90000&stone=70000&ore=9000&faith=26000&Spearmen=40&Slinger=36&Ram=4&Bowmen=22&Outrider=9")
-	grant("Varric", "grain=9000&timber=9000&faith=2100&Militia=60&Slinger=30&Ram=8")
+	grant("Varric", "grain=30000&timber=30000&stone=30000&faith=2600&Militia=60&Slinger=30&Ram=8")
 	grant("Old Tomas", "grain=9000&timber=9000&stone=5000")
 	tool_(["admin", "speed?x=3000"])
 	for e in [["sanctum", 5], ["academy", 3], ["farm", 4], ["hospital", 2], ["watchtower", 2], ["temple", 3], ["warcamp", 4], ["barracks", 3], ["embassy", 1], ["stables", 1]]:
 		await raise(on, e[0], e[1])
 	await raise(on, "sanctum", 10)
-	await raise(foe, "warcamp", 1)
+	await raise(foe, "sanctum", 5)
+	await raise(foe, "watchtower", 3)
 	await rest(100.0, func(): return not R.shielded(on.me, on.now()))      # the newcomers' three days
 	tool_(["admin", "speed?x=1"])
 	for w in ["Mirabel", "Varric", "Old Tomas"]:      # three days have eaten the Grain
@@ -146,8 +147,9 @@ func _busy() -> void:
 	await ask(friend, "march", {"kind": "reinforce", "city": on.account, "units": {"Militia": 3, "Slinger": 2}})
 	var at := Vector2i(int(on.me["who"]["q"]), int(on.me["who"]["r"]))
 	var node: Array = R.nearest(on.land, at, "node", 12)
-	await ask(on, "march", {"kind": "gather", "site": node[0], "units": {"Militia": 4, "Outrider": 4}})
-	await ask(on, "march", {"kind": "gather", "site": node[9], "units": {"Slinger": 6}})
+	for u in [{"Militia": 4, "Outrider": 4}, {"Slinger": 6}]:      # (the bots have been to some)
+		while not node.is_empty() and not (await ask(on, "march", {"kind": "gather", "site": node.pop_back(), "units": u}))[0]:
+			pass
 	await ask(foe, "march", {"kind": "attack", "city": on.account, "units": {"Militia": 30, "Ram": 1}})
 	tool_(["admin", "speed?x=0.02"])      # and nearly holds its breath
 	await rest(1.5)

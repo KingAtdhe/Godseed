@@ -276,8 +276,8 @@ static func box(parent: Node, t: String, on: bool, cb: Callable, w: float) -> Bu
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(m)
 	var l := line(b, t, 24, CREAM, w - 82.0)
-	l.position = Vector2(66, 0)
-	l.size = Vector2(w - 78.0, 64)
+	l.position = Vector2(66, 8)
+	l.size = Vector2(w - 78.0, 48)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	b.toggled.connect(func(v: bool):
 		m.visible = v

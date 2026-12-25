@@ -91,6 +91,7 @@ func go_tab(t: String) -> void:
 func redo(keep := true) -> void:
 	_again = false
 	_t = 0.25
+	self_modulate.a = 1.0      # (the first card's coming up may be cut short by this one)
 	var at := scroll.scroll_vertical if keep and is_instance_valid(scroll) else 0
 	for c in get_children():
 		remove_child(c)

@@ -22,7 +22,7 @@ var _bg: TextureRect
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg = TextureRect.new()
 	_bg.texture = UiSkin.scene("intro3")
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -277,6 +277,7 @@ func _card(parent: Node, dm: String, sz: Vector2) -> Button:
 	b.pressed.connect(_choose.bind(dm, true))
 	parent.add_child(b)
 	var foot := Gallery.stand(b, d["bodies"][0], dm, sz, (d["col"] as Color).lightened(0.15))
+	foot.offset_bottom = -58.0      # over the leaves in the chosen one's corners
 	Gallery.centred(foot, d["name"], 34, d["col"], true, sz.x - 44.0)
 	Gallery.centred(foot, d["god"], 21, OnlineKit.CREAM, false, sz.x - 44.0)
 	var on := Panel.new()

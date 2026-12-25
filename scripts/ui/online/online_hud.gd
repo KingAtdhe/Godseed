@@ -294,13 +294,13 @@ func _build_nav() -> void:
 		col.anchor_bottom = 1.0
 		col.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		col.offset_left = 12
-		col.offset_right = 12 + 118
+		col.offset_right = 12 + 150
 		col.offset_bottom = -8
 		col.offset_top = -8
 		col.add_theme_constant_override("separation", 4)
 		add_child(col)
-		_medals["home"] = Hud.medal(col, "To my city", Icons.res("ui_tower"), func(): home.emit(), 76.0, "medal", 118.0)
-		_medals["world"] = Hud.medal(col, "Whole world", Icons.res("ui_godwell"), func(): whole_world.emit(), 76.0, "medal", 118.0)
+		_medals["home"] = Hud.medal(col, "To my city", Icons.res("ui_tower"), func(): home.emit(), 76.0, "medal", 150.0)
+		_medals["world"] = Hud.medal(col, "Whole world", Icons.res("ui_godwell"), func(): whole_world.emit(), 76.0, "medal", 150.0)
 		blockers.append(col)
 	else:
 		_medal("train", "Army", "ui_train", func(): OnlineArmy.open(self, "train"))
@@ -332,7 +332,7 @@ func _build_chat() -> void:
 	blockers.append(_chat)
 	_chat_l = UiKit.label(_chat, "", 22, OnlineKit.CREAM)
 	OnlineKit.said(_chat_l)
-	_chat_l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_chat_l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chat_l.offset_left = 76
 	_chat_l.offset_right = -30
 	_chat_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

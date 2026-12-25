@@ -87,12 +87,6 @@ static func best(kind: String, home: Dictionary, room: int, bag := {}) -> Dictio
 				need -= n * UnitDefs.carry(t)
 		return out
 	ids.sort_custom(func(a, b): return UnitDefs.weight(a) > UnitDefs.weight(b))
-	if kind == "attack":      # a tenth of it siege opens the walls
-		for t in ids:
-			if UnitDefs.TROOPS[t]["cls"] == "siege" and room > 4:
-				out[t] = mini(int(home[t]), maxi(1, _cap() / 10))
-				room -= out[t]
-				break
 	for t in ids:
 		if UnitDefs.TROOPS[t]["cls"] == "siege":
 			continue
@@ -100,6 +94,17 @@ static func best(kind: String, home: Dictionary, room: int, bag := {}) -> Dictio
 		if n > 0:
 			out[t] = n
 			room -= n
+	if kind == "attack":      # as many engines as open the walls, in the place of the weakest
+		for t in ids:
+			while UnitDefs.TROOPS[t]["cls"] == "siege" and int(out.get(t, 0)) < int(home[t]) and UnitDefs.breach(out) < 1.0:
+				if room > 0:
+					room -= 1
+				else:
+					var weak: Array = ids.filter(func(x): return UnitDefs.TROOPS[x]["cls"] != "siege" and int(out.get(x, 0)) > 0)
+					if weak.is_empty():
+						break
+					out[weak[-1]] -= 1
+				out[t] = int(out.get(t, 0)) + 1
 	return out
 
 
@@ -252,7 +257,7 @@ static func _tell(bag: Dictionary) -> void:
 		col = [OnlineKit.BAD, Color(1.0, 0.82, 0.55), OnlineKit.CREAM, OnlineKit.GOOD][o]
 	elif kind == "attack":
 		var br := UnitDefs.breach(u, 1.05 if OnlineRules.level(Online.me, "greatforge") > 0 else 1.0)
-		words = Lang.t("Your siege opens their walls.") if br >= 1.0 else Lang.t("Without siege their walls stand: one engine in ten troops opens them.")
+		words = Lang.t("Your siege opens their walls.") if br >= 1.0 else Lang.f("Your siege opens %d%% of their walls.", int(br * 100.0)) if br > 0.0 else Lang.t("Without siege their walls stand: one engine in ten troops opens them.")
 		words += " " + Lang.f("They can carry %d home.", OnlineRules.carry(u))
 	elif kind == "reinforce":
 		words = "They stay in your ally's city and fight for it until you call them home."

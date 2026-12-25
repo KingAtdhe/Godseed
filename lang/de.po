@@ -10254,6 +10254,10 @@ msgid "Your siege opens their walls."
 msgstr "Dein Belagerungsgerät öffnet ihre Mauern."
 
 #: scripts/ui/online/online_army.gd
+msgid "Your siege opens %d%% of their walls."
+msgstr "Dein Belagerungsgerät öffnet %d%% ihrer Mauern."
+
+#: scripts/ui/online/online_army.gd
 msgid "Without siege their walls stand: one engine in ten troops opens them."
 msgstr "Ohne Belagerungsgerät halten ihre Mauern: eines auf zehn Truppen öffnet sie."
 

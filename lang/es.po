@@ -10254,6 +10254,10 @@ msgid "Your siege opens their walls."
 msgstr "Tus máquinas de asedio abren sus murallas."
 
 #: scripts/ui/online/online_army.gd
+msgid "Your siege opens %d%% of their walls."
+msgstr "Tus máquinas de asedio abren el %d%% de sus murallas."
+
+#: scripts/ui/online/online_army.gd
 msgid "Without siege their walls stand: one engine in ten troops opens them."
 msgstr "Sin máquinas de asedio sus murallas aguantan: una por cada diez tropas las abre."
 

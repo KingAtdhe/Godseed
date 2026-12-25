@@ -101,10 +101,12 @@ static func _line(p: OnlinePage, x: Dictionary, w: float) -> void:
 	var tw := w - 290.0 - 150.0 - 52.0
 	var t := OnlineKit.said(OnlineKit.words(hb, String(x["t"]), 23, OnlineKit.CREAM, tw))
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var at := UiKit.label(hb, OnlineWords.ago(float(x["at"])), 18, OnlineKit.DIM)
 	at.custom_minimum_size.x = 140.0
 	at.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	at.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	at.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var th := t.get_theme_font("font").get_multiline_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, tw, 23).y
 	b.custom_minimum_size = Vector2(w, maxf(60.0, th + 16.0))
 	hb.size = Vector2(w - 24.0, b.custom_minimum_size.y - 12.0)
