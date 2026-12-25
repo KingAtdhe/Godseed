@@ -54,6 +54,10 @@ jobs:
           python3 tools/packs.py --whole
           sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/x86_64=false/x86_64=true/' export_presets.cfg
           rm -f pack_version.txt
+          # Godot paces its frames with Google's Swappy, whose present call fails on the emulator ("VkResult error 5"): the game stood
+          # still at a black title in the first run (25 Dec 2026). Off for this APK only; phones keep it.
+          sed -i 's|^window/handheld/orientation=.*|&\nwindow/frame_pacing/android/enable_frame_pacing=false|' project.godot
+          grep -A12 '^\[display\]' project.godot | grep frame_pacing
           ${{ steps.godot.outputs.godot }} --headless --path . --export-debug "Android" build/godseed-x86_64.apk
           ls -la build
           python3 tools/check_pages.py build/godseed-x86_64.apk
