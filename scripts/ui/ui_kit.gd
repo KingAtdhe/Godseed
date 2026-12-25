@@ -307,7 +307,11 @@ static func settings_modal(parent: Control) -> VBoxContainer:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var close := CenterContainer.new()
 	box.add_child(close)
-	button(close, "Done", func(): close_modal(box), 300, 76)
+	var last := HBoxContainer.new()
+	last.add_theme_constant_override("separation", 18)
+	close.add_child(last)
+	button(last, "About", func(): load("res://scripts/ui/about_card.gd").open(parent), 300, 76)
+	button(last, "Done", func(): close_modal(box), 300, 76)
 	return box
 
 

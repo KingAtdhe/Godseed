@@ -8313,6 +8313,50 @@ msgstr "der Vergoldete Tyrann"
 msgid "Crushing Blow"
 msgstr "Zermalmender Hieb"
 
+#: scripts/ui/about_card.gd
+msgid "About GODSEED"
+msgstr "Über GODSEED"
+
+#: scripts/ui/about_card.gd
+msgid "The game"
+msgstr "Das Spiel"
+
+#: scripts/ui/about_card.gd
+msgid "Version %s"
+msgstr "Version %s"
+
+#: scripts/ui/about_card.gd
+msgid "A dead god. One seed. One Age to bring it back to life."
+msgstr "Ein toter Gott. Ein Samen. Ein Zeitalter, um ihn zurückzuholen."
+
+#: scripts/ui/about_card.gd
+msgid "Made with Godot Engine and Blender. Models with the help of Tripo; pictures, music, sounds and the gods' voices with ElevenLabs. Translations are made by machine."
+msgstr "Gemacht mit Godot Engine und Blender. Modelle mit Hilfe von Tripo; Bilder, Musik, Klänge und die Stimmen der Götter mit ElevenLabs. Die Übersetzungen sind maschinell erstellt."
+
+#: scripts/ui/about_card.gd
+msgid "All names, places and gods are invented."
+msgstr "Alle Namen, Orte und Götter sind erfunden."
+
+#: scripts/ui/about_card.gd
+msgid "Your realm lives on this phone. There is no account, no advertising and no tracking, and the game sends nothing about you to us."
+msgstr "Dein Reich liegt auf diesem Handy. Es gibt kein Konto, keine Werbung und kein Tracking, und das Spiel schickt uns nichts über dich."
+
+#: scripts/ui/about_card.gd
+msgid "Kept on the phone: your realm, your settings, what you bought, and whether you are 18 or older. Uninstalling the game deletes it all."
+msgstr "Auf dem Handy liegen: dein Reich, deine Einstellungen, deine Käufe und ob du 18 oder älter bist. Wer das Spiel deinstalliert, löscht alles."
+
+#: scripts/ui/about_card.gd
+msgid "Going online: the game fetches its own extra files once, and Google Play handles purchases under Google's privacy policy. We never see your card or your name."
+msgstr "Ins Netz geht es so: Das Spiel lädt einmal seine Zusatzdateien, und Google Play wickelt Käufe nach Googles Datenschutzregeln ab. Wir sehen weder deine Karte noch deinen Namen."
+
+#: scripts/ui/about_card.gd
+msgid "Notifications are made by the phone itself and only when you allow them. You can switch them off in the settings."
+msgstr "Mitteilungen macht das Handy selbst und nur, wenn du sie erlaubst. In den Einstellungen kannst du sie abschalten."
+
+#: scripts/ui/about_card.gd
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
 #: scripts/ui/battle_hud.gd
 msgid "Spoils"
 msgstr "Beute"
@@ -9630,8 +9674,8 @@ msgid "Quit"
 msgstr "Beenden"
 
 #: scripts/ui/title.gd
-msgid "Prototype build · Season 1"
-msgstr "Testfassung · Saison 1"
+msgid "Test build %s"
+msgstr "Testversion %s"
 
 #: scripts/ui/title.gd
 msgid "Waking your realm…"
@@ -9700,6 +9744,10 @@ msgstr "Weniger Bewegung"
 #: scripts/ui/ui_kit.gd
 msgid "Automatic fits the graphics to your phone and lowers them if the game stays slow. Notifications: builds done, attacks coming (at most 3 a day besides attack alerts)."
 msgstr "„Automatisch“ passt die Grafik an dein Handy an und senkt sie, wenn das Spiel langsam bleibt. Mitteilungen: fertige Bauten, nahende Angriffe (höchstens 3 am Tag außer Angriffen)."
+
+#: scripts/ui/ui_kit.gd
+msgid "About"
+msgstr "Über das Spiel"
 
 #: scripts/ui/ui_kit.gd
 msgid "Language"
@@ -11312,6 +11360,14 @@ msgstr "500 Ichor"
 #: words.txt
 msgid "Banners & trails"
 msgstr "Banner & Spuren"
+
+#: words.txt
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: words.txt
+msgid "Licences"
+msgstr "Lizenzen"
 
 # Names in sentences: the forms a translation asks for ("%s:dat") and genders. docs/GODOT.md "Names in sentences".
 

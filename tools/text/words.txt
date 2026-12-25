@@ -189,3 +189,5 @@ Frost
 Starlight
 500 Ichor
 Banners & trails
+Privacy
+Licences

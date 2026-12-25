@@ -6,6 +6,7 @@ config_version=5
 [application]
 
 config/name="GODSEED"
+config/version="0.9"
 config/description="GODSEED - mobile 4X. Title (main): res://scenes/ui/Title.tscn, world map: res://scenes/world/WorldMap.tscn, battle: res://scenes/game/Battlefield.tscn, unit showcase: res://scenes/test/UnitShowcase.tscn"
 run/main_scene="res://scenes/ui/Title.tscn"
 config/icon="res://art/ui/app_icon/icon.png"

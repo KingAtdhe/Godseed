@@ -83,7 +83,7 @@ func _ready() -> void:
 	_loading.offset_right = -60
 	_loading.offset_bottom = -40
 	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var ver := UiKit.label(self, "Prototype build · Season 1", 18, Color(0.95, 0.92, 0.85, 0.72))   # out of the picture's way
+	var ver := UiKit.label(self, Lang.f("Test build %s" if OS.is_debug_build() else "Version %s", str(ProjectSettings.get_setting("application/config/version", "0.1"))), 18, Color(0.95, 0.92, 0.85, 0.72))   # out of the picture's way
 	ver.anchor_left = 1.0
 	ver.anchor_right = 1.0
 	ver.anchor_top = 1.0
