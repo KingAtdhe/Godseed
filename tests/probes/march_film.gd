@@ -88,7 +88,7 @@ func _physics_process(_d: float) -> bool:
 func _views(n: Node) -> Array:
 	var out := []
 	for c in n.get_children():
-		if c is MarchView:
+		if c.get_script() == load("res://scripts/world/march_view.gd"):
 			out.append(c)
 		else:
 			out += _views(c)

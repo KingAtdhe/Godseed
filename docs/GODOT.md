@@ -1015,8 +1015,7 @@ GitHub build gives the real one (the workflow prints `SIZES:` in its log and sum
   buildings show the plain model; parts, themes and lines are skipped (Sfx drops its cache when the pack loads).
   Units on the field keep their stand-in; the next ones built are real. Use `Packs.has(path)` (not
   `ResourceLoader.exists`) for anything the pack may hold.
-- **Play Asset Delivery** is not possible here: it needs an .aab built by Gradle bundle tooling with asset-pack
-  modules, which Godot 4.3's export and this workflow do not make.
+- **Google Play** gets everything in one bundle instead (install-time asset pack, "Round 53"); the split is for the test APK.
 - **Checked**: `tests/probes/pack_probe.gd` (every unit, Grand building, part, theme, line with the pack missing,
   the pack loaded mid-battle; `FETCH=1`: a dead address, then a real fetch from a local server).
   `GODSEED_NO_PACK=1` makes the pack's files count as missing in the project; `tools/pack_test.sh` exports the
@@ -1057,7 +1056,8 @@ clone: `SLIM=1` import, `tools/packs.py`, both Android presets with Godot's own 
 ## Interface draw calls (17 Dec 2026, technical artist)
 Godot 4.3's canvas renderer makes one draw call of every rectangle a control draws: each letter, each letter's outline,
 each piece of a plate, each map dot. A nav button cost about 30 calls, the world map at home about 1,000 of its 1,190.
-(4.4 batches canvas drawing itself; the project stays on 4.3.)
+(4.4 batches canvas drawing itself. **Since Round 53, on 4.7.2, Labels and Buttons draw themselves again**; of what follows only
+`FastText.line`, `QuadBatch` and "redrawn only on change" are left, and `text_hunt.gd` and `hud_draws.gd COMPARE` are gone.)
 - **`FastText`** (`scripts/ui/fast_text.gd`): `GameSettings` hooks every Label and Button as it enters the tree. When
   the control has drawn itself, its `draw` signal clears that and draws the same picture again with one mesh per glyph
   page for the outline and one for the letters, using Godot's own glyph pages, positions and pixel snapping (the layout
@@ -2504,3 +2504,43 @@ Rules: the GDD's "Monetization and fair play". Money buys time, convenience and 
 - **`addons/play_store`**: own small Android library (Billing Library 8.0.0; the official Godot plugin's version-8 releases want a newer Android SDK and Kotlin than Godot 4.3's template). Built by `tools/build_android_plugins.sh` in the workflow only.
 - **Not there yet**: purchases are checked on the phone only (the online server must validate every token), rewarded ads (need an ad account and a consent form), city themes. Never tried against the real Google Play: that needs the app and its products in a Play Console test track.
 - **Pictures**: `tests/probes/shop_shots.gd` (every tab, `OWN=1` with things bought, `ONLY=trail|god|battle` for looks in the game; prints cut, tight or wide texts).
+
+## Round 53: Godot 4.7.2 (25 Dec 2026)
+Why: Google Play takes new apps only with target Android 16 (API 36) and libraries for 16 KB memory pages; Godot 4.3's
+library is not built for those. Engine: 4.7.2 stable, templates from the same release. Everything below is what the move needed.
+
+**What looked wrong and why** (read this before the next engine move)
+- **Models**: from 4.5 on Godot keeps nodes between the bones of a GLB as nodes of their own. Our GLBs are imported fresh on every
+  clone (their `.import` files are not committed), so they got that new behaviour: riders vanished, horses, Husks and Ashmaw grew to ten
+  times their size. `project.godot`, `[importer_defaults]`: `scene={"gltf/naming_version": 1}` keeps the old way. Do not remove it.
+- **Colours**: `uniform vec3 x : source_color = vec3(...)`. 4.3 forgot to turn such a **default** from sRGB into linear, 4.7 does it: every
+  colour nobody sets from a script became darker (the sea navy, turf on the cliffs). The defaults in 19 spatial shaders are now written as the
+  sRGB value of the old number, so the picture is the same. From now on write defaults as you would pick them in a colour picker.
+- **Text**: 4.7 gathers letters into one draw call by itself and sizes them for the window's scale; `FastText`'s copy of Label and Button
+  was not sharper or cheaper any more (map 213 draws against 211, city panel 353 against 390, gallery 409 against 407) and drew blurred letters in a
+  scaled window. It draws only plaque lines now (`FastText.line`), in the size they have on the screen.
+- Glow, tone mapping, fog and shadows needed nothing: everything about them is set in `Look`, none of the changed defaults is used.
+
+**Android**
+- One action for all workflows: `.github/actions/godot-android` (engine, templates, keystore, plugins, `SLIM=1` import). **The engine's version is
+  there and nowhere else in the workflows.** The versions of the plugins follow Godot's template (`config.gradle` in `android_source.zip`): AGP 8.6.1,
+  Gradle 8.11.1, JDK 17, compileSdk 36, build tools 36.1.0, `org.godotengine:godot:4.7.2.stable`. Target 36 and minimum 29 (Android 10, Godot's
+  minimum for Vulkan; it was 24) come from Godot's defaults: the presets leave them empty.
+- **`android-apk.yml`**: every push as before (arm64 test APK, plugins checked, extra pack, release `test-apk`), and now it fails when the target is
+  not 36 or a library does not suit 16 KB pages (`tools/check_pages.py`, `zipalign -P 16`).
+- **The bundle for Google Play**: run the same workflow by hand with `release` on, a version code higher than the last one uploaded, and a version name.
+  Preset "Android release" (written by `tools/packs.py`): the whole game in Godot's install-time asset pack, nothing to fetch. Signed with the upload key
+  when the repository has the secrets `ANDROID_UPLOAD_KEYSTORE` (the file as base64), `ANDROID_UPLOAD_ALIAS`, `ANDROID_UPLOAD_PASSWORD`; then the .aab lies in
+  the draft release `play-bundle`. Without them it is signed with a throwaway key, checked (bundletool, target, pages, everything inside, the size a
+  phone downloads) and thrown away. No key is ever committed.
+- **`android-run.yml`**: the game for x86_64 on an emulator, played by touch (`tools/android_run.sh`): title, new realm, opening left with Android's back
+  button, a god's card, the first city, home and back; then a realm of day 20 (island, city) and a raid (the battle starts by itself). Fails on a crash, "not
+  answering", a script or shader error or an empty picture. Pictures and log: prerelease `android-run`, look at `00_sheet.jpg`. The realms and the places to
+  tap come from `tests/probes/android_run_files.gd`, so they move with the interface. It takes Google's image with 16 KB pages where there is one.
+  The debug build prints `SCENE res://...` for it (`GameSettings`).
+- **Android 15 and 16**: an app for them is always drawn to the edges, under the camera hole too, where our buttons stand; up to 4.3 there was a black strip
+  beside it. The small plugin `ScreenEdges` (in the notifications library) keeps that strip: the game's window ends at the hole. Bars stay hidden (immersive mode).
+  Back: Godot answers the new back gesture itself and still sends `NOTIFICATION_WM_GO_BACK_REQUEST`. Landscape stays fixed on tablets too: games are
+  exempt from Android 16's rule (`package/app_category` = Game). Exact alarms: as before, not asked for on Android 14 and later; attack alerts come a little early instead.
+- **Billing Library stays 8.0.0** (Google takes it until 31 Aug 2027). 8.1 and later would fit the new template.
+

@@ -62,7 +62,7 @@ func _start() -> void:
 	# parts, theme, god lines: no crash, nothing played
 	var god := UnitDefs.make("Kilnwalker")
 	root.add_child(god)
-	GodLook.dress(god, "ember", 4, {1: 0, 3: 0, 4: 1})
+	load("res://scripts/fx/god_look.gd").dress(god, "ember", 4, {1: 0, 3: 0, 4: 1})
 	god.queue_free()
 	SfxBus.music("theme_ember")
 	SfxBus.voice("ember_win")

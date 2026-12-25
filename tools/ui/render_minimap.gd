@@ -32,7 +32,7 @@ func _run() -> void:
 			c.visible = false
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = Minimap.HALF * 2.0
+	cam.size = load("res://scripts/world/minimap.gd").HALF * 2.0
 	cam.near = 1.0
 	cam.far = 600.0
 	w.add_child(cam)

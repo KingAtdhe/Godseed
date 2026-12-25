@@ -300,10 +300,10 @@ func _setup() -> void:
 	_add("codex_page", func(): _w()._codex_panel("maker"))
 	_add("god", func(): _w()._god_panel())
 	_add("recruit_card", func():
-		Gallery.picked = "Morvane" if not g.champs.has("Morvane") else "Pip"
+		load("res://scripts/ui/gallery.gd").picked = "Morvane" if not g.champs.has("Morvane") else "Pip"
 		_w()._heroes_panel())
 	_add("menu50", func():
-		Gallery.picked = ""
+		load("res://scripts/ui/gallery.gd").picked = ""
 		_w()._close_panel()
 		_w()._open_menu())
 	_add("menu50_end", func(): UiKit.back_closes_card(self))
